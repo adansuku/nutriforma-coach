@@ -13,10 +13,11 @@ Documentación de producto y técnica del proyecto Nutriforma (app de nutrición
 | `05-reglas/` | `motor-reglas.md` | Fórmulas de calorías/macros, generación de entreno y lógica de ajuste del check-in (propuesta para el socio experto) |
 | `06-microbiota/` | `enfoque-microbiota.md` | Enfoque de nutrición para la microbiota (etiquetas + señales digestivas), acotado y seguro |
 | `07-decisiones/` | `decisiones-modelado.md` | Resolución de las decisiones de modelado abiertas (recetas híbridas, check-in, sustituciones) |
+| `08-diseno/` | `diseno-y-ux.md` | Directrices de diseño y UX, entregables visuales (wireframes, mockup vendible) y plantilla de imágenes de catálogo |
 
 ## Pendiente de añadir
 
-- `08-diseno/wireframes.md` — bocetos de las pantallas clave (onboarding, plan diario, check-in, progreso).
+- Mockup de alta fidelidad (material de venta) y sistema de diseño / tokens.
 
 ## Estado
 

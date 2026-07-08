@@ -14,6 +14,10 @@ Este repositorio contiene **solo documentación** (fase de preparación) — tod
 
 El idioma del proyecto es **español**: documentación, nombres de entidades/campos y endpoints están en español. Mantener esa convención al escribir código o docs nuevos.
 
+## Diseño y UX (principio de producto)
+
+El diseño es un diferenciador, no un extra. Toda interfaz de la app debe ser **moderna, sencilla y con un UX cuidado**, con **microanimaciones** donde aporten (transiciones, feedback, reveals) y siempre respetando `prefers-reduced-motion`. Se prioriza claridad y ejecución del usuario sobre densidad de opciones. Además del producto, se mantiene un **mockup de alta fidelidad como material de venta** (para inversores y early adopters): con identidad visual real, no un wireframe. Ver `docs/08-diseno/`.
+
 ## Stack (cerrado)
 
 - **Backend:** Rails 8 (modo API) + PostgreSQL + Active Record.
@@ -30,7 +34,7 @@ El idioma del proyecto es **español**: documentación, nombres de entidades/cam
 - `docs/05-reglas/motor-reglas.md` — fórmulas de calorías/macros, generación de entreno y ajuste del check-in. **Propuesta con defaults, pendiente de validar por el socio experto** (checklist en §5).
 - `docs/06-microbiota/enfoque-microbiota.md` — enfoque de microbiota (etiquetas + señales digestivas), acotado y con líneas rojas clínicas.
 - `docs/07-decisiones/decisiones-modelado.md` — decisiones de modelado resueltas (recetas híbridas, check-in, sustituciones).
-- Pendiente: `docs/08-diseno/wireframes.md`.
+- `docs/08-diseno/diseno-y-ux.md` — directrices de diseño/UX, entregables visuales y plantilla de imágenes de catálogo.
 
 ## Arquitectura del producto (MVP 1)
 
@@ -52,6 +56,7 @@ Decisiones arquitectónicas clave a respetar:
 - **Panel de administración web interno desde el MVP 1** (no confundir con el panel de entrenador del MVP 4): catálogos, suscripciones, soporte. Implementar con ActiveAdmin/Avo/Administrate sobre los modelos. Es lo que puebla los catálogos, que no tienen CRUD público en la API.
 - **Diseñar la estructura de datos pensando en MVP 2-4 desde el inicio.** MVP 2 (Hyrox/CrossFit) solo amplía valores de `deporte`/`tipo`; MVP 3 (IA) consume el histórico de `CHECKIN`/`AJUSTE`/`SUSTITUCION`; MVP 4 (panel de entrenador) amplía el rol de `ADMIN` sobre las mismas tablas.
 - **Microbiota:** enfoque acotado (etiquetas + señales digestivas del check-in) con **líneas rojas clínicas permanentes** (no diagnosticar, no low-FODMAP autoadministrado, no interpretar tests). Ver `docs/06-microbiota/`.
+- **IA generativa de catálogo (MVP 3, no MVP 1):** IA para generar/enriquecer recetas y ejercicios y sus **imágenes** (plantilla de marca), **como herramienta interna del admin con revisión humana**. Nunca generación libre para el usuario final. El contenido IA entra como `borrador`/`origen_ia` y solo el `publicado` llega al generador. La API de Claude no genera imágenes: eso requiere un modelo texto-a-imagen aparte. Ver `docs/04-stack/` y `docs/08-diseno/`.
 
 ## Convenciones de la API
 

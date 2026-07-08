@@ -128,7 +128,7 @@ El sistema nunca entrega un plan que el usuario no pueda ejecutar con su tiempo 
 |---|---|---|
 | MVP 1 | Nutrición + trail/asfalto + fuerza básica + check-in por reglas + seguimiento + PDF | Salir al mercado y validar |
 | MVP 2 | Añadir Hyrox y CrossFit + fuerza aplicada específica | Ampliar público y casos de uso |
-| MVP 3 | IA con feedback automático y ajustes semanales + chat IA | Personalización adaptativa real |
+| MVP 3 | IA con feedback automático y ajustes semanales + chat IA + IA generativa de catálogo (recetas/ejercicios e imágenes, con revisión humana) | Personalización adaptativa real y escalado de contenido |
 | MVP 4 | Panel de entrenador/administrador; base para clubes (B2B) | Escalar a servicios premium y B2B |
 
 > **Nota de arquitectura:** aunque el MVP 1 use reglas y no IA avanzada, la estructura de datos debe diseñarse desde el inicio pensando en las fases siguientes, para no rehacer la base al escalar.

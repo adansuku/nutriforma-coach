@@ -70,6 +70,8 @@ Lesiones o limitaciones del usuario. Condicionan la selección de ejercicios.
 | zona | string | rodilla, hombro, lumbar… |
 | nota | string | descripción |
 
+> **Trazabilidad IA (catálogos):** `EJERCICIO`, `RECETA` y `ALIMENTO` incluyen `estado` (borrador / publicado) y `origen_ia` (bool + metadatos). El generador del usuario **solo lee contenido `publicado`**. El contenido creado o enriquecido por IA (MVP 3) entra como `borrador` con `origen_ia = true` y requiere aprobación humana desde el admin para pasar a `publicado`. Ver `04-stack/` §IA generativa de catálogo.
+
 ### EJERCICIO
 Catálogo (biblioteca) de ejercicios. Se rellena una vez; el generador tira de aquí.
 
@@ -83,6 +85,9 @@ Catálogo (biblioteca) de ejercicios. Se rellena una vez; el generador tira de a
 | deporte | string | trail / asfalto / fuerza / general |
 | nivel | string | principiante / intermedio / avanzado |
 | video_url | string | demostración |
+| imagen_url | string | imagen del ejercicio (generada por IA con plantilla de marca; ver §Imágenes) |
+| estado | string | borrador / publicado (el generador solo usa `publicado`) |
+| origen_ia | jsonb | null si es manual; si lo generó/enriqueció IA: modelo, fecha, prompt_ref |
 
 ### RECETA
 Catálogo de recetas. **Se compone de `ALIMENTO`s** (ver decisión 1). El generador del MVP 1 trabaja a nivel receta usando los macros cacheados; el dato granular queda para MVP 3-4.
@@ -100,6 +105,9 @@ Catálogo de recetas. **Se compone de `ALIMENTO`s** (ver decisión 1). El genera
 | fibra_g | float | g/ración — habilita métricas de microbiota |
 | especies_vegetales | jsonb/array | vegetales distintos que aporta (contador de diversidad) |
 | etiquetas | string[] | vegetariano / sin_gluten / sin_lactosa / fermentado / alto_fibra / prebiotico / polifenoles / diversidad_vegetal / … (derivadas de alimentos + curación) |
+| imagen_url | string | imagen del plato (generada por IA con plantilla de marca; ver §Imágenes) |
+| estado | string | borrador / publicado (el generador solo usa `publicado`) |
+| origen_ia | jsonb | null si es manual; metadatos si la generó/enriqueció IA |
 
 ### ALIMENTO
 Catálogo base de alimentos con macros por 100 g. Catálogo propio y curado (sembrado de USDA/CC0 + BEDCA). Ver decisión 1.
@@ -118,6 +126,8 @@ Catálogo base de alimentos con macros por 100 g. Catálogo propio y curado (sem
 | alergenos | string[] | gluten, lactosa, frutos_secos… |
 | etiquetas | string[] | vegetariano, vegano… |
 | unidad_casera | string | "1 huevo = 60 g", opcional (mejora UX) |
+| estado | string | borrador / publicado |
+| origen_ia | jsonb | null si es manual; metadatos si lo enriqueció IA |
 
 ### RECETA_ALIMENTO
 Tabla intermedia N-N entre receta y alimento, con la cantidad de cada ingrediente.
@@ -271,7 +281,7 @@ Cuenta de staff interno (superadmin/operador). Separada de `USUARIO` (usuarios f
 
 El backend necesita un **panel de administración web interno desde el MVP 1** —no confundir con el "panel de entrenador" del MVP 4—. El contrato de API establece que los catálogos no tienen CRUD público; alguien tiene que poblarlos. Funciones mínimas del admin en MVP 1:
 
-- **Catálogos:** crear/editar `RECETA` (+ sus `RECETA_ALIMENTO`), `ALIMENTO`, `EJERCICIO`.
+- **Catálogos:** crear/editar `RECETA` (+ sus `RECETA_ALIMENTO`), `ALIMENTO`, `EJERCICIO`. Desde MVP 3, **revisar y aprobar** el contenido en estado `borrador` generado por IA (`origen_ia`) antes de publicarlo.
 - **Suscripciones:** ver/cambiar `USUARIO.suscripcion`, gestionar altas/bajas, incidencias de pago (Stripe).
 - **Soporte:** consultar perfil, planes, check-ins y `SUSTITUCION` de un usuario para dar soporte.
 - **Superadmin:** gestión de cuentas `ADMIN`.

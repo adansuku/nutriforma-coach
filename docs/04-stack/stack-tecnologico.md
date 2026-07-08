@@ -48,6 +48,21 @@ El móvil es el producto core y se usa a diario, así que merece ser nativo (pus
 
 Se implementa como **service objects / POROs puros** (`perfil → plan`, `check-in → ajuste`), sin dependencias de Rails, testeables de forma aislada. En el MVP 3, el chat IA se añade como otra capa que llama a la gema `anthropic` sin tocar el motor. Ver `05-reglas/motor-reglas.md`.
 
+### IA generativa de catálogo (MVP 3)
+
+Además del chat coach, la IA (API de Claude, gema `anthropic`) se usará como **herramienta interna del admin** para escalar los catálogos, siempre con **revisión humana antes de publicar**:
+
+- **Generar recetas y ejercicios nuevos** a partir de un prompt (deporte, objetivo, restricciones), para poblar el catálogo más rápido. El resultado entra en estado *borrador* y un experto lo aprueba.
+- **Enriquecer datos**: calcular macros/etiquetas/alérgenos de una receta desde sus ingredientes, o clasificar un ejercicio por patrón/material/nivel.
+
+- **Imágenes de recetas y ejercicios** con look & feel consistente. Cada `RECETA`/`EJERCICIO` lleva `imagen_url` a una imagen generada por IA siguiendo una **plantilla de marca** (estilo, encuadre, paleta, fondo comunes) para que todo el catálogo se vea coherente. Se generan en el admin, se revisan y se almacenan en Active Storage.
+
+**Fuera de alcance (descartado por seguridad):** generación libre de recetas/ejercicios *bajo demanda del usuario final* sin revisión — implicaría riesgo de alérgenos, macros erróneos o ejercicios contraindicados por lesión. La app del usuario siempre consume el **catálogo curado**.
+
+**Nota técnica sobre imágenes:** la API de Claude genera texto, **no imágenes**. La generación de imágenes requiere un modelo específico de texto-a-imagen (proveedor a decidir en el MVP 3). El "look & feel por plantilla" se logra con un *prompt base de marca* fijo + parámetros por ítem, y/o post-proceso (marco/overlay) al guardar. Las directrices visuales de esa plantilla viven en `08-diseno/`.
+
+Trazabilidad: el contenido generado por IA se marca en la BD (`origen_ia`, `estado`) para distinguirlo del curado manualmente. Ver `02-datos/esquema-bd.md`. Se prepara el modelo de datos desde ahora, pero la capacidad se activa en el MVP 3.
+
 ## Nota sobre comisiones de pago (impacta la estrategia móvil)
 
 Con PRO a 19,99 €/mes:
