@@ -1,0 +1,64 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Git y commits (reglas)
+
+- **Nunca hacer commit ni push sin permiso explícito del usuario.** Preparar los cambios y esperar su visto bueno.
+- Usar **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `test:`…), con el mensaje en español.
+- **Un commit por funcionalidad o parte de la app**, no un único commit que mezcle áreas distintas. Agrupar los cambios de forma lógica y coherente.
+
+## Estado del repositorio
+
+Este repositorio contiene **solo documentación** (fase de preparación) — todavía no hay código, build, tests ni dependencias. El **stack ya está decidido** (ver abajo). La documentación es la fuente de verdad del producto y define las restricciones que cualquier implementación debe respetar.
+
+El idioma del proyecto es **español**: documentación, nombres de entidades/campos y endpoints están en español. Mantener esa convención al escribir código o docs nuevos.
+
+## Stack (cerrado)
+
+- **Backend:** Rails 8 (modo API) + PostgreSQL + Active Record.
+- **App móvil:** Expo / React Native (TypeScript); exporta a web si hace falta.
+- **Async:** Sidekiq + Redis. **Auth:** JWT emitido por Rails. **Pagos:** Stripe. **PDF:** Grover/Prawn. **IA (MVP 3):** API de Claude vía gema `anthropic`.
+- Detalle y justificación en `docs/04-stack/stack-tecnologico.md`. Hay un skill `rails-expert` disponible para el trabajo de Rails.
+
+## Estructura de la documentación
+
+- `docs/01-producto/documento-maestro.md` — visión, alcance del MVP 1, roadmap (MVP 1-4), modelo de negocio. Empezar aquí para entender el "por qué".
+- `docs/02-datos/esquema-bd.md` — modelo de datos (aterrizado a PostgreSQL/Rails), entidades, relaciones y el **panel de administración**.
+- `docs/03-api/contrato-api.md` — contrato de API REST (endpoints, bodies, respuestas).
+- `docs/04-stack/stack-tecnologico.md` — stack cerrado y su justificación.
+- `docs/05-reglas/motor-reglas.md` — fórmulas de calorías/macros, generación de entreno y ajuste del check-in. **Propuesta con defaults, pendiente de validar por el socio experto** (checklist en §5).
+- `docs/06-microbiota/enfoque-microbiota.md` — enfoque de microbiota (etiquetas + señales digestivas), acotado y con líneas rojas clínicas.
+- `docs/07-decisiones/decisiones-modelado.md` — decisiones de modelado resueltas (recetas híbridas, check-in, sustituciones).
+- Pendiente: `docs/08-diseno/wireframes.md`.
+
+## Arquitectura del producto (MVP 1)
+
+Nutriforma genera y ajusta automáticamente planes de **nutrición** y **entrenamiento** personalizados para deportistas amateur, adaptándolos al tiempo, material, nivel y feedback semanal de cada usuario.
+
+Flujo central que estructura todo el modelo de datos y la API:
+
+1. **Perfil** — el usuario rellena el formulario inicial una vez (`PERFIL` + `LESION`).
+2. **Generación** — el backend genera `PLAN_ENTRENO` (con `SESION` → `SESION_EJERCICIO` → `EJERCICIO`) y `PLAN_NUTRICION` (con `COMIDA` → `RECETA`) a partir del perfil.
+3. **Check-in semanal** — el usuario envía un `CHECKIN`; el backend ejecuta el **motor de reglas**, guarda un `AJUSTE` y puede regenerar los planes de la semana siguiente.
+4. **Seguimiento** — `MEDIDA` y el endpoint `/progreso` alimentan las gráficas de evolución.
+
+Decisiones arquitectónicas clave a respetar:
+
+- **El motor de reglas vive en el backend**, detrás de los endpoints `POST .../generar` y `POST /checkins`. El frontend no calcula calorías, macros ni volumen: pide generar o envía el check-in y recibe el resultado ya calculado. Implementarlo como **service objects / POROs puros** (sin dependencias de Rails, testeables aislados). Fórmulas y reglas en `docs/05-reglas/motor-reglas.md` — son **defaults propuestos pendientes de validar por el socio experto** (no tratarlos como cerrados).
+- **`USUARIO` y `PERFIL` están separados a propósito** — la cuenta es estable; el perfil evoluciona. `ADMIN` es una entidad aparte (staff interno).
+- **Recetas híbridas:** `RECETA` se compone de `ALIMENTO` (vía `RECETA_ALIMENTO`), pero el generador del MVP 1 trabaja solo a nivel receta con macros cacheados. El dato granular existe para MVP 3-4.
+- **Sustituciones:** sobrescribir la fila del plan **y** registrar un evento en `SUSTITUCION` (señal de preferencia para la IA del MVP 3). No perder nunca esa señal.
+- **Panel de administración web interno desde el MVP 1** (no confundir con el panel de entrenador del MVP 4): catálogos, suscripciones, soporte. Implementar con ActiveAdmin/Avo/Administrate sobre los modelos. Es lo que puebla los catálogos, que no tienen CRUD público en la API.
+- **Diseñar la estructura de datos pensando en MVP 2-4 desde el inicio.** MVP 2 (Hyrox/CrossFit) solo amplía valores de `deporte`/`tipo`; MVP 3 (IA) consume el histórico de `CHECKIN`/`AJUSTE`/`SUSTITUCION`; MVP 4 (panel de entrenador) amplía el rol de `ADMIN` sobre las mismas tablas.
+- **Microbiota:** enfoque acotado (etiquetas + señales digestivas del check-in) con **líneas rojas clínicas permanentes** (no diagnosticar, no low-FODMAP autoadministrado, no interpretar tests). Ver `docs/06-microbiota/`.
+
+## Convenciones de la API
+
+- JSON en peticiones y respuestas; IDs como `uuid`.
+- Autenticación JWT: `Authorization: Bearer <token>` en todos los endpoints salvo `/auth/registro` y `/auth/login`.
+- Errores: código HTTP estándar + cuerpo `{ "error": "mensaje" }`.
+
+## Al implementar
+
+El stack está cerrado y el esquema de BD y el contrato de API ya están aterrizados a Rails/PostgreSQL. Antes de escribir código, revisar `04-stack/`, `05-reglas/` y `07-decisiones/`. Lo único aún abierto son los **valores exactos del motor de reglas** (a validar con el socio experto, checklist §5 de `motor-reglas.md`): se pueden usar los defaults propuestos para arrancar, pero marcándolos como provisionales.

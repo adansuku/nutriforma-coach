@@ -1,0 +1,23 @@
+# Documentación — Nutriforma
+
+Documentación de producto y técnica del proyecto Nutriforma (app de nutrición y entrenamiento personalizados con ajuste automático).
+
+## Estructura
+
+| Carpeta | Documento | Contenido |
+|---|---|---|
+| `01-producto/` | `documento-maestro.md` | Visión, público, diferenciación, alcance del MVP 1, roadmap y modelo de negocio |
+| `02-datos/` | `esquema-bd.md` | Modelo de datos del MVP 1: entidades, campos y relaciones (aterrizado a PostgreSQL/Rails) + panel de administración |
+| `03-api/` | `contrato-api.md` | Endpoints de la API que conectan la app con el servidor |
+| `04-stack/` | `stack-tecnologico.md` | Stack cerrado: Rails 8 + PostgreSQL + Expo/React Native + Sidekiq + Stripe |
+| `05-reglas/` | `motor-reglas.md` | Fórmulas de calorías/macros, generación de entreno y lógica de ajuste del check-in (propuesta para el socio experto) |
+| `06-microbiota/` | `enfoque-microbiota.md` | Enfoque de nutrición para la microbiota (etiquetas + señales digestivas), acotado y seguro |
+| `07-decisiones/` | `decisiones-modelado.md` | Resolución de las decisiones de modelado abiertas (recetas híbridas, check-in, sustituciones) |
+
+## Pendiente de añadir
+
+- `08-diseno/wireframes.md` — bocetos de las pantallas clave (onboarding, plan diario, check-in, progreso).
+
+## Estado
+
+Versión inicial de la fase de preparación. El stack está cerrado (Rails); el esquema de BD y el contrato de API ya están aterrizados a esa tecnología. El motor de reglas está redactado como **propuesta con valores por defecto** a la espera de validación del socio experto (ver checklist §5 en `05-reglas/motor-reglas.md`).
