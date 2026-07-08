@@ -1,0 +1,22 @@
+# Rails / Ruby
+/.bundle
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/storage/*
+!/storage/.keep
+/tmp/storage/*
+!/tmp/storage/.keep
+
+# Env / secrets
+/.env
+/.env.*
+/config/master.key
+/config/credentials/*.key
+
+# Test coverage
+/coverage/
+
+# OS / editor
+.DS_Store

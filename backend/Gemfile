@@ -1,0 +1,77 @@
+source "https://rubygems.org"
+
+gem "rails", "~> 8.0.5"
+# PostgreSQL as the database for Active Record
+gem "pg", "~> 1.1"
+# Puma web server
+gem "puma", ">= 5.0"
+
+# Password hashing for JWT auth (has_secure_password / devise)
+gem "bcrypt", "~> 3.1.7"
+
+# Windows does not include zoneinfo files, so bundle the tzinfo-data gem
+gem "tzinfo-data", platforms: %i[ windows jruby ]
+
+# Database-backed cache and cable (Rails 8 defaults). Jobs use Sidekiq (see below).
+gem "solid_cache"
+gem "solid_cable"
+
+# Reduces boot times through caching; required in config/boot.rb
+gem "bootsnap", require: false
+
+# Deploy anywhere as a Docker container [https://kamal-deploy.org]
+gem "kamal", require: false
+
+# HTTP asset caching/compression and X-Sendfile acceleration for Puma
+gem "thruster", require: false
+
+# --- Nutriforma stack (see docs/04-stack) ---
+
+# Cross-Origin Resource Sharing for the Expo mobile app
+gem "rack-cors"
+
+# Authentication: JWT issued by Rails
+gem "devise"
+gem "devise-jwt"
+
+# Background jobs
+gem "sidekiq"
+gem "redis"
+# connection_pool 3.x requires Ruby 3.4+; pin to 2.x for Ruby 3.3 compatibility
+gem "connection_pool", "~> 2.5"
+
+# JSON serialization for the API contract
+gem "jsonapi-serializer"
+
+# Admin panel (web, ERB) — internal catalog/subscription/support management
+gem "avo"
+
+# Payments
+gem "stripe"
+
+# Error monitoring
+gem "sentry-ruby"
+gem "sentry-rails"
+
+group :development, :test do
+  gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
+
+  # Security static analysis [https://brakemanscanner.org/]
+  gem "brakeman", require: false
+
+  # Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
+  gem "rubocop-rails-omakase", require: false
+  gem "rubocop-rspec", require: false
+
+  # Testing
+  gem "rspec-rails"
+  gem "factory_bot_rails"
+
+  # Dependency vulnerability audit
+  gem "bundler-audit", require: false
+end
+
+group :test do
+  gem "simplecov", require: false
+  gem "shoulda-matchers"
+end
