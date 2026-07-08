@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - **Nunca hacer commit ni push sin permiso explícito del usuario.** Preparar los cambios y esperar su visto bueno.
 - Usar **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `test:`…), con el mensaje en español.
-- **Un commit por funcionalidad o parte de la app**, no un único commit que mezcle áreas distintas. Agrupar los cambios de forma lógica y coherente.
+- **Agrupar los commits por funcionalidad o parte de la app**, de forma lógica y coherente. Es la guía por defecto, no una regla estricta: si unos cambios llegaron juntos y forman una unidad conceptual, **déjalos en un mismo commit** aunque toquen varias áreas. No fragmentar a la fuerza ni separar hunks de un mismo archivo solo por cumplir la norma.
 
 ## Estado del repositorio
 
