@@ -5,14 +5,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Git y commits (reglas)
 
 - **Nunca hacer commit ni push sin permiso explícito del usuario.** Preparar los cambios y esperar su visto bueno.
-- Usar **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `test:`…), con el mensaje en español.
+- Usar **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `test:`…), con el mensaje **en inglés**.
 - **Agrupar los commits por funcionalidad o parte de la app**, de forma lógica y coherente. Es la guía por defecto, no una regla estricta: si unos cambios llegaron juntos y forman una unidad conceptual, **déjalos en un mismo commit** aunque toquen varias áreas. No fragmentar a la fuerza ni separar hunks de un mismo archivo solo por cumplir la norma.
 
 ## Estado del repositorio
 
 Este repositorio contiene **solo documentación** (fase de preparación) — todavía no hay código, build, tests ni dependencias. El **stack ya está decidido** (ver abajo). La documentación es la fuente de verdad del producto y define las restricciones que cualquier implementación debe respetar.
 
-El idioma del proyecto es **español**: documentación, nombres de entidades/campos y endpoints están en español. Mantener esa convención al escribir código o docs nuevos.
+**Idioma — regla clave:**
+- **Código en inglés**: nombres de variables, clases, métodos, funciones y comentarios de código.
+- **Commits en inglés**: mensajes de commit (Conventional Commits).
+- **Documentación en español**: todo `docs/`, este `CLAUDE.md` y los textos de negocio/producto.
+- **Excepción — dominio de negocio**: las entidades y campos del dominio ya están definidos en español en el esquema y la API (`PERFIL`, `RECETA`, `CHECKIN`, `objetivo`, `dias_semana`, endpoints como `/planes-entreno`…). Se **respetan en español** por coherencia con la documentación y el contrato de API ya publicado; el idioma inglés aplica al resto del código (lógica, helpers, servicios, tests, infraestructura).
 
 ## Diseño y UX (principio de producto)
 
