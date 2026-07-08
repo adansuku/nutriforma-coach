@@ -7,6 +7,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Nunca borrar datos ni ejecutar cambios destructivos en la base de datos sin que el usuario lo indique explícitamente.** Esto incluye: `DROP`/`TRUNCATE`, `DELETE` masivos, borrar tablas o columnas, `rails db:drop`/`db:reset`/`db:schema:load`, migraciones que eliminen o renombren columnas/tablas con datos, o cualquier operación que pueda romper o perder datos.
 - Ante una necesidad así, **proponerlo y esperar autorización**. Preferir siempre migraciones aditivas y reversibles; si un cambio es potencialmente destructivo, avisar del riesgo antes de tocar nada.
 
+## Manuales internos por funcionalidad
+
+- Al crear una funcionalidad nueva, mantener un **manual interno breve y sencillo** (en español) que explique qué hace cada parte. Si algo cambia, actualizarlo.
+- **Ubicación: un menú dentro del panel de administración del backend (Avo)**, no en `docs/`. Es contenido navegable dentro del admin para consulta del equipo, no ficheros markdown sueltos.
+- **Preguntar SIEMPRE antes** de crear, leer o actualizar uno de estos manuales — incluso antes de abrirlo. El usuario puede declinar para ahorrar tokens. No leer ni escribir el manual sin su confirmación en ese momento.
+
 ## Git y commits (reglas)
 
 - **No hacer commit hasta que el usuario lo indique.** Preparar los cambios y esperar su aviso para commitear.
