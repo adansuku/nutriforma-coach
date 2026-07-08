@@ -2,6 +2,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Seguridad de la base de datos (regla crítica)
+
+- **Nunca borrar datos ni ejecutar cambios destructivos en la base de datos sin que el usuario lo indique explícitamente.** Esto incluye: `DROP`/`TRUNCATE`, `DELETE` masivos, borrar tablas o columnas, `rails db:drop`/`db:reset`/`db:schema:load`, migraciones que eliminen o renombren columnas/tablas con datos, o cualquier operación que pueda romper o perder datos.
+- Ante una necesidad así, **proponerlo y esperar autorización**. Preferir siempre migraciones aditivas y reversibles; si un cambio es potencialmente destructivo, avisar del riesgo antes de tocar nada.
+
 ## Git y commits (reglas)
 
 - **No hacer commit hasta que el usuario lo indique.** Preparar los cambios y esperar su aviso para commitear.
@@ -31,6 +36,17 @@ El diseño es un diferenciador, no un extra. Toda interfaz de la app debe ser **
 - **Async:** Sidekiq + Redis. **Auth:** JWT emitido por Rails. **Pagos:** Stripe. **PDF:** Grover/Prawn. **IA (MVP 3):** API de Claude vía gema `anthropic`.
 - **Ingeniería:** Docker (+ compose en dev), RSpec + FactoryBot + SimpleCov, CI/CD con GitHub Actions + Kamal (deploy Docker a VPS), monitorización con Sentry + APM + logs estructurados desde el inicio.
 - Detalle y justificación en `docs/04-stack/stack-tecnologico.md`. Hay un skill `rails-expert` disponible para el trabajo de Rails.
+
+## Estructura del repositorio (monorepo)
+
+```
+nutriforma-coach/
+├── docs/       documentación (fuente de verdad)
+├── backend/    Rails 8 API + admin (Avo) — a crear
+└── mobile/     Expo / React Native — a crear
+```
+
+Backend y app móvil son independientes (cada uno su stack, Dockerfile y CI) pero comparten este repo. El contrato de API (`docs/03-api/`) es la frontera entre ambos. Hoja de ruta de implementación en `docs/09-implementacion/plan-arranque.md`.
 
 ## Convenciones de ingeniería
 

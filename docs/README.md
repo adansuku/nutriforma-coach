@@ -14,6 +14,7 @@ Documentación de producto y técnica del proyecto Nutriforma (app de nutrición
 | `06-microbiota/` | `enfoque-microbiota.md` | Enfoque de nutrición para la microbiota (etiquetas + señales digestivas), acotado y seguro |
 | `07-decisiones/` | `decisiones-modelado.md` | Resolución de las decisiones de modelado abiertas (recetas híbridas, check-in, sustituciones) |
 | `08-diseno/` | `diseno-y-ux.md` | Directrices de diseño y UX, entregables visuales (wireframes, mockup vendible) y plantilla de imágenes de catálogo |
+| `09-implementacion/` | `plan-arranque.md` | Hoja de ruta del MVP 1: estructura monorepo, fases y qué no depende del motor de reglas |
 
 ## Pendiente de añadir
 
