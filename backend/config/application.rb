@@ -46,6 +46,12 @@ module Backend
 
     config.time_zone = "Madrid"
 
+    # i18n: todos los mensajes de cara al usuario van por locale.
+    # Español por defecto; preparado para añadir más idiomas.
+    config.i18n.default_locale = :es
+    config.i18n.available_locales = %i[es en]
+    config.i18n.load_path += Dir[Rails.root.join("config/locales/**/*.{rb,yml}")]
+
     # NOTA: Active Storage está desactivado en el bootstrap (se generó con
     # --skip-active-storage). Se reactivará en la fase de seguimiento, cuando
     # se implementen fotos de progreso y PDFs (requiere sus migraciones).

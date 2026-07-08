@@ -17,87 +17,87 @@ Endpoints que conectan la app (frontend) con el servidor (backend). **Stack cerr
 
 ## 1. Autenticación y usuario
 
-### POST /auth/registro
+### POST /auth/register
 Crea una cuenta. Público.
 ```
-Body:    { "email": "...", "password": "...", "nombre": "..." }
-200:     { "token": "...", "usuario": { "id", "email", "nombre", "suscripcion" } }
+Body:    { "email": "...", "password": "...", "name": "..." }
+200:     { "token": "...", "user": { "id", "email", "name", "subscription" } }
 ```
 
 ### POST /auth/login
 Inicia sesión. Público.
 ```
 Body:    { "email": "...", "password": "..." }
-200:     { "token": "...", "usuario": { ... } }
+200:     { "token": "...", "user": { ... } }
 ```
 
-### GET /usuarios/me
+### GET /users/me
 Devuelve el usuario autenticado.
 ```
-200:     { "id", "email", "nombre", "suscripcion", "creado" }
+200:     { "id", "email", "name", "subscription", "created_at" }
 ```
 
 ---
 
 ## 2. Perfil y formulario inicial
 
-### POST /perfil
+### POST /profiles
 Crea el perfil tras el formulario inicial. Uno por usuario.
 ```
-Body:    { "edad", "sexo", "peso", "altura", "grasa_pct", "objetivo",
-           "deporte", "nivel", "dias_semana", "min_sesion", "material",
-           "prefs_dieta", "alergias" }
-201:     { "id", ...perfil }
+Body:    { "age", "sex", "weight", "height", "body_fat_pct", "goal",
+           "sport", "level", "days_per_week", "session_minutes", "equipment",
+           "diet_prefs", "allergies" }
+201:     { "id", ...profile }
 ```
 
-### GET /perfil/me
+### GET /profiles/me
 Devuelve el perfil del usuario.
 ```
-200:     { "id", "usuario_id", ...campos }
+200:     { "id", "user_id", ...campos }
 ```
 
-### PUT /perfil/me
+### PUT /profiles/me
 Actualiza el perfil (p. ej. cambia días disponibles o material).
 ```
 Body:    { ...campos a modificar }
-200:     { ...perfil actualizado }
+200:     { ...profile actualizado }
 ```
 
 ### Lesiones
 
 ```
-POST   /perfil/lesiones      Body: { "zona", "nota" }        201: { lesion }
-GET    /perfil/lesiones                                      200: [ lesiones ]
-DELETE /perfil/lesiones/{id}                                 204
+POST   /profiles/injuries    Body: { "area", "note" }        201: { injury }
+GET    /profiles/injuries                                     200: [ injuries ]
+DELETE /profiles/injuries/{id}                                204
 ```
 
 ---
 
 ## 3. Catálogos (biblioteca)
 
-### GET /ejercicios
+### GET /exercises
 Lista de ejercicios con filtros opcionales (query params).
 ```
-Query:   ?deporte=trail&material=casa&nivel=principiante&grupo=pierna
-200:     [ { "id", "nombre", "tipo", "grupo", "material", "deporte", "nivel", "video_url" } ]
+Query:   ?sport=trail&equipment=home&level=beginner&muscle_group=pierna
+200:     [ { "id", "name", "type", "muscle_group", "equipment", "sport", "level", "video_url" } ]
 ```
 
-### GET /ejercicios/{id}
+### GET /exercises/{id}
 ```
-200:     { ...ejercicio }
+200:     { ...exercise }
 ```
 
-### GET /recetas
+### GET /recipes
 Lista de recetas con filtros opcionales.
 ```
-Query:   ?etiquetas=vegetariano,sin_gluten&kcal_max=600
-200:     [ { "id", "nombre", "kcal", "proteina", "hidratos", "grasa", "etiquetas" } ]
+Query:   ?tags=vegetarian,gluten_free&kcal_max=600
+200:     [ { "id", "name", "kcal", "protein", "carbs", "fat", "tags" } ]
 ```
 
-### GET /recetas/{id}
+### GET /recipes/{id}
 ```
-200:     { ...receta, "raciones_base",
-             "alimentos": [ { "alimento": {...}, "cantidad_g", "nota" } ] }
+200:     { ...recipe, "base_servings",
+             "foods": [ { "food": {...}, "quantity_g", "note" } ] }
 ```
 
 > En el MVP 1 los catálogos se gestionan desde el **panel de administración web interno** (Rails), no hay CRUD público en esta API. Los alimentos y las recetas se crean/editan allí. El CRUD público (para el panel de entrenador) llega en MVP 4.
@@ -106,86 +106,86 @@ Query:   ?etiquetas=vegetariano,sin_gluten&kcal_max=600
 
 ## 4. Plan de entrenamiento
 
-### POST /planes-entreno/generar
+### POST /training-plans/generate
 Genera el plan de la semana a partir del perfil (llama al motor de reglas).
 ```
-Body:    { "semana": 1 }   (opcional; por defecto la siguiente)
-201:     { "id", "inicio", "semana", "estado",
-             "sesiones": [ { "id", "dia", "tipo", "duracion_min",
-               "ejercicios": [ { "sesion_ejercicio_id", "ejercicio": {...},
-                                 "series", "reps", "rpe", "descanso_seg", "orden" } ] } ] }
+Body:    { "week": 1 }   (opcional; por defecto la siguiente)
+201:     { "id", "starts_on", "week", "status",
+             "sessions": [ { "id", "day", "type", "duration_minutes",
+               "exercises": [ { "session_exercise_id", "exercise": {...},
+                                 "sets", "reps", "rpe", "rest_seconds", "position" } ] } ] }
 ```
 
-### GET /planes-entreno
+### GET /training-plans
 Lista los planes del usuario (historial).
 ```
-200:     [ { "id", "inicio", "semana", "estado" } ]
+200:     [ { "id", "starts_on", "week", "status" } ]
 ```
 
-### GET /planes-entreno/{id}
+### GET /training-plans/{id}
 Devuelve un plan completo con sus sesiones y ejercicios.
 ```
 200:     { ...plan con sesiones y ejercicios }
 ```
 
-### POST /sesion-ejercicios/{id}/sustituir
-Sustituye un ejercicio por otro equivalente (respeta material/nivel/lesiones). Sobrescribe la fila y registra un evento `SUSTITUCION`.
+### POST /session-exercises/{id}/substitute
+Sustituye un ejercicio por otro equivalente (respeta material/nivel/lesiones). Sobrescribe la fila y registra un evento `SUBSTITUTION`.
 ```
-Body:    { "ejercicio_id": "..." (opcional; si falta, el sistema propone uno),
-           "motivo": "..." (opcional: no_gusta / no_material / molestia_lesion / falta_tiempo / otro) }
-200:     { ...sesion_ejercicio actualizado, "sustitucion_id": "..." }
+Body:    { "exercise_id": "..." (opcional; si falta, el sistema propone uno),
+           "reason": "..." (opcional: disliked / no_equipment / injury / no_time / other) }
+200:     { ...session_exercise actualizado, "substitution_id": "..." }
 ```
 
 ---
 
 ## 5. Plan de nutrición
 
-### POST /planes-nutricion/generar
+### POST /nutrition-plans/generate
 Genera el plan nutricional de la semana (motor de reglas: kcal y macros objetivo + selección de recetas).
 ```
-Body:    { "semana": 1 }   (opcional)
-201:     { "id", "inicio", "semana", "kcal_obj", "proteina", "hidratos", "grasa",
-             "comidas": [ { "id", "dia", "tipo", "receta": {...} } ] }
+Body:    { "week": 1 }   (opcional)
+201:     { "id", "starts_on", "week", "target_kcal", "protein", "carbs", "fat",
+             "meals": [ { "id", "day", "type", "recipe": {...} } ] }
 ```
 
-### GET /planes-nutricion
+### GET /nutrition-plans
 ```
-200:     [ { "id", "inicio", "semana", "kcal_obj" } ]
-```
-
-### GET /planes-nutricion/{id}
-```
-200:     { ...plan con comidas }
+200:     [ { "id", "starts_on", "week", "target_kcal" } ]
 ```
 
-### POST /comidas/{id}/sustituir
-Sustituye la receta de una comida por otra compatible (respeta alergias y preferencias). Sobrescribe la fila y registra un evento `SUSTITUCION`.
+### GET /nutrition-plans/{id}
 ```
-Body:    { "receta_id": "..." (opcional; si falta, el sistema propone una),
-           "motivo": "..." (opcional: no_gusta / sin_ingredientes / otro) }
-200:     { ...comida actualizada, "sustitucion_id": "..." }
+200:     { ...plan con meals }
+```
+
+### POST /meals/{id}/substitute
+Sustituye la receta de una comida por otra compatible (respeta alergias y preferencias). Sobrescribe la fila y registra un evento `SUBSTITUTION`.
+```
+Body:    { "recipe_id": "..." (opcional; si falta, el sistema propone una),
+           "reason": "..." (opcional: disliked / missing_ingredients / other) }
+200:     { ...meal actualizada, "substitution_id": "..." }
 ```
 
 ---
 
 ## 6. Check-in y ajuste semanal
 
-### GET /checkins/preparar
-Devuelve el check-in **pre-rellenado** para bajar la fricción: `peso` de la última medida y `entrenos_hechos` calculado desde las sesiones marcadas. El frontend lo usa para pintar el formulario.
+### GET /checkins/prepare
+Devuelve el check-in **pre-rellenado** para bajar la fricción: `weight` de la última medida y `workouts_done` calculado desde las sesiones marcadas. El frontend lo usa para pintar el formulario.
 ```
-200:     { "semana", "peso": <última medida>, "entrenos_hechos": <calculado>,
-             "entrenos_programados": <n> }
+200:     { "week", "weight": <última medida>, "workouts_done": <calculado>,
+             "workouts_planned": <n> }
 ```
 
 ### POST /checkins
 Envía el check-in semanal. El servidor lo guarda, ejecuta el motor de reglas y devuelve el ajuste resultante. Puede desencadenar la regeneración de los planes de la siguiente semana (job async).
 ```
-Body (obligatorios): { "semana", "peso", "energia", "hambre", "sueno",
-                       "adherencia", "entrenos_hechos" }
-Body (opcionales):   { "digest_hinchazon" (0-3), "digest_transito" (1-7 Bristol),
-                       "rpe", "rendimiento", "molestias", "extras": {...} }
+Body (obligatorios): { "week", "weight", "energy", "hunger", "sleep",
+                       "adherence", "workouts_done" }
+Body (opcionales):   { "digest_bloating" (0-3), "digest_transit" (1-7 Bristol),
+                       "rpe", "performance", "discomfort", "extras": {...} }
 201:     { "checkin": { ...datos },
-             "ajuste": { "delta_kcal", "delta_volumen", "notas", "regla" } }
+             "adjustment": { "delta_kcal", "delta_volume", "notes", "rule" } }
 ```
 
 ### GET /checkins
@@ -194,62 +194,62 @@ Historial de check-ins.
 200:     [ { ...checkin } ]
 ```
 
-### GET /ajustes
+### GET /adjustments
 Historial de ajustes aplicados.
 ```
-200:     [ { "id", "checkin_id", "fecha", "delta_kcal", "delta_volumen", "notas", "regla" } ]
+200:     [ { "id", "checkin_id", "date", "delta_kcal", "delta_volume", "notes", "rule" } ]
 ```
 
-### GET /sustituciones
+### GET /substitutions
 Historial de sustituciones del usuario (depuración en MVP 1; señal de preferencia para la IA del MVP 3).
 ```
-Query:   ?tipo=ejercicio|comida&desde=2026-01-01
-200:     [ { "id", "tipo", "entidad_id", "original_id", "nuevo_id", "motivo", "origen", "fecha" } ]
+Query:   ?type=exercise|meal&from=2026-01-01
+200:     [ { "id", "type", "entity_id", "original_id", "new_id", "reason", "source", "created_at" } ]
 ```
 
 ---
 
 ## 7. Medidas y progreso
 
-### POST /medidas
+### POST /measurements
 Registra una medida (peso, % grasa, medidas corporales, foto).
 ```
-Body:    { "fecha", "peso", "grasa_pct", "medidas", "foto_url" }
-201:     { ...medida }
+Body:    { "date", "weight", "body_fat_pct", "measurements", "photo_url" }
+201:     { ...measurement }
 ```
 
-### GET /medidas
+### GET /measurements
 ```
-200:     [ { ...medida } ]
+200:     [ { ...measurement } ]
 ```
 
-### GET /progreso
+### GET /progress
 Series temporales para las gráficas de evolución (agrega peso, adherencia, rendimiento…).
 ```
-Query:   ?desde=2026-01-01&hasta=2026-03-01
-200:     { "peso": [ { "fecha", "valor" } ],
-             "adherencia": [ ... ],
-             "rendimiento": [ ... ],
-             "energia": [ ... ],
-             "digest_hinchazon": [ ... ],
-             "fibra_dia": [ ... ], "plantas_semana": [ ... ] }
+Query:   ?from=2026-01-01&to=2026-03-01
+200:     { "weight": [ { "date", "value" } ],
+             "adherence": [ ... ],
+             "performance": [ ... ],
+             "energy": [ ... ],
+             "digest_bloating": [ ... ],
+             "fiber_per_day": [ ... ], "plants_per_week": [ ... ] }
 ```
-> Las series de microbiota (`fibra_dia`, `plantas_semana`, fermentados) solo aparecen cuando hay dato. Ver `06-microbiota/`.
+> Las series de microbiota (`fiber_per_day`, `plants_per_week`, fermentados) solo aparecen cuando hay dato. Ver `06-microbiota/`.
 
 ---
 
 ## 8. Exportar a PDF
 
-### GET /planes-entreno/{id}/pdf
+### GET /training-plans/{id}/pdf
 Devuelve el plan de entrenamiento en PDF (o una URL de descarga).
 
-### GET /planes-nutricion/{id}/pdf
+### GET /nutrition-plans/{id}/pdf
 Devuelve el plan nutricional en PDF.
 
 ---
 
 ## Notas
 
-- **El motor de reglas vive en el backend**, detrás de los endpoints `/generar` y `POST /checkins`. El frontend no calcula nada: pide "genera" o "envío mi check-in" y recibe el resultado. La lógica concreta (fórmulas de calorías/macros, criterios de ajuste) se define en `05-reglas/motor-reglas.md` con el socio experto.
+- **El motor de reglas vive en el backend**, detrás de los endpoints `/generate` y `POST /checkins`. El frontend no calcula nada: pide "genera" o "envío mi check-in" y recibe el resultado. La lógica concreta (fórmulas de calorías/macros, criterios de ajuste) se define en `05-reglas/motor-reglas.md` con el socio experto.
 - **Subida de fotos:** en el MVP 1 puede resolverse con una URL ya subida a almacenamiento; el flujo de subida de archivos se detalla al cerrar el stack.
-- **Paginación:** los endpoints de listado (`GET /checkins`, `GET /medidas`, etc.) admitirán `?pagina=` y `?limite=` cuando el historial crezca.
+- **Paginación:** los endpoints de listado (`GET /checkins`, `GET /measurements`, etc.) admitirán `?page=` y `?limit=` cuando el historial crezca.

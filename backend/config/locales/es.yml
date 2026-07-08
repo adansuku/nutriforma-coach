@@ -1,0 +1,4 @@
+es:
+  errors:
+    not_authorized: "No tienes permiso para esta acción"
+    not_found: "No encontrado"

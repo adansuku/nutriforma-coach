@@ -30,9 +30,13 @@ gem "thruster", require: false
 # Cross-Origin Resource Sharing for the Expo mobile app
 gem "rack-cors"
 
-# Authentication: JWT issued by Rails
+# Authentication: JWT for the mobile API, classic session for the admin
 gem "devise"
 gem "devise-jwt"
+# Authorization: policy-based roles & permissions (API + admin)
+gem "pundit"
+# Locale data (Spanish translations for AR validations, etc.)
+gem "rails-i18n"
 
 # Background jobs
 gem "sidekiq"

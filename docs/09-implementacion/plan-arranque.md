@@ -33,11 +33,23 @@ El motor se implementa como **POROs puros** aislados, así que su lógica se pue
 5. Health check (`/up`) y esqueleto de monitorización (Sentry).
 6. Estructura de carpetas SOLID (services/, queries/, serializers/, dominio del motor aislado).
 
-### Fase 1 — Cuentas y perfil (no depende del motor)
-1. Modelos y migraciones: `USUARIO`, `PERFIL`, `LESION` (+ `ADMIN`).
-2. Auth JWT: `POST /auth/registro`, `POST /auth/login`, `GET /usuarios/me`.
-3. Perfil: `POST /perfil`, `GET /perfil/me`, `PUT /perfil/me`, endpoints de lesiones.
-4. Tests de request de todo lo anterior.
+### Fase 1 — Cuentas, autenticación, roles y perfil (no depende del motor)
+
+**Autenticación — dos mundos separados:**
+- **API (app móvil):** `devise` + `devise-jwt` → autenticación por **JWT** (sin sesiones ni cookies). Cumple `Authorization: Bearer <token>` del contrato.
+- **Admin web (Avo):** `devise` clásico por **sesión** para las cuentas `ADMIN`.
+
+**Roles y permisos:**
+- **Pundit** para autorización por políticas (policies), tanto en la API como en el admin.
+- Rol en `ADMIN` (`superadmin` / `operador`; futuro `entrenador` en MVP 4) y `suscripcion` en `USUARIO` (`free`/`pro`/`elite`) como base de permisos.
+- Gemas: `devise`, `devise-jwt`, `pundit`. (Alternativa evaluada y descartada por ahora: `rolify`/`cancancan` — Pundit es más explícito y encaja con la arquitectura SOLID.)
+
+**Pasos:**
+1. Instalar y configurar `devise` + `devise-jwt` (JWT para API) y `pundit`.
+2. Modelos y migraciones: `USUARIO`, `PERFIL`, `LESION`, `ADMIN` (con `rol`).
+3. Auth API: `POST /auth/registro`, `POST /auth/login`, `GET /usuarios/me`.
+4. Perfil: `POST /perfil`, `GET /perfil/me`, `PUT /perfil/me`, endpoints de lesiones.
+5. Políticas Pundit base y tests de request de todo lo anterior.
 
 ### Fase 2 — Catálogos y admin (no depende del motor)
 1. Modelos: `ALIMENTO`, `RECETA`, `RECETA_ALIMENTO`, `EJERCICIO` (con `estado`/`origen_ia`).
