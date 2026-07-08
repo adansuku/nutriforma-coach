@@ -24,11 +24,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Este repositorio contiene **solo documentación** (fase de preparación) — todavía no hay código, build, tests ni dependencias. El **stack ya está decidido** (ver abajo). La documentación es la fuente de verdad del producto y define las restricciones que cualquier implementación debe respetar.
 
+**Mensajes de cara al usuario — SIEMPRE por locale (i18n):**
+- Ningún texto visible para el usuario (errores de API, validaciones, textos del admin, notificaciones) se escribe hardcodeado en el código. Siempre vía **i18n** (`I18n.t`, locales en `config/locales/*.yml`).
+- **Locale por defecto: español** (`es`). La estructura debe permitir añadir más idiomas sin tocar el código.
+- Esto aplica también a los mensajes de gemas (devise, etc.): configurar sus locales.
+
 **Idioma — regla clave:**
-- **Código en inglés**: nombres de variables, clases, métodos, funciones y comentarios de código.
+- **Todo el código en inglés**: clases, modelos, controladores, tablas, columnas, variables, métodos. Sin excepciones de dominio.
+- **Los comentarios del código SIEMPRE en inglés** (incluidos los comentarios en archivos de configuración y locales).
+- **La API en inglés**: rutas y JSON (`/profiles`, `subscription`, `days_per_week`…). El contrato de API y el esquema de BD en `docs/` están redactados en inglés en consecuencia.
 - **Commits en inglés**: mensajes de commit (Conventional Commits).
-- **Documentación en español**: todo `docs/`, este `CLAUDE.md` y los textos de negocio/producto.
-- **Excepción — dominio de negocio**: las entidades y campos del dominio ya están definidos en español en el esquema y la API (`PERFIL`, `RECETA`, `CHECKIN`, `objetivo`, `dias_semana`, endpoints como `/planes-entreno`…). Se **respetan en español** por coherencia con la documentación y el contrato de API ya publicado; el idioma inglés aplica al resto del código (lógica, helpers, servicios, tests, infraestructura).
+- **Documentación de negocio/producto en español**: la narrativa de `docs/` (documento maestro, motor de reglas, microbiota, diseño…) y este `CLAUDE.md`. Los **identificadores técnicos** que aparezcan en esos docs (nombres de tablas, columnas, endpoints) van en inglés aunque el texto que los rodea esté en español.
 
 ## Diseño y UX (principio de producto)
 
@@ -42,6 +48,11 @@ El diseño es un diferenciador, no un extra. Toda interfaz de la app debe ser **
 - **Async:** Sidekiq + Redis. **Auth:** JWT emitido por Rails. **Pagos:** Stripe. **PDF:** Grover/Prawn. **IA (MVP 3):** API de Claude vía gema `anthropic`.
 - **Ingeniería:** Docker (+ compose en dev), RSpec + FactoryBot + SimpleCov, CI/CD con GitHub Actions + Kamal (deploy Docker a VPS), monitorización con Sentry + APM + logs estructurados desde el inicio.
 - Detalle y justificación en `docs/04-stack/stack-tecnologico.md`. Hay un skill `rails-expert` disponible para el trabajo de Rails.
+
+## Desarrollo local
+
+- **El backend Rails se levanta SIEMPRE en el puerto `5002`** (`bin/rails server -p 5002`). No usar el 3000 por defecto.
+- Servicios de docker-compose en puertos no estándar: Postgres `5433`, Redis `6381` (para no colisionar con otras apps locales).
 
 ## Estructura del repositorio (monorepo)
 
