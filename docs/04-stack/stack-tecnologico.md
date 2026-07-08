@@ -26,7 +26,13 @@ Este documento cierra el stack de desarrollo. A partir de aquí, el esquema de B
 | **Almacenamiento de ficheros** | **Active Storage** (fotos de progreso, PDFs) sobre S3 / almacenamiento compatible | Nativo de Rails; `foto_url` y los PDF se resuelven con URLs firmadas. |
 | **PDF** | **Grover** (Puppeteer bajo Ruby, HTML→PDF) o **Prawn** | Grover da fidelidad de diseño reutilizando plantillas HTML; Prawn si se prefiere sin Chromium. Para `GET /planes-*/{id}/pdf`. |
 | **Pagos** | **Stripe** (gema oficial) | Modelo freemium (Free / PRO 19,99 € / ELITE 29,99 €). Ver nota sobre comisiones. |
-| **IA (MVP 3)** | **API de Claude** vía gema `anthropic` | Chat de coaching. Se consume igual de bien desde Ruby; no requiere segundo runtime. |
+| **Admin (web)** | **Avo** + **Tailwind**, en Rails/ERB | Panel de administración moderno y rápido de montar para catálogos, suscripciones, soporte y revisión de contenido IA. Es el único frontend en ERB; la app de usuario va en Expo. |
+| **IA (MVP 3)** | **API de Claude** vía gema `anthropic` | Chat de coaching + generación/enriquecimiento de catálogo con revisión humana. |
+| **Contenedores** | **Docker** + `docker-compose` (dev) | Entorno reproducible (app + Postgres + Redis) desde el día 1. Rails 8 genera el `Dockerfile` de producción. |
+| **Tests** | **RSpec** + FactoryBot + SimpleCov + Shoulda | Unitarios, de integración y de regresión. El motor de reglas (POROs) se testea exhaustivamente sin BD. |
+| **CI/CD** | **GitHub Actions** + **Kamal** (deploy Docker) | Lint + tests + seguridad en cada push; despliegue automatizado a VPS. |
+| **Hosting** | **VPS** (p. ej. Hetzner) vía Kamal | Control total, sin lock-in, muy barato al escalar. Docker nativo. |
+| **Monitorización** | **Sentry** (errores) + APM + logs estructurados + health checks | Visibilidad desde el primer deploy. |
 
 ## Decisiones razonadas
 
@@ -63,6 +69,48 @@ Además del chat coach, la IA (API de Claude, gema `anthropic`) se usará como *
 
 Trazabilidad: el contenido generado por IA se marca en la BD (`origen_ia`, `estado`) para distinguirlo del curado manualmente. Ver `02-datos/esquema-bd.md`. Se prepara el modelo de datos desde ahora, pero la capacidad se activa en el MVP 3.
 
+## Ingeniería y calidad
+
+Decisiones transversales para que el proyecto sea escalable, mantenible y "digno de presentar" desde el inicio.
+
+### Arquitectura (SOLID, con mesura)
+
+- **Controladores finos**: solo orquestan; nada de lógica de negocio.
+- **Service objects** para casos de uso (`GenerarPlanEntreno`, `ProcesarCheckin`, `SustituirComida`…).
+- **Dominio en POROs puros**: el motor de reglas (`05-reglas/`) no depende de Rails ni de Active Record → testeable en aislamiento y portable.
+- **Query objects** para consultas complejas (series de `/progreso`, historial).
+- **Serializers** para las respuestas de la API (contrato estable, ver `03-api/`).
+- SOLID aplicado con criterio, sin sobre-ingeniería: se introduce una abstracción cuando hay un motivo real, no por defecto.
+
+### Contenedores
+
+- `Dockerfile` de producción (generado por Rails 8) + `docker-compose.yml` de desarrollo con app + Postgres + Redis. Onboarding = `docker compose up`.
+
+### Tests (obligatorios, no opcionales)
+
+- **RSpec** + **FactoryBot** (fixtures) + **SimpleCov** (cobertura) + **Shoulda Matchers**.
+- **Unitarios**: modelos, service objects y, sobre todo, el motor de reglas (cobertura exhaustiva de R1–R11 y de las fórmulas).
+- **De integración/request**: los endpoints del contrato de API.
+- **De regresión**: cada bug corregido añade su test que reproduce el fallo.
+- Objetivo de cobertura razonable y verificado en CI (no un número por vanidad).
+
+### CI/CD
+
+- **GitHub Actions** en cada push/PR: RuboCop (lint), Brakeman (seguridad), `bundle audit` (dependencias), y toda la suite RSpec. El merge exige verde.
+- **Kamal** para el despliegue: build de la imagen Docker y deploy a VPS con zero-downtime. Entornos de *staging* y *producción*.
+
+### Monitorización (desde el primer deploy)
+
+- **Sentry** para captura de errores (backend y app).
+- **APM** de rendimiento (peticiones lentas, N+1) y **logs estructurados** (JSON).
+- **Health checks** (`/up` de Rails 8) para el orquestador y los uptime checks.
+
+### Calidad de repositorio
+
+- **RuboCop** con configuración consensuada; **Brakeman** en CI.
+- README con arranque en un comando, estructura de carpetas documentada y convenciones (esta misma doc + `CLAUDE.md`).
+- Conventional Commits (ver `CLAUDE.md`).
+
 ## Nota sobre comisiones de pago (impacta la estrategia móvil)
 
 Con PRO a 19,99 €/mes:
@@ -76,10 +124,10 @@ A 1.000 suscriptores PRO, la diferencia es del orden de **~31.000 €/año**. Re
 
 | Escenario | Coste mensual aproximado |
 |---|---|
-| MVP (<100 usuarios) | ~10–20 € (hosting Rails + Postgres + Redis en un PaaS tipo Render/Railway/Fly, o VPS) |
-| ~1.000 usuarios | ~60–90 € + comisiones de pago (~3 % del revenue) |
+| MVP (<100 usuarios) | ~5–15 € (VPS Hetzner con app + Postgres + Redis vía Kamal/Docker; Sentry en plan gratuito) |
+| ~1.000 usuarios | ~40–70 € (VPS mayor + backups) + comisiones de pago (~3 % del revenue) |
 
-Muy por debajo del margen de un puñado de suscriptores PRO. El coste de la IA del MVP 3 (Claude Haiku para chat de coaching) es del orden de céntimos por usuario/mes.
+Muy por debajo del margen de un puñado de suscriptores PRO. El VPS con Kamal es más barato que un PaaS al escalar, a cambio de algo más de operación (mitigada por Docker + monitorización). El coste de la IA del MVP 3 (Claude Haiku para chat de coaching) es del orden de céntimos por usuario/mes.
 
 ## Riesgos y mitigaciones
 
@@ -87,3 +135,5 @@ Muy por debajo del margen de un puñado de suscriptores PRO. El coste de la IA d
 - **Redis como pieza extra a mantener:** aceptado a cambio de la madurez de Sidekiq. Alternativa si se quiere minimizar dependencias: Solid Queue (jobs sobre Postgres, nativo de Rails 8).
 - **Grover requiere Chromium en el contenedor:** si el hosting lo complica, Prawn es el reemplazo sin navegador.
 - **Reglas de Apple sobre pago web:** en movimiento (DMA/litigios). Riesgo bajo para lanzamiento en España/UE; RevenueCat es el plan B previsto.
+- **Operación del VPS (Kamal):** más ops que un PaaS (backups, actualizaciones, seguridad del host). Mitigado por Docker + monitorización + health checks; si el equipo prefiere cero-ops, un PaaS (Render/Fly) es el repliegue con el mismo `Dockerfile`.
+- **Sobre-ingeniería:** el riesgo opuesto a no tener arquitectura. Regla: introducir patrones (service objects, query objects) cuando resuelven un problema real del MVP, no de forma preventiva.

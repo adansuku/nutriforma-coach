@@ -22,8 +22,18 @@ El diseño es un diferenciador, no un extra. Toda interfaz de la app debe ser **
 
 - **Backend:** Rails 8 (modo API) + PostgreSQL + Active Record.
 - **App móvil:** Expo / React Native (TypeScript); exporta a web si hace falta.
+- **Admin web:** Avo + Tailwind en Rails/ERB (único frontend en ERB).
 - **Async:** Sidekiq + Redis. **Auth:** JWT emitido por Rails. **Pagos:** Stripe. **PDF:** Grover/Prawn. **IA (MVP 3):** API de Claude vía gema `anthropic`.
+- **Ingeniería:** Docker (+ compose en dev), RSpec + FactoryBot + SimpleCov, CI/CD con GitHub Actions + Kamal (deploy Docker a VPS), monitorización con Sentry + APM + logs estructurados desde el inicio.
 - Detalle y justificación en `docs/04-stack/stack-tecnologico.md`. Hay un skill `rails-expert` disponible para el trabajo de Rails.
+
+## Convenciones de ingeniería
+
+- **Arquitectura:** controladores finos, **service objects** para casos de uso, **POROs puros** para el dominio (el motor de reglas no depende de Rails), query objects para consultas complejas, serializers para la API. SOLID **con mesura** — una abstracción cuando hay motivo real, nunca preventiva ni por postureo.
+- **Tests obligatorios:** RSpec para todo código de producto. El motor de reglas se cubre exhaustivamente. Cada bug corregido añade su test de regresión. Sin tests no se da por hecha una funcionalidad.
+- **Todo dockerizado**; el proyecto arranca con `docker compose up`.
+- **CI en verde para mergear:** RuboCop + Brakeman + bundle audit + RSpec.
+- **Calidad de repo:** estructura limpia y documentada, README con arranque en un comando. El repo debe ser presentable en todo momento.
 
 ## Estructura de la documentación
 
