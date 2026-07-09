@@ -1,0 +1,29 @@
+# Development overlay — adds the Rails app with the source BIND-MOUNTED so code
+# changes are live inside the container without rebuilding the image. Rebuild
+# only when the Gemfile changes.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+services:
+  web:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "5002:5002"
+    environment:
+      RAILS_ENV: development
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432          # inside the compose network, db uses 5432
+      DATABASE_USER: nutriforma
+      DATABASE_PASSWORD: nutriforma
+      DATABASE_NAME: nutriforma_development
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      # Bind-mount the source for hot reload (no rebuild on code changes).
+      # Gems live in /usr/local/bundle (outside /rails), so they survive the
+      # mount without a separate volume.
+      - ./backend:/rails
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy

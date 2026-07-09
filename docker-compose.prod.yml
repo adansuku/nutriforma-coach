@@ -1,0 +1,24 @@
+# Production overlay — builds the optimized image (no bind-mount, no dev gems)
+# and runs the app. Real deploys use Kamal; this is for local prod-like runs.
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up
+services:
+  web:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile      # the production Dockerfile
+    ports:
+      - "5002:5002"
+    environment:
+      RAILS_ENV: production
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_USER: nutriforma
+      DATABASE_PASSWORD: nutriforma
+      DATABASE_NAME: nutriforma_production
+      REDIS_URL: redis://redis:6379/0
+      # RAILS_MASTER_KEY must be provided at run time (never committed).
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy

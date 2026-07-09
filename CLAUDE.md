@@ -51,8 +51,18 @@ El diseño es un diferenciador, no un extra. Toda interfaz de la app debe ser **
 
 ## Desarrollo local
 
-- **El backend Rails se levanta SIEMPRE en el puerto `5002`** (`bin/rails server -p 5002`). No usar el 3000 por defecto.
-- Servicios de docker-compose en puertos no estándar: Postgres `5433`, Redis `6381` (para no colisionar con otras apps locales).
+- **Todo el entorno de dev corre en Docker** (Rails + Postgres + Redis) para que el servidor sea estable y no se caiga. Arranque:
+  ```
+  bin/dev            # levanta todo (Rails en :5002, con recarga en caliente)
+  bin/dev up -d      # en segundo plano
+  bin/dev down       # parar
+  bin/dev logs -f web
+  ```
+  `bin/dev` es un atajo de `docker compose -f docker-compose.yml -f docker-compose.dev.yml`.
+- **Compose por entornos:** `docker-compose.yml` (base: Postgres+Redis) + overlay `docker-compose.dev.yml` (Rails con **bind-mount**, sin rebuild al editar código; solo rebuild si cambia el `Gemfile`) o `docker-compose.prod.yml`.
+- **Puerto del backend: `5002`** siempre (no el 3000). Postgres `5433`, Redis `6381` en el host (no estándar, para no colisionar con otras apps Rails locales).
+- Comandos dentro del contenedor: `bin/dev exec web bin/rails …` (p. ej. `bin/dev exec web bin/rails db:seed`).
+- El admin del backend está en `http://localhost:5002/admin` (seed: `admin@nutriforma.dev` / `adminpass123`).
 
 ## Estructura del repositorio (monorepo)
 

@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1
+# Development image for Nutriforma backend. Unlike the production Dockerfile,
+# this keeps build tools and dev/test gems, and expects the source to be
+# bind-mounted for hot reload (see docker-compose.dev.yml).
+
+ARG RUBY_VERSION=3.3.0
+FROM docker.io/library/ruby:$RUBY_VERSION-slim
+
+WORKDIR /rails
+
+# System packages: build tools + postgres client + node (for tailwind) + git.
+RUN apt-get update -qq && \
+    apt-get install --no-install-recommends -y \
+      build-essential curl git libpq-dev postgresql-client && \
+    rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+# Install gems first (cached layer). The full source is bind-mounted at runtime.
+COPY Gemfile Gemfile.lock ./
+RUN bundle install
+
+EXPOSE 5002
+
+# Default command: prepare the DB and boot the server on 5002.
+CMD ["bash", "-c", "bin/rails db:prepare && bin/rails tailwindcss:build && bin/rails server -b 0.0.0.0 -p 5002"]

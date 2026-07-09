@@ -1,8 +1,9 @@
-# Entorno de desarrollo de Nutriforma.
-# Puertos no estándar para no colisionar con otras apps Rails locales:
-#   Postgres -> 5433 (estándar 5432)
-#   Redis    -> 6381 (estándar 6379; 6380 ya estaba ocupado en la máquina)
-# Arranque: docker compose up -d
+# Nutriforma — base services shared by every environment (Postgres + Redis).
+# Overlay an environment file for the app server:
+#   dev : docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+#   prod: docker compose -f docker-compose.yml -f docker-compose.prod.yml up
+# Non-standard host ports to avoid clashing with other local Rails apps:
+#   Postgres -> 5433 · Redis -> 6381
 services:
   db:
     image: postgres:16
