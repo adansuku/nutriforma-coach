@@ -1,0 +1,89 @@
+# =============================================================================
+# Motor de reglas de Nutriforma — PARÁMETROS EDITABLES
+# =============================================================================
+# Este archivo concentra TODOS los valores que el socio experto puede ajustar
+# (docs/05-reglas/motor-reglas.md §5). La lógica del motor solo LEE de aquí; no
+# hay números mágicos en el código. Cambiar un valor aquí cambia el motor sin
+# tocar Ruby. Ver app/domain/rules/config.rb.
+#
+# Referencias científicas en docs/05-reglas/motor-reglas.md.
+# =============================================================================
+
+calories:
+  # Fórmula de metabolismo basal por defecto cuando NO hay % de grasa.
+  # (Katch-McArdle se usa automáticamente si el perfil informa body_fat_pct.)
+  bmr_default_formula: mifflin_st_jeor
+  # Factor de gasto de vida diaria (NEAT) sobre el BMR.
+  neat_factor: 1.3
+  # METs por tipo de sesión (para estimar el gasto del ejercicio).
+  mets:
+    run_easy: 9.0
+    run_quality: 11.0
+    trail: 10.0
+    strength: 5.0
+  # Suelo de seguridad: disponibilidad energética mínima (kcal/kg masa magra).
+  min_energy_availability: 30
+  # Déficit máximo aplicable por el motor (fracción del gasto).
+  max_deficit_pct: 0.25
+
+# Ajuste calórico por objetivo (fracción sobre el gasto total).
+# Negativo = déficit, positivo = superávit.
+goal_energy_adjustment:
+  lose_fat:    -0.20   # rango −0.15..−0.25
+  strength:     0.10   # rango  0.05.. 0.20 (según nivel)
+  performance:  0.0
+  health:       0.0
+  rehab:        0.0
+
+# Proteína objetivo (g por kg de peso corporal).
+protein_g_per_kg:
+  default:   1.6
+  lose_fat:  2.2    # banda alta en déficit
+  strength:  1.9
+  endurance: 1.6    # trail / road
+
+# Grasa: fracción de las calorías y suelo por kg.
+fat:
+  pct_of_calories: 0.25
+  min_g_per_kg: 0.6
+
+# Hidratos: bandas g/kg por carga semanal (el resto de kcal, validado aquí).
+carbs_g_per_kg:
+  light:    [3, 5]    # fuerza o <1 h/día
+  moderate: [5, 7]    # ~1 h/día
+  high:     [6, 10]   # 1-3 h/día resistencia
+
+# Periodización de hidratos: delta g/kg en día alto vs bajo.
+carb_periodization:
+  high_day_delta: 1.5
+  low_day_delta: -1.5
+
+# Reglas de ajuste del check-in (R1–R11). Cada umbral es editable.
+checkin:
+  trend_weeks: 2                 # ventana para la tendencia de peso
+  adherence_threshold: 80        # % de adherencia "alta"
+  stall_rate_pct_per_week: -0.25 # por encima de esto en déficit = estancado
+  fast_loss_rate_pct_per_week: -1.25
+  calorie_adjust_pct: 0.075      # magnitud del ajuste (7.5% ≈ banda 5-10%)
+  max_calorie_adjust_pct: 0.10
+  hysteresis_weeks: 2            # espera entre ajustes del mismo signo
+  diet_break_weeks: 10           # déficit continuado que dispara diet break
+  fatigue_energy_max: 2          # energía ≤ esto
+  fatigue_sleep_max: 2           # + sueño ≤ esto → reducir volumen
+  fatigue_volume_reduction: 0.25 # 25%
+  deload_rpe_min: 8
+  deload_performance_max: 2
+  low_completion_ratio: 0.7      # entrenos_hechos/programados < esto
+
+# Generación de entrenamiento.
+training:
+  polarized_easy_ratio: 0.8      # 80/20
+  weekly_volume_increase_max: 0.10
+  long_run_increase_max: 0.10    # sobre la más larga de los últimos 30 días
+  deload_every_weeks: 4
+  strength_sessions_for_runners: 2
+  # Series/reps/RPE por nivel (plantillas de sesión de fuerza).
+  strength_by_level:
+    beginner:     { sets: [1, 3], rpe: [6, 7] }
+    intermediate: { sets: [3, 4], rpe: [7, 8] }
+    advanced:     { sets: [3, 5], rpe: [7, 9] }

@@ -1,0 +1,76 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe Rules::AdjustmentEngine do
+  def context(overrides = {})
+    defaults = {
+      goal: "lose_fat", adherence: 5, adherence_pct: 90,
+      weight_trend_pct: -0.6, energy: 3, hunger: 3, sleep: 3, rpe: 6, performance: 3,
+      digest_bloating: 0, digest_transit: 4,
+      weeks_in_deficit: 3, weeks_since_last_adjustment: 3,
+      workouts_done: 4, workouts_planned: 4
+    }
+    Rules::CheckinContext.new(**defaults.merge(overrides))
+  end
+
+  def rule_of(ctx)
+    described_class.new(ctx).call.rule
+  end
+
+  describe "individual rules" do
+    it "R1 fires on a stall in a deficit with high adherence" do
+      adj = described_class.new(context(weight_trend_pct: -0.1)).call
+      expect(adj.rule).to eq("R1")
+      expect(adj.delta_kcal_pct).to be < 0
+    end
+
+    it "R2 fires (and blocks calorie changes) on low adherence" do
+      adj = described_class.new(context(adherence_pct: 60, weight_trend_pct: -0.1)).call
+      expect(adj.rule).to eq("R2")
+      expect(adj.delta_kcal_pct).to eq(0.0)
+    end
+
+    it "R3 fires when losing too fast" do
+      expect(rule_of(context(weight_trend_pct: -1.5))).to eq("R3")
+    end
+
+    it "R7 fires on fatigue (low energy + low sleep)" do
+      adj = described_class.new(context(energy: 2, sleep: 2)).call
+      expect(adj.rule).to eq("R7")
+      expect(adj.delta_volume_pct).to be < 0
+    end
+
+    it "R10 fires on poor digestion" do
+      expect(rule_of(context(weight_trend_pct: -0.6, digest_bloating: 3, adherence_pct: 90))).to eq("R10")
+    end
+
+    it "returns a no-op when nothing applies" do
+      adj = described_class.new(context(weight_trend_pct: -0.6)).call
+      expect(adj.applied?).to be(false)
+    end
+  end
+
+  describe "meta-rules" do
+    it "prioritizes recovery (R7) over calorie rules (R1)" do
+      # Both fatigue and stall conditions hold; recovery must win.
+      ctx = context(energy: 2, sleep: 2, weight_trend_pct: -0.1)
+      expect(rule_of(ctx)).to eq("R7")
+    end
+
+    it "prioritizes low adherence (R2) over calorie changes" do
+      ctx = context(adherence_pct: 50, weight_trend_pct: -0.1)
+      expect(rule_of(ctx)).to eq("R2")
+    end
+
+    it "caps the calorie delta at the configured maximum" do
+      adj = described_class.new(context(weight_trend_pct: -0.1)).call
+      expect(adj.delta_kcal_pct.abs).to be <= 0.10
+    end
+
+    it "respects hysteresis (no R1 right after an adjustment)" do
+      ctx = context(weight_trend_pct: -0.1, weeks_since_last_adjustment: 0)
+      expect(rule_of(ctx)).not_to eq("R1")
+    end
+  end
+end

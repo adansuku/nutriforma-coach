@@ -2,3 +2,15 @@ es:
   errors:
     not_authorized: "No tienes permiso para esta acción"
     not_found: "No encontrado"
+  rules:
+    adjustments:
+      r1: "Tu peso se ha estancado y estás cumpliendo bien: bajamos un poco las calorías."
+      r2: "Esta semana la adherencia ha bajado. Antes de tocar el plan, vamos a simplificarlo para que te sea más fácil seguirlo."
+      r3: "Estás perdiendo peso demasiado rápido: subimos las calorías para cuidar tu masa muscular."
+      r4: "Ajustamos las calorías para que tu progreso de fuerza vaya al ritmo adecuado."
+      r5: "Notamos que pasas hambre: mantenemos las calorías pero subimos proteína y fibra para que te sacies mejor."
+      r6: "Llevas tiempo en déficit: una semana a mantenimiento te ayudará a recuperar y seguir progresando."
+      r7: "Vienes con poca energía y mal descanso: bajamos el volumen de entreno esta semana para que te recuperes."
+      r8: "Mucho esfuerzo y rendimiento a la baja: toca una semana de descarga."
+      r9: "Vemos que no te da tiempo a completar los entrenos: ajustamos el plan a los días que de verdad entrenas."
+      r10: "Tu digestión no ha ido fina: cambiamos algunas recetas para que te siente mejor."
