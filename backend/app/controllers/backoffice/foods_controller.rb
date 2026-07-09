@@ -1,0 +1,68 @@
+# frozen_string_literal: true
+
+module Backoffice
+  # Food catalog management.
+  class FoodsController < BaseController
+    before_action :set_food, only: %i[edit update destroy]
+
+    def index
+      @filter = params[:filter]
+      @foods = filtered_foods.order(:name)
+    end
+
+    def new
+      @food = Food.new(status: "draft")
+    end
+
+    def edit; end
+
+    def create
+      @food = Food.new(food_params)
+      if @food.save
+        redirect_to backoffice_foods_path, notice: "Alimento creado."
+      else
+        render :new, status: :unprocessable_entity
+      end
+    end
+
+    def update
+      if @food.update(food_params)
+        redirect_to backoffice_foods_path, notice: "Alimento actualizado."
+      else
+        render :edit, status: :unprocessable_entity
+      end
+    end
+
+    def destroy
+      @food.destroy
+      redirect_to backoffice_foods_path, notice: "Alimento eliminado."
+    end
+
+    private
+
+    def set_food
+      @food = Food.find(params[:id])
+    end
+
+    def filtered_foods
+      case @filter
+      when "published" then Food.published
+      when "draft" then Food.draft
+      else Food.all
+      end
+    end
+
+    def food_params
+      permitted = params.require(:food).permit(
+        :name, :source, :source_ref, :kcal_100g, :protein_100g, :carbs_100g,
+        :fat_100g, :fiber_100g, :household_unit, :status, allergens: [], tags: []
+      )
+      %i[allergens tags].each do |key|
+        next unless permitted[key].is_a?(Array)
+
+        permitted[key] = permitted[key].join(",").split(",").map(&:strip).reject(&:blank?)
+      end
+      permitted
+    end
+  end
+end

@@ -1,0 +1,31 @@
+# frozen_string_literal: true
+
+module Backoffice
+  # User support: list, view profile/progress, change subscription.
+  class UsersController < BaseController
+    before_action :set_user, only: %i[show subscription]
+
+    def index
+      @users = User.order(created_at: :desc)
+    end
+
+    def show
+      @profile = @user.profile
+      @recent_checkins = @user.checkins.order(week: :desc).limit(5)
+    end
+
+    def subscription
+      if @user.update(subscription: params.require(:user).require(:subscription))
+        redirect_to backoffice_user_path(@user), notice: "Suscripción actualizada."
+      else
+        redirect_to backoffice_user_path(@user), alert: "No se pudo actualizar."
+      end
+    end
+
+    private
+
+    def set_user
+      @user = User.find(params[:id])
+    end
+  end
+end

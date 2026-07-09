@@ -1,14 +1,14 @@
 <% nav = [
   { path: backoffice_recipes_path, title: "Recetas",   on: controller_name == "recipes",
     icon: '<path d="M5 3h14v13a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V3z"/><path d="M9 3v9M15 3v9"/>' },
-  { path: "#", title: "Alimentos", on: false,
+  { path: backoffice_foods_path, title: "Alimentos", on: controller_name == "foods",
     icon: '<path d="M12 3c4 0 7 3 7 7 0 5-4 11-7 11S5 15 5 10c0-4 3-7 7-7z"/><path d="M12 3c1.5 2 1.5 4 0 6"/>' },
-  { path: "#", title: "Ejercicios", on: false,
+  { path: backoffice_exercises_path, title: "Ejercicios", on: controller_name == "exercises",
     icon: '<path d="M3 12h3M18 12h3M6 8v8M18 8v8M9 12h6"/>' },
-  { path: "#", title: "Usuarios", on: false,
+  { path: backoffice_users_path, title: "Usuarios", on: controller_name == "users",
     icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>' },
-  { path: "#", title: "Progreso", on: false,
-    icon: '<path d="M4 19V5M4 19h16M8 14l3-3 3 2 4-5"/>' }
+  { path: backoffice_ai_review_path, title: "Revisar IA", on: controller_name == "ai_review",
+    icon: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' }
 ] %>
 
 <nav class="sticky top-0 h-screen flex flex-col items-center gap-1.5 py-5"

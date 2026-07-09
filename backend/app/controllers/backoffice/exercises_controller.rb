@@ -1,0 +1,63 @@
+# frozen_string_literal: true
+
+module Backoffice
+  # Exercise catalog management.
+  class ExercisesController < BaseController
+    before_action :set_exercise, only: %i[edit update destroy]
+
+    def index
+      @filter = params[:filter]
+      @exercises = filtered_exercises.order(:name)
+    end
+
+    def new
+      @exercise = Exercise.new(status: "draft")
+    end
+
+    def edit; end
+
+    def create
+      @exercise = Exercise.new(exercise_params)
+      if @exercise.save
+        redirect_to backoffice_exercises_path, notice: "Ejercicio creado."
+      else
+        render :new, status: :unprocessable_entity
+      end
+    end
+
+    def update
+      if @exercise.update(exercise_params)
+        redirect_to backoffice_exercises_path, notice: "Ejercicio actualizado."
+      else
+        render :edit, status: :unprocessable_entity
+      end
+    end
+
+    def destroy
+      @exercise.destroy
+      redirect_to backoffice_exercises_path, notice: "Ejercicio eliminado."
+    end
+
+    private
+
+    def set_exercise
+      @exercise = Exercise.find(params[:id])
+    end
+
+    def filtered_exercises
+      case @filter
+      when "published" then Exercise.published
+      when "draft" then Exercise.draft
+      when "trail", "road", "strength" then Exercise.where(sport: @filter)
+      else Exercise.all
+      end
+    end
+
+    def exercise_params
+      params.require(:exercise).permit(
+        :name, :type, :muscle_group, :equipment, :sport, :level,
+        :video_url, :image_url, :status
+      )
+    end
+  end
+end

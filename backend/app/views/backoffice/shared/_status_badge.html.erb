@@ -1,0 +1,5 @@
+<% published = status == "published" %>
+<span class="text-[11.5px] font-bold px-3 py-[5px] rounded-full"
+      style="<%= published ? 'background: var(--color-green); color: #08130c' : 'background: var(--color-draft); color: #fff' %>">
+  <%= published ? "Publicado" : "Borrador" %>
+</span>

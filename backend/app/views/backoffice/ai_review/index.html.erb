@@ -1,0 +1,28 @@
+<% content_for :title, "Revisar IA · Nutriforma" %>
+
+<header class="mb-8">
+  <h1 class="text-[40px] font-extrabold tracking-tight">Revisar contenido IA</h1>
+  <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-mute)">
+    Recetas y ejercicios generados por IA, pendientes de tu aprobación antes de publicarse
+  </p>
+</header>
+
+<% total = @recipes.size + @exercises.size %>
+<% if total.zero? %>
+  <div class="bg-white rounded-[22px] p-12 text-center max-w-2xl" style="box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)">
+    <div class="text-[40px] mb-3">✓</div>
+    <h2 class="text-[20px] font-bold">Nada pendiente de revisar</h2>
+    <p class="mt-2" style="color: var(--color-ink-mute)">
+      Cuando la IA genere recetas o ejercicios (MVP 3), aparecerán aquí como borradores para que los apruebes.
+    </p>
+  </div>
+<% else %>
+  <div class="grid gap-6" style="grid-template-columns: repeat(auto-fill, minmax(240px, 1fr))">
+    <% @recipes.each do |r| %>
+      <%= link_to r.name, edit_backoffice_recipe_path(r), class: "block bg-white rounded-[18px] p-5 font-semibold", style: "box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)" %>
+    <% end %>
+    <% @exercises.each do |e| %>
+      <%= link_to e.name, edit_backoffice_exercise_path(e), class: "block bg-white rounded-[18px] p-5 font-semibold", style: "box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)" %>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,73 @@
+<% content_for :title, "#{@user.name} · Nutriforma" %>
+
+<%= render "backoffice/shared/flash" %>
+
+<header class="mb-7">
+  <%= link_to "← Usuarios", backoffice_users_path, class: "text-[13px] font-semibold", style: "color: var(--color-ink-mute)" %>
+  <div class="flex items-center gap-3 mt-2">
+    <h1 class="text-[36px] font-extrabold tracking-tight"><%= @user.name.presence || "Usuario" %></h1>
+    <%= render "backoffice/shared/subscription_badge", subscription: @user.subscription %>
+  </div>
+  <p class="text-[14px] mt-1" style="color: var(--color-ink-mute)"><%= @user.email %></p>
+</header>
+
+<div class="grid md:grid-cols-2 gap-5 max-w-4xl">
+  <!-- Subscription control -->
+  <div class="bg-white rounded-[22px] p-6" style="box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)">
+    <h2 class="text-[15px] font-bold mb-4">Suscripción</h2>
+    <%= form_with url: subscription_backoffice_user_path(@user), method: :patch, class: "flex gap-3 items-end" do |f| %>
+      <div class="flex flex-col gap-1.5 flex-1">
+        <%= f.label "user_subscription", "Plan", class: "text-[13px] font-semibold" %>
+        <%= f.select "user[subscription]", [["Gratis","free"],["Pro","pro"],["Elite","elite"]],
+              { selected: @user.subscription },
+              class: "w-full px-4 py-3 rounded-xl text-[15px] outline-none focus:ring-2",
+              style: "background: var(--color-inset)" %>
+      </div>
+      <%= f.submit "Guardar", class: "btn-primary border-0" %>
+    <% end %>
+  </div>
+
+  <!-- Profile -->
+  <div class="bg-white rounded-[22px] p-6" style="box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)">
+    <h2 class="text-[15px] font-bold mb-4">Perfil</h2>
+    <% if @profile %>
+      <dl class="grid grid-cols-2 gap-y-2.5 text-[14px]">
+        <% {
+          "Objetivo" => @profile.goal, "Deporte" => @profile.sport, "Nivel" => @profile.level,
+          "Días/semana" => @profile.days_per_week, "Min/sesión" => @profile.session_minutes,
+          "Material" => @profile.equipment
+        }.each do |k, v| %>
+          <dt style="color: var(--color-ink-mute)"><%= k %></dt>
+          <dd class="font-semibold"><%= v.presence || "—" %></dd>
+        <% end %>
+      </dl>
+    <% else %>
+      <p style="color: var(--color-ink-mute)">Este usuario aún no ha completado el perfil.</p>
+    <% end %>
+  </div>
+</div>
+
+<!-- Recent check-ins -->
+<div class="bg-white rounded-[22px] p-6 mt-5 max-w-4xl" style="box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)">
+  <h2 class="text-[15px] font-bold mb-4">Últimos check-ins</h2>
+  <% if @recent_checkins.any? %>
+    <table class="w-full text-[14px]">
+      <thead><tr style="color: var(--color-ink-mute)" class="text-left text-[12px] font-bold uppercase">
+        <th class="py-2">Semana</th><th class="py-2">Peso</th><th class="py-2">Energía</th><th class="py-2">Hambre</th><th class="py-2">Adherencia</th>
+      </tr></thead>
+      <tbody>
+        <% @recent_checkins.each do |c| %>
+          <tr class="border-t" style="border-color: var(--color-hair)">
+            <td class="py-2.5 font-semibold">Semana <%= c.week %></td>
+            <td class="py-2.5 tabular-nums"><%= c.weight %> kg</td>
+            <td class="py-2.5 tabular-nums"><%= c.energy %>/5</td>
+            <td class="py-2.5 tabular-nums"><%= c.hunger %>/5</td>
+            <td class="py-2.5 tabular-nums"><%= c.adherence %>/5</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p style="color: var(--color-ink-mute)">Sin check-ins todavía.</p>
+  <% end %>
+</div>

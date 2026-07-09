@@ -21,7 +21,12 @@ Rails.application.routes.draw do
   namespace :backoffice, path: "admin" do
     root to: "recipes#index"
     resources :recipes, only: %i[index new create edit update destroy]
-    # More resources (foods, exercises, users…) added as their screens land.
+    resources :foods, only: %i[index new create edit update destroy]
+    resources :exercises, only: %i[index new create edit update destroy]
+    resources :users, only: %i[index show] do
+      patch :subscription, on: :member
+    end
+    get "ai_review", to: "ai_review#index"
   end
 
   # API pública de la app (contrato en docs/03-api). Versionada bajo /v1.

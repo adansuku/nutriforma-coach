@@ -1,0 +1,57 @@
+<% content_for :title, "Alimentos · Nutriforma" %>
+
+<%= render "backoffice/shared/flash" %>
+
+<header class="flex items-center justify-between gap-4 mb-8">
+  <div>
+    <h1 class="text-[40px] font-extrabold tracking-tight">Alimentos</h1>
+    <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-mute)">
+      Base de alimentos con macros por 100 g · los ingredientes de las recetas
+    </p>
+  </div>
+  <%= link_to new_backoffice_food_path, class: "btn-primary" do %>
+    <span class="text-[19px] leading-none">＋</span> Nuevo alimento
+  <% end %>
+</header>
+
+<% filters = [["Todos", nil], ["Publicados", "published"], ["Borradores", "draft"]] %>
+<div class="flex gap-2.5 flex-wrap mb-7">
+  <% filters.each do |label, value| %>
+    <%= link_to label, backoffice_foods_path(filter: value), class: "chip #{'chip-on' if @filter == value}" %>
+  <% end %>
+</div>
+
+<div class="bg-white rounded-[20px] overflow-hidden" style="box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)">
+  <table class="w-full text-[14px]">
+    <thead>
+      <tr style="color: var(--color-ink-mute)" class="text-left text-[12px] font-bold uppercase tracking-wide">
+        <th class="px-5 py-4">Alimento</th>
+        <th class="px-3 py-4">kcal</th>
+        <th class="px-3 py-4">Prot</th>
+        <th class="px-3 py-4">Hidr</th>
+        <th class="px-3 py-4">Grasa</th>
+        <th class="px-3 py-4">Fibra</th>
+        <th class="px-3 py-4">Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @foods.each do |food| %>
+        <tr class="border-t transition hover:bg-[var(--color-inset)]" style="border-color: var(--color-hair)">
+          <td class="px-5 py-3.5 font-semibold">
+            <%= link_to food.name, edit_backoffice_food_path(food), class: "hover:underline" %>
+            <% if food.source.present? %><span class="ml-2 text-[11px]" style="color: var(--color-ink-mute)"><%= food.source.upcase %></span><% end %>
+          </td>
+          <td class="px-3 py-3.5 tabular-nums"><%= food.kcal_100g&.round || "—" %></td>
+          <td class="px-3 py-3.5 tabular-nums"><%= food.protein_100g&.round || "—" %></td>
+          <td class="px-3 py-3.5 tabular-nums"><%= food.carbs_100g&.round || "—" %></td>
+          <td class="px-3 py-3.5 tabular-nums"><%= food.fat_100g&.round || "—" %></td>
+          <td class="px-3 py-3.5 tabular-nums"><%= food.fiber_100g&.round || "—" %></td>
+          <td class="px-3 py-3.5"><%= render "backoffice/shared/status_badge", status: food.status %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @foods.empty? %>
+    <div class="px-5 py-10 text-center" style="color: var(--color-ink-mute)">Aún no hay alimentos. Crea el primero.</div>
+  <% end %>
+</div>
