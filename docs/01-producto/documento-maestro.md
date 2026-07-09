@@ -133,6 +133,8 @@ El sistema nunca entrega un plan que el usuario no pueda ejecutar con su tiempo 
 
 > **Nota de arquitectura:** aunque el MVP 1 use reglas y no IA avanzada, la estructura de datos debe diseñarse desde el inicio pensando en las fases siguientes, para no rehacer la base al escalar.
 
+> **Objetivos con meta y fecha (planificador):** decisión tomada de ampliar el producto de "coach semanal" (objetivo genérico) a "planificador hacia una meta con fecha" (ej. una carrera concreta), con planificación por fases (base/build/peak/taper) y nutrición sincronizada. Se construye **después de la app móvil**, para todos los deportes desde el diseño, con IA dentro de las reglas validadas. Detalle y decisiones en `10-decision-objetivos/coach-semanal-vs-planificador-meta.md`.
+
 ## 13. Modelo de negocio y precios
 
 Modelo freemium: capa gratuita para captar usuarios + suscripción de pago que desbloquea el valor completo.
