@@ -20,5 +20,7 @@ RUN bundle install
 
 EXPOSE 5002
 
-# Default command: prepare the DB and boot the server on 5002.
+# Prepare the DB, build the CSS once, then run the Rails server. The Tailwind
+# watcher runs as a separate compose service (see docker-compose.dev.yml) so it
+# can restart independently without taking the server down.
 CMD ["bash", "-c", "bin/rails db:prepare && bin/rails tailwindcss:build && bin/rails server -b 0.0.0.0 -p 5002"]

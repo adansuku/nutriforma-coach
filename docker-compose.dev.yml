@@ -27,3 +27,16 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+
+  # Tailwind watcher — recompiles the admin CSS on change. Separate service so
+  # a hiccup here never takes the web server down.
+  css:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    command: bin/rails tailwindcss:watch
+    volumes:
+      - ./backend:/rails
+    tty: true
+    depends_on:
+      - web
