@@ -9,7 +9,7 @@ class Session < ApplicationRecord
   has_many :session_exercises, -> { order(:position) }, dependent: :destroy, inverse_of: :session
   has_many :exercises, through: :session_exercises
 
-  TYPES = %w[strength run mixed rest].freeze
+  TYPES = %w[strength run run_quality mixed rest].freeze
 
   validates :type, inclusion: { in: TYPES }, allow_nil: true
 end

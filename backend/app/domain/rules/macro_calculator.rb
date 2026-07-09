@@ -3,8 +3,7 @@
 module Rules
   # Splits a calorie target into protein / fat / carbs (in that order), reading
   # tunable g/kg bands from config. Pure Ruby. See motor-reglas.md §2.
-  MacroTargets = Data.define(:kcal, :protein_g, :carbs_g, :fat_g)
-
+  # (MacroTargets result lives in macro_targets.rb.)
   class MacroCalculator
     KCAL_PER_G = { protein: 4, carbs: 4, fat: 9 }.freeze
 

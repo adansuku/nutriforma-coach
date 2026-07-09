@@ -1,0 +1,76 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe "Rules plan builders" do
+  # Lightweight stand-ins for recipe/exercise candidates (plain data),
+  # named distinctly to avoid clashing with the AR models Recipe/Exercise.
+  RecipeStub = Data.define(:id, :kcal, :tags)
+  ExerciseStub = Data.define(:id, :type, :sport, :level, :equipment)
+
+  def athlete(overrides = {})
+    Rules::Athlete.new(
+      weight: 80.0, height: 178.0, age: 34, sex: "male", body_fat_pct: nil,
+      goal: "lose_fat", sport: "trail", level: "intermediate",
+      days_per_week: 4, session_minutes: 45, equipment: "gym",
+      weekly_exercise_kcal: 2100, **overrides
+    )
+  end
+
+  describe Rules::NutritionPlanBuilder do
+    let(:targets) { Rules::MacroTargets.new(kcal: 2000, protein_g: 160, carbs_g: 200, fat_g: 60) }
+    let(:recipes) do
+      [ RecipeStub.new(id: "a", kcal: 500, tags: []), RecipeStub.new(id: "b", kcal: 300, tags: []),
+       RecipeStub.new(id: "c", kcal: 700, tags: []) ]
+    end
+
+    it "creates meals for all 7 days" do
+      draft = described_class.new(targets, recipes).call
+      expect(draft.meals.map(&:day).uniq).to match_array((1..7).to_a)
+    end
+
+    it "carries the macro targets" do
+      draft = described_class.new(targets, recipes).call
+      expect(draft.target_kcal).to eq(2000)
+      expect(draft.protein_g).to eq(160)
+    end
+
+    it "picks a recipe close to each slot target" do
+      draft = described_class.new(targets, recipes).call
+      # lunch slot = 35% of 2000 = 700 → recipe "c"
+      lunch = draft.meals.find { |m| m.day == 1 && m.type == "lunch" }
+      expect(lunch.recipe_id).to eq("c")
+    end
+  end
+
+  describe Rules::TrainingPlanBuilder do
+    let(:exercises) do
+      [ ExerciseStub.new(id: "sq", type: "strength", sport: "strength", level: "intermediate", equipment: "gym"),
+       ExerciseStub.new(id: "row", type: "strength", sport: "strength", level: "intermediate", equipment: "gym") ]
+    end
+
+    it "creates one session per available day" do
+      draft = described_class.new(athlete(days_per_week: 4), exercises).call
+      expect(draft.sessions.size).to eq(4)
+    end
+
+    it "applies the 80/20 split for runners (mostly easy runs)" do
+      draft = described_class.new(athlete(sport: "trail", days_per_week: 4), exercises).call
+      easy = draft.sessions.count { |s| s.type == "run" }
+      quality = draft.sessions.count { |s| s.type == "run_quality" }
+      expect(easy).to be >= quality
+      expect(quality).to be >= 1
+    end
+
+    it "builds strength blocks with exercises for a strength athlete" do
+      draft = described_class.new(athlete(sport: "strength", days_per_week: 3), exercises).call
+      expect(draft.sessions).to all(have_attributes(type: "strength"))
+      expect(draft.sessions.first.exercises).not_to be_empty
+    end
+
+    it "respects session minutes" do
+      draft = described_class.new(athlete(session_minutes: 30), exercises).call
+      expect(draft.sessions).to all(have_attributes(duration_minutes: 30))
+    end
+  end
+end

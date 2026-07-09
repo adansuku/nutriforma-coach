@@ -1,0 +1,83 @@
+# frozen_string_literal: true
+
+# Persists a weekly check-in, runs the rules engine to compute the adjustment,
+# and stores it. Bridges AR (checkin + history) with the pure AdjustmentEngine.
+class ProcessCheckin
+  def initialize(user, params, config: Rules::Config.default)
+    @user = user
+    @params = params
+    @config = config
+  end
+
+  def call
+    ActiveRecord::Base.transaction do
+      checkin = @user.checkins.create!(@params)
+      adjustment = compute_adjustment(checkin)
+      persist_adjustment(checkin, adjustment)
+      [ checkin, checkin.adjustment ]
+    end
+  end
+
+  private
+
+  def compute_adjustment(checkin)
+    context = build_context(checkin)
+    Rules::AdjustmentEngine.new(context, config: @config).call
+  end
+
+  # Build the engine context from the check-in plus recent history (weight
+  # trend, weeks in deficit, hysteresis).
+  def build_context(checkin)
+    Rules::CheckinContext.new(
+      goal: @user.profile&.goal,
+      adherence: checkin.adherence,
+      adherence_pct: adherence_pct(checkin),
+      weight_trend_pct: weight_trend_pct(checkin),
+      energy: checkin.energy, hunger: checkin.hunger, sleep: checkin.sleep,
+      rpe: checkin.rpe, performance: checkin.performance,
+      digest_bloating: checkin.digest_bloating, digest_transit: checkin.digest_transit,
+      weeks_in_deficit: weeks_in_deficit,
+      weeks_since_last_adjustment: weeks_since_last_adjustment(checkin),
+      workouts_done: checkin.workouts_done, workouts_planned: workouts_planned(checkin)
+    )
+  end
+
+  # 1-5 adherence scale mapped to a percentage (5 -> 100%).
+  def adherence_pct(checkin)
+    (checkin.adherence.to_i / 5.0 * 100).round
+  end
+
+  # Weekly % weight change vs the check-in `trend_weeks` ago.
+  def weight_trend_pct(checkin)
+    weeks = @config.get("checkin", "trend_weeks")
+    past = @user.checkins.where(week: checkin.week - weeks).order(:week).last
+    return 0.0 unless past&.weight && checkin.weight
+
+    ((checkin.weight - past.weight) / past.weight / weeks * 100).round(2)
+  end
+
+  def weeks_in_deficit
+    @user.profile&.goal == "lose_fat" ? @user.checkins.count : 0
+  end
+
+  def weeks_since_last_adjustment(checkin)
+    last = @user.checkins.joins(:adjustment).where.not(id: checkin.id).order(:week).last
+    last ? (checkin.week - last.week) : 99
+  end
+
+  def workouts_planned(_checkin)
+    @user.training_plans.order(:week).last&.sessions&.count || 0
+  end
+
+  def persist_adjustment(checkin, adjustment)
+    return unless adjustment.applied?
+
+    checkin.create_adjustment!(
+      date: checkin.date || Date.current,
+      delta_kcal: (adjustment.delta_kcal_pct * 100).round, # store as % points for now
+      delta_volume: adjustment.delta_volume_pct,
+      notes: I18n.t(adjustment.notes_key),
+      rule: adjustment.rule
+    )
+  end
+end

@@ -32,5 +32,26 @@ Rails.application.routes.draw do
     # Catálogos (solo lectura; el CRUD vive en el admin)
     resources :exercises, only: %i[index show]
     resources :recipes, only: %i[index show]
+
+    # Planes de entrenamiento y nutrición
+    resources :training_plans, path: "training-plans", only: %i[index show] do
+      post :generate, on: :collection
+    end
+    resources :nutrition_plans, path: "nutrition-plans", only: %i[index show] do
+      post :generate, on: :collection
+    end
+
+    # Sustituciones (sobrescriben la fila del plan y registran el evento)
+    post "session-exercises/:id/substitute", to: "session_exercises#substitute"
+    post "meals/:id/substitute", to: "meals#substitute"
+    resources :substitutions, only: :index
+
+    # Check-in semanal (ejecuta el motor de ajuste) y seguimiento
+    resources :checkins, only: %i[index create] do
+      get :prepare, on: :collection
+    end
+    resources :adjustments, only: :index
+    resources :measurements, only: %i[index create]
+    resource :progress, only: :show, controller: "progress"
   end
 end
