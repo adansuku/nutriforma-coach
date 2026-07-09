@@ -11,6 +11,11 @@ class User < ApplicationRecord
          :jwt_authenticatable, jwt_revocation_strategy: self
 
   has_one :profile, dependent: :destroy
+  has_many :training_plans, dependent: :destroy
+  has_many :nutrition_plans, dependent: :destroy
+  has_many :checkins, dependent: :destroy
+  has_many :measurements, dependent: :destroy
+  has_many :substitutions, dependent: :destroy
 
   SUBSCRIPTIONS = %w[free pro elite].freeze
   validates :subscription, inclusion: { in: SUBSCRIPTIONS }

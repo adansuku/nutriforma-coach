@@ -10,10 +10,22 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_07_09_080544) do
+ActiveRecord::Schema[8.0].define(version: 2026_07_09_083633) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
+
+  create_table "adjustments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "checkin_id", null: false
+    t.date "date"
+    t.integer "delta_kcal"
+    t.float "delta_volume"
+    t.text "notes"
+    t.string "rule"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["checkin_id"], name: "index_adjustments_on_checkin_id"
+  end
 
   create_table "admins", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "email"
@@ -26,6 +38,28 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_09_080544) do
     t.datetime "reset_password_sent_at"
     t.datetime "remember_created_at"
     t.index ["reset_password_token"], name: "index_admins_on_reset_password_token", unique: true
+  end
+
+  create_table "checkins", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.integer "week"
+    t.date "date"
+    t.float "weight"
+    t.integer "energy"
+    t.integer "hunger"
+    t.integer "sleep"
+    t.integer "adherence"
+    t.integer "workouts_done"
+    t.integer "digest_bloating"
+    t.integer "digest_transit"
+    t.integer "rpe"
+    t.integer "performance"
+    t.string "discomfort"
+    t.jsonb "extras"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "week"], name: "index_checkins_on_user_id_and_week", unique: true
+    t.index ["user_id"], name: "index_checkins_on_user_id"
   end
 
   create_table "exercises", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -71,6 +105,44 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_09_080544) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["profile_id"], name: "index_injuries_on_profile_id"
+  end
+
+  create_table "meals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "nutrition_plan_id", null: false
+    t.uuid "recipe_id", null: false
+    t.integer "day"
+    t.string "type"
+    t.float "servings"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["nutrition_plan_id"], name: "index_meals_on_nutrition_plan_id"
+    t.index ["recipe_id"], name: "index_meals_on_recipe_id"
+  end
+
+  create_table "measurements", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.date "date"
+    t.float "weight"
+    t.float "body_fat_pct"
+    t.jsonb "measurements"
+    t.string "photo_url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "date"], name: "index_measurements_on_user_id_and_date"
+    t.index ["user_id"], name: "index_measurements_on_user_id"
+  end
+
+  create_table "nutrition_plans", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.date "starts_on"
+    t.integer "week"
+    t.integer "target_kcal"
+    t.float "protein"
+    t.float "carbs"
+    t.float "fat"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_nutrition_plans_on_user_id"
   end
 
   create_table "profiles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -124,6 +196,53 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_09_080544) do
     t.index ["tags"], name: "index_recipes_on_tags", using: :gin
   end
 
+  create_table "session_exercises", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "session_id", null: false
+    t.uuid "exercise_id", null: false
+    t.integer "sets"
+    t.string "reps"
+    t.integer "rpe"
+    t.integer "rest_seconds"
+    t.integer "position"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["exercise_id"], name: "index_session_exercises_on_exercise_id"
+    t.index ["session_id"], name: "index_session_exercises_on_session_id"
+  end
+
+  create_table "sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "training_plan_id", null: false
+    t.integer "day"
+    t.string "type"
+    t.integer "duration_minutes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["training_plan_id"], name: "index_sessions_on_training_plan_id"
+  end
+
+  create_table "substitutions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "type"
+    t.uuid "entity_id"
+    t.uuid "original_id"
+    t.uuid "new_id"
+    t.string "reason"
+    t.string "source"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_substitutions_on_user_id"
+  end
+
+  create_table "training_plans", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.date "starts_on"
+    t.integer "week"
+    t.string "status"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_training_plans_on_user_id"
+  end
+
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -140,8 +259,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_09_080544) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "adjustments", "checkins"
+  add_foreign_key "checkins", "users"
   add_foreign_key "injuries", "profiles"
+  add_foreign_key "meals", "nutrition_plans"
+  add_foreign_key "meals", "recipes"
+  add_foreign_key "measurements", "users"
+  add_foreign_key "nutrition_plans", "users"
   add_foreign_key "profiles", "users"
   add_foreign_key "recipe_foods", "foods"
   add_foreign_key "recipe_foods", "recipes"
+  add_foreign_key "session_exercises", "exercises"
+  add_foreign_key "session_exercises", "sessions"
+  add_foreign_key "sessions", "training_plans"
+  add_foreign_key "substitutions", "users"
+  add_foreign_key "training_plans", "users"
 end
