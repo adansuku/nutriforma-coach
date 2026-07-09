@@ -1,11 +1,16 @@
 # frozen_string_literal: true
 
-# Internal staff account (superadmin/operator) for the web admin panel.
-# Separate from User (end users). Devise session auth + Avo wiring land in
-# Phase 2 (admin). See docs/02-datos/esquema-bd.md → ADMIN.
+# Internal staff account (superadmin/operator) for the web admin panel (Avo).
+# Session-based devise auth (not JWT — that's for end users).
+# See docs/02-datos/esquema-bd.md → ADMIN.
 class Admin < ApplicationRecord
+  devise :database_authenticatable, :recoverable, :rememberable, :validatable
+
   ROLES = %w[superadmin operator].freeze # future: trainer (MVP 4)
 
-  validates :email, presence: true, uniqueness: true
   validates :role, inclusion: { in: ROLES }
+
+  def superadmin?
+    role == "superadmin"
+  end
 end

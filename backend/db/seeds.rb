@@ -1,9 +1,15 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# frozen_string_literal: true
+
+# Idempotent seeds. Run with `bin/rails db:seed`.
+
+# Development-only admin so the Avo panel can be accessed locally.
+# NEVER create default admins in production — they must be provisioned
+# out-of-band (rake task, console, or manual insert with a strong password).
+if Rails.env.development?
+  admin = Admin.find_or_initialize_by(email: "admin@nutriforma.dev")
+  admin.password = "adminpass123"
+  admin.name = "Dev Admin"
+  admin.role = "superadmin"
+  admin.save!
+  puts "Seeded dev admin: #{admin.email} (password: adminpass123)"
+end

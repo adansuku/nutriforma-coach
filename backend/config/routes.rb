@@ -13,6 +13,12 @@ Rails.application.routes.draw do
       registrations: "v1/auth/registrations"
     }
 
+  # Admin web (Avo): session auth for staff accounts, panel under /admin.
+  devise_for :admins, path: "admin", skip: [ :registrations ]
+  authenticate :admin do
+    mount Avo::Engine, at: Avo.configuration.root_path
+  end
+
   # API pública de la app (contrato en docs/03-api). Versionada bajo /v1.
   namespace :v1 do
     get "users/me", to: "users#me"
@@ -22,5 +28,9 @@ Rails.application.routes.draw do
       resources :injuries, only: %i[create index destroy]
     end
     get "profiles/me", to: "profiles#show"
+
+    # Catálogos (solo lectura; el CRUD vive en el admin)
+    resources :exercises, only: %i[index show]
+    resources :recipes, only: %i[index show]
   end
 end

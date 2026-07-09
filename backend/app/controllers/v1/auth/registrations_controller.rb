@@ -5,6 +5,7 @@ module V1
     # POST /v1/auth/register — creates an account. Public.
     # devise-jwt issues the token in the Authorization header on success.
     class RegistrationsController < Devise::RegistrationsController
+      skip_forgery_protection # stateless JSON API (JWT)
       respond_to :json
 
       # Sign in without touching the session (API-only + JWT).

@@ -9,10 +9,9 @@
 # Use this hook to configure devise mailer, warden hooks and so forth.
 # Many of these configuration options can be set straight in your model.
 Devise.setup do |config|
-  # API-only + JWT: no navigational formats (avoids flash/redirects); the
-  # token is the state, not the session. (skip_session_storage keeps its
-  # devise default below.)
-  config.navigational_formats = []
+  # :html stays navigational so the Avo admin (session-based) redirects
+  # properly. The JSON API (JWT) is unaffected since it uses the :json format.
+  config.navigational_formats = [ "*/*", :html ]
 
   # The secret key used by Devise. Devise uses this key to generate
   # random tokens. Changing this key will render invalid all existing
@@ -22,8 +21,10 @@ Devise.setup do |config|
   # config.secret_key = '7f22946688f95f67509f1cdfe3917bde516085e01d9c8b37ba94f5cccf84f146116192364293590eee1ad6a805c2844042b1f8c2b07fda68e90b52945b76940a'
 
   # ==> Controller configuration
-  # Configure the parent class to the devise controllers.
-  # config.parent_controller = 'DeviseController'
+  # Devise controllers inherit from a full-stack base (sessions/flash) so the
+  # web admin works. The JSON API auth controllers skip CSRF explicitly since
+  # they are stateless (JWT). See app/controllers/web_controller.rb.
+  config.parent_controller = "WebController"
 
   # ==> Mailer Configuration
   # Configure the e-mail address which will be shown in Devise::Mailer,

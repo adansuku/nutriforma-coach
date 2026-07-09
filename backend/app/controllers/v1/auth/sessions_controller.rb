@@ -6,6 +6,7 @@ module V1
     # DELETE /v1/auth/logout — revokes the token.
     # devise-jwt dispatches the token in the Authorization header on success.
     class SessionsController < Devise::SessionsController
+      skip_forgery_protection # stateless JSON API (JWT)
       respond_to :json
 
       # Authenticate by credentials without touching the session (API + JWT).
