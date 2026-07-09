@@ -1,0 +1,6 @@
+<% content_for :title, "Nueva receta · Nutriforma" %>
+<header class="mb-7">
+  <%= link_to "← Recetas", backoffice_recipes_path, class: "text-[13px] font-semibold", style: "color: var(--color-ink-mute)" %>
+  <h1 class="text-[36px] font-extrabold tracking-tight mt-2">Nueva receta</h1>
+</header>
+<%= render "form", recipe: @recipe %>

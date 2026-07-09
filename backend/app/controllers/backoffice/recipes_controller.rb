@@ -1,0 +1,68 @@
+# frozen_string_literal: true
+
+module Backoffice
+  # Recipe catalog management — the main screen for the nutrition expert.
+  class RecipesController < BaseController
+    before_action :set_recipe, only: %i[edit update destroy]
+
+    def index
+      @filter = params[:filter]
+      @recipes = filtered_recipes.order(created_at: :desc)
+    end
+
+    def new
+      @recipe = Recipe.new(base_servings: 1, status: "draft")
+    end
+
+    def edit; end
+
+    def create
+      @recipe = Recipe.new(recipe_params)
+      if @recipe.save
+        redirect_to backoffice_recipes_path, notice: "Receta creada."
+      else
+        render :new, status: :unprocessable_entity
+      end
+    end
+
+    def update
+      if @recipe.update(recipe_params)
+        redirect_to backoffice_recipes_path, notice: "Receta actualizada."
+      else
+        render :edit, status: :unprocessable_entity
+      end
+    end
+
+    def destroy
+      @recipe.destroy
+      redirect_to backoffice_recipes_path, notice: "Receta eliminada."
+    end
+
+    private
+
+    def set_recipe
+      @recipe = Recipe.find(params[:id])
+    end
+
+    def filtered_recipes
+      case @filter
+      when "published" then Recipe.published
+      when "draft" then Recipe.draft
+      when "fermented", "high_fiber", "prebiotic" then Recipe.where("tags @> ARRAY[?]::varchar[]", [ @filter ])
+      else Recipe.all
+      end
+    end
+
+    def recipe_params
+      permitted = params.require(:recipe).permit(
+        :name, :base_servings, :instructions, :kcal, :protein, :carbs, :fat,
+        :fiber_g, :image_url, :status, tags: []
+      )
+      # The tags field comes as a single comma-separated string; normalize to array.
+      if permitted[:tags].is_a?(Array)
+        permitted[:tags] = permitted[:tags].join(",").split(",").map(&:strip).reject(&:blank?)
+      end
+      permitted
+    end
+  end
+end

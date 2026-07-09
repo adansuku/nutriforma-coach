@@ -13,10 +13,15 @@ Rails.application.routes.draw do
       registrations: "v1/auth/registrations"
     }
 
-  # Admin web (Avo): session auth for staff accounts, panel under /admin.
+  # Custom admin panel (session auth for staff accounts), under /admin.
   devise_for :admins, path: "admin", skip: [ :registrations ]
-  authenticate :admin do
-    mount Avo::Engine, at: Avo.configuration.root_path
+  # URL stays /admin; the controller namespace is Backoffice to avoid clashing
+  # with the Admin model. Auth is enforced in Backoffice::BaseController
+  # (authenticate_admin!), so no route-level `authenticate` wrapper needed.
+  namespace :backoffice, path: "admin" do
+    root to: "recipes#index"
+    resources :recipes, only: %i[index new create edit update destroy]
+    # More resources (foods, exercises, users…) added as their screens land.
   end
 
   # API pública de la app (contrato en docs/03-api). Versionada bajo /v1.

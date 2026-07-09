@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= content_for(:title) || "Nutriforma · Panel" %></title>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+  </head>
+  <body>
+    <div class="grid grid-cols-[76px_1fr] min-h-screen">
+      <%= render "layouts/backoffice/rail" %>
+
+      <main class="px-10 py-8 max-md:px-5">
+        <%= yield %>
+      </main>
+    </div>
+  </body>
+</html>

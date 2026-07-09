@@ -1,0 +1,12 @@
+<% content_for :title, "Editar receta · Nutriforma" %>
+<header class="mb-7 flex items-center justify-between">
+  <div>
+    <%= link_to "← Recetas", backoffice_recipes_path, class: "text-[13px] font-semibold", style: "color: var(--color-ink-mute)" %>
+    <h1 class="text-[36px] font-extrabold tracking-tight mt-2"><%= @recipe.name %></h1>
+  </div>
+  <%= button_to "Eliminar", backoffice_recipe_path(@recipe), method: :delete,
+        form: { data: { turbo_confirm: "¿Eliminar esta receta?" } },
+        class: "px-5 py-3 rounded-full font-semibold text-[14px] border-0 cursor-pointer",
+        style: "background: var(--color-draft-soft); color: var(--color-draft)" %>
+</header>
+<%= render "form", recipe: @recipe %>

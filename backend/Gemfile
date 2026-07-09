@@ -6,6 +6,10 @@ gem "pg", "~> 1.1"
 # Puma web server
 gem "puma", ">= 5.0"
 
+# Asset pipeline for the web admin (Avo). The API itself serves no assets,
+# but Avo needs Propshaft to deliver its CSS/JS.
+gem "propshaft"
+
 # Password hashing for JWT auth (has_secure_password / devise)
 gem "bcrypt", "~> 3.1.7"
 
@@ -47,8 +51,11 @@ gem "connection_pool", "~> 2.5"
 # JSON serialization for the API contract
 gem "jsonapi-serializer"
 
-# Admin panel (web, ERB) — internal catalog/subscription/support management
-gem "avo"
+# Custom admin panel (web, ERB + Hotwire + Tailwind)
+gem "tailwindcss-rails"
+gem "importmap-rails"
+gem "turbo-rails"
+gem "stimulus-rails"
 
 # Payments
 gem "stripe"

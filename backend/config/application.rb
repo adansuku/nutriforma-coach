@@ -41,12 +41,12 @@ module Backend
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
-    # The API is stateless (JWT), but the Avo admin panel needs sessions,
-    # cookies and flash. Add that middleware back for the admin without
-    # leaving api_only mode.
-    config.middleware.use ActionDispatch::Cookies
-    config.middleware.use ActionDispatch::Session::CookieStore, key: "_nutriforma_admin"
-    config.middleware.use ActionDispatch::Flash
+    # The API is stateless (JWT), but the admin panel needs sessions, cookies
+    # and flash. Insert them BEFORE Warden::Manager so warden can read the
+    # admin session (order matters — cookies/session must load first).
+    config.middleware.insert_before ActionDispatch::Executor, ActionDispatch::Cookies
+    config.middleware.insert_after ActionDispatch::Cookies, ActionDispatch::Session::CookieStore, key: "_nutriforma_admin"
+    config.middleware.insert_after ActionDispatch::Session::CookieStore, ActionDispatch::Flash
 
     # Background jobs vía Sidekiq (ver config/initializers/sidekiq.rb).
     config.active_job.queue_adapter = :sidekiq

@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* Space Grotesk — self-hosted (served by Propshaft from app/assets/fonts). */
+@font-face {
+  font-family: "Space Grotesk";
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("space-grotesk.woff2") format("woff2");
+}
+
+/* Nutriforma admin design tokens — flat 2026 look, white + vivid green +
+   forest rail. Kept as CSS variables so the whole admin stays consistent. */
+@theme {
+  --font-sans: "Space Grotesk", ui-rounded, system-ui, sans-serif;
+
+  --color-canvas: #ffffff;
+  --color-inset: #f4f6f4;
+  --color-hair: #eef1ee;
+
+  --color-rail: #16241c;
+  --color-rail-2: #1e3125;
+  --color-rail-ink: #cddbcf;
+  --color-rail-mute: #6f8574;
+
+  --color-green: #18c26a;
+  --color-green-deep: #10a659;
+  --color-green-soft: #e3f7ec;
+
+  --color-ink: #17231b;
+  --color-ink-soft: #48564b;
+  --color-ink-mute: #8a978c;
+
+  --color-draft: #e69a3c;
+  --color-draft-soft: #fdf1e0;
+}
+
+body {
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Reusable admin components (kept small; Tailwind utilities do the rest). */
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center gap-2 font-bold text-[15px] px-5 py-3 rounded-full cursor-pointer transition;
+    background: var(--color-green);
+    color: #08130c;
+    box-shadow: 0 10px 22px -8px var(--color-green);
+  }
+  .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.04); }
+
+  .chip {
+    @apply text-[13.5px] font-semibold px-4 py-2 rounded-full cursor-pointer transition;
+    background: var(--color-inset);
+    color: var(--color-ink-soft);
+  }
+  .chip:hover { background: var(--color-green-soft); }
+  .chip-on { background: var(--color-ink); color: #fff; }
+}

@@ -1,0 +1,34 @@
+<% nav = [
+  { path: backoffice_recipes_path, title: "Recetas",   on: controller_name == "recipes",
+    icon: '<path d="M5 3h14v13a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V3z"/><path d="M9 3v9M15 3v9"/>' },
+  { path: "#", title: "Alimentos", on: false,
+    icon: '<path d="M12 3c4 0 7 3 7 7 0 5-4 11-7 11S5 15 5 10c0-4 3-7 7-7z"/><path d="M12 3c1.5 2 1.5 4 0 6"/>' },
+  { path: "#", title: "Ejercicios", on: false,
+    icon: '<path d="M3 12h3M18 12h3M6 8v8M18 8v8M9 12h6"/>' },
+  { path: "#", title: "Usuarios", on: false,
+    icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>' },
+  { path: "#", title: "Progreso", on: false,
+    icon: '<path d="M4 19V5M4 19h16M8 14l3-3 3 2 4-5"/>' }
+] %>
+
+<nav class="sticky top-0 h-screen flex flex-col items-center gap-1.5 py-5"
+     style="background: var(--color-rail)">
+  <span class="w-[42px] h-[42px] rounded-[13px] grid place-items-center text-white font-extrabold text-xl mb-3.5"
+        style="background: linear-gradient(150deg, var(--color-green), var(--color-green-deep))">N</span>
+
+  <% nav.each do |item| %>
+    <%= link_to item[:path], title: item[:title],
+          class: "w-11 h-11 rounded-[14px] grid place-items-center transition #{item[:on] ? 'text-[#08130c]' : ''}",
+          style: item[:on] ? 'background: var(--color-green)' : 'color: var(--color-rail-mute)' do %>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="w-[21px] h-[21px]"><%== item[:icon] %></svg>
+    <% end %>
+  <% end %>
+
+  <span class="flex-1"></span>
+
+  <%= button_to destroy_admin_session_path, method: :delete, title: "Cerrar sesión",
+        class: "w-11 h-11 rounded-[14px] grid place-items-center transition border-0 cursor-pointer",
+        style: "background: transparent; color: var(--color-rail-mute)" do %>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="w-5 h-5"><path d="M16 17l5-5-5-5M21 12H9M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>
+  <% end %>
+</nav>

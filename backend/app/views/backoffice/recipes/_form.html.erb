@@ -1,0 +1,69 @@
+<%= form_with model: [:backoffice, recipe], class: "max-w-3xl" do |f| %>
+  <% if recipe.errors.any? %>
+    <div class="mb-5 px-4 py-3 rounded-2xl text-[14px] font-semibold"
+         style="background: var(--color-draft-soft); color: var(--color-draft)">
+      <%= recipe.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <% field = "w-full px-4 py-3 rounded-xl text-[15px] outline-none transition focus:ring-2"
+     wrap = "flex flex-col gap-1.5"
+     label = "text-[13px] font-semibold"
+     style_input = "background: var(--color-inset); color: var(--color-ink)" %>
+
+  <div class="bg-white rounded-[22px] p-7 mb-5" style="box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)">
+    <div class="<%= wrap %> mb-5">
+      <%= f.label :name, "Nombre", class: label %>
+      <%= f.text_field :name, class: field, style: style_input, placeholder: "p. ej. Lentejas estofadas" %>
+    </div>
+    <div class="grid grid-cols-2 gap-4 mb-5">
+      <div class="<%= wrap %>">
+        <%= f.label :base_servings, "Raciones (para las cantidades)", class: label %>
+        <%= f.number_field :base_servings, class: field, style: style_input %>
+      </div>
+      <div class="<%= wrap %>">
+        <%= f.label :image_url, "URL de la imagen", class: label %>
+        <%= f.text_field :image_url, class: field, style: style_input, placeholder: "https://…" %>
+      </div>
+    </div>
+    <div class="<%= wrap %>">
+      <%= f.label :instructions, "Preparación", class: label %>
+      <%= f.text_area :instructions, rows: 3, class: field, style: style_input %>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-[22px] p-7 mb-5" style="box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)">
+    <h2 class="text-[15px] font-bold mb-4">Valores nutricionales (por ración)</h2>
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <% [[:kcal, "Calorías"], [:protein, "Proteína (g)"], [:carbs, "Hidratos (g)"], [:fat, "Grasa (g)"], [:fiber_g, "Fibra (g)"]].each do |attr, lbl| %>
+        <div class="<%= wrap %>">
+          <%= f.label attr, lbl, class: label %>
+          <%= f.number_field attr, step: :any, class: field, style: style_input %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-[22px] p-7 mb-6" style="box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)">
+    <div class="<%= wrap %> mb-5">
+      <%= f.label :tags, "Etiquetas (microbiota y dieta)", class: label %>
+      <%= f.text_field :tags, name: "recipe[tags][]", value: recipe.tags&.join(", "),
+            class: field, style: style_input, placeholder: "prebiotic, high_fiber, vegetarian",
+            oninput: "this.dataset.raw = this.value" %>
+      <span class="text-[12px]" style="color: var(--color-ink-mute)">Separadas por comas.</span>
+    </div>
+    <div class="<%= wrap %>">
+      <%= f.label :status, "Estado", class: label %>
+      <%= f.select :status, [["Borrador", "draft"], ["Publicado", "published"]],
+            {}, class: field, style: style_input %>
+      <span class="text-[12px]" style="color: var(--color-ink-mute)">Solo las publicadas aparecen en la app.</span>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <%= f.submit recipe.new_record? ? "Crear receta" : "Guardar cambios", class: "btn-primary border-0" %>
+    <%= link_to "Cancelar", backoffice_recipes_path,
+          class: "px-5 py-3 rounded-full font-semibold text-[15px]",
+          style: "background: var(--color-inset); color: var(--color-ink-soft)" %>
+  </div>
+<% end %>

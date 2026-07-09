@@ -20,3 +20,9 @@
 
 # OS / editor
 .DS_Store
+
+/app/assets/builds/*
+!/app/assets/builds/.keep
+
+# Precompiled assets (generated on deploy, never versioned)
+/public/assets/
