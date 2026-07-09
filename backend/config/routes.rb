@@ -3,6 +3,9 @@ Rails.application.routes.draw do
   # 200 si la app arranca sin excepciones, 500 en caso contrario.
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # Root: the admin dashboard if signed in, otherwise the admin login.
+  root to: "root#index"
+
   # Devise auth (JWT). Mapping :user sin namespace para que warden-jwt lo
   # resuelva, pero con URLs bajo /v1/auth.
   devise_for :users,
@@ -19,7 +22,7 @@ Rails.application.routes.draw do
   # with the Admin model. Auth is enforced in Backoffice::BaseController
   # (authenticate_admin!), so no route-level `authenticate` wrapper needed.
   namespace :backoffice, path: "admin" do
-    root to: "recipes#index"
+    root to: "dashboard#index", as: :dashboard
     resources :recipes, only: %i[index new create edit update destroy]
     resources :foods, only: %i[index new create edit update destroy]
     resources :exercises, only: %i[index new create edit update destroy]
