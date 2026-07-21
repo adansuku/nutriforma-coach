@@ -29,7 +29,8 @@ export default function Login() {
       } else {
         await signIn(email.trim(), password);
       }
-      router.replace('/(app)/plan');
+      // Let the entry gate decide: onboarding (no profile) or the app.
+      router.replace('/');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'No se pudo conectar');
     } finally {
