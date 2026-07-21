@@ -25,8 +25,9 @@ si el dolor persiste.
 ### Dentro
 - `Rules::CheckinRules::RuleR11` como PORO, siguiendo el patrón de las demás.
 - Registrarla en `AdjustmentEngine::RULES` **en primera posición** (seguridad).
-- Contexto: el check-in debe poder declarar zona molesta (revisar si `CHECKIN`
-  ya tiene el campo; si no, migración **aditiva**).
+- Contexto: el check-in debe poder declarar zona molesta. **Este ticket crea el
+  campo/migración aditiva en `CHECKIN`** (backend puro); NUTRI-008 (check-in
+  móvil) solo lo consume. Así R11 no queda bloqueada por la app.
 - Exclusión de ejercicios por zona en la generación del plan + trabajo de movilidad.
 - Bandera de derivación si la molestia persiste (definir "persiste" con el experto).
 - Specs exhaustivas: la regla aislada, su prioridad sobre las demás, y su efecto

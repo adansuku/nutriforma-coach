@@ -1,7 +1,7 @@
 # NUTRI-007: Seed del catálogo (alimentos, recetas, ejercicios)
 
 - **Área:** backend · **Tipo de rama:** `feature`
-- **Prioridad:** 🟠 media (sin catálogo, el generador no tiene con qué construir)
+- **Prioridad:** 🔴 alta (sin catálogo, "auto-generar plan" da vacío → producto no demostrable)
 
 ## Problema
 

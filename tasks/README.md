@@ -27,13 +27,13 @@ Al cerrar un ticket, marcarlo abajo como hecho — no borrar el fichero.
 
 | ID | Título | Área | Prioridad | Estado |
 |---|---|---|---|---|
-| NUTRI-001 | Onboarding / formulario inicial | mobile | — | 🚧 en curso |
+| NUTRI-001 | Onboarding / formulario inicial | mobile | — | ✅ hecho (PR #1) |
 | NUTRI-002 | Regla R11: lesión/molestia nueva | backend | 🔴 alta | 📋 pendiente |
 | NUTRI-003 | Infra de tests + CI en mobile | mobile | 🔴 alta | 📋 pendiente |
 | NUTRI-004 | API base URL configurable (dispositivo real) | mobile | 🔴 alta | 📋 pendiente |
 | NUTRI-005 | Políticas Pundit reales | backend | 🟠 media | 📋 pendiente |
 | NUTRI-006 | Lesiones en la app móvil | mobile | 🟠 media | 📋 pendiente |
-| NUTRI-007 | Seed del catálogo (alimentos, recetas, ejercicios) | backend | 🟠 media | 📋 pendiente |
+| NUTRI-007 | Seed del catálogo (alimentos, recetas, ejercicios) | backend | 🔴 alta | 📋 pendiente |
 | NUTRI-008 | Check-in semanal en la app móvil | mobile | 🟠 media | 📋 pendiente |
 | NUTRI-009 | Progreso y medidas en la app móvil | mobile | 🟠 media | 📋 pendiente |
 | NUTRI-010 | Suscripciones con Stripe | backend | 🟡 baja | 📋 pendiente |
@@ -42,6 +42,52 @@ Al cerrar un ticket, marcarlo abajo como hecho — no borrar el fichero.
 | NUTRI-013 | Objetivo con fecha: fases y viabilidad | backend | 🟠 media | 📋 pendiente |
 | NUTRI-014 | Manual interno en el admin | backend | 🟡 baja | 📋 pendiente |
 | NUTRI-015 | Despliegue con Kamal (staging) | chore | 🟡 baja | 📋 pendiente |
+| NUTRI-016 | GDPR: borrar cuenta, exportar, consentimiento | backend+mobile | 🔴 alta | 📋 pendiente |
+| NUTRI-017 | Disclaimers médicos y legales en la app | mobile | 🔴 alta | 📋 pendiente |
+| NUTRI-018 | Recuperación de contraseña | backend+mobile | 🔴 alta | 📋 pendiente |
+| NUTRI-019 | Sustituir comida/ejercicio desde la app | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-020 | Push: recordatorio de check-in | mobile+backend | 🟠 media | 📋 pendiente |
+| NUTRI-021 | Build y publicación en stores (EAS) | mobile/infra | 🟡 baja-media | 📋 pendiente |
+
+## Orden de ejecución recomendado
+
+Priorizado por *desbloqueo + coste* (revisión 2026-07-21):
+
+1. **NUTRI-004** — bug barato (ternario muerto), desbloquea probar en móvil físico. **← siguiente.**
+2. **NUTRI-003** — infra de tests/CI en mobile; deuda que crece con cada ticket de app. Hacerlo pronto para que todo lo siguiente nazca con red.
+3. **NUTRI-007** — seed de catálogo (subido a 🔴 alta): sin él, "auto-generar plan" da vacío → el producto no es demostrable de punta a punta.
+4. **NUTRI-002** — R11 (seguridad); crea el campo de zona/molestia en `CHECKIN` (ver nota abajo).
+5. NUTRI-008, 006, 009 — bucle de la app (check-in, lesiones, progreso), ya con tests.
+6. NUTRI-005 (Pundit), 011 (PDF/jobs), 010 (Stripe), 014 (manual admin).
+7. NUTRI-012 → 013 — objetivo con fecha (arquitectura; 013 depende de 012).
+8. NUTRI-015 — Kamal/staging, hacia producción.
+
+### Ajustes de dependencia (revisión)
+- **NUTRI-002 crea la migración del campo de molestia/zona en `CHECKIN`** (backend puro). NUTRI-008 (check-in móvil) solo lo consume. Así R11 no queda bloqueada por la app.
+- NUTRI-013 depende de NUTRI-012 (ya marcado en el ticket).
+
+## Ruta crítica al MVP (lanzar cuanto antes)
+
+Objetivo: sacar el MVP lo antes posible **sin riesgo legal**. Lo imprescindible
+para poder lanzar, en orden:
+
+**Funciona de punta a punta:**
+1. NUTRI-004 (API base URL) · 2. NUTRI-003 (tests/CI mobile) · 3. NUTRI-007 (seed catálogo)
+4. NUTRI-008 (check-in móvil) · 5. NUTRI-009 (progreso/medidas) · 6. NUTRI-019 (sustituciones)
+
+**No se puede lanzar sin esto (legal/cuenta):**
+7. NUTRI-018 (recuperar contraseña) · 8. NUTRI-016 (GDPR: borrar/exportar/consentimiento) · 9. NUTRI-017 (disclaimers)
+
+**Salir a producción y stores:**
+10. NUTRI-015 (Kamal/producción) · 11. NUTRI-021 (build + stores) · 12. NUTRI-010 (Stripe, para cobrar)
+
+**Después del lanzamiento (mejora continua):**
+NUTRI-002 (R11), 005 (Pundit), 006 (lesiones), 011 (PDF/jobs), 020 (push), 014 (manual), 012→013 (metas con fecha).
+
+> Nota: R11 (NUTRI-002) es de seguridad clínica y sería ideal antes de lanzar,
+> pero el motor ya aplica suelos de seguridad (EA ≥30) y R7/R8 de recuperación;
+> R11 refina la exclusión por lesión. Decisión de los socios: ¿bloquea el
+> lanzamiento o entra en la primera actualización?
 
 ## Antes de tocar `mobile/`
 
