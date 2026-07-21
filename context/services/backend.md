@@ -1,0 +1,50 @@
+# backend
+
+## Purpose
+Rails 8 API that generates and adjusts personalized nutrition and training
+plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
+
+## Public endpoints — mobile API (`/v1`, JWT bearer)
+- `POST /v1/auth/register` · `POST /v1/auth/login` · `DELETE /v1/auth/logout` → `{ user }`
+  (token issued/refreshed in the `Authorization` response header, devise-jwt)
+- `GET /v1/users/me` → `User`
+- `POST|GET|PATCH /v1/profiles` · `GET /v1/profiles/me` → `Profile`
+- `POST|GET|DELETE /v1/profiles/injuries` → `Injury`
+- `GET /v1/exercises[/:id]` · `GET /v1/recipes[/:id]` — read-only catalogs
+- `GET /v1/training-plans[/:id]` · `POST /v1/training-plans/generate`
+- `GET /v1/nutrition-plans[/:id]` · `POST /v1/nutrition-plans/generate`
+- `POST /v1/session-exercises/:id/substitute` · `POST /v1/meals/:id/substitute`
+- `GET /v1/substitutions` · `GET /v1/adjustments`
+- `GET /v1/checkins` · `POST /v1/checkins` · `GET /v1/checkins/prepare`
+- `GET|POST /v1/measurements` · `GET /v1/progress`
+- `GET /up` — health check
+
+## Admin panel (`/admin`, session auth, `Backoffice::` namespace)
+Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscription`) · `ai_review`
+
+## Key domain objects
+- `Rules::AdjustmentEngine` — pure PORO, evaluates check-in rules R1–R10 and
+  picks the governing adjustment. Meta-rules: at most one calorie adjustment,
+  capped at ±`max_calorie_adjust_pct`; priority safety > recovery > adherence >
+  calories > comfort. Adding a rule is one line in `RULES`.
+- `Rules::` also holds `CalorieCalculator`, `MacroCalculator`, `MacroTargets`,
+  `TrainingPlanBuilder`, `NutritionPlanBuilder`, `Athlete`, `CheckinContext`, `Config`
+- Services: `ProcessCheckin`, `GenerateTrainingPlan`, `GenerateNutritionPlan`,
+  `ApplySubstitution`, `BuildAthlete`
+- Queries: `ExercisesQuery`, `RecipesQuery`, `ProgressQuery`
+
+## Dependencies
+- PostgreSQL tables: users, admins, profiles, injuries, exercises, foods, recipes,
+  recipe_foods, training_plans, sessions, session_exercises, nutrition_plans, meals,
+  checkins, adjustments, measurements, substitutions
+- Redis + Sidekiq (background jobs) · Stripe (payments) · Sentry (errors)
+
+## Notes
+- `ProcessCheckin` is the AR↔domain bridge: persists the check-in, builds the
+  context from recent history (weight trend, weeks in deficit, hysteresis), runs
+  the engine, stores the `Adjustment` — all in one transaction.
+- Rules-engine values are **provisional defaults** pending validation by the
+  expert partner (checklist §5 of `docs/05-reglas/motor-reglas.md`).
+- Substitutions overwrite the plan row **and** log a `Substitution` event — that
+  preference signal feeds the MVP 3 AI and must never be dropped.
+- Catalogs have no public CRUD; they are populated exclusively from the admin.

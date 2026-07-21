@@ -1,24 +1,26 @@
-<!--
-  context/stack.md — describe the technology stack of this project.
-
-  Loaded by nova-spec at the start of every ticket so the agent knows what
-  language, frameworks, and key dependencies you use. Keep it short and factual:
-  versions matter, philosophy doesn't.
-
-  Edit freely. Update it whenever you upgrade a major dependency.
--->
-
 # Stack
 
 ## Language & runtime
-- e.g. Node.js 20.x  /  Ruby 3.3  /  Python 3.12
+- Ruby 3.3.0 (backend/.ruby-version)
+- TypeScript ~6.0.3 / React 19.2.3 (mobile/package.json)
+- Node — version unpinned (no .nvmrc, no `engines` field)
 
 ## Framework
-- e.g. Next.js 14 (App Router)  /  Rails 7.1  /  FastAPI 0.110
+- Backend: Rails 8.0.5 (API mode + ERB admin panel under /admin)
+- Mobile: Expo ~57.0.4 / React Native 0.86.0, expo-router (typed routes, React Compiler)
 
 ## Key dependencies
-- e.g. PostgreSQL 16, Redis 7, Sidekiq 7
-- e.g. tailwindcss, prisma, vitest
+- PostgreSQL 16, Redis 7, Sidekiq
+- Auth: devise + devise-jwt (mobile API), devise session (admin); pundit for authz
+- API: jsonapi-serializer · Payments: stripe · Monitoring: sentry-ruby / sentry-rails
+- Admin UI: tailwindcss-rails, turbo-rails, stimulus-rails, importmap-rails
+- Mobile: expo-secure-store (token storage), react-native-reanimated, expo-glass-effect
+- i18n: rails-i18n (default locale `es`)
 
 ## Infrastructure
-- e.g. AWS (ECS, RDS), GitHub Actions, Cloudflare Workers
+- Docker Compose for all local dev — Rails :5002, Postgres :5433, Redis :6381 on host
+  (non-standard ports to avoid clashing with other local Rails apps)
+- CI: GitHub Actions (.github/workflows/backend-ci.yml) — RuboCop, Brakeman,
+  bundler-audit, RSpec against Postgres 16 + Redis 7 service containers.
+  Scoped to `backend/**` only; there is no CI for `mobile/`.
+- Deploy: Kamal (Docker to VPS); Thruster in front of Puma
