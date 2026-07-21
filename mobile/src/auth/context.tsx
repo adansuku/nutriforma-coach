@@ -1,52 +1,70 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as authApi from '@/api/auth';
+import { getProfile } from '@/api/profile';
 import { getToken } from '@/api/storage';
 
+// hasProfile: true/false once known, null while unknown (e.g. network error).
 type AuthState = {
   user: authApi.User | null;
+  hasProfile: boolean | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, name: string) => Promise<void>;
   signOut: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<authApi.User | null>(null);
+  const [hasProfile, setHasProfile] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // On boot, if we have a stored token, try to restore the session.
+  // Load whether the signed-in user has a profile. On network error leave it
+  // null so the gate can fail-open (send to the app, not trap in onboarding).
+  const loadProfileFlag = useCallback(async () => {
+    try {
+      setHasProfile((await getProfile()) !== null);
+    } catch {
+      setHasProfile(null);
+    }
+  }, []);
+
   useEffect(() => {
     (async () => {
       const token = await getToken();
       if (token) {
         try {
           setUser(await authApi.me());
+          await loadProfileFlag();
         } catch {
           setUser(null);
         }
       }
       setLoading(false);
     })();
-  }, []);
+  }, [loadProfileFlag]);
 
   const signIn = useCallback(async (email: string, password: string) => {
     setUser(await authApi.login(email, password));
-  }, []);
+    await loadProfileFlag();
+  }, [loadProfileFlag]);
 
   const signUp = useCallback(async (email: string, password: string, name: string) => {
     setUser(await authApi.register(email, password, name));
+    setHasProfile(false); // a brand-new user has no profile yet
   }, []);
 
   const signOut = useCallback(async () => {
     await authApi.logout();
     setUser(null);
+    setHasProfile(null);
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, signIn, signUp, signOut }),
-    [user, loading, signIn, signUp, signOut],
+    () => ({ user, hasProfile, loading, signIn, signUp, signOut, refreshProfile: loadProfileFlag }),
+    [user, hasProfile, loading, signIn, signUp, signOut, loadProfileFlag],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

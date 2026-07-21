@@ -27,6 +27,7 @@ export default function Profile() {
         </View>
       </View>
 
+      <Button label="Editar perfil" onPress={() => router.push('/(app)/edit-profile')} />
       <Button label="Cerrar sesión" variant="ghost" onPress={doSignOut} />
     </ScrollView>
   );

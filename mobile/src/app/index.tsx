@@ -3,9 +3,12 @@ import { ActivityIndicator, View } from 'react-native';
 import { useAuth } from '@/auth/context';
 import { Brand } from '@/constants/theme';
 
-// Entry gate: send to the app if signed in, to login otherwise.
+// Entry gate:
+//  - no session        → login
+//  - session, no profile → onboarding
+//  - session + profile (or unknown, fail-open) → the app
 export default function Index() {
-  const { user, loading } = useAuth();
+  const { user, hasProfile, loading } = useAuth();
 
   if (loading) {
     return (
@@ -15,5 +18,7 @@ export default function Index() {
     );
   }
 
-  return <Redirect href={user ? '/(app)/plan' : '/login'} />;
+  if (!user) return <Redirect href="/login" />;
+  if (hasProfile === false) return <Redirect href="/onboarding" />;
+  return <Redirect href="/(app)/plan" />;
 }

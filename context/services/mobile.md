@@ -1,0 +1,55 @@
+# mobile
+
+## Purpose
+Expo / React Native app (TypeScript) — the athlete-facing client: sign-in,
+plan viewing, weekly check-in and progress. Exports to web if needed.
+
+## Routes (expo-router, file-based, typed routes on)
+- `src/app/_layout.tsx` — root: wraps everything in `AuthProvider`
+- `src/app/login.tsx` — public
+- `src/app/index.tsx` — entry gate → login / onboarding / app (see gate decision)
+- `src/app/onboarding.tsx` — new-user profile wizard; auto-generates plans then → plan
+- `src/app/(app)/` — authed group: `plan`, `checkin`, `progress`, `profile`,
+  and `edit-profile` (hidden, `href: null`). `_layout.tsx` gates on session + profile.
+
+## Public exports — `src/api/`
+- `client.ts` — `request<T>(path, { method, body, auth })`, `API_BASE`,
+  `class ApiError extends Error { status }`. Prefixes `/v1`, sets JSON headers,
+  attaches the bearer token, captures refreshed tokens from the `Authorization`
+  response header, maps `{ error }` bodies to `ApiError`.
+- `auth.ts` — `register(email, password, name)`, `login(email, password)`,
+  `me()`, `logout()` → `User`
+- `profile.ts` — `getProfile()` (404→null), `createProfile(input)`,
+  `updateProfile(input)` → `Profile` · types `Profile`, `ProfileInput`
+- `plans.ts` — `latestTrainingPlan()`, `generateTrainingPlan()`,
+  `latestNutritionPlan()`, `generateNutritionPlan()`
+- `storage.ts` — `saveToken`, `getToken`, `clearToken` (SecureStore on native,
+  localStorage on web, under key `nutriforma.jwt`)
+
+## Key schemas
+- `User = { id, email, name: string | null, subscription: 'free'|'pro'|'elite', created_at? }`
+- `TrainingPlan = { id, starts_on, week, status, sessions: TrainingSession[] }`
+- `TrainingSession = { id, day, type, duration_minutes, exercises: PlannedExercise[] }`
+- `PlannedExercise = { session_exercise_id, exercise: { id, name, muscle_group }, sets, reps, rpe }`
+- `NutritionPlan = { id, week, target_kcal, protein, carbs, fat, meals[] }`
+
+## Public exports — other
+- `src/auth/context.tsx` — `AuthProvider`, `useAuth(): AuthState`
+  (`{ user, hasProfile, loading, signIn, signUp, signOut, refreshProfile }`);
+  `hasProfile` is `true`/`false`/`null` (null = unknown → gate fails open);
+  the hook throws outside the provider
+- `src/components/ui/` — `Button`, `Field`, `TabIcon`, `Collapsible`
+- `src/constants/theme.ts` — `Brand` palette · `src/hooks/` — color-scheme/theme hooks
+
+## Dependencies
+- Backend `/v1` API at `EXPO_PUBLIC_API_BASE` (defaults to `http://localhost:5002`)
+- expo-secure-store, expo-router, react-native-reanimated, expo-glass-effect
+
+## Notes
+- Entry gate fails open on unknown profile state — see
+  `context/decisions/navigation-gate-fail-open.md`.
+- A real device cannot reach `localhost` — the default base URL only works on
+  web/simulator; LAN IP configuration is still pending.
+- No test runner, no tests and no CI workflow cover this package yet.
+
+## Last update: 2026-07-21 — NUTRI-001 (onboarding)
