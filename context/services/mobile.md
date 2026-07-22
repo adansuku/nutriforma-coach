@@ -13,10 +13,12 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   and `edit-profile` (hidden, `href: null`). `_layout.tsx` gates on session + profile.
 
 ## Public exports — `src/api/`
-- `client.ts` — `request<T>(path, { method, body, auth })`, `API_BASE`,
+- `client.ts` — `request<T>(path, { method, body, auth })`, re-exports `API_BASE`,
   `class ApiError extends Error { status }`. Prefixes `/v1`, sets JSON headers,
   attaches the bearer token, captures refreshed tokens from the `Authorization`
   response header, maps `{ error }` bodies to `ApiError`.
+- `base-url.ts` — `resolveApiBase({ env, platform, hostUri, isDev })` (pure) +
+  `API_BASE`. Resolves the backend URL per environment (see decision).
 - `auth.ts` — `register(email, password, name)`, `login(email, password)`,
   `me()`, `logout()` → `User`
 - `profile.ts` — `getProfile()` (404→null), `createProfile(input)`,
@@ -42,14 +44,18 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `src/constants/theme.ts` — `Brand` palette · `src/hooks/` — color-scheme/theme hooks
 
 ## Dependencies
-- Backend `/v1` API at `EXPO_PUBLIC_API_BASE` (defaults to `http://localhost:5002`)
+- Backend `/v1` API. Base URL auto-resolved per env by `base-url.ts`
+  (`EXPO_PUBLIC_API_BASE` wins; web/iOS-sim=localhost; android-emu=`10.0.2.2`;
+  physical device=LAN IP from Expo `hostUri`; all on port 5002).
 - expo-secure-store, expo-router, react-native-reanimated, expo-glass-effect
 
 ## Notes
 - Entry gate fails open on unknown profile state — see
   `context/decisions/navigation-gate-fail-open.md`.
-- A real device cannot reach `localhost` — the default base URL only works on
-  web/simulator; LAN IP configuration is still pending.
-- No test runner, no tests and no CI workflow cover this package yet.
+- API base URL resolution — see
+  `context/decisions/api-base-hosturi-over-platform.md`. Physical devices now
+  connect via the host's LAN IP; set `EXPO_PUBLIC_API_BASE` to override.
+- No test runner, no tests and no CI workflow cover this package yet
+  (`base-url.test.ts` is written but awaits jest — NUTRI-003).
 
-## Last update: 2026-07-21 — NUTRI-001 (onboarding)
+## Last update: 2026-07-21 — NUTRI-004 (API base URL)

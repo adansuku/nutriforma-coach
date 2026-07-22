@@ -1,12 +1,7 @@
-import { Platform } from 'react-native';
 import { getToken, saveToken } from './storage';
+import { API_BASE } from './base-url';
 
-// Backend base URL. On web/simulator, localhost works; a real device would
-// need the machine's LAN IP (configured later via app config/env).
-const DEFAULT_BASE =
-  Platform.OS === 'web' ? 'http://localhost:5002' : 'http://localhost:5002';
-
-export const API_BASE = process.env.EXPO_PUBLIC_API_BASE ?? DEFAULT_BASE;
+export { API_BASE };
 
 export class ApiError extends Error {
   status: number;

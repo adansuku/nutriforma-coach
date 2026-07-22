@@ -1,56 +1,74 @@
-# Welcome to your Expo app 👋
+# Nutriforma — app móvil
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App de Expo (SDK 57 + expo-router + TypeScript) del cliente móvil de Nutriforma.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Empezar
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+En la salida verás opciones para abrir la app en:
 
-### Other setup steps
+- **Web** (`w`) — navegador
+- **Simulador iOS** (`i`) / **Emulador Android** (`a`)
+- **Expo Go** en un móvil físico (escanea el QR)
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+El desarrollo se hace editando los ficheros de `src/app` (routing basado en
+ficheros) y `src/`.
 
-## Learn more
+## Apuntar a otro backend
 
-To learn more about developing your project with Expo, look at the following resources:
+La app resuelve sola la URL del backend según el entorno
+(`src/api/base-url.ts`, función pura `resolveApiBase`). El orden de prioridad es:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+1. **`EXPO_PUBLIC_API_BASE`** — si está definida, gana siempre.
+2. **Detección por plataforma / dispositivo** (desarrollo).
+3. **Fallback** — `http://localhost:5002` (+ warning en dev si no se pudo resolver).
 
-## Join the community
+### Por entorno (sin `EXPO_PUBLIC_API_BASE`)
 
-Join our community of developers creating universal apps.
+| Entorno                     | URL resuelta              | Cómo |
+|-----------------------------|---------------------------|------|
+| Web                         | `http://localhost:5002`   | localhost |
+| Simulador iOS               | `http://localhost:5002`   | localhost (sin `hostUri`) |
+| Emulador Android            | `http://10.0.2.2:5002`    | alias del host desde el emulador |
+| iPhone/Android **físico**   | `http://<IP-LAN>:5002`    | IP del host derivada del `hostUri` de Expo |
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Para un móvil físico, el host y el teléfono deben estar en la **misma red**.
+La IP se deriva del `hostUri` de Expo (la IP de Metro), forzando el puerto
+`5002` del backend.
+
+### Forzar una URL concreta
+
+Define la variable antes de arrancar (útil para staging/producción o para
+apuntar a una IP fija):
+
+```bash
+EXPO_PUBLIC_API_BASE=https://api.nutriforma.app npx expo start
+```
+
+O en un fichero `.env` en `mobile/`:
+
+```
+EXPO_PUBLIC_API_BASE=https://api.nutriforma.app
+```
+
+> Las variables `EXPO_PUBLIC_*` se inyectan en el bundle en tiempo de build;
+> si la cambias, reinicia Metro.
+
+## Estructura
+
+- `src/app/` — rutas (expo-router, ficheros = pantallas).
+- `src/api/` — cliente HTTP (`client.ts`), resolución de URL (`base-url.ts`) y
+  módulos por recurso (`profile.ts`, …).
+- `src/auth/` — contexto de autenticación (JWT + estado de perfil).
+- `src/features/`, `src/components/`, `src/constants/` — UI y dominio.
+
+## Notas
+
+- Expo SDK 57: consulta siempre la doc versionada
+  <https://docs.expo.dev/versions/v57.0.0/> antes de escribir código.
+- Los tipos de ruta de expo-router los genera Metro; si `tsc` se queja de una
+  ruta recién añadida, arranca `npx expo start` una vez para regenerarlos.
