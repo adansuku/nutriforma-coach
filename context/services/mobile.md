@@ -49,13 +49,20 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   physical device=LAN IP from Expo `hostUri`; all on port 5002).
 - expo-secure-store, expo-router, react-native-reanimated, expo-glass-effect
 
+## Testing
+- `jest-expo` (SDK-matched) + `@testing-library/react-native`. Scripts:
+  `npm test`, `npm run test:ci`, `npm run typecheck`, `npm run lint`.
+- Native deps mocked with `jest.mock` (SecureStore, fetch); no DOM env —
+  `localStorage` is stubbed where the web branch needs it.
+- CI: `.github/workflows/mobile-ci.yml`, scoped to `mobile/**`, runs
+  typecheck + lint + jest on every push/PR. Node pinned via `mobile/.nvmrc`.
+- Covered: `api/client.ts`, `api/storage.ts`, `api/base-url.ts`, `auth/context.tsx`.
+
 ## Notes
 - Entry gate fails open on unknown profile state — see
   `context/decisions/navigation-gate-fail-open.md`.
 - API base URL resolution — see
   `context/decisions/api-base-hosturi-over-platform.md`. Physical devices now
   connect via the host's LAN IP; set `EXPO_PUBLIC_API_BASE` to override.
-- No test runner, no tests and no CI workflow cover this package yet
-  (`base-url.test.ts` is written but awaits jest — NUTRI-003).
 
-## Last update: 2026-07-21 — NUTRI-004 (API base URL)
+## Last update: 2026-07-23 — NUTRI-003 (test infra + CI)

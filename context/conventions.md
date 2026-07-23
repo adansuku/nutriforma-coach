@@ -51,7 +51,7 @@
 - No preventive abstraction / SOLID for its own sake
 - Mobile: no `any`, no default exports, no `fetch` outside `src/api/`
 
-## Tests
+## Tests — backend
 - **RSpec is mandatory for all backend product code.** A feature without tests is
   not considered done.
 - The rules engine is covered exhaustively (`spec/domain/`)
@@ -59,5 +59,13 @@
 - FactoryBot for fixtures, shoulda-matchers for model specs, SimpleCov for coverage
 - Layout mirrors `app/`: `spec/domain/`, `spec/models/`, `spec/requests/`, `spec/system/`
 - CI green to merge: RuboCop + Brakeman + bundler-audit + RSpec
-- **Gap:** `mobile/` has no test runner, no tests and no CI workflow. The rule above
-  describes the backend only — do not assume mobile changes are test-covered.
+
+## Tests — mobile
+- **jest-expo** (preset matched to the SDK) + **@testing-library/react-native**.
+  Config and scripts in `mobile/package.json`: `test`, `test:ci`, `typecheck`, `lint`.
+- Tests live next to the code as `*.test.ts(x)`. Native deps (SecureStore, fetch)
+  are mocked with `jest.mock`; no DOM env — stub `localStorage` where the web
+  branch needs it.
+- Node pinned via `mobile/.nvmrc` (22), used in dev and CI.
+- CI green to merge: `mobile-ci.yml` runs typecheck + lint + jest, scoped to
+  `mobile/**`. A feature without tests is not considered done here either.
