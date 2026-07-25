@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-# Base food catalog with macros per 100 g. Curated (seeded from USDA/CC0 +
-# BEDCA). See docs/02-datos/esquema-bd.md → FOOD.
+# Base food catalog with macros per 100 g. `SOURCES` supports USDA/BEDCA/OFF
+# imports, but the current seed (lib/tasks/catalog.rake) is hand-curated
+# (source: "own"). See docs/02-datos/esquema-bd.md → FOOD.
 class Food < ApplicationRecord
   include Catalogable
 

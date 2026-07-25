@@ -13,3 +13,10 @@ if Rails.env.development?
   admin.save!
   puts "Seeded dev admin: #{admin.email} (password: adminpass123)"
 end
+
+# Base catalog (foods, exercises, recipes) — always seeded, not dev-only, so
+# the plan generator has candidates in any environment that runs db:seed.
+# Guarded in case this file is ever loaded outside a Rake context (rake tasks
+# are only defined after Rails.application.load_tasks).
+Rails.application.load_tasks unless Rake::Task.task_defined?("catalog:seed")
+Rake::Task["catalog:seed"].invoke
