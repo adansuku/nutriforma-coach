@@ -14,7 +14,6 @@ export default function Plan() {
   const [generating, setGenerating] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true);
     const [t, n] = await Promise.all([
       plansApi.latestTrainingPlan().catch(() => null),
       plansApi.latestNutritionPlan().catch(() => null),
@@ -24,6 +23,10 @@ export default function Plan() {
     setLoading(false);
   }, []);
 
+  // Fetch on mount. All setState calls in `load` run after an await (never
+  // synchronously in the effect body), so this is a safe data-fetch effect;
+  // the rule can't see past the async boundary.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(); }, [load]);
 
   const generate = async () => {

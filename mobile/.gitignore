@@ -7,7 +7,8 @@ node_modules/
 .expo/
 dist/
 web-build/
-expo-env.d.ts
+# expo-env.d.ts is committed on purpose: CI never runs the interactive
+# `expo start` that regenerates it, so tsc would fail without it.
 
 # Native
 .kotlin/

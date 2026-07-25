@@ -32,7 +32,6 @@ export function resolveApiBase({ env, platform, hostUri, isDev = true }: Resolve
 
   // 4. Fallback (iOS simulator without hostUri, or unknown).
   if (isDev) {
-    // eslint-disable-next-line no-console
     console.warn('[api] Could not resolve backend host; falling back to localhost. Set EXPO_PUBLIC_API_BASE to override.');
   }
   return LOCALHOST;
