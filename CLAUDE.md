@@ -20,6 +20,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Usar **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `test:`…), con el mensaje **en inglés**.
 - **Agrupar los commits por funcionalidad o parte de la app**, de forma lógica y coherente. Es la guía por defecto, no una regla estricta: si unos cambios llegaron juntos y forman una unidad conceptual, **déjalos en un mismo commit** aunque toquen varias áreas. No fragmentar a la fuerza ni separar hunks de un mismo archivo solo por cumplir la norma.
 
+## Backlog (`tasks/README.md`) — mantenerlo al día siempre
+
+- **Al terminar un ticket** (tras `/nova-wrap`, con PR creado), en el mismo turno y sin esperar a que se pida: marcar la fila en `tasks/README.md` como `✅ hecho (PR #N)`, **mover el fichero del ticket a `tasks/done/`** (`git mv`, no borrar), y revisar si el "Orden de ejecución recomendado" / "Ruta crítica al MVP" necesitan ajustarse (dependencias que ya no bloquean, siguiente ticket sugerido).
+- **Tras cualquier conversación o material nuevo que revele trabajo pendiente no cubierto** (ejemplos del socio experto, feedback de producto, bugs encontrados que abren alcance nuevo), evaluar si amerita ticket(s) nuevo(s) en `tasks/` — sin inflar el backlog con trabajo especulativo; si la referencia ya queda documentada en `docs/` como visión sin comprometer scope, decirlo explícitamente en vez de crear tickets. Preguntar al usuario cuando haya duda real sobre si algo es tarea o solo contexto.
+
 ## Estado del repositorio
 
 Este repositorio contiene **solo documentación** (fase de preparación) — todavía no hay código, build, tests ni dependencias. El **stack ya está decidido** (ver abajo). La documentación es la fuente de verdad del producto y define las restricciones que cualquier implementación debe respetar.
@@ -63,6 +68,16 @@ El diseño es un diferenciador, no un extra. Toda interfaz de la app debe ser **
 - **Puerto del backend: `5002`** siempre (no el 3000). Postgres `5433`, Redis `6381` en el host (no estándar, para no colisionar con otras apps Rails locales).
 - Comandos dentro del contenedor: `bin/dev exec web bin/rails …` (p. ej. `bin/dev exec web bin/rails db:seed`).
 - El admin del backend está en `http://localhost:5002/admin` (seed: `admin@nutriforma.dev` / `adminpass123`).
+- **Datos de prueba manuales en la BD de `development`:** si durante un ticket se crean filas puntuales vía `bin/rails runner`/consola para depurar (catálogo, planes, etc.), **limpiarlas antes de dar el ticket por cerrado** — no quedan en el PR (la BD no viaja en el diff), pero sí contaminan la app real la próxima vez que alguien la use, y el síntoma ("veo nombres raros", "no aparece el botón") es indistinguible de un bug real. Sigue la regla de la sección de seguridad de BD: proponer el borrado y esperar autorización si toca filas que no se crearon en esa misma sesión de depuración.
+
+### Mobile (Expo)
+
+- **Tras tocar cualquier código de `mobile/`, si hay un proceso de Expo/Metro corriendo, reiniciarlo con caché limpia antes de dar el cambio por probable/probado en el navegador o el dispositivo.** Metro no siempre recoge cambios de rama de git ni ficheros nuevos de forma fiable con el caché caliente — verlo "en blanco" o con código viejo es la causa más probable, no un bug del cambio.
+  ```
+  # matar el proceso de expo si está corriendo, luego:
+  cd mobile && npx expo start --web --port 8081 --clear
+  ```
+  No asumir que el bundler ya en marcha sirve el código actual: si acabas de editar algo, reinicia primero y solo entonces pide verificación al usuario.
 
 ## Estructura del repositorio (monorepo)
 

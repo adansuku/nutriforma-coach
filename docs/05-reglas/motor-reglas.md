@@ -180,6 +180,39 @@ Estructura fija de toda sesión: `calentamiento (5–10') → bloque principal �
 
 ---
 
+## 4.5. Referencia: nivel de detalle del socio experto (visión, no MVP 1)
+
+El socio experto genera hoy manualmente planes con un nivel de detalle bastante
+por encima de lo que produce el motor de reglas del MVP 1. Ejemplo real
+(anonimizado, recibido 2026-07-26) para un objetivo de pérdida de grasa con
+oposición física:
+
+- **Múltiples opciones por comida** (3–5 alternativas intercambiables por
+  desayuno/almuerzo/cena, con gramajes exactos por ingrediente), no una receta
+  fija por slot.
+- **Periodización explícita de 4 semanas** (adaptación → carga → intensificación
+  → puesta a punto), con volumen/intensidad ajustados semana a semana — el MVP 1
+  genera una semana sin periodización multi-semana.
+- **Suplementación recomendada** (creatina, omega 3, vitamina D, cafeína,
+  proteína whey) — fuera de scope del motor de reglas actual.
+- **Objetivo secundario específico** (pruebas físicas de oposición con baremos
+  numéricos) más allá de los `objetivo`/`deporte` que contempla `PERFIL` hoy.
+- **Preferencias/aversiones en texto libre** ("no le gusta pescado guisado",
+  horarios de comida exactos) — el MVP 1 solo tiene `diet_prefs`/`allergies`
+  como campos de texto simples, sin ese nivel de granularidad en el generador.
+
+**No implica cambios de scope para el MVP 1** — es la referencia de a dónde
+apunta el producto cuando el generador se apoye en IA (MVP 3, ver
+`docs/01-producto/documento-maestro.md` y la nota de "IA generativa de
+catálogo" en `CLAUDE.md`) y en un motor de reglas más rico validado por el
+experto. Vale como criterio al resolver varios puntos del checklist §5 —
+especialmente 3 (matriz de macros), 4 (periodización), 6 (progresión), 7
+(plantillas de sesión) y 8 (tablas de equivalencia) — y como semilla de
+requisitos si en el futuro se amplía `PLAN_NUTRICION`/`PLAN_ENTRENO` a
+opciones múltiples por comida o periodización multi-semana explícita.
+
+---
+
 ## 5. Decisiones para el socio experto (checklist de validación)
 
 Cada punto tiene un default propuesto arriba; el experto confirma o cambia:

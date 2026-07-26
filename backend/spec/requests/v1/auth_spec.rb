@@ -39,4 +39,17 @@ RSpec.describe "V1::Auth", type: :request do
       expect(response).to have_http_status(:unauthorized)
     end
   end
+
+  describe "DELETE /v1/auth/logout" do
+    let!(:user) { create(:user, email: "adan@test.com", password: "password123") }
+
+    it "revokes the token and returns 204" do
+      post "/v1/auth/login", params: { user: { email: "adan@test.com", password: "password123" } }, as: :json
+      token = response.headers["Authorization"]
+
+      delete "/v1/auth/logout", headers: { "Authorization" => token }, as: :json
+
+      expect(response).to have_http_status(:no_content)
+    end
+  end
 end

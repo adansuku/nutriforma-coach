@@ -28,7 +28,7 @@ module V1
         params.require(:user).permit(:email, :password)
       end
 
-      def respond_to_on_destroy
+      def respond_to_on_destroy(*)
         head :no_content
       end
     end

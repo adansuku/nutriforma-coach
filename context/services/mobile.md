@@ -25,6 +25,14 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   `updateProfile(input)` → `Profile` · types `Profile`, `ProfileInput`
 - `plans.ts` — `latestTrainingPlan()`, `generateTrainingPlan()`,
   `latestNutritionPlan()`, `generateNutritionPlan()`
+- `checkins.ts` — `prepareCheckin()`, `createCheckin(input)` → `{ checkin,
+  adjustment }`, `listCheckins()`, `listAdjustments()`. `adjustment` is `null`
+  when no rule fired; `delta_kcal` is already a percent, `delta_volume` is a
+  fraction (×100 for display). Types `Checkin`, `CheckinPrepare`, `Adjustment`,
+  `CheckinInput`.
+- `injuries.ts` — `createInjury(input)` → `Injury`. Independent of checkins
+  (`POST /profiles/injuries`); a checkin's own `discomfort` field is unused by
+  any rule today (R11 not implemented — see NUTRI-002).
 - `storage.ts` — `saveToken`, `getToken`, `clearToken` (SecureStore on native,
   localStorage on web, under key `nutriforma.jwt`)
 
@@ -34,14 +42,21 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `TrainingSession = { id, day, type, duration_minutes, exercises: PlannedExercise[] }`
 - `PlannedExercise = { session_exercise_id, exercise: { id, name, muscle_group }, sets, reps, rpe }`
 - `NutritionPlan = { id, week, target_kcal, protein, carbs, fat, meals[] }`
+- `Checkin` — mirrors `CheckinSerializer::FIELDS` (backend): id, week, date,
+  weight, energy, hunger, sleep, adherence, workouts_done, digest_bloating,
+  digest_transit, rpe, performance, discomfort.
 
 ## Public exports — other
 - `src/auth/context.tsx` — `AuthProvider`, `useAuth(): AuthState`
   (`{ user, hasProfile, loading, signIn, signUp, signOut, refreshProfile }`);
   `hasProfile` is `true`/`false`/`null` (null = unknown → gate fails open);
   the hook throws outside the provider
-- `src/components/ui/` — `Button`, `Field`, `TabIcon`, `Collapsible`
+- `src/components/ui/` — `Button`, `Field`, `OptionGroup`, `TabIcon`, `Collapsible`
 - `src/constants/theme.ts` — `Brand` palette · `src/hooks/` — color-scheme/theme hooks
+- `src/features/checkin/` — `scale-labels.ts` (provisional 1-5 scale labels,
+  pending expert validation), `format.ts` (percent formatting), `clinical.ts`
+  (`needsClinicalDisclaimer` — single source of truth for the clinical
+  disclaimer condition; see decision)
 
 ## Dependencies
 - Backend `/v1` API. Base URL auto-resolved per env by `base-url.ts`
@@ -64,5 +79,7 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - API base URL resolution — see
   `context/decisions/api-base-hosturi-over-platform.md`. Physical devices now
   connect via the host's LAN IP; set `EXPO_PUBLIC_API_BASE` to override.
+- Clinical/safety-derived UI conditions live in pure, tested helpers, never
+  duplicated inline — see `context/decisions/clinical-logic-single-source-of-truth.md`.
 
-## Last update: 2026-07-23 — NUTRI-003 (test infra + CI)
+## Last update: 2026-07-26 — NUTRI-008 (weekly check-in)
