@@ -39,6 +39,17 @@ Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscrip
   checkins, adjustments, measurements, substitutions
 - Redis + Sidekiq (background jobs) · Stripe (payments) · Sentry (errors)
 
+## Catalog seed (`lib/tasks/catalog.rake`)
+- `catalog:foods` / `catalog:exercises` / `catalog:recipes` / `catalog:seed`
+  (aggregate) — idempotent (`find_or_initialize_by`), hand-curated data,
+  `status: "published"`. Invoked unconditionally from `db/seeds.rb` (not
+  dev-only) so any environment running `db:seed` gets a catalog the plan
+  generators can use. ~55 foods, ~46 exercises (36 strength, 6 per
+  level×equipment combo), ~28 recipes (kcal 90-610).
+- Verified end-to-end (real seed + real service, not factories) in
+  `spec/services/generate_*_plan_seed_spec.rb` — see
+  `context/decisions/e2e-specs-against-real-seed.md`.
+
 ## Notes
 - `ProcessCheckin` is the AR↔domain bridge: persists the check-in, builds the
   context from recent history (weight trend, weeks in deficit, hysteresis), runs
@@ -47,4 +58,5 @@ Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscrip
   expert partner (checklist §5 of `docs/05-reglas/motor-reglas.md`).
 - Substitutions overwrite the plan row **and** log a `Substitution` event — that
   preference signal feeds the MVP 3 AI and must never be dropped.
-- Catalogs have no public CRUD; they are populated exclusively from the admin.
+- Catalogs have no public CRUD; they are populated from the admin or from
+  `lib/tasks/catalog.rake` (seed/demo data).
