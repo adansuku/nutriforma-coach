@@ -13,7 +13,7 @@ module Rules
 
       def adjustment
         delta = gaining_too_fast? ? -cfg["calorie_adjust_pct"] : cfg["calorie_adjust_pct"]
-        Adjustment.new(rule: "R4", delta_kcal_pct: delta, delta_volume_pct: 0.0,
+        build_adjustment(rule: "R4", delta_kcal_pct: delta, delta_volume_pct: 0.0,
                        notes_key: "rules.adjustments.r4")
       end
 

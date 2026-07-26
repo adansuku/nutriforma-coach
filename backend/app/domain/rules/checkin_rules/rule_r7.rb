@@ -12,7 +12,7 @@ module Rules
       end
 
       def adjustment
-        Adjustment.new(rule: "R7", delta_kcal_pct: 0.0,
+        build_adjustment(rule: "R7", delta_kcal_pct: 0.0,
                        delta_volume_pct: -cfg["fatigue_volume_reduction"],
                        notes_key: "rules.adjustments.r7")
       end

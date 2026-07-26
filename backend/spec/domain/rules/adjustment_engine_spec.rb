@@ -9,7 +9,8 @@ RSpec.describe Rules::AdjustmentEngine do
       weight_trend_pct: -0.6, energy: 3, hunger: 3, sleep: 3, rpe: 6, performance: 3,
       digest_bloating: 0, digest_transit: 4,
       weeks_in_deficit: 3, weeks_since_last_adjustment: 3,
-      workouts_done: 4, workouts_planned: 4
+      workouts_done: 4, workouts_planned: 4,
+      injured_muscle_groups: [], weeks_injury_persisting: 0
     }
     Rules::CheckinContext.new(**defaults.merge(overrides))
   end
@@ -45,6 +46,13 @@ RSpec.describe Rules::AdjustmentEngine do
       expect(rule_of(context(weight_trend_pct: -0.6, digest_bloating: 3, adherence_pct: 90))).to eq("R10")
     end
 
+    it "R11 fires on a new injury and carries the excluded muscle groups" do
+      adj = described_class.new(context(injured_muscle_groups: %w[legs])).call
+      expect(adj.rule).to eq("R11")
+      expect(adj.excluded_muscle_groups).to eq(%w[legs])
+      expect(adj.delta_kcal_pct).to eq(0.0)
+    end
+
     it "returns a no-op when nothing applies" do
       adj = described_class.new(context(weight_trend_pct: -0.6)).call
       expect(adj.applied?).to be(false)
@@ -52,6 +60,29 @@ RSpec.describe Rules::AdjustmentEngine do
   end
 
   describe "meta-rules" do
+    it "prioritizes safety (R11) over recovery (R7)" do
+      # Both a new injury and fatigue conditions hold; safety must win.
+      ctx = context(injured_muscle_groups: %w[legs], energy: 2, sleep: 2)
+      expect(rule_of(ctx)).to eq("R11")
+    end
+
+    it "prioritizes safety (R11) over deload (R8)" do
+      ctx = context(injured_muscle_groups: %w[legs], rpe: 9, performance: 1)
+      expect(rule_of(ctx)).to eq("R11")
+    end
+
+    it "R11 coexists with a calorie rule (R1) — R11 governs, but R1 would apply too" do
+      # R11 governs the single-adjustment API (#call), but the underlying
+      # meta-rule is "at most one calorie adjustment" — R11 doesn't touch
+      # calories, so nothing here contradicts R1 firing in the same context.
+      ctx = context(injured_muscle_groups: %w[legs], weight_trend_pct: -0.1)
+      governing = described_class.new(ctx).call
+      matches = described_class.new(ctx).evaluate
+
+      expect(governing.rule).to eq("R11")
+      expect(matches.map(&:rule)).to include("R1")
+    end
+
     it "prioritizes recovery (R7) over calorie rules (R1)" do
       # Both fatigue and stall conditions hold; recovery must win.
       ctx = context(energy: 2, sleep: 2, weight_trend_pct: -0.1)

@@ -1,13 +1,15 @@
 # frozen_string_literal: true
 
 module Rules
-  # Evaluates all check-in rules (R1–R11) against a context and picks the
-  # governing adjustment. Meta-rules (docs/05-reglas/motor-reglas.md §3):
+  # Evaluates all check-in rules (R1–R11, all registered in RULES below)
+  # against a context and picks the governing adjustment. Meta-rules
+  # (docs/05-reglas/motor-reglas.md §3):
   #   - at most one calorie adjustment, capped at ±max_calorie_adjust_pct
-  #   - priority order: safety > recovery > adherence > calories > comfort
+  #   - priority order: safety (R11) > recovery > adherence > calories > comfort
   # Pure Ruby: no DB. Register/reorder rules here — adding a rule is one line.
   class AdjustmentEngine
     RULES = [
+      CheckinRules::RuleR11, # new injury/discomfort (safety, top priority)
       CheckinRules::RuleR7,  # fatigue (recovery)
       CheckinRules::RuleR8,  # deload (recovery)
       CheckinRules::RuleR2,  # low adherence

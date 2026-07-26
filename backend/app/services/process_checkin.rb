@@ -38,8 +38,31 @@ class ProcessCheckin
       digest_bloating: checkin.digest_bloating, digest_transit: checkin.digest_transit,
       weeks_in_deficit: weeks_in_deficit,
       weeks_since_last_adjustment: weeks_since_last_adjustment(checkin),
-      workouts_done: checkin.workouts_done, workouts_planned: workouts_planned(checkin)
+      workouts_done: checkin.workouts_done, workouts_planned: workouts_planned(checkin),
+      injured_muscle_groups: injured_muscle_groups,
+      weeks_injury_persisting: weeks_injury_persisting(checkin)
     )
+  end
+
+  # R11 (new injury/discomfort) reads active Injury#area from the profile,
+  # not the checkin's own free-text discomfort field (see NUTRI-002 decision).
+  def injured_muscle_groups
+    areas = @user.profile&.injuries&.pluck(:area) || []
+    Rules::InjuryZoneMap.for_areas(areas)
+  end
+
+  # Weeks of check-in history since the oldest active injury was reported —
+  # derived at read time, no persisted "persisting" state (see NUTRI-002
+  # closed decision: "se deriva en caliente a partir del historial"). Counts
+  # this check-in plus every prior one submitted after the injury existed.
+  def weeks_injury_persisting(checkin)
+    injuries = @user.profile&.injuries
+    return 0 if injuries.blank?
+
+    oldest_injury_at = injuries.minimum(:created_at)
+    return 0 unless oldest_injury_at
+
+    @user.checkins.where(id: checkin.id).or(@user.checkins.where("created_at >= ?", oldest_injury_at)).count
   end
 
   # 1-5 adherence scale mapped to a percentage (5 -> 100%).

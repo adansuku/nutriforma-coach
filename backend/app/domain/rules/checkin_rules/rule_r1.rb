@@ -15,7 +15,7 @@ module Rules
       end
 
       def adjustment
-        Adjustment.new(
+        build_adjustment(
           rule: "R1",
           delta_kcal_pct: -cfg["calorie_adjust_pct"],
           delta_volume_pct: 0.0,

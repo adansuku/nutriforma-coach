@@ -39,6 +39,13 @@ module Rules
       def adherence_high?
         (ctx.adherence_pct || 0) >= cfg["adherence_threshold"]
       end
+
+      # Adjustment.new with the shared default for fields most rules never
+      # touch (excluded_muscle_groups is R11-only). Subclasses only pass what
+      # they actually change.
+      def build_adjustment(rule:, delta_kcal_pct:, delta_volume_pct:, notes_key:, excluded_muscle_groups: [])
+        Adjustment.new(rule:, delta_kcal_pct:, delta_volume_pct:, notes_key:, excluded_muscle_groups:)
+      end
     end
   end
 end

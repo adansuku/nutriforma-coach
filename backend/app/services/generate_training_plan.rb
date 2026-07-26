@@ -11,7 +11,9 @@ class GenerateTrainingPlan
 
   def call
     athlete = BuildAthlete.new(profile, config: @config).call
-    draft = Rules::TrainingPlanBuilder.new(athlete, exercise_candidates, config: @config).call
+    draft = Rules::TrainingPlanBuilder.new(
+      athlete, exercise_candidates, excluded_muscle_groups: excluded_muscle_groups, config: @config
+    ).call
 
     persist(draft)
   end
@@ -24,7 +26,15 @@ class GenerateTrainingPlan
 
   # Published exercises as plain candidates for the builder.
   def exercise_candidates
-    Exercise.published.select(:id, :type, :sport, :level, :equipment)
+    Exercise.published.select(:id, :type, :sport, :level, :equipment, :muscle_group)
+  end
+
+  # R11 (safety): exclude exercises for the profile's active injury zones.
+  # Same InjuryZoneMap used by ProcessCheckin, applied independently here so
+  # newly-generated plans always respect current injuries, not just the week
+  # a check-in happens to run.
+  def excluded_muscle_groups
+    Rules::InjuryZoneMap.for_areas(profile.injuries.pluck(:area))
   end
 
   def persist(draft)

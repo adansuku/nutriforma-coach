@@ -6,7 +6,7 @@ RSpec.describe "Rules plan builders" do
   # Lightweight stand-ins for recipe/exercise candidates (plain data),
   # named distinctly to avoid clashing with the AR models Recipe/Exercise.
   RecipeStub = Data.define(:id, :kcal, :tags)
-  ExerciseStub = Data.define(:id, :type, :sport, :level, :equipment)
+  ExerciseStub = Data.define(:id, :type, :sport, :level, :equipment, :muscle_group)
 
   def athlete(overrides = {})
     Rules::Athlete.new(
@@ -45,8 +45,8 @@ RSpec.describe "Rules plan builders" do
 
   describe Rules::TrainingPlanBuilder do
     let(:exercises) do
-      [ ExerciseStub.new(id: "sq", type: "strength", sport: "strength", level: "intermediate", equipment: "gym"),
-       ExerciseStub.new(id: "row", type: "strength", sport: "strength", level: "intermediate", equipment: "gym") ]
+      [ ExerciseStub.new(id: "sq", type: "strength", sport: "strength", level: "intermediate", equipment: "gym", muscle_group: "legs"),
+       ExerciseStub.new(id: "row", type: "strength", sport: "strength", level: "intermediate", equipment: "gym", muscle_group: "back") ]
     end
 
     it "creates one session per available day" do
@@ -71,6 +71,33 @@ RSpec.describe "Rules plan builders" do
     it "respects session minutes" do
       draft = described_class.new(athlete(session_minutes: 30), exercises).call
       expect(draft.sessions).to all(have_attributes(duration_minutes: 30))
+    end
+
+    describe "excluded_muscle_groups (R11)" do
+      it "excludes exercises for the given muscle group" do
+        draft = described_class.new(
+          athlete(sport: "strength", days_per_week: 1), exercises, excluded_muscle_groups: %w[legs]
+        ).call
+
+        exercise_ids = draft.sessions.first.exercises.map(&:exercise_id)
+        expect(exercise_ids).not_to include("sq")
+        expect(exercise_ids).to include("row")
+      end
+
+      it "keeps exercises for muscle groups not excluded" do
+        draft = described_class.new(
+          athlete(sport: "strength", days_per_week: 1), exercises, excluded_muscle_groups: %w[shoulders]
+        ).call
+
+        exercise_ids = draft.sessions.first.exercises.map(&:exercise_id)
+        expect(exercise_ids).to contain_exactly("sq", "row")
+      end
+
+      it "defaults to no exclusions when not given" do
+        draft = described_class.new(athlete(sport: "strength", days_per_week: 1), exercises).call
+        exercise_ids = draft.sessions.first.exercises.map(&:exercise_id)
+        expect(exercise_ids).to contain_exactly("sq", "row")
+      end
     end
   end
 end
