@@ -29,7 +29,7 @@ tabla de abajo **y** mover su fichero a `tasks/done/`. No borrar el fichero.
 | ID | Título | Área | Prioridad | Estado |
 |---|---|---|---|---|
 | NUTRI-001 | Onboarding / formulario inicial | mobile | — | ✅ hecho (PR #1) |
-| NUTRI-002 | Regla R11: lesión/molestia nueva | backend | 🔴 alta | 📋 pendiente |
+| NUTRI-002 | Regla R11: lesión/molestia nueva | backend | 🔴 alta | ✅ hecho (PR #6) · [done/](done/NUTRI-002-regla-r11-lesion.md) |
 | NUTRI-003 | Infra de tests + CI en mobile | mobile | 🔴 alta | ✅ hecho (PR #3) · [done/](done/NUTRI-003-tests-ci-mobile.md) |
 | NUTRI-004 | API base URL configurable (dispositivo real) | mobile | 🔴 alta | ✅ hecho (PR #2) · [done/](done/NUTRI-004-api-base-url.md) |
 | NUTRI-005 | Políticas Pundit reales | backend | 🟠 media | 📋 pendiente |
@@ -56,19 +56,20 @@ tabla de abajo **y** mover su fichero a `tasks/done/`. No borrar el fichero.
 
 Priorizado por *desbloqueo + coste* (revisión 2026-07-26):
 
-1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ — hechos (PRs #2-#5).
-2. **NUTRI-002** — R11 (seguridad); crea el campo de zona/molestia en `CHECKIN` (ver nota abajo). **← siguiente.**
-3. NUTRI-009, 006, 019 — resto del bucle de la app (progreso, lesiones, sustituciones), ya con tests.
+1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ · ~~NUTRI-002~~ — hechos (PRs #2-#6).
+2. **NUTRI-009** — progreso/medidas en la app, siguiente pieza del bucle central. **← siguiente.**
+3. NUTRI-006, 019 — resto del bucle de la app (lesiones, sustituciones), ya con tests.
 4. NUTRI-005 (Pundit), 011 (PDF/jobs), 010 (Stripe), 014 (manual admin).
 5. NUTRI-012 → 013 — objetivo con fecha (arquitectura; 013 depende de 012).
 6. NUTRI-015 — Kamal/staging, hacia producción.
 7. NUTRI-022, 023 — ampliaciones de perfil (aversiones/objetivo secundario), baja prioridad, sin bloquear nada.
 
 ### Ajustes de dependencia (revisión)
-- **NUTRI-002 implementa la regla R11** en el motor. NUTRI-008 (ya hecho) ya
-  reutiliza `POST /profiles/injuries` para "molestia nueva" desde el checkin
-  — el campo `discomfort` del propio `Checkin` sigue sin conectar a ninguna
-  regla hasta que NUTRI-002 exista (ver `context/changes/archive/NUTRI-008/proposal.md`).
+- **NUTRI-002 (R11) ya implementada.** Lee `Injury` del perfil, no
+  `Checkin.discomfort` (sigue sin uso — mapa zona→muscle_group provisional en
+  `Rules::InjuryZoneMap`, pendiente de validación del experto). NUTRI-006
+  (lesiones en la app) ahora alimenta un filtro de seguridad real, no solo
+  un CRUD sin efecto.
 - NUTRI-013 depende de NUTRI-012 (ya marcado en el ticket).
 - NUTRI-006 debe ampliar `mobile/src/api/injuries.ts` (ya existe con `createInjury`, creado en NUTRI-008), no crearlo desde cero.
 
@@ -87,12 +88,13 @@ para poder lanzar, en orden:
 7. NUTRI-015 (Kamal/producción) · 8. NUTRI-021 (build + stores) · 9. NUTRI-010 (Stripe, para cobrar)
 
 **Después del lanzamiento (mejora continua):**
-NUTRI-002 (R11), 005 (Pundit), 006 (lesiones), 011 (PDF/jobs), 020 (push), 014 (manual), 012→013 (metas con fecha), 022→023 (perfil: aversiones/objetivo secundario, referencia en `motor-reglas.md §4.5`).
+005 (Pundit), 006 (lesiones), 011 (PDF/jobs), 020 (push), 014 (manual), 012→013 (metas con fecha), 022→023 (perfil: aversiones/objetivo secundario, referencia en `motor-reglas.md §4.5`).
 
-> Nota: R11 (NUTRI-002) es de seguridad clínica y sería ideal antes de lanzar,
-> pero el motor ya aplica suelos de seguridad (EA ≥30) y R7/R8 de recuperación;
-> R11 refina la exclusión por lesión. Decisión de los socios: ¿bloquea el
-> lanzamiento o entra en la primera actualización?
+> Nota: R11 (NUTRI-002) ya está implementada (PR #6) — el motor excluye
+> ejercicios de la zona lesionada con máxima prioridad, sobre un mapa
+> zona→muscle_group provisional pendiente de validación del experto. NUTRI-006
+> (declarar lesiones desde la app) sigue en el backlog para que un usuario
+> real pueda alimentar esta regla sin pasar por el admin.
 
 ## Antes de tocar `mobile/`
 
