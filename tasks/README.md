@@ -16,7 +16,8 @@ así que los IDs los definimos aquí (no hay Jira detrás).
 
 El fichero de `tasks/` es la **entrada** (el "ticket de Jira" que no tenemos);
 la spec de verdad la genera `/nova-spec` en `context/changes/active/<ID>/`.
-Al cerrar un ticket, marcarlo abajo como hecho — no borrar el fichero.
+Al cerrar un ticket (PR creado tras `/nova-wrap`): marcarlo como hecho en la
+tabla de abajo **y** mover su fichero a `tasks/done/`. No borrar el fichero.
 
 ## Convención de IDs
 
@@ -29,12 +30,12 @@ Al cerrar un ticket, marcarlo abajo como hecho — no borrar el fichero.
 |---|---|---|---|---|
 | NUTRI-001 | Onboarding / formulario inicial | mobile | — | ✅ hecho (PR #1) |
 | NUTRI-002 | Regla R11: lesión/molestia nueva | backend | 🔴 alta | 📋 pendiente |
-| NUTRI-003 | Infra de tests + CI en mobile | mobile | 🔴 alta | 📋 pendiente |
-| NUTRI-004 | API base URL configurable (dispositivo real) | mobile | 🔴 alta | 📋 pendiente |
+| NUTRI-003 | Infra de tests + CI en mobile | mobile | 🔴 alta | ✅ hecho (PR #3) |
+| NUTRI-004 | API base URL configurable (dispositivo real) | mobile | 🔴 alta | ✅ hecho (PR #2) |
 | NUTRI-005 | Políticas Pundit reales | backend | 🟠 media | 📋 pendiente |
 | NUTRI-006 | Lesiones en la app móvil | mobile | 🟠 media | 📋 pendiente |
-| NUTRI-007 | Seed del catálogo (alimentos, recetas, ejercicios) | backend | 🔴 alta | 📋 pendiente |
-| NUTRI-008 | Check-in semanal en la app móvil | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-007 | Seed del catálogo (alimentos, recetas, ejercicios) | backend | 🔴 alta | ✅ hecho (PR #4) |
+| NUTRI-008 | Check-in semanal en la app móvil | mobile | 🟠 media | ✅ hecho (PR #5) |
 | NUTRI-009 | Progreso y medidas en la app móvil | mobile | 🟠 media | 📋 pendiente |
 | NUTRI-010 | Suscripciones con Stripe | backend | 🟡 baja | 📋 pendiente |
 | NUTRI-011 | PDF de planes + jobs Sidekiq | backend | 🟡 baja | 📋 pendiente |
@@ -48,23 +49,28 @@ Al cerrar un ticket, marcarlo abajo como hecho — no borrar el fichero.
 | NUTRI-019 | Sustituir comida/ejercicio desde la app | mobile | 🟠 media | 📋 pendiente |
 | NUTRI-020 | Push: recordatorio de check-in | mobile+backend | 🟠 media | 📋 pendiente |
 | NUTRI-021 | Build y publicación en stores (EAS) | mobile/infra | 🟡 baja-media | 📋 pendiente |
+| NUTRI-022 | Perfil: aversiones alimentarias en texto libre | backend+mobile | 🟡 baja | 📋 pendiente |
+| NUTRI-023 | Perfil: objetivo secundario / prueba física específica | backend+mobile | 🟡 baja | 📋 pendiente |
 
 ## Orden de ejecución recomendado
 
-Priorizado por *desbloqueo + coste* (revisión 2026-07-21):
+Priorizado por *desbloqueo + coste* (revisión 2026-07-26):
 
-1. **NUTRI-004** — bug barato (ternario muerto), desbloquea probar en móvil físico. **← siguiente.**
-2. **NUTRI-003** — infra de tests/CI en mobile; deuda que crece con cada ticket de app. Hacerlo pronto para que todo lo siguiente nazca con red.
-3. **NUTRI-007** — seed de catálogo (subido a 🔴 alta): sin él, "auto-generar plan" da vacío → el producto no es demostrable de punta a punta.
-4. **NUTRI-002** — R11 (seguridad); crea el campo de zona/molestia en `CHECKIN` (ver nota abajo).
-5. NUTRI-008, 006, 009 — bucle de la app (check-in, lesiones, progreso), ya con tests.
-6. NUTRI-005 (Pundit), 011 (PDF/jobs), 010 (Stripe), 014 (manual admin).
-7. NUTRI-012 → 013 — objetivo con fecha (arquitectura; 013 depende de 012).
-8. NUTRI-015 — Kamal/staging, hacia producción.
+1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ — hechos (PRs #2-#5).
+2. **NUTRI-002** — R11 (seguridad); crea el campo de zona/molestia en `CHECKIN` (ver nota abajo). **← siguiente.**
+3. NUTRI-009, 006, 019 — resto del bucle de la app (progreso, lesiones, sustituciones), ya con tests.
+4. NUTRI-005 (Pundit), 011 (PDF/jobs), 010 (Stripe), 014 (manual admin).
+5. NUTRI-012 → 013 — objetivo con fecha (arquitectura; 013 depende de 012).
+6. NUTRI-015 — Kamal/staging, hacia producción.
+7. NUTRI-022, 023 — ampliaciones de perfil (aversiones/objetivo secundario), baja prioridad, sin bloquear nada.
 
 ### Ajustes de dependencia (revisión)
-- **NUTRI-002 crea la migración del campo de molestia/zona en `CHECKIN`** (backend puro). NUTRI-008 (check-in móvil) solo lo consume. Así R11 no queda bloqueada por la app.
+- **NUTRI-002 implementa la regla R11** en el motor. NUTRI-008 (ya hecho) ya
+  reutiliza `POST /profiles/injuries` para "molestia nueva" desde el checkin
+  — el campo `discomfort` del propio `Checkin` sigue sin conectar a ninguna
+  regla hasta que NUTRI-002 exista (ver `context/changes/archive/NUTRI-008/proposal.md`).
 - NUTRI-013 depende de NUTRI-012 (ya marcado en el ticket).
+- NUTRI-006 debe ampliar `mobile/src/api/injuries.ts` (ya existe con `createInjury`, creado en NUTRI-008), no crearlo desde cero.
 
 ## Ruta crítica al MVP (lanzar cuanto antes)
 
@@ -72,17 +78,16 @@ Objetivo: sacar el MVP lo antes posible **sin riesgo legal**. Lo imprescindible
 para poder lanzar, en orden:
 
 **Funciona de punta a punta:**
-1. NUTRI-004 (API base URL) · 2. NUTRI-003 (tests/CI mobile) · 3. NUTRI-007 (seed catálogo)
-4. NUTRI-008 (check-in móvil) · 5. NUTRI-009 (progreso/medidas) · 6. NUTRI-019 (sustituciones)
+1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ (hechos) · 2. NUTRI-009 (progreso/medidas) · 3. NUTRI-019 (sustituciones)
 
 **No se puede lanzar sin esto (legal/cuenta):**
-7. NUTRI-018 (recuperar contraseña) · 8. NUTRI-016 (GDPR: borrar/exportar/consentimiento) · 9. NUTRI-017 (disclaimers)
+4. NUTRI-018 (recuperar contraseña) · 5. NUTRI-016 (GDPR: borrar/exportar/consentimiento) · 6. NUTRI-017 (disclaimers)
 
 **Salir a producción y stores:**
-10. NUTRI-015 (Kamal/producción) · 11. NUTRI-021 (build + stores) · 12. NUTRI-010 (Stripe, para cobrar)
+7. NUTRI-015 (Kamal/producción) · 8. NUTRI-021 (build + stores) · 9. NUTRI-010 (Stripe, para cobrar)
 
 **Después del lanzamiento (mejora continua):**
-NUTRI-002 (R11), 005 (Pundit), 006 (lesiones), 011 (PDF/jobs), 020 (push), 014 (manual), 012→013 (metas con fecha).
+NUTRI-002 (R11), 005 (Pundit), 006 (lesiones), 011 (PDF/jobs), 020 (push), 014 (manual), 012→013 (metas con fecha), 022→023 (perfil: aversiones/objetivo secundario, referencia en `motor-reglas.md §4.5`).
 
 > Nota: R11 (NUTRI-002) es de seguridad clínica y sería ideal antes de lanzar,
 > pero el motor ya aplica suelos de seguridad (EA ≥30) y R7/R8 de recuperación;
@@ -94,7 +99,8 @@ NUTRI-002 (R11), 005 (Pundit), 006 (lesiones), 011 (PDF/jobs), 020 (push), 014 (
 `mobile/AGENTS.md` es tajante: **leer https://docs.expo.dev/versions/v57.0.0/
 antes de escribir código**. Expo SDK 57 + RN 0.86 + React 19.2 son versiones
 recientes; la API ha cambiado y las recetas de memoria o de blogs suelen estar
-desactualizadas. Aplica a NUTRI-003, 004, 006, 008 y 009.
+desactualizadas. Aplica a cualquier ticket de `mobile/` (pendientes: 006, 009,
+019, 016-018, 020-023).
 
 ## Nota sobre `docs/09-implementacion/plan-arranque.md`
 
