@@ -1,0 +1,79 @@
+import { request } from './client';
+
+export type Checkin = {
+  id: string;
+  week: number;
+  date: string | null;
+  weight: number | null;
+  energy: number | null;
+  hunger: number | null;
+  sleep: number | null;
+  adherence: number | null;
+  workouts_done: number | null;
+  digest_bloating: number | null;
+  digest_transit: number | null;
+  rpe: number | null;
+  performance: number | null;
+  discomfort: string | null;
+};
+
+// What the backend already knows before the user fills the form.
+// workouts_done is always null server-side (not calculated) — kept here only
+// because /checkins/prepare returns the key; the form must ask the user.
+export type CheckinPrepare = {
+  week: number;
+  weight: number | null;
+  workouts_done: null;
+  workouts_planned: number;
+};
+
+// The single governing rule's outcome, or null if none applied.
+// delta_kcal is already a percentage (e.g. -8 means -8%), despite the name.
+// delta_volume is a fraction (e.g. -0.25 means -25%).
+export type Adjustment = {
+  id: string;
+  checkin_id: string;
+  date: string | null;
+  delta_kcal: number | null;
+  delta_volume: number | null;
+  notes: string | null;
+  rule: string | null;
+};
+
+// Fields accepted by POST /checkins (checkin_params on the backend).
+export type CheckinInput = {
+  week: number;
+  date?: string;
+  weight?: number;
+  energy?: number;
+  hunger?: number;
+  sleep?: number;
+  adherence?: number;
+  workouts_done?: number;
+  digest_bloating?: number;
+  digest_transit?: number;
+  rpe?: number;
+  performance?: number;
+  discomfort?: string;
+};
+
+export async function prepareCheckin(): Promise<CheckinPrepare> {
+  return request<CheckinPrepare>('/checkins/prepare');
+}
+
+export async function createCheckin(
+  input: CheckinInput,
+): Promise<{ checkin: Checkin; adjustment: Adjustment | null }> {
+  return request<{ checkin: Checkin; adjustment: Adjustment | null }>('/checkins', {
+    method: 'POST',
+    body: { checkin: input },
+  });
+}
+
+export async function listCheckins(): Promise<Checkin[]> {
+  return request<Checkin[]>('/checkins');
+}
+
+export async function listAdjustments(): Promise<Adjustment[]> {
+  return request<Adjustment[]>('/adjustments');
+}
