@@ -7,15 +7,17 @@ module Rules
   # receives candidate exercises as plain data, returns a plan structure.
   # See motor-reglas.md §4.
   #
-  # An `exercise` candidate responds to: id, type, sport, level, equipment.
+  # An `exercise` candidate responds to: id, type, sport, level, equipment,
+  # muscle_group.
   PlannedExercise = Data.define(:exercise_id, :sets, :reps, :rpe, :rest_seconds, :position)
   PlannedSession  = Data.define(:day, :type, :duration_minutes, :exercises)
   TrainingPlanDraft = Data.define(:sessions)
 
   class TrainingPlanBuilder
-    def initialize(athlete, exercises, config: Config.default)
+    def initialize(athlete, exercises, excluded_muscle_groups: [], config: Config.default)
       @athlete = athlete
       @exercises = exercises
+      @excluded_muscle_groups = excluded_muscle_groups
       @cfg = config.section("training")
     end
 
@@ -73,7 +75,8 @@ module Rules
 
     def suitable?(exercise)
       (exercise.level.nil? || exercise.level == @athlete.level) &&
-        (exercise.equipment.nil? || exercise.equipment == @athlete.equipment)
+        (exercise.equipment.nil? || exercise.equipment == @athlete.equipment) &&
+        !@excluded_muscle_groups.include?(exercise.muscle_group)
     end
   end
 end

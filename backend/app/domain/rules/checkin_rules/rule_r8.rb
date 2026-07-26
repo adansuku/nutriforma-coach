@@ -13,7 +13,7 @@ module Rules
       end
 
       def adjustment
-        Adjustment.new(rule: "R8", delta_kcal_pct: 0.0, delta_volume_pct: -0.5,
+        build_adjustment(rule: "R8", delta_kcal_pct: 0.0, delta_volume_pct: -0.5,
                        notes_key: "rules.adjustments.r8")
       end
     end

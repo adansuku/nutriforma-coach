@@ -74,6 +74,9 @@ checkin:
   deload_rpe_min: 8
   deload_performance_max: 2
   low_completion_ratio: 0.7      # entrenos_hechos/programados < esto
+  injury_persistence_weeks: 3    # PROVISIONAL (NUTRI-002): semanas de check-ins
+                                  # con la lesión activa que disparan la bandera
+                                  # de derivación en R11 (mismo criterio que R10)
 
 # Generación de entrenamiento.
 training:

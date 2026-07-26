@@ -14,3 +14,5 @@ es:
       r8: "Mucho esfuerzo y rendimiento a la baja: toca una semana de descarga."
       r9: "Vemos que no te da tiempo a completar los entrenos: ajustamos el plan a los días que de verdad entrenas."
       r10: "Tu digestión no ha ido fina: cambiamos algunas recetas para que te siente mejor."
+      r11: "Has indicado una molestia nueva: en tu próximo plan quitaremos los ejercicios que puedan afectar a esa zona y añadiremos movilidad."
+      r11_persistent: "Llevas varias semanas con esta molestia: en tu próximo plan seguimos evitando los ejercicios de esa zona. Como no termina de resolverse, te recomendamos consultar a un profesional."

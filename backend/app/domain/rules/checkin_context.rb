@@ -7,6 +7,10 @@ module Rules
   # weight_trend_pct: weekly % change over the trend window (negative = losing)
   # weeks_in_deficit: consecutive weeks the user has been in a deficit
   # weeks_since_last_adjustment: for hysteresis
+  # injured_muscle_groups: Exercise#muscle_group values to exclude (R11),
+  #   derived from the profile's active Injury#area via InjuryZoneMap
+  # weeks_injury_persisting: weeks of check-in history since the oldest active
+  #   Injury was reported (0 if none) — drives R11's derivación flag
   CheckinContext = Data.define(
     :goal,
     :adherence,          # 1-5 scale (or % — see adherence_pct)
@@ -16,7 +20,9 @@ module Rules
     :digest_bloating, :digest_transit,
     :weeks_in_deficit,
     :weeks_since_last_adjustment,
-    :workouts_done, :workouts_planned
+    :workouts_done, :workouts_planned,
+    :injured_muscle_groups,
+    :weeks_injury_persisting
   ) do
     def completion_ratio
       return 1.0 if workouts_planned.to_i.zero?

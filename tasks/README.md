@@ -30,12 +30,12 @@ tabla de abajo **y** mover su fichero a `tasks/done/`. No borrar el fichero.
 |---|---|---|---|---|
 | NUTRI-001 | Onboarding / formulario inicial | mobile | — | ✅ hecho (PR #1) |
 | NUTRI-002 | Regla R11: lesión/molestia nueva | backend | 🔴 alta | 📋 pendiente |
-| NUTRI-003 | Infra de tests + CI en mobile | mobile | 🔴 alta | ✅ hecho (PR #3) |
-| NUTRI-004 | API base URL configurable (dispositivo real) | mobile | 🔴 alta | ✅ hecho (PR #2) |
+| NUTRI-003 | Infra de tests + CI en mobile | mobile | 🔴 alta | ✅ hecho (PR #3) · [done/](done/NUTRI-003-tests-ci-mobile.md) |
+| NUTRI-004 | API base URL configurable (dispositivo real) | mobile | 🔴 alta | ✅ hecho (PR #2) · [done/](done/NUTRI-004-api-base-url.md) |
 | NUTRI-005 | Políticas Pundit reales | backend | 🟠 media | 📋 pendiente |
 | NUTRI-006 | Lesiones en la app móvil | mobile | 🟠 media | 📋 pendiente |
-| NUTRI-007 | Seed del catálogo (alimentos, recetas, ejercicios) | backend | 🔴 alta | ✅ hecho (PR #4) |
-| NUTRI-008 | Check-in semanal en la app móvil | mobile | 🟠 media | ✅ hecho (PR #5) |
+| NUTRI-007 | Seed del catálogo (alimentos, recetas, ejercicios) | backend | 🔴 alta | ✅ hecho (PR #4) · [done/](done/NUTRI-007-seed-catalogo.md) |
+| NUTRI-008 | Check-in semanal en la app móvil | mobile | 🟠 media | ✅ hecho (PR #5) · [done/](done/NUTRI-008-checkin-mobile.md) |
 | NUTRI-009 | Progreso y medidas en la app móvil | mobile | 🟠 media | 📋 pendiente |
 | NUTRI-010 | Suscripciones con Stripe | backend | 🟡 baja | 📋 pendiente |
 | NUTRI-011 | PDF de planes + jobs Sidekiq | backend | 🟡 baja | 📋 pendiente |
