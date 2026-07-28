@@ -33,6 +33,11 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `injuries.ts` — `createInjury(input)` → `Injury`. Independent of checkins
   (`POST /profiles/injuries`); a checkin's own `discomfort` field is unused by
   any rule today (R11 not implemented — see NUTRI-002).
+- `measurements.ts` — `listMeasurements()` → `Measurement[]`,
+  `createMeasurement(input)` (POST, body wrapped as `{ measurement: input }`),
+  `getProgress({ from?, to? })` → `ProgressSeries`. Types `Measurement`,
+  `MeasurementInput`, `ProgressPoint`, `ProgressSeries` (`weight`,
+  `adherence`, `performance`, `energy`, each `ProgressPoint[]`).
 - `storage.ts` — `saveToken`, `getToken`, `clearToken` (SecureStore on native,
   localStorage on web, under key `nutriforma.jwt`)
 
@@ -57,6 +62,9 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   pending expert validation), `format.ts` (percent formatting), `clinical.ts`
   (`needsClinicalDisclaimer` — single source of truth for the clinical
   disclaimer condition; see decision)
+- `src/features/progress/line-chart.tsx` — `LineChart({ data: ProgressPoint[],
+  color, height? })`, pure presentational component over `react-native-svg`
+  (no network logic); handles empty/single-point/zero-range data defensively.
 
 ## Dependencies
 - Backend `/v1` API. Base URL auto-resolved per env by `base-url.ts`
@@ -71,7 +79,9 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   `localStorage` is stubbed where the web branch needs it.
 - CI: `.github/workflows/mobile-ci.yml`, scoped to `mobile/**`, runs
   typecheck + lint + jest on every push/PR. Node pinned via `mobile/.nvmrc`.
-- Covered: `api/client.ts`, `api/storage.ts`, `api/base-url.ts`, `auth/context.tsx`.
+- Covered: `api/client.ts`, `api/storage.ts`, `api/base-url.ts`, `auth/context.tsx`,
+  `api/measurements.ts`, `features/progress/line-chart.tsx`,
+  `features/progress/progress-screen.test.tsx` (covers `app/(app)/progress.tsx`).
 
 ## Notes
 - Entry gate fails open on unknown profile state — see
@@ -81,5 +91,8 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   connect via the host's LAN IP; set `EXPO_PUBLIC_API_BASE` to override.
 - Clinical/safety-derived UI conditions live in pure, tested helpers, never
   duplicated inline — see `context/decisions/clinical-logic-single-source-of-truth.md`.
+- Testing a component that imports `react-native-reanimated` needs a manual
+  Jest mock, not the library's own `mock.js` — see
+  `context/gotchas/reanimated-jest-mock-manual.md`.
 
-## Last update: 2026-07-26 — NUTRI-008 (weekly check-in)
+## Last update: 2026-07-28 — NUTRI-009 (progreso: gráficas + registro de medidas)

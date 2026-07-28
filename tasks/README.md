@@ -36,7 +36,7 @@ tabla de abajo **y** mover su fichero a `tasks/done/`. No borrar el fichero.
 | NUTRI-006 | Lesiones en la app móvil | mobile | 🟠 media | 📋 pendiente |
 | NUTRI-007 | Seed del catálogo (alimentos, recetas, ejercicios) | backend | 🔴 alta | ✅ hecho (PR #4) · [done/](done/NUTRI-007-seed-catalogo.md) |
 | NUTRI-008 | Check-in semanal en la app móvil | mobile | 🟠 media | ✅ hecho (PR #5) · [done/](done/NUTRI-008-checkin-mobile.md) |
-| NUTRI-009 | Progreso y medidas en la app móvil | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-009 | Progreso y medidas en la app móvil | mobile | 🟠 media | ✅ hecho (PR #8) · [done/](done/NUTRI-009-progreso-medidas-mobile.md) |
 | NUTRI-010 | Suscripciones con Stripe | backend | 🟡 baja | 📋 pendiente |
 | NUTRI-011 | PDF de planes + jobs Sidekiq | backend | 🟡 baja | 📋 pendiente |
 | NUTRI-012 | Objetivo con fecha: modelo de datos | arch | 🟠 media | 📋 pendiente |
@@ -56,13 +56,12 @@ tabla de abajo **y** mover su fichero a `tasks/done/`. No borrar el fichero.
 
 Priorizado por *desbloqueo + coste* (revisión 2026-07-26):
 
-1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ · ~~NUTRI-002~~ · ~~NUTRI-005~~ — hechos (PRs #2-#7).
-2. **NUTRI-009** — progreso/medidas en la app, siguiente pieza del bucle central. **← siguiente.**
-3. NUTRI-006, 019 — resto del bucle de la app (lesiones, sustituciones), ya con tests.
-4. NUTRI-011 (PDF/jobs), 010 (Stripe), 014 (manual admin).
-5. NUTRI-012 → 013 — objetivo con fecha (arquitectura; 013 depende de 012).
-6. NUTRI-015 — Kamal/staging, hacia producción.
-7. NUTRI-022, 023 — ampliaciones de perfil (aversiones/objetivo secundario), baja prioridad, sin bloquear nada.
+1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ · ~~NUTRI-002~~ · ~~NUTRI-005~~ · ~~NUTRI-009~~ — hechos (PRs #2-#8).
+2. **NUTRI-006, 019** — resto del bucle de la app (lesiones, sustituciones), ya con tests. **← siguiente.**
+3. NUTRI-011 (PDF/jobs), 010 (Stripe), 014 (manual admin).
+4. NUTRI-012 → 013 — objetivo con fecha (arquitectura; 013 depende de 012).
+5. NUTRI-015 — Kamal/staging, hacia producción.
+6. NUTRI-022, 023 — ampliaciones de perfil (aversiones/objetivo secundario), baja prioridad, sin bloquear nada.
 
 ### Ajustes de dependencia (revisión)
 - **NUTRI-002 (R11) ya implementada.** Lee `Injury` del perfil, no
@@ -79,7 +78,7 @@ Objetivo: sacar el MVP lo antes posible **sin riesgo legal**. Lo imprescindible
 para poder lanzar, en orden:
 
 **Funciona de punta a punta:**
-1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ (hechos) · 2. NUTRI-009 (progreso/medidas) · 3. NUTRI-019 (sustituciones)
+1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ · ~~NUTRI-009~~ (hechos) · 2. NUTRI-019 (sustituciones)
 
 **No se puede lanzar sin esto (legal/cuenta):**
 4. NUTRI-018 (recuperar contraseña) · 5. NUTRI-016 (GDPR: borrar/exportar/consentimiento) · 6. NUTRI-017 (disclaimers)

@@ -10,6 +10,7 @@ export function Field({ label, ...inputProps }: Props) {
     <View style={styles.wrap}>
       <Text style={[styles.label, { color: c.text }]}>{label}</Text>
       <TextInput
+        accessibilityLabel={label}
         placeholderTextColor={c.textSecondary}
         style={[styles.input, { backgroundColor: c.backgroundElement, color: c.text }]}
         {...inputProps}
