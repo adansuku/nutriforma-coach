@@ -1,0 +1,39 @@
+// react-native-reanimated 4's native worklets runtime (a separate package,
+// react-native-worklets) can't initialize under jest-expo's test environment,
+// and neither package's own bundled mock avoids a real native-module import
+// chain (reanimated/mock.js re-imports the real worklets initializers;
+// react-native-worklets has no `exports` map exposing its own mock subpath).
+// Stub only what app code actually uses instead of relying on either
+// library's mock file.
+jest.mock('react-native-reanimated', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+
+  const chainable = () => {
+    const fn = () => chainable();
+    fn.duration = () => chainable();
+    fn.delay = () => chainable();
+    fn.springify = () => chainable();
+    return fn;
+  };
+
+  return {
+    __esModule: true,
+    default: {
+      View,
+      Text: require('react-native').Text,
+      ScrollView: require('react-native').ScrollView,
+      Image: require('react-native').Image,
+      createAnimatedComponent: (Component) => Component,
+    },
+    useReducedMotion: () => false,
+    useSharedValue: (initial) => ({ value: initial }),
+    useAnimatedStyle: (fn) => fn(),
+    withTiming: (toValue) => toValue,
+    withSpring: (toValue) => toValue,
+    FadeIn: chainable(),
+    FadeOut: chainable(),
+    SlideInDown: chainable(),
+    SlideOutDown: chainable(),
+  };
+});
