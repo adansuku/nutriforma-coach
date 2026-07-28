@@ -33,7 +33,7 @@ tabla de abajo **y** mover su fichero a `tasks/done/`. No borrar el fichero.
 | NUTRI-003 | Infra de tests + CI en mobile | mobile | 🔴 alta | ✅ hecho (PR #3) · [done/](done/NUTRI-003-tests-ci-mobile.md) |
 | NUTRI-004 | API base URL configurable (dispositivo real) | mobile | 🔴 alta | ✅ hecho (PR #2) · [done/](done/NUTRI-004-api-base-url.md) |
 | NUTRI-005 | Políticas Pundit reales | backend | 🟠 media | ✅ hecho (PR #7) · [done/](done/NUTRI-005-politicas-pundit.md) |
-| NUTRI-006 | Lesiones en la app móvil | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-006 | Lesiones en la app móvil | mobile | 🟠 media | ✅ hecho (PR #9) · [done/](done/NUTRI-006-lesiones-mobile.md) |
 | NUTRI-007 | Seed del catálogo (alimentos, recetas, ejercicios) | backend | 🔴 alta | ✅ hecho (PR #4) · [done/](done/NUTRI-007-seed-catalogo.md) |
 | NUTRI-008 | Check-in semanal en la app móvil | mobile | 🟠 media | ✅ hecho (PR #5) · [done/](done/NUTRI-008-checkin-mobile.md) |
 | NUTRI-009 | Progreso y medidas en la app móvil | mobile | 🟠 media | ✅ hecho (PR #8) · [done/](done/NUTRI-009-progreso-medidas-mobile.md) |
@@ -56,8 +56,8 @@ tabla de abajo **y** mover su fichero a `tasks/done/`. No borrar el fichero.
 
 Priorizado por *desbloqueo + coste* (revisión 2026-07-26):
 
-1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ · ~~NUTRI-002~~ · ~~NUTRI-005~~ · ~~NUTRI-009~~ — hechos (PRs #2-#8).
-2. **NUTRI-006, 019** — resto del bucle de la app (lesiones, sustituciones), ya con tests. **← siguiente.**
+1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ · ~~NUTRI-002~~ · ~~NUTRI-005~~ · ~~NUTRI-009~~ · ~~NUTRI-006~~ — hechos (PRs #2-#9).
+2. **NUTRI-019** — resto del bucle de la app (sustituciones), ya con tests. **← siguiente.**
 3. NUTRI-011 (PDF/jobs), 010 (Stripe), 014 (manual admin).
 4. NUTRI-012 → 013 — objetivo con fecha (arquitectura; 013 depende de 012).
 5. NUTRI-015 — Kamal/staging, hacia producción.
@@ -66,11 +66,12 @@ Priorizado por *desbloqueo + coste* (revisión 2026-07-26):
 ### Ajustes de dependencia (revisión)
 - **NUTRI-002 (R11) ya implementada.** Lee `Injury` del perfil, no
   `Checkin.discomfort` (sigue sin uso — mapa zona→muscle_group provisional en
-  `Rules::InjuryZoneMap`, pendiente de validación del experto). NUTRI-006
-  (lesiones en la app) ahora alimenta un filtro de seguridad real, no solo
-  un CRUD sin efecto.
+  `Rules::InjuryZoneMap`, pendiente de validación del experto). **NUTRI-006
+  (lesiones en la app) ya implementada** — alimenta ese filtro de seguridad
+  real desde un selector cerrado de zona (ver
+  `context/decisions/injury-area-closed-selector.md`), no solo un CRUD sin
+  efecto.
 - NUTRI-013 depende de NUTRI-012 (ya marcado en el ticket).
-- NUTRI-006 debe ampliar `mobile/src/api/injuries.ts` (ya existe con `createInjury`, creado en NUTRI-008), no crearlo desde cero.
 
 ## Ruta crítica al MVP (lanzar cuanto antes)
 
@@ -78,7 +79,7 @@ Objetivo: sacar el MVP lo antes posible **sin riesgo legal**. Lo imprescindible
 para poder lanzar, en orden:
 
 **Funciona de punta a punta:**
-1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ · ~~NUTRI-009~~ (hechos) · 2. NUTRI-019 (sustituciones)
+1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ · ~~NUTRI-009~~ · ~~NUTRI-006~~ (hechos) · 2. NUTRI-019 (sustituciones)
 
 **No se puede lanzar sin esto (legal/cuenta):**
 4. NUTRI-018 (recuperar contraseña) · 5. NUTRI-016 (GDPR: borrar/exportar/consentimiento) · 6. NUTRI-017 (disclaimers)
@@ -87,13 +88,13 @@ para poder lanzar, en orden:
 7. NUTRI-015 (Kamal/producción) · 8. NUTRI-021 (build + stores) · 9. NUTRI-010 (Stripe, para cobrar)
 
 **Después del lanzamiento (mejora continua):**
-006 (lesiones), 011 (PDF/jobs), 020 (push), 014 (manual), 012→013 (metas con fecha), 022→023 (perfil: aversiones/objetivo secundario, referencia en `motor-reglas.md §4.5`).
+011 (PDF/jobs), 020 (push), 014 (manual), 012→013 (metas con fecha), 022→023 (perfil: aversiones/objetivo secundario, referencia en `motor-reglas.md §4.5`).
 
 > Nota: R11 (NUTRI-002) ya está implementada (PR #6) — el motor excluye
 > ejercicios de la zona lesionada con máxima prioridad, sobre un mapa
 > zona→muscle_group provisional pendiente de validación del experto. NUTRI-006
-> (declarar lesiones desde la app) sigue en el backlog para que un usuario
-> real pueda alimentar esta regla sin pasar por el admin.
+> (declarar lesiones desde la app, PR #9) ya está implementada — un usuario
+> real puede alimentar esta regla sin pasar por el admin.
 >
 > Nota: Pundit (NUTRI-005) ya implementada (PR #7) — autorización real en API
 > y admin, manteniendo 404 en accesos cross-user (ver
