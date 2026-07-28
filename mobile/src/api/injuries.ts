@@ -12,6 +12,14 @@ export type InjuryInput = {
   note?: string;
 };
 
+export async function listInjuries(): Promise<Injury[]> {
+  return request<Injury[]>('/profiles/injuries');
+}
+
 export async function createInjury(input: InjuryInput): Promise<Injury> {
   return request<Injury>('/profiles/injuries', { method: 'POST', body: { injury: input } });
+}
+
+export async function deleteInjury(id: string): Promise<void> {
+  return request<void>(`/profiles/injuries/${id}`, { method: 'DELETE' });
 }

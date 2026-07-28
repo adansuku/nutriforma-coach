@@ -10,7 +10,8 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `src/app/index.tsx` — entry gate → login / onboarding / app (see gate decision)
 - `src/app/onboarding.tsx` — new-user profile wizard; auto-generates plans then → plan
 - `src/app/(app)/` — authed group: `plan`, `checkin`, `progress`, `profile`,
-  and `edit-profile` (hidden, `href: null`). `_layout.tsx` gates on session + profile.
+  `edit-profile` and `injuries` (both hidden, `href: null`). `_layout.tsx`
+  gates on session + profile.
 
 ## Public exports — `src/api/`
 - `client.ts` — `request<T>(path, { method, body, auth })`, re-exports `API_BASE`,
@@ -30,9 +31,10 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   when no rule fired; `delta_kcal` is already a percent, `delta_volume` is a
   fraction (×100 for display). Types `Checkin`, `CheckinPrepare`, `Adjustment`,
   `CheckinInput`.
-- `injuries.ts` — `createInjury(input)` → `Injury`. Independent of checkins
-  (`POST /profiles/injuries`); a checkin's own `discomfort` field is unused by
-  any rule today (R11 not implemented — see NUTRI-002).
+- `injuries.ts` — `listInjuries()` → `Injury[]`, `createInjury(input)` →
+  `Injury`, `deleteInjury(id)` (DELETE, no body). Independent of checkins
+  (`/profiles/injuries`); a checkin's own `discomfort` field is unused by any
+  rule today (R11 reads `Injury`, not `discomfort` — see NUTRI-002).
 - `measurements.ts` — `listMeasurements()` → `Measurement[]`,
   `createMeasurement(input)` (POST, body wrapped as `{ measurement: input }`),
   `getProgress({ from?, to? })` → `ProgressSeries`. Types `Measurement`,
@@ -58,6 +60,9 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   the hook throws outside the provider
 - `src/components/ui/` — `Button`, `Field`, `OptionGroup`, `TabIcon`, `Collapsible`
 - `src/constants/theme.ts` — `Brand` palette · `src/hooks/` — color-scheme/theme hooks
+- `src/constants/profile-options.ts` — `Option[]` enums for profile/onboarding
+  fields, incl. `INJURY_AREAS` (10 zones, must match backend
+  `Rules::InjuryZoneMap::ZONES` 1:1 — see decision)
 - `src/features/checkin/` — `scale-labels.ts` (provisional 1-5 scale labels,
   pending expert validation), `format.ts` (percent formatting), `clinical.ts`
   (`needsClinicalDisclaimer` — single source of truth for the clinical
@@ -80,8 +85,9 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - CI: `.github/workflows/mobile-ci.yml`, scoped to `mobile/**`, runs
   typecheck + lint + jest on every push/PR. Node pinned via `mobile/.nvmrc`.
 - Covered: `api/client.ts`, `api/storage.ts`, `api/base-url.ts`, `auth/context.tsx`,
-  `api/measurements.ts`, `features/progress/line-chart.tsx`,
-  `features/progress/progress-screen.test.tsx` (covers `app/(app)/progress.tsx`).
+  `api/measurements.ts`, `api/injuries.ts`, `features/progress/line-chart.tsx`,
+  `features/progress/progress-screen.test.tsx` (covers `app/(app)/progress.tsx`),
+  `features/injuries/injuries-screen.test.tsx` (covers `app/(app)/injuries.tsx`).
 
 ## Notes
 - Entry gate fails open on unknown profile state — see
@@ -94,5 +100,8 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - Testing a component that imports `react-native-reanimated` needs a manual
   Jest mock, not the library's own `mock.js` — see
   `context/gotchas/reanimated-jest-mock-manual.md`.
+- Injury zone is a closed selector (chips), not free text, to guarantee every
+  declared injury actually excludes exercises — see
+  `context/decisions/injury-area-closed-selector.md`.
 
-## Last update: 2026-07-28 — NUTRI-009 (progreso: gráficas + registro de medidas)
+## Last update: 2026-07-28 — NUTRI-006 (lesiones en la app móvil)
