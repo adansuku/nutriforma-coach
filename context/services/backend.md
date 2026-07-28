@@ -20,7 +20,33 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
 - `GET /up` — health check
 
 ## Admin panel (`/admin`, session auth, `Backoffice::` namespace)
-Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscription`) · `ai_review`
+Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscription`
+— superadmin only, see Authorization) · `ai_review`
+
+## Authorization (Pundit, `app/policies/`)
+- `ApplicationPolicy` base (deny-by-default) + one policy per user-owned
+  resource: `Profile`, `Injury`, `Checkin`, `Measurement`, `TrainingPlan`,
+  `NutritionPlan`, `SessionExercise`, `Meal`, `Substitution`, `Adjustment`,
+  `Admin`. Ownership check is `record.user_id == user.id` or via the owning
+  association (`injury.profile.user_id`, `session_exercise.session.training_plan.user_id`, `meal.nutrition_plan.user_id`).
+- **Scope-first, authorize-second** (never the other way): every v1
+  controller keeps its pre-existing manual scope (`current_user.x.find`, or
+  an explicit `owned_*` join) as the actual access barrier; `authorize` is
+  added on top as an explicit, auditable, `verify_authorized`-enforced
+  layer — not a replacement. Cross-user access stays 404, never leaks to
+  403. See `context/decisions/pundit-scope-first-then-authorize.md`.
+- Actions with no individual record to check (`index`, `generate`, `create`
+  before persistence) authorize against `current_user`/`current_admin`
+  itself — always pass `policy_class:` explicitly in that case (Pundit
+  otherwise infers a nonexistent `UserPolicy`/`AdminPolicy` from the class).
+- `Backoffice::BaseController` needed its own `Pundit::Authorization` +
+  `pundit_user` override (→ `current_admin`) — it inherits `WebController`,
+  not `ApplicationController`, so it didn't have Pundit wired at all before.
+- Role gate: `Admin#role` is `"superadmin"`/`"operator"` (English in the DB,
+  despite Spanish "operador" in prose docs). Only
+  `Backoffice::UsersController#subscription` is superadmin-gated today —
+  catalog CRUD and user view/support remain open to both roles (no
+  documented restriction there).
 
 ## Key domain objects
 - `Rules::AdjustmentEngine` — pure PORO, evaluates check-in rules **R1–R11**

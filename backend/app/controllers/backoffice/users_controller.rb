@@ -15,6 +15,7 @@ module Backoffice
     end
 
     def subscription
+      authorize @user, policy_class: AdminPolicy
       if @user.update(subscription: params.require(:user).require(:subscription))
         redirect_to backoffice_user_path(@user), notice: "Suscripción actualizada."
       else

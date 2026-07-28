@@ -5,17 +5,22 @@ module V1
   # GET /v1/training-plans · GET /v1/training-plans/:id
   # POST /v1/training-plans/generate
   class TrainingPlansController < BaseController
+    after_action :verify_authorized
+
     def index
+      authorize current_user, :index?, policy_class: TrainingPlanPolicy
       plans = current_user.training_plans.order(week: :desc)
       render json: plans.map { |p| TrainingPlanSerializer.list(p) }, status: :ok
     end
 
     def show
       plan = current_user.training_plans.find(params[:id])
+      authorize plan
       render json: TrainingPlanSerializer.detail(plan), status: :ok
     end
 
     def generate
+      authorize current_user, :generate?, policy_class: TrainingPlanPolicy
       plan = GenerateTrainingPlan.new(current_user, week: params[:week]).call
       render json: TrainingPlanSerializer.detail(plan), status: :created
     end
