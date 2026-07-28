@@ -29,6 +29,7 @@ export default function AppLayout() {
       <Tabs.Screen name="profile" options={{ title: 'Perfil', tabBarIcon: ({ color, size }) => <TabIcon name="profile" color={String(color)} size={size} /> }} />
       {/* Not a tab — reachable from the Profile screen. */}
       <Tabs.Screen name="edit-profile" options={{ href: null }} />
+      <Tabs.Screen name="injuries" options={{ href: null }} />
     </Tabs>
   );
 }

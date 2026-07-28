@@ -28,6 +28,7 @@ export default function Profile() {
       </View>
 
       <Button label="Editar perfil" onPress={() => router.push('/(app)/edit-profile')} />
+      <Button label="Lesiones" variant="ghost" onPress={() => router.push('/(app)/injuries')} />
       <Button label="Cerrar sesión" variant="ghost" onPress={doSignOut} />
     </ScrollView>
   );
