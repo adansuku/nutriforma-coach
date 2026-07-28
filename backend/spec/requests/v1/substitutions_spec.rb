@@ -32,6 +32,50 @@ RSpec.describe "V1 substitutions", type: :request do
 
       expect(response).to have_http_status(:not_found)
     end
+
+    it "does not allow user_a to substitute an exercise in user_b's plan" do
+      user_a = user
+      user_b = create(:user)
+      plan_b = create(:training_plan, user: user_b)
+      session_b = create(:session, training_plan: plan_b)
+      se_b = create(:session_exercise, session: session_b)
+
+      post "/v1/session-exercises/#{se_b.id}/substitute",
+           params: { exercise_id: create(:exercise).id }, headers: auth_header_for(user_a), as: :json
+
+      expect(response).to have_http_status(:not_found)
+      expect(se_b.reload.exercise_id).not_to eq(nil) # untouched
+    end
+  end
+
+  describe "POST /v1/meals/:id/substitute" do
+    it "overwrites the row and records a substitution event" do
+      plan = create(:nutrition_plan, user: user)
+      original = create(:recipe)
+      replacement = create(:recipe)
+      meal = create(:meal, nutrition_plan: plan, recipe: original)
+
+      post "/v1/meals/#{meal.id}/substitute",
+           params: { recipe_id: replacement.id, reason: "disliked" }, headers: headers, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(meal.reload.recipe_id).to eq(replacement.id)
+      sub = user.substitutions.last
+      expect(sub.original_id).to eq(original.id)
+      expect(sub.new_id).to eq(replacement.id)
+    end
+
+    it "does not allow user_a to substitute a meal in user_b's plan" do
+      user_a = user
+      user_b = create(:user)
+      plan_b = create(:nutrition_plan, user: user_b)
+      meal_b = create(:meal, nutrition_plan: plan_b)
+
+      post "/v1/meals/#{meal_b.id}/substitute",
+           params: { recipe_id: create(:recipe).id }, headers: auth_header_for(user_a), as: :json
+
+      expect(response).to have_http_status(:not_found)
+    end
   end
 
   describe "GET /v1/substitutions" do

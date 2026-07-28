@@ -4,8 +4,11 @@ module V1
   # Substitute the recipe of a meal.
   # POST /v1/meals/:id/substitute
   class MealsController < BaseController
+    after_action :verify_authorized
+
     def substitute
       record = owned_meal
+      authorize record
       substitution = ApplySubstitution.new(
         current_user, kind: "meal", record: record,
         new_id: params.require(:recipe_id), reason: params[:reason]

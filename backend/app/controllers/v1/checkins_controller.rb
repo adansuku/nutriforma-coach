@@ -4,7 +4,10 @@ module V1
   # Weekly check-ins. POST runs the rules engine to produce an adjustment.
   # GET /v1/checkins · GET /v1/checkins/prepare · POST /v1/checkins
   class CheckinsController < BaseController
+    after_action :verify_authorized
+
     def index
+      authorize current_user, :index?, policy_class: CheckinPolicy
       checkins = current_user.checkins.order(week: :desc)
       render json: checkins.map { |c| CheckinSerializer.call(c) }, status: :ok
     end
@@ -12,6 +15,7 @@ module V1
     # Pre-filled check-in to reduce friction (weight from last measurement,
     # workouts_done from marked sessions).
     def prepare
+      authorize current_user, :index?, policy_class: CheckinPolicy
       last_plan = current_user.training_plans.order(:week).last
       render json: {
         week: (current_user.checkins.maximum(:week) || 0) + 1,
@@ -22,6 +26,7 @@ module V1
     end
 
     def create
+      authorize current_user, :create?, policy_class: CheckinPolicy
       checkin, adjustment = ProcessCheckin.new(current_user, checkin_params).call
       render json: {
         checkin: CheckinSerializer.call(checkin),

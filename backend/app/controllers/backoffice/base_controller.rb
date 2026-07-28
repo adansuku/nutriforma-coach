@@ -5,8 +5,11 @@ module Backoffice
   # WebController), uses the backoffice layout, requires a signed-in Admin.
   # Namespaced Backoffice (not Admin) to avoid clashing with the Admin model.
   class BaseController < WebController
+    include Pundit::Authorization
+
     layout "backoffice"
     before_action :require_admin!
+    rescue_from Pundit::NotAuthorizedError, with: :forbidden
 
     helper_method :current_admin
 
@@ -22,6 +25,16 @@ module Backoffice
 
     def warden
       request.env["warden"]
+    end
+
+    # Pundit calls `current_user` by default; the backoffice's authenticated
+    # principal is an Admin, exposed as `current_admin`.
+    def pundit_user
+      current_admin
+    end
+
+    def forbidden
+      redirect_back fallback_location: "/admin", alert: I18n.t("errors.not_authorized")
     end
   end
 end

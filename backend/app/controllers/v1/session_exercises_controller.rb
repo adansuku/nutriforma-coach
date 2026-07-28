@@ -4,8 +4,11 @@ module V1
   # Substitute an exercise within a session.
   # POST /v1/session-exercises/:id/substitute
   class SessionExercisesController < BaseController
+    after_action :verify_authorized
+
     def substitute
       record = owned_session_exercise
+      authorize record
       substitution = ApplySubstitution.new(
         current_user, kind: "exercise", record: record,
         new_id: params.require(:exercise_id), reason: params[:reason]
