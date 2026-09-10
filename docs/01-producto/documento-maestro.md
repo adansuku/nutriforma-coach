@@ -135,6 +135,8 @@ El sistema nunca entrega un plan que el usuario no pueda ejecutar con su tiempo 
 
 > **Objetivos con meta y fecha (planificador):** decisión tomada de ampliar el producto de "coach semanal" (objetivo genérico) a "planificador hacia una meta con fecha" (ej. una carrera concreta), con planificación por fases (base/build/peak/taper) y nutrición sincronizada. Se construye **después de la app móvil**, para todos los deportes desde el diseño, con IA dentro de las reglas validadas. Detalle y decisiones en `10-decision-objetivos/coach-semanal-vs-planificador-meta.md`.
 
+> **Nota de visión (MVP 3, no MVP 1) — IA multi-modelo con juez:** idea a explorar cuando llegue MVP 3: en vez de un único LLM generando/ajustando el plan, usar varios modelos en paralelo (distintos proveedores o distintos prompts/temperaturas) y un modelo "juez" que arbitre o combine sus propuestas antes de aplicar el cambio. Requiere decidir, como parte de esa spec futura: presupuesto de tokens por usuario/mes (coste variable por suscripción, no solo fijo), cacheo de respuestas repetidas, límite de llamadas por check-in/sustitución, y un **fallback determinista al motor de reglas actual** si la IA falla o excede presupuesto — el motor de reglas de MVP 1 no desaparece, se convierte en la red de seguridad. El enfoque ya documentado hoy (`04-stack/`, `07-decisiones/`) es más acotado: IA como herramienta interna del admin con revisión humana para generar/enriquecer catálogo, no generación libre en vivo para el usuario final — el multi-LLM+juez sería una ampliación de ese alcance, a evaluar por coste antes de comprometerse.
+
 ## 13. Modelo de negocio y precios
 
 Modelo freemium: capa gratuita para captar usuarios + suscripción de pago que desbloquea el valor completo.

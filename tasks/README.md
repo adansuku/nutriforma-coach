@@ -19,6 +19,20 @@ la spec de verdad la genera `/nova-spec` en `context/changes/active/<ID>/`.
 Al cerrar un ticket (PR creado tras `/nova-wrap`): marcarlo como hecho en la
 tabla de abajo **y** mover su fichero a `tasks/done/`. No borrar el fichero.
 
+## Roadmap por fases (épicas)
+
+El backlog de abajo es casi todo **MVP 1**. Las fases siguientes viven como
+**épicas** en [`epics/`](epics/), no como tickets sueltos — para no llenar
+`tasks/` de trabajo que depende de decisiones aún abiertas (socio experto,
+proveedor de imágenes, histórico real de usuarios):
+
+- [MVP1 — huecos pendientes](epics/mvp1-huecos.md) — accionable ya (dietas, alergias, fotos)
+- [MVP2 — Hyrox + CrossFit](epics/mvp2-hyrox-crossfit.md) — amplía enums + metodología (experto)
+- [MVP3 — IA](epics/mvp3-ia.md) — chat, catálogo generativo, imágenes, ajuste adaptativo
+
+Cuando una fase se activa, sus candidatos se convierten en ficheros `NUTRI-NNN`
+aquí y se arrancan con `/nova-start`.
+
 ## Convención de IDs
 
 `NUTRI-NNN`, correlativos. Rama: `<type>/NUTRI-NNN-<slug>` con los tipos de
