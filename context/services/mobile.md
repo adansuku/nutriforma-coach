@@ -9,9 +9,9 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `src/app/login.tsx` — public
 - `src/app/index.tsx` — entry gate → login / onboarding / app (see gate decision)
 - `src/app/onboarding.tsx` — new-user profile wizard; auto-generates plans then → plan
-- `src/app/(app)/` — authed group: `plan`, `checkin`, `progress`, `profile`,
-  `edit-profile` and `injuries` (both hidden, `href: null`). `_layout.tsx`
-  gates on session + profile.
+- `src/app/(app)/` — authed group: `plan` (view + per-row exercise/meal
+  substitution), `checkin`, `progress`, `profile`, `edit-profile` and `injuries`
+  (both hidden, `href: null`). `_layout.tsx` gates on session + profile.
 
 ## Public exports — `src/api/`
 - `client.ts` — `request<T>(path, { method, body, auth })`, re-exports `API_BASE`,
@@ -26,6 +26,13 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   `updateProfile(input)` → `Profile` · types `Profile`, `ProfileInput`
 - `plans.ts` — `latestTrainingPlan()`, `generateTrainingPlan()`,
   `latestNutritionPlan()`, `generateNutritionPlan()`
+- `exercises.ts` — `listExercises({ muscle_group? })` → `Exercise[]` (read-only
+  catalogue, for substitution alternatives). `recipes.ts` — `listRecipes()` →
+  `Recipe[]`.
+- `substitutions.ts` — `substituteExercise(id, { exercise_id, reason? })`,
+  `substituteMeal(id, { recipe_id, reason? })` → `{ substitution_id }`. Flat body
+  (no resource wrapper). `SubstitutionReason` union mirrors backend
+  `Substitution::REASONS`.
 - `checkins.ts` — `prepareCheckin()`, `createCheckin(input)` → `{ checkin,
   adjustment }`, `listCheckins()`, `listAdjustments()`. `adjustment` is `null`
   when no rule fired; `delta_kcal` is already a percent, `delta_volume` is a
@@ -70,6 +77,10 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `src/features/progress/line-chart.tsx` — `LineChart({ data: ProgressPoint[],
   color, height? })`, pure presentational component over `react-native-svg`
   (no network logic); handles empty/single-point/zero-range data defensively.
+- `src/features/plan/substitution-reasons.ts` — `EXERCISE_REASONS`,
+  `MEAL_REASONS` (`Option[]`, subsets of the shared backend reason enum; each
+  screen shows only the relevant ones). Used by the plan screen's per-row
+  substitution box.
 
 ## Dependencies
 - Backend `/v1` API. Base URL auto-resolved per env by `base-url.ts`
@@ -84,10 +95,12 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   `localStorage` is stubbed where the web branch needs it.
 - CI: `.github/workflows/mobile-ci.yml`, scoped to `mobile/**`, runs
   typecheck + lint + jest on every push/PR. Node pinned via `mobile/.nvmrc`.
-- Covered: `api/client.ts`, `api/storage.ts`, `api/base-url.ts`, `auth/context.tsx`,
+- Covered: `api/{client,storage,base-url,exercises,recipes,substitutions}.ts`,
+  `auth/context.tsx`,
   `api/measurements.ts`, `api/injuries.ts`, `features/progress/line-chart.tsx`,
   `features/progress/progress-screen.test.tsx` (covers `app/(app)/progress.tsx`),
-  `features/injuries/injuries-screen.test.tsx` (covers `app/(app)/injuries.tsx`).
+  `features/injuries/injuries-screen.test.tsx` (covers `app/(app)/injuries.tsx`),
+  `features/plan/plan-screen.test.tsx` (covers `app/(app)/plan.tsx` substitution).
 
 ## Notes
 - Entry gate fails open on unknown profile state — see
@@ -104,4 +117,4 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   declared injury actually excludes exercises — see
   `context/decisions/injury-area-closed-selector.md`.
 
-## Last update: 2026-07-28 — NUTRI-006 (lesiones en la app móvil)
+## Last update: 2026-09-10 — NUTRI-019 (sustituir comida/ejercicio desde la app)
