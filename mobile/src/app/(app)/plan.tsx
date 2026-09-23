@@ -1,9 +1,186 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import * as exercisesApi from '@/api/exercises';
 import * as plansApi from '@/api/plans';
+import * as recipesApi from '@/api/recipes';
+import * as substitutionsApi from '@/api/substitutions';
 import { Button } from '@/components/ui/button';
+import { OptionGroup } from '@/components/ui/option-group';
 import { Brand } from '@/constants/theme';
+import { EXERCISE_REASONS, MEAL_REASONS } from '@/features/plan/substitution-reasons';
 import { useColors } from '@/hooks/use-colors';
+
+type ExerciseRowProps = {
+  exercise: plansApi.PlannedExercise;
+  onSubstituted: () => Promise<void>;
+};
+
+function ExerciseRow({ exercise, onSubstituted }: ExerciseRowProps) {
+  const c = useColors();
+  const [expanded, setExpanded] = useState(false);
+  const [alternatives, setAlternatives] = useState<exercisesApi.Exercise[] | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [reason, setReason] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const toggle = async () => {
+    if (expanded) {
+      setExpanded(false);
+      return;
+    }
+    setExpanded(true);
+    setError(null);
+    if (alternatives === null) {
+      const list = await exercisesApi
+        .listExercises({ muscle_group: exercise.exercise.muscle_group ?? undefined })
+        .catch(() => []);
+      setAlternatives(list.filter((e) => e.id !== exercise.exercise.id));
+    }
+  };
+
+  const confirm = async () => {
+    if (!selectedId || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await substitutionsApi.substituteExercise(exercise.session_exercise_id, {
+        exercise_id: selectedId,
+        reason: (reason as substitutionsApi.SubstitutionReason) || undefined,
+      });
+      await onSubstituted();
+      setExpanded(false);
+      setSelectedId(null);
+      setReason(null);
+      setAlternatives(null);
+    } catch {
+      setError('No pudimos sustituir el ejercicio. Inténtalo de nuevo.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View>
+      <View style={styles.row}>
+        <Text style={[styles.rowLabel, { color: c.text }]}>{exercise.exercise.name}</Text>
+        <View style={styles.rowRight}>
+          <Text style={[styles.rowValue, { color: c.text }]}>{exercise.sets}×{exercise.reps}</Text>
+          <Pressable onPress={toggle} disabled={busy}>
+            <Text style={[styles.linkText, busy && styles.linkTextDisabled]}>Sustituir</Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {expanded && (
+        <View style={[styles.substitutionBox, { backgroundColor: c.background }]}>
+          {alternatives === null ? (
+            <ActivityIndicator color={Brand.green} />
+          ) : alternatives.length === 0 ? (
+            <Text style={[styles.muted, { color: c.textSecondary }]}>No hay alternativas disponibles.</Text>
+          ) : (
+            <>
+              <OptionGroup
+                label="Alternativa"
+                options={alternatives.map((a) => ({ value: a.id, label: a.name }))}
+                value={selectedId}
+                onChange={setSelectedId}
+              />
+              <OptionGroup label="Motivo (opcional)" options={EXERCISE_REASONS} value={reason} onChange={setReason} />
+              {error && <Text style={styles.error}>{error}</Text>}
+              <Button label="Confirmar" onPress={confirm} loading={busy} disabled={!selectedId || busy} />
+            </>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
+type MealRowProps = {
+  meal: plansApi.NutritionPlan['meals'][number];
+  onSubstituted: () => Promise<void>;
+};
+
+function MealRow({ meal, onSubstituted }: MealRowProps) {
+  const c = useColors();
+  const [expanded, setExpanded] = useState(false);
+  const [alternatives, setAlternatives] = useState<recipesApi.Recipe[] | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [reason, setReason] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const toggle = async () => {
+    if (expanded) {
+      setExpanded(false);
+      return;
+    }
+    setExpanded(true);
+    setError(null);
+    if (alternatives === null) {
+      const list = await recipesApi.listRecipes().catch(() => []);
+      setAlternatives(list.filter((r) => r.id !== meal.recipe.id));
+    }
+  };
+
+  const confirm = async () => {
+    if (!selectedId || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await substitutionsApi.substituteMeal(meal.id, {
+        recipe_id: selectedId,
+        reason: (reason as substitutionsApi.SubstitutionReason) || undefined,
+      });
+      await onSubstituted();
+      setExpanded(false);
+      setSelectedId(null);
+      setReason(null);
+      setAlternatives(null);
+    } catch {
+      setError('No pudimos sustituir la comida. Inténtalo de nuevo.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View>
+      <View style={styles.row}>
+        <Text style={[styles.rowLabel, { color: c.text }]}>{meal.recipe.name}</Text>
+        <View style={styles.rowRight}>
+          <Text style={[styles.rowValue, { color: c.textSecondary }]}>{meal.type}</Text>
+          <Pressable onPress={toggle} disabled={busy}>
+            <Text style={[styles.linkText, busy && styles.linkTextDisabled]}>Sustituir</Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {expanded && (
+        <View style={[styles.substitutionBox, { backgroundColor: c.background }]}>
+          {alternatives === null ? (
+            <ActivityIndicator color={Brand.green} />
+          ) : alternatives.length === 0 ? (
+            <Text style={[styles.muted, { color: c.textSecondary }]}>No hay alternativas disponibles.</Text>
+          ) : (
+            <>
+              <OptionGroup
+                label="Alternativa"
+                options={alternatives.map((a) => ({ value: a.id, label: a.name }))}
+                value={selectedId}
+                onChange={setSelectedId}
+              />
+              <OptionGroup label="Motivo (opcional)" options={MEAL_REASONS} value={reason} onChange={setReason} />
+              {error && <Text style={styles.error}>{error}</Text>}
+              <Button label="Confirmar" onPress={confirm} loading={busy} disabled={!selectedId || busy} />
+            </>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
 
 export default function Plan() {
   const c = useColors();
@@ -67,10 +244,7 @@ export default function Plan() {
             <View style={[styles.card, { backgroundColor: c.backgroundElement }]}>
               <Text style={styles.eyebrow}>Entreno de hoy · {today.type}</Text>
               {today.exercises.map((e) => (
-                <View key={e.session_exercise_id} style={styles.row}>
-                  <Text style={[styles.rowLabel, { color: c.text }]}>{e.exercise.name}</Text>
-                  <Text style={[styles.rowValue, { color: c.text }]}>{e.sets}×{e.reps}</Text>
-                </View>
+                <ExerciseRow key={e.session_exercise_id} exercise={e} onSubstituted={load} />
               ))}
             </View>
           )}
@@ -87,10 +261,7 @@ export default function Plan() {
                 ))}
               </View>
               {todayMeals.map((m) => (
-                <View key={m.id} style={styles.row}>
-                  <Text style={[styles.rowLabel, { color: c.text }]}>{m.recipe.name}</Text>
-                  <Text style={[styles.rowValue, { color: c.textSecondary }]}>{m.type}</Text>
-                </View>
+                <MealRow key={m.id} meal={m} onSubstituted={load} />
               ))}
             </View>
           )}
@@ -109,8 +280,13 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1, color: Brand.greenDeep },
   muted: { fontSize: 14 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  rowRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rowLabel: { fontSize: 15, fontWeight: '500' },
   rowValue: { fontSize: 15, fontWeight: '700' },
+  linkText: { fontSize: 13, fontWeight: '700', color: Brand.greenDeep },
+  linkTextDisabled: { opacity: 0.4 },
+  substitutionBox: { borderRadius: 14, padding: 14, gap: 12, marginTop: 8, marginBottom: 4 },
+  error: { fontSize: 13, color: '#d14343' },
   macros: { flexDirection: 'row', gap: 8 },
   macro: { flex: 1, borderRadius: 12, padding: 10, alignItems: 'center' },
   macroValue: { fontSize: 18, fontWeight: '800' },
