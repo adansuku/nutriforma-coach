@@ -10,3 +10,8 @@ export function formatVolumePercent(deltaVolume: number): string {
   const sign = pct > 0 ? '+' : '';
   return `${sign}${pct}%`;
 }
+
+// Weight in kg with one decimal at most and a Spanish comma (78,4).
+export function formatWeight(kg: number): string {
+  return (Math.round(kg * 10) / 10).toFixed(1).replace('.', ',').replace(',0', '');
+}
