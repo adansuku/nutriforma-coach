@@ -5,7 +5,7 @@ import { createInjury } from '@/api/injuries';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { OptionGroup } from '@/components/ui/option-group';
-import { Brand } from '@/constants/theme';
+import { Brand, Radius, Type } from '@/constants/theme';
 import { needsClinicalDisclaimer } from '@/features/checkin/clinical';
 import { formatKcalPercent, formatVolumePercent } from '@/features/checkin/format';
 import {
@@ -149,46 +149,46 @@ export default function Checkin() {
 
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.container}>
-      <Text style={[styles.h1, { color: c.text }]}>Check-in</Text>
+      <Text style={[styles.h1, { color: c.ink }]}>Check-in</Text>
 
       {outcome ? (
-        <View style={[styles.card, { backgroundColor: c.backgroundElement }]}>
+        <View style={[styles.card, { backgroundColor: c.surface }]}>
           <Text style={styles.eyebrow}>Semana {outcome.checkin.week} · completado</Text>
           {outcome.adjustment ? (
             <>
-              <Text style={[styles.cardTitle, { color: c.text }]}>Ajustamos tu plan</Text>
-              <Text style={[styles.muted, { color: c.textSecondary }]}>{outcome.adjustment.notes}</Text>
+              <Text style={[styles.cardTitle, { color: c.ink }]}>Ajustamos tu plan</Text>
+              <Text style={[styles.muted, { color: c.inkMuted }]}>{outcome.adjustment.notes}</Text>
               <View style={styles.macros}>
                 {outcome.adjustment.delta_kcal != null && outcome.adjustment.delta_kcal !== 0 && (
                   <View style={[styles.macro, { backgroundColor: c.background }]}>
-                    <Text style={[styles.macroValue, { color: c.text }]}>
+                    <Text style={[styles.macroValue, { color: c.ink }]}>
                       {formatKcalPercent(outcome.adjustment.delta_kcal)}
                     </Text>
-                    <Text style={[styles.macroLabel, { color: c.textSecondary }]}>Calorías</Text>
+                    <Text style={[styles.macroLabel, { color: c.inkMuted }]}>Calorías</Text>
                   </View>
                 )}
                 {outcome.adjustment.delta_volume != null && outcome.adjustment.delta_volume !== 0 && (
                   <View style={[styles.macro, { backgroundColor: c.background }]}>
-                    <Text style={[styles.macroValue, { color: c.text }]}>
+                    <Text style={[styles.macroValue, { color: c.ink }]}>
                       {formatVolumePercent(outcome.adjustment.delta_volume)}
                     </Text>
-                    <Text style={[styles.macroLabel, { color: c.textSecondary }]}>Volumen</Text>
+                    <Text style={[styles.macroLabel, { color: c.inkMuted }]}>Volumen</Text>
                   </View>
                 )}
               </View>
             </>
           ) : (
             <>
-              <Text style={[styles.cardTitle, { color: c.text }]}>Sin ajustes esta semana</Text>
-              <Text style={[styles.muted, { color: c.textSecondary }]}>Todo va según lo previsto — sigue así.</Text>
+              <Text style={[styles.cardTitle, { color: c.ink }]}>Sin ajustes esta semana</Text>
+              <Text style={[styles.muted, { color: c.inkMuted }]}>Todo va según lo previsto — sigue así.</Text>
             </>
           )}
           {showOutcomeDisclaimer && (
-            <Text style={[styles.disclaimer, { color: c.textSecondary }]}>{CLINICAL_DISCLAIMER}</Text>
+            <Text style={[styles.disclaimer, { color: c.inkMuted }]}>{CLINICAL_DISCLAIMER}</Text>
           )}
         </View>
       ) : (
-        <View style={[styles.card, { backgroundColor: c.backgroundElement }]}>
+        <View style={[styles.card, { backgroundColor: c.surface }]}>
           <Text style={styles.eyebrow}>
             Semana {prepare?.week} · {prepare?.workouts_planned ?? 0} entrenos planificados
           </Text>
@@ -250,7 +250,7 @@ export default function Checkin() {
           )}
 
           {showFormDisclaimer && (
-            <Text style={[styles.disclaimer, { color: c.textSecondary }]}>{CLINICAL_DISCLAIMER}</Text>
+            <Text style={[styles.disclaimer, { color: c.inkMuted }]}>{CLINICAL_DISCLAIMER}</Text>
           )}
 
           {error && <Text style={styles.error}>{error}</Text>}
@@ -265,15 +265,15 @@ export default function Checkin() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   container: { padding: 20, gap: 16, paddingTop: 60 },
-  h1: { fontSize: 32, fontWeight: '800', letterSpacing: -0.5 },
-  card: { borderRadius: 20, padding: 18, gap: 14 },
-  cardTitle: { fontSize: 18, fontWeight: '700' },
-  eyebrow: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1, color: Brand.greenDeep },
-  muted: { fontSize: 14, lineHeight: 20 },
+  h1: Type.title,
+  card: { borderRadius: Radius.lg, padding: 18, gap: 14 },
+  cardTitle: Type.subtitle,
+  eyebrow: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 1, color: Brand.greenText },
+  muted: Type.secondary,
   macros: { flexDirection: 'row', gap: 8 },
-  macro: { flex: 1, borderRadius: 12, padding: 10, alignItems: 'center' },
-  macroValue: { fontSize: 18, fontWeight: '800' },
-  macroLabel: { fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 },
-  disclaimer: { fontSize: 12, lineHeight: 17, fontStyle: 'italic' },
-  error: { fontSize: 13, color: '#d14343' },
+  macro: { flex: 1, borderRadius: Radius.sm, padding: 10, alignItems: 'center' },
+  macroValue: Type.subtitle,
+  macroLabel: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 0.5 },
+  disclaimer: { ...Type.secondary, fontStyle: 'italic' },
+  error: { ...Type.secondary, color: Brand.danger },
 });

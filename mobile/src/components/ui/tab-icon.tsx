@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 
-type TabName = 'plan' | 'checkin' | 'progress' | 'profile';
+export type TabName = 'plan' | 'checkin' | 'progress' | 'profile';
 
 const ICONS: Record<TabName, keyof typeof Ionicons.glyphMap> = {
-  plan: 'calendar-outline',
+  plan: 'today-outline',
   checkin: 'checkbox-outline',
   progress: 'trending-up-outline',
   profile: 'person-outline',

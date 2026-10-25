@@ -4,15 +4,15 @@ import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import * as measurementsApi from '@/api/measurements';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
-import { Brand } from '@/constants/theme';
+import { Brand, Radius, Type } from '@/constants/theme';
 import { LineChart } from '@/features/progress/line-chart';
 import { useColors } from '@/hooks/use-colors';
 
 const SERIES: { key: keyof measurementsApi.ProgressSeries; label: string; color: string }[] = [
   { key: 'weight', label: 'Peso', color: Brand.green },
-  { key: 'adherence', label: 'Adherencia', color: Brand.greenDeep },
+  { key: 'adherence', label: 'Adherencia', color: Brand.greenText },
   { key: 'performance', label: 'Rendimiento', color: Brand.green },
-  { key: 'energy', label: 'Energía', color: Brand.greenDeep },
+  { key: 'energy', label: 'Energía', color: Brand.greenText },
 ];
 
 function todayIso() {
@@ -82,12 +82,12 @@ export default function Progress() {
 
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.container}>
-      <Text style={[styles.h1, { color: c.text }]}>Progreso</Text>
+      <Text style={[styles.h1, { color: c.ink }]}>Progreso</Text>
 
       {!hasMeasurements && (
-        <View style={[styles.card, { backgroundColor: c.backgroundElement }]}>
-          <Text style={[styles.cardTitle, { color: c.text }]}>Aún no tienes medidas</Text>
-          <Text style={[styles.muted, { color: c.textSecondary }]}>
+        <View style={[styles.card, { backgroundColor: c.surface }]}>
+          <Text style={[styles.cardTitle, { color: c.ink }]}>Aún no tienes medidas</Text>
+          <Text style={[styles.muted, { color: c.inkMuted }]}>
             Registra tu primera medida para empezar a ver tu evolución.
           </Text>
         </View>
@@ -96,14 +96,14 @@ export default function Progress() {
       {hasMeasurements &&
         series &&
         SERIES.filter((s) => series[s.key].length > 0).map((s) => (
-          <CardWrapper key={s.key} style={[styles.card, { backgroundColor: c.backgroundElement }]} {...cardAnimProps}>
+          <CardWrapper key={s.key} style={[styles.card, { backgroundColor: c.surface }]} {...cardAnimProps}>
             <Text style={styles.eyebrow}>{s.label}</Text>
             <LineChart data={series[s.key]} color={s.color} />
           </CardWrapper>
         ))}
 
-      <View style={[styles.card, { backgroundColor: c.backgroundElement }]}>
-        <Text style={[styles.cardTitle, { color: c.text }]}>Registra tu primera medida</Text>
+      <View style={[styles.card, { backgroundColor: c.surface }]}>
+        <Text style={[styles.cardTitle, { color: c.ink }]}>Registra tu primera medida</Text>
         <Field label="Peso (kg)" keyboardType="numeric" value={weight} onChangeText={setWeight} />
         <Field
           label="% Grasa corporal (opcional)"
@@ -121,10 +121,10 @@ export default function Progress() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   container: { padding: 20, gap: 16, paddingTop: 60 },
-  h1: { fontSize: 32, fontWeight: '800', letterSpacing: -0.5 },
-  card: { borderRadius: 20, padding: 18, gap: 12 },
-  cardTitle: { fontSize: 18, fontWeight: '700' },
-  eyebrow: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1, color: Brand.greenDeep },
-  muted: { fontSize: 14, lineHeight: 20 },
-  error: { fontSize: 13, color: '#d14343' },
+  h1: Type.title,
+  card: { borderRadius: Radius.lg, padding: 18, gap: 12 },
+  cardTitle: Type.subtitle,
+  eyebrow: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 1, color: Brand.greenText },
+  muted: Type.secondary,
+  error: { ...Type.secondary, color: Brand.danger },
 });

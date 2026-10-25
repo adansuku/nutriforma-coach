@@ -1,68 +1,107 @@
 /**
- * Nutriforma theme — flat 2026 look: white canvas, vivid green accent,
- * forest-green deep tones. Matches the admin and the sales mockup.
+ * Nutriforma theme — clear visual system (v2, October 2026).
+ *
+ * Single source of truth for the tokens in
+ * `docs/08-diseno/diseno-y-ux.md §Sistema visual claro`. Components must not
+ * hardcode hex values or font sizes: they consume `Colors`, `Type`, `Radius`
+ * and `Spacing` from here.
+ *
+ * The app ships light-only in MVP 1 (the doc fixes a white background). The
+ * `dark` map keeps the same keys so the theme hooks stay generic and a future
+ * dark mode is a mapping exercise, not a refactor.
  */
 
 import '@/global.css';
 
-import { Platform } from 'react-native';
-
-const green = '#18c26a';
-const greenDeep = '#10a659';
-const forest = '#16241c';
-
-export const Brand = {
-  green,
-  greenDeep,
-  greenSoft: '#e3f7ec',
-  forest,
-  draft: '#e69a3c',
-} as const;
-
 export const Colors = {
   light: {
-    text: '#17231b',
-    textSecondary: '#8a978c',
     background: '#ffffff',
-    backgroundElement: '#f4f6f4',
-    backgroundSelected: '#e3f7ec',
-    tint: green,
-    border: '#eef1ee',
+    surface: '#f4f6f5',
+    border: '#e8ece9',
+    track: '#e1e7e3',
+    ink: '#121a16',
+    inkMuted: '#4a5650',
+    green: '#18c26a',
+    greenText: '#087a3e',
+    greenSoft: '#eaf8f0',
+    greenSoftStrong: '#dff5e8',
+    onGreen: '#0c1a12',
+    draftBg: '#fff6ea',
+    draftChip: '#fdecd6',
+    draftText: '#8a4a06',
+    danger: '#d14343',
+    overlay: 'rgba(12, 26, 18, 0.45)',
   },
   dark: {
-    text: '#e9f0ea',
-    textSecondary: '#7e8c81',
     background: '#0f1712',
-    backgroundElement: '#17211a',
-    backgroundSelected: '#14301f',
-    tint: green,
+    surface: '#17211a',
     border: '#223029',
+    track: '#223029',
+    ink: '#e9f0ea',
+    inkMuted: '#a7b3aa',
+    green: '#18c26a',
+    greenText: '#3fd68a',
+    greenSoft: '#14301f',
+    greenSoftStrong: '#1a3d28',
+    onGreen: '#0c1a12',
+    draftBg: '#2a1f10',
+    draftChip: '#3a2a12',
+    draftText: '#f0b063',
+    danger: '#f87171',
+    overlay: 'rgba(0, 0, 0, 0.55)',
   },
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+// Fixed brand values, for the few places that need a colour outside a themed
+// component (activity indicators, chart series, SVG strokes).
+export const Brand = {
+  green: Colors.light.green,
+  greenText: Colors.light.greenText,
+  greenSoft: Colors.light.greenSoft,
+  ink: Colors.light.ink,
+  surface: Colors.light.surface,
+  onGreen: Colors.light.onGreen,
+  danger: Colors.light.danger,
+} as const;
 
-export const Fonts = Platform.select({
-  ios: {
-    sans: 'system-ui',
-    serif: 'ui-serif',
-    rounded: 'ui-rounded',
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+// Barlow ships one family file per weight; Android ignores `fontWeight` for
+// custom fonts, so the weight is chosen through the family name.
+export const FontFamily = {
+  body: 'Barlow_400Regular',
+  bodyMedium: 'Barlow_500Medium',
+  bodySemiBold: 'Barlow_600SemiBold',
+  bodyBold: 'Barlow_700Bold',
+  heading: 'BarlowCondensed_700Bold',
+} as const;
 
+export const Type = {
+  /** 40 px condensed — screen hero titles. */
+  display: { fontFamily: FontFamily.heading, fontSize: 40, lineHeight: 44 },
+  /** 32 px condensed — section titles and big numbers. */
+  title: { fontFamily: FontFamily.heading, fontSize: 32, lineHeight: 36 },
+  /** 26 px condensed — card titles. */
+  subtitle: { fontFamily: FontFamily.heading, fontSize: 26, lineHeight: 30 },
+  /** 72 px condensed — hero metrics (kcal, weight). */
+  metric: { fontFamily: FontFamily.heading, fontSize: 72, lineHeight: 76 },
+  /** 17 px — default body copy. */
+  body: { fontFamily: FontFamily.body, fontSize: 17, lineHeight: 24 },
+  bodyMedium: { fontFamily: FontFamily.bodyMedium, fontSize: 17, lineHeight: 24 },
+  bodyStrong: { fontFamily: FontFamily.bodySemiBold, fontSize: 17, lineHeight: 24 },
+  /** 15 px — secondary copy, the documented minimum. */
+  secondary: { fontFamily: FontFamily.body, fontSize: 15, lineHeight: 22 },
+  secondaryStrong: { fontFamily: FontFamily.bodySemiBold, fontSize: 15, lineHeight: 22 },
+  /** 14 px — tab bar labels and compact chips. */
+  label: { fontFamily: FontFamily.bodySemiBold, fontSize: 14, lineHeight: 18 },
+} as const;
+
+export const Radius = {
+  sm: 12,
+  md: 16,
+  lg: 20,
+  pill: 999,
+} as const;
+
+// 4 pt grid.
 export const Spacing = {
   half: 2,
   one: 4,
@@ -73,5 +112,7 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+/** Documented minimum touch target (44–48 px). */
+export const TouchTarget = 48;
+/** Documented primary button height (56–60 px). */
+export const ButtonHeight = 56;

@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { ProfileInput } from '@/api/profile';
 import { createProfile } from '@/api/profile';
 import { generateNutritionPlan, generateTrainingPlan } from '@/api/plans';
+import { Brand, Type } from '@/constants/theme';
 import { OnboardingWizard } from '@/features/onboarding/wizard';
 import { useColors } from '@/hooks/use-colors';
 
@@ -43,5 +44,5 @@ export default function Onboarding() {
 
 const styles = StyleSheet.create({
   errorBar: { paddingTop: 50, paddingHorizontal: 24, paddingBottom: 8 },
-  errorText: { color: '#d14343', fontSize: 14, fontWeight: '600' },
+  errorText: { ...Type.secondaryStrong, color: Brand.danger },
 });

@@ -4,7 +4,7 @@ import * as injuriesApi from '@/api/injuries';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { OptionGroup } from '@/components/ui/option-group';
-import { Brand } from '@/constants/theme';
+import { Brand, Radius, Type } from '@/constants/theme';
 import { INJURY_AREAS } from '@/constants/profile-options';
 import { useColors } from '@/hooks/use-colors';
 
@@ -88,8 +88,8 @@ export default function Injuries() {
   if (loadError) {
     return (
       <View style={[styles.center, styles.centerPadded, { backgroundColor: c.background }]}>
-        <Text style={[styles.cardTitle, { color: c.text }]}>No pudimos cargar tus lesiones</Text>
-        <Text style={[styles.muted, { color: c.textSecondary }]}>Comprueba tu conexión e inténtalo de nuevo.</Text>
+        <Text style={[styles.cardTitle, { color: c.ink }]}>No pudimos cargar tus lesiones</Text>
+        <Text style={[styles.muted, { color: c.inkMuted }]}>Comprueba tu conexión e inténtalo de nuevo.</Text>
         <Button label="Reintentar" onPress={() => { setLoading(true); load(); }} />
       </View>
     );
@@ -99,7 +99,7 @@ export default function Injuries() {
 
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.container}>
-      <Text style={[styles.h1, { color: c.text }]}>Lesiones</Text>
+      <Text style={[styles.h1, { color: c.ink }]}>Lesiones</Text>
 
       {notice && (
         <View style={[styles.noticeBar, { backgroundColor: Brand.greenSoft }]}>
@@ -108,9 +108,9 @@ export default function Injuries() {
       )}
 
       {!hasInjuries && (
-        <View style={[styles.card, { backgroundColor: c.backgroundElement }]}>
-          <Text style={[styles.cardTitle, { color: c.text }]}>Aún no tienes lesiones registradas</Text>
-          <Text style={[styles.muted, { color: c.textSecondary }]}>
+        <View style={[styles.card, { backgroundColor: c.surface }]}>
+          <Text style={[styles.cardTitle, { color: c.ink }]}>Aún no tienes lesiones registradas</Text>
+          <Text style={[styles.muted, { color: c.inkMuted }]}>
             Añade una lesión para que tu plan de entreno evite esa zona.
           </Text>
         </View>
@@ -118,14 +118,14 @@ export default function Injuries() {
 
       {hasInjuries &&
         injuries.map((injury) => (
-          <View key={injury.id} style={[styles.card, styles.row, { backgroundColor: c.backgroundElement }]}>
+          <View key={injury.id} style={[styles.card, styles.row, { backgroundColor: c.surface }]}>
             <View style={styles.rowInfo}>
-              <Text style={[styles.cardTitle, { color: c.text }]}>{areaLabel(injury.area)}</Text>
-              {injury.note && <Text style={[styles.muted, { color: c.textSecondary }]}>{injury.note}</Text>}
+              <Text style={[styles.cardTitle, { color: c.ink }]}>{areaLabel(injury.area)}</Text>
+              {injury.note && <Text style={[styles.muted, { color: c.inkMuted }]}>{injury.note}</Text>}
             </View>
             <Pressable onPress={() => remove(injury.id)} disabled={busy}>
               {deletingId === injury.id ? (
-                <ActivityIndicator color={Brand.greenDeep} />
+                <ActivityIndicator color={Brand.greenText} />
               ) : (
                 <Text style={[styles.removeText, busy && styles.removeTextDisabled]}>Eliminar</Text>
               )}
@@ -133,8 +133,8 @@ export default function Injuries() {
           </View>
         ))}
 
-      <View style={[styles.card, { backgroundColor: c.backgroundElement }]}>
-        <Text style={[styles.cardTitle, { color: c.text }]}>Añadir lesión</Text>
+      <View style={[styles.card, { backgroundColor: c.surface }]}>
+        <Text style={[styles.cardTitle, { color: c.ink }]}>Añadir lesión</Text>
         <OptionGroup label="Zona" options={INJURY_AREAS} value={area} onChange={setArea} />
         <Field label="Nota (opcional)" value={note} onChangeText={setNote} />
         {error && <Text style={styles.error}>{error}</Text>}
@@ -148,15 +148,15 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   centerPadded: { padding: 24, gap: 12 },
   container: { padding: 20, gap: 16, paddingTop: 60 },
-  h1: { fontSize: 32, fontWeight: '800', letterSpacing: -0.5 },
-  card: { borderRadius: 20, padding: 18, gap: 12 },
+  h1: Type.title,
+  card: { borderRadius: Radius.lg, padding: 18, gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowInfo: { gap: 4, flexShrink: 1 },
-  cardTitle: { fontSize: 18, fontWeight: '700' },
-  muted: { fontSize: 14, lineHeight: 20 },
-  error: { fontSize: 13, color: '#d14343' },
-  removeText: { fontSize: 14, fontWeight: '700', color: '#d14343' },
+  cardTitle: Type.subtitle,
+  muted: Type.secondary,
+  error: { ...Type.secondary, color: Brand.danger },
+  removeText: { ...Type.secondaryStrong, color: Brand.danger },
   removeTextDisabled: { opacity: 0.4 },
-  noticeBar: { borderRadius: 14, padding: 14 },
-  noticeText: { color: Brand.greenDeep, fontSize: 13, fontWeight: '600' },
+  noticeBar: { borderRadius: Radius.md, padding: 14 },
+  noticeText: { ...Type.secondaryStrong, color: Brand.greenText },
 });
