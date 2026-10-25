@@ -113,4 +113,4 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   `plan-day-computed-in-mobile`.
 - Injury zone is a closed selector — `injury-area-closed-selector`.
 
-## Last update: 2026-10-25 — NUTRI-017 (progress + profile)
+## Last update: 2026-10-25 — NUTRI-018 (welcome + login + onboarding)

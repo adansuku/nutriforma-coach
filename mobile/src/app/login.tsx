@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ApiError } from '@/api/client';
@@ -6,14 +6,16 @@ import { useAuth } from '@/auth/context';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Brand, Radius, Type } from '@/constants/theme';
+import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
 export default function Login() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ mode?: string }>();
   const { signIn, signUp } = useAuth();
   const c = useColors();
 
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register'>(params.mode === 'register' ? 'register' : 'login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,7 +34,7 @@ export default function Login() {
       // Let the entry gate decide: onboarding (no profile) or the app.
       router.replace('/');
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'No se pudo conectar');
+      setError(e instanceof ApiError ? e.message : t('login.connectionError'));
     } finally {
       setLoading(false);
     }
@@ -45,27 +47,29 @@ export default function Login() {
           <View style={styles.mark}><Text style={styles.markText}>N</Text></View>
           <Text style={[styles.title, { color: c.ink }]}>Nutriforma</Text>
           <Text style={[styles.subtitle, { color: c.inkMuted }]}>
-            {mode === 'login' ? 'Bienvenido de vuelta' : 'Crea tu cuenta'}
+            {mode === 'login' ? t('login.welcomeBack') : t('login.createAccount')}
           </Text>
         </View>
 
         <View style={styles.form}>
           {mode === 'register' && (
-            <Field label="Nombre" value={name} onChangeText={setName} autoCapitalize="words" placeholder="Tu nombre" />
+            <Field label={t('login.name')} value={name} onChangeText={setName} autoCapitalize="words" placeholder={t('login.namePlaceholder')} />
           )}
-          <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="tu@email.com" />
-          <Field label="Contraseña" value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••••" />
+          <Field label={t('login.email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder={t('login.emailPlaceholder')} />
+          <Field label={t('login.password')} value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••••" />
 
           {error && <Text style={styles.error}>{error}</Text>}
 
-          <Button label={mode === 'login' ? 'Entrar' : 'Crear cuenta'} onPress={submit} loading={loading} />
+          <Button label={mode === 'login' ? t('login.signIn') : t('login.signUp')} onPress={submit} loading={loading} fullWidth />
 
           <Text
             style={[styles.switch, { color: Brand.greenText }]}
             onPress={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(null); }}
           >
-            {mode === 'login' ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Entra'}
+            {mode === 'login' ? t('login.switchToRegister') : t('login.switchToLogin')}
           </Text>
+
+          <Text style={[styles.notice, { color: c.inkMuted }]}>{t('login.medicalNotice')}</Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -82,4 +86,5 @@ const styles = StyleSheet.create({
   form: { gap: 16 },
   error: { ...Type.secondaryStrong, color: Brand.danger },
   switch: { ...Type.secondaryStrong, textAlign: 'center', marginTop: 4 },
+  notice: { ...Type.secondary, textAlign: 'center', marginTop: 12 },
 });

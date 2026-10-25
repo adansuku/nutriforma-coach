@@ -8,14 +8,16 @@ type Props = {
   options: Option[];
   value: string | null;
   onChange: (value: string) => void;
+  /** Hide the label when the screen already renders the question. */
+  hideLabel?: boolean;
 };
 
 // Single-choice chips. Used for the profile enums in the onboarding wizard.
-export function OptionGroup({ label, options, value, onChange }: Props) {
+export function OptionGroup({ label, options, value, onChange, hideLabel }: Props) {
   const c = useColors();
   return (
     <View style={styles.wrap}>
-      <Text style={[styles.label, { color: c.ink }]}>{label}</Text>
+      {!hideLabel && <Text style={[styles.label, { color: c.ink }]}>{label}</Text>}
       <View style={styles.chips} accessibilityRole="radiogroup">
         {options.map((opt) => {
           const selected = opt.value === value;
