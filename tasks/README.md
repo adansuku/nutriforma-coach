@@ -53,7 +53,7 @@ aquí y se arrancan con `/nova-start`.
 | NUTRI-009 | Progreso y medidas en la app móvil | mobile | 🟠 media | ✅ hecho (PR #8) · [done/](done/NUTRI-009-progreso-medidas-mobile.md) |
 | NUTRI-010 | Suscripciones con Stripe | backend | 🟡 baja | 📋 pendiente |
 | NUTRI-011 | PDF de planes + jobs Sidekiq | backend | 🟡 baja | 📋 pendiente |
-| NUTRI-012 | Objetivo con fecha: modelo de datos | arch | 🟠 media | 📋 pendiente |
+| NUTRI-012 | Objetivo con fecha: modelo de datos | arch | 🟠 media | ✅ hecho (PR #11) · [done/](done/NUTRI-012-objetivo-fecha-datos.md) |
 | NUTRI-013 | Objetivo con fecha: fases y viabilidad | backend | 🟠 media | 📋 pendiente |
 | NUTRI-014 | Manual interno en el admin | backend | 🟡 baja | 📋 pendiente |
 | NUTRI-015 | Despliegue con Kamal (staging) | chore | 🟡 baja | 📋 pendiente |
@@ -70,12 +70,11 @@ aquí y se arrancan con `/nova-start`.
 
 Priorizado por *desbloqueo + coste* (revisión 2026-07-26):
 
-1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ · ~~NUTRI-002~~ · ~~NUTRI-005~~ · ~~NUTRI-009~~ · ~~NUTRI-006~~ — hechos (PRs #2-#9).
-2. **NUTRI-019** — resto del bucle de la app (sustituciones), ya con tests. **← siguiente.**
+1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ · ~~NUTRI-002~~ · ~~NUTRI-005~~ · ~~NUTRI-009~~ · ~~NUTRI-006~~ · ~~NUTRI-019~~ · ~~NUTRI-012~~ — hechos (PRs #2-#9, #10, #11).
+2. **NUTRI-013** — objetivo con fecha: fases y viabilidad, ya desbloqueado (NUTRI-012 hecho). **← siguiente.**
 3. NUTRI-011 (PDF/jobs), 010 (Stripe), 014 (manual admin).
-4. NUTRI-012 → 013 — objetivo con fecha (arquitectura; 013 depende de 012).
-5. NUTRI-015 — Kamal/staging, hacia producción.
-6. NUTRI-022, 023 — ampliaciones de perfil (aversiones/objetivo secundario), baja prioridad, sin bloquear nada.
+4. NUTRI-015 — Kamal/staging, hacia producción.
+5. NUTRI-022, 023 — ampliaciones de perfil (aversiones/objetivo secundario), baja prioridad, sin bloquear nada.
 
 ### Ajustes de dependencia (revisión)
 - **NUTRI-002 (R11) ya implementada.** Lee `Injury` del perfil, no
@@ -85,7 +84,9 @@ Priorizado por *desbloqueo + coste* (revisión 2026-07-26):
   real desde un selector cerrado de zona (ver
   `context/decisions/injury-area-closed-selector.md`), no solo un CRUD sin
   efecto.
-- NUTRI-013 depende de NUTRI-012 (ya marcado en el ticket).
+- **NUTRI-012 ya implementada (PR #11)** — `Goal`/`Phase` como tablas
+  separadas, ver `context/decisions/goal-phase-separate-tables.md`.
+  **NUTRI-013 queda desbloqueada**: puede arrancar sobre ese modelo de datos.
 
 ## Ruta crítica al MVP (lanzar cuanto antes)
 
@@ -93,7 +94,7 @@ Objetivo: sacar el MVP lo antes posible **sin riesgo legal**. Lo imprescindible
 para poder lanzar, en orden:
 
 **Funciona de punta a punta:**
-1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ · ~~NUTRI-009~~ · ~~NUTRI-006~~ (hechos) · 2. NUTRI-019 (sustituciones)
+1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ · ~~NUTRI-009~~ · ~~NUTRI-006~~ · ~~NUTRI-019~~ (hechos)
 
 **No se puede lanzar sin esto (legal/cuenta):**
 4. NUTRI-018 (recuperar contraseña) · 5. NUTRI-016 (GDPR: borrar/exportar/consentimiento) · 6. NUTRI-017 (disclaimers)
