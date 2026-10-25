@@ -56,7 +56,8 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `src/auth/context.tsx` — `AuthProvider`, `useAuth()` (`user`, `hasProfile`
   `true|false|null`, `loading`, `signIn`, `signUp`, `signOut`, `refreshProfile`)
 - `src/components/ui/` — `Button` (primary/secondary/tertiary, 56 px),
-  `Card`, `PhotoCard`, `Chip`, `ProgressRing`, `ProgressBar`, `StepBar`,
+  `Card`, `PhotoCard` (photo + veil + title, brand monogram when the photo is
+  missing or fails to load), `Chip`, `ProgressRing`, `ProgressBar`, `StepBar`,
   `ScaleOption`, `ScreenHeader`, `TabBar`, `Field`, `OptionGroup`, `TabIcon`
 - `src/constants/theme.ts` — `Colors` (light + dormant dark map), `Brand`,
   `Type` (body 17 / secondary 15 / label 14), `Radius`, `Spacing`,
@@ -91,4 +92,4 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   `expo-router-custom-tabbar-hidden-routes`.
 - Injury zone is a closed selector — `injury-area-closed-selector`.
 
-## Last update: 2026-10-25 — NUTRI-010 (design system tokens + base components)
+## Last update: 2026-10-25 — NUTRI-011 (PhotoCard fallback; catalog photos are a backend concern)

@@ -4,6 +4,7 @@
 # recipe level using cached macros. See docs/02-datos/esquema-bd.md → RECIPE.
 class Recipe < ApplicationRecord
   include Catalogable
+  include CatalogImage
 
   has_many :recipe_foods, dependent: :destroy
   has_many :foods, through: :recipe_foods

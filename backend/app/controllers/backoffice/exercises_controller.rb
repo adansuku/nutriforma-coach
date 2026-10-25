@@ -56,7 +56,7 @@ module Backoffice
     def exercise_params
       params.require(:exercise).permit(
         :name, :type, :muscle_group, :equipment, :sport, :level,
-        :video_url, :image_url, :status
+        :video_url, :image_url, :image_origin, :image_credit, :status
       )
     end
   end

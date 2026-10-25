@@ -15,7 +15,7 @@
       <%= f.label :name, "Nombre", class: label %>
       <%= f.text_field :name, class: field, style: si, placeholder: "p. ej. Sentadilla goblet" %>
     </div>
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid grid-cols-2 gap-4 mb-4">
       <div class="<%= wrap %>">
         <%= f.label :image_url, "URL de la imagen", class: label %>
         <%= f.text_field :image_url, class: field, style: si, placeholder: "https://…" %>
@@ -24,6 +24,24 @@
         <%= f.label :video_url, "URL del vídeo", class: label %>
         <%= f.text_field :video_url, class: field, style: si, placeholder: "https://…" %>
       </div>
+    </div>
+    <div class="grid grid-cols-2 gap-4 mb-4">
+      <div class="<%= wrap %>">
+        <%= f.label :image_origin, "Origen de la imagen", class: label %>
+        <%= f.select :image_origin,
+              [["Banco (Unsplash)", "stock"], ["Propia", "own"], ["IA", "ai"]],
+              { include_blank: "Sin imagen" }, class: field, style: si %>
+      </div>
+      <div class="<%= wrap %>">
+        <%= f.label :image_credit, "Crédito", class: label %>
+        <%= f.text_field :image_credit, class: field, style: si, placeholder: "Unsplash" %>
+      </div>
+    </div>
+    <div class="<%= wrap %>">
+      <span class="<%= label %>">Vista previa</span>
+      <%= image_tag(exercise.image_url.presence || "/images/catalog-placeholder.svg",
+            class: "w-full aspect-video object-cover rounded-xl",
+            alt: exercise.image_url.present? ? "" : "Sin imagen") %>
     </div>
   </div>
 

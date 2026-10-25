@@ -21,12 +21,14 @@ Migración aditiva sobre `recipes` y `exercises` (el campo `image_url` ya existe
 
 | Columna | Tipo | Valores |
 |---|---|---|
-| `image_origin` | string, nullable | `stock` · `own` · `ai` · `placeholder` |
+| `image_origin` | string, nullable | `stock` · `own` · `ai`. `placeholder` lo calcula `image_source` y **no** se almacena |
 | `image_credit` | string, nullable | `Unsplash` + autor si se conoce; `Nutriforma` para propias/IA |
 
 Reglas:
 - `image_url` presente ⇒ `image_origin` presente (validación de modelo).
-- `image_url` vacío ⇒ `image_origin = "placeholder"` y la app pinta el fallback.
+- `image_url` vacío ⇒ sin origen: `image_source` devuelve `placeholder` y la UI
+  pinta el fallback. El valor `placeholder` no se guarda, para distinguir «sin
+  foto» de «foto provisional».
 - `image_origin = ai` convive con `status` + `ai_origin` existentes: la imagen
   de IA entra en borrador y se revisa con el mismo flujo que el resto.
 - Validación de URL: `https`, sin espacios, ≤ 500 caracteres. El origen es la
@@ -43,14 +45,13 @@ Reglas:
 
 ## Pool provisional verificado
 
-Diez fotos reales (todas comprobadas con HTTP 200 el 2026-10-25). Se reutilizan
+Nueve fotos reales (todas comprobadas con HTTP 200 el 2026-10-25). Se reutilizan
 por categoría; la unicidad por ítem llega con la plantilla de marca.
 
 | Clave | URL base (`https://images.unsplash.com/photo-…?w=1600&h=900&fit=crop`) | Uso |
 |---|---|---|
 | `food_bowl` | `photo-1512621776951-a57141f2eefd` | Bols, legumbres, quinoa, ensaladas |
 | `food_plate` | `photo-1546069901-ba9599a7e63c` | Platos principales con proteína |
-| `food_veg` | `photo-1490645935967-10de6ba17061` | Verduras y guarniciones |
 | `food_breakfast` | `photo-1540189549336-e6e99c3679fe` | Desayunos, snacks, batidos |
 | `ex_cardio` | `photo-1483721310020-03333e577078` | Carrera, trail, cardio |
 | `ex_strength` | `photo-1552674605-db6ffd4facb5` | Fuerza y movilidad |
@@ -61,11 +62,10 @@ por categoría; la unicidad por ítem llega con la plantilla de marca.
 
 ### Mapa por ítem
 
-Recetas, por tags y momento del día:
-- `vegetarian` + `high_fiber`/`plant_diversity` → `food_bowl`
-- vegetariano con lácteo/huevo y fruta → `food_breakfast`
-- con pescado o carne → `food_plate`
-- guarnición/verdura protagonista → `food_veg`
+Recetas, por tags (determinista, en este orden):
+- `prebiotic` o `fermented` → `food_breakfast`
+- `high_fiber` o `plant_diversity` → `food_bowl`
+- resto (platos principales con proteína) → `food_plate`
 
 Ejercicios:
 - `type = cardio` → `ex_cardio`
@@ -74,7 +74,12 @@ Ejercicios:
 - `type = mobility` → `ex_strength`
 
 El seed aplica este mapa de forma determinista (mismo ítem → misma foto) y es
-idempotente: no reescribe una imagen que ya tenga `image_origin = own` o `ai`.
+idempotente: refresca las fotos de banco y no reescribe una imagen que ya tenga
+`image_origin = own` o `ai`.
+
+**Paso de despliegue:** las fotos las puebla `db:seed` (tarea `catalog:seed`).
+`db:prepare` no lo hace; en producción hay que ejecutar el seed una vez tras
+cada despliegue que añada ítems al catálogo.
 
 ## Fallback de marca
 

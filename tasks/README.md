@@ -56,7 +56,7 @@ aquí y se arrancan con `/nova-start`.
 | NUTRI-013 | Objetivo con fecha: fases y viabilidad | backend | 🟠 media | ✅ hecho (PR #12) · [done/](done/NUTRI-013-objetivo-fecha-fases.md) |
 | **1 · Nuevo UX — rediseño claro** | | | | |
 | NUTRI-010 | Sistema de diseño claro en la app (tokens + componentes) | mobile | 🔴 alta | ✅ hecho (PR #13) · [done/](done/NUTRI-010-sistema-diseno-claro-mobile.md) |
-| NUTRI-011 | Imágenes del catálogo (recetas y ejercicios) | backend | 🔴 alta | 📋 pendiente |
+| NUTRI-011 | Imágenes del catálogo (recetas y ejercicios) | backend | 🔴 alta | ✅ hecho (PR #15) · [done/](done/NUTRI-011-imagenes-catalogo.md) |
 | NUTRI-014 | Pantalla "Hoy" (sustituye a Plan) | mobile | 🔴 alta | 📋 pendiente |
 | NUTRI-015 | Detalle de entreno y comida del día (rediseño + cambio) | mobile | 🟠 media | 📋 pendiente |
 | NUTRI-016 | Check-in paso a paso y resultado del ajuste | mobile | 🟠 media | 📋 pendiente |
@@ -102,11 +102,11 @@ aparcado (pagos, legal, stores…). No se lanza a público sin el bloque legal.
 Diseño de referencia y tokens en
 `docs/08-diseno/diseno-y-ux.md §Sistema visual claro` (incluye el enlace al canvas).
 
-**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~012~~ · ~~013~~ · ~~019~~ (PRs #1-#13).
+**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~011~~ · ~~012~~ · ~~013~~ · ~~019~~ (PRs #1-#15).
 
 ### 1 · Nuevo UX (por número; `‖` = puede ir en paralelo)
-1. ~~**NUTRI-010** — sistema de diseño en la app.~~ ‖ **NUTRI-011** — imágenes del catálogo. **← siguiente.**
-2. **NUTRI-014** — pantalla Hoy → **NUTRI-015** — entreno y comida del día.
+1. ~~**NUTRI-010** — sistema de diseño en la app.~~ ‖ ~~**NUTRI-011** — imágenes del catálogo.~~
+2. **NUTRI-014** — pantalla Hoy. **← siguiente** → **NUTRI-015** — entreno y comida del día.
 3. **NUTRI-016** — check-in paso a paso → **NUTRI-017** — progreso y perfil.
 4. **NUTRI-018** — bienvenida y onboarding. ‖ **NUTRI-020** — backoffice.
 

@@ -30,7 +30,9 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
 
 ## Admin panel (`/admin`, session auth, `Backoffice::` namespace)
 Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscription`
-— superadmin only, see Authorization) · `ai_review`
+— superadmin only, see Authorization) · `ai_review`. Recipe/exercise forms
+carry `image_url` + `image_origin` + `image_credit` and a 16:9 preview
+(placeholder SVG when empty).
 
 ## Authorization (Pundit, `app/policies/`)
 - `ApplicationPolicy` base (deny-by-default) + one policy per user-owned
@@ -107,7 +109,11 @@ Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscrip
   `status: "published"`. Invoked unconditionally from `db/seeds.rb` (not
   dev-only) so any environment running `db:seed` gets a catalog the plan
   generators can use. ~55 foods, ~46 exercises (36 strength, 6 per
-  level×equipment combo), ~28 recipes (kcal 90-610).
+  level×equipment combo), ~28 recipes (kcal 90-610). Recipes and exercises
+  get a photo from the verified Unsplash pool (`CatalogImagePool`, 9 photos,
+  16:9 1600×900): mapping is deterministic by recipe tags / exercise type +
+  equipment, refreshes `stock` rows and never overwrites `own`/`ai`. Requires
+  `db:seed` in every environment; `db:prepare` does not populate photos.
 - Verified end-to-end (real seed + real service, not factories) in
   `spec/services/generate_*_plan_seed_spec.rb` — see
   `context/decisions/e2e-specs-against-real-seed.md`.
@@ -123,5 +129,9 @@ Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscrip
   preference signal feeds the MVP 3 AI and must never be dropped.
 - Catalogs have no public CRUD; they are populated from the admin or from
   `lib/tasks/catalog.rake` (seed/demo data).
+- `CatalogImage` concern (Recipe/Exercise): https-only URL ≤ 500, origin
+  required when there is a photo, `placeholder` is computed, never stored;
+  removing the URL clears origin and credit. See
+  `context/decisions/catalog-images-stock-urls.md`.
 - R11 reads `Injury` (profile-level, structured `area`), not `Checkin.discomfort`
   (unused free-text field) — see `context/decisions/data-define-shared-factory-for-defaults.md`.
