@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import * as checkinsApi from '@/api/checkins';
 import * as plansApi from '@/api/plans';
 import { useAuth } from '@/auth/context';
@@ -59,10 +59,10 @@ export default function Hoy() {
     setLoading(false);
   }, []);
 
-  // Data fetch: every setState runs after an await, so it is not a render-loop
-  // effect; the lint rule can't see past the async boundary.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { load(); }, [load]);
+  // Refetch whenever the screen regains focus: a substitution in the detail
+  // must be reflected here without remounting. Every setState runs after an
+  // await, so it is not a render-loop effect.
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const generate = async () => {
     setGenerating(true);
@@ -129,7 +129,12 @@ export default function Hoy() {
               </Text>
               <Button
                 label={t('hoy.startWorkout')}
-                onPress={() => router.push({ pathname: '/(app)/training/[id]', params: { id: session.id } })}
+                onPress={() =>
+                  router.push({
+                    pathname: '/(app)/training/[id]',
+                    params: { id: training!.id, sessionId: session.id },
+                  })
+                }
                 fullWidth
               />
             </View>
@@ -140,7 +145,10 @@ export default function Hoy() {
           )}
 
           {nutrition && (
-            <Card title={t('hoy.caloriesTitle')}>
+            <Card
+              title={t('hoy.caloriesTitle')}
+              onPress={() => router.push({ pathname: '/(app)/nutrition/[id]', params: { id: nutrition!.id } })}
+            >
               <View style={styles.calories}>
                 <ProgressRing
                   value={nutrition.target_kcal > 0 ? plannedKcal(meals) / nutrition.target_kcal : 0}
@@ -151,7 +159,7 @@ export default function Hoy() {
                   })}
                 />
                 <Text style={[styles.meta, { color: c.inkMuted }]}>
-                  {t('hoy.caloriesPlanned')} · {t('hoy.kcal')}
+                  {t('hoy.caloriesPlanned')} · {t('common.kcal')}
                 </Text>
               </View>
             </Card>
@@ -182,9 +190,12 @@ export default function Hoy() {
                       title={meal.recipe.name}
                       chipLabel={mealLabel(meal.type)}
                       height={180}
+                      onPress={() =>
+                        router.push({ pathname: '/(app)/nutrition/[id]', params: { id: nutrition!.id } })
+                      }
                     />
                     <Text style={[styles.meta, { color: c.inkMuted }]}>
-                      {formatNumber(meal.recipe.kcal)} {t('hoy.kcal')}
+                      {formatNumber(meal.recipe.kcal)} {t('common.kcal')}
                     </Text>
                   </View>
                 ))}

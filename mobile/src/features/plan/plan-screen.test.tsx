@@ -6,7 +6,10 @@ import * as plansApi from '@/api/plans';
 
 const mockPush = jest.fn();
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: mockPush }),
+  useFocusEffect: (callback: () => void) => jest.requireActual('react').useEffect(callback, [callback]),
+}));
 jest.mock('@/auth/context', () => ({ useAuth: () => ({ user: { name: 'Ada' } }) }));
 jest.mock('@/api/plans');
 jest.mock('@/api/checkins');
@@ -110,7 +113,7 @@ describe('Hoy screen', () => {
 
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/(app)/training/[id]',
-      params: { id: 's2' },
+      params: { id: 't1', sessionId: 's2' },
     });
   });
 

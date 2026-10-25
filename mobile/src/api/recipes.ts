@@ -9,6 +9,7 @@ export type Recipe = {
   carbs: number;
   fat: number;
   tags: string[];
+  image_url: string | null;
 };
 
 export async function listRecipes(): Promise<Recipe[]> {

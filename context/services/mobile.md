@@ -72,11 +72,18 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `src/features/hoy/` — `hoy.ts`: `planDayIndex` (day 1–7 from `starts_on`),
   `sessionForToday`, `mealsForToday`, `plannedKcal`, `needsCheckin` (7 days),
   `longDate`, `formatNumber`, meal/session labels. `(app)/plan.tsx` is the Hoy
-  panel; `(app)/training/[id].tsx` is a placeholder until NUTRI-015.
+  panel and refetches on focus.
 - `src/features/checkin/` — `scale-labels.ts` (provisional 1-5 labels, pending
   expert validation), `format.ts`, `clinical.ts` (`needsClinicalDisclaimer`)
 - `src/features/progress/line-chart.tsx` — pure `LineChart` over `react-native-svg`
 - `src/features/plan/substitution-reasons.ts` — `EXERCISE_REASONS`, `MEAL_REASONS`
+- `src/features/plan/substitution-sheet.tsx` — bottom sheet: alternatives as
+  PhotoCards, optional reason chips, Confirmar/Cancelar. Remount per item
+  (`key`) so state never leaks between openings.
+- `(app)/training/[id].tsx` — workout detail (header photo, duration/intensity/
+  material, numbered exercises with rest, change per exercise).
+- `(app)/nutrition/[id].tsx` — meal day (ring, macro bars planned/target, meal
+  cards with tags, change per meal).
 
 ## Dependencies
 - Backend `/v1` API; base URL auto-resolved per env by `base-url.ts`
@@ -99,10 +106,11 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - Clinical conditions live in pure, tested helpers — `clinical-logic-single-source-of-truth`.
 - A custom `tabBar` receives routes hidden with `href: null` — see gotcha
   `expo-router-custom-tabbar-hidden-routes`.
-- Hoy no ofrece sustitución: el canvas la mueve al detalle (NUTRI-015), que
-  reemplaza el placeholder de `training/[id]`.
+- La sustitución vive en los detalles (hoja inferior); los detalles cargan el
+  plan por id (`getTrainingPlan`/`getNutritionPlan`) y buscan la sesión/comida,
+  sin endpoint nuevo.
 - El día del plan se calcula en mobile hasta NUTRI-023 —
   `plan-day-computed-in-mobile`.
 - Injury zone is a closed selector — `injury-area-closed-selector`.
 
-## Last update: 2026-10-25 — NUTRI-014 (Hoy screen + i18n)
+## Last update: 2026-10-25 — NUTRI-015 (workout/meal detail + change sheet)

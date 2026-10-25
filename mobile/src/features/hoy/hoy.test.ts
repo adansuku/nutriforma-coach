@@ -40,19 +40,19 @@ const meals: NutritionPlan['meals'] = [
     id: 'm3',
     day: 7,
     type: 'dinner',
-    recipe: { id: 'r3', name: 'Cena', kcal: 600, tags: [], image_url: null },
+    recipe: { id: 'r3', name: 'Cena', kcal: 600, protein: 30, carbs: 60, fat: 20, tags: [], image_url: null },
   },
   {
     id: 'm2',
     day: 7,
     type: 'lunch',
-    recipe: { id: 'r2', name: 'Comida', kcal: 900, tags: [], image_url: 'https://x.test/2.jpg' },
+    recipe: { id: 'r2', name: 'Comida', kcal: 900, protein: 45, carbs: 90, fat: 30, tags: [], image_url: 'https://x.test/2.jpg' },
   },
   {
     id: 'm1',
     day: 1,
     type: 'breakfast',
-    recipe: { id: 'r1', name: 'Desayuno del día 1', kcal: 500, tags: [], image_url: null },
+    recipe: { id: 'r1', name: 'Desayuno del día 1', kcal: 500, protein: 20, carbs: 55, fat: 18, tags: [], image_url: null },
   },
 ];
 
