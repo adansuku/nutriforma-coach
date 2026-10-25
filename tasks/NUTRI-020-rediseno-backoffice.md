@@ -48,3 +48,4 @@ legible que la app, y que cualquiera del equipo lo use sin aprendizaje.
 ## Referencias
 - Canvas de diseño: artboard **Backoffice · Inicio**.
 - `docs/02-datos/esquema-bd.md` (panel de administración).
+- Artifact: https://claude.ai/artifact/95vuqZEe7EibRUvV6QyRp5#page-dcb81aee8d83
