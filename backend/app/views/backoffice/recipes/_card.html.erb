@@ -19,8 +19,8 @@
     <h3 class="text-[18px] font-bold tracking-tight"><%= recipe.name %></h3>
     <div class="flex gap-3.5 mt-2.5 text-[12.5px] font-semibold" style="color: var(--color-ink-muted)">
       <span><b class="font-bold" style="color: var(--color-ink)"><%= recipe.kcal || "—" %></b> kcal</span>
-      <span><b class="font-bold" style="color: var(--color-ink)"><%= recipe.protein&.to_i || "—" %></b>g prot</span>
-      <span><b class="font-bold" style="color: var(--color-ink)"><%= recipe.fiber_g&.to_i || "—" %></b>g fibra</span>
+      <span><b class="font-bold" style="color: var(--color-ink)"><%= recipe.protein&.to_i || "—" %></b><%= t("backoffice.recipes.card.protein_short") %></span>
+      <span><b class="font-bold" style="color: var(--color-ink)"><%= recipe.fiber_g&.to_i || "—" %></b><%= t("backoffice.recipes.card.fiber_short") %></span>
     </div>
     <% if recipe.tags.present? %>
       <div class="flex gap-[7px] flex-wrap mt-3">

@@ -88,6 +88,9 @@ es:
       delete: "Eliminar"
       delete_confirm: "¿Eliminar esta receta?"
       no_image: "Sin imagen"
+      card:
+        protein_short: "g prot"
+        fiber_short: "g fibra"
       created: "Receta creada."
       updated: "Receta actualizada."
       destroyed: "Receta eliminada."
