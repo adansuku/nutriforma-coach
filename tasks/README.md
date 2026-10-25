@@ -61,7 +61,7 @@ aquí y se arrancan con `/nova-start`.
 | NUTRI-015 | Detalle de entreno y comida del día (rediseño + cambio) | mobile | 🟠 media | ✅ hecho (PR #17) · [done/](done/NUTRI-015-rediseno-entreno-comida.md) |
 | NUTRI-016 | Check-in paso a paso y resultado del ajuste | mobile | 🟠 media | ✅ hecho (PR #18) · [done/](done/NUTRI-016-rediseno-checkin.md) |
 | NUTRI-017 | Rediseño de Progreso y Perfil | mobile | 🟠 media | 📋 pendiente |
-| NUTRI-018 | Rediseño de bienvenida, login y onboarding | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-018 | Rediseño de bienvenida, login y onboarding | mobile | 🟠 media | ✅ hecho (PR #20) · [done/](done/NUTRI-018-rediseno-onboarding.md) |
 | NUTRI-020 | Rediseño visual del backoffice (+ buscador) | backend | 🟠 media | 📋 pendiente |
 | **2 · Funcionalidades para una demo completa** | | | | |
 | NUTRI-021 | Cerrar el bucle semanal: aplicar el ajuste y generar la semana siguiente | backend+mobile | 🔴 crítica | 📋 pendiente |
@@ -102,14 +102,15 @@ aparcado (pagos, legal, stores…). No se lanza a público sin el bloque legal.
 Diseño de referencia y tokens en
 `docs/08-diseno/diseno-y-ux.md §Sistema visual claro` (incluye el enlace al canvas).
 
-**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~011~~ · ~~012~~ · ~~013~~ · ~~014~~ · ~~015~~ · ~~016~~ · ~~017~~ · ~~019~~ (PRs #1-#19).
+**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~011~~ · ~~012~~ · ~~013~~ · ~~014~~ · ~~015~~ · ~~016~~ · ~~017~~ · ~~018~~ · ~~019~~ (PRs #1-#20).
 
 ### 1 · Nuevo UX (por número; `‖` = puede ir en paralelo)
 1. ~~**NUTRI-010** — sistema de diseño en la app.~~ ‖ ~~**NUTRI-011** — imágenes del catálogo.~~
 2. ~~**NUTRI-014** — pantalla Hoy.~~ ~~**NUTRI-015** — entreno y comida del día.~~
 3. ~~**NUTRI-016** — check-in paso a paso.~~
 4. ~~**NUTRI-017** — progreso y perfil.~~
-5. **NUTRI-018** — onboarding. **← siguiente**
+5. ~~**NUTRI-018** — onboarding.~~
+6. **NUTRI-020** — backoffice. **← siguiente**
 5. **NUTRI-018** — bienvenida y onboarding. ‖ **NUTRI-020** — backoffice.
 
 Las pantallas usan los datos que ya existen; lo que pide funcionalidad nueva

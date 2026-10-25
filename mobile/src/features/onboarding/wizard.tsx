@@ -4,8 +4,10 @@ import type { ProfileInput } from '@/api/profile';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { OptionGroup } from '@/components/ui/option-group';
+import { StepBar } from '@/components/ui/step-bar';
 import { EQUIPMENT, GOAL, LEVEL, SEX, SPORT } from '@/constants/profile-options';
-import { Brand, Radius, Type } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
+import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
 // Draft state: strings while editing, converted to ProfileInput on submit.
@@ -28,7 +30,44 @@ type Props = {
   onSubmit: (data: ProfileInput) => void;
 };
 
-const STEPS = ['Tus datos', 'Objetivo', 'Disponibilidad', 'Nutrición'] as const;
+type Step = {
+  key: keyof Draft;
+  title: Key;
+  label?: Key;
+  placeholder?: string;
+  options?: typeof SEX;
+  optional?: boolean;
+  numeric?: boolean;
+};
+
+// One question per screen (canvas §2). Numeric answers stay keyboard-only;
+// closed answers are chips, so the flow stays obvious for every age.
+const STEPS: Step[] = [
+  { key: 'sex', title: 'onboarding.sexTitle', options: SEX },
+  { key: 'age', title: 'onboarding.ageTitle', label: 'onboarding.ageLabel', placeholder: '30', numeric: true },
+  { key: 'weight', title: 'onboarding.weightTitle', label: 'onboarding.weightLabel', placeholder: '75', numeric: true },
+  { key: 'height', title: 'onboarding.heightTitle', label: 'onboarding.heightLabel', placeholder: '175', numeric: true },
+  { key: 'goal', title: 'onboarding.goalTitle', options: GOAL },
+  { key: 'sport', title: 'onboarding.sportTitle', options: SPORT },
+  { key: 'level', title: 'onboarding.levelTitle', options: LEVEL },
+  { key: 'days_per_week', title: 'onboarding.daysTitle', label: 'onboarding.daysLabel', placeholder: '4', numeric: true },
+  { key: 'session_minutes', title: 'onboarding.minutesTitle', label: 'onboarding.minutesLabel', placeholder: '45', numeric: true },
+  { key: 'equipment', title: 'onboarding.equipmentTitle', options: EQUIPMENT },
+  { key: 'body_fat_pct', title: 'onboarding.bodyFatTitle', label: 'onboarding.bodyFatLabel', placeholder: '—', optional: true, numeric: true },
+  { key: 'diet_prefs', title: 'onboarding.dietTitle', label: 'onboarding.dietLabel', placeholder: 'onboarding.dietPlaceholder', optional: true },
+  { key: 'allergies', title: 'onboarding.allergiesTitle', label: 'onboarding.allergiesLabel', placeholder: 'onboarding.allergiesPlaceholder', optional: true },
+];
+
+function numeric(value: string): number {
+  return Number(value.replace(',', '.'));
+}
+
+function inRange(value: string, min: number, max: number, integer = false): boolean {
+  if (value === '') return false;
+  const number = numeric(value);
+
+  return Number.isFinite(number) && number >= min && number <= max && (!integer || Number.isInteger(number));
+}
 
 export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Props) {
   const c = useColors();
@@ -37,25 +76,28 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Pr
 
   const set = (k: keyof Draft) => (v: string) => setD((prev) => ({ ...prev, [k]: v }));
 
-  // Required fields per step (nutrition step is all-optional).
-  const stepValid = useMemo(() => {
-    switch (step) {
-      case 0: return !!(d.age && d.sex && d.weight && d.height);
-      case 1: return !!(d.goal && d.sport && d.level);
-      case 2: return !!(d.days_per_week && d.session_minutes && d.equipment);
-      default: return true;
-    }
-  }, [step, d]);
-
+  const current = STEPS[step];
   const isLast = step === STEPS.length - 1;
+
+  const stepValid = useMemo(() => {
+    switch (current.key) {
+      case 'age': return inRange(d.age, 14, 100, true);
+      case 'weight': return inRange(d.weight, 30, 300);
+      case 'height': return inRange(d.height, 120, 230);
+      case 'days_per_week': return inRange(d.days_per_week, 1, 7, true);
+      case 'session_minutes': return inRange(d.session_minutes, 10, 180, true);
+      case 'body_fat_pct': return d.body_fat_pct === '' || inRange(d.body_fat_pct, 3, 60);
+      default: return current.optional ? true : Boolean(d[current.key]);
+    }
+  }, [current, d]);
 
   const submit = () => {
     const data: ProfileInput = {
-      age: Number(d.age), sex: d.sex!, weight: Number(d.weight), height: Number(d.height),
+      age: numeric(d.age), sex: d.sex!, weight: numeric(d.weight), height: numeric(d.height),
       goal: d.goal!, sport: d.sport!, level: d.level!,
-      days_per_week: Number(d.days_per_week), session_minutes: Number(d.session_minutes), equipment: d.equipment!,
+      days_per_week: numeric(d.days_per_week), session_minutes: numeric(d.session_minutes), equipment: d.equipment!,
     };
-    if (d.body_fat_pct) data.body_fat_pct = Number(d.body_fat_pct);
+    if (d.body_fat_pct) data.body_fat_pct = numeric(d.body_fat_pct);
     if (d.diet_prefs) data.diet_prefs = d.diet_prefs;
     if (d.allergies) data.allergies = d.allergies;
     onSubmit(data);
@@ -63,53 +105,47 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Pr
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      {/* progress bar */}
       <View style={styles.progressWrap}>
-        <View style={[styles.progressTrack, { backgroundColor: c.surface }]}>
-          <View style={[styles.progressFill, { width: `${((step + 1) / STEPS.length) * 100}%` }]} />
-        </View>
-        <Text style={[styles.stepLabel, { color: c.inkMuted }]}>Paso {step + 1} de {STEPS.length} · {STEPS[step]}</Text>
+        <StepBar steps={STEPS.length} current={step + 1} />
+        <Text style={[styles.stepLabel, { color: c.inkMuted }]}>
+          {t('onboarding.step', { current: step + 1, total: STEPS.length })}
+        </Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        {step === 0 && (
-          <>
-            <Field label="Edad" value={d.age} onChangeText={set('age')} keyboardType="numeric" placeholder="30" />
-            <OptionGroup label="Sexo" options={SEX} value={d.sex} onChange={set('sex')} />
-            <Field label="Peso (kg)" value={d.weight} onChangeText={set('weight')} keyboardType="numeric" placeholder="75" />
-            <Field label="Altura (cm)" value={d.height} onChangeText={set('height')} keyboardType="numeric" placeholder="175" />
-          </>
+        <Text style={[styles.question, { color: c.ink }]}>{t(current.title)}</Text>
+
+        {current.options ? (
+          <OptionGroup
+            label={t(current.title)}
+            options={current.options}
+            value={d[current.key] as string | null}
+            onChange={set(current.key)}
+            hideLabel
+          />
+        ) : (
+          <Field
+            label={current.label ? t(current.label) : ''}
+            value={d[current.key] as string}
+            onChangeText={set(current.key)}
+            keyboardType={current.numeric ? 'numeric' : 'default'}
+            placeholder={current.placeholder ? t(current.placeholder as Key) : undefined}
+            autoCapitalize={current.numeric ? 'none' : 'sentences'}
+          />
         )}
-        {step === 1 && (
-          <>
-            <OptionGroup label="Objetivo" options={GOAL} value={d.goal} onChange={set('goal')} />
-            <OptionGroup label="Deporte" options={SPORT} value={d.sport} onChange={set('sport')} />
-            <OptionGroup label="Nivel" options={LEVEL} value={d.level} onChange={set('level')} />
-          </>
-        )}
-        {step === 2 && (
-          <>
-            <Field label="Días por semana" value={d.days_per_week} onChangeText={set('days_per_week')} keyboardType="numeric" placeholder="4" />
-            <Field label="Minutos por sesión" value={d.session_minutes} onChangeText={set('session_minutes')} keyboardType="numeric" placeholder="45" />
-            <OptionGroup label="Material" options={EQUIPMENT} value={d.equipment} onChange={set('equipment')} />
-          </>
-        )}
-        {step === 3 && (
-          <>
-            <Field label="% de grasa (opcional)" value={d.body_fat_pct} onChangeText={set('body_fat_pct')} keyboardType="numeric" placeholder="—" />
-            <Field label="Preferencias de dieta (opcional)" value={d.diet_prefs} onChangeText={set('diet_prefs')} placeholder="vegetariano, sin gluten…" />
-            <Field label="Alergias (opcional)" value={d.allergies} onChangeText={set('allergies')} placeholder="frutos secos…" />
-          </>
+
+        {current.optional && (
+          <Text style={[styles.help, { color: c.inkMuted }]}>{t('onboarding.optionalHelp')}</Text>
         )}
       </ScrollView>
 
       <View style={styles.footer}>
         {step > 0 && (
-          <Button label="Atrás" variant="tertiary" onPress={() => setStep(step - 1)} />
+          <Button label={t('onboarding.back')} variant="tertiary" onPress={() => setStep(step - 1)} />
         )}
         <View style={{ flex: 1 }}>
           <Button
-            label={isLast ? submitLabel : 'Siguiente'}
+            label={isLast ? submitLabel : t('onboarding.next')}
             onPress={() => (isLast ? submit() : setStep(step + 1))}
             disabled={!stepValid}
             loading={isLast && loading}
@@ -121,10 +157,10 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Pr
 }
 
 const styles = StyleSheet.create({
-  progressWrap: { paddingHorizontal: 24, paddingTop: 56, gap: 8 },
-  progressTrack: { height: 8, borderRadius: Radius.pill, overflow: 'hidden' },
-  progressFill: { height: 8, borderRadius: Radius.pill, backgroundColor: Brand.green },
-  stepLabel: Type.secondaryStrong,
-  body: { padding: 24, gap: 20 },
-  footer: { flexDirection: 'row', gap: 12, padding: 20, alignItems: 'center' },
+  progressWrap: { paddingHorizontal: Spacing.three, paddingTop: Spacing.six, gap: Spacing.one },
+  stepLabel: Type.secondary,
+  body: { padding: Spacing.three, gap: Spacing.two },
+  question: Type.subtitle,
+  help: Type.secondary,
+  footer: { flexDirection: 'row', gap: Spacing.two, padding: Spacing.three, alignItems: 'center' },
 });

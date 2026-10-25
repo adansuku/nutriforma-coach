@@ -5,7 +5,7 @@ import { Brand } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 
 // Entry gate:
-//  - no session        → login
+//  - no session        → welcome
 //  - session, no profile → onboarding
 //  - session + profile (or unknown, fail-open) → the app
 export default function Index() {
@@ -20,7 +20,7 @@ export default function Index() {
     );
   }
 
-  if (!user) return <Redirect href="/login" />;
+  if (!user) return <Redirect href="/welcome" />;
   if (hasProfile === false) return <Redirect href="/onboarding" />;
   return <Redirect href="/(app)/plan" />;
 }
