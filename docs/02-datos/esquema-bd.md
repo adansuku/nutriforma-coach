@@ -328,7 +328,7 @@ El backend necesita un **panel de administración web interno desde el MVP 1** �
 - **Soporte:** consultar perfil, planes, check-ins y `SUBSTITUTION` de un usuario para dar soporte.
 - **Superadmin:** gestión de cuentas `ADMIN`.
 
-Implementación (Rails): una solución de admin madura (ActiveAdmin / Avo / Administrate) sobre los modelos, protegida por autenticación de `ADMIN`. Es CRUD web casi gratuito en Rails. El **panel de entrenador del MVP 4** (clientes ELITE, revisión y ajuste supervisado) se construirá sobre estas mismas tablas ampliando roles.
+Implementación (Rails): un panel propio `Backoffice::` en ERB + Tailwind sobre los modelos, protegido por autenticación de `ADMIN` (se evaluaron ActiveAdmin / Avo / Administrate y se descartaron: el panel es pequeño y el sistema visual es propio). Es CRUD web casi gratuito en Rails. El **panel de entrenador del MVP 4** (clientes ELITE, revisión y ajuste supervisado) se construirá sobre estas mismas tablas ampliando roles.
 
 ## Notas para fases siguientes
 

@@ -11,7 +11,7 @@ module Backoffice
     before_action :require_admin!
     rescue_from Pundit::NotAuthorizedError, with: :forbidden
 
-    helper_method :current_admin
+    helper_method :current_admin, :pending_ai_count
 
     private
 
@@ -21,6 +21,12 @@ module Backoffice
 
     def current_admin
       @current_admin ||= warden.authenticate(scope: :admin)
+    end
+
+    # Queue of AI-generated drafts waiting for a human. Shown in the rail.
+    def pending_ai_count
+      @pending_ai_count ||= Recipe.where.not(ai_origin: nil).draft.count +
+                            Exercise.where.not(ai_origin: nil).draft.count
     end
 
     def warden

@@ -11,8 +11,7 @@ module Backoffice
         exercises_published: Exercise.published.count,
         foods: Food.count,
         users: User.count,
-        pending_ai: Recipe.where.not(ai_origin: nil).draft.count +
-                    Exercise.where.not(ai_origin: nil).draft.count
+        pending_ai: pending_ai_count
       }
       @recent_users = User.order(created_at: :desc).limit(5)
       @recent_checkins = Checkin.includes(:user).order(created_at: :desc).limit(5)
