@@ -102,13 +102,14 @@ aparcado (pagos, legal, stores…). No se lanza a público sin el bloque legal.
 Diseño de referencia y tokens en
 `docs/08-diseno/diseno-y-ux.md §Sistema visual claro` (incluye el enlace al canvas).
 
-**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~011~~ · ~~012~~ · ~~013~~ · ~~014~~ · ~~015~~ · ~~016~~ · ~~019~~ (PRs #1-#18).
+**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~011~~ · ~~012~~ · ~~013~~ · ~~014~~ · ~~015~~ · ~~016~~ · ~~017~~ · ~~019~~ (PRs #1-#19).
 
 ### 1 · Nuevo UX (por número; `‖` = puede ir en paralelo)
 1. ~~**NUTRI-010** — sistema de diseño en la app.~~ ‖ ~~**NUTRI-011** — imágenes del catálogo.~~
 2. ~~**NUTRI-014** — pantalla Hoy.~~ ~~**NUTRI-015** — entreno y comida del día.~~
 3. ~~**NUTRI-016** — check-in paso a paso.~~
-4. **NUTRI-017** — progreso y perfil. **← siguiente**
+4. ~~**NUTRI-017** — progreso y perfil.~~
+5. **NUTRI-018** — onboarding. **← siguiente**
 5. **NUTRI-018** — bienvenida y onboarding. ‖ **NUTRI-020** — backoffice.
 
 Las pantallas usan los datos que ya existen; lo que pide funcionalidad nueva

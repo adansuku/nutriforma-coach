@@ -1,130 +1,339 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import * as goalsApi from '@/api/goals';
 import * as measurementsApi from '@/api/measurements';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Chip } from '@/components/ui/chip';
 import { Field } from '@/components/ui/field';
-import { Brand, Radius, Type } from '@/constants/theme';
+import { PhotoCard } from '@/components/ui/photo-card';
+import { Radius, Spacing, Type } from '@/constants/theme';
+import { formatWeight } from '@/features/checkin/format';
+import { goalEventLabel } from '@/features/progress/labels';
 import { LineChart } from '@/features/progress/line-chart';
+import { formatNumber, longDate } from '@/features/hoy/hoy';
+import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
-const SERIES: { key: keyof measurementsApi.ProgressSeries; label: string; color: string }[] = [
-  { key: 'weight', label: 'Peso', color: Brand.green },
-  { key: 'adherence', label: 'Adherencia', color: Brand.greenText },
-  { key: 'performance', label: 'Rendimiento', color: Brand.green },
-  { key: 'energy', label: 'Energía', color: Brand.greenText },
+const RANGES = [4, 8, 12] as const;
+
+const SERIES: { key: keyof measurementsApi.ProgressSeries; label: Key }[] = [
+  { key: 'weight', label: 'progress.weight' },
+  { key: 'adherence', label: 'progress.adherence' },
+  { key: 'performance', label: 'progress.performance' },
+  { key: 'energy', label: 'progress.energy' },
 ];
 
-function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+function isoDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function parseDate(iso: string): Date {
+  const [year, month, day] = iso.slice(0, 10).split('-').map(Number);
+
+  return new Date(year, month - 1, day);
+}
+
+// One line of text for screen readers instead of an opaque SVG.
+function describeSeries(
+  label: string,
+  points: measurementsApi.ProgressPoint[],
+  format: (value: number) => string,
+): string {
+  if (points.length === 0) return t('progress.chartEmpty', { label });
+  const first = points[0];
+  const last = points[points.length - 1];
+
+  return t('progress.chartAccessible', {
+    label,
+    count: points.length,
+    from: format(first.value),
+    fromDate: longDate(parseDate(first.date)),
+    to: format(last.value),
+    toDate: longDate(parseDate(last.date)),
+  });
 }
 
 export default function Progress() {
   const c = useColors();
-  const reducedMotion = useReducedMotion();
 
+  const [range, setRange] = useState<(typeof RANGES)[number]>(12);
   const [measurements, setMeasurements] = useState<measurementsApi.Measurement[]>([]);
   const [series, setSeries] = useState<measurementsApi.ProgressSeries | null>(null);
+  const [goals, setGoals] = useState<goalsApi.Goal[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [formOpen, setFormOpen] = useState(false);
   const [weight, setWeight] = useState('');
   const [bodyFatPct, setBodyFatPct] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const [ms, s] = await Promise.all([measurementsApi.listMeasurements(), measurementsApi.getProgress()]);
+    const from = new Date();
+    from.setDate(from.getDate() - range * 7);
+    const [ms, s, gs] = await Promise.all([
+      measurementsApi.listMeasurements().catch(() => []),
+      measurementsApi.getProgress({ from: isoDate(from) }).catch(() => null),
+      goalsApi.listGoals().catch(() => []),
+    ]);
     setMeasurements(ms);
     setSeries(s);
+    setGoals(gs);
     setLoading(false);
-  }, []);
+  }, [range]);
 
-  // Fetch on mount. All setState calls in `load` run after an await (never
-  // synchronously in the effect body), so this is a safe data-fetch effect.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(); }, [load]);
 
+  const parsedWeight = Number(weight.replace(',', '.'));
+
   const submit = async () => {
-    if (!weight) return;
+    if (!Number.isFinite(parsedWeight) || parsedWeight <= 0 || parsedWeight > 400 || submitting) return;
     setSubmitting(true);
     setError(null);
     try {
-      const input: measurementsApi.MeasurementInput = { date: todayIso(), weight: Number(weight) };
-      if (bodyFatPct) input.body_fat_pct = Number(bodyFatPct);
+      const input: measurementsApi.MeasurementInput = {
+        date: isoDate(new Date()),
+        weight: parsedWeight,
+      };
+      if (bodyFatPct) input.body_fat_pct = Number(bodyFatPct.replace(',', '.'));
 
       await measurementsApi.createMeasurement(input);
-      // Re-fetch so the chart reflects the new data point immediately,
-      // instead of hand-appending a point we'd have to guess the exact
-      // server-computed shape of.
-      const [ms, s] = await Promise.all([measurementsApi.listMeasurements(), measurementsApi.getProgress()]);
-      setMeasurements(ms);
-      setSeries(s);
-      setWeight('');
-      setBodyFatPct('');
+      await load();
+      closeForm();
     } catch {
-      setError('No pudimos guardar tu medida. Revisa los datos e inténtalo de nuevo.');
+      setError(t('progress.saveError'));
     } finally {
       setSubmitting(false);
     }
   };
 
+  const openForm = () => {
+    setError(null);
+    setFormOpen(true);
+  };
+
+  const closeForm = () => {
+    setWeight('');
+    setBodyFatPct('');
+    setError(null);
+    setFormOpen(false);
+  };
+
   if (loading) {
     return (
       <View style={[styles.center, { backgroundColor: c.background }]}>
-        <ActivityIndicator color={Brand.green} />
+        <ActivityIndicator color={c.green} />
       </View>
     );
   }
 
-  const hasMeasurements = measurements.length > 0;
-  const CardWrapper = reducedMotion ? View : Animated.View;
-  const cardAnimProps = reducedMotion ? {} : { entering: FadeIn.duration(300) };
+  const weightPoints = series?.weight ?? [];
+  const lastWeight = weightPoints[weightPoints.length - 1] ?? null;
+  const previousWeight = weightPoints[weightPoints.length - 2] ?? null;
+  const delta = lastWeight && previousWeight ? lastWeight.value - previousWeight.value : null;
+  // The soonest active goal wins; the list is not guaranteed to be sorted.
+  const todayIso = isoDate(new Date());
+  const goal =
+    [...goals]
+      .filter((item) => item.status === 'active' && item.target_date >= todayIso)
+      .sort((a, b) => a.target_date.localeCompare(b.target_date))[0] ?? null;
 
   return (
-    <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.container}>
-      <Text style={[styles.h1, { color: c.ink }]}>Progreso</Text>
-
-      {!hasMeasurements && (
-        <View style={[styles.card, { backgroundColor: c.surface }]}>
-          <Text style={[styles.cardTitle, { color: c.ink }]}>Aún no tienes medidas</Text>
-          <Text style={[styles.muted, { color: c.inkMuted }]}>
-            Registra tu primera medida para empezar a ver tu evolución.
-          </Text>
+    <View style={[styles.screen, { backgroundColor: c.background }]}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.header}>
+          <Text style={[styles.h1, { color: c.ink }]}>{t('progress.title')}</Text>
+          <View style={styles.ranges}>
+            {RANGES.map((weeks) => (
+              <Chip
+                key={weeks}
+                label={t('progress.range', { weeks })}
+                selected={range === weeks}
+                onPress={() => setRange(weeks)}
+              />
+            ))}
+          </View>
         </View>
-      )}
 
-      {hasMeasurements &&
-        series &&
-        SERIES.filter((s) => series[s.key].length > 0).map((s) => (
-          <CardWrapper key={s.key} style={[styles.card, { backgroundColor: c.surface }]} {...cardAnimProps}>
-            <Text style={styles.eyebrow}>{s.label}</Text>
-            <LineChart data={series[s.key]} color={s.color} />
-          </CardWrapper>
-        ))}
+        {!measurements.length ? (
+          <Card title={t('progress.emptyTitle')}>
+            <Text style={[styles.muted, { color: c.inkMuted }]}>{t('progress.emptyBody')}</Text>
+          </Card>
+        ) : (
+          <Card>
+            <Text style={[styles.eyebrow, { color: c.inkMuted }]}>{t('progress.weight')}</Text>
+            <View style={styles.metricRow}>
+              <Text style={[styles.metric, { color: c.ink }]}>
+                {lastWeight ? formatWeight(lastWeight.value) : '—'}
+                <Text style={[styles.unit, { color: c.inkMuted }]}> {t('progress.kg')}</Text>
+              </Text>
+              {delta !== null && Math.abs(delta) >= 0.05 && (
+                <Chip
+                  label={t('progress.delta', {
+                    delta: `${delta > 0 ? '+' : ''}${formatWeight(delta)}`,
+                  })}
+                />
+              )}
+            </View>
+            {lastWeight && (
+              <Text style={[styles.muted, { color: c.inkMuted }]}>
+                {t('progress.lastMeasure', { date: longDate(parseDate(lastWeight.date)) })}
+              </Text>
+            )}
+          </Card>
+        )}
 
-      <View style={[styles.card, { backgroundColor: c.surface }]}>
-        <Text style={[styles.cardTitle, { color: c.ink }]}>Registra tu primera medida</Text>
-        <Field label="Peso (kg)" keyboardType="numeric" value={weight} onChangeText={setWeight} />
-        <Field
-          label="% Grasa corporal (opcional)"
-          keyboardType="numeric"
-          value={bodyFatPct}
-          onChangeText={setBodyFatPct}
-        />
-        {error && <Text style={styles.error}>{error}</Text>}
-        <Button label="Guardar medida" onPress={submit} loading={submitting} disabled={!weight} />
-      </View>
-    </ScrollView>
+        <Button label={t('progress.register')} onPress={openForm} fullWidth />
+
+        {goal ? (
+          <View>
+            <PhotoCard
+              imageUrl={null}
+              title={goalEventLabel(goal.event_type)}
+              chipLabel={t('progress.goalChip')}
+              height={160}
+            />
+            <View style={[styles.goalBody, { backgroundColor: c.surface }]}>
+              <Text style={[styles.bodyStrong, { color: c.ink }]}>
+                {t('progress.goalDate', { date: longDate(parseDate(goal.target_date)) })}
+              </Text>
+              {goal.viability.weeks_available !== null && (
+                <Text style={[styles.muted, { color: c.inkMuted }]}>
+                  {goal.viability.weeks_available === 1
+                    ? t('progress.goalWeek')
+                    : t('progress.goalWeeks', { weeks: goal.viability.weeks_available })}
+                </Text>
+              )}
+              {goal.viability.message ? (
+                <Text style={[styles.muted, { color: c.inkMuted }]}>{goal.viability.message}</Text>
+              ) : null}
+            </View>
+          </View>
+        ) : (
+          <Card title={t('progress.noGoalTitle')}>
+            <Text style={[styles.muted, { color: c.inkMuted }]}>{t('progress.noGoalBody')}</Text>
+          </Card>
+        )}
+
+        {SERIES.map((item) => {
+          const points = series?.[item.key] ?? [];
+          const label = t(item.label);
+          const format = (value: number) =>
+            item.key === 'weight' ? `${formatWeight(value)} ${t('progress.kg')}` : t('progress.score', { value: formatNumber(value) });
+
+          return (
+            <Card key={item.key} title={label}>
+              <View
+                accessible
+                accessibilityRole="image"
+                accessibilityLabel={describeSeries(label, points, format)}
+              >
+                <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  <LineChart data={points} color={c.green} height={110} />
+                </View>
+              </View>
+            </Card>
+          );
+        })}
+      </ScrollView>
+
+      <Modal visible={formOpen} transparent animationType="slide" onRequestClose={closeForm}>
+        <KeyboardAvoidingView
+          style={styles.modal}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        >
+          <Pressable
+            style={styles.backdrop}
+            onPress={closeForm}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.cancel')}
+          />
+          <ScrollView
+            style={[styles.sheet, { backgroundColor: c.background }]}
+            accessibilityViewIsModal
+            contentContainerStyle={styles.sheetContent}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
+            automaticallyAdjustKeyboardInsets
+          >
+          <Text style={[styles.sheetTitle, { color: c.ink }]}>{t('progress.measureTitle')}</Text>
+          <Field
+            label={t('progress.weightLabel')}
+            keyboardType="decimal-pad"
+            value={weight}
+            onChangeText={setWeight}
+          />
+          <Field
+            label={t('progress.bodyFatLabel')}
+            keyboardType="decimal-pad"
+            value={bodyFatPct}
+            onChangeText={setBodyFatPct}
+          />
+          {error && <Text style={[styles.error, { color: c.danger }]}>{error}</Text>}
+          <Button
+            label={t('progress.saveMeasure')}
+            onPress={submit}
+            loading={submitting}
+            disabled={!Number.isFinite(parsedWeight) || parsedWeight <= 0 || parsedWeight > 400}
+            fullWidth
+          />
+          <Button
+            label={t('common.cancel')}
+            variant="tertiary"
+            onPress={closeForm}
+            fullWidth
+          />
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </Modal>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  container: { padding: 20, gap: 16, paddingTop: 60 },
+  container: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
+  header: { gap: Spacing.two, paddingTop: Spacing.four },
   h1: Type.title,
-  card: { borderRadius: Radius.lg, padding: 18, gap: 12 },
-  cardTitle: Type.subtitle,
-  eyebrow: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 1, color: Brand.greenText },
+  ranges: { flexDirection: 'row', gap: Spacing.one, flexWrap: 'wrap' },
   muted: Type.secondary,
-  error: { ...Type.secondary, color: Brand.danger },
+  eyebrow: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 1 },
+  metricRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  metric: { fontSize: 48, fontWeight: '700' },
+  unit: { fontSize: 20, fontWeight: '600' },
+  bodyStrong: Type.bodyStrong,
+  goalBody: { borderBottomLeftRadius: Radius.lg, borderBottomRightRadius: Radius.lg, padding: Spacing.three, gap: Spacing.half },
+  backdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(12, 26, 18, 0.35)',
+  },
+  modal: { flex: 1, justifyContent: 'flex-end' },
+  sheet: {
+    maxHeight: '85%',
+    borderTopLeftRadius: Radius.lg,
+    borderTopRightRadius: Radius.lg,
+  },
+  sheetContent: { padding: Spacing.three, paddingBottom: Spacing.five, gap: Spacing.two },
+  sheetTitle: Type.subtitle,
+  error: Type.secondaryStrong,
 });

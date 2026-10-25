@@ -4,6 +4,7 @@ import * as injuriesApi from '@/api/injuries';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { OptionGroup } from '@/components/ui/option-group';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { Brand, Radius, Type } from '@/constants/theme';
 import { INJURY_AREAS } from '@/constants/profile-options';
 import { useColors } from '@/hooks/use-colors';
@@ -98,8 +99,9 @@ export default function Injuries() {
   const hasInjuries = injuries.length > 0;
 
   return (
-    <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.container}>
-      <Text style={[styles.h1, { color: c.ink }]}>Lesiones</Text>
+    <View style={[styles.screen, { backgroundColor: c.background }]}>
+      <ScreenHeader title="Lesiones" />
+      <ScrollView contentContainerStyle={styles.container}>
 
       {notice && (
         <View style={[styles.noticeBar, { backgroundColor: Brand.greenSoft }]}>
@@ -140,15 +142,16 @@ export default function Injuries() {
         {error && <Text style={styles.error}>{error}</Text>}
         <Button label="Añadir lesión" onPress={submit} loading={saving} disabled={!area || busy} />
       </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   centerPadded: { padding: 24, gap: 12 },
-  container: { padding: 20, gap: 16, paddingTop: 60 },
-  h1: Type.title,
+  screen: { flex: 1 },
+  container: { padding: 20, gap: 16, paddingBottom: 40 },
   card: { borderRadius: Radius.lg, padding: 18, gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowInfo: { gap: 4, flexShrink: 1 },
