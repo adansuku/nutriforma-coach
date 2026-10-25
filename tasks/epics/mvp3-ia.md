@@ -34,6 +34,19 @@ De `stack-tecnologico.md §57-70`, `diseno-y-ux.md` y `CLAUDE.md`:
 - Dependencia: ninguna dura; se puede empezar en cuanto haya presupuesto de fase.
 
 ### B) IA generativa de catálogo (herramienta interna del admin)
+- **Visión del producto (2026-10-25):** la IA **genera automáticamente platos
+  y ejercicios con su foto** (p. ej. un job periódico que rellena huecos del
+  catálogo por deporte, nivel, material, grupo muscular o etiqueta de
+  microbiota). Todo entra en el backend como **borrador**; desde "Revisar IA"
+  el equipo los **clasifica** (corrige deporte, nivel, material, grupo
+  muscular, etiquetas, alérgenos) y los marca **disponibles (publicados) o
+  no**. Solo lo publicado llega al generador y a la app. B + C forman un único
+  flujo de revisión, igual para recetas y ejercicios.
+- Candidatos a ticket cuando se active la fase: (1) servicio de generación con
+  la gema `anthropic` + job Sidekiq programado, (2) generación de imagen con el
+  proveedor texto-a-imagen elegido, (3) cola "Revisar IA" con edición de
+  clasificación y aprobar/descartar en lote, (4) métricas de la cola
+  (pendientes, aprobados, descartados) en el Inicio del backoffice.
 - Genera recetas/ejercicios desde un prompt (deporte, objetivo, restricciones).
 - Entran como `draft` con traza de origen; un experto aprueba en el admin.
 - Campos **ya en el esquema**: `status` (draft/published) y `source`/`source_ref`
@@ -44,8 +57,12 @@ De `stack-tecnologico.md §57-70`, `diseno-y-ux.md` y `CLAUDE.md`:
 ### C) Imágenes de catálogo
 - Texto-a-imagen (**proveedor por decidir** — Claude NO), plantilla de marca:
   prompt base fijo + parámetros por ítem, entran como `draft` y se revisan.
-- Campo `photo_url`/`imagen_url` previsto (verificar nombre exacto en recipes/
-  exercises; en `measurements` ya es `photo_url`).
+- Campo ya existente: `image_url` en `recipes` y `exercises` (verificado
+  2026-10-25). NUTRI-035 fija el formato/encuadre y el registro de origen de
+  imagen con imágenes provisionales; las de IA reutilizan ese mismo campo y
+  flujo (borrador → revisión → publicado), sin migración nueva.
+- La cola `Backoffice::AiReviewController` ya existe como placeholder (lista
+  borradores con `ai_origin`); NUTRI-030 le da el diseño nuevo.
 - Plantilla visual: `docs/08-diseno/` (pendiente de definir estilo/encuadre).
 - **Bloqueada** hasta decidir proveedor de imágenes y cerrar la plantilla.
 

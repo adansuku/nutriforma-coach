@@ -9,6 +9,8 @@ actual (NUTRI-001…023) no cubre del todo. No son fase nueva: es cerrar el MVP 
 
 ## Candidatos a ticket
 
+> **2026-10-25:** C1 + C2 convertidos en ticket → **NUTRI-042** (dieta y alergias en el generador).
+
 ### C1 — Adaptaciones dietéticas en el generador (veg / sin gluten / sin lactosa)
 - `documento-maestro.md §11` las lista como entrada del formulario. `PROFILE`
   ya tiene `diet_prefs` (existe en el esquema), pero **el generador de nutrición
