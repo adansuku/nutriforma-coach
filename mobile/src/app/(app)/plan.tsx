@@ -1,269 +1,207 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import * as exercisesApi from '@/api/exercises';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import * as checkinsApi from '@/api/checkins';
 import * as plansApi from '@/api/plans';
-import * as recipesApi from '@/api/recipes';
-import * as substitutionsApi from '@/api/substitutions';
+import { useAuth } from '@/auth/context';
 import { Button } from '@/components/ui/button';
-import { OptionGroup } from '@/components/ui/option-group';
-import { Brand, Radius, Type } from '@/constants/theme';
-import { EXERCISE_REASONS, MEAL_REASONS } from '@/features/plan/substitution-reasons';
+import { Card } from '@/components/ui/card';
+import { PhotoCard } from '@/components/ui/photo-card';
+import { ProgressRing } from '@/components/ui/progress-ring';
+import { Radius, Spacing, Type } from '@/constants/theme';
+import {
+  formatNumber,
+  longDate,
+  mealLabel,
+  mealsForToday,
+  needsCheckin,
+  planDayIndex,
+  plannedKcal,
+  sessionForToday,
+  sessionLabel,
+  workoutMeta,
+} from '@/features/hoy/hoy';
+import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
-type ExerciseRowProps = {
-  exercise: plansApi.PlannedExercise;
-  onSubstituted: () => Promise<void>;
-};
-
-function ExerciseRow({ exercise, onSubstituted }: ExerciseRowProps) {
+function DayStep({ label }: { label: string }) {
   const c = useColors();
-  const [expanded, setExpanded] = useState(false);
-  const [alternatives, setAlternatives] = useState<exercisesApi.Exercise[] | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [reason, setReason] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const toggle = async () => {
-    if (expanded) {
-      setExpanded(false);
-      return;
-    }
-    setExpanded(true);
-    setError(null);
-    if (alternatives === null) {
-      const list = await exercisesApi
-        .listExercises({ muscle_group: exercise.exercise.muscle_group ?? undefined })
-        .catch(() => []);
-      setAlternatives(list.filter((e) => e.id !== exercise.exercise.id));
-    }
-  };
-
-  const confirm = async () => {
-    if (!selectedId || busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await substitutionsApi.substituteExercise(exercise.session_exercise_id, {
-        exercise_id: selectedId,
-        reason: (reason as substitutionsApi.SubstitutionReason) || undefined,
-      });
-      await onSubstituted();
-      setExpanded(false);
-      setSelectedId(null);
-      setReason(null);
-      setAlternatives(null);
-    } catch {
-      setError('No pudimos sustituir el ejercicio. Inténtalo de nuevo.');
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
-    <View>
-      <View style={styles.row}>
-        <Text style={[styles.rowLabel, { color: c.ink }]}>{exercise.exercise.name}</Text>
-        <View style={styles.rowRight}>
-          <Text style={[styles.rowValue, { color: c.ink }]}>{exercise.sets}×{exercise.reps}</Text>
-          <Pressable onPress={toggle} disabled={busy}>
-            <Text style={[styles.linkText, busy && styles.linkTextDisabled]}>Cambiar</Text>
-          </Pressable>
-        </View>
-      </View>
-
-      {expanded && (
-        <View style={[styles.substitutionBox, { backgroundColor: c.background }]}>
-          {alternatives === null ? (
-            <ActivityIndicator color={Brand.green} />
-          ) : alternatives.length === 0 ? (
-            <Text style={[styles.muted, { color: c.inkMuted }]}>No hay alternativas disponibles.</Text>
-          ) : (
-            <>
-              <OptionGroup
-                label="Alternativa"
-                options={alternatives.map((a) => ({ value: a.id, label: a.name }))}
-                value={selectedId}
-                onChange={setSelectedId}
-              />
-              <OptionGroup label="Motivo (opcional)" options={EXERCISE_REASONS} value={reason} onChange={setReason} />
-              {error && <Text style={styles.error}>{error}</Text>}
-              <Button label="Confirmar" onPress={confirm} loading={busy} disabled={!selectedId || busy} />
-            </>
-          )}
-        </View>
-      )}
+    <View style={styles.step}>
+      <View style={[styles.dot, { backgroundColor: c.track }]} />
+      <Text style={[styles.stepLabel, { color: c.ink }]}>{label}</Text>
     </View>
   );
 }
 
-type MealRowProps = {
-  meal: plansApi.NutritionPlan['meals'][number];
-  onSubstituted: () => Promise<void>;
-};
-
-function MealRow({ meal, onSubstituted }: MealRowProps) {
+export default function Hoy() {
   const c = useColors();
-  const [expanded, setExpanded] = useState(false);
-  const [alternatives, setAlternatives] = useState<recipesApi.Recipe[] | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [reason, setReason] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const toggle = async () => {
-    if (expanded) {
-      setExpanded(false);
-      return;
-    }
-    setExpanded(true);
-    setError(null);
-    if (alternatives === null) {
-      const list = await recipesApi.listRecipes().catch(() => []);
-      setAlternatives(list.filter((r) => r.id !== meal.recipe.id));
-    }
-  };
-
-  const confirm = async () => {
-    if (!selectedId || busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await substitutionsApi.substituteMeal(meal.id, {
-        recipe_id: selectedId,
-        reason: (reason as substitutionsApi.SubstitutionReason) || undefined,
-      });
-      await onSubstituted();
-      setExpanded(false);
-      setSelectedId(null);
-      setReason(null);
-      setAlternatives(null);
-    } catch {
-      setError('No pudimos sustituir la comida. Inténtalo de nuevo.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <View>
-      <View style={styles.row}>
-        <Text style={[styles.rowLabel, { color: c.ink }]}>{meal.recipe.name}</Text>
-        <View style={styles.rowRight}>
-          <Text style={[styles.rowValue, { color: c.inkMuted }]}>{meal.type}</Text>
-          <Pressable onPress={toggle} disabled={busy}>
-            <Text style={[styles.linkText, busy && styles.linkTextDisabled]}>Cambiar</Text>
-          </Pressable>
-        </View>
-      </View>
-
-      {expanded && (
-        <View style={[styles.substitutionBox, { backgroundColor: c.background }]}>
-          {alternatives === null ? (
-            <ActivityIndicator color={Brand.green} />
-          ) : alternatives.length === 0 ? (
-            <Text style={[styles.muted, { color: c.inkMuted }]}>No hay alternativas disponibles.</Text>
-          ) : (
-            <>
-              <OptionGroup
-                label="Alternativa"
-                options={alternatives.map((a) => ({ value: a.id, label: a.name }))}
-                value={selectedId}
-                onChange={setSelectedId}
-              />
-              <OptionGroup label="Motivo (opcional)" options={MEAL_REASONS} value={reason} onChange={setReason} />
-              {error && <Text style={styles.error}>{error}</Text>}
-              <Button label="Confirmar" onPress={confirm} loading={busy} disabled={!selectedId || busy} />
-            </>
-          )}
-        </View>
-      )}
-    </View>
-  );
-}
-
-export default function Plan() {
-  const c = useColors();
+  const router = useRouter();
+  const { user } = useAuth();
 
   const [training, setTraining] = useState<plansApi.TrainingPlan | null>(null);
   const [nutrition, setNutrition] = useState<plansApi.NutritionPlan | null>(null);
+  const [lastCheckin, setLastCheckin] = useState<checkinsApi.Checkin | null>(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const [t, n] = await Promise.all([
+    const [trainingPlan, nutritionPlan, checkins] = await Promise.all([
       plansApi.latestTrainingPlan().catch(() => null),
       plansApi.latestNutritionPlan().catch(() => null),
+      checkinsApi.listCheckins().catch(() => []),
     ]);
-    setTraining(t);
-    setNutrition(n);
+    setTraining(trainingPlan);
+    setNutrition(nutritionPlan);
+    setLastCheckin(checkins[0] ?? null);
     setLoading(false);
   }, []);
 
-  // Fetch on mount. All setState calls in `load` run after an await (never
-  // synchronously in the effect body), so this is a safe data-fetch effect;
-  // the rule can't see past the async boundary.
+  // Data fetch: every setState runs after an await, so it is not a render-loop
+  // effect; the lint rule can't see past the async boundary.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(); }, [load]);
 
   const generate = async () => {
     setGenerating(true);
+    setError(null);
     try {
-      const [t, n] = await Promise.all([plansApi.generateTrainingPlan(), plansApi.generateNutritionPlan()]);
-      setTraining(t);
-      setNutrition(n);
+      const [trainingPlan, nutritionPlan] = await Promise.all([
+        plansApi.generateTrainingPlan(),
+        plansApi.generateNutritionPlan(),
+      ]);
+      setTraining(trainingPlan);
+      setNutrition(nutritionPlan);
     } catch {
-      // Most likely: profile not completed yet. Shown by the empty state.
+      setError(t('hoy.generateError'));
     } finally {
       setGenerating(false);
     }
   };
 
   if (loading) {
-    return <View style={[styles.center, { backgroundColor: c.background }]}><ActivityIndicator color={Brand.green} /></View>;
+    return (
+      <View style={[styles.center, { backgroundColor: c.background }]}>
+        <ActivityIndicator color={c.green} />
+      </View>
+    );
   }
 
-  const today = training?.sessions?.[0];
-  const todayMeals = nutrition?.meals?.filter((m) => m.day === 1) ?? [];
+  const today = new Date();
+  const session = sessionForToday(training, today);
+  const meals = nutrition ? mealsForToday(nutrition, planDayIndex(nutrition.starts_on, today)) : [];
+  const hasPlan = Boolean(training || nutrition);
 
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.container}>
-      <Text style={[styles.h1, { color: c.ink }]}>Tu plan</Text>
+      <View>
+        <Text style={[styles.greeting, { color: c.ink }]}>
+          {user?.name ? t('hoy.greetingNamed', { name: user.name }) : t('hoy.greeting')}
+        </Text>
+        <Text style={[styles.date, { color: c.inkMuted }]}>{longDate(today)}</Text>
+      </View>
 
-      {!training && !nutrition ? (
-        <View style={[styles.card, { backgroundColor: c.surface }]}>
-          <Text style={[styles.cardTitle, { color: c.ink }]}>Aún no tienes plan</Text>
-          <Text style={[styles.muted, { color: c.inkMuted }]}>
-            Genera tu primer plan de entrenamiento y nutrición a partir de tu perfil.
-          </Text>
-          <Button label="Generar mi plan" onPress={generate} loading={generating} />
-        </View>
+      {!hasPlan ? (
+        <Card title={t('hoy.emptyTitle')}>
+          <Text style={[styles.body, { color: c.inkMuted }]}>{t('hoy.emptyBody')}</Text>
+          <Button
+            label={t('hoy.emptyCta')}
+            onPress={generate}
+            loading={generating}
+            fullWidth
+          />
+          {error && <Text style={[styles.error, { color: c.danger }]}>{error}</Text>}
+        </Card>
       ) : (
         <>
-          {today && (
-            <View style={[styles.card, { backgroundColor: c.surface }]}>
-              <Text style={styles.eyebrow}>Entreno de hoy · {today.type}</Text>
-              {today.exercises.map((e) => (
-                <ExerciseRow key={e.session_exercise_id} exercise={e} onSubstituted={load} />
-              ))}
+          {session ? (
+            <View style={styles.workout}>
+              <PhotoCard
+                imageUrl={session.exercises[0]?.exercise.image_url ?? null}
+                title={t('hoy.workoutTitle')}
+                chipLabel={sessionLabel(session.type)}
+                height={180}
+              />
+              <Text style={[styles.meta, { color: c.inkMuted }]}>
+                {workoutMeta(session.duration_minutes ?? 0, session.exercises.length)}
+              </Text>
+              <Button
+                label={t('hoy.startWorkout')}
+                onPress={() => router.push({ pathname: '/(app)/training/[id]', params: { id: session.id } })}
+                fullWidth
+              />
             </View>
+          ) : (
+            <Card title={t('hoy.restTitle')}>
+              <Text style={[styles.body, { color: c.inkMuted }]}>{t('hoy.restBody')}</Text>
+            </Card>
           )}
 
           {nutrition && (
-            <View style={[styles.card, { backgroundColor: c.surface }]}>
-              <Text style={styles.eyebrow}>Nutrición · {nutrition.target_kcal} kcal</Text>
-              <View style={styles.macros}>
-                {[['Prot', nutrition.protein], ['Hidratos', nutrition.carbs], ['Grasa', nutrition.fat]].map(([l, v]) => (
-                  <View key={l as string} style={[styles.macro, { backgroundColor: c.background }]}>
-                    <Text style={[styles.macroValue, { color: c.ink }]}>{Math.round(v as number)}</Text>
-                    <Text style={[styles.macroLabel, { color: c.inkMuted }]}>{l}</Text>
-                  </View>
-                ))}
+            <Card title={t('hoy.caloriesTitle')}>
+              <View style={styles.calories}>
+                <ProgressRing
+                  value={nutrition.target_kcal > 0 ? plannedKcal(meals) / nutrition.target_kcal : 0}
+                  size={120}
+                  label={t('hoy.caloriesValue', {
+                    value: formatNumber(plannedKcal(meals)),
+                    target: formatNumber(nutrition.target_kcal),
+                  })}
+                />
+                <Text style={[styles.meta, { color: c.inkMuted }]}>
+                  {t('hoy.caloriesPlanned')} · {t('hoy.kcal')}
+                </Text>
               </View>
-              {todayMeals.map((m) => (
-                <MealRow key={m.id} meal={m} onSubstituted={load} />
+            </Card>
+          )}
+
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: c.ink }]}>{t('hoy.dayTitle')}</Text>
+            <View style={[styles.dayList, { backgroundColor: c.surface }]}>
+              {session && <DayStep label={t('hoy.workoutTitle')} />}
+              {meals.map((meal) => (
+                <DayStep key={meal.id} label={`${mealLabel(meal.type)} · ${meal.recipe.name}`} />
               ))}
             </View>
+          </View>
+
+          {meals.length > 0 && (
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: c.ink }]}>{t('hoy.mealsTitle')}</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.carousel}
+              >
+                {meals.map((meal) => (
+                  <View key={meal.id} style={styles.mealCard}>
+                    <PhotoCard
+                      imageUrl={meal.recipe.image_url}
+                      title={meal.recipe.name}
+                      chipLabel={mealLabel(meal.type)}
+                      height={180}
+                    />
+                    <Text style={[styles.meta, { color: c.inkMuted }]}>
+                      {formatNumber(meal.recipe.kcal)} {t('hoy.kcal')}
+                    </Text>
+                  </View>
+                ))}
+              </ScrollView>
+            </View>
+          )}
+
+          {needsCheckin(lastCheckin?.date ?? null, today) && (
+            <Card title={t('hoy.checkinTitle')}>
+              <Text style={[styles.body, { color: c.inkMuted }]}>{t('hoy.checkinBody')}</Text>
+              <Button
+                label={t('hoy.checkinCta')}
+                variant="tertiary"
+                onPress={() => router.push('/(app)/checkin')}
+                fullWidth
+              />
+            </Card>
           )}
         </>
       )}
@@ -273,22 +211,20 @@ export default function Plan() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  container: { padding: 20, gap: 16, paddingTop: 60 },
-  h1: Type.title,
-  card: { borderRadius: Radius.lg, padding: 18, gap: 12 },
-  cardTitle: Type.subtitle,
-  eyebrow: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 1, color: Brand.greenText },
-  muted: Type.secondary,
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  rowRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  rowLabel: Type.bodyMedium,
-  rowValue: Type.bodyStrong,
-  linkText: { ...Type.secondaryStrong, color: Brand.greenText },
-  linkTextDisabled: { opacity: 0.4 },
-  substitutionBox: { borderRadius: Radius.md, padding: 14, gap: 12, marginTop: 8, marginBottom: 4 },
-  error: { ...Type.secondary, color: Brand.danger },
-  macros: { flexDirection: 'row', gap: 8 },
-  macro: { flex: 1, borderRadius: Radius.sm, padding: 10, alignItems: 'center' },
-  macroValue: Type.subtitle,
-  macroLabel: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 0.5 },
+  container: { padding: Spacing.three, gap: Spacing.three, paddingTop: 60, paddingBottom: Spacing.five },
+  greeting: Type.title,
+  date: Type.secondary,
+  workout: { gap: Spacing.two },
+  meta: Type.secondary,
+  body: Type.body,
+  error: Type.secondaryStrong,
+  calories: { alignItems: 'center', gap: Spacing.one },
+  section: { gap: Spacing.two },
+  sectionTitle: Type.subtitle,
+  dayList: { borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.two },
+  step: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  dot: { width: 8, height: 8, borderRadius: Radius.pill },
+  stepLabel: Type.bodyMedium,
+  carousel: { gap: Spacing.two, paddingRight: Spacing.three },
+  mealCard: { width: 200, gap: Spacing.one },
 });

@@ -130,7 +130,7 @@ Query:   ?sport=trail&equipment=home&level=beginner&muscle_group=pierna
 Lista de recetas con filtros opcionales.
 ```
 Query:   ?tags=vegetarian,gluten_free&kcal_max=600
-200:     [ { "id", "name", "kcal", "protein", "carbs", "fat", "tags" } ]
+200:     [ { "id", "name", "kcal", "protein", "carbs", "fat", "tags", "image_url" } ]
 ```
 
 ### GET /recipes/{id}

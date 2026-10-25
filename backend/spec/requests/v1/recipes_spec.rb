@@ -19,6 +19,21 @@ RSpec.describe "V1::Recipes", type: :request do
       expect(names).not_to include("Draft dish")
     end
 
+    it "exposes the catalog image so plan cards can show it" do
+      create(
+        :recipe,
+        name: "With photo",
+        image_url: "https://images.unsplash.com/photo-1?w=1600",
+        image_origin: "stock",
+        image_credit: "Unsplash"
+      )
+
+      get "/v1/recipes", headers: headers
+
+      recipe = response.parsed_body.find { |r| r["name"] == "With photo" }
+      expect(recipe["image_url"]).to eq("https://images.unsplash.com/photo-1?w=1600")
+    end
+
     it "filters by tags" do
       create(:recipe, tags: [ "fermented" ], name: "Kimchi")
       create(:recipe, tags: [ "prebiotic" ], name: "Oats")

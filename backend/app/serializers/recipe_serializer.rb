@@ -3,7 +3,7 @@
 # Serializer for a recipe (docs/03-api → /recipes).
 # The list view omits ingredients; the detail view includes them.
 class RecipeSerializer
-  LIST_FIELDS = %i[id name kcal protein carbs fat tags].freeze
+  LIST_FIELDS = %i[id name kcal protein carbs fat tags image_url].freeze
 
   def self.list(recipe)
     LIST_FIELDS.index_with { |field| recipe.public_send(field) }
