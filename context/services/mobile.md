@@ -52,6 +52,11 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   hunger, sleep, adherence, workouts_done, digest_bloating, digest_transit, rpe,
   performance, discomfort.
 
+## Public exports — i18n
+- `src/i18n/` — `t(key, params)`, typed flat dictionary `es` (MVP 1 only),
+  missing key returns the key. Keys namespaced by screen (`hoy.*`), plus
+  `meal.*`, `session.*`, `date.*`. No dependency; see `docs/04-stack/i18n.md`.
+
 ## Public exports — other
 - `src/auth/context.tsx` — `AuthProvider`, `useAuth()` (`user`, `hasProfile`
   `true|false|null`, `loading`, `signIn`, `signUp`, `signOut`, `refreshProfile`)
@@ -64,6 +69,10 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   `TouchTarget` 48, `ButtonHeight` 56. Light only in MVP 1 — see decision.
 - `src/constants/profile-options.ts` — `Option[]` enums incl. `INJURY_AREAS`
   (10 zones, must match `Rules::InjuryZoneMap::ZONES` 1:1)
+- `src/features/hoy/` — `hoy.ts`: `planDayIndex` (day 1–7 from `starts_on`),
+  `sessionForToday`, `mealsForToday`, `plannedKcal`, `needsCheckin` (7 days),
+  `longDate`, `formatNumber`, meal/session labels. `(app)/plan.tsx` is the Hoy
+  panel; `(app)/training/[id].tsx` is a placeholder until NUTRI-015.
 - `src/features/checkin/` — `scale-labels.ts` (provisional 1-5 labels, pending
   expert validation), `format.ts`, `clinical.ts` (`needsClinicalDisclaimer`)
 - `src/features/progress/line-chart.tsx` — pure `LineChart` over `react-native-svg`
@@ -90,6 +99,10 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - Clinical conditions live in pure, tested helpers — `clinical-logic-single-source-of-truth`.
 - A custom `tabBar` receives routes hidden with `href: null` — see gotcha
   `expo-router-custom-tabbar-hidden-routes`.
+- Hoy no ofrece sustitución: el canvas la mueve al detalle (NUTRI-015), que
+  reemplaza el placeholder de `training/[id]`.
+- El día del plan se calcula en mobile hasta NUTRI-023 —
+  `plan-day-computed-in-mobile`.
 - Injury zone is a closed selector — `injury-area-closed-selector`.
 
-## Last update: 2026-10-25 — NUTRI-011 (PhotoCard fallback; catalog photos are a backend concern)
+## Last update: 2026-10-25 — NUTRI-014 (Hoy screen + i18n)

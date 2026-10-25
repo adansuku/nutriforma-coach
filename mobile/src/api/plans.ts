@@ -2,7 +2,7 @@ import { request } from './client';
 
 export type PlannedExercise = {
   session_exercise_id: string;
-  exercise: { id: string; name: string; muscle_group: string | null };
+  exercise: { id: string; name: string; muscle_group: string | null; image_url: string | null };
   sets: number | null;
   reps: string | null;
   rpe: number | null;
@@ -26,12 +26,18 @@ export type TrainingPlan = {
 
 export type NutritionPlan = {
   id: string;
+  starts_on: string;
   week: number;
   target_kcal: number;
   protein: number;
   carbs: number;
   fat: number;
-  meals: { id: string; day: number; type: string; recipe: { id: string; name: string; tags: string[] } }[];
+  meals: {
+    id: string;
+    day: number;
+    type: string;
+    recipe: { id: string; name: string; kcal: number; tags: string[]; image_url: string | null };
+  }[];
 };
 
 export async function latestTrainingPlan(): Promise<TrainingPlan | null> {

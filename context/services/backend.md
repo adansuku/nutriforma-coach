@@ -19,7 +19,8 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   `context/decisions/goal-phase-separate-tables.md`.
 - `GET /v1/profiles/goals/:goal_id/phases[/:id]` → `Phase` (read-only;
   rows are auto-calculated by `Rules::PhaseAssigner`, not user-editable)
-- `GET /v1/exercises[/:id]` · `GET /v1/recipes[/:id]` — read-only catalogs
+- `GET /v1/exercises[/:id]` · `GET /v1/recipes[/:id]` — read-only catalogs;
+  the list payload includes `image_url` (NUTRI-014) so plan cards can show photos
 - `GET /v1/training-plans[/:id]` · `POST /v1/training-plans/generate`
 - `GET /v1/nutrition-plans[/:id]` · `POST /v1/nutrition-plans/generate`
 - `POST /v1/session-exercises/:id/substitute` · `POST /v1/meals/:id/substitute`
