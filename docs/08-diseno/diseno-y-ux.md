@@ -5,6 +5,10 @@ Documento interno · producto + diseño
 
 El diseño es un **diferenciador del producto**, no un acabado final. Este documento fija los principios y lista los entregables visuales.
 
+> **Detalle operativo.** Los valores exactos (color, tipografía, radios, espaciado y componentes) están en [`sistema-visual.md`](sistema-visual.md); la composición de cada pantalla, en [`canvas.md`](canvas.md); las fotos, su licencia y el fallback, en [`imagenes.md`](imagenes.md). Este documento manda en principios; esos tres, en ejecución.
+>
+> **Tema oscuro.** El MVP 1 se entrega solo en claro (`context/decisions/light-only-theme-mvp1.md`). La estructura de tokens deja el oscuro como un mapeo posterior, no como un rediseño.
+
 ## Principios de diseño
 
 - **Moderno y sencillo.** Estética actual, limpia, sin recargar. Menos opciones visibles, mejor jerarquía.
