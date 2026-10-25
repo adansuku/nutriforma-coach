@@ -1,6 +1,6 @@
-<% content_for :title, "Nuevo ejercicio" %>
+<% content_for :title, t("backoffice.exercises.new_title") %>
 <header class="mb-7">
-  <%= link_to "← Ejercicios", backoffice_exercises_path, class: "text-[13px] font-semibold", style: "color: var(--color-ink-mute)" %>
-  <h1 class="text-[36px] font-extrabold tracking-tight mt-2">Nuevo ejercicio</h1>
+  <%= link_to t("backoffice.exercises.back"), backoffice_exercises_path, class: "text-[13px] font-semibold", style: "color: var(--color-ink-muted)" %>
+  <h1 class="text-[36px] font-extrabold tracking-tight mt-2"><%= t("backoffice.exercises.new") %></h1>
 </header>
 <%= render "form", exercise: @exercise %>

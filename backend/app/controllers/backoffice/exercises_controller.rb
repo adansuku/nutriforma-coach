@@ -19,7 +19,7 @@ module Backoffice
     def create
       @exercise = Exercise.new(exercise_params)
       if @exercise.save
-        redirect_to backoffice_exercises_path, notice: "Ejercicio creado."
+        redirect_to backoffice_exercises_path, notice: t("backoffice.exercises.created")
       else
         render :new, status: :unprocessable_entity
       end
@@ -27,7 +27,7 @@ module Backoffice
 
     def update
       if @exercise.update(exercise_params)
-        redirect_to backoffice_exercises_path, notice: "Ejercicio actualizado."
+        redirect_to backoffice_exercises_path, notice: t("backoffice.exercises.updated")
       else
         render :edit, status: :unprocessable_entity
       end
@@ -35,7 +35,7 @@ module Backoffice
 
     def destroy
       @exercise.destroy
-      redirect_to backoffice_exercises_path, notice: "Ejercicio eliminado."
+      redirect_to backoffice_exercises_path, notice: t("backoffice.exercises.destroyed")
     end
 
     private

@@ -1,43 +1,69 @@
 @import "tailwindcss";
 
-/* Space Grotesk — self-hosted (served by Propshaft from app/assets/fonts). */
+/* Barlow / Barlow Condensed — self-hosted (served by Propshaft from
+   app/assets/fonts), same files as the Expo app's @expo-google-fonts. */
 @font-face {
-  font-family: "Space Grotesk";
-  font-weight: 300 700;
+  font-family: "Barlow";
+  font-weight: 400;
   font-display: swap;
-  src: url("space-grotesk.woff2") format("woff2");
+  src: url("barlow-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 500;
+  font-display: swap;
+  src: url("barlow-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 600;
+  font-display: swap;
+  src: url("barlow-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 700;
+  font-display: swap;
+  src: url("barlow-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 700;
+  font-display: swap;
+  src: url("barlow-condensed-700.woff2") format("woff2");
 }
 
-/* Nutriforma admin design tokens — flat 2026 look, white + vivid green +
-   forest rail. Kept as CSS variables so the whole admin stays consistent. */
+/* Nutriforma design tokens — shared with mobile/src/constants/theme.ts.
+   See docs/08-diseno/diseno-y-ux.md §Sistema visual claro for the source of
+   truth; keep the two in sync. */
 @theme {
-  --font-sans: "Space Grotesk", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Barlow", ui-rounded, system-ui, sans-serif;
+  --font-heading: "Barlow Condensed", ui-rounded, system-ui, sans-serif;
 
-  --color-canvas: #ffffff;
-  --color-inset: #f4f6f4;
-  --color-hair: #eef1ee;
+  --color-background: #ffffff;
+  --color-surface: #f4f6f5;
+  --color-border: #e8ece9;
+  --color-track: #e1e7e3;
 
-  --color-rail: #16241c;
-  --color-rail-2: #1e3125;
-  --color-rail-ink: #cddbcf;
-  --color-rail-mute: #6f8574;
+  --color-ink: #121a16;
+  --color-ink-muted: #4a5650;
 
   --color-green: #18c26a;
-  --color-green-deep: #10a659;
-  --color-green-soft: #e3f7ec;
+  --color-green-text: #087a3e;
+  --color-green-soft: #eaf8f0;
+  --color-green-soft-strong: #dff5e8;
+  --color-on-green: #0c1a12;
 
-  --color-ink: #17231b;
-  --color-ink-soft: #48564b;
-  --color-ink-mute: #8a978c;
-
-  --color-draft: #e69a3c;
-  --color-draft-soft: #fdf1e0;
+  --color-draft-bg: #fff6ea;
+  --color-draft-chip: #fdecd6;
+  --color-draft-text: #8a4a06;
+  --color-on-draft: #ffffff;
+  --color-on-ink: #ffffff;
 }
 
 body {
   font-family: var(--font-sans);
-  letter-spacing: -0.01em;
-  background: var(--color-canvas);
+  background: var(--color-background);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
 }
@@ -47,16 +73,15 @@ body {
   .btn-primary {
     @apply inline-flex items-center gap-2 font-bold text-[15px] px-5 py-3 rounded-full cursor-pointer transition;
     background: var(--color-green);
-    color: #08130c;
-    box-shadow: 0 10px 22px -8px var(--color-green);
+    color: var(--color-on-green);
   }
-  .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.04); }
+  .btn-primary:hover { filter: brightness(1.04); }
 
   .chip {
     @apply text-[13.5px] font-semibold px-4 py-2 rounded-full cursor-pointer transition;
-    background: var(--color-inset);
-    color: var(--color-ink-soft);
+    background: var(--color-surface);
+    color: var(--color-ink-muted);
   }
   .chip:hover { background: var(--color-green-soft); }
-  .chip-on { background: var(--color-ink); color: #fff; }
+  .chip-on { background: var(--color-ink); color: var(--color-on-ink); }
 }

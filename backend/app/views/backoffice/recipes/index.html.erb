@@ -1,24 +1,25 @@
-<% content_for :title, "Recetas · Nutriforma" %>
+<% content_for :title, t("backoffice.recipes.title") %>
 
 <% if notice %>
   <div class="mb-5 px-4 py-3 rounded-2xl text-[14px] font-semibold"
-       style="background: var(--color-green-soft); color: var(--color-green-deep)"><%= notice %></div>
+       style="background: var(--color-green-soft); color: var(--color-green-text)"><%= notice %></div>
 <% end %>
 
 <header class="flex items-center justify-between gap-4 mb-8">
   <div>
-    <h1 class="text-[40px] font-extrabold tracking-tight">Recetas</h1>
-    <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-mute)">
-      El recetario de Nutriforma · solo las publicadas aparecen en la app
+    <h1 class="text-[40px] font-extrabold tracking-tight"><%= t("backoffice.recipes.heading") %></h1>
+    <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-muted)">
+      <%= t("backoffice.recipes.subtitle") %>
     </p>
   </div>
   <%= link_to new_backoffice_recipe_path, class: "btn-primary" do %>
-    <span class="text-[19px] leading-none">＋</span> Nueva receta
+    <span class="text-[19px] leading-none">＋</span> <%= t("backoffice.recipes.new") %>
   <% end %>
 </header>
 
-<% filters = [["Todas", nil], ["Publicadas", "published"], ["Borradores", "draft"],
-              ["Fermentados", "fermented"], ["Alta fibra", "high_fiber"]] %>
+<% filters = [[t("backoffice.recipes.filters.all"), nil], [t("backoffice.recipes.filters.published"), "published"],
+              [t("backoffice.recipes.filters.draft"), "draft"], [t("backoffice.recipes.filters.fermented"), "fermented"],
+              [t("backoffice.recipes.filters.high_fiber"), "high_fiber"]] %>
 <div class="flex gap-2.5 flex-wrap mb-7">
   <% filters.each do |label, value| %>
     <%= link_to label, backoffice_recipes_path(filter: value),
@@ -29,10 +30,10 @@
 <div class="grid gap-6" style="grid-template-columns: repeat(auto-fill, minmax(248px, 1fr))">
   <%= link_to new_backoffice_recipe_path,
         class: "grid place-items-center min-h-[240px] rounded-[20px] border-2 border-dashed font-bold text-[15px] transition",
-        style: "border-color: var(--color-hair); background: var(--color-inset); color: var(--color-green-deep)" do %>
+        style: "border-color: var(--color-border); background: var(--color-surface); color: var(--color-green-text)" do %>
     <span class="w-[52px] h-[52px] rounded-2xl grid place-items-center mb-3 text-[26px] font-bold"
-          style="background: var(--color-green); color: #08130c">＋</span>
-    Nueva receta
+          style="background: var(--color-green); color: var(--color-on-green)">＋</span>
+    <%= t("backoffice.recipes.new") %>
   <% end %>
 
   <% @recipes.each do |recipe| %>

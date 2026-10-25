@@ -3,62 +3,71 @@
 <%= render "backoffice/shared/flash" %>
 
 <header class="mb-7">
-  <%= link_to "← Usuarios", backoffice_users_path, class: "text-[13px] font-semibold", style: "color: var(--color-ink-mute)" %>
+  <%= link_to t("backoffice.users.back"), backoffice_users_path, class: "text-[13px] font-semibold", style: "color: var(--color-ink-muted)" %>
   <div class="flex items-center gap-3 mt-2">
-    <h1 class="text-[36px] font-extrabold tracking-tight"><%= @user.name.presence || "Usuario" %></h1>
+    <h1 class="text-[36px] font-extrabold tracking-tight"><%= @user.name.presence || t("backoffice.users.unnamed") %></h1>
     <%= render "backoffice/shared/subscription_badge", subscription: @user.subscription %>
   </div>
-  <p class="text-[14px] mt-1" style="color: var(--color-ink-mute)"><%= @user.email %></p>
+  <p class="text-[14px] mt-1" style="color: var(--color-ink-muted)"><%= @user.email %></p>
 </header>
 
 <div class="grid md:grid-cols-2 gap-5 max-w-4xl">
   <!-- Subscription control -->
-  <div class="bg-white rounded-[22px] p-6" style="box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)">
-    <h2 class="text-[15px] font-bold mb-4">Suscripción</h2>
+  <div class="bg-white rounded-[22px] p-6" style="border: 1px solid var(--color-border)">
+    <h2 class="text-[15px] font-bold mb-4"><%= t("backoffice.users.show.subscription_title") %></h2>
     <%= form_with url: subscription_backoffice_user_path(@user), method: :patch, class: "flex gap-3 items-end" do |f| %>
       <div class="flex flex-col gap-1.5 flex-1">
-        <%= f.label "user_subscription", "Plan", class: "text-[13px] font-semibold" %>
-        <%= f.select "user[subscription]", [["Gratis","free"],["Pro","pro"],["Elite","elite"]],
+        <%= f.label "user_subscription", t("backoffice.users.show.plan"), class: "text-[13px] font-semibold" %>
+        <%= f.select "user[subscription]", [[t("backoffice.users.show.plan_free"),"free"],
+                                              [t("backoffice.users.show.plan_pro"),"pro"],
+                                              [t("backoffice.users.show.plan_elite"),"elite"]],
               { selected: @user.subscription },
-              class: "w-full px-4 py-3 rounded-xl text-[15px] outline-none focus:ring-2",
-              style: "background: var(--color-inset)" %>
+              class: "w-full px-4 py-3 rounded-xl text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)]",
+              style: "background: var(--color-surface)" %>
       </div>
-      <%= f.submit "Guardar", class: "btn-primary border-0" %>
+      <%= f.submit t("backoffice.users.show.save"), class: "btn-primary border-0" %>
     <% end %>
   </div>
 
   <!-- Profile -->
-  <div class="bg-white rounded-[22px] p-6" style="box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)">
-    <h2 class="text-[15px] font-bold mb-4">Perfil</h2>
+  <div class="bg-white rounded-[22px] p-6" style="border: 1px solid var(--color-border)">
+    <h2 class="text-[15px] font-bold mb-4"><%= t("backoffice.users.show.profile_title") %></h2>
     <% if @profile %>
       <dl class="grid grid-cols-2 gap-y-2.5 text-[14px]">
         <% {
-          "Objetivo" => @profile.goal, "Deporte" => @profile.sport, "Nivel" => @profile.level,
-          "Días/semana" => @profile.days_per_week, "Min/sesión" => @profile.session_minutes,
-          "Material" => @profile.equipment
+          t("backoffice.users.show.goal") => @profile.goal,
+          t("backoffice.users.show.sport") => @profile.sport,
+          t("backoffice.users.show.level") => @profile.level,
+          t("backoffice.users.show.days_per_week") => @profile.days_per_week,
+          t("backoffice.users.show.session_minutes") => @profile.session_minutes,
+          t("backoffice.users.show.equipment") => @profile.equipment
         }.each do |k, v| %>
-          <dt style="color: var(--color-ink-mute)"><%= k %></dt>
-          <dd class="font-semibold"><%= v.presence || "—" %></dd>
+          <dt style="color: var(--color-ink-muted)"><%= k %></dt>
+          <dd class="font-semibold"><%= v.presence || t("backoffice.shared.none") %></dd>
         <% end %>
       </dl>
     <% else %>
-      <p style="color: var(--color-ink-mute)">Este usuario aún no ha completado el perfil.</p>
+      <p style="color: var(--color-ink-muted)"><%= t("backoffice.users.show.profile_empty") %></p>
     <% end %>
   </div>
 </div>
 
 <!-- Recent check-ins -->
-<div class="bg-white rounded-[22px] p-6 mt-5 max-w-4xl" style="box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)">
-  <h2 class="text-[15px] font-bold mb-4">Últimos check-ins</h2>
+<div class="bg-white rounded-[22px] p-6 mt-5 max-w-4xl" style="border: 1px solid var(--color-border)">
+  <h2 class="text-[15px] font-bold mb-4"><%= t("backoffice.users.show.recent_checkins_title") %></h2>
   <% if @recent_checkins.any? %>
     <table class="w-full text-[14px]">
-      <thead><tr style="color: var(--color-ink-mute)" class="text-left text-[12px] font-bold uppercase">
-        <th class="py-2">Semana</th><th class="py-2">Peso</th><th class="py-2">Energía</th><th class="py-2">Hambre</th><th class="py-2">Adherencia</th>
+      <thead><tr style="color: var(--color-ink-muted)" class="text-left text-[12px] font-bold uppercase">
+        <th class="py-2"><%= t("backoffice.users.show.week") %></th>
+        <th class="py-2"><%= t("backoffice.users.show.weight") %></th>
+        <th class="py-2"><%= t("backoffice.users.show.energy") %></th>
+        <th class="py-2"><%= t("backoffice.users.show.hunger") %></th>
+        <th class="py-2"><%= t("backoffice.users.show.adherence") %></th>
       </tr></thead>
       <tbody>
         <% @recent_checkins.each do |c| %>
-          <tr class="border-t" style="border-color: var(--color-hair)">
-            <td class="py-2.5 font-semibold">Semana <%= c.week %></td>
+          <tr class="border-t" style="border-color: var(--color-border)">
+            <td class="py-2.5 font-semibold"><%= t("backoffice.users.show.week_number", week: c.week) %></td>
             <td class="py-2.5 tabular-nums"><%= c.weight %> kg</td>
             <td class="py-2.5 tabular-nums"><%= c.energy %>/5</td>
             <td class="py-2.5 tabular-nums"><%= c.hunger %>/5</td>
@@ -68,6 +77,6 @@
       </tbody>
     </table>
   <% else %>
-    <p style="color: var(--color-ink-mute)">Sin check-ins todavía.</p>
+    <p style="color: var(--color-ink-muted)"><%= t("backoffice.users.show.checkins_empty") %></p>
   <% end %>
 </div>

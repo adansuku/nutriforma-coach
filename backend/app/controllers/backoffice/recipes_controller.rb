@@ -19,7 +19,7 @@ module Backoffice
     def create
       @recipe = Recipe.new(recipe_params)
       if @recipe.save
-        redirect_to backoffice_recipes_path, notice: "Receta creada."
+        redirect_to backoffice_recipes_path, notice: t("backoffice.recipes.created")
       else
         render :new, status: :unprocessable_entity
       end
@@ -27,7 +27,7 @@ module Backoffice
 
     def update
       if @recipe.update(recipe_params)
-        redirect_to backoffice_recipes_path, notice: "Receta actualizada."
+        redirect_to backoffice_recipes_path, notice: t("backoffice.recipes.updated")
       else
         render :edit, status: :unprocessable_entity
       end
@@ -35,7 +35,7 @@ module Backoffice
 
     def destroy
       @recipe.destroy
-      redirect_to backoffice_recipes_path, notice: "Receta eliminada."
+      redirect_to backoffice_recipes_path, notice: t("backoffice.recipes.destroyed")
     end
 
     private

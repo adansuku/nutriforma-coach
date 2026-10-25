@@ -1,21 +1,22 @@
-<% content_for :title, "Ejercicios · Nutriforma" %>
+<% content_for :title, t("backoffice.exercises.title") %>
 
 <%= render "backoffice/shared/flash" %>
 
 <header class="flex items-center justify-between gap-4 mb-8">
   <div>
-    <h1 class="text-[40px] font-extrabold tracking-tight">Ejercicios</h1>
-    <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-mute)">
-      La biblioteca de ejercicios · con demostración en vídeo o imagen
+    <h1 class="text-[40px] font-extrabold tracking-tight"><%= t("backoffice.exercises.heading") %></h1>
+    <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-muted)">
+      <%= t("backoffice.exercises.subtitle") %>
     </p>
   </div>
   <%= link_to new_backoffice_exercise_path, class: "btn-primary" do %>
-    <span class="text-[19px] leading-none">＋</span> Nuevo ejercicio
+    <span class="text-[19px] leading-none">＋</span> <%= t("backoffice.exercises.new") %>
   <% end %>
 </header>
 
-<% filters = [["Todos", nil], ["Publicados", "published"], ["Borradores", "draft"],
-              ["Trail", "trail"], ["Asfalto", "road"], ["Fuerza", "strength"]] %>
+<% filters = [[t("backoffice.exercises.filters.all"), nil], [t("backoffice.exercises.filters.published"), "published"],
+              [t("backoffice.exercises.filters.draft"), "draft"], [t("backoffice.exercises.filters.trail"), "trail"],
+              [t("backoffice.exercises.filters.road"), "road"], [t("backoffice.exercises.filters.strength"), "strength"]] %>
 <div class="flex gap-2.5 flex-wrap mb-7">
   <% filters.each do |label, value| %>
     <%= link_to label, backoffice_exercises_path(filter: value), class: "chip #{'chip-on' if @filter == value}" %>
@@ -25,20 +26,20 @@
 <div class="grid gap-6" style="grid-template-columns: repeat(auto-fill, minmax(230px, 1fr))">
   <%= link_to new_backoffice_exercise_path,
         class: "grid place-items-center min-h-[210px] rounded-[20px] border-2 border-dashed font-bold text-[15px] transition",
-        style: "border-color: var(--color-hair); background: var(--color-inset); color: var(--color-green-deep)" do %>
-    <span class="w-[52px] h-[52px] rounded-2xl grid place-items-center mb-3 text-[26px] font-bold" style="background: var(--color-green); color: #08130c">＋</span>
-    Nuevo ejercicio
+        style: "border-color: var(--color-border); background: var(--color-surface); color: var(--color-green-text)" do %>
+    <span class="w-[52px] h-[52px] rounded-2xl grid place-items-center mb-3 text-[26px] font-bold" style="background: var(--color-green); color: var(--color-on-green)">＋</span>
+    <%= t("backoffice.exercises.new") %>
   <% end %>
 
   <% @exercises.each do |ex| %>
     <%= link_to edit_backoffice_exercise_path(ex),
-          class: "block rounded-[20px] overflow-hidden bg-white transition hover:-translate-y-1",
-          style: "box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)" do %>
-      <div class="relative aspect-[4/3]" style="background: linear-gradient(150deg, var(--color-green-soft), var(--color-inset))">
+          class: "block rounded-[20px] overflow-hidden bg-white transition hover:border-[var(--color-green)]",
+          style: "border: 1px solid var(--color-border)" do %>
+      <div class="relative aspect-[4/3]" style="background: var(--color-surface)">
         <% if ex.image_url.present? %>
           <%= image_tag ex.image_url, class: "w-full h-full object-cover", loading: "lazy" %>
         <% else %>
-          <%= image_tag "/images/catalog-placeholder.svg", class: "w-full h-full object-cover", alt: "Sin imagen" %>
+          <%= image_tag "/images/catalog-placeholder.svg", class: "w-full h-full object-cover", alt: t("backoffice.shared.no_image") %>
         <% end %>
         <span class="absolute top-3 left-3"><%= render "backoffice/shared/status_badge", status: ex.status %></span>
       </div>
@@ -46,7 +47,7 @@
         <h3 class="text-[17px] font-bold tracking-tight"><%= ex.name %></h3>
         <div class="flex gap-2 mt-2.5 flex-wrap text-[11.5px] font-semibold">
           <% [ex.sport, ex.muscle_group, ex.level, ex.equipment].compact.each do |t| %>
-            <span class="px-[9px] py-1 rounded-[10px]" style="background: var(--color-inset); color: var(--color-ink-soft)"><%= t %></span>
+            <span class="px-[9px] py-1 rounded-[10px]" style="background: var(--color-surface); color: var(--color-ink-muted)"><%= t %></span>
           <% end %>
         </div>
       </div>

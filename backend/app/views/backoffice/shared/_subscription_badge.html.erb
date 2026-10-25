@@ -1,7 +1,7 @@
 <% styles = {
-  "free"  => "background: var(--color-inset); color: var(--color-ink-soft)",
-  "pro"   => "background: var(--color-green-soft); color: var(--color-green-deep)",
-  "elite" => "background: #2a2113; color: var(--color-draft)"
+  "free"  => "background: var(--color-surface); color: var(--color-ink-muted)",
+  "pro"   => "background: var(--color-green-soft); color: var(--color-green-text)",
+  "elite" => "background: var(--color-draft-bg); color: var(--color-draft-text)"
 } %>
 <span class="text-[11.5px] font-bold px-3 py-[5px] rounded-full uppercase"
-      style="<%= styles[subscription] || styles['free'] %>"><%= subscription %></span>
+      style="<%= styles[subscription] || styles['free'] %>"><%= t("backoffice.shared.subscription.#{subscription}", default: subscription) %></span>
