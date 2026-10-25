@@ -31,9 +31,17 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
 
 ## Admin panel (`/admin`, session auth, `Backoffice::` namespace)
 Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscription`
-— superadmin only, see Authorization) · `ai_review`. Recipe/exercise forms
-carry `image_url` + `image_origin` + `image_credit` and a 16:9 preview
-(placeholder SVG when empty).
+— superadmin only, see Authorization) · `ai_review` · `search` (NUTRI-020,
+`GET /admin/search?q=`, `BackofficeSearchQuery` in `app/queries/` —
+accent-insensitive `ILIKE` via the `unaccent` extension, grouped results:
+published recipes/exercises, all foods, users by name/email). Recipe/exercise
+forms carry `image_url` + `image_origin` + `image_credit` and a 16:9 preview
+(placeholder SVG when empty). Visual system shares design tokens with mobile
+(Barlow/Barlow Condensed, `docs/08-diseno/diseno-y-ux.md` §Sistema visual
+claro) via `app/assets/tailwind/application.css`'s `@theme` block — hand-rolled
+ERB + Tailwind, not Avo (see `context/decisions/backoffice-erb-propio.md`).
+All user-visible view/controller strings go through `I18n.t` under the
+`backoffice:` namespace in `config/locales/es.yml`.
 
 ## Authorization (Pundit, `app/policies/`)
 - `ApplicationPolicy` base (deny-by-default) + one policy per user-owned
