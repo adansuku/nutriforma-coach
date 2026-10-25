@@ -1,9 +1,24 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/context';
-import { Button } from '@/components/ui/button';
-import { Brand, Radius, Type } from '@/constants/theme';
+import { Chip } from '@/components/ui/chip';
+import { Spacing, Type } from '@/constants/theme';
+import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+
+const PLAN_KEYS: Record<string, Key> = {
+  free: 'profile.plan.free',
+  pro: 'profile.plan.pro',
+  elite: 'profile.plan.elite',
+};
+
+type Row = {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: Key;
+  onPress: () => void;
+  danger?: boolean;
+};
 
 export default function Profile() {
   const c = useColors();
@@ -15,31 +30,80 @@ export default function Profile() {
     router.replace('/login');
   };
 
+  const groups: { title: Key; rows: Row[] }[] = [
+    {
+      title: 'profile.groupData',
+      rows: [{ icon: 'person-outline', label: 'profile.edit', onPress: () => router.push('/(app)/edit-profile') }],
+    },
+    {
+      title: 'profile.groupHealth',
+      rows: [{ icon: 'medkit-outline', label: 'profile.injuries', onPress: () => router.push('/(app)/injuries') }],
+    },
+    {
+      title: 'profile.groupAccount',
+      rows: [{ icon: 'log-out-outline', label: 'profile.signOut', onPress: doSignOut, danger: true }],
+    },
+  ];
+
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.container}>
-      <Text style={[styles.h1, { color: c.ink }]}>Perfil</Text>
+      <Text style={[styles.h1, { color: c.ink }]}>{t('profile.title')}</Text>
 
       <View style={[styles.card, { backgroundColor: c.surface }]}>
-        <Text style={[styles.name, { color: c.ink }]}>{user?.name || 'Usuario'}</Text>
-        <Text style={[styles.email, { color: c.inkMuted }]}>{user?.email}</Text>
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>{user?.subscription?.toUpperCase()}</Text>
-        </View>
+        <Text style={[styles.name, { color: c.ink }]}>{user?.name || t('profile.user')}</Text>
+        <Text style={[styles.muted, { color: c.inkMuted }]}>{user?.email}</Text>
+        {user?.subscription ? (
+          <Chip
+            label={PLAN_KEYS[user.subscription] ? t(PLAN_KEYS[user.subscription]) : user.subscription}
+          />
+        ) : null}
       </View>
 
-      <Button label="Editar perfil" onPress={() => router.push('/(app)/edit-profile')} />
-      <Button label="Lesiones" variant="tertiary" onPress={() => router.push('/(app)/injuries')} />
-      <Button label="Cerrar sesión" variant="tertiary" onPress={doSignOut} />
+      {groups.map((group) => (
+        <View key={group.title} style={styles.group}>
+          <Text style={[styles.groupTitle, { color: c.inkMuted }]}>{t(group.title)}</Text>
+          <View style={[styles.rows, { backgroundColor: c.surface }]}>
+            {group.rows.map((row, index) => (
+              <Pressable
+                key={row.label}
+                onPress={row.onPress}
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  styles.row,
+                  index > 0 && { borderTopWidth: 1, borderTopColor: c.border },
+                  pressed && styles.dimmed,
+                ]}
+              >
+                <Ionicons name={row.icon} size={22} color={row.danger ? c.danger : c.greenText} />
+                <Text style={[styles.rowLabel, { color: row.danger ? c.danger : c.ink }]}>
+                  {t(row.label)}
+                </Text>
+                {!row.danger && <Ionicons name="chevron-forward" size={18} color={c.inkMuted} />}
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ))}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 20, gap: 20, paddingTop: 60 },
-  h1: Type.title,
-  card: { borderRadius: Radius.lg, padding: 20, gap: 6, alignItems: 'flex-start' },
+  container: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
+  h1: { ...Type.title, paddingTop: Spacing.four },
+  card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.half },
   name: Type.subtitle,
-  email: Type.secondary,
-  badge: { marginTop: 8, backgroundColor: Brand.greenSoft, paddingHorizontal: 12, paddingVertical: 5, borderRadius: Radius.pill },
-  badgeText: { ...Type.secondaryStrong, color: Brand.greenText },
+  muted: Type.secondary,
+  group: { gap: Spacing.one },
+  groupTitle: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 1 },
+  rows: { borderRadius: 16, overflow: 'hidden' },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    minHeight: 56,
+    paddingHorizontal: Spacing.three,
+  },
+  rowLabel: { ...Type.body, flex: 1 },
+  dimmed: { opacity: 0.85 },
 });
