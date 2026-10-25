@@ -44,8 +44,58 @@ Implementación (MVP 3): *prompt base de marca* fijo + parámetros por ítem (no
 3. **Check-in semanal** — 6 campos (2 pre-rellenados) + bloque opcional con señales digestivas; dispara el motor de ajuste.
 4. **Progreso** — tendencia de peso, adherencia, rendimiento y métricas de microbiota.
 
+## Sistema visual claro (v2 · octubre 2026)
+
+Dirección aprobada para la app y el backoffice: **muy limpia, clara y apta para
+todas las edades**, con aire deportivo. Sustituye al look oscuro/denso actual.
+
+**Referencia visual:** canvas *Nutriforma — Rediseño claro* (privado, del
+propietario del repo): https://claude.ai/artifact/95vuqZEe7EibRUvV6QyRp5 —
+artboards Bienvenida, Deporte, Hoy, Entreno, Comida, Check-in, Progreso y
+Backoffice · Inicio. Los valores de abajo son la fuente de verdad; el canvas
+es la referencia de composición.
+
+### Tokens
+
+| Token | Valor | Uso |
+|---|---|---|
+| `background` | `#ffffff` | Fondo de pantalla (siempre blanco) |
+| `surface` | `#f4f6f5` | Tarjetas, campos, botón terciario — sin borde ni sombra |
+| `border` | `#e8ece9` | Solo separadores (tab bar, menú lateral) |
+| `track` | `#e1e7e3` | Fondo de barras y anillos de progreso |
+| `ink` | `#121a16` | Texto principal, botón secundario |
+| `inkMuted` | `#4a5650` | Texto secundario (≥ 4.5:1 sobre blanco y `surface`) |
+| `green` | `#18c26a` | **Único color de acción**: botón primario, progreso, selección. Texto encima: `#0c1a12` |
+| `greenText` | `#087a3e` | Enlaces y texto verde sobre blanco |
+| `greenSoft` | `#eaf8f0` / `#dff5e8` | Fondos de selección, chip activo del tab bar |
+| `draft` | `#fff6ea` / `#fdecd6` / `#8a4a06` | Borrador IA / pendiente de revisión (fondo / chip / texto) |
+
+Sin degradados decorativos (solo un velo oscuro bajo texto sobre foto), sin
+sombras salvo la barra flotante, sin emoji como iconos.
+
+### Tipografía
+
+- **Barlow Condensed 700** — títulos (26–40 px) y cifras grandes (30–72 px). Frase normal, no mayúsculas.
+- **Barlow 400–700** — cuerpo **17 px** por defecto; secundario mínimo 15 px; etiquetas del tab bar 14 px.
+
+### Accesibilidad para todas las edades (requisito, no extra)
+
+- Botón primario 56–60 px de alto en píldora; cualquier objetivo táctil ≥ 44–48 px.
+- Iconos (SVG trazo 2 px) **siempre con texto**; nada solo-icono sin `accessibilityLabel`.
+- Lenguaje llano: "Cambiar" (no "Sustituir"), "Hidratos" (no "Hidr"), preguntas en segunda persona.
+- Una decisión por pantalla en flujos (check-in, onboarding): pregunta grande, opciones grandes, barra de pasos.
+- Escalas 1–5 con texto + barras de nivel, nunca números solos.
+- Microanimaciones 150–250 ms, siempre respetando `prefers-reduced-motion` / *Reduce Motion*.
+
+### Componentes base
+
+Botón (primario verde / secundario tinta / terciario `surface`), tarjeta con
+foto + chip, anillo de progreso, barra de progreso, chip, opción de escala con
+barras, barra de pasos, cabecera con botón atrás, tab bar de 4 (Hoy · Check-in
+· Progreso · Perfil) con etiqueta e indicador en píldora `greenSoft`.
+
 ## Pendiente
 
-- Construir el mockup de alta fidelidad (identidad visual: paleta, tipografía, tono de marca).
-- Definir el sistema de diseño / tokens al arrancar la implementación de la app.
+- Implementar el sistema visual claro en la app y el backoffice (tickets NUTRI-024…030).
+- Valorar si se mantiene un tema oscuro como opción secundaria (se decide en NUTRI-024).
 - Definir la plantilla de imágenes de catálogo (estilo, encuadre, paleta) — se materializa en el MVP 3 con la IA generativa.

@@ -15,6 +15,14 @@ RSpec.describe Goal, type: :model do
     expect(build(:goal, status: "unknown")).not_to be_valid
   end
 
+  it "rejects a target_date in the past" do
+    expect(build(:goal, target_date: Date.current - 1.day)).not_to be_valid
+  end
+
+  it "rejects a target_date of today" do
+    expect(build(:goal, target_date: Date.current)).not_to be_valid
+  end
+
   it "belongs to a profile and can have many phases" do
     goal = create(:goal)
     phase = create(:phase, goal: goal)

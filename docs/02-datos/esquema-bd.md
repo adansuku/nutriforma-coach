@@ -77,8 +77,11 @@ Objetivo puntual con meta y fecha (p. ej. "10K el 30/08"), distinto de
 `PROFILE.goal` (enum permanente, sin fecha — sigue siendo el caso por
 defecto). Un perfil puede tener cero o varios `GOAL`. Ver
 `docs/10-decision-objetivos/coach-semanal-vs-planificador-meta.md` para
-el contexto de producto. La lógica de viabilidad y de asignación de fases
-no vive aquí (NUTRI-013): esta tabla es solo el dato.
+el contexto de producto. Al crearse o cambiar `target_date`/`event_type`,
+el servidor calcula y persiste automáticamente sus `PHASE` (NUTRI-013,
+`Rules::PhaseAssigner`) y expone un aviso de viabilidad (`Rules::
+ViabilityCheck`) — provisional, pendiente de validar por el experto (ver
+`context/decisions/`).
 
 | Campo | Tipo | Notas |
 |---|---|---|
@@ -92,9 +95,10 @@ no vive aquí (NUTRI-013): esta tabla es solo el dato.
 | status | string | active / completed / abandoned |
 
 ### PHASE
-Fase del macrociclo de un `GOAL` (base / build / peak / taper). Solo
-estructura: esta tabla no calcula nada, NUTRI-013 implementa el motor que
-asigna fases y rellena sus parámetros.
+Fase del macrociclo de un `GOAL` (base / build / peak / taper). Calculada
+automáticamente hacia atrás desde `GOAL.target_date` por
+`Rules::PhaseAssigner` (NUTRI-013); reparto de semanas y parámetros por
+fase son valores provisionales pendientes de validar por el experto.
 
 | Campo | Tipo | Notas |
 |---|---|---|

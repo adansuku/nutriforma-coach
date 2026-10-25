@@ -10,7 +10,7 @@ RSpec.describe Rules::CheckinRules::RuleR11 do
       digest_bloating: 0, digest_transit: 4,
       weeks_in_deficit: 3, weeks_since_last_adjustment: 3,
       workouts_done: 4, workouts_planned: 4,
-      injured_muscle_groups: [], weeks_injury_persisting: 0
+      injured_muscle_groups: [], weeks_injury_persisting: 0, current_phase: nil
     }
     Rules::CheckinContext.new(**defaults.merge(overrides))
   end
