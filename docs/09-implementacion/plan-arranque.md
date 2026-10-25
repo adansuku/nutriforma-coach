@@ -10,7 +10,7 @@ Ordena el trabajo del MVP 1 en fases. Objetivo: avanzar en todo lo que **no depe
 ```
 nutriforma-coach/
 ├── docs/          documentación (fuente de verdad)
-├── backend/       Rails 8 API + admin (Avo)
+├── backend/       Rails 8 API + admin propio (`Backoffice::`, ERB + Tailwind)
 └── mobile/        Expo / React Native
 ```
 
@@ -37,7 +37,7 @@ El motor se implementa como **POROs puros** aislados, así que su lógica se pue
 
 **Autenticación — dos mundos separados:**
 - **API (app móvil):** `devise` + `devise-jwt` → autenticación por **JWT** (sin sesiones ni cookies). Cumple `Authorization: Bearer <token>` del contrato.
-- **Admin web (Avo):** `devise` clásico por **sesión** para las cuentas `ADMIN`.
+- **Admin web (`Backoffice::`):** `devise` clásico por **sesión** para las cuentas `ADMIN`.
 
 **Roles y permisos:**
 - **Pundit** para autorización por políticas (policies), tanto en la API como en el admin.
@@ -54,7 +54,7 @@ El motor se implementa como **POROs puros** aislados, así que su lógica se pue
 ### Fase 2 — Catálogos y admin (no depende del motor)
 1. Modelos: `ALIMENTO`, `RECETA`, `RECETA_ALIMENTO`, `EJERCICIO` (con `estado`/`origen_ia`).
 2. Endpoints de lectura: `GET /ejercicios`, `GET /recetas` (+ detalle), con filtros.
-3. Admin con **Avo**: CRUD de catálogos, gestión de `USUARIO.suscripcion`, soporte.
+3. Admin propio (`Backoffice::`): CRUD de catálogos, gestión de `USUARIO.suscripcion`, soporte.
 4. Seed inicial del catálogo (importar alimentos de USDA; recetas/ejercicios curados).
 
 ### Fase 3 — Seguimiento (no depende del motor)

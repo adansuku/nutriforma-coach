@@ -110,7 +110,7 @@ Diseño de referencia y tokens en
 3. ~~**NUTRI-016** — check-in paso a paso.~~
 4. ~~**NUTRI-017** — progreso y perfil.~~
 5. ~~**NUTRI-018** — onboarding.~~
-6. **NUTRI-020** — backoffice. **← siguiente**
+6. **NUTRI-020** — backoffice. 🚧 en curso (falta buscador global y resto de vistas) **← siguiente**
 5. **NUTRI-018** — bienvenida y onboarding. ‖ **NUTRI-020** — backoffice.
 
 Las pantallas usan los datos que ya existen; lo que pide funcionalidad nueva

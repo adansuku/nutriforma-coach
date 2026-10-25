@@ -13,24 +13,37 @@
     icon: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' }
 ] %>
 
-<nav class="sticky top-0 h-screen flex flex-col items-center gap-1.5 py-5"
-     style="background: var(--color-rail)">
-  <span class="w-[42px] h-[42px] rounded-[13px] grid place-items-center text-white font-extrabold text-xl mb-3.5"
-        style="background: linear-gradient(150deg, var(--color-green), var(--color-green-deep))">N</span>
+<%# Light rail with icon + visible label: no hover needed to know the section. %>
+<nav class="flex lg:flex-col items-center lg:items-stretch gap-1 lg:gap-1.5 px-3 py-3 lg:py-5
+            overflow-x-auto lg:overflow-visible border-b lg:border-b-0 lg:border-r
+            lg:sticky lg:top-0 lg:h-screen shrink-0"
+     style="background: var(--color-canvas); border-color: var(--color-hair)">
+  <span class="flex items-center gap-2.5 px-2 lg:mb-4 shrink-0">
+    <span class="w-10 h-10 rounded-[13px] grid place-items-center text-white font-extrabold text-xl shrink-0"
+          style="background: var(--color-green-deep)">N</span>
+    <span class="hidden lg:block font-extrabold text-[17px] tracking-tight">Nutriforma</span>
+  </span>
 
   <% nav.each do |item| %>
-    <%= link_to item[:path], title: item[:title],
-          class: "w-11 h-11 rounded-[14px] grid place-items-center transition #{item[:on] ? 'text-[#08130c]' : ''}",
-          style: item[:on] ? 'background: var(--color-green)' : 'color: var(--color-rail-mute)' do %>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="w-[21px] h-[21px]"><%== item[:icon] %></svg>
+    <%= link_to item[:path],
+          class: "flex items-center gap-2.5 px-3 py-2.5 rounded-full font-semibold text-[14.5px] whitespace-nowrap transition",
+          "aria-current": (item[:on] ? "page" : nil),
+          style: item[:on] ? "background: var(--color-green-soft); color: var(--color-green-deep)" : "color: var(--color-ink-soft)" do %>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="w-[19px] h-[19px] shrink-0"><%== item[:icon] %></svg>
+      <%= item[:title] %>
+      <% if item[:title] == "Revisar IA" && pending_ai_count.positive? %>
+        <span class="ml-auto min-w-5 h-5 px-1.5 rounded-full grid place-items-center text-[12px] font-bold tabular-nums"
+              style="background: var(--color-draft-soft); color: var(--color-draft)"><%= pending_ai_count %></span>
+      <% end %>
     <% end %>
   <% end %>
 
-  <span class="flex-1"></span>
+  <span class="hidden lg:block flex-1"></span>
 
-  <%= button_to destroy_admin_session_path, method: :delete, title: "Cerrar sesión",
-        class: "w-11 h-11 rounded-[14px] grid place-items-center transition border-0 cursor-pointer",
-        style: "background: transparent; color: var(--color-rail-mute)" do %>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="w-5 h-5"><path d="M16 17l5-5-5-5M21 12H9M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>
+  <%= button_to destroy_admin_session_path, method: :delete,
+        class: "flex items-center gap-2.5 px-3 py-2.5 rounded-full font-semibold text-[14.5px] whitespace-nowrap transition border-0 cursor-pointer bg-transparent",
+        style: "color: var(--color-ink-mute)" do %>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="w-[19px] h-[19px] shrink-0"><path d="M16 17l5-5-5-5M21 12H9M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>
+    Cerrar sesión
   <% end %>
 </nav>
