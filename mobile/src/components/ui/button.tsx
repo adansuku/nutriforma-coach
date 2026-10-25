@@ -1,41 +1,65 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { Brand } from '@/constants/theme';
+import { ButtonHeight, Radius, Type } from '@/constants/theme';
+import { useColors } from '@/hooks/use-colors';
 
 type Props = {
   label: string;
   onPress: () => void;
+  variant?: 'primary' | 'secondary' | 'tertiary';
   loading?: boolean;
-  variant?: 'primary' | 'ghost';
   disabled?: boolean;
+  fullWidth?: boolean;
 };
 
-// Primary action button in the Nutriforma green, pill-shaped.
-export function Button({ label, onPress, loading, variant = 'primary', disabled }: Props) {
-  const isPrimary = variant === 'primary';
+// Single action button: green primary, ink secondary, surface tertiary.
+// Pill shaped and 56 px tall so it stays comfortable for every age.
+export function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  loading,
+  disabled,
+  fullWidth,
+}: Props) {
+  const c = useColors();
+  const palette = {
+    primary: { background: c.green, text: c.onGreen },
+    secondary: { background: c.ink, text: c.background },
+    tertiary: { background: c.surface, text: c.ink },
+  }[variant];
+
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled || loading}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: Boolean(disabled || loading), busy: Boolean(loading) }}
       style={({ pressed }) => [
         styles.base,
-        isPrimary ? styles.primary : styles.ghost,
-        (pressed || disabled) && { opacity: 0.75 },
+        { backgroundColor: palette.background },
+        fullWidth && styles.fullWidth,
+        (pressed || disabled) && styles.dimmed,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={isPrimary ? '#08130c' : Brand.greenDeep} />
+        <ActivityIndicator color={palette.text} />
       ) : (
-        <Text style={[styles.label, isPrimary ? styles.labelPrimary : styles.labelGhost]}>{label}</Text>
+        <Text style={[styles.label, { color: palette.text }]}>{label}</Text>
       )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  base: { height: 52, borderRadius: 999, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
-  primary: { backgroundColor: Brand.green },
-  ghost: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: Brand.greenSoft },
-  label: { fontSize: 16, fontWeight: '700' },
-  labelPrimary: { color: '#08130c' },
-  labelGhost: { color: Brand.greenDeep },
+  base: {
+    height: ButtonHeight,
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  fullWidth: { alignSelf: 'stretch' },
+  label: Type.bodyStrong,
+  dimmed: { opacity: 0.75 },
 });

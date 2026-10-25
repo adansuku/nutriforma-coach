@@ -5,7 +5,7 @@ import { ApiError } from '@/api/client';
 import { useAuth } from '@/auth/context';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
-import { Brand } from '@/constants/theme';
+import { Brand, Radius, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 
 export default function Login() {
@@ -43,8 +43,8 @@ export default function Login() {
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.brand}>
           <View style={styles.mark}><Text style={styles.markText}>N</Text></View>
-          <Text style={[styles.title, { color: c.text }]}>Nutriforma</Text>
-          <Text style={[styles.subtitle, { color: c.textSecondary }]}>
+          <Text style={[styles.title, { color: c.ink }]}>Nutriforma</Text>
+          <Text style={[styles.subtitle, { color: c.inkMuted }]}>
             {mode === 'login' ? 'Bienvenido de vuelta' : 'Crea tu cuenta'}
           </Text>
         </View>
@@ -61,7 +61,7 @@ export default function Login() {
           <Button label={mode === 'login' ? 'Entrar' : 'Crear cuenta'} onPress={submit} loading={loading} />
 
           <Text
-            style={[styles.switch, { color: Brand.greenDeep }]}
+            style={[styles.switch, { color: Brand.greenText }]}
             onPress={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(null); }}
           >
             {mode === 'login' ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Entra'}
@@ -75,11 +75,11 @@ export default function Login() {
 const styles = StyleSheet.create({
   container: { flexGrow: 1, justifyContent: 'center', padding: 28, gap: 32, maxWidth: 460, width: '100%', alignSelf: 'center' },
   brand: { alignItems: 'center', gap: 10 },
-  mark: { width: 56, height: 56, borderRadius: 18, backgroundColor: Brand.green, alignItems: 'center', justifyContent: 'center' },
-  markText: { color: '#08130c', fontSize: 28, fontWeight: '800' },
-  title: { fontSize: 30, fontWeight: '800', letterSpacing: -0.5 },
-  subtitle: { fontSize: 15, fontWeight: '500' },
+  mark: { width: 56, height: 56, borderRadius: Radius.lg, backgroundColor: Brand.green, alignItems: 'center', justifyContent: 'center' },
+  markText: { ...Type.subtitle, color: Brand.onGreen },
+  title: Type.title,
+  subtitle: Type.secondary,
   form: { gap: 16 },
-  error: { color: '#d14343', fontSize: 14, fontWeight: '600' },
-  switch: { textAlign: 'center', fontSize: 14, fontWeight: '600', marginTop: 4 },
+  error: { ...Type.secondaryStrong, color: Brand.danger },
+  switch: { ...Type.secondaryStrong, textAlign: 'center', marginTop: 4 },
 });

@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import type { ProgressPoint } from '@/api/measurements';
+import { Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 
 type Props = {
@@ -18,7 +19,7 @@ export function LineChart({ data, color, height = 100 }: Props) {
   if (data.length === 0) {
     return (
       <View style={[styles.empty, { height }]}>
-        <Text style={[styles.emptyText, { color: c.textSecondary }]}>Sin datos todavía</Text>
+        <Text style={[styles.emptyText, { color: c.inkMuted }]}>Sin datos todavía</Text>
       </View>
     );
   }
@@ -49,5 +50,5 @@ export function LineChart({ data, color, height = 100 }: Props) {
 
 const styles = StyleSheet.create({
   empty: { alignItems: 'center', justifyContent: 'center' },
-  emptyText: { fontSize: 13 },
+  emptyText: Type.secondary,
 });

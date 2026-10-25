@@ -4,7 +4,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { getProfile, updateProfile, type Profile, type ProfileInput } from '@/api/profile';
 import { useAuth } from '@/auth/context';
 import { OnboardingWizard } from '@/features/onboarding/wizard';
-import { Brand } from '@/constants/theme';
+import { Brand, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 
 // Edit the existing profile from the Profile tab. Reuses the onboarding wizard
@@ -59,5 +59,5 @@ export default function EditProfile() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   errorBar: { paddingTop: 50, paddingHorizontal: 24, paddingBottom: 8 },
-  errorText: { color: '#d14343', fontSize: 14, fontWeight: '600' },
+  errorText: { ...Type.secondaryStrong, color: Brand.danger },
 });

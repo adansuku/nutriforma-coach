@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { OptionGroup } from '@/components/ui/option-group';
 import { EQUIPMENT, GOAL, LEVEL, SEX, SPORT } from '@/constants/profile-options';
-import { Brand } from '@/constants/theme';
+import { Brand, Radius, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 
 // Draft state: strings while editing, converted to ProfileInput on submit.
@@ -65,10 +65,10 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Pr
     <View style={{ flex: 1, backgroundColor: c.background }}>
       {/* progress bar */}
       <View style={styles.progressWrap}>
-        <View style={[styles.progressTrack, { backgroundColor: c.backgroundElement }]}>
+        <View style={[styles.progressTrack, { backgroundColor: c.surface }]}>
           <View style={[styles.progressFill, { width: `${((step + 1) / STEPS.length) * 100}%` }]} />
         </View>
-        <Text style={[styles.stepLabel, { color: c.textSecondary }]}>Paso {step + 1} de {STEPS.length} · {STEPS[step]}</Text>
+        <Text style={[styles.stepLabel, { color: c.inkMuted }]}>Paso {step + 1} de {STEPS.length} · {STEPS[step]}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
@@ -105,7 +105,7 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Pr
 
       <View style={styles.footer}>
         {step > 0 && (
-          <Button label="Atrás" variant="ghost" onPress={() => setStep(step - 1)} />
+          <Button label="Atrás" variant="tertiary" onPress={() => setStep(step - 1)} />
         )}
         <View style={{ flex: 1 }}>
           <Button
@@ -122,9 +122,9 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Pr
 
 const styles = StyleSheet.create({
   progressWrap: { paddingHorizontal: 24, paddingTop: 56, gap: 8 },
-  progressTrack: { height: 8, borderRadius: 999, overflow: 'hidden' },
-  progressFill: { height: 8, borderRadius: 999, backgroundColor: Brand.green },
-  stepLabel: { fontSize: 13, fontWeight: '600' },
+  progressTrack: { height: 8, borderRadius: Radius.pill, overflow: 'hidden' },
+  progressFill: { height: 8, borderRadius: Radius.pill, backgroundColor: Brand.green },
+  stepLabel: Type.secondaryStrong,
   body: { padding: 24, gap: 20 },
   footer: { flexDirection: 'row', gap: 12, padding: 20, alignItems: 'center' },
 });

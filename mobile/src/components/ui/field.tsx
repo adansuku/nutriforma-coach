@@ -1,18 +1,19 @@
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Radius, Spacing, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 
 type Props = TextInputProps & { label: string };
 
-// Labelled text input with the inset "write here" look.
+// Labelled text input on the surface token.
 export function Field({ label, ...inputProps }: Props) {
   const c = useColors();
   return (
     <View style={styles.wrap}>
-      <Text style={[styles.label, { color: c.text }]}>{label}</Text>
+      <Text style={[styles.label, { color: c.ink }]}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
-        placeholderTextColor={c.textSecondary}
-        style={[styles.input, { backgroundColor: c.backgroundElement, color: c.text }]}
+        placeholderTextColor={c.inkMuted}
+        style={[styles.input, { backgroundColor: c.surface, color: c.ink }]}
         {...inputProps}
       />
     </View>
@@ -20,7 +21,7 @@ export function Field({ label, ...inputProps }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 6 },
-  label: { fontSize: 13, fontWeight: '600' },
-  input: { height: 50, borderRadius: 12, paddingHorizontal: 16, fontSize: 15 },
+  wrap: { gap: Spacing.one },
+  label: Type.secondaryStrong,
+  input: { minHeight: 56, borderRadius: Radius.md, paddingHorizontal: Spacing.three, ...Type.body },
 });

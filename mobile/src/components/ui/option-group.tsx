@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Brand } from '@/constants/theme';
-import type { Option } from '@/constants/profile-options';
+import { Radius, Spacing, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
+import type { Option } from '@/constants/profile-options';
 
 type Props = {
   label: string;
@@ -15,20 +15,25 @@ export function OptionGroup({ label, options, value, onChange }: Props) {
   const c = useColors();
   return (
     <View style={styles.wrap}>
-      <Text style={[styles.label, { color: c.text }]}>{label}</Text>
-      <View style={styles.chips}>
+      <Text style={[styles.label, { color: c.ink }]}>{label}</Text>
+      <View style={styles.chips} accessibilityRole="radiogroup">
         {options.map((opt) => {
           const selected = opt.value === value;
           return (
             <Pressable
               key={opt.value}
               onPress={() => onChange(opt.value)}
+              accessibilityRole="radio"
+              accessibilityLabel={opt.label}
+              accessibilityState={{ selected }}
               style={[
                 styles.chip,
-                { backgroundColor: selected ? Brand.green : c.backgroundElement },
+                { backgroundColor: selected ? c.greenSoftStrong : c.surface },
               ]}
             >
-              <Text style={[styles.chipText, { color: selected ? '#08130c' : c.text }]}>{opt.label}</Text>
+              <Text style={[styles.chipText, { color: selected ? c.greenText : c.ink }]}>
+                {opt.label}
+              </Text>
             </Pressable>
           );
         })}
@@ -38,9 +43,15 @@ export function OptionGroup({ label, options, value, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 10 },
-  label: { fontSize: 15, fontWeight: '700' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999 },
-  chipText: { fontSize: 14, fontWeight: '600' },
+  wrap: { gap: Spacing.two },
+  label: Type.secondaryStrong,
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  chip: {
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+    borderRadius: Radius.pill,
+  },
+  chipText: Type.secondaryStrong,
 });

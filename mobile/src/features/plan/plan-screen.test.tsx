@@ -50,7 +50,7 @@ describe('Plan screen substitution', () => {
     render(<Plan />);
     await waitFor(() => expect(screen.getByText('Sentadilla')).toBeTruthy());
 
-    fireEvent.press(screen.getAllByText('Sustituir')[0]);
+    fireEvent.press(screen.getAllByText('Cambiar')[0]);
 
     await waitFor(() => expect(screen.getByText('Zancada')).toBeTruthy());
     expect(mockListExercises).toHaveBeenCalledWith({ muscle_group: 'legs' });
@@ -65,7 +65,7 @@ describe('Plan screen substitution', () => {
     render(<Plan />);
     await waitFor(() => expect(screen.getByText('Sentadilla')).toBeTruthy());
 
-    fireEvent.press(screen.getAllByText('Sustituir')[0]);
+    fireEvent.press(screen.getAllByText('Cambiar')[0]);
     await waitFor(() => expect(screen.getByText('Zancada')).toBeTruthy());
 
     fireEvent.press(screen.getByText('Zancada'));
@@ -86,7 +86,7 @@ describe('Plan screen substitution', () => {
     render(<Plan />);
     await waitFor(() => expect(screen.getByText('Ensalada de pollo')).toBeTruthy());
 
-    fireEvent.press(screen.getAllByText('Sustituir')[1]);
+    fireEvent.press(screen.getAllByText('Cambiar')[1]);
     await waitFor(() => expect(screen.getByText('Bowl de arroz')).toBeTruthy());
 
     fireEvent.press(screen.getByText('Bowl de arroz'));
@@ -104,7 +104,7 @@ describe('Plan screen substitution', () => {
     render(<Plan />);
     await waitFor(() => expect(screen.getByText('Sentadilla')).toBeTruthy());
 
-    fireEvent.press(screen.getAllByText('Sustituir')[0]);
+    fireEvent.press(screen.getAllByText('Cambiar')[0]);
 
     await waitFor(() => expect(screen.getByText('No hay alternativas disponibles.')).toBeTruthy());
     expect(screen.queryByText('Confirmar')).toBeNull();
@@ -119,7 +119,7 @@ describe('Plan screen substitution', () => {
     render(<Plan />);
     await waitFor(() => expect(screen.getByText('Sentadilla')).toBeTruthy());
 
-    fireEvent.press(screen.getAllByText('Sustituir')[0]);
+    fireEvent.press(screen.getAllByText('Cambiar')[0]);
     await waitFor(() => expect(screen.getByText('Zancada')).toBeTruthy());
 
     fireEvent.press(screen.getByText('Zancada'));

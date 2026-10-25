@@ -1,9 +1,10 @@
-import { useColorScheme } from 'react-native';
 import { Colors } from '@/constants/theme';
 
-// Resolves the current theme colors, defaulting to light when the scheme is
-// null/unspecified. Avoids indexing Colors with a possibly-undefined key.
+// Resolves the palette the app renders with. MVP 1 ships light only: the
+// design doc fixes a white background and a single action green
+// (docs/08-diseno/diseno-y-ux.md §Sistema visual claro), and `app.json` pins
+// `userInterfaceStyle: "light"`. The `Colors.dark` map is kept so a future
+// opt-in is a mapping exercise; nothing reads it today.
 export function useColors() {
-  const scheme = useColorScheme();
-  return Colors[scheme === 'dark' ? 'dark' : 'light'];
+  return Colors.light;
 }

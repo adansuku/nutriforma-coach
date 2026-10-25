@@ -6,7 +6,7 @@ import * as recipesApi from '@/api/recipes';
 import * as substitutionsApi from '@/api/substitutions';
 import { Button } from '@/components/ui/button';
 import { OptionGroup } from '@/components/ui/option-group';
-import { Brand } from '@/constants/theme';
+import { Brand, Radius, Type } from '@/constants/theme';
 import { EXERCISE_REASONS, MEAL_REASONS } from '@/features/plan/substitution-reasons';
 import { useColors } from '@/hooks/use-colors';
 
@@ -63,11 +63,11 @@ function ExerciseRow({ exercise, onSubstituted }: ExerciseRowProps) {
   return (
     <View>
       <View style={styles.row}>
-        <Text style={[styles.rowLabel, { color: c.text }]}>{exercise.exercise.name}</Text>
+        <Text style={[styles.rowLabel, { color: c.ink }]}>{exercise.exercise.name}</Text>
         <View style={styles.rowRight}>
-          <Text style={[styles.rowValue, { color: c.text }]}>{exercise.sets}×{exercise.reps}</Text>
+          <Text style={[styles.rowValue, { color: c.ink }]}>{exercise.sets}×{exercise.reps}</Text>
           <Pressable onPress={toggle} disabled={busy}>
-            <Text style={[styles.linkText, busy && styles.linkTextDisabled]}>Sustituir</Text>
+            <Text style={[styles.linkText, busy && styles.linkTextDisabled]}>Cambiar</Text>
           </Pressable>
         </View>
       </View>
@@ -77,7 +77,7 @@ function ExerciseRow({ exercise, onSubstituted }: ExerciseRowProps) {
           {alternatives === null ? (
             <ActivityIndicator color={Brand.green} />
           ) : alternatives.length === 0 ? (
-            <Text style={[styles.muted, { color: c.textSecondary }]}>No hay alternativas disponibles.</Text>
+            <Text style={[styles.muted, { color: c.inkMuted }]}>No hay alternativas disponibles.</Text>
           ) : (
             <>
               <OptionGroup
@@ -148,11 +148,11 @@ function MealRow({ meal, onSubstituted }: MealRowProps) {
   return (
     <View>
       <View style={styles.row}>
-        <Text style={[styles.rowLabel, { color: c.text }]}>{meal.recipe.name}</Text>
+        <Text style={[styles.rowLabel, { color: c.ink }]}>{meal.recipe.name}</Text>
         <View style={styles.rowRight}>
-          <Text style={[styles.rowValue, { color: c.textSecondary }]}>{meal.type}</Text>
+          <Text style={[styles.rowValue, { color: c.inkMuted }]}>{meal.type}</Text>
           <Pressable onPress={toggle} disabled={busy}>
-            <Text style={[styles.linkText, busy && styles.linkTextDisabled]}>Sustituir</Text>
+            <Text style={[styles.linkText, busy && styles.linkTextDisabled]}>Cambiar</Text>
           </Pressable>
         </View>
       </View>
@@ -162,7 +162,7 @@ function MealRow({ meal, onSubstituted }: MealRowProps) {
           {alternatives === null ? (
             <ActivityIndicator color={Brand.green} />
           ) : alternatives.length === 0 ? (
-            <Text style={[styles.muted, { color: c.textSecondary }]}>No hay alternativas disponibles.</Text>
+            <Text style={[styles.muted, { color: c.inkMuted }]}>No hay alternativas disponibles.</Text>
           ) : (
             <>
               <OptionGroup
@@ -228,12 +228,12 @@ export default function Plan() {
 
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.container}>
-      <Text style={[styles.h1, { color: c.text }]}>Tu plan</Text>
+      <Text style={[styles.h1, { color: c.ink }]}>Tu plan</Text>
 
       {!training && !nutrition ? (
-        <View style={[styles.card, { backgroundColor: c.backgroundElement }]}>
-          <Text style={[styles.cardTitle, { color: c.text }]}>Aún no tienes plan</Text>
-          <Text style={[styles.muted, { color: c.textSecondary }]}>
+        <View style={[styles.card, { backgroundColor: c.surface }]}>
+          <Text style={[styles.cardTitle, { color: c.ink }]}>Aún no tienes plan</Text>
+          <Text style={[styles.muted, { color: c.inkMuted }]}>
             Genera tu primer plan de entrenamiento y nutrición a partir de tu perfil.
           </Text>
           <Button label="Generar mi plan" onPress={generate} loading={generating} />
@@ -241,7 +241,7 @@ export default function Plan() {
       ) : (
         <>
           {today && (
-            <View style={[styles.card, { backgroundColor: c.backgroundElement }]}>
+            <View style={[styles.card, { backgroundColor: c.surface }]}>
               <Text style={styles.eyebrow}>Entreno de hoy · {today.type}</Text>
               {today.exercises.map((e) => (
                 <ExerciseRow key={e.session_exercise_id} exercise={e} onSubstituted={load} />
@@ -250,13 +250,13 @@ export default function Plan() {
           )}
 
           {nutrition && (
-            <View style={[styles.card, { backgroundColor: c.backgroundElement }]}>
+            <View style={[styles.card, { backgroundColor: c.surface }]}>
               <Text style={styles.eyebrow}>Nutrición · {nutrition.target_kcal} kcal</Text>
               <View style={styles.macros}>
-                {[['Prot', nutrition.protein], ['Hidr', nutrition.carbs], ['Grasa', nutrition.fat]].map(([l, v]) => (
+                {[['Prot', nutrition.protein], ['Hidratos', nutrition.carbs], ['Grasa', nutrition.fat]].map(([l, v]) => (
                   <View key={l as string} style={[styles.macro, { backgroundColor: c.background }]}>
-                    <Text style={[styles.macroValue, { color: c.text }]}>{Math.round(v as number)}</Text>
-                    <Text style={[styles.macroLabel, { color: c.textSecondary }]}>{l}</Text>
+                    <Text style={[styles.macroValue, { color: c.ink }]}>{Math.round(v as number)}</Text>
+                    <Text style={[styles.macroLabel, { color: c.inkMuted }]}>{l}</Text>
                   </View>
                 ))}
               </View>
@@ -274,21 +274,21 @@ export default function Plan() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   container: { padding: 20, gap: 16, paddingTop: 60 },
-  h1: { fontSize: 32, fontWeight: '800', letterSpacing: -0.5 },
-  card: { borderRadius: 20, padding: 18, gap: 12 },
-  cardTitle: { fontSize: 18, fontWeight: '700' },
-  eyebrow: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1, color: Brand.greenDeep },
-  muted: { fontSize: 14 },
+  h1: Type.title,
+  card: { borderRadius: Radius.lg, padding: 18, gap: 12 },
+  cardTitle: Type.subtitle,
+  eyebrow: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 1, color: Brand.greenText },
+  muted: Type.secondary,
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  rowLabel: { fontSize: 15, fontWeight: '500' },
-  rowValue: { fontSize: 15, fontWeight: '700' },
-  linkText: { fontSize: 13, fontWeight: '700', color: Brand.greenDeep },
+  rowLabel: Type.bodyMedium,
+  rowValue: Type.bodyStrong,
+  linkText: { ...Type.secondaryStrong, color: Brand.greenText },
   linkTextDisabled: { opacity: 0.4 },
-  substitutionBox: { borderRadius: 14, padding: 14, gap: 12, marginTop: 8, marginBottom: 4 },
-  error: { fontSize: 13, color: '#d14343' },
+  substitutionBox: { borderRadius: Radius.md, padding: 14, gap: 12, marginTop: 8, marginBottom: 4 },
+  error: { ...Type.secondary, color: Brand.danger },
   macros: { flexDirection: 'row', gap: 8 },
-  macro: { flex: 1, borderRadius: 12, padding: 10, alignItems: 'center' },
-  macroValue: { fontSize: 18, fontWeight: '800' },
-  macroLabel: { fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 },
+  macro: { flex: 1, borderRadius: Radius.sm, padding: 10, alignItems: 'center' },
+  macroValue: Type.subtitle,
+  macroLabel: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 0.5 },
 });
