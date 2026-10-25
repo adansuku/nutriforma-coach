@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_09_24_075912) do
+ActiveRecord::Schema[8.0].define(version: 2026_10_25_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -75,6 +75,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_24_075912) do
     t.jsonb "ai_origin"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "image_origin"
+    t.string "image_credit"
     t.index ["sport", "equipment", "level"], name: "index_exercises_on_sport_and_equipment_and_level"
     t.index ["status"], name: "index_exercises_on_status"
   end
@@ -218,6 +220,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_09_24_075912) do
     t.jsonb "ai_origin"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "image_origin"
+    t.string "image_credit"
     t.index ["status"], name: "index_recipes_on_status"
     t.index ["tags"], name: "index_recipes_on_tags", using: :gin
   end

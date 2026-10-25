@@ -4,6 +4,7 @@
 # See docs/02-datos/esquema-bd.md → EXERCISE.
 class Exercise < ApplicationRecord
   include Catalogable
+  include CatalogImage
 
   # `type` is a domain column (strength/cardio/mobility), not Rails STI.
   self.inheritance_column = nil

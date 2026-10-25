@@ -56,7 +56,7 @@ module Backoffice
     def recipe_params
       permitted = params.require(:recipe).permit(
         :name, :base_servings, :instructions, :kcal, :protein, :carbs, :fat,
-        :fiber_g, :image_url, :status, tags: []
+        :fiber_g, :image_url, :image_origin, :image_credit, :status, tags: []
       )
       # The tags field comes as a single comma-separated string; normalize to array.
       if permitted[:tags].is_a?(Array)

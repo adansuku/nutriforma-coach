@@ -38,7 +38,7 @@
         <% if ex.image_url.present? %>
           <%= image_tag ex.image_url, class: "w-full h-full object-cover", loading: "lazy" %>
         <% else %>
-          <div class="w-full h-full grid place-items-center text-[32px]" style="color: var(--color-green-deep)">🏋️</div>
+          <%= image_tag "/images/catalog-placeholder.svg", class: "w-full h-full object-cover", alt: "Sin imagen" %>
         <% end %>
         <span class="absolute top-3 left-3"><%= render "backoffice/shared/status_badge", status: ex.status %></span>
       </div>

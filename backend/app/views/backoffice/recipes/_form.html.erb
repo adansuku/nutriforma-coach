@@ -22,9 +22,28 @@
         <%= f.number_field :base_servings, class: field, style: style_input %>
       </div>
       <div class="<%= wrap %>">
+        <%= f.label :image_origin, "Origen de la imagen", class: label %>
+        <%= f.select :image_origin,
+              [["Banco (Unsplash)", "stock"], ["Propia", "own"], ["IA", "ai"]],
+              { include_blank: "Sin imagen" }, class: field, style: style_input %>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-4 mb-5">
+      <div class="<%= wrap %>">
         <%= f.label :image_url, "URL de la imagen", class: label %>
         <%= f.text_field :image_url, class: field, style: style_input, placeholder: "https://…" %>
       </div>
+      <div class="<%= wrap %>">
+        <%= f.label :image_credit, "Crédito", class: label %>
+        <%= f.text_field :image_credit, class: field, style: style_input, placeholder: "Unsplash" %>
+      </div>
+    </div>
+    <div class="<%= wrap %>">
+      <span class="<%= label %>">Vista previa</span>
+      <%= image_tag(recipe.image_url.presence || "/images/catalog-placeholder.svg",
+            class: "w-full aspect-video object-cover rounded-xl",
+            alt: recipe.image_url.present? ? "" : "Sin imagen") %>
+      <span class="text-[12px]" style="color: var(--color-ink-mute)">16:9 · 1600×900 · solo https</span>
     </div>
     <div class="<%= wrap %>">
       <%= f.label :instructions, "Preparación", class: label %>

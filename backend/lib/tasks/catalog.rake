@@ -4,6 +4,58 @@
 # Curated by hand (macros per 100g from common nutrition references), not an
 # automated USDA import — kept dependency-free for dev/CI. `source: "own"`
 # reflects that manual curation, not an external data source.
+# Provisional catalog photography (NUTRI-011). Unsplash licence, 16:9 crop,
+# same small pool for every item until the brand template exists. Licence and
+# item → photo map: docs/08-diseno/imagenes.md.
+module CatalogImagePool
+  BASE = "https://images.unsplash.com"
+  CREDIT = "Unsplash"
+  WIDTH = 1600
+  HEIGHT = 900
+
+  PHOTOS = {
+    food_bowl: "photo-1512621776951-a57141f2eefd",
+    food_plate: "photo-1546069901-ba9599a7e63c",
+    food_breakfast: "photo-1540189549336-e6e99c3679fe",
+    ex_cardio: "photo-1483721310020-03333e577078",
+    ex_strength: "photo-1552674605-db6ffd4facb5",
+    ex_home: "photo-1571019613454-1cb2f99b2d8b",
+    ex_gym: "photo-1534438327276-14e5300c3a48"
+  }.freeze
+
+  def self.url(key)
+    "#{BASE}/#{PHOTOS.fetch(key)}?w=#{WIDTH}&h=#{HEIGHT}&fit=crop"
+  end
+
+  # Breakfast and fermented snacks read better with the breakfast photo; bowls
+  # and legumes with the bowl; the rest are main plates.
+  def self.for_recipe(tags)
+    tags = Array(tags)
+    return :food_breakfast if (tags & %w[prebiotic fermented]).any?
+    return :food_bowl if (tags & %w[high_fiber plant_diversity]).any?
+
+    :food_plate
+  end
+
+  def self.for_exercise(attrs)
+    return :ex_cardio if attrs[:type] == "cardio"
+    return :ex_strength if attrs[:type] == "mobility"
+
+    attrs[:equipment] == "gym" ? :ex_gym : :ex_home
+  end
+
+  # Refreshes stock photos (including ones picked by hand in the admin) but
+  # never overwrites our own or AI images. A record with no photo has no
+  # origin, so it is refilled on the next seed.
+  def self.assign(record, key)
+    return if record.image_origin.present? && record.image_origin != "stock"
+
+    record.image_url = url(key)
+    record.image_origin = "stock"
+    record.image_credit = CREDIT
+  end
+end
+
 namespace :catalog do
   desc "Seed base foods (macros per 100g)"
   task foods: :environment do
@@ -134,6 +186,7 @@ namespace :catalog do
     (strength_exercises + cardio_mobility_exercises).each do |attrs|
       exercise = Exercise.find_or_initialize_by(name: attrs[:name])
       exercise.assign_attributes(attrs.merge(status: "published"))
+      CatalogImagePool.assign(exercise, CatalogImagePool.for_exercise(attrs))
       exercise.save!
     end
 
@@ -212,6 +265,7 @@ namespace :catalog do
         base_servings: 1, kcal: kcal, protein: protein, carbs: carbs, fat: fat,
         fiber_g: fiber_g, tags: tags, status: "published"
       )
+      CatalogImagePool.assign(recipe, CatalogImagePool.for_recipe(tags))
       recipe.save!
 
       ingredients.each do |food_name, quantity_g|
