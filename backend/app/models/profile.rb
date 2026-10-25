@@ -5,6 +5,7 @@
 class Profile < ApplicationRecord
   belongs_to :user
   has_many :injuries, dependent: :destroy
+  has_many :goals, dependent: :destroy
 
   GOALS      = %w[lose_fat strength performance health rehab].freeze
   SPORTS     = %w[trail road strength].freeze

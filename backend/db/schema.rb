@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_07_09_083633) do
+ActiveRecord::Schema[8.0].define(version: 2026_09_24_075912) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -98,6 +98,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_09_083633) do
     t.index ["status"], name: "index_foods_on_status"
   end
 
+  create_table "goals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "profile_id", null: false
+    t.string "event_type"
+    t.date "target_date", null: false
+    t.string "target_metric"
+    t.string "starting_level"
+    t.integer "priority"
+    t.string "status", default: "active"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["profile_id"], name: "index_goals_on_profile_id"
+  end
+
   create_table "injuries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "profile_id", null: false
     t.string "area"
@@ -143,6 +156,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_09_083633) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_nutrition_plans_on_user_id"
+  end
+
+  create_table "phases", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "goal_id", null: false
+    t.string "phase_type"
+    t.date "starts_on"
+    t.date "ends_on"
+    t.float "volume_multiplier"
+    t.string "intensity_note"
+    t.string "carb_band"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["goal_id"], name: "index_phases_on_goal_id"
   end
 
   create_table "profiles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -240,6 +266,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_09_083633) do
     t.string "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "phase_id"
+    t.index ["phase_id"], name: "index_training_plans_on_phase_id"
     t.index ["user_id"], name: "index_training_plans_on_user_id"
   end
 
@@ -261,11 +289,13 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_09_083633) do
 
   add_foreign_key "adjustments", "checkins"
   add_foreign_key "checkins", "users"
+  add_foreign_key "goals", "profiles"
   add_foreign_key "injuries", "profiles"
   add_foreign_key "meals", "nutrition_plans"
   add_foreign_key "meals", "recipes"
   add_foreign_key "measurements", "users"
   add_foreign_key "nutrition_plans", "users"
+  add_foreign_key "phases", "goals"
   add_foreign_key "profiles", "users"
   add_foreign_key "recipe_foods", "foods"
   add_foreign_key "recipe_foods", "recipes"
@@ -273,5 +303,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_07_09_083633) do
   add_foreign_key "session_exercises", "sessions"
   add_foreign_key "sessions", "training_plans"
   add_foreign_key "substitutions", "users"
+  add_foreign_key "training_plans", "phases"
   add_foreign_key "training_plans", "users"
 end

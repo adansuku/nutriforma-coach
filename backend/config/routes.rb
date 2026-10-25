@@ -39,6 +39,9 @@ Rails.application.routes.draw do
     # Perfil y formulario inicial
     resource :profile, only: %i[create show update], path: "profiles" do
       resources :injuries, only: %i[create index destroy]
+      resources :goals, only: %i[create index update destroy] do
+        resources :phases, only: %i[index show]
+      end
     end
     get "profiles/me", to: "profiles#show"
 

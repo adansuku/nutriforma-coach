@@ -71,6 +71,29 @@ GET    /profiles/injuries                                     200: [ injuries ]
 DELETE /profiles/injuries/{id}                                204
 ```
 
+### Objetivos con fecha
+
+Objetivo puntual con meta y fecha (p. ej. "10K el 30/08"), distinto del
+`goal` genérico y permanente del perfil. La lógica de viabilidad y de
+asignación de fases es de un ticket posterior (NUTRI-013) — estos
+endpoints solo exponen el dato.
+
+```
+POST   /profiles/goals                Body: { "event_type", "target_date", "target_metric",
+                                                "starting_level", "priority", "status" }   201: { goal }
+GET    /profiles/goals                                                                     200: [ goals ]
+PATCH  /profiles/goals/{id}           Body: { ...campos a modificar }                      200: { goal actualizado }
+DELETE /profiles/goals/{id}                                                                 204
+```
+
+Fases del macrociclo de un objetivo (solo lectura — se crean y calculan
+desde NUTRI-013):
+
+```
+GET /profiles/goals/{goal_id}/phases                200: [ phases ]
+GET /profiles/goals/{goal_id}/phases/{id}            200: { phase }
+```
+
 ---
 
 ## 3. Catálogos (biblioteca)

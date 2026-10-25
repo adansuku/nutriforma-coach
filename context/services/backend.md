@@ -10,6 +10,11 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
 - `GET /v1/users/me` → `User`
 - `POST|GET|PATCH /v1/profiles` · `GET /v1/profiles/me` → `Profile`
 - `POST|GET|DELETE /v1/profiles/injuries` → `Injury`
+- `POST|GET|PATCH|DELETE /v1/profiles/goals` → `Goal` (date-bound goal,
+  e.g. "10K on 2026-08-30"; distinct from the permanent `Profile.goal` enum)
+- `GET /v1/profiles/goals/:goal_id/phases[/:id]` → `Phase` (read-only;
+  macrocycle phase structure only, no assignment engine yet — see
+  `context/decisions/goal-phase-separate-tables.md`)
 - `GET /v1/exercises[/:id]` · `GET /v1/recipes[/:id]` — read-only catalogs
 - `GET /v1/training-plans[/:id]` · `POST /v1/training-plans/generate`
 - `GET /v1/nutrition-plans[/:id]` · `POST /v1/nutrition-plans/generate`
@@ -25,10 +30,15 @@ Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscrip
 
 ## Authorization (Pundit, `app/policies/`)
 - `ApplicationPolicy` base (deny-by-default) + one policy per user-owned
-  resource: `Profile`, `Injury`, `Checkin`, `Measurement`, `TrainingPlan`,
-  `NutritionPlan`, `SessionExercise`, `Meal`, `Substitution`, `Adjustment`,
-  `Admin`. Ownership check is `record.user_id == user.id` or via the owning
-  association (`injury.profile.user_id`, `session_exercise.session.training_plan.user_id`, `meal.nutrition_plan.user_id`).
+  resource: `Profile`, `Injury`, `Goal`, `Phase`, `Checkin`, `Measurement`,
+  `TrainingPlan`, `NutritionPlan`, `SessionExercise`, `Meal`, `Substitution`,
+  `Adjustment`, `Admin`. Ownership check is `record.user_id == user.id` or
+  via the owning association (`injury.profile.user_id`,
+  `goal.profile.user_id`, `phase.goal.profile.user_id`,
+  `session_exercise.session.training_plan.user_id`, `meal.nutrition_plan.user_id`).
+  `GoalPolicy#show?/update?/destroy?` only — `index?`/`create?` for goals
+  authorize against `ProfilePolicy` instead (same as `Injury`), since
+  there's no `Goal` record yet at that point.
 - **Scope-first, authorize-second** (never the other way): every v1
   controller keeps its pre-existing manual scope (`current_user.x.find`, or
   an explicit `owned_*` join) as the actual access barrier; `authorize` is
@@ -74,9 +84,9 @@ Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscrip
 - Queries: `ExercisesQuery`, `RecipesQuery`, `ProgressQuery`
 
 ## Dependencies
-- PostgreSQL tables: users, admins, profiles, injuries, exercises, foods, recipes,
-  recipe_foods, training_plans, sessions, session_exercises, nutrition_plans, meals,
-  checkins, adjustments, measurements, substitutions
+- PostgreSQL tables: users, admins, profiles, injuries, goals, phases, exercises,
+  foods, recipes, recipe_foods, training_plans, sessions, session_exercises,
+  nutrition_plans, meals, checkins, adjustments, measurements, substitutions
 - Redis + Sidekiq (background jobs) · Stripe (payments) · Sentry (errors)
 
 ## Catalog seed (`lib/tasks/catalog.rake`)
