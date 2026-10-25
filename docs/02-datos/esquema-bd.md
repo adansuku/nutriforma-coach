@@ -8,7 +8,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 
 1. **Perfil** — `USER`, `PROFILE`, `INJURY`
 2. **Catálogos** — `EXERCISE`, `RECIPE`, `FOOD`, `RECIPE_FOOD`
-3. **Entrenamiento** — `TRAINING_PLAN`, `SESSION`, `SESSION_EXERCISE`
+3. **Entrenamiento** — `TRAINING_PLAN`, `SESSION`, `SESSION_EXERCISE`, `GOAL`, `PHASE`
 4. **Nutrición** — `NUTRITION_PLAN`, `MEAL`
 5. **Seguimiento** — `CHECKIN`, `ADJUSTMENT`, `MEASUREMENT`, `SUBSTITUTION`
 6. **Administración** — `ADMIN` (superadmin/staff interno; ver §Administración)
@@ -16,8 +16,10 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 ## Relaciones
 
 - `USER` 1—1 `PROFILE`
-- `PROFILE` 1—N `INJURY`
+- `PROFILE` 1—N `INJURY`, `GOAL`
+- `GOAL` 1—N `PHASE`
 - `USER` 1—N `TRAINING_PLAN`, `NUTRITION_PLAN`, `CHECKIN`, `MEASUREMENT`, `SUBSTITUTION`
+- `TRAINING_PLAN` N—1 `PHASE` (opcional)
 - `TRAINING_PLAN` 1—N `SESSION`
 - `SESSION` N—N `EXERCISE` (a través de `SESSION_EXERCISE`)
 - `RECIPE` N—N `FOOD` (a través de `RECIPE_FOOD`)
@@ -69,6 +71,41 @@ Lesiones o limitaciones del usuario. Condicionan la selección de ejercicios.
 | profile_id | uuid | FK → PROFILE |
 | area | string | rodilla, hombro, lumbar… |
 | note | string | descripción |
+
+### GOAL
+Objetivo puntual con meta y fecha (p. ej. "10K el 30/08"), distinto de
+`PROFILE.goal` (enum permanente, sin fecha — sigue siendo el caso por
+defecto). Un perfil puede tener cero o varios `GOAL`. Ver
+`docs/10-decision-objetivos/coach-semanal-vs-planificador-meta.md` para
+el contexto de producto. La lógica de viabilidad y de asignación de fases
+no vive aquí (NUTRI-013): esta tabla es solo el dato.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| profile_id | uuid | FK → PROFILE |
+| event_type | string | tipo de evento (10k, maratón, triatlón…), libre — cualquier deporte desde el día uno |
+| target_date | date | fecha objetivo, obligatoria |
+| target_metric | string | meta libre (p. ej. "sub-50min") |
+| starting_level | string | nivel/ritmo de partida |
+| priority | integer | prioridad si hay varios objetivos activos |
+| status | string | active / completed / abandoned |
+
+### PHASE
+Fase del macrociclo de un `GOAL` (base / build / peak / taper). Solo
+estructura: esta tabla no calcula nada, NUTRI-013 implementa el motor que
+asigna fases y rellena sus parámetros.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| goal_id | uuid | FK → GOAL |
+| phase_type | string | base / build / peak / taper |
+| starts_on | date | |
+| ends_on | date | |
+| volume_multiplier | float | parámetro de volumen de la fase |
+| intensity_note | string | parámetro de intensidad (texto libre por ahora) |
+| carb_band | string | banda de carbohidratos objetivo de la fase |
 
 > **Trazabilidad IA (catálogos):** `EXERCISE`, `RECIPE` y `FOOD` incluyen `status` (draft / published) y `ai_origin` (bool + metadatos). El generador del usuario **solo lee contenido `published`**. El contenido creado o enriquecido por IA (MVP 3) entra como `draft` con `ai_origin = true` y requiere aprobación humana desde el admin para pasar a `published`. Ver `04-stack/` §IA generativa de catálogo.
 
@@ -147,6 +184,7 @@ Plan de entrenamiento generado por semana. Se regenera tras el check-in.
 |---|---|---|
 | id | uuid | PK |
 | user_id | uuid | FK → USER |
+| phase_id | uuid | FK → PHASE, **opcional**. `NULL` = modo actual sin fecha (comportamiento sin cambios); no-nulo = el plan semanal es un microciclo de esa fase |
 | starts_on | date | inicio de la semana |
 | week | int | número de semana |
 | status | string | active / completed / draft |

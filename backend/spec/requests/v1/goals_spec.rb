@@ -1,0 +1,86 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe "V1 goals", type: :request do
+  let(:user) { create(:user) }
+  let(:headers) { auth_header_for(user) }
+
+  before { create(:profile, user: user) }
+
+  describe "GET /v1/profiles/goals" do
+    it "lists the user's goals" do
+      create(:goal, profile: user.profile, event_type: "10k")
+      get "/v1/profiles/goals", headers: headers
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.size).to eq(1)
+      expect(response.parsed_body.first["event_type"]).to eq("10k")
+    end
+  end
+
+  describe "POST /v1/profiles/goals" do
+    it "creates a date-bound goal on the user's profile" do
+      post "/v1/profiles/goals",
+           params: { goal: { event_type: "10k", target_date: "2026-08-30", target_metric: "sub-50min" } },
+           headers: headers, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(user.profile.goals.count).to eq(1)
+      expect(response.parsed_body["target_date"]).to eq("2026-08-30")
+    end
+
+    it "returns 422 when target_date is missing" do
+      post "/v1/profiles/goals", params: { goal: { event_type: "10k" } }, headers: headers, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(user.profile.goals.count).to eq(0)
+    end
+  end
+
+  describe "PATCH /v1/profiles/goals/:id" do
+    it "updates the user's own goal" do
+      goal = create(:goal, profile: user.profile, target_date: "2026-08-30")
+      patch "/v1/profiles/goals/#{goal.id}", params: { goal: { target_date: "2026-09-15" } },
+                                              headers: headers, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(goal.reload.target_date.to_s).to eq("2026-09-15")
+    end
+  end
+
+  describe "DELETE /v1/profiles/goals/:id" do
+    it "deletes the user's own goal" do
+      goal = create(:goal, profile: user.profile)
+      delete "/v1/profiles/goals/#{goal.id}", headers: headers
+
+      expect(response).to have_http_status(:no_content)
+      expect(Goal.exists?(goal.id)).to be(false)
+    end
+
+    it "does not allow deleting another user's goal" do
+      user_a = user
+      user_b = create(:user)
+      profile_b = create(:profile, user: user_b)
+      goal_b = create(:goal, profile: profile_b)
+
+      delete "/v1/profiles/goals/#{goal_b.id}", headers: auth_header_for(user_a)
+
+      expect(response).to have_http_status(:not_found)
+      expect(Goal.exists?(goal_b.id)).to be(true)
+    end
+  end
+
+  describe "regression: profiles without a goal" do
+    it "keeps serving the training plan unaffected when the profile has no goal" do
+      plan = create(:training_plan, user: user)
+
+      get "/v1/profiles/goals", headers: headers
+      expect(response.parsed_body).to be_empty
+
+      get "/v1/training-plans/#{plan.id}", headers: headers
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["id"]).to eq(plan.id)
+    end
+  end
+end
