@@ -40,8 +40,16 @@ class ProcessCheckin
       weeks_since_last_adjustment: weeks_since_last_adjustment(checkin),
       workouts_done: checkin.workouts_done, workouts_planned: workouts_planned(checkin),
       injured_muscle_groups: injured_muscle_groups,
-      weeks_injury_persisting: weeks_injury_persisting(checkin)
+      weeks_injury_persisting: weeks_injury_persisting(checkin),
+      current_phase: current_phase
     )
+  end
+
+  # The phase_type of the profile's active Goal phase covering today, or nil
+  # if there's no Goal or no phase currently spans today (see NUTRI-013).
+  def current_phase
+    goal = @user.profile&.goals&.find_by(status: "active")
+    goal&.phases&.find_by("starts_on <= ? AND ends_on >= ?", Date.current, Date.current)&.phase_type
   end
 
   # R11 (new injury/discomfort) reads active Injury#area from the profile,

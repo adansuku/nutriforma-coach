@@ -11,10 +11,14 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
 - `POST|GET|PATCH /v1/profiles` · `GET /v1/profiles/me` → `Profile`
 - `POST|GET|DELETE /v1/profiles/injuries` → `Injury`
 - `POST|GET|PATCH|DELETE /v1/profiles/goals` → `Goal` (date-bound goal,
-  e.g. "10K on 2026-08-30"; distinct from the permanent `Profile.goal` enum)
+  e.g. "10K on 2026-08-30"; distinct from the permanent `Profile.goal` enum).
+  Create/update (on `target_date`/`event_type` change) auto-computes and
+  persists `Phase` rows (`AssignPhases`, NUTRI-013) and returns a computed
+  `viability` block (`status: "ok"|"warning"`, `message`,
+  `min_weeks_required`, `weeks_available`) — never blocks the write, see
+  `context/decisions/goal-phase-separate-tables.md`.
 - `GET /v1/profiles/goals/:goal_id/phases[/:id]` → `Phase` (read-only;
-  macrocycle phase structure only, no assignment engine yet — see
-  `context/decisions/goal-phase-separate-tables.md`)
+  rows are auto-calculated by `Rules::PhaseAssigner`, not user-editable)
 - `GET /v1/exercises[/:id]` · `GET /v1/recipes[/:id]` — read-only catalogs
 - `GET /v1/training-plans[/:id]` · `POST /v1/training-plans/generate`
 - `GET /v1/nutrition-plans[/:id]` · `POST /v1/nutrition-plans/generate`
@@ -61,11 +65,19 @@ Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscrip
 ## Key domain objects
 - `Rules::AdjustmentEngine` — pure PORO, evaluates check-in rules **R1–R11**
   and picks the governing adjustment. Meta-rules: at most one calorie
-  adjustment, capped at ±`max_calorie_adjust_pct`; priority **safety (R11) >**
-  recovery > adherence > calories > comfort. Adding a rule is one line in
-  `RULES`; a new `Adjustment`/`CheckinContext` field needs a default in
-  `CheckinRules::Base#build_adjustment` (`Data.define` has no native
-  defaults — see decision).
+  adjustment, capped at ±`max_calorie_adjust_pct`; volume never increases
+  while `ctx.current_phase == "taper"` (same cap mechanism, not a rule — see
+  `context/decisions/taper-volume-cap-over-standalone-rule.md`); priority
+  **safety (R11) >** recovery > adherence > calories > comfort. Adding a
+  rule is one line in `RULES`; a new `Adjustment`/`CheckinContext` field
+  needs a default in `CheckinRules::Base#build_adjustment` (`Data.define`
+  has no native defaults — see decision).
+- `Rules::PhaseAssigner` / `Rules::ViabilityCheck` / `Rules::PhaseDurations`
+  (NUTRI-013) — pure POROs, compute a `Goal`'s `Phase` rows backward from
+  `target_date` and a viability warning when the deadline is short.
+  `PhaseDurations` is a PROVISIONAL per-`event_type` table, fail-open
+  (uncatalogued types get a generic fallback). `AssignPhases` persists the
+  computed phases (transaction, replaces on re-assignment).
 - `Rules::CheckinRules::RuleR11` — safety, top priority. Fires when the
   profile has active `Injury` records; excludes their mapped
   `Exercise#muscle_group` from the next generated `TrainingPlan`
@@ -80,7 +92,7 @@ Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscrip
 - `Rules::` also holds `CalorieCalculator`, `MacroCalculator`, `MacroTargets`,
   `TrainingPlanBuilder`, `NutritionPlanBuilder`, `Athlete`, `CheckinContext`, `Config`
 - Services: `ProcessCheckin`, `GenerateTrainingPlan`, `GenerateNutritionPlan`,
-  `ApplySubstitution`, `BuildAthlete`
+  `ApplySubstitution`, `BuildAthlete`, `AssignPhases`
 - Queries: `ExercisesQuery`, `RecipesQuery`, `ProgressQuery`
 
 ## Dependencies
@@ -102,8 +114,9 @@ Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscrip
 
 ## Notes
 - `ProcessCheckin` is the AR↔domain bridge: persists the check-in, builds the
-  context from recent history (weight trend, weeks in deficit, hysteresis), runs
-  the engine, stores the `Adjustment` — all in one transaction.
+  context from recent history (weight trend, weeks in deficit, hysteresis,
+  `current_phase` from the profile's active `Goal`'s `Phase` covering today),
+  runs the engine, stores the `Adjustment` — all in one transaction.
 - Rules-engine values are **provisional defaults** pending validation by the
   expert partner (checklist §5 of `docs/05-reglas/motor-reglas.md`).
 - Substitutions overwrite the plan row **and** log a `Substitution` event — that

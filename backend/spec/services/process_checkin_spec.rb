@@ -38,4 +38,23 @@ RSpec.describe ProcessCheckin do
       expect(adjustment&.rule).not_to eq("R11")
     end
   end
+
+  describe "phase-aware check-ins (NUTRI-013)" do
+    it "resolves current_phase from the profile's active goal phase covering today" do
+      goal = create(:goal, profile: profile, target_date: Date.current + 12.weeks)
+      AssignPhases.new(goal).call
+      taper = goal.phases.find_by(phase_type: "taper")
+      taper.update!(starts_on: Date.current - 1.day, ends_on: Date.current + 1.day)
+
+      _checkin, adjustment = submit(1, energy: 2, sleep: 2)
+
+      expect(adjustment.rule).to eq("R7")
+      expect(adjustment.delta_volume).to be < 0 # fatigue still reduces volume during taper
+    end
+
+    it "keeps current_phase nil when the profile has no goal" do
+      _checkin, adjustment = submit(1, energy: 2, sleep: 2)
+      expect(adjustment.rule).to eq("R7")
+    end
+  end
 end

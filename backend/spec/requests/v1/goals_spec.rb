@@ -21,13 +21,36 @@ RSpec.describe "V1 goals", type: :request do
 
   describe "POST /v1/profiles/goals" do
     it "creates a date-bound goal on the user's profile" do
+      target_date = (Date.current + 12.weeks).to_s
       post "/v1/profiles/goals",
-           params: { goal: { event_type: "10k", target_date: "2026-08-30", target_metric: "sub-50min" } },
+           params: { goal: { event_type: "10k", target_date: target_date, target_metric: "sub-50min" } },
            headers: headers, as: :json
 
       expect(response).to have_http_status(:created)
       expect(user.profile.goals.count).to eq(1)
-      expect(response.parsed_body["target_date"]).to eq("2026-08-30")
+      expect(response.parsed_body["target_date"]).to eq(target_date)
+    end
+
+    it "includes a viability block and creates the goal's phases" do
+      target_date = (Date.current + 12.weeks).to_s
+      post "/v1/profiles/goals",
+           params: { goal: { event_type: "10k", target_date: target_date } },
+           headers: headers, as: :json
+
+      expect(response.parsed_body["viability"]).to include("status" => "ok")
+      goal = user.profile.goals.last
+      expect(goal.phases.pluck(:phase_type)).to match_array(%w[base build peak taper])
+    end
+
+    it "warns via viability when the deadline is too short, without blocking creation" do
+      target_date = (Date.current + 3.weeks).to_s
+      post "/v1/profiles/goals",
+           params: { goal: { event_type: "marathon", target_date: target_date } },
+           headers: headers, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body["viability"]["status"]).to eq("warning")
+      expect(response.parsed_body["viability"]["message"]).to be_present
     end
 
     it "returns 422 when target_date is missing" do
@@ -40,12 +63,23 @@ RSpec.describe "V1 goals", type: :request do
 
   describe "PATCH /v1/profiles/goals/:id" do
     it "updates the user's own goal" do
-      goal = create(:goal, profile: user.profile, target_date: "2026-08-30")
-      patch "/v1/profiles/goals/#{goal.id}", params: { goal: { target_date: "2026-09-15" } },
+      goal = create(:goal, profile: user.profile, target_date: Date.current + 12.weeks)
+      new_target_date = (Date.current + 16.weeks).to_s
+      patch "/v1/profiles/goals/#{goal.id}", params: { goal: { target_date: new_target_date } },
                                               headers: headers, as: :json
 
       expect(response).to have_http_status(:ok)
-      expect(goal.reload.target_date.to_s).to eq("2026-09-15")
+      expect(goal.reload.target_date.to_s).to eq(new_target_date)
+    end
+
+    it "recomputes phases when target_date changes" do
+      goal = create(:goal, profile: user.profile, target_date: Date.current + 12.weeks)
+      AssignPhases.new(goal).call
+      new_target_date = Date.current + 16.weeks
+      patch "/v1/profiles/goals/#{goal.id}", params: { goal: { target_date: new_target_date.to_s } },
+                                              headers: headers, as: :json
+
+      expect(goal.reload.phases.order(:ends_on).last.ends_on).to eq(new_target_date)
     end
   end
 

@@ -14,6 +14,7 @@ module V1
     def create
       authorize profile, :update?, policy_class: ProfilePolicy
       goal = profile.goals.create!(goal_params)
+      AssignPhases.new(goal).call
       render json: GoalSerializer.call(goal), status: :created
     end
 
@@ -21,6 +22,7 @@ module V1
       goal = profile.goals.find(params[:id])
       authorize goal
       goal.update!(goal_params)
+      AssignPhases.new(goal).call if goal.saved_change_to_target_date? || goal.saved_change_to_event_type?
       render json: GoalSerializer.call(goal), status: :ok
     end
 

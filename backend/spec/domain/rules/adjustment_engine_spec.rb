@@ -10,7 +10,7 @@ RSpec.describe Rules::AdjustmentEngine do
       digest_bloating: 0, digest_transit: 4,
       weeks_in_deficit: 3, weeks_since_last_adjustment: 3,
       workouts_done: 4, workouts_planned: 4,
-      injured_muscle_groups: [], weeks_injury_persisting: 0
+      injured_muscle_groups: [], weeks_injury_persisting: 0, current_phase: nil
     }
     Rules::CheckinContext.new(**defaults.merge(overrides))
   end
@@ -102,6 +102,47 @@ RSpec.describe Rules::AdjustmentEngine do
     it "respects hysteresis (no R1 right after an adjustment)" do
       ctx = context(weight_trend_pct: -0.1, weeks_since_last_adjustment: 0)
       expect(rule_of(ctx)).not_to eq("R1")
+    end
+
+    it "caps a volume increase to zero during a taper phase (NUTRI-013)" do
+      volume_increasing_rule = Class.new(Rules::CheckinRules::Base) do
+        def self.priority = 1
+
+        def applies? = true
+
+        def adjustment
+          build_adjustment(rule: "FAKE", delta_kcal_pct: 0.0, delta_volume_pct: 0.2,
+                         notes_key: "rules.adjustments.r1")
+        end
+      end
+      stub_const("Rules::AdjustmentEngine::RULES", [ volume_increasing_rule ].freeze)
+
+      adj = described_class.new(context(current_phase: "taper")).call
+      expect(adj.delta_volume_pct).to eq(0.0)
+    end
+
+    it "does not touch a volume reduction during taper (fatigue/deload still apply)" do
+      ctx = context(current_phase: "taper", energy: 2, sleep: 2)
+      adj = described_class.new(ctx).call
+      expect(adj.rule).to eq("R7")
+      expect(adj.delta_volume_pct).to be < 0
+    end
+
+    it "does not cap volume outside a taper phase" do
+      volume_increasing_rule = Class.new(Rules::CheckinRules::Base) do
+        def self.priority = 1
+
+        def applies? = true
+
+        def adjustment
+          build_adjustment(rule: "FAKE", delta_kcal_pct: 0.0, delta_volume_pct: 0.2,
+                         notes_key: "rules.adjustments.r1")
+        end
+      end
+      stub_const("Rules::AdjustmentEngine::RULES", [ volume_increasing_rule ].freeze)
+
+      adj = described_class.new(context(current_phase: "base")).call
+      expect(adj.delta_volume_pct).to eq(0.2)
     end
   end
 end

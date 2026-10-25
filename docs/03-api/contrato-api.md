@@ -74,9 +74,12 @@ DELETE /profiles/injuries/{id}                                204
 ### Objetivos con fecha
 
 Objetivo puntual con meta y fecha (p. ej. "10K el 30/08"), distinto del
-`goal` genérico y permanente del perfil. La lógica de viabilidad y de
-asignación de fases es de un ticket posterior (NUTRI-013) — estos
-endpoints solo exponen el dato.
+`goal` genérico y permanente del perfil. Al crear (o cambiar `target_date`/
+`event_type` de) un `Goal`, el servidor calcula y persiste automáticamente
+sus fases (base/build/peak/taper, ver abajo) y devuelve un bloque
+`viability` — computado, no persistido — con el aviso de plazo insuficiente
+cuando aplica. `target_date` debe ser una fecha futura (422 en caso
+contrario).
 
 ```
 POST   /profiles/goals                Body: { "event_type", "target_date", "target_metric",
@@ -86,8 +89,21 @@ PATCH  /profiles/goals/{id}           Body: { ...campos a modificar }           
 DELETE /profiles/goals/{id}                                                                 204
 ```
 
-Fases del macrociclo de un objetivo (solo lectura — se crean y calculan
-desde NUTRI-013):
+`goal` en las respuestas anteriores incluye:
+```
+{ "id", "profile_id", "event_type", "target_date", "target_metric",
+  "starting_level", "priority", "status",
+  "viability": { "status": "ok"|"warning", "message", "min_weeks_required",
+                  "weeks_available" } }
+```
+`viability.status: "warning"` nunca bloquea la creación/actualización del
+`Goal` — es un aviso, no un error. Reparto de semanas por fase y umbral de
+viabilidad por `event_type` son valores **provisionales pendientes de
+validar por el experto** (ver `context/decisions/` y
+`docs/05-reglas/motor-reglas.md` §5).
+
+Fases del macrociclo de un objetivo (solo lectura — se calculan
+automáticamente al crear/actualizar el `Goal`, ver NUTRI-013):
 
 ```
 GET /profiles/goals/{goal_id}/phases                200: [ phases ]

@@ -3,6 +3,8 @@
 # Serializer for a date-bound goal (docs/03-api → /profiles/goals).
 class GoalSerializer
   def self.call(goal)
+    viability = Rules::ViabilityCheck.call(goal)
+
     {
       id: goal.id,
       profile_id: goal.profile_id,
@@ -11,7 +13,13 @@ class GoalSerializer
       target_metric: goal.target_metric,
       starting_level: goal.starting_level,
       priority: goal.priority,
-      status: goal.status
+      status: goal.status,
+      viability: {
+        status: viability.status,
+        message: viability.message_key ? I18n.t(viability.message_key) : nil,
+        min_weeks_required: viability.min_weeks_required,
+        weeks_available: viability.weeks_available
+      }
     }
   end
 end
