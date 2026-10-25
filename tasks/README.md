@@ -62,7 +62,7 @@ aquí y se arrancan con `/nova-start`.
 | NUTRI-016 | Check-in paso a paso y resultado del ajuste | mobile | 🟠 media | ✅ hecho (PR #18) · [done/](done/NUTRI-016-rediseno-checkin.md) |
 | NUTRI-017 | Rediseño de Progreso y Perfil | mobile | 🟠 media | 📋 pendiente |
 | NUTRI-018 | Rediseño de bienvenida, login y onboarding | mobile | 🟠 media | ✅ hecho (PR #20) · [done/](done/NUTRI-018-rediseno-onboarding.md) |
-| NUTRI-020 | Rediseño visual del backoffice (+ buscador) | backend | 🟠 media | 📋 pendiente |
+| NUTRI-020 | Rediseño visual del backoffice (+ buscador) | backend | 🟠 media | ✅ hecho (PR #22) · [done/](done/NUTRI-020-rediseno-backoffice.md) |
 | **2 · Funcionalidades para una demo completa** | | | | |
 | NUTRI-021 | Cerrar el bucle semanal: aplicar el ajuste y generar la semana siguiente | backend+mobile | 🔴 crítica | 📋 pendiente |
 | NUTRI-022 | Respetar dieta y alergias en el generador | backend | 🔴 alta | 📋 pendiente |
@@ -102,23 +102,23 @@ aparcado (pagos, legal, stores…). No se lanza a público sin el bloque legal.
 Diseño de referencia y tokens en
 `docs/08-diseno/diseno-y-ux.md §Sistema visual claro` (incluye el enlace al canvas).
 
-**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~011~~ · ~~012~~ · ~~013~~ · ~~014~~ · ~~015~~ · ~~016~~ · ~~017~~ · ~~018~~ · ~~019~~ (PRs #1-#20).
+**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~011~~ · ~~012~~ · ~~013~~ · ~~014~~ · ~~015~~ · ~~016~~ · ~~017~~ · ~~018~~ · ~~019~~ · ~~020~~ (PRs #1-#22).
 
-### 1 · Nuevo UX (por número; `‖` = puede ir en paralelo)
+### 1 · Nuevo UX — **bloque completo**
 1. ~~**NUTRI-010** — sistema de diseño en la app.~~ ‖ ~~**NUTRI-011** — imágenes del catálogo.~~
 2. ~~**NUTRI-014** — pantalla Hoy.~~ ~~**NUTRI-015** — entreno y comida del día.~~
 3. ~~**NUTRI-016** — check-in paso a paso.~~
 4. ~~**NUTRI-017** — progreso y perfil.~~
 5. ~~**NUTRI-018** — onboarding.~~
-6. **NUTRI-020** — backoffice. 🚧 en curso (falta buscador global y resto de vistas) **← siguiente**
-5. **NUTRI-018** — bienvenida y onboarding. ‖ **NUTRI-020** — backoffice.
+6. ~~**NUTRI-020** — backoffice (sistema visual + buscador global).~~
 
 Las pantallas usan los datos que ya existen; lo que pide funcionalidad nueva
 (estado "hecho", racha, día real del plan…) se pinta solo si existe y se
-completa en el bloque 2.
+completa en el bloque 2. **Siguiente: bloque 2** (demo completa), empezando
+por NUTRI-021.
 
 ### 2 · Funcionalidades para una demo completa
-5. **NUTRI-021** — cerrar el bucle semanal (hoy el ajuste del check-in no se aplica).
+5. **NUTRI-021** — cerrar el bucle semanal (hoy el ajuste del check-in no se aplica). **← siguiente**
 6. **NUTRI-022** — dieta y alergias. ‖ **NUTRI-023** — día real del plan + horario de comidas.
 7. **NUTRI-024** — marcar como hecho → **NUTRI-025** — racha y cumplimiento.
 8. **NUTRI-026** — detalle de receta/ejercicio. ‖ **NUTRI-027** — ampliar catálogo.
