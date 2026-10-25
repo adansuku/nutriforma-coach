@@ -19,7 +19,7 @@ module Backoffice
     def create
       @food = Food.new(food_params)
       if @food.save
-        redirect_to backoffice_foods_path, notice: "Alimento creado."
+        redirect_to backoffice_foods_path, notice: t("backoffice.foods.created")
       else
         render :new, status: :unprocessable_entity
       end
@@ -27,7 +27,7 @@ module Backoffice
 
     def update
       if @food.update(food_params)
-        redirect_to backoffice_foods_path, notice: "Alimento actualizado."
+        redirect_to backoffice_foods_path, notice: t("backoffice.foods.updated")
       else
         render :edit, status: :unprocessable_entity
       end
@@ -35,7 +35,7 @@ module Backoffice
 
     def destroy
       @food.destroy
-      redirect_to backoffice_foods_path, notice: "Alimento eliminado."
+      redirect_to backoffice_foods_path, notice: t("backoffice.foods.destroyed")
     end
 
     private

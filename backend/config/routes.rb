@@ -30,6 +30,7 @@ Rails.application.routes.draw do
       patch :subscription, on: :member
     end
     get "ai_review", to: "ai_review#index"
+    get "search", to: "search#index"
   end
 
   # API pública de la app (contrato en docs/03-api). Versionada bajo /v1.

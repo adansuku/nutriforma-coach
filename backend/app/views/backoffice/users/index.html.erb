@@ -1,33 +1,33 @@
-<% content_for :title, "Usuarios · Nutriforma" %>
+<% content_for :title, t("backoffice.users.title") %>
 
 <%= render "backoffice/shared/flash" %>
 
 <header class="mb-8">
-  <h1 class="text-[40px] font-extrabold tracking-tight">Usuarios</h1>
-  <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-mute)">
-    Personas que usan la app · gestiona suscripciones y da soporte
+  <h1 class="text-[40px] font-extrabold tracking-tight"><%= t("backoffice.users.heading") %></h1>
+  <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-muted)">
+    <%= t("backoffice.users.subtitle") %>
   </p>
 </header>
 
-<div class="bg-white rounded-[20px] overflow-hidden" style="box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)">
+<div class="bg-white rounded-[20px] overflow-hidden" style="border: 1px solid var(--color-border)">
   <table class="w-full text-[14px]">
     <thead>
-      <tr style="color: var(--color-ink-mute)" class="text-left text-[12px] font-bold uppercase tracking-wide">
-        <th class="px-5 py-4">Usuario</th>
-        <th class="px-3 py-4">Email</th>
-        <th class="px-3 py-4">Suscripción</th>
-        <th class="px-3 py-4">Alta</th>
+      <tr style="color: var(--color-ink-muted)" class="text-left text-[12px] font-bold uppercase tracking-wide">
+        <th class="px-5 py-4"><%= t("backoffice.users.table.user") %></th>
+        <th class="px-3 py-4"><%= t("backoffice.users.table.email") %></th>
+        <th class="px-3 py-4"><%= t("backoffice.users.table.subscription") %></th>
+        <th class="px-3 py-4"><%= t("backoffice.users.table.joined_at") %></th>
       </tr>
     </thead>
     <tbody>
       <% @users.each do |user| %>
-        <tr class="border-t transition hover:bg-[var(--color-inset)]" style="border-color: var(--color-hair)">
+        <tr class="border-t transition hover:bg-[var(--color-surface)]" style="border-color: var(--color-border)">
           <td class="px-5 py-3.5 font-semibold">
-            <%= link_to user.name.presence || "—", backoffice_user_path(user), class: "hover:underline" %>
+            <%= link_to user.name.presence || t("backoffice.shared.none"), backoffice_user_path(user), class: "hover:underline" %>
           </td>
-          <td class="px-3 py-3.5" style="color: var(--color-ink-soft)"><%= user.email %></td>
+          <td class="px-3 py-3.5" style="color: var(--color-ink-muted)"><%= user.email %></td>
           <td class="px-3 py-3.5"><%= render "backoffice/shared/subscription_badge", subscription: user.subscription %></td>
-          <td class="px-3 py-3.5 tabular-nums" style="color: var(--color-ink-mute)"><%= l(user.created_at.to_date, format: :long) rescue user.created_at.to_date %></td>
+          <td class="px-3 py-3.5 tabular-nums" style="color: var(--color-ink-muted)"><%= l(user.created_at.to_date, format: :long) rescue user.created_at.to_date %></td>
         </tr>
       <% end %>
     </tbody>

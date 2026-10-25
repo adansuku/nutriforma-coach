@@ -17,9 +17,9 @@ module Backoffice
     def subscription
       authorize @user, policy_class: AdminPolicy
       if @user.update(subscription: params.require(:user).require(:subscription))
-        redirect_to backoffice_user_path(@user), notice: "Suscripción actualizada."
+        redirect_to backoffice_user_path(@user), notice: t("backoffice.users.subscription_updated")
       else
-        redirect_to backoffice_user_path(@user), alert: "No se pudo actualizar."
+        redirect_to backoffice_user_path(@user), alert: t("backoffice.users.subscription_update_failed")
       end
     end
 

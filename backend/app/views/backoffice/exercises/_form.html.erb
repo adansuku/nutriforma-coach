@@ -1,84 +1,100 @@
-<% field = "w-full px-4 py-3 rounded-xl text-[15px] outline-none focus:ring-2"
+<% field = "w-full px-4 py-3 rounded-xl text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)]"
    wrap = "flex flex-col gap-1.5"; label = "text-[13px] font-semibold"
-   si = "background: var(--color-inset); color: var(--color-ink)"
-   card = "bg-white rounded-[22px] p-7 mb-5"; card_sh = "box-shadow: 0 12px 30px -14px rgba(23,35,27,.16)" %>
+   si = "background: var(--color-surface); color: var(--color-ink)"
+   card = "bg-white rounded-[22px] p-7 mb-5"; card_sh = "border: 1px solid var(--color-border)" %>
 
 <%= form_with model: [:backoffice, exercise], class: "max-w-3xl" do |f| %>
   <% if exercise.errors.any? %>
-    <div class="mb-5 px-4 py-3 rounded-2xl text-[14px] font-semibold" style="background: var(--color-draft-soft); color: var(--color-draft)">
+    <div class="mb-5 px-4 py-3 rounded-2xl text-[14px] font-semibold" style="background: var(--color-draft-bg); color: var(--color-draft-text)">
       <%= exercise.errors.full_messages.to_sentence %>
     </div>
   <% end %>
 
   <div class="<%= card %>" style="<%= card_sh %>">
     <div class="<%= wrap %> mb-5">
-      <%= f.label :name, "Nombre", class: label %>
-      <%= f.text_field :name, class: field, style: si, placeholder: "p. ej. Sentadilla goblet" %>
+      <%= f.label :name, t("backoffice.exercises.form.name"), class: label %>
+      <%= f.text_field :name, class: field, style: si, placeholder: t("backoffice.exercises.form.name_placeholder") %>
     </div>
     <div class="grid grid-cols-2 gap-4 mb-4">
       <div class="<%= wrap %>">
-        <%= f.label :image_url, "URL de la imagen", class: label %>
+        <%= f.label :image_url, t("backoffice.exercises.form.image_url"), class: label %>
         <%= f.text_field :image_url, class: field, style: si, placeholder: "https://…" %>
       </div>
       <div class="<%= wrap %>">
-        <%= f.label :video_url, "URL del vídeo", class: label %>
+        <%= f.label :video_url, t("backoffice.exercises.form.video_url"), class: label %>
         <%= f.text_field :video_url, class: field, style: si, placeholder: "https://…" %>
       </div>
     </div>
     <div class="grid grid-cols-2 gap-4 mb-4">
       <div class="<%= wrap %>">
-        <%= f.label :image_origin, "Origen de la imagen", class: label %>
+        <%= f.label :image_origin, t("backoffice.exercises.form.image_origin"), class: label %>
         <%= f.select :image_origin,
-              [["Banco (Unsplash)", "stock"], ["Propia", "own"], ["IA", "ai"]],
-              { include_blank: "Sin imagen" }, class: field, style: si %>
+              [[t("backoffice.exercises.form.image_origin_stock"), "stock"],
+               [t("backoffice.exercises.form.image_origin_own"), "own"],
+               [t("backoffice.exercises.form.image_origin_ai"), "ai"]],
+              { include_blank: t("backoffice.shared.no_image") }, class: field, style: si %>
       </div>
       <div class="<%= wrap %>">
-        <%= f.label :image_credit, "Crédito", class: label %>
+        <%= f.label :image_credit, t("backoffice.exercises.form.image_credit"), class: label %>
         <%= f.text_field :image_credit, class: field, style: si, placeholder: "Unsplash" %>
       </div>
     </div>
     <div class="<%= wrap %>">
-      <span class="<%= label %>">Vista previa</span>
+      <span class="<%= label %>"><%= t("backoffice.shared.preview") %></span>
       <%= image_tag(exercise.image_url.presence || "/images/catalog-placeholder.svg",
             class: "w-full aspect-video object-cover rounded-xl",
-            alt: exercise.image_url.present? ? "" : "Sin imagen") %>
+            alt: exercise.image_url.present? ? "" : t("backoffice.shared.no_image")) %>
     </div>
   </div>
 
   <div class="<%= card %>" style="<%= card_sh %>">
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
       <div class="<%= wrap %>">
-        <%= f.label :type, "Tipo", class: label %>
-        <%= f.select :type, [["Fuerza","strength"],["Cardio","cardio"],["Movilidad","mobility"]], { include_blank: "—" }, class: field, style: si %>
+        <%= f.label :type, t("backoffice.exercises.form.type"), class: label %>
+        <%= f.select :type, [[t("backoffice.exercises.form.type_strength"),"strength"],
+                              [t("backoffice.exercises.form.type_cardio"),"cardio"],
+                              [t("backoffice.exercises.form.type_mobility"),"mobility"]],
+              { include_blank: t("backoffice.shared.none") }, class: field, style: si %>
       </div>
       <div class="<%= wrap %>">
-        <%= f.label :sport, "Deporte", class: label %>
-        <%= f.select :sport, [["Trail","trail"],["Asfalto","road"],["Fuerza","strength"],["General","general"]], { include_blank: "—" }, class: field, style: si %>
+        <%= f.label :sport, t("backoffice.exercises.form.sport"), class: label %>
+        <%= f.select :sport, [[t("backoffice.exercises.form.sport_trail"),"trail"],
+                               [t("backoffice.exercises.form.sport_road"),"road"],
+                               [t("backoffice.exercises.form.sport_strength"),"strength"],
+                               [t("backoffice.exercises.form.sport_general"),"general"]],
+              { include_blank: t("backoffice.shared.none") }, class: field, style: si %>
       </div>
       <div class="<%= wrap %>">
-        <%= f.label :level, "Nivel", class: label %>
-        <%= f.select :level, [["Principiante","beginner"],["Intermedio","intermediate"],["Avanzado","advanced"]], { include_blank: "—" }, class: field, style: si %>
+        <%= f.label :level, t("backoffice.exercises.form.level"), class: label %>
+        <%= f.select :level, [[t("backoffice.exercises.form.level_beginner"),"beginner"],
+                                [t("backoffice.exercises.form.level_intermediate"),"intermediate"],
+                                [t("backoffice.exercises.form.level_advanced"),"advanced"]],
+              { include_blank: t("backoffice.shared.none") }, class: field, style: si %>
       </div>
       <div class="<%= wrap %>">
-        <%= f.label :equipment, "Material", class: label %>
-        <%= f.select :equipment, [["Casa","home"],["Gimnasio","gym"]], { include_blank: "—" }, class: field, style: si %>
+        <%= f.label :equipment, t("backoffice.exercises.form.equipment"), class: label %>
+        <%= f.select :equipment, [[t("backoffice.exercises.form.equipment_home"),"home"],
+                                    [t("backoffice.exercises.form.equipment_gym"),"gym"]],
+              { include_blank: t("backoffice.shared.none") }, class: field, style: si %>
       </div>
     </div>
     <div class="<%= wrap %> mt-4">
-      <%= f.label :muscle_group, "Grupo muscular / patrón", class: label %>
-      <%= f.text_field :muscle_group, class: field, style: si, placeholder: "p. ej. pierna, empuje" %>
+      <%= f.label :muscle_group, t("backoffice.exercises.form.muscle_group"), class: label %>
+      <%= f.text_field :muscle_group, class: field, style: si, placeholder: t("backoffice.exercises.form.muscle_group_placeholder") %>
     </div>
   </div>
 
   <div class="<%= card %>" style="<%= card_sh %>">
     <div class="<%= wrap %>">
-      <%= f.label :status, "Estado", class: label %>
-      <%= f.select :status, [["Borrador","draft"],["Publicado","published"]], {}, class: field, style: si %>
+      <%= f.label :status, t("backoffice.exercises.form.status"), class: label %>
+      <%= f.select :status, [[t("backoffice.exercises.form.status_draft"),"draft"],
+                              [t("backoffice.exercises.form.status_published"),"published"]],
+            {}, class: field, style: si %>
     </div>
   </div>
 
   <div class="flex items-center gap-3">
-    <%= f.submit exercise.new_record? ? "Crear ejercicio" : "Guardar cambios", class: "btn-primary border-0" %>
-    <%= link_to "Cancelar", backoffice_exercises_path, class: "px-5 py-3 rounded-full font-semibold text-[15px]", style: "background: var(--color-inset); color: var(--color-ink-soft)" %>
+    <%= f.submit exercise.new_record? ? t("backoffice.exercises.form.create") : t("backoffice.exercises.form.save"), class: "btn-primary border-0" %>
+    <%= link_to t("backoffice.shared.cancel"), backoffice_exercises_path, class: "px-5 py-3 rounded-full font-semibold text-[15px]", style: "background: var(--color-surface); color: var(--color-ink-muted)" %>
   </div>
 <% end %>
