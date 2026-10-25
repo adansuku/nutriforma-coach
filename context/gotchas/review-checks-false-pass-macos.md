@@ -19,5 +19,5 @@ Dos causas:
 - Lint/test/typecheck: correrlos **dentro de `mobile/`** (`npm run typecheck`,
   `npm run lint`, `npm test`), no en la raíz.
 
-Arreglo del propio script pendiente en **NUTRI-024** (reparar CI/tooling).
+Arreglo del propio script pendiente (reparar CI/tooling) — sin ticket asignado todavía; el NUTRI-024 que se citaba aquí nunca llegó a crearse y ese número es hoy otro ticket.
 Descubierto revisando NUTRI-019.

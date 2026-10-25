@@ -1,4 +1,4 @@
-# NUTRI-017: Disclaimers médicos y textos legales en la app
+# NUTRI-035: Disclaimers médicos y textos legales en la app
 
 - **Área:** mobile · **Tipo de rama:** `feature`
 - **Prioridad:** 🔴 alta (**bloquea el lanzamiento**; protección legal)
@@ -36,7 +36,7 @@ estén accesibles en todo momento.
 
 ## Decisiones cerradas
 - El disclaimer es **texto por i18n**, no hardcodeado (regla de `CLAUDE.md`).
-- Aceptación del disclaimer se registra junto al consentimiento GDPR (NUTRI-016).
+- Aceptación del disclaimer se registra junto al consentimiento GDPR (NUTRI-034).
 
 ## Criterios de aceptación
 - El disclaimer médico aparece en onboarding y es accesible después.
@@ -45,4 +45,4 @@ estén accesibles en todo momento.
 
 ## Referencias
 - `docs/06-microbiota/enfoque-microbiota.md` (§ línea roja, disclaimer sugerido).
-- Depende de coordinar con NUTRI-016 (consentimiento) y NUTRI-001 (onboarding, ya hecho).
+- Depende de coordinar con NUTRI-034 (consentimiento) y NUTRI-001 (onboarding, ya hecho).

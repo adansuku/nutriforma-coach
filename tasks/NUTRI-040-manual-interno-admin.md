@@ -1,4 +1,4 @@
-# NUTRI-014: Manual interno en el panel de administración
+# NUTRI-040: Manual interno en el panel de administración
 
 - **Área:** backend · **Tipo de rama:** `feature`
 - **Prioridad:** 🟡 baja

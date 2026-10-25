@@ -1,4 +1,4 @@
-# NUTRI-021: Build y publicación en stores (EAS)
+# NUTRI-037: Build y publicación en stores (EAS)
 
 - **Área:** mobile / infraestructura · **Tipo de rama:** `chore`
 - **Prioridad:** 🟡 baja-media (es el paso final para "sacar el MVP")
@@ -21,9 +21,9 @@ Tener builds de producción firmados y el camino a las stores trazado.
 - Configurar **EAS Build** (`eas.json`) con perfiles dev/preview/production.
 - `app.json`: bundle identifier iOS + package Android, versión, permisos
   (notificaciones), orientación, splash e icono definitivos.
-- Apuntar la app a la **API de producción** (URL de NUTRI-015 / Kamal).
+- Apuntar la app a la **API de producción** (URL de NUTRI-031 / Kamal).
 - EAS Submit para subir a las stores.
-- Checklist de store: privacidad (NUTRI-016), disclaimers (NUTRI-017), capturas.
+- Checklist de store: privacidad (NUTRI-034), disclaimers (NUTRI-035), capturas.
 
 ### Fuera
 - Estrategia de pagos IAP vs Stripe web (ya decidido en `docs/04-stack`: Stripe
@@ -39,8 +39,8 @@ Tener builds de producción firmados y el camino a las stores trazado.
 - Assets y metadatos de store completos.
 
 ## Dependencias
-- NUTRI-015 (backend en producción con Kamal) — la app necesita una URL estable.
-- NUTRI-016 y NUTRI-017 (privacidad y disclaimers) — las stores los exigen.
+- NUTRI-031 (backend en producción con Kamal) — la app necesita una URL estable.
+- NUTRI-034 y NUTRI-035 (privacidad y disclaimers) — las stores los exigen.
 
 ## Referencias
 - `docs/04-stack/stack-tecnologico.md` (Expo/EAS, comisiones de stores).

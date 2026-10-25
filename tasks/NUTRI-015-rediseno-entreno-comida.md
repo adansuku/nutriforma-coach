@@ -1,7 +1,7 @@
-# NUTRI-027: Detalle de entreno y comida del día (rediseño + cambio)
+# NUTRI-015: Detalle de entreno y comida del día (rediseño + cambio)
 
 - **Área:** mobile · **Tipo de rama:** `refactor`
-- **Prioridad:** 🟠 media · **Depende de:** NUTRI-024, NUTRI-026
+- **Prioridad:** 🟠 media · **Depende de:** NUTRI-010, NUTRI-014
 
 ## Problema
 
@@ -23,7 +23,7 @@ visual, con fotos y opciones grandes.
   descanso en texto llano, botón "Cambiar" por ejercicio, consejo visible
   ("¿Te molesta algo? Toca Cambiar").
 - **Comida de hoy**: anillo de kcal + barras de Proteína / Hidratos / Grasas
-  con nombre completo, selector de día L–D (NUTRI-031), tarjetas de comida con
+  con nombre completo, selector de día L–D (solo con NUTRI-023; hasta entonces, el día actual del plan), tarjetas de comida con
   foto, kcal, proteína y etiquetas de microbiota (`recipes.tags`), botones "Ver
   receta" y "Cambiar".
 - **Cambiar** (ejercicio o comida): panel/hoja con alternativas como tarjetas
@@ -32,8 +32,8 @@ visual, con fotos y opciones grandes.
 - Tests: abrir/cerrar cambio, elegir alternativa y motivo, refresco tras confirmar.
 
 ### Fuera
-- Marcar ejercicios/comidas como hechos (NUTRI-032) — se integra cuando exista.
-- Pantalla de receta/ejercicio completa (NUTRI-034); "Ver receta" navega allí cuando exista.
+- Marcar ejercicios/comidas como hechos (NUTRI-024) — se integra cuando exista.
+- Pantalla de receta/ejercicio completa (NUTRI-026); "Ver receta" navega allí cuando exista.
 
 ## Criterios de aceptación
 - Se puede cambiar un ejercicio y una comida con un máximo de 3 toques + confirmar.

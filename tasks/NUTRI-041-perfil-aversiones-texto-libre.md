@@ -1,4 +1,4 @@
-# NUTRI-022: Perfil — aversiones alimentarias en texto libre
+# NUTRI-041: Perfil — aversiones alimentarias en texto libre
 
 - **Área:** backend+mobile · **Tipo de rama:** `feature`
 - **Prioridad:** 🟡 baja

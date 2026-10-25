@@ -1,7 +1,7 @@
-# NUTRI-028: Check-in paso a paso y resultado del ajuste
+# NUTRI-016: Check-in paso a paso y resultado del ajuste
 
 - **Área:** mobile · **Tipo de rama:** `refactor`
-- **Prioridad:** 🟠 media · **Depende de:** NUTRI-024
+- **Prioridad:** 🟠 media · **Depende de:** NUTRI-010
 
 ## Problema
 
@@ -33,7 +33,7 @@ ajuste en lenguaje llano.
 
 ### Fuera
 - Cambiar la semántica de las escalas (pendiente del socio experto, §5.5).
-- Recordatorio push (NUTRI-020).
+- Recordatorio push (NUTRI-038).
 
 ## Criterios de aceptación
 - El check-in completo cabe en ≤ 6 pantallas y se puede hacer sin teclado (salvo notas).

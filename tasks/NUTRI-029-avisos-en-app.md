@@ -1,7 +1,7 @@
-# NUTRI-038: Avisos dentro de la app
+# NUTRI-029: Avisos dentro de la app
 
 - **Área:** backend+mobile · **Tipo de rama:** `feature`
-- **Prioridad:** 🟡 baja-media · **Depende de:** NUTRI-024 · **Relacionado:** NUTRI-020 (push)
+- **Prioridad:** 🟡 baja-media · **Depende de:** NUTRI-010 · **Relacionado:** NUTRI-038 (push)
 
 ## Problema
 
@@ -25,7 +25,7 @@ usuario no active las notificaciones push.
 - API: listar, marcar leído/todos leídos (Pundit).
 - Mobile: campana con contador en Hoy → pantalla "Avisos" con filas grandes que
   llevan al sitio correspondiente (check-in, plan, progreso).
-- Si NUTRI-020 existe, la push y el aviso comparten origen (no duplicar lógica).
+- Si NUTRI-038 existe, la push y el aviso comparten origen (no duplicar lógica).
 - Tests: generación de avisos, API, pantalla.
 
 ### Fuera

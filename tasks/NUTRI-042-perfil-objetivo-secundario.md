@@ -1,4 +1,4 @@
-# NUTRI-023: Perfil — objetivo secundario / prueba física específica
+# NUTRI-042: Perfil — objetivo secundario / prueba física específica
 
 - **Área:** backend+mobile · **Tipo de rama:** `feature`
 - **Prioridad:** 🟡 baja

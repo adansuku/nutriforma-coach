@@ -1,4 +1,4 @@
-# NUTRI-018: Recuperación de contraseña
+# NUTRI-033: Recuperación de contraseña
 
 - **Área:** backend + mobile · **Tipo de rama:** `feature`
 - **Prioridad:** 🔴 alta (sin esto, olvidar la contraseña = perder la cuenta)

@@ -1,7 +1,7 @@
-# NUTRI-037: Objetivo con fecha en la app
+# NUTRI-028: Objetivo con fecha en la app
 
 - **Área:** mobile · **Tipo de rama:** `feature`
-- **Prioridad:** 🟠 media · **Depende de:** NUTRI-013, NUTRI-024
+- **Prioridad:** 🟠 media · **Depende de:** NUTRI-013, NUTRI-010
 
 ## Problema
 

@@ -37,7 +37,7 @@ dispositivo físico, sin editar código a mano.
 - Test del resolutor (encaja con NUTRI-003).
 
 ### Fuera
-- URLs de staging/producción reales — llegan con NUTRI-015 (Kamal).
+- URLs de staging/producción reales — llegan con NUTRI-031 (Kamal).
 
 ## Criterios de aceptación
 - La app conecta desde: Expo web, simulador iOS, emulador Android y móvil físico

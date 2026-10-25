@@ -1,7 +1,7 @@
-# NUTRI-034: Detalle de receta y de ejercicio en la app
+# NUTRI-026: Detalle de receta y de ejercicio en la app
 
 - **Área:** mobile (+ backend si falta algún campo) · **Tipo de rama:** `feature`
-- **Prioridad:** 🟠 media · **Depende de:** NUTRI-024
+- **Prioridad:** 🟠 media · **Depende de:** NUTRI-010
 
 ## Problema
 
@@ -19,7 +19,7 @@ Pantallas de detalle de receta y de ejercicio, sencillas y legibles.
 ### Dentro
 - **Receta**: foto, kcal y macros por ración, ingredientes con cantidades
   (ajustadas a `meals.servings`), pasos numerados en texto grande, etiquetas
-  de microbiota, botón "Cambiar" (reutiliza NUTRI-027).
+  de microbiota, botón "Cambiar" (reutiliza NUTRI-015).
 - **Ejercicio**: imagen/vídeo, grupo muscular, material, cómo se hace en pasos
   cortos, series/reps de hoy, botón "Cambiar".
 - Verificar que el serializer de detalle devuelve ingredientes e instrucciones;

@@ -1,7 +1,7 @@
-# NUTRI-032: Marcar como hecho (entreno, ejercicios y comidas)
+# NUTRI-024: Marcar como hecho (entreno, ejercicios y comidas)
 
 - **Área:** backend+mobile · **Tipo de rama:** `feature`
-- **Prioridad:** 🟠 media · **Depende de:** NUTRI-031
+- **Prioridad:** 🟠 media · **Depende de:** NUTRI-023
 
 ## Problema
 
@@ -10,7 +10,7 @@ comida. El diseño nuevo se apoya en ese gesto ("Tu día", ejercicios con check,
 "Siguiente: Zancada atrás") y además es el dato que hoy falta para:
 - pre-rellenar `workouts_done` y el cumplimiento en el check-in (hoy el usuario
   lo estima de memoria),
-- calcular racha y cumplimiento semanal (NUTRI-033),
+- calcular racha y cumplimiento semanal (NUTRI-025),
 - dar al MVP 3 (IA) una señal de adherencia real.
 
 ## Objetivo
@@ -36,7 +36,7 @@ Registrar "hecho" en ejercicios, sesiones y comidas del plan, desde la app.
 - Tests: modelo, request specs, policy, pantalla.
 
 ### Fuera
-- Racha y estadísticas (NUTRI-033).
+- Racha y estadísticas (NUTRI-025).
 - Registrar cantidades reales comidas (porciones) — fuera del MVP 1.
 
 ## Criterios de aceptación

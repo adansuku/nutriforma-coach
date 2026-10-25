@@ -58,11 +58,11 @@ De `stack-tecnologico.md §57-70`, `diseno-y-ux.md` y `CLAUDE.md`:
 - Texto-a-imagen (**proveedor por decidir** — Claude NO), plantilla de marca:
   prompt base fijo + parámetros por ítem, entran como `draft` y se revisan.
 - Campo ya existente: `image_url` en `recipes` y `exercises` (verificado
-  2026-10-25). NUTRI-035 fija el formato/encuadre y el registro de origen de
+  2026-10-25). NUTRI-011 fija el formato/encuadre y el registro de origen de
   imagen con imágenes provisionales; las de IA reutilizan ese mismo campo y
   flujo (borrador → revisión → publicado), sin migración nueva.
 - La cola `Backoffice::AiReviewController` ya existe como placeholder (lista
-  borradores con `ai_origin`); NUTRI-030 le da el diseño nuevo.
+  borradores con `ai_origin`); NUTRI-020 le da el diseño nuevo.
 - Plantilla visual: `docs/08-diseno/` (pendiente de definir estilo/encuadre).
 - **Bloqueada** hasta decidir proveedor de imágenes y cerrar la plantilla.
 

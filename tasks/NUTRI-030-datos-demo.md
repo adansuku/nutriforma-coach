@@ -1,7 +1,7 @@
-# NUTRI-036: Usuario y datos de demo listos para enseñar
+# NUTRI-030: Usuario y datos de demo listos para enseñar
 
 - **Área:** backend · **Tipo de rama:** `chore`
-- **Prioridad:** 🔴 alta para enseñar el producto · **Depende de:** NUTRI-035 (imágenes) · **Se completa con:** NUTRI-031/032/033 y NUTRI-037
+- **Prioridad:** 🔴 alta para enseñar el producto · **Depende de:** NUTRI-011 (imágenes) · **Se completa con:** NUTRI-023/024/025 y NUTRI-028
 
 ## Problema
 
@@ -25,8 +25,8 @@ fecha y racha.
   ningún otro dato.
 - Generar el plan con el motor real (no filas inventadas a mano) y simular
   semanas pasadas: check-ins → ajustes, medidas con tendencia creíble,
-  cumplimiento marcado (cuando NUTRI-032 exista), objetivo con fecha (cuando
-  NUTRI-013/037 existan) y alguna sustitución.
+  cumplimiento marcado (cuando NUTRI-024 exista), objetivo con fecha (cuando
+  NUTRI-028 exista) y alguna sustitución.
 - Solo en `development`/`staging`; bloqueado en `production`.
 - Spec que comprueba que la tarea es idempotente y que no toca otros usuarios.
 

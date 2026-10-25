@@ -1,4 +1,4 @@
-# NUTRI-039: Cerrar el bucle semanal — aplicar el ajuste y generar la semana siguiente
+# NUTRI-021: Cerrar el bucle semanal — aplicar el ajuste y generar la semana siguiente
 
 - **Área:** backend+mobile · **Tipo de rama:** `feature`
 - **Prioridad:** 🔴 crítica (sin esto la promesa "se ajusta cada semana" no se cumple)
@@ -34,8 +34,8 @@ acumulado, y la app la muestra sin que el usuario tenga que hacer nada.
   nueva o eliminada (R11 debe aplicarse sin esperar al check-in). Acción
   "Regenerar mi plan" en Perfil.
 - Semana caducada sin check-in: mantener el último plan y avisar (se coordina
-  con NUTRI-031), no generar a ciegas.
-- Mobile: tras enviar el check-in, el resultado (NUTRI-028) enlaza a la semana
+  con NUTRI-023), no generar a ciegas.
+- Mobile: tras enviar el check-in, el resultado (NUTRI-016) enlaza a la semana
   nueva; Hoy carga el plan activo más reciente.
 - Specs exhaustivas: ajustes acumulados, suelos de kcal, sin ajuste, lesión
   nueva, idempotencia (doble envío no crea dos semanas).

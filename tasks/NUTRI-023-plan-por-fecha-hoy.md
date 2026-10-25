@@ -1,4 +1,4 @@
-# NUTRI-031: Plan por fecha — "hoy" real y selector de días
+# NUTRI-023: Plan por fecha — "hoy" real y selector de días
 
 - **Área:** backend+mobile · **Tipo de rama:** `feature`
 - **Prioridad:** 🔴 alta (sin esto, "Hoy" enseña siempre el día 1)
@@ -35,7 +35,7 @@ pueda consultar otro día de la semana.
 - Tests: request specs (backend) + tests de pantalla (mobile) con fechas fijas.
 
 ### Fuera
-- Rediseño visual de Hoy (NUTRI-026) — este ticket solo aporta el dato correcto.
+- Rediseño visual de Hoy (NUTRI-014) — este ticket solo aporta el dato correcto.
 
 ## Criterios de aceptación
 - El miércoles la app muestra el día del plan que corresponde al miércoles.

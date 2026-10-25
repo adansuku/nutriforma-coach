@@ -1,4 +1,4 @@
-# NUTRI-016: GDPR — borrar cuenta, exportar datos, consentimiento
+# NUTRI-034: GDPR — borrar cuenta, exportar datos, consentimiento
 
 - **Área:** backend + mobile · **Tipo de rama:** `feature`
 - **Prioridad:** 🔴 alta (**bloquea el lanzamiento en la UE**)

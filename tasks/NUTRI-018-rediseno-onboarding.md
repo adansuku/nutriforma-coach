@@ -1,7 +1,7 @@
-# NUTRI-025: Rediseño de bienvenida, login y onboarding
+# NUTRI-018: Rediseño de bienvenida, login y onboarding
 
 - **Área:** mobile · **Tipo de rama:** `refactor`
-- **Prioridad:** 🟠 media · **Depende de:** NUTRI-024
+- **Prioridad:** 🟠 media · **Depende de:** NUTRI-010
 
 ## Problema
 
@@ -31,8 +31,8 @@ pantalla** con barra de pasos.
 - Tests: navegación entre pasos, "Continuar" bloqueado sin respuesta, envío final.
 
 ### Fuera
-- Nuevos campos del perfil (NUTRI-022/023, épica MVP1).
-- Recuperar contraseña (NUTRI-018).
+- Nuevos campos del perfil (NUTRI-041/042, épica MVP1).
+- Recuperar contraseña (NUTRI-033).
 
 ## Criterios de aceptación
 - El onboarding muestra una pregunta por pantalla con progreso visible.

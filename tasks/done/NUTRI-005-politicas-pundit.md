@@ -36,7 +36,7 @@ como base.
 ### Fuera
 - Rol `entrenador` (MVP 4).
 - Gating de funcionalidad por `subscription` a nivel producto — decidir antes
-  qué es free vs pro vs elite (ver NUTRI-010).
+  qué es free vs pro vs elite (ver NUTRI-036).
 
 ## Criterios de aceptación
 - Un usuario no puede leer ni modificar recursos de otro (test que lo demuestre).

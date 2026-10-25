@@ -1,4 +1,4 @@
-# NUTRI-020: Notificaciones push — recordatorio de check-in semanal
+# NUTRI-038: Notificaciones push — recordatorio de check-in semanal
 
 - **Área:** mobile + backend · **Tipo de rama:** `feature`
 - **Prioridad:** 🟠 media (retención: el check-in es el bucle central)
@@ -21,7 +21,7 @@ Recordar al usuario, con una push semanal, que haga su check-in.
 ### Dentro
 - Permisos de notificaciones + registro del push token (Expo Notifications).
 - Guardar el token en el backend (nueva columna/tabla; migración aditiva).
-- Envío programado: job (Sidekiq — encaja con NUTRI-011) que envía la push a los
+- Envío programado: job (Sidekiq — encaja con NUTRI-039) que envía la push a los
   usuarios con plan activo que no han hecho el check-in de la semana.
 - Deep-link: la push abre directamente el check-in de la app (coordina con NUTRI-008).
 - Respetar preferencia del usuario (poder desactivarlas).

@@ -1,13 +1,13 @@
-# NUTRI-033: Racha y cumplimiento en Progreso
+# NUTRI-025: Racha y cumplimiento en Progreso
 
 - **Área:** backend+mobile · **Tipo de rama:** `feature`
-- **Prioridad:** 🟡 baja-media · **Depende de:** NUTRI-032
+- **Prioridad:** 🟡 baja-media · **Depende de:** NUTRI-024
 
 ## Problema
 
 El diseño de Hoy y Progreso muestra **racha** ("5 días cumpliendo"),
 **cumplimiento semanal** y **entrenos hechos**. Ninguno existe: no hay datos de
-cumplimiento hasta NUTRI-032 ni cálculo en `GET /progress`.
+cumplimiento hasta NUTRI-024 ni cálculo en `GET /progress`.
 
 ## Objetivo
 
@@ -22,7 +22,7 @@ Calcular y exponer esas métricas en el backend y pintarlas en la app.
 - Cálculo en un PORO/query object (racha actual, % por semana de las últimas
   8, entrenos hechos) expuesto en `GET /progress`.
 - Mobile: bloque racha en Hoy (con días L–D) y bloques de cumplimiento en
-  Progreso (NUTRI-029).
+  Progreso (NUTRI-017).
 - Tests exhaustivos del cálculo (días de descanso, semanas a medias, cambios de plan).
 
 ### Fuera

@@ -1,4 +1,4 @@
-# NUTRI-030: Rediseño visual del backoffice (sistema claro)
+# NUTRI-020: Rediseño visual del backoffice (sistema claro)
 
 - **Área:** backend (admin web, ERB + Tailwind) · **Tipo de rama:** `refactor`
 - **Prioridad:** 🟠 media · **Independiente** (puede ir en paralelo a los tickets de mobile)
@@ -37,7 +37,7 @@ legible que la app, y que cualquiera del equipo lo use sin aprendizaje.
 - Request specs de las vistas tocadas siguen verdes; foco visible en navegación por teclado.
 
 ### Fuera
-- Manual interno (NUTRI-014).
+- Manual interno (NUTRI-040).
 
 ## Criterios de aceptación
 - Cada sección del menú tiene su nombre visible.

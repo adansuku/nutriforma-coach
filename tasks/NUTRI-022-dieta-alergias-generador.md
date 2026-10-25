@@ -1,4 +1,4 @@
-# NUTRI-042: Respetar dieta y alergias en el generador de nutrición
+# NUTRI-022: Respetar dieta y alergias en el generador de nutrición
 
 - **Área:** backend · **Tipo de rama:** `feature`
 - **Prioridad:** 🔴 alta (seguridad alimentaria + credibilidad en la demo)
@@ -26,11 +26,11 @@ elegida (vegetariana, vegana, sin gluten, sin lactosa).
 - Si el catálogo filtrado no cubre un hueco, fallar de forma explícita (aviso)
   en vez de servir algo prohibido.
 - Onboarding/perfil: asegurar que el usuario puede declarar dieta y alergias
-  con opciones cerradas (coordina con NUTRI-025).
+  con opciones cerradas (coordina con NUTRI-018).
 - Specs exhaustivas por alérgeno y por dieta, incluido el caso sin cobertura.
 
 ### Fuera
-- Aversiones en texto libre (NUTRI-022).
+- Aversiones en texto libre (NUTRI-041).
 
 ## Criterios de aceptación
 - Ningún plan ni alternativa contiene un alérgeno declarado por el usuario.

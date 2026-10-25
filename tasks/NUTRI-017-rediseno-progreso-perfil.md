@@ -1,7 +1,7 @@
-# NUTRI-029: Rediseño de Progreso y Perfil
+# NUTRI-017: Rediseño de Progreso y Perfil
 
 - **Área:** mobile · **Tipo de rama:** `refactor`
-- **Prioridad:** 🟡 baja-media · **Depende de:** NUTRI-024 · **Se enriquece con:** NUTRI-013 (objetivo con fecha), NUTRI-033 (racha y cumplimiento)
+- **Prioridad:** 🟡 baja-media · **Depende de:** NUTRI-010 · **Se enriquece con:** NUTRI-028 (objetivo con fecha en la app; backend NUTRI-013 ya hecho), NUTRI-025 (racha y cumplimiento)
 
 ## Problema
 
@@ -20,15 +20,15 @@ sistema visual claro.
   tendencia limpia (línea + área suave, ejes legibles ≥ 13 px, descripción
   accesible); botón "Registrar medida".
 - Tarjeta de **objetivo** con foto y semanas restantes si existe objetivo con
-  fecha (NUTRI-013); si no, invitación a crear uno.
-- Bloques de **cumplimiento semanal**, entrenos hechos y racha **solo** si NUTRI-033 está hecho.
+  fecha (datos de NUTRI-013; creación en NUTRI-028); si no, invitación a crear uno.
+- Bloques de **cumplimiento semanal**, entrenos hechos y racha **solo** si NUTRI-025 está hecho.
 - **Perfil**: lista agrupada (Mis datos, Lesiones, Objetivo, Cuenta) con filas
   grandes de icono + texto; editar perfil y lesiones con el nuevo estilo.
 - Tests de estados (sin medidas, con medidas, con/sin objetivo).
 
 ### Fuera
 - Fotos de progreso (épica MVP1 · C3).
-- Nuevas métricas de backend (van en NUTRI-033).
+- Nuevas métricas de backend (van en NUTRI-025).
 
 ## Criterios de aceptación
 - La gráfica tiene alternativa textual accesible.

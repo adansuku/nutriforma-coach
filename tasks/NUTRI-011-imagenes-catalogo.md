@@ -1,4 +1,4 @@
-# NUTRI-035: Imágenes del catálogo (recetas y ejercicios)
+# NUTRI-011: Imágenes del catálogo (recetas y ejercicios)
 
 - **Área:** backend · **Tipo de rama:** `feature`
 - **Prioridad:** 🔴 alta (el diseño nuevo y la demo se apoyan en fotos)
@@ -26,7 +26,7 @@ el admin se comporten bien cuando falta una.
   `docs/08-diseno/diseno-y-ux.md §Imágenes de catálogo`.
 - Poblar `image_url` del seed de recetas y ejercicios.
 - Validación de formato de URL en el modelo/admin; vista previa en el formulario del admin.
-- Fallback de marca definido para `image_url` vacío (lo consumen NUTRI-026/027/030).
+- Fallback de marca definido para `image_url` vacío (lo consumen NUTRI-014/015/020).
 - **Preparado para la IA (MVP 3 · épica B+C):** a futuro la IA propondrá platos
   con foto que se guardan como borrador y el equipo marca como disponibles o no.
   El registro de origen de imagen debe distinguir stock / propia / IA y

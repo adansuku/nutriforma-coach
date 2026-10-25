@@ -1,4 +1,4 @@
-# NUTRI-011: PDF de planes + jobs de Sidekiq
+# NUTRI-039: PDF de planes + jobs de Sidekiq
 
 - **Área:** backend · **Tipo de rama:** `feature`
 - **Prioridad:** 🟡 baja

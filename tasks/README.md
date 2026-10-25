@@ -51,71 +51,82 @@ aquí y se arrancan con `/nova-start`.
 | NUTRI-007 | Seed del catálogo (alimentos, recetas, ejercicios) | backend | 🔴 alta | ✅ hecho (PR #4) · [done/](done/NUTRI-007-seed-catalogo.md) |
 | NUTRI-008 | Check-in semanal en la app móvil | mobile | 🟠 media | ✅ hecho (PR #5) · [done/](done/NUTRI-008-checkin-mobile.md) |
 | NUTRI-009 | Progreso y medidas en la app móvil | mobile | 🟠 media | ✅ hecho (PR #8) · [done/](done/NUTRI-009-progreso-medidas-mobile.md) |
-| NUTRI-010 | Suscripciones con Stripe | backend | 🟡 baja | 📋 pendiente |
-| NUTRI-011 | PDF de planes + jobs Sidekiq | backend | 🟡 baja | 📋 pendiente |
 | NUTRI-012 | Objetivo con fecha: modelo de datos | arch | 🟠 media | ✅ hecho (PR #11) · [done/](done/NUTRI-012-objetivo-fecha-datos.md) |
-| NUTRI-013 | Objetivo con fecha: fases y viabilidad | backend | 🟠 media | 📋 pendiente |
-| NUTRI-014 | Manual interno en el admin | backend | 🟡 baja | 📋 pendiente |
-| NUTRI-015 | Despliegue con Kamal (staging) | chore | 🟡 baja | 📋 pendiente |
-| NUTRI-016 | GDPR: borrar cuenta, exportar, consentimiento | backend+mobile | 🔴 alta | 📋 pendiente |
-| NUTRI-017 | Disclaimers médicos y legales en la app | mobile | 🔴 alta | 📋 pendiente |
-| NUTRI-018 | Recuperación de contraseña | backend+mobile | 🔴 alta | 📋 pendiente |
 | NUTRI-019 | Sustituir comida/ejercicio desde la app | mobile | 🟠 media | ✅ hecho (PR #10) · [done/](done/NUTRI-019-sustituciones-mobile.md) |
-| NUTRI-020 | Push: recordatorio de check-in | mobile+backend | 🟠 media | 📋 pendiente |
-| NUTRI-021 | Build y publicación en stores (EAS) | mobile/infra | 🟡 baja-media | 📋 pendiente |
-| NUTRI-022 | Perfil: aversiones alimentarias en texto libre | backend+mobile | 🟡 baja | 📋 pendiente |
-| NUTRI-023 | Perfil: objetivo secundario / prueba física específica | backend+mobile | 🟡 baja | 📋 pendiente |
-| **Rediseño claro — refactor visual** | | | | |
-| NUTRI-024 | Sistema de diseño claro en la app (tokens + componentes) | mobile | 🔴 alta | 📋 pendiente |
-| NUTRI-025 | Rediseño de bienvenida, login y onboarding | mobile | 🟠 media | 📋 pendiente |
-| NUTRI-026 | Pantalla "Hoy" (sustituye a Plan) | mobile | 🔴 alta | 📋 pendiente |
-| NUTRI-027 | Detalle de entreno y comida del día (rediseño + cambio) | mobile | 🟠 media | 📋 pendiente |
-| NUTRI-028 | Check-in paso a paso y resultado del ajuste | mobile | 🟠 media | 📋 pendiente |
-| NUTRI-029 | Rediseño de Progreso y Perfil | mobile | 🟡 baja-media | 📋 pendiente |
-| NUTRI-030 | Rediseño visual del backoffice (+ buscador) | backend | 🟠 media | 📋 pendiente |
-| **Rediseño claro — funcionalidades que pide el diseño** | | | | |
-| NUTRI-031 | Plan por fecha: "hoy" real, selector de días, horario de comidas | backend+mobile | 🔴 alta | 📋 pendiente |
-| NUTRI-032 | Marcar como hecho (entreno, ejercicios, comidas) + kcal consumidas | backend+mobile | 🟠 media | 📋 pendiente |
-| NUTRI-033 | Racha y cumplimiento en Progreso | backend+mobile | 🟡 baja-media | 📋 pendiente |
-| NUTRI-034 | Detalle de receta y de ejercicio en la app | mobile | 🟠 media | 📋 pendiente |
-| NUTRI-035 | Imágenes del catálogo (recetas y ejercicios) | backend | 🔴 alta | 📋 pendiente |
-| NUTRI-036 | Usuario y datos de demo listos para enseñar | backend | 🔴 alta | 📋 pendiente |
-| NUTRI-037 | Objetivo con fecha en la app | mobile | 🟠 media | 📋 pendiente |
-| NUTRI-038 | Avisos dentro de la app | backend+mobile | 🟡 baja-media | 📋 pendiente |
-| **Demo funcional — huecos de producto** | | | | |
-| NUTRI-039 | Cerrar el bucle semanal: aplicar el ajuste y generar la semana siguiente | backend+mobile | 🔴 crítica | 📋 pendiente |
-| NUTRI-040 | Demo accesible para clientes (web/instalable + staging) | mobile+infra | 🔴 alta | 📋 pendiente |
-| NUTRI-041 | Ampliar el catálogo para que los planes tengan variedad | backend | 🟠 media-alta | 📋 pendiente |
-| NUTRI-042 | Respetar dieta y alergias en el generador | backend | 🔴 alta | 📋 pendiente |
+| NUTRI-013 | Objetivo con fecha: fases y viabilidad | backend | 🟠 media | ✅ hecho (PR #12) · [done/](done/NUTRI-013-objetivo-fecha-fases.md) |
+| **1 · Nuevo UX — rediseño claro** | | | | |
+| NUTRI-010 | Sistema de diseño claro en la app (tokens + componentes) | mobile | 🔴 alta | 📋 pendiente |
+| NUTRI-011 | Imágenes del catálogo (recetas y ejercicios) | backend | 🔴 alta | 📋 pendiente |
+| NUTRI-014 | Pantalla "Hoy" (sustituye a Plan) | mobile | 🔴 alta | 📋 pendiente |
+| NUTRI-015 | Detalle de entreno y comida del día (rediseño + cambio) | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-016 | Check-in paso a paso y resultado del ajuste | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-017 | Rediseño de Progreso y Perfil | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-018 | Rediseño de bienvenida, login y onboarding | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-020 | Rediseño visual del backoffice (+ buscador) | backend | 🟠 media | 📋 pendiente |
+| **2 · Funcionalidades para una demo completa** | | | | |
+| NUTRI-021 | Cerrar el bucle semanal: aplicar el ajuste y generar la semana siguiente | backend+mobile | 🔴 crítica | 📋 pendiente |
+| NUTRI-022 | Respetar dieta y alergias en el generador | backend | 🔴 alta | 📋 pendiente |
+| NUTRI-023 | Plan por fecha: "hoy" real, selector de días, horario de comidas | backend+mobile | 🔴 alta | 📋 pendiente |
+| NUTRI-024 | Marcar como hecho (entreno, ejercicios, comidas) + kcal consumidas | backend+mobile | 🟠 media | 📋 pendiente |
+| NUTRI-025 | Racha y cumplimiento en Progreso | backend+mobile | 🟡 baja-media | 📋 pendiente |
+| NUTRI-026 | Detalle de receta y de ejercicio en la app | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-027 | Ampliar el catálogo para que los planes tengan variedad | backend | 🟠 media-alta | 📋 pendiente |
+| NUTRI-028 | Objetivo con fecha en la app | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-029 | Avisos dentro de la app | backend+mobile | 🟡 baja-media | 📋 pendiente |
+| NUTRI-030 | Usuario y datos de demo listos para enseñar | backend | 🔴 alta | 📋 pendiente |
+| **3 · Más adelante (aparcados)** | | | | |
+| NUTRI-031 | Despliegue con Kamal (staging) | chore | 🟡 baja | 📋 pendiente |
+| NUTRI-032 | Demo accesible para clientes (web/instalable + staging) | mobile+infra | 🟠 media | 📋 pendiente |
+| NUTRI-033 | Recuperación de contraseña | backend+mobile | 🔴 alta para lanzar | 📋 pendiente |
+| NUTRI-034 | GDPR: borrar cuenta, exportar, consentimiento | backend+mobile | 🔴 alta para lanzar | 📋 pendiente |
+| NUTRI-035 | Disclaimers médicos y legales en la app | mobile | 🔴 alta para lanzar | 📋 pendiente |
+| NUTRI-036 | Suscripciones con Stripe | backend | 🟡 baja | 📋 pendiente |
+| NUTRI-037 | Build y publicación en stores (EAS) | mobile/infra | 🟡 baja-media | 📋 pendiente |
+| NUTRI-038 | Push: recordatorio de check-in | mobile+backend | 🟡 baja-media | 📋 pendiente |
+| NUTRI-039 | PDF de planes + jobs Sidekiq | backend | 🟡 baja | 📋 pendiente |
+| NUTRI-040 | Manual interno en el admin | backend | 🟡 baja | 📋 pendiente |
+| NUTRI-041 | Perfil: aversiones alimentarias en texto libre | backend+mobile | 🟡 baja | 📋 pendiente |
+| NUTRI-042 | Perfil: objetivo secundario / prueba física específica | backend+mobile | 🟡 baja | 📋 pendiente |
+
+> **Renumeración 2026-10-25:** los pendientes se renumeraron para que el ID
+> siga el orden de ejecución (nuevo UX primero). Los hechos conservan su ID.
+> Equivalencias con la numeración anterior: 010→036, 011→039, 014→040,
+> 015→031, 016→034, 017→035, 018→033, 020→038, 021→037, 022→041, 023→042.
+> Las specs archivadas en `context/changes/archive/` citan la numeración antigua.
 
 ## Orden de ejecución recomendado
 
-Revisión 2026-10-25 (decisión de producto): **primero una demo funcional y
-vendible** — rediseño claro + todo lo que el diseño promete funcionando de
-verdad. Pagos y legal esperan a después de la demo (no se lanza a público sin
-ellos). Diseño de referencia y tokens en
+Revisión 2026-10-25 (decisión de producto): **primero el nuevo UX**, después
+las funcionalidades que hacen la demo completa y vendible, y al final lo
+aparcado (pagos, legal, stores…). No se lanza a público sin el bloque legal.
+Diseño de referencia y tokens en
 `docs/08-diseno/diseno-y-ux.md §Sistema visual claro` (incluye el enlace al canvas).
 
-**Hechos:** ~~NUTRI-004~~ · ~~003~~ · ~~007~~ · ~~008~~ · ~~002~~ · ~~005~~ · ~~009~~ · ~~006~~ · ~~019~~ · ~~012~~ (PRs #2-#11).
+**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~012~~ · ~~013~~ · ~~019~~ (PRs #1-#12).
 
-### Fase A — Demo funcional y vendible
-(`‖` = puede ir en paralelo)
+### 1 · Nuevo UX (por número; `‖` = puede ir en paralelo)
+1. **NUTRI-010** — sistema de diseño en la app. **← siguiente.** ‖ **NUTRI-011** — imágenes del catálogo.
+2. **NUTRI-014** — pantalla Hoy → **NUTRI-015** — entreno y comida del día.
+3. **NUTRI-016** — check-in paso a paso → **NUTRI-017** — progreso y perfil.
+4. **NUTRI-018** — bienvenida y onboarding. ‖ **NUTRI-020** — backoffice.
 
-1. **NUTRI-039** — cerrar el bucle semanal (el ajuste del check-in hoy no se aplica). **← siguiente.** ‖ **NUTRI-024** — sistema de diseño en la app.
-2. **NUTRI-042** — dieta y alergias en el generador. ‖ **NUTRI-035** — imágenes del catálogo → **NUTRI-041** — ampliar catálogo.
-3. **NUTRI-031** — día real del plan + horario de comidas. ‖ **NUTRI-030** — backoffice.
-4. **NUTRI-026** — pantalla Hoy → **NUTRI-027** — entreno y comida del día.
-5. **NUTRI-032** — marcar como hecho → **NUTRI-033** — racha y cumplimiento.
-6. **NUTRI-028** — check-in paso a paso. ‖ **NUTRI-034** — detalle de receta/ejercicio.
-7. **NUTRI-013** (backend) → **NUTRI-037** — objetivo en la app → **NUTRI-029** — progreso y perfil.
-8. **NUTRI-025** — bienvenida y onboarding. ‖ **NUTRI-038** — avisos en la app.
-9. **NUTRI-036** — datos de demo (versión parcial posible tras 035/041).
-10. **NUTRI-015** — staging con Kamal → **NUTRI-040** — demo accesible por enlace.
+Las pantallas usan los datos que ya existen; lo que pide funcionalidad nueva
+(estado "hecho", racha, día real del plan…) se pinta solo si existe y se
+completa en el bloque 2.
 
-### Fase B — Lanzamiento público (después de vender la demo)
-11. Legal y cuenta: **NUTRI-018** (recuperar contraseña) → **NUTRI-016** (GDPR) → **NUTRI-017** (disclaimers).
-12. Cobro y stores: **NUTRI-010** (Stripe) → **NUTRI-021** (stores).
-13. Mejora continua: NUTRI-020 (push), 011 (PDF/jobs), 014 (manual admin), 022, 023 (perfil).
+### 2 · Funcionalidades para una demo completa
+5. **NUTRI-021** — cerrar el bucle semanal (hoy el ajuste del check-in no se aplica).
+6. **NUTRI-022** — dieta y alergias. ‖ **NUTRI-023** — día real del plan + horario de comidas.
+7. **NUTRI-024** — marcar como hecho → **NUTRI-025** — racha y cumplimiento.
+8. **NUTRI-026** — detalle de receta/ejercicio. ‖ **NUTRI-027** — ampliar catálogo.
+9. **NUTRI-028** — objetivo con fecha en la app (NUTRI-013 ya hecho). ‖ **NUTRI-029** — avisos.
+10. **NUTRI-030** — datos de demo (la demo se enseña en local).
+
+### 3 · Más adelante (aparcados)
+11. **NUTRI-031** — staging → **NUTRI-032** — demo por enlace.
+12. Legal y cuenta (imprescindible para lanzar): **NUTRI-033** → **034** → **035**.
+13. Cobro y stores: **NUTRI-036** (Stripe) → **NUTRI-037** (stores).
+14. Resto: NUTRI-038 (push), 039 (PDF/jobs), 040 (manual admin), 041, 042 (perfil).
 
 ### Ajustes de dependencia (revisión)
 - **NUTRI-002 (R11) ya implementada.** Lee `Injury` del perfil, no
@@ -127,12 +138,12 @@ ellos). Diseño de referencia y tokens en
   efecto.
 - **NUTRI-012 ya implementada (PR #11)** — `Goal`/`Phase` como tablas
   separadas, ver `context/decisions/goal-phase-separate-tables.md`.
-  **NUTRI-013 queda desbloqueada**: puede arrancar sobre ese modelo de datos.
+  **NUTRI-013 hecha (PR #12)**: fases y viabilidad sobre ese modelo.
 
 ## Ruta crítica al MVP (lanzar cuanto antes)
 
-> Desde 2026-10-25 esta ruta es la **Fase B** del orden de arriba: se aborda
-> después de la demo funcional (Fase A). Sigue siendo imprescindible para lanzar.
+> Desde 2026-10-25 esta ruta es el **bloque 3** del orden de arriba: se aborda
+> después del nuevo UX y la demo funcional. Sigue siendo imprescindible para lanzar.
 
 Objetivo: sacar el MVP lo antes posible **sin riesgo legal**. Lo imprescindible
 para poder lanzar, en orden:
@@ -141,13 +152,13 @@ para poder lanzar, en orden:
 1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ · ~~NUTRI-009~~ · ~~NUTRI-006~~ · ~~NUTRI-019~~ (hechos)
 
 **No se puede lanzar sin esto (legal/cuenta):**
-4. NUTRI-018 (recuperar contraseña) · 5. NUTRI-016 (GDPR: borrar/exportar/consentimiento) · 6. NUTRI-017 (disclaimers)
+4. NUTRI-033 (recuperar contraseña) · 5. NUTRI-034 (GDPR: borrar/exportar/consentimiento) · 6. NUTRI-035 (disclaimers)
 
 **Salir a producción y stores:**
-7. NUTRI-015 (Kamal/producción) · 8. NUTRI-021 (build + stores) · 9. NUTRI-010 (Stripe, para cobrar)
+7. NUTRI-031 (Kamal/producción) · 8. NUTRI-037 (build + stores) · 9. NUTRI-036 (Stripe, para cobrar)
 
 **Después del lanzamiento (mejora continua):**
-011 (PDF/jobs), 020 (push), 014 (manual), 012→013 (metas con fecha), 022→023 (perfil: aversiones/objetivo secundario, referencia en `motor-reglas.md §4.5`).
+039 (PDF/jobs), 038 (push), 040 (manual), 041→042 (perfil: aversiones/objetivo secundario, referencia en `motor-reglas.md §4.5`). Metas con fecha: ~~012~~ · ~~013~~ hechas; 028 (app) en el bloque 2.
 
 > Nota: R11 (NUTRI-002) ya está implementada (PR #6) — el motor excluye
 > ejercicios de la zona lesionada con máxima prioridad, sobre un mapa
@@ -165,8 +176,8 @@ para poder lanzar, en orden:
 `mobile/AGENTS.md` es tajante: **leer https://docs.expo.dev/versions/v57.0.0/
 antes de escribir código**. Expo SDK 57 + RN 0.86 + React 19.2 son versiones
 recientes; la API ha cambiado y las recetas de memoria o de blogs suelen estar
-desactualizadas. Aplica a cualquier ticket de `mobile/` (pendientes: 016-018,
-020-029, 031-034, 037-040).
+desactualizadas. Aplica a cualquier ticket de `mobile/` (pendientes: 010,
+014-018, 021, 023-026, 028, 029, 032-035, 037, 038, 041, 042).
 
 ## Nota sobre `docs/09-implementacion/plan-arranque.md`
 

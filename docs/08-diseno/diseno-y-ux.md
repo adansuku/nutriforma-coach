@@ -96,6 +96,6 @@ barras, barra de pasos, cabecera con botón atrás, tab bar de 4 (Hoy · Check-i
 
 ## Pendiente
 
-- Implementar el sistema visual claro en la app y el backoffice (tickets NUTRI-024…030).
-- Valorar si se mantiene un tema oscuro como opción secundaria (se decide en NUTRI-024).
+- Implementar el sistema visual claro en la app y el backoffice (tickets NUTRI-010, 011, 014…018 y 020).
+- Valorar si se mantiene un tema oscuro como opción secundaria (se decide en NUTRI-010).
 - Definir la plantilla de imágenes de catálogo (estilo, encuadre, paleta) — se materializa en el MVP 3 con la IA generativa.

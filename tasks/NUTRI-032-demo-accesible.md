@@ -1,7 +1,7 @@
-# NUTRI-040: Demo accesible para clientes (app instalable/web + backend en staging)
+# NUTRI-032: Demo accesible para clientes (app instalable/web + backend en staging)
 
 - **Área:** mobile+infra · **Tipo de rama:** `chore`
-- **Prioridad:** 🔴 alta para vender · **Depende de:** NUTRI-015 (staging), NUTRI-036 (datos de demo)
+- **Prioridad:** 🔴 alta para vender · **Depende de:** NUTRI-031 (staging), NUTRI-030 (datos de demo)
 
 ## Problema
 
@@ -25,17 +25,17 @@ que el cliente puede abrir sin pasar por las stores.
   la doc de EAS para SDK 57.
 - Acceso directo "Probar la demo" con la cuenta de demo (sin registrarse),
   solo en el entorno de staging.
-- Reset nocturno de la cuenta de demo (`demo:seed`, NUTRI-036) para que
+- Reset nocturno de la cuenta de demo (`demo:seed`, NUTRI-030) para que
   siempre esté limpia.
 - Guía corta en `README.dev.md`: cómo actualizar la demo.
 
 ### Fuera
-- Publicación en stores (NUTRI-021).
-- Pagos (NUTRI-010) y páginas legales (NUTRI-016/017) — se asume demo privada, no lanzamiento.
+- Publicación en stores (NUTRI-037).
+- Pagos (NUTRI-036) y páginas legales (NUTRI-034/035) — se asume demo privada, no lanzamiento.
 
 ## Criterios de aceptación
 - Un cliente abre un enlace y prueba la app (web o instalada) contra staging.
 - La cuenta de demo está completa y se restablece sola cada día.
 
 ## Referencias
-- `tasks/NUTRI-015-kamal-staging.md`, `tasks/NUTRI-021-publicacion-stores.md`.
+- `tasks/NUTRI-031-kamal-staging.md`, `tasks/NUTRI-037-publicacion-stores.md`.

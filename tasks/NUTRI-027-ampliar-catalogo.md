@@ -1,7 +1,7 @@
-# NUTRI-041: Ampliar el catálogo para que los planes tengan variedad
+# NUTRI-027: Ampliar el catálogo para que los planes tengan variedad
 
 - **Área:** backend · **Tipo de rama:** `feature`
-- **Prioridad:** 🟠 media-alta (calidad visible en la demo) · **Va con:** NUTRI-035 (imágenes)
+- **Prioridad:** 🟠 media-alta (calidad visible en la demo) · **Va con:** NUTRI-011 (imágenes)
 
 ## Problema
 
@@ -22,7 +22,7 @@ ofrezca siempre al menos 2–3 alternativas razonables.
   comida × objetivo, ejercicios por deporte × nivel × material × grupo muscular).
 - Ampliar recetas (con ingredientes vía `recipe_foods`, instrucciones, tags de
   microbiota y alérgenos) y ejercicios (con instrucciones y material),
-  publicados, con imagen (NUTRI-035).
+  publicados, con imagen (NUTRI-011).
 - Mantener el seed idempotente; ampliar alimentos solo los que pidan las recetas.
 - Specs: el generador no repite la misma receta más de N veces por semana con
   el catálogo base; cada ejercicio tiene al menos una alternativa del mismo grupo.

@@ -1,4 +1,4 @@
-# NUTRI-010: Suscripciones con Stripe
+# NUTRI-036: Suscripciones con Stripe
 
 - **Área:** backend · **Tipo de rama:** `feature`
 - **Prioridad:** 🟡 baja (no bloquea el producto; sí el negocio)

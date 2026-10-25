@@ -1,7 +1,7 @@
-# NUTRI-024: Sistema de diseño claro en la app (tokens + componentes base)
+# NUTRI-010: Sistema de diseño claro en la app (tokens + componentes base)
 
 - **Área:** mobile · **Tipo de rama:** `refactor`
-- **Prioridad:** 🔴 alta (base de todo el rediseño: NUTRI-025…029 dependen de esto)
+- **Prioridad:** 🔴 alta (base de todo el rediseño: NUTRI-014…018 y NUTRI-020 dependen de esto)
 
 ## Problema
 
@@ -38,8 +38,8 @@ pantalla solo compongan.
 - Tests de los componentes nuevos (render + accesibilidad básica: rol y label).
 
 ### Fuera
-- Rediseñar pantallas concretas (NUTRI-025…029).
-- Backoffice (NUTRI-030).
+- Rediseñar pantallas concretas (NUTRI-014…018).
+- Backoffice (NUTRI-020).
 
 ## Decisión a cerrar en la spec
 - **¿Se mantiene el tema oscuro?** El doc de diseño pedía claro/oscuro; la
