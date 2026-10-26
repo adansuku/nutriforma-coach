@@ -64,7 +64,7 @@ aquí y se arrancan con `/nova-start`.
 | NUTRI-018 | Rediseño de bienvenida, login y onboarding | mobile | 🟠 media | ✅ hecho (PR #20) · [done/](done/NUTRI-018-rediseno-onboarding.md) |
 | NUTRI-020 | Rediseño visual del backoffice (+ buscador) | backend | 🟠 media | ✅ hecho (PR #22) · [done/](done/NUTRI-020-rediseno-backoffice.md) |
 | **2 · Funcionalidades para una demo completa** | | | | |
-| NUTRI-021 | Cerrar el bucle semanal: aplicar el ajuste y generar la semana siguiente | backend+mobile | 🔴 crítica | 📋 pendiente |
+| NUTRI-021 | Cerrar el bucle semanal: aplicar el ajuste y generar la semana siguiente | backend+mobile | 🔴 crítica | ✅ hecho (PR #23) · [done/](done/NUTRI-021-bucle-semanal-ajuste.md) |
 | NUTRI-022 | Respetar dieta y alergias en el generador | backend | 🔴 alta | 📋 pendiente |
 | NUTRI-023 | Plan por fecha: "hoy" real, selector de días, horario de comidas | backend+mobile | 🔴 alta | 📋 pendiente |
 | NUTRI-024 | Marcar como hecho (entreno, ejercicios, comidas) + kcal consumidas | backend+mobile | 🟠 media | 📋 pendiente |
@@ -102,7 +102,7 @@ aparcado (pagos, legal, stores…). No se lanza a público sin el bloque legal.
 Diseño de referencia y tokens en
 `docs/08-diseno/diseno-y-ux.md §Sistema visual claro` (incluye el enlace al canvas).
 
-**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~011~~ · ~~012~~ · ~~013~~ · ~~014~~ · ~~015~~ · ~~016~~ · ~~017~~ · ~~018~~ · ~~019~~ · ~~020~~ (PRs #1-#22).
+**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~011~~ · ~~012~~ · ~~013~~ · ~~014~~ · ~~015~~ · ~~016~~ · ~~017~~ · ~~018~~ · ~~019~~ · ~~020~~ · ~~021~~ (PRs #1-#23).
 
 ### 1 · Nuevo UX — **bloque completo**
 1. ~~**NUTRI-010** — sistema de diseño en la app.~~ ‖ ~~**NUTRI-011** — imágenes del catálogo.~~
@@ -114,12 +114,11 @@ Diseño de referencia y tokens en
 
 Las pantallas usan los datos que ya existen; lo que pide funcionalidad nueva
 (estado "hecho", racha, día real del plan…) se pinta solo si existe y se
-completa en el bloque 2. **Siguiente: bloque 2** (demo completa), empezando
-por NUTRI-021.
+completa en el bloque 2.
 
 ### 2 · Funcionalidades para una demo completa
-5. **NUTRI-021** — cerrar el bucle semanal (hoy el ajuste del check-in no se aplica). **← siguiente**
-6. **NUTRI-022** — dieta y alergias. ‖ **NUTRI-023** — día real del plan + horario de comidas.
+5. ~~**NUTRI-021** — cerrar el bucle semanal.~~
+6. **NUTRI-022** — dieta y alergias. ‖ **NUTRI-023** — día real del plan + horario de comidas. **← siguiente**
 7. **NUTRI-024** — marcar como hecho → **NUTRI-025** — racha y cumplimiento.
 8. **NUTRI-026** — detalle de receta/ejercicio. ‖ **NUTRI-027** — ampliar catálogo.
 9. **NUTRI-028** — objetivo con fecha en la app (NUTRI-013 ya hecho). ‖ **NUTRI-029** — avisos.
