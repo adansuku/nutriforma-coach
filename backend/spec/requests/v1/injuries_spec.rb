@@ -27,6 +27,20 @@ RSpec.describe "V1 injuries", type: :request do
       expect(response).to have_http_status(:created)
       expect(user.profile.injuries.count).to eq(1)
     end
+
+    it "enqueues a training plan regeneration when one already exists (NUTRI-021)" do
+      create(:training_plan, user: user, week: 1)
+
+      expect do
+        post "/v1/profiles/injuries", params: { injury: { area: "shoulder" } }, headers: headers, as: :json
+      end.to have_enqueued_job(RegenerateWeeklyPlansJob).with(user.id, reason: "injury_changed")
+    end
+
+    it "does not enqueue anything when there is no training plan yet" do
+      expect do
+        post "/v1/profiles/injuries", params: { injury: { area: "shoulder" } }, headers: headers, as: :json
+      end.not_to have_enqueued_job(RegenerateWeeklyPlansJob)
+    end
   end
 
   describe "DELETE /v1/profiles/injuries/:id" do
@@ -36,6 +50,15 @@ RSpec.describe "V1 injuries", type: :request do
 
       expect(response).to have_http_status(:no_content)
       expect(Injury.exists?(injury.id)).to be(false)
+    end
+
+    it "enqueues a training plan regeneration when one already exists (NUTRI-021)" do
+      injury = create(:injury, profile: user.profile)
+      create(:training_plan, user: user, week: 1)
+
+      expect do
+        delete "/v1/profiles/injuries/#{injury.id}", headers: headers
+      end.to have_enqueued_job(RegenerateWeeklyPlansJob).with(user.id, reason: "injury_changed")
     end
 
     it "does not allow deleting another user's injury" do

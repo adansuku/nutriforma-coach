@@ -217,7 +217,14 @@ Devuelve el check-in **pre-rellenado** para bajar la fricción: `weight` de la �
 ```
 
 ### POST /checkins
-Envía el check-in semanal. El servidor lo guarda, ejecuta el motor de reglas y devuelve el ajuste resultante. Puede desencadenar la regeneración de los planes de la siguiente semana (job async).
+Envía el check-in semanal. El servidor lo guarda, ejecuta el motor de reglas
+y devuelve el ajuste resultante. **Encola un job async** (`RegenerateWeeklyPlansJob`,
+NUTRI-021) que genera la semana siguiente de `NUTRITION_PLAN`/`TRAINING_PLAN`
+aplicando el ajuste de forma incremental sobre la semana anterior — la
+respuesta de este endpoint no espera a esa regeneración ni cambia de forma
+por ello; el cliente debe refrescar el plan activo (`GET /nutrition-plans`,
+`GET /training-plans`) tras un margen razonable, no asumir que ya existe en
+el mismo request-response.
 ```
 Body (obligatorios): { "week", "weight", "energy", "hunger", "sleep",
                        "adherence", "workouts_done" }
@@ -226,6 +233,15 @@ Body (opcionales):   { "digest_bloating" (0-3), "digest_transit" (1-7 Bristol),
 201:     { "checkin": { ...datos },
              "adjustment": { "delta_kcal", "delta_volume", "notes", "rule" } }
 ```
+
+### Regeneración fuera del check-in (NUTRI-021)
+`POST /profiles/injuries`, `DELETE /profiles/injuries/:id` y
+`PUT /profiles` (solo si ya existe algún plan) encolan el mismo job con un
+`reason` distinto: regeneran la **semana activa actual** en el momento
+(sin esperar al próximo check-in), no crean una semana nueva. Una lesión
+nueva/eliminada solo afecta al `TRAINING_PLAN` (exclusión de grupo
+muscular); un cambio de perfil puede afectar a ambos planes. Ninguno de
+estos tres endpoints cambia su payload de respuesta por esto.
 
 ### GET /checkins
 Historial de check-ins.

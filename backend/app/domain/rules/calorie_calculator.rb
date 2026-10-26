@@ -37,6 +37,15 @@ module Rules
       [ raw, min_calories ].max.round
     end
 
+    # Target for the next week when there's a prior plan: the check-in's
+    # adjustment delta applies incrementally to last week's target, not a
+    # fresh TDEE-based calculation — same safety floor as `target`. See
+    # NUTRI-021 / context/decisions/incremental-weekly-adjustment.md.
+    def target_with_delta(previous_kcal, delta_kcal_pct)
+      raw = previous_kcal * (1 + delta_kcal_pct)
+      [ raw, min_calories ].max.round
+    end
+
     def lean_body_mass
       @athlete.weight * (1 - (@athlete.body_fat_pct.to_f / 100.0))
     end

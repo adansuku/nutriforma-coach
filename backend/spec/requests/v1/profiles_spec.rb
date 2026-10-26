@@ -53,6 +53,23 @@ RSpec.describe "V1::Profiles", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["goal"]).to eq("strength")
     end
+
+    it "enqueues a plan regeneration when a plan already exists (NUTRI-021)" do
+      create(:profile, user: user, goal: "lose_fat")
+      create(:nutrition_plan, user: user, week: 1)
+
+      expect do
+        put "/v1/profiles", params: { profile: { goal: "strength" } }, headers: headers, as: :json
+      end.to have_enqueued_job(RegenerateWeeklyPlansJob).with(user.id, reason: "profile_changed")
+    end
+
+    it "does not enqueue anything when there is no plan yet" do
+      create(:profile, user: user, goal: "lose_fat")
+
+      expect do
+        put "/v1/profiles", params: { profile: { goal: "strength" } }, headers: headers, as: :json
+      end.not_to have_enqueued_job(RegenerateWeeklyPlansJob)
+    end
   end
 
   describe "injuries" do

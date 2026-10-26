@@ -39,6 +39,18 @@ RSpec.describe ProcessCheckin do
     end
   end
 
+  describe "weekly loop (NUTRI-021)" do
+    it "enqueues RegenerateWeeklyPlansJob for the user after a successful check-in" do
+      expect { submit(1) }.to have_enqueued_job(RegenerateWeeklyPlansJob).with(user.id)
+    end
+
+    it "does not enqueue the job if the check-in fails to save" do
+      expect do
+        expect { submit(1, week: nil) }.to raise_error(ActiveRecord::RecordInvalid) # week is required, create! raises
+      end.not_to have_enqueued_job(RegenerateWeeklyPlansJob)
+    end
+  end
+
   describe "phase-aware check-ins (NUTRI-013)" do
     it "resolves current_phase from the profile's active goal phase covering today" do
       goal = create(:goal, profile: profile, target_date: Date.current + 12.weeks)
