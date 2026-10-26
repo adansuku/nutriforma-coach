@@ -2,17 +2,25 @@
 
 # Generates and persists a weekly TrainingPlan for a user, bridging the rules
 # engine (pure) with the database (exercises in, plan out).
+#
+# `delta_volume_pct` (NUTRI-021): passed straight through to
+# `Rules::TrainingPlanBuilder`, which scales strength sets within the level
+# template's own [min, max] range — no prior-plan lookup needed here, unlike
+# the nutrition side, because the template range is the absolute reference,
+# not the previous week's value. Defaults to 0.0 (no adjustment).
 class GenerateTrainingPlan
-  def initialize(user, week: nil, config: Rules::Config.default)
+  def initialize(user, week: nil, delta_volume_pct: 0.0, config: Rules::Config.default)
     @user = user
     @week = week
+    @delta_volume_pct = delta_volume_pct
     @config = config
   end
 
   def call
     athlete = BuildAthlete.new(profile, config: @config).call
     draft = Rules::TrainingPlanBuilder.new(
-      athlete, exercise_candidates, excluded_muscle_groups: excluded_muscle_groups, config: @config
+      athlete, exercise_candidates, excluded_muscle_groups: excluded_muscle_groups,
+      volume_delta_pct: @delta_volume_pct, config: @config
     ).call
 
     persist(draft)
@@ -37,9 +45,15 @@ class GenerateTrainingPlan
     Rules::InjuryZoneMap.for_areas(profile.injuries.pluck(:area))
   end
 
+  # `find_or_initialize_by` (not `create!`): a retried job or a duplicate
+  # check-in/injury trigger for the same week must not create a second plan.
   def persist(draft)
     ActiveRecord::Base.transaction do
-      plan = @user.training_plans.create!(starts_on: Date.current, week: next_week, status: "active")
+      plan = @user.training_plans.find_or_initialize_by(week: next_week)
+      plan.starts_on ||= Date.current
+      plan.status = "active"
+      plan.save!
+      plan.sessions.destroy_all
       draft.sessions.each do |s|
         session = plan.sessions.create!(day: s.day, type: s.type, duration_minutes: s.duration_minutes)
         s.exercises.each do |e|

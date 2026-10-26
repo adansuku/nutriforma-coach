@@ -14,10 +14,14 @@ module Rules
   TrainingPlanDraft = Data.define(:sessions)
 
   class TrainingPlanBuilder
-    def initialize(athlete, exercises, excluded_muscle_groups: [], config: Config.default)
+    # `volume_delta_pct` scales strength sets within the level's template
+    # range (e.g. -0.25 moves toward the template's minimum, for a deload
+    # week from a weekly check-in adjustment — see NUTRI-021).
+    def initialize(athlete, exercises, excluded_muscle_groups: [], volume_delta_pct: 0.0, config: Config.default)
       @athlete = athlete
       @exercises = exercises
       @excluded_muscle_groups = excluded_muscle_groups
+      @volume_delta_pct = volume_delta_pct
       @cfg = config.section("training")
     end
 
@@ -60,13 +64,22 @@ module Rules
     # level/equipment, prescribe sets/rpe from the level template.
     def strength_block
       tmpl = @cfg["strength_by_level"][@athlete.level] || @cfg["strength_by_level"]["beginner"]
-      sets = tmpl["sets"].last
+      sets = scaled_sets(tmpl["sets"])
       rpe = tmpl["rpe"].last
 
       candidate_exercises.each_with_index.map do |ex, i|
         PlannedExercise.new(exercise_id: ex.id, sets:, reps: "8-10", rpe:,
                             rest_seconds: 90, position: i + 1)
       end
+    end
+
+    # Scales the template's max sets by the adjustment delta, clamped to the
+    # template's own [min, max] range so a check-in adjustment can never push
+    # volume outside what the level template allows.
+    def scaled_sets(range)
+      min, max = range.first, range.last
+      scaled = (max * (1 + @volume_delta_pct)).round
+      scaled.clamp(min, max)
     end
 
     def candidate_exercises

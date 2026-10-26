@@ -10,12 +10,20 @@ class ProcessCheckin
   end
 
   def call
-    ActiveRecord::Base.transaction do
+    checkin, adjustment = ActiveRecord::Base.transaction do
       checkin = @user.checkins.create!(@params)
       adjustment = compute_adjustment(checkin)
       persist_adjustment(checkin, adjustment)
       [ checkin, checkin.adjustment ]
     end
+
+    # Enqueued after the transaction commits (NUTRI-021): a job that reads
+    # this checkin/adjustment must never see them mid-transaction, and a
+    # rollback must never leave an orphaned job referencing a checkin that
+    # was never actually persisted.
+    RegenerateWeeklyPlansJob.perform_later(@user.id)
+
+    [ checkin, adjustment ]
   end
 
   private

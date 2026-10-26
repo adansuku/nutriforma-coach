@@ -14,6 +14,7 @@ module V1
     def create
       authorize profile, :update?, policy_class: ProfilePolicy
       injury = profile.injuries.create!(injury_params)
+      enqueue_regeneration
       render json: InjurySerializer.call(injury), status: :created
     end
 
@@ -21,6 +22,7 @@ module V1
       injury = profile.injuries.find(params[:id])
       authorize injury
       injury.destroy!
+      enqueue_regeneration
       head :no_content
     end
 
@@ -28,6 +30,15 @@ module V1
 
     def profile
       @profile ||= current_user.profile || (raise ActiveRecord::RecordNotFound)
+    end
+
+    # R11 (safety) must apply as soon as an injury is declared or resolved,
+    # not wait for the next check-in (NUTRI-021). Only when a training plan
+    # already exists — otherwise there's nothing to regenerate yet.
+    def enqueue_regeneration
+      return unless current_user.training_plans.exists?
+
+      RegenerateWeeklyPlansJob.perform_later(current_user.id, reason: "injury_changed")
     end
 
     def injury_params

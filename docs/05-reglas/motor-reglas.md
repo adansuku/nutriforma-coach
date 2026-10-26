@@ -130,6 +130,21 @@ Se mantienen la proteína y las kcal semanales objetivo.
 - **Prioridad** si varias reglas se disparan: seguridad (R11, suelos EA) > recuperación (R7, R8) > adherencia (R2, R9) > calorías (R1, R3, R4) > confort (R5, R10).
 - Todo ajuste se persiste en `AJUSTE` con la regla disparada (trazabilidad para la IA del MVP 3).
 
+### Aplicación semana a semana (NUTRI-021)
+
+El ajuste se aplica **de forma incremental sobre el plan de la semana
+anterior**, no como un recálculo desde cero cada vez: `kcal_semana_nueva =
+kcal_semana_anterior × (1 + delta_kcal_pct)` (acotado por el suelo de
+disponibilidad energética), y de forma análoga el volumen de entreno dentro
+del rango de series de la plantilla de nivel. Sin plan anterior (primera
+semana de un usuario), se calcula desde cero con `CalorieCalculator#target`
+como hoy. Esto mantiene la coherencia con la meta-regla de "como mucho un
+ajuste por check-in": cada semana suma solo el delta de **esa** semana, no
+un histórico acumulado de todas las anteriores. Generación disparada por
+job async tras el check-in (`RegenerateWeeklyPlansJob`); cambios de perfil o
+de lesión regeneran la semana activa en el momento, sin esperar al próximo
+check-in. Ver `context/decisions/incremental-weekly-adjustment.md`.
+
 > Fuentes: [MacroFactor algorithms](https://macrofactor.com/expenditure-v3/) · [Helms 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492/) · [MATADOR / diet break](https://www.nature.com/articles/ijo2017206) · [sueño y lesión](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11779686/) · [sRPE Foster](https://pmc.ncbi.nlm.nih.gov/articles/PMC5673663/).
 
 ---

@@ -1,0 +1,79 @@
+# frozen_string_literal: true
+
+# Closes the weekly adjustment loop (NUTRI-021).
+#
+# Two triggers, two different targets:
+# - `reason: "checkin"` (default): a check-in just produced an Adjustment (or
+#   a no-op). Generates the *next* week for both plans, applying the
+#   adjustment's deltas incrementally — this is "the weekly loop" itself.
+#   The target week is `checkin.week + 1`, resolved once from the checkin's
+#   own `week` column — never from `plans.maximum(:week)` at perform time,
+#   which would drift to a different week on every retry (see "Idempotent"
+#   below).
+# - `reason: "profile_changed"` / `"injury_changed"`: the user's profile or
+#   injuries changed between check-ins. Regenerates the *current* active
+#   week in place (no new week, no Adjustment to apply) so R11 and
+#   profile-driven settings (equipment, days_per_week...) take effect
+#   immediately instead of waiting for the next check-in. An injury change
+#   only affects the training plan (muscle-group exclusion); a profile
+#   change can affect both.
+#
+# Idempotent: both generators `find_or_initialize_by(week:)`, and the target
+# week itself is derived from stable data (the triggering checkin's `week`,
+# or the current max plan week), never from a value this job's own prior
+# run could have changed. Retrying this job for the same event always
+# targets the same week and overwrites it with the same inputs.
+class RegenerateWeeklyPlansJob < ApplicationJob
+  queue_as :default
+
+  def perform(user_id, reason: "checkin")
+    user = User.find(user_id)
+    return unless user.profile
+
+    case reason
+    when "checkin" then regenerate_next_week(user)
+    when "injury_changed" then regenerate_current_training_plan(user)
+    when "profile_changed" then regenerate_current_week(user)
+    end
+  end
+
+  private
+
+  def regenerate_next_week(user)
+    checkin = user.checkins.order(week: :desc).first
+    target_week = checkin ? checkin.week + 1 : 1
+    adjustment = checkin&.adjustment
+
+    GenerateNutritionPlan.new(user, week: target_week, delta_kcal_pct: delta_kcal_pct(adjustment)).call
+    GenerateTrainingPlan.new(user, week: target_week, delta_volume_pct: delta_volume_pct(adjustment)).call
+  end
+
+  def regenerate_current_training_plan(user)
+    GenerateTrainingPlan.new(user, week: current_training_week(user)).call
+  end
+
+  def regenerate_current_week(user)
+    GenerateNutritionPlan.new(user, week: current_nutrition_week(user)).call
+    GenerateTrainingPlan.new(user, week: current_training_week(user)).call
+  end
+
+  # Regenerating "in place" means the active week if one exists, or the
+  # first week for a brand-new profile with no plan yet.
+  def current_training_week(user)
+    user.training_plans.maximum(:week) || 1
+  end
+
+  def current_nutrition_week(user)
+    user.nutrition_plans.maximum(:week) || 1
+  end
+
+  # Stored as percentage points (e.g. -8 means -8%); the calculator wants a
+  # fraction.
+  def delta_kcal_pct(adjustment)
+    (adjustment&.delta_kcal || 0) / 100.0
+  end
+
+  def delta_volume_pct(adjustment)
+    adjustment&.delta_volume || 0.0
+  end
+end

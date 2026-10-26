@@ -75,6 +75,10 @@ RSpec.configure do |config|
 
   # Devise sign_in/sign_out helpers for request specs (admin panel).
   config.include Devise::Test::IntegrationHelpers, type: :request
+
+  # perform_enqueued_jobs / assert_enqueued_with — queue_adapter is :test
+  # in config/environments/test.rb (jobs don't hit real Sidekiq/Redis here).
+  config.include ActiveJob::TestHelper
 end
 
 # shoulda-matchers for model/association specs.

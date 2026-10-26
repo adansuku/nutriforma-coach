@@ -9,7 +9,14 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   (token issued/refreshed in the `Authorization` response header, devise-jwt)
 - `GET /v1/users/me` → `User`
 - `POST|GET|PATCH /v1/profiles` · `GET /v1/profiles/me` → `Profile`
-- `POST|GET|DELETE /v1/profiles/injuries` → `Injury`
+  (`PATCH` enqueues `RegenerateWeeklyPlansJob` with `reason:
+  "profile_changed"` when a plan already exists, NUTRI-021 — not `POST`,
+  the first-time profile creation that drives the user-initiated "generate
+  my plan" action)
+- `POST|GET|DELETE /v1/profiles/injuries` → `Injury` (create/destroy enqueue
+  `RegenerateWeeklyPlansJob` with `reason: "injury_changed"` when a
+  `TrainingPlan` already exists, NUTRI-021 — R11 applies immediately, not
+  just at the next check-in)
 - `POST|GET|PATCH|DELETE /v1/profiles/goals` → `Goal` (date-bound goal,
   e.g. "10K on 2026-08-30"; distinct from the permanent `Profile.goal` enum).
   Create/update (on `target_date`/`event_type` change) auto-computes and
@@ -25,7 +32,9 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
 - `GET /v1/nutrition-plans[/:id]` · `POST /v1/nutrition-plans/generate`
 - `POST /v1/session-exercises/:id/substitute` · `POST /v1/meals/:id/substitute`
 - `GET /v1/substitutions` · `GET /v1/adjustments`
-- `GET /v1/checkins` · `POST /v1/checkins` · `GET /v1/checkins/prepare`
+- `GET /v1/checkins` · `POST /v1/checkins` (NUTRI-021: enqueues
+  `RegenerateWeeklyPlansJob` after the Adjustment is persisted — see Key
+  domain objects) · `GET /v1/checkins/prepare`
 - `GET|POST /v1/measurements` · `GET /v1/progress`
 - `GET /up` — health check
 
@@ -100,11 +109,27 @@ All user-visible view/controller strings go through `I18n.t` under the
 - `Rules::InjuryZoneMap` — PROVISIONAL `Injury#area` (Spanish free text) →
   `Exercise#muscle_group` mapping, pending expert validation. Fail-open: an
   unmapped area excludes nothing (no logging yet).
-- `Rules::` also holds `CalorieCalculator`, `MacroCalculator`, `MacroTargets`,
-  `TrainingPlanBuilder`, `NutritionPlanBuilder`, `Athlete`, `CheckinContext`, `Config`
-- Services: `ProcessCheckin`, `GenerateTrainingPlan`, `GenerateNutritionPlan`,
+- `Rules::` also holds `CalorieCalculator` (now also `#target_with_delta`,
+  NUTRI-021 — applies a check-in's delta incrementally on top of a prior
+  week's `target_kcal`, same floor as `#target`), `MacroCalculator`,
+  `MacroTargets`, `TrainingPlanBuilder` (now also `volume_delta_pct:`,
+  scales strength `sets` within the level template's own range),
+  `NutritionPlanBuilder`, `Athlete`, `CheckinContext`, `Config`
+- `RegenerateWeeklyPlansJob` (NUTRI-021, first real Sidekiq-queued job in
+  the project) — closes the weekly loop: for `reason: "checkin"` (default)
+  generates the next week (`checkin.week + 1`, a stable value — never
+  recomputed from `plans.maximum(:week)`, which would break retry
+  idempotency) applying the latest `Adjustment`'s deltas; for
+  `"injury_changed"`/`"profile_changed"` regenerates the current active
+  week in place with no delta. See
+  `context/decisions/first-sidekiq-job.md`,
+  `context/decisions/incremental-weekly-adjustment.md`.
+- Services: `ProcessCheckin` (enqueues the job after its transaction
+  commits), `GenerateTrainingPlan`, `GenerateNutritionPlan` (both now
+  idempotent: `find_or_initialize_by(week:)`, not `create!`),
   `ApplySubstitution`, `BuildAthlete`, `AssignPhases`
-- Queries: `ExercisesQuery`, `RecipesQuery`, `ProgressQuery`
+- Queries: `ExercisesQuery`, `RecipesQuery`, `ProgressQuery`,
+  `BackofficeSearchQuery`
 
 ## Dependencies
 - PostgreSQL tables: users, admins, profiles, injuries, goals, phases, exercises,
@@ -131,7 +156,9 @@ All user-visible view/controller strings go through `I18n.t` under the
 - `ProcessCheckin` is the AR↔domain bridge: persists the check-in, builds the
   context from recent history (weight trend, weeks in deficit, hysteresis,
   `current_phase` from the profile's active `Goal`'s `Phase` covering today),
-  runs the engine, stores the `Adjustment` — all in one transaction.
+  runs the engine, stores the `Adjustment` — all in one transaction, then
+  enqueues `RegenerateWeeklyPlansJob` *after* the transaction commits
+  (NUTRI-021).
 - Rules-engine values are **provisional defaults** pending validation by the
   expert partner (checklist §5 of `docs/05-reglas/motor-reglas.md`).
 - Substitutions overwrite the plan row **and** log a `Substitution` event — that
