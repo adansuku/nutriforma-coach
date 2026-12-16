@@ -18,6 +18,25 @@ class User < ApplicationRecord
   has_many :substitutions, dependent: :destroy
   has_many :completions, dependent: :destroy
 
+  # Coach platform (NUTRI-043): organizations the user belongs to, and the
+  # member invitations they sent or accepted.
+  has_many :memberships, dependent: :destroy
+  has_many :organizations, through: :memberships
+  has_many :sent_invitations, class_name: "Invitation", foreign_key: :invited_by_id,
+                              inverse_of: :invited_by, dependent: :destroy
+  has_many :accepted_invitations, class_name: "Invitation", foreign_key: :accepted_by_id,
+                                  inverse_of: :accepted_by, dependent: :nullify
+
   SUBSCRIPTIONS = %w[free pro elite].freeze
   validates :subscription, inclusion: { in: SUBSCRIPTIONS }
+
+  # `coach` marks a professional account (registered as a coach or joined an
+  # organization through an invitation). Both values are self-assignable at
+  # registration; organization roles live in Membership.
+  ROLES = %w[athlete coach].freeze
+  validates :role, inclusion: { in: ROLES }
+
+  def coach?
+    role == "coach"
+  end
 end

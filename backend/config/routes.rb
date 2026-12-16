@@ -29,6 +29,7 @@ Rails.application.routes.draw do
     resources :users, only: %i[index show] do
       patch :subscription, on: :member
     end
+    resources :organizations, only: %i[index show]
     get "ai_review", to: "ai_review#index"
     get "search", to: "search#index"
   end
@@ -79,5 +80,13 @@ Rails.application.routes.draw do
     resources :adjustments, only: :index
     resources :measurements, only: %i[index create]
     resource :progress, only: :show, controller: "progress"
+
+    # Coach platform (NUTRI-043): organizations, members and invitations.
+    resources :organizations, only: %i[index show update] do
+      resources :memberships, only: %i[index update destroy]
+      resources :invitations, only: %i[index create destroy], controller: "organization_invitations"
+    end
+    get "invitations/:token", to: "invitations#show", as: :invitation
+    post "invitations/:token/accept", to: "invitations#accept", as: :accept_invitation
   end
 end

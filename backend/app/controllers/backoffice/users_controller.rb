@@ -12,6 +12,7 @@ module Backoffice
     def show
       @profile = @user.profile
       @recent_checkins = @user.checkins.order(week: :desc).limit(5)
+      @memberships = @user.memberships.includes(:organization).order(:created_at)
     end
 
     def subscription

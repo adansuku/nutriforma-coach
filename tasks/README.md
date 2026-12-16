@@ -97,7 +97,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-071 | Admin sin valores internos en inglés (perfil, suscripción, etiquetas) | backend | 🟡 baja | 📋 pendiente |
 | NUTRI-072 | App: textos fuera de i18n y fallos de maquetación | mobile | 🟠 media | 📋 pendiente |
 | **4 · Plataforma del entrenador** ([épica](epics/mvp4-plataforma-entrenador.md)) | | | | |
-| NUTRI-043 | Roles, organizaciones y permisos | backend | 🔴 crítica | 📋 pendiente |
+| NUTRI-043 | Roles, organizaciones y permisos | backend | 🔴 crítica | ✅ hecho (PR #34) · [done/](done/NUTRI-043-roles-organizaciones-permisos.md) |
 | NUTRI-044 | Vínculo entrenador ↔ cliente e invitaciones | backend+mobile | 🔴 crítica | 📋 pendiente |
 | NUTRI-045 | Biblioteca privada del entrenador (ejercicios, recetas, alimentos) | backend | 🔴 crítica | 📋 pendiente |
 | NUTRI-046 | Bloques reutilizables de entrenamiento (sesión, semana, programa) | backend | 🔴 crítica | 📋 pendiente |
@@ -134,7 +134,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > **herramienta premium para entrenadores** de cualquier deporte (visión en
 > `docs/11-plataforma-entrenador/vision.md`). La factoría (`bin/factory`,
 > orden real en `factory/queue.txt`) ejecuta: ~~022~~ → ~~063 (manual)~~ → 023 (reintentar; 024 se adelantó sin él) → ~~024~~ → 067 (pendiente) →
-> cimientos del entrenador (~~049~~, 043 **← siguiente**, 044, 045) → planificador (046, 047, 048) →
+> cimientos del entrenador (~~049~~, ~~043~~, 044 **← siguiente**, 045) → planificador (046, 047, 048) →
 > panel (050–053) → cliente (054, 061) → comunicación (029, 059, 060) → IA
 > (055–058) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
 > despliegue preparado (064) → legal y cuenta (035, 034, 033) → 041, 042, 039, 040.

@@ -1,0 +1,61 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe RegisterUser do
+  let(:base) { { email: "new@test.com", password: "password123", name: "Nora" } }
+
+  it "registers an athlete by default, without organizations" do
+    user = described_class.new(base).call
+
+    expect(user.role).to eq("athlete")
+    expect(user.memberships).to be_empty
+  end
+
+  it "registers a coach with a one-person organization as owner" do
+    user = described_class.new(base.merge(role: "coach", organization_name: "Nora Training")).call
+
+    expect(user).to be_coach
+    expect(user.memberships.map { |m| [ m.organization.name, m.role ] }).to eq([ [ "Nora Training", "owner" ] ])
+  end
+
+  it "rejects any other role without creating anything" do
+    expect { described_class.new(base.merge(role: "owner")).call }
+      .to raise_error(ActiveRecord::RecordInvalid, /Tipo de cuenta/)
+      .and not_change(User, :count)
+  end
+
+  context "with an invitation token" do
+    let(:invitation) { create(:invitation, email: "new@test.com", role: "assistant") }
+
+    it "registers and joins the organization with the invited role" do
+      user = described_class.new(base.merge(invitation_token: invitation.token)).call
+
+      expect(user).to be_coach
+      expect(user.memberships.sole).to have_attributes(organization_id: invitation.organization_id, role: "assistant")
+      expect(invitation.reload.status).to eq("accepted")
+    end
+
+    it "creates nothing when the token is unknown" do
+      expect { described_class.new(base.merge(invitation_token: "nope")).call }
+        .to raise_error(ActiveRecord::RecordInvalid, /no es válida/)
+        .and not_change(User, :count)
+    end
+
+    it "creates nothing when the invitation is for another email (rolls back the user)" do
+      invitation.update!(email: "someone@else.com")
+
+      expect { described_class.new(base.merge(invitation_token: invitation.token)).call }
+        .to raise_error(ActiveRecord::RecordInvalid, /otro email/)
+        .and not_change(User, :count)
+    end
+
+    it "creates nothing when the invitation expired" do
+      invitation.update!(expires_at: 1.minute.ago)
+
+      expect { described_class.new(base.merge(invitation_token: invitation.token)).call }
+        .to raise_error(ActiveRecord::RecordInvalid, /caducado/)
+        .and not_change(User, :count)
+    end
+  end
+end

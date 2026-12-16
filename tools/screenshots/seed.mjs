@@ -121,6 +121,57 @@ async function ensureCompletions(token, training, nutrition, session) {
   }
 }
 
+// Logs in, or registers through the given extra fields (role, organization
+// name, invitation token). Returns the token and the user JSON.
+async function ensureLogin({ email, password, name }, registerExtra = null) {
+  const login = await api('POST', '/auth/login', { body: { user: { email, password } } });
+  if (login.status === 200 && login.token) return { token: login.token, user: login.json.user, created: false };
+  if (!registerExtra) return null;
+  const reg = await api('POST', '/auth/register', { body: { user: { email, password, name, ...registerExtra } } });
+  expectOk(reg, `register ${email}`);
+  if (!reg.token) throw new Error(`register ${email}: no token in the Authorization header`);
+  console.log(`  created ${email}`);
+  return { token: reg.token, user: reg.json.user, created: true };
+}
+
+async function pendingInvitation(token, orgId, email) {
+  const list = expectOk(await api('GET', `/organizations/${orgId}/invitations`, { token }), 'list invitations');
+  return list.find((i) => i.email === email);
+}
+
+async function ensureInvitation(token, orgId, email, role) {
+  const existing = await pendingInvitation(token, orgId, email);
+  if (existing) return existing;
+  console.log(`  inviting ${email} as ${role}`);
+  const body = { invitation: { email, role } };
+  return expectOk(await api('POST', `/organizations/${orgId}/invitations`, { token, body }), 'create invitation');
+}
+
+// Coach platform (NUTRI-043), through the public API only:
+//   - the coach registers with role "coach" and owns an organization;
+//   - the assistant joins it through an invitation (registering with the
+//     token the first time, or accepting it if the account already exists);
+//   - one more invitation stays pending, so the organization page shows it.
+async function ensureCoachOrganization() {
+  const { coach, assistant, invitee } = ACCOUNTS;
+  const owner = await ensureLogin(coach, { role: 'coach', organization_name: coach.organizationName });
+  const membership = (owner.user.memberships ?? []).find((m) => m.role === 'owner');
+  if (!membership) throw new Error(`${coach.email} owns no organization (an old account without role coach?)`);
+  const orgId = membership.organization_id;
+
+  const members = expectOk(await api('GET', `/organizations/${orgId}/memberships`, { token: owner.token }), 'list members');
+  if (!members.some((m) => m.user.email === assistant.email)) {
+    const invitation = await ensureInvitation(owner.token, orgId, assistant.email, 'assistant');
+    const joined = await ensureLogin(assistant, { invitation_token: invitation.token });
+    if (!joined.created) {
+      expectOk(await api('POST', `/invitations/${invitation.token}/accept`, { token: joined.token }), 'accept invitation');
+      console.log(`  ${assistant.email} accepted the invitation`);
+    }
+  }
+  await ensureInvitation(owner.token, orgId, invitee.email, 'coach');
+  return { organizationId: orgId, coachUserId: owner.user.id };
+}
+
 export async function seed() {
   const up = await fetch(`${API_BASE}/up`).catch(() => null);
   if (!up || up.status !== 200) {
@@ -147,11 +198,17 @@ export async function seed() {
   const session = sessions.find((s) => s.exercises?.length > 0) ?? sessions[0];
   if (!session) throw new Error('The demo training plan has no sessions');
   await ensureCompletions(token, training, nutrition, session);
+
+  console.log(`Seeding coach organization of ${ACCOUNTS.coach.email}`);
+  const { organizationId, coachUserId } = await ensureCoachOrganization();
+
   const state = {
     athleteUserId: me.id,
     trainingPlanId: training.id,
     sessionId: session.id,
     nutritionPlanId: nutrition.id,
+    organizationId,
+    coachUserId,
   };
   await writeFile(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
   return state;

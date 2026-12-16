@@ -35,6 +35,7 @@ check-in», «cómo cambio una suscripción») y enseña la pantalla real.
 - [Entrar en el panel y pantalla de inicio](staff/acceso-e-inicio.md)
 - [Buscar en el panel](staff/busqueda.md)
 - [Usuarios: listado, ficha y suscripción](staff/usuarios.md)
+- [Organizaciones: los negocios de los entrenadores](staff/organizaciones.md)
 - [Catálogo: recetas, alimentos y ejercicios](staff/catalogo.md)
 - [Revisar el contenido generado con IA](staff/revision-ia.md)
 
@@ -51,6 +52,11 @@ check-in», «cómo cambio una suscripción») y enseña la pantalla real.
   herramienta):
   - `manual.cliente@nutriforma.dev`: **Laura Martín**, con perfil, planes y medidas.
   - `manual.nuevo@nutriforma.dev`: sin perfil, para enseñar el formulario inicial.
+  - `manual.entrenador@nutriforma.dev`: **Marta Vidal**, entrenadora y propietaria
+    de la organización «Estudio Vidal Trail».
+  - `manual.asistente@nutriforma.dev`: **Diego Santos**, asistente de esa
+    organización (entró con una invitación).
+  - `manual.invitado@nutriforma.dev`: solo una invitación pendiente, sin cuenta.
   - Staff: `admin@nutriforma.dev`.
 
 Este manual es distinto del **manual interno del panel de administración**

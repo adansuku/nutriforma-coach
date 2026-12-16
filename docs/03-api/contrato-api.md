@@ -11,30 +11,71 @@ Endpoints que conectan la app (frontend) con el servidor (backend). **Stack cerr
 - **Base URL (ejemplo):** `https://api.nutriforma.app/v1`
 - **IDs:** `uuid`.
 - **Errores:** código HTTP estándar + cuerpo `{ "error": "mensaje" }`.
-  - `400` datos inválidos · `401` sin autenticar · `403` sin permiso · `404` no encontrado · `409` conflicto · `500` error de servidor.
+  - `400` datos inválidos · `401` sin autenticar · `403` sin permiso · `404` no encontrado · `409` conflicto · `422` regla de negocio o validación · `500` error de servidor.
+  - Todos los mensajes salen de i18n (locale `es`). El `404` es siempre genérico (`"No encontrado"`): no revela el modelo ni el id buscado (NUTRI-043).
 
 ---
 
 ## 1. Autenticación y usuario
 
+El token JWT viaja en la cabecera `Authorization` de la respuesta de registro
+y login, no en el body.
+
+**Usuario (JSON común a `/auth/*` y `/users/me`).** `role` y `memberships`
+llegan con NUTRI-043 (plataforma del entrenador):
+```
+{ "id", "email", "name",
+  "role": "athlete" | "coach",
+  "subscription": "free" | "pro" | "elite",
+  "memberships": [ { "id", "organization_id", "organization_name",
+                     "role": "owner" | "coach" | "assistant" } ],
+  "created_at" }
+```
+`role` es el tipo de cuenta: `athlete` (deportista, por defecto) o `coach`
+(cuenta profesional). Los roles dentro de un negocio viven en `memberships`
+(ver §9). Un deportista tiene `memberships: []`.
+
 ### POST /auth/register
 Crea una cuenta. Público.
 ```
-Body:    { "email": "...", "password": "...", "name": "..." }
-200:     { "token": "...", "user": { "id", "email", "name", "subscription" } }
+Body:    { "user": { "email": "...", "password": "...", "name": "...",
+                     "role": "athlete" | "coach",          (opcional, por defecto athlete)
+                     "organization_name": "...",           (opcional, solo con role coach)
+                     "invitation_token": "..." } }         (opcional)
+201:     { "user": { ...usuario } }        + cabecera Authorization: Bearer <token>
+422:     email repetido o inválido, contraseña corta, role distinto de athlete|coach,
+         invitation_token desconocido, o invitación no aceptable (ver §9.3)
+```
+- `role: "coach"` crea, en la misma transacción, una **organización** con el
+  usuario como `owner`. Nombre: `organization_name` o, si falta,
+  «Organización de <nombre o email>».
+- `invitation_token`: el usuario se registra y **acepta la invitación** (mismas
+  reglas que `POST /invitations/{token}/accept`). Queda como cuenta `coach`.
+- Si algo falla (rol inválido, invitación caducada, email que no coincide…) no
+  se crea nada: ni usuario, ni organización, ni membresía.
+
+### DELETE /auth/register
+Borra la cuenta autenticada (Devise). Se rechaza mientras el usuario sea el
+**último owner** de alguna organización (NUTRI-043): la organización debe
+conservar siempre un propietario. Cómo traspasar o cerrar la organización lo
+decidirá el borrado de cuenta RGPD (NUTRI-034).
+```
+204:     cuenta borrada (con sus membresías)
+422:     "La organización debe tener al menos un propietario"
 ```
 
 ### POST /auth/login
 Inicia sesión. Público.
 ```
-Body:    { "email": "...", "password": "..." }
-200:     { "token": "...", "user": { ... } }
+Body:    { "user": { "email": "...", "password": "..." } }
+200:     { "user": { ...usuario } }        + cabecera Authorization: Bearer <token>
+401:     credenciales incorrectas
 ```
 
 ### GET /users/me
 Devuelve el usuario autenticado.
 ```
-200:     { "id", "email", "name", "subscription", "created_at" }
+200:     { ...usuario }
 ```
 
 ---
@@ -415,6 +456,174 @@ Devuelve el plan de entrenamiento en PDF (o una URL de descarga).
 
 ### GET /nutrition-plans/{id}/pdf
 Devuelve el plan nutricional en PDF.
+
+---
+
+## 9. Plataforma del entrenador: organizaciones, miembros e invitaciones (NUTRI-043)
+
+Base del panel del entrenador (MVP 4, ver `11-plataforma-entrenador/vision.md`).
+Una **organización** es el negocio del entrenador: un entrenador solo es una
+organización de una persona; un club tiene varios miembros. Cada miembro tiene
+un rol: `owner` (propietario), `coach` (entrenador) o `assistant` (asistente).
+
+**Permisos.** Qué puede hacer cada rol está definido en un único sitio, la
+matriz `Organizations::PermissionMatrix` (default provisional de la visión,
+pendiente de validar con entrenadores reales). Las policies de Pundit la leen.
+Reglas comunes a todos los endpoints de esta sección:
+
+- **No miembro → `404`.** Una organización de la que no formas parte no existe
+  para ti (primero se acota a tus organizaciones y luego se autoriza).
+  Lo mismo para una membresía o invitación de otra organización.
+- **Miembro sin permiso → `403`** (`"No tienes permiso para esta acción"`).
+- Sin token → `401`, salvo `GET /invitations/{token}`, que es público.
+- Los bodies se aceptan anidados (`{ "organization": { ... } }`) o planos
+  (`{ "name": ... }`).
+
+| Acción | `owner` | `coach` | `assistant` |
+|---|---|---|---|
+| Ver mis organizaciones y su ficha | sí | sí | sí |
+| Ver la lista de miembros | sí | sí | sí |
+| Renombrar la organización | sí | no | no |
+| Cambiar el rol de un miembro o quitarlo | sí | no | no |
+| Listar, crear y revocar invitaciones | sí | no | no |
+
+El resto de celdas de la matriz (biblioteca, planes, IA, datos de clientes)
+ya están definidas, pero solo se aplicarán cuando existan sus endpoints.
+
+### 9.1 Organizaciones
+
+**Organización (JSON).** `role` es el rol de quien hace la petición:
+```
+{ "id", "name", "role": "owner" | "coach" | "assistant", "created_at" }
+```
+
+#### GET /organizations
+Mis organizaciones (las de mis membresías), de la más antigua a la más reciente.
+```
+200:     [ { ...organization } ]          ([] para un deportista)
+```
+
+#### GET /organizations/{id}
+Cualquier miembro.
+```
+200:     { ...organization }
+404:     no soy miembro o no existe
+```
+
+#### PATCH /organizations/{id}
+Renombra la organización. Solo `owner`.
+```
+Body:    { "organization": { "name": "Club Trail Norte" } }
+200:     { ...organization }
+403:     soy coach o assistant
+404:     no soy miembro
+422:     nombre vacío o de más de 120 caracteres
+```
+
+### 9.2 Miembros
+
+**Membresía (JSON):**
+```
+{ "id", "organization_id", "role": "owner" | "coach" | "assistant",
+  "user": { "id", "name", "email" }, "created_at" }
+```
+
+#### GET /organizations/{organization_id}/memberships
+Lista de miembros, por fecha de alta. Cualquier miembro.
+```
+200:     [ { ...membership } ]
+404:     no soy miembro
+```
+
+#### PATCH /organizations/{organization_id}/memberships/{id}
+Cambia el rol de un miembro. Solo `owner`. Un owner puede cambiar su propio
+rol si queda otro owner.
+```
+Body:    { "membership": { "role": "owner" | "coach" | "assistant" } }
+200:     { ...membership }
+403:     no soy owner
+404:     no soy miembro, o la membresía es de otra organización
+422:     rol inválido, o es el último owner y se le quita el rol
+         ("La organización debe tener al menos un propietario")
+```
+
+#### DELETE /organizations/{organization_id}/memberships/{id}
+Quita a un miembro de la organización (borra la membresía; la cuenta del
+usuario sigue existiendo). Solo `owner`.
+```
+204:     sin body
+403:     no soy owner
+404:     no soy miembro, o la membresía es de otra organización
+422:     es el último owner
+```
+
+### 9.3 Invitaciones de miembros
+
+El owner invita a alguien por email como `coach` o `assistant`. La invitación
+caduca a los **7 días**. **Todavía no se envía email**: la respuesta de creación
+devuelve el `token` y el owner lo comparte (el email llegará con el ticket de
+notificaciones). Las invitaciones de **clientes** son otro flujo y aún no
+existen.
+
+**Invitación (JSON, solo para el owner; incluye el `token`):**
+```
+{ "id", "organization_id", "email", "role": "coach" | "assistant",
+  "status": "pending" | "accepted" | "revoked" | "expired",
+  "token", "expires_at", "invited_by_id", "created_at" }
+```
+
+#### GET /organizations/{organization_id}/invitations
+Invitaciones **pendientes** (ni aceptadas, ni revocadas, ni caducadas). Solo `owner`.
+```
+200:     [ { ...invitation } ]
+403:     no soy owner
+404:     no soy miembro
+```
+
+#### POST /organizations/{organization_id}/invitations
+Crea una invitación. Solo `owner`. Si ya había una pendiente para el mismo
+email en esta organización, se revoca y queda solo la nueva.
+```
+Body:    { "invitation": { "email": "ana@ejemplo.com", "role": "coach" | "assistant" } }
+201:     { ...invitation }
+403:     no soy owner
+404:     no soy miembro
+422:     email inválido, rol distinto de coach|assistant,
+         o el email ya es de un miembro
+```
+
+#### DELETE /organizations/{organization_id}/invitations/{id}
+Revoca una invitación. Solo `owner`. La fila se conserva como histórico.
+```
+204:     sin body
+403:     no soy owner
+404:     no soy miembro, o la invitación es de otra organización
+422:     la invitación ya no está pendiente (aceptada, revocada o caducada)
+```
+
+#### GET /invitations/{token}
+**Público.** Vista previa para quien tiene el enlace: a qué organización le
+invitan, con qué rol y para qué email. No repite el token.
+```
+200:     { "organization_name", "role", "email",
+           "status": "pending" | "accepted" | "revoked" | "expired", "expires_at" }
+404:     token desconocido
+```
+
+#### POST /invitations/{token}/accept
+El usuario autenticado acepta la invitación: entra en la organización con el
+rol de la invitación y su cuenta pasa a `role: coach` (cuenta profesional).
+Para quien aún no tiene cuenta, el mismo efecto se consigue registrándose con
+`invitation_token` (§1).
+```
+201:     { "membership": { ...membership }, "organization": { ...organization } }
+401:     sin token
+404:     token desconocido
+422:     caducada ("La invitación ha caducado"), revocada ("La invitación ha sido revocada"),
+         ya usada ("La invitación ya se ha usado"), para otro email
+         ("La invitación es para otro email", comparación sin mayúsculas),
+         o ya soy miembro ("Ya eres miembro de esta organización")
+```
 
 ---
 

@@ -13,6 +13,23 @@ export const ACCOUNTS = {
     password: 'manualpass123',
     name: 'Pablo Ruiz',
   },
+  // Coach platform (NUTRI-043): a coach who owns an organization, an
+  // assistant who joined it through an invitation, and an email with a
+  // pending invitation (never registered), for the staff organization pages.
+  coach: {
+    email: 'manual.entrenador@nutriforma.dev',
+    password: 'manualpass123',
+    name: 'Marta Vidal',
+    organizationName: 'Estudio Vidal Trail',
+  },
+  assistant: {
+    email: 'manual.asistente@nutriforma.dev',
+    password: 'manualpass123',
+    name: 'Diego Santos',
+  },
+  invitee: {
+    email: 'manual.invitado@nutriforma.dev',
+  },
   // Seeded by backend/db/seeds.rb in development.
   admin: {
     email: process.env.SCREENSHOTS_ADMIN_EMAIL ?? 'admin@nutriforma.dev',
