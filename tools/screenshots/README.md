@@ -30,7 +30,9 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
    Guarda en `.state.json` los ids que usan las rutas dinámicas.
 5. `capture.mjs` entra con cada cuenta (por la pantalla de login real) y
    captura cada pantalla en escritorio (1440×900) y móvil (390×844, DPR 2), con
-   `reducedMotion`, locale `es-ES` y zona `Europe/Madrid`.
+   `reducedMotion`, locale `es-ES` y zona `Europe/Madrid`. Tapa con un recuadro
+   gris cualquier email que no sea de `@nutriforma.dev` (`lib/privacy.mjs`): la
+   BD de desarrollo puede tener cuentas reales y las imágenes se commitean.
 6. `check-manual.mjs` falla en dos casos: si un capítulo enseña una imagen que
    no está en `screens.json` o no se ha capturado, y si queda alguna imagen que
    ya no está en la lista. Si una captura no la enseña ningún capítulo, solo
@@ -63,5 +65,5 @@ una ruta relativa (`../img/<name>-mobile.png`).
 ## Tests
 
 ```
-cd tools/screenshots && npm test     # node --test: lista de pantallas, rutas estáticas, comprobación del manual
+cd tools/screenshots && npm test     # node --test: lista de pantallas, rutas estáticas, comprobación del manual, emails privados
 ```

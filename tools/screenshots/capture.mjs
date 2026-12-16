@@ -7,6 +7,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { ACCOUNTS, API_BASE } from './accounts.mjs';
+import { PRIVATE_EMAIL_RE } from './lib/privacy.mjs';
 import { VIEWPORTS, fillPath, imageName, parseScreens, selectScreens } from './lib/screens.mjs';
 
 const CLIENT_BASE = process.env.SCREENSHOTS_CLIENT_BASE ?? 'http://localhost:8090';
@@ -14,6 +15,8 @@ const IMG_DIR = fileURLToPath(new URL('../../docs/manual/img/', import.meta.url)
 const SCREENS_FILE = fileURLToPath(new URL('./screens.json', import.meta.url));
 const STATE_FILE = fileURLToPath(new URL('./.state.json', import.meta.url));
 const TIMEOUT = 20_000;
+// Neutral box over masked text (real people's emails), close to the UI greys.
+const MASK_COLOR = '#E5E7EB';
 
 function parseArgs(argv) {
   const i = argv.indexOf('--only');
@@ -86,7 +89,14 @@ async function main() {
           const { page } = await contextFor(browser, cache, screen, viewport);
           await page.goto(`${base}${fillPath(screen.path, state)}`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
           await settle(page, screen);
-          await page.screenshot({ path: `${IMG_DIR}${file}`, fullPage: screen.fullPage, animations: 'disabled' });
+          // The dev DB may hold real accounts: never commit their emails.
+          await page.screenshot({
+            path: `${IMG_DIR}${file}`,
+            fullPage: screen.fullPage,
+            animations: 'disabled',
+            mask: [page.getByText(PRIVATE_EMAIL_RE)],
+            maskColor: MASK_COLOR,
+          });
           console.log(`  ✓ ${file}`);
         } catch (err) {
           failures.push(`${file}: ${err.message.split('\n')[0]}`);
