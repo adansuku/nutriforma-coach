@@ -1,0 +1,57 @@
+# Manual de usuario de Nutriforma
+
+Este manual explica, paso a paso, cómo usar Nutriforma. Está escrito para personas
+sin perfil técnico: cada capítulo responde a una tarea concreta («cómo hago mi
+check-in», «cómo cambio una suscripción») y enseña la pantalla real.
+
+![Pantalla Hoy de la app del cliente](img/cliente-hoy-mobile.png)
+
+## Quién usa Nutriforma
+
+| Actor | Quién es | Dónde trabaja |
+|---|---|---|
+| **Cliente** | El deportista que sigue su plan de entreno y comidas. | La app (móvil o navegador). |
+| **Entrenador** | El profesional que prepara los planes de sus clientes. | El panel del entrenador, **aún en construcción**. |
+| **Staff** | El equipo interno de Nutriforma: catálogo, usuarios y soporte. | El panel interno, en `/admin`. |
+
+## Índice
+
+### Cliente
+
+- [Índice del cliente](cliente/README.md)
+- [Primeros pasos: crear la cuenta y el formulario inicial](cliente/primeros-pasos.md)
+- [Hoy: tu entreno y tus comidas del día](cliente/hoy.md)
+- [Cómo hacer el check-in semanal](cliente/check-in.md)
+- [Cómo ver tu progreso y registrar una medida](cliente/progreso.md)
+- [Perfil, cambios en tus datos y lesiones](cliente/perfil.md)
+
+### Entrenador
+
+- [Panel del entrenador (próximamente)](entrenador/README.md)
+
+### Staff
+
+- [Índice del staff](staff/README.md)
+- [Entrar en el panel y pantalla de inicio](staff/acceso-e-inicio.md)
+- [Buscar en el panel](staff/busqueda.md)
+- [Usuarios: listado, ficha y suscripción](staff/usuarios.md)
+- [Catálogo: recetas, alimentos y ejercicios](staff/catalogo.md)
+- [Revisar el contenido generado con IA](staff/revision-ia.md)
+
+## Cómo se mantiene
+
+- **Las capturas no se editan a mano.** Se generan con `tools/screenshots/run.sh`,
+  que abre la app y el panel en un navegador automático y guarda cada pantalla en
+  `docs/manual/img/` (versión de ordenador `-desktop` y de móvil `-mobile`).
+- La lista de pantallas vive en `tools/screenshots/screens.json`. **Cada ticket que
+  cambia la interfaz** actualiza su capítulo y añade ahí sus pantallas nuevas.
+- `node tools/screenshots/check-manual.mjs` comprueba que todas las imágenes que
+  citan los capítulos existen y que ninguna captura se queda sin usar.
+- Cuentas de demo que usan las capturas (solo en desarrollo, las crea la propia
+  herramienta):
+  - `manual.cliente@nutriforma.dev`: **Laura Martín**, con perfil, planes y medidas.
+  - `manual.nuevo@nutriforma.dev`: sin perfil, para enseñar el formulario inicial.
+  - Staff: `admin@nutriforma.dev`.
+
+Este manual es distinto del **manual interno del panel de administración**
+(NUTRI-040), que vive dentro del propio panel y no se toca desde aquí.

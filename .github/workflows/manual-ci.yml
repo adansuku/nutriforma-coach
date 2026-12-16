@@ -1,0 +1,30 @@
+name: Manual CI
+
+# Keeps the user manual and its screenshot tool consistent. Captures are not
+# taken here (they need the dev stack); this checks the helpers and that every
+# image a chapter shows is declared in screens.json and committed.
+on:
+  push:
+    branches: [master]
+    paths: ["docs/manual/**", "tools/screenshots/**", ".github/workflows/manual-ci.yml"]
+  pull_request:
+    paths: ["docs/manual/**", "tools/screenshots/**", ".github/workflows/manual-ci.yml"]
+
+defaults:
+  run:
+    working-directory: tools/screenshots
+
+jobs:
+  check:
+    name: Screenshot tool & manual
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: mobile/.nvmrc
+      # The helpers and the check use only Node built-ins: no npm install.
+      - name: Unit tests
+        run: npm test
+      - name: Manual check
+        run: node check-manual.mjs

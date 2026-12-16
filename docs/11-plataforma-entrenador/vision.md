@@ -161,6 +161,11 @@ backoffice, usando los datos de demo, y se guardan en `docs/manual/img/`. Cada
 ticket con interfaz actualiza su capítulo y regenera sus capturas. Esto es distinto
 del manual interno del admin (NUTRI-040).
 
+La herramienta es `tools/screenshots/run.sh` (NUTRI-063): la lista de pantallas vive en
+`tools/screenshots/screens.json` y las cuentas de demo del manual las crea la propia
+herramienta por la API hasta que existan los datos de demo oficiales (NUTRI-030 y
+NUTRI-065).
+
 ## Fuera de alcance por ahora
 
 - Cobro a entrenadores: hay planes por número de clientes, pero aparcado hasta tener

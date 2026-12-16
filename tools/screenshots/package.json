@@ -1,0 +1,15 @@
+{
+  "name": "nutriforma-screenshots",
+  "private": true,
+  "type": "module",
+  "description": "Regenerates the user manual screenshots (docs/manual/img) with Playwright.",
+  "scripts": {
+    "seed": "node seed.mjs",
+    "capture": "node capture.mjs",
+    "check": "node check-manual.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

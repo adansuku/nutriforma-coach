@@ -1,0 +1,121 @@
+// Captures every screen in screens.json with Playwright (Chromium headless)
+// into docs/manual/img/<screen>-<viewport>.png.
+// Usage: node capture.mjs [--only name1,name2]
+// Expects the Expo web build served at SCREENSHOTS_CLIENT_BASE and the
+// backend at SCREENSHOTS_API_BASE (run.sh takes care of both).
+import { mkdir, readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { ACCOUNTS, API_BASE } from './accounts.mjs';
+import { PRIVATE_EMAIL_RE } from './lib/privacy.mjs';
+import { VIEWPORTS, fillPath, imageName, parseScreens, selectScreens } from './lib/screens.mjs';
+
+const CLIENT_BASE = process.env.SCREENSHOTS_CLIENT_BASE ?? 'http://localhost:8090';
+const IMG_DIR = fileURLToPath(new URL('../../docs/manual/img/', import.meta.url));
+const SCREENS_FILE = fileURLToPath(new URL('./screens.json', import.meta.url));
+const STATE_FILE = fileURLToPath(new URL('./.state.json', import.meta.url));
+const TIMEOUT = 20_000;
+// Neutral box over masked text (real people's emails), close to the UI greys.
+const MASK_COLOR = '#E5E7EB';
+
+function parseArgs(argv) {
+  const i = argv.indexOf('--only');
+  return { only: i >= 0 && argv[i + 1] ? argv[i + 1].split(',').map((s) => s.trim()).filter(Boolean) : [] };
+}
+
+async function signInClient(page, account) {
+  await page.goto(`${CLIENT_BASE}/login`, { waitUntil: 'networkidle' });
+  await page.locator('input[type="email"]').fill(account.email);
+  await page.locator('input[type="password"]').fill(account.password);
+  await page.getByText('Entrar', { exact: true }).click();
+  await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: TIMEOUT });
+}
+
+async function signInStaff(page, account) {
+  await page.goto(`${API_BASE}/admin/sign_in`, { waitUntil: 'networkidle' });
+  await page.locator('input[name="admin[email]"]').fill(account.email);
+  await page.locator('input[name="admin[password]"]').fill(account.password);
+  await Promise.all([page.waitForURL((url) => !url.pathname.endsWith('/sign_in'), { timeout: TIMEOUT }), page.locator('form [type="submit"]').click()]);
+}
+
+// One browser context per (app, account, viewport), signed in once.
+async function contextFor(browser, cache, screen, viewport) {
+  const key = `${screen.app}:${screen.account}:${viewport}`;
+  if (cache.has(key)) return cache.get(key);
+  const { width, height, ...device } = VIEWPORTS[viewport];
+  const context = await browser.newContext({
+    viewport: { width, height },
+    ...device,
+    locale: 'es-ES',
+    timezoneId: 'Europe/Madrid',
+    reducedMotion: 'reduce',
+    colorScheme: 'light',
+  });
+  const page = await context.newPage();
+  if (screen.account !== 'anonymous') {
+    if (screen.app === 'staff') await signInStaff(page, ACCOUNTS.admin);
+    else await signInClient(page, ACCOUNTS[screen.account]);
+  }
+  const entry = { context, page };
+  cache.set(key, entry);
+  return entry;
+}
+
+async function settle(page, screen) {
+  await page.waitForLoadState('networkidle', { timeout: TIMEOUT }).catch(() => {});
+  if (screen.waitFor) {
+    await page.getByText(screen.waitFor, { exact: false }).first().waitFor({ state: 'visible', timeout: TIMEOUT });
+  }
+  await page.evaluate(() => document.fonts.ready);
+  // Let layout and images finish after the last request.
+  await page.waitForTimeout(600);
+}
+
+async function main() {
+  const { only } = parseArgs(process.argv.slice(2));
+  const screens = selectScreens(parseScreens(JSON.parse(await readFile(SCREENS_FILE, 'utf8'))), only);
+  const state = JSON.parse(await readFile(STATE_FILE, 'utf8').catch(() => '{}'));
+  await mkdir(IMG_DIR, { recursive: true });
+
+  const browser = await chromium.launch();
+  const cache = new Map();
+  const failures = [];
+  try {
+    for (const screen of screens) {
+      const base = screen.app === 'staff' ? API_BASE : CLIENT_BASE;
+      for (const viewport of screen.viewports) {
+        const file = imageName(screen.name, viewport);
+        try {
+          const { page } = await contextFor(browser, cache, screen, viewport);
+          await page.goto(`${base}${fillPath(screen.path, state)}`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
+          await settle(page, screen);
+          // The dev DB may hold real accounts: never commit their emails.
+          await page.screenshot({
+            path: `${IMG_DIR}${file}`,
+            fullPage: screen.fullPage,
+            animations: 'disabled',
+            mask: [page.getByText(PRIVATE_EMAIL_RE)],
+            maskColor: MASK_COLOR,
+          });
+          console.log(`  ✓ ${file}`);
+        } catch (err) {
+          failures.push(`${file}: ${err.message.split('\n')[0]}`);
+          console.error(`  ✗ ${file}: ${err.message.split('\n')[0]}`);
+        }
+      }
+    }
+  } finally {
+    await Promise.all([...cache.values()].map(({ context }) => context.close()));
+    await browser.close();
+  }
+  if (failures.length) {
+    console.error(`\n${failures.length} capture(s) failed:\n- ${failures.join('\n- ')}`);
+    process.exit(1);
+  }
+  console.log(`\n${screens.reduce((n, s) => n + s.viewports.length, 0)} image(s) written to docs/manual/img/`);
+}
+
+main().catch((err) => {
+  console.error(err.message);
+  process.exit(1);
+});

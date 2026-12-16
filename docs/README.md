@@ -21,6 +21,7 @@ Documentación de producto y técnica del proyecto Nutriforma (app de nutrición
 | `08-diseno/` | `canvas.md` | Composición de cada pantalla, volcada del canvas privado |
 | `08-diseno/` | `imagenes.md` | Origen y licencia de las fotos, pool verificado, mapa ítem→foto y fallback de marca |
 | `09-implementacion/` | `plan-arranque.md` | Hoja de ruta del MVP 1: estructura monorepo, fases y qué no depende del motor de reglas |
+| `manual/` | `README.md` | Manual de usuario (cliente, entrenador y staff) con capturas generadas por `tools/screenshots/run.sh` |
 
 ## Pendiente de añadir
 

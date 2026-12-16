@@ -1,0 +1,19 @@
+# Manual del cliente
+
+La app de Nutriforma te da un plan de entreno y de comidas hecho para ti, y lo
+ajusta cada semana según cómo te va. Funciona en el móvil y también en el navegador
+del ordenador.
+
+La app tiene cuatro pestañas en la parte de abajo: **Hoy**, **Check-in**,
+**Progreso** y **Perfil**.
+
+## Capítulos
+
+1. [Primeros pasos: crear la cuenta y el formulario inicial](primeros-pasos.md)
+2. [Hoy: tu entreno y tus comidas del día](hoy.md)
+3. [Cómo hacer el check-in semanal](check-in.md)
+4. [Cómo ver tu progreso y registrar una medida](progreso.md)
+5. [Perfil, cambios en tus datos y lesiones](perfil.md)
+
+> Nutriforma es una herramienta de bienestar, no un dispositivo médico. Si tienes
+> una lesión o un problema de salud, consulta a un profesional.

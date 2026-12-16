@@ -1,0 +1,69 @@
+# Capturas del manual de usuario
+
+Regenera todas las imágenes de `docs/manual/img/` con Playwright (Chromium
+headless) sobre la web de Expo y el panel interno (`/admin`). Solo para
+desarrollo.
+
+```
+tools/screenshots/run.sh                        # todo
+tools/screenshots/run.sh --only cliente-hoy,staff-inicio
+SKIP_EXPORT=1 tools/screenshots/run.sh          # reutiliza mobile/dist
+```
+
+Requisitos: `bin/dev up -d` y `bin/dev exec web bin/rails db:seed` (admin de
+desarrollo). La primera ejecución instala Playwright y Chromium.
+
+## Qué hace `run.sh`
+
+1. Comprueba que el backend responde en `:5002/up`.
+2. `npx expo export --platform web` en `mobile/`.
+3. Sirve `mobile/dist` en `:8090` con `serve.mjs`. No usa `npx expo serve`
+   porque responde 404 en las rutas dinámicas (`/training/<id>`).
+4. `seed.mjs` crea por la API pública, sin tocar la BD a mano, las cuentas de
+   demo del manual. Si ya existen, las reutiliza:
+   - `manual.cliente@nutriforma.dev` (Laura Martín): perfil de trail, planes de
+     entreno y comida, cuatro pesajes semanales.
+   - `manual.nuevo@nutriforma.dev` (Pablo Ruiz): sin perfil, para capturar el
+     formulario inicial.
+   - Staff: `admin@nutriforma.dev` del seed de desarrollo.
+
+   Guarda en `.state.json` los ids que usan las rutas dinámicas.
+5. `capture.mjs` entra con cada cuenta (por la pantalla de login real) y
+   captura cada pantalla en escritorio (1440×900) y móvil (390×844, DPR 2), con
+   `reducedMotion`, locale `es-ES` y zona `Europe/Madrid`. Tapa con un recuadro
+   gris cualquier email que no sea de `@nutriforma.dev` (`lib/privacy.mjs`): la
+   BD de desarrollo puede tener cuentas reales y las imágenes se commitean.
+6. `check-manual.mjs` falla en dos casos: si un capítulo enseña una imagen que
+   no está en `screens.json` o no se ha capturado, y si queda alguna imagen que
+   ya no está en la lista. Si una captura no la enseña ningún capítulo, solo
+   avisa.
+
+Las cuentas de demo son provisionales. Cuando existan los datos de demo
+oficiales (NUTRI-030 y NUTRI-065), se usarán esos.
+
+## Añadir una pantalla
+
+Añade una entrada a `screens.json`:
+
+```json
+{ "name": "cliente-hoy", "app": "client", "path": "/plan", "waitFor": "Comidas de hoy", "description": "Pestaña Hoy" }
+```
+
+| Campo | Valores |
+|---|---|
+| `name` | kebab-case, único. La imagen se llama `<name>-<viewport>.png` |
+| `app` | `client` (web de Expo) o `staff` (panel `/admin`) |
+| `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{nutritionPlanId}` y `{athleteUserId}` de `.state.json` |
+| `account` | `client`: `athlete` (por defecto), `newcomer` o `anonymous`. `staff`: `admin` (por defecto) o `anonymous` |
+| `viewports` | `["desktop", "mobile"]` por defecto |
+| `waitFor` | texto que tiene que verse antes de capturar (opcional) |
+| `fullPage` | `true` para capturar toda la página (opcional) |
+
+Después ejecuta `run.sh --only <name>` y enseña la imagen en su capítulo con
+una ruta relativa (`../img/<name>-mobile.png`).
+
+## Tests
+
+```
+cd tools/screenshots && npm test     # node --test: lista de pantallas, rutas estáticas, comprobación del manual, emails privados
+```

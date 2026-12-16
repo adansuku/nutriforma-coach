@@ -45,7 +45,20 @@ Para apuntar a otro servidor, define EXPO_PUBLIC_API_BASE=http://… antes de ex
 
 Si Metro ya estaba arrancado y cambias de rama o de código, reinícialo con --clear. Si no, puede servir código antiguo o una pantalla en blanco.
 
-3. Factoría de software (piloto automático)
+3. Manual de usuario y capturas
+
+El manual está en docs/manual/ (cliente, entrenador y staff). Sus capturas se generan solas, nunca a mano:
+
+tools/screenshots/run.sh                       # exporta la web, la sirve, crea las cuentas de demo y captura todo
+tools/screenshots/run.sh --only cliente-hoy    # solo algunas pantallas (nombres de screens.json)
+SKIP_EXPORT=1 tools/screenshots/run.sh         # reutiliza mobile/dist si no has tocado la app
+
+- Requisitos: backend en marcha (bin/dev up -d) con el seed de desarrollo (bin/dev exec web bin/rails db:seed). La primera vez instala Playwright y Chromium.
+- Qué hace: npx expo export --platform web, sirve mobile/dist en el puerto 8090, crea por la API las cuentas manual.cliente@nutriforma.dev (con perfil, planes y pesajes) y manual.nuevo@nutriforma.dev (sin perfil, para el formulario inicial), entra con ellas y con el admin, y guarda cada pantalla en escritorio (1440×900) y móvil (390×844) en docs/manual/img/.
+- La lista de pantallas es tools/screenshots/screens.json (nombre → ruta). Al final comprueba que cada imagen que enseña el manual existe y que no quedan imágenes sueltas.
+- Cada ticket con interfaz añade sus pantallas a screens.json, actualiza su capítulo y vuelve a lanzar el comando. Detalle en tools/screenshots/README.md.
+
+4. Factoría de software (piloto automático)
 
 `bin/factory` coge los tickets de `factory/queue.txt` en orden y, por cada uno, lanza sesiones de Claude sin supervisión: build (spec → plan → código → tests → PR), una review independiente que corrige lo que bloquea, y la puerta de CI. Si todo pasa, el script mergea a master y sigue con el siguiente.
 

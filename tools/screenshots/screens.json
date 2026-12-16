@@ -1,0 +1,23 @@
+[
+  { "name": "cliente-bienvenida", "app": "client", "path": "/welcome", "account": "anonymous", "waitFor": "Muévete, come y siéntete mejor.", "description": "Pantalla de bienvenida antes de crear la cuenta" },
+  { "name": "cliente-acceso", "app": "client", "path": "/login", "account": "anonymous", "waitFor": "Entrar", "description": "Inicio de sesión" },
+  { "name": "cliente-onboarding", "app": "client", "path": "/onboarding", "account": "newcomer", "waitFor": "¿Cómo te defines?", "description": "Primer paso del formulario inicial" },
+  { "name": "cliente-hoy", "app": "client", "path": "/plan", "waitFor": "Comidas de hoy", "description": "Pestaña Hoy: entreno y comidas del día" },
+  { "name": "cliente-entreno", "app": "client", "path": "/training/{trainingPlanId}?sessionId={sessionId}", "description": "Detalle de una sesión de entreno" },
+  { "name": "cliente-comidas", "app": "client", "path": "/nutrition/{nutritionPlanId}", "description": "Plan de comidas de la semana" },
+  { "name": "cliente-checkin", "app": "client", "path": "/checkin", "waitFor": "¿Cuánto pesas?", "description": "Check-in semanal" },
+  { "name": "cliente-progreso", "app": "client", "path": "/progress", "waitFor": "Progreso", "description": "Evolución de peso y objetivo" },
+  { "name": "cliente-perfil", "app": "client", "path": "/profile", "waitFor": "Perfil", "description": "Perfil y ajustes" },
+  { "name": "cliente-editar-perfil", "app": "client", "path": "/edit-profile", "description": "Editar el perfil" },
+  { "name": "cliente-lesiones", "app": "client", "path": "/injuries", "description": "Lesiones activas" },
+
+  { "name": "staff-acceso", "app": "staff", "path": "/admin/sign_in", "account": "anonymous", "viewports": ["desktop"], "description": "Acceso al panel interno" },
+  { "name": "staff-inicio", "app": "staff", "path": "/admin", "waitFor": "Hola", "viewports": ["desktop"], "description": "Inicio del panel" },
+  { "name": "staff-usuarios", "app": "staff", "path": "/admin/users", "waitFor": "Usuarios", "viewports": ["desktop"], "description": "Listado de usuarios" },
+  { "name": "staff-usuario", "app": "staff", "path": "/admin/users/{athleteUserId}", "waitFor": "Laura", "viewports": ["desktop"], "description": "Ficha de un usuario y su suscripción" },
+  { "name": "staff-recetas", "app": "staff", "path": "/admin/recipes", "waitFor": "Recetas", "viewports": ["desktop"], "description": "Catálogo de recetas" },
+  { "name": "staff-alimentos", "app": "staff", "path": "/admin/foods", "waitFor": "Alimentos", "viewports": ["desktop"], "description": "Catálogo de alimentos" },
+  { "name": "staff-ejercicios", "app": "staff", "path": "/admin/exercises", "waitFor": "Ejercicios", "viewports": ["desktop"], "description": "Catálogo de ejercicios" },
+  { "name": "staff-revision-ia", "app": "staff", "path": "/admin/ai_review", "waitFor": "Revisar contenido IA", "viewports": ["desktop"], "description": "Cola de revisión del contenido generado con IA" },
+  { "name": "staff-busqueda", "app": "staff", "path": "/admin/search?q=pollo", "viewports": ["desktop"], "description": "Búsqueda global" }
+]
