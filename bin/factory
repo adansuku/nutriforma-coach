@@ -69,7 +69,8 @@ main() {
   bin/dev up -d >/dev/null 2>&1 || die "could not start the dev stack (bin/dev up -d)"
 
   local done_count=0 fail_streak=0 failed_ids="" id deps
-  while read -r id deps; do
+  # The queue is read on fd 3 so that sessions and gh cannot swallow it from stdin.
+  while read -r id deps <&3; do
     [ -n "$ONLY" ] && [ "$id" != "$ONLY" ] && continue
     if [ -e "$STATE/STOP" ]; then log "STOP file found — stopping"; break; fi
     if [ "$MAX" -gt 0 ] && [ "$done_count" -ge "$MAX" ]; then log "--max $MAX reached"; break; fi
@@ -95,7 +96,7 @@ main() {
       *) failed_ids="$failed_ids $id"; fail_streak=$((fail_streak + 1)) ;;
     esac
     done_count=$((done_count + 1))
-  done < <(active_queue)
+  done 3< <(active_queue)
 
   echo
   log "Scoreboard (ticket / status / PR / minutes / USD / note):"
@@ -200,7 +201,7 @@ Base branch: $BASE"
       --disallowedTools AskUserQuestion \
       --max-budget-usd "$BUDGET" \
       --output-format json \
-      > "$run/$stage.session.json" 2> "$run/$stage.err"
+      < /dev/null > "$run/$stage.session.json" 2> "$run/$stage.err"
   local rc=$?
   [ $rc -ne 0 ] && log "$id/$stage session exited with $rc (see $run/$stage.err)"
   jq -r '.total_cost_usd // 0' "$run/$stage.session.json" 2>/dev/null || echo 0
@@ -288,6 +289,7 @@ run_ticket() {
   if [ -n "$(git status --porcelain)" ]; then
     fail_ticket "$id" "$pr" $(( (SECONDS - start) / 60 )) "$cost" "uncommitted changes left after sessions"; return 1
   fi
+  gh pr ready "$pr" >/dev/null 2>&1 || true      # a retried ticket may still be a draft
   if ! gh pr merge "$pr" --merge --delete-branch >/dev/null 2>"$run/merge.err"; then
     fail_ticket "$id" "$pr" $(( (SECONDS - start) / 60 )) "$cost" "merge refused: $(head -1 "$run/merge.err")"; return 1
   fi
