@@ -103,7 +103,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-046 | Bloques reutilizables de entrenamiento (sesión, semana, programa) | backend | 🔴 crítica | 📋 pendiente |
 | NUTRI-047 | Bloques reutilizables de dieta (comida, día, semana) | backend | 🔴 crítica | 📋 pendiente |
 | NUTRI-048 | Aplicar bloques al calendario del cliente | backend | 🔴 crítica | 📋 pendiente |
-| NUTRI-049 | Deportes configurables (trail, boxeo, pádel, fuerza…) | backend | 🔴 alta | 📋 pendiente |
+| NUTRI-049 | Deportes configurables (trail, boxeo, pádel, fuerza…) | backend | 🔴 alta | ✅ hecho (PR #33) · [done/](done/NUTRI-049-deportes-configurables.md) |
 | NUTRI-050 | Panel del entrenador: estructura, navegación y clientes | mobile | 🔴 crítica | 📋 pendiente |
 | NUTRI-051 | Editor de bloques de entrenamiento en el panel | mobile | 🔴 crítica | 📋 pendiente |
 | NUTRI-052 | Editor de bloques de dieta en el panel | mobile | 🔴 crítica | 📋 pendiente |
@@ -133,8 +133,8 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > **Revisión 2026-12-16 (decisión del propietario):** el objetivo final es una
 > **herramienta premium para entrenadores** de cualquier deporte (visión en
 > `docs/11-plataforma-entrenador/vision.md`). La factoría (`bin/factory`,
-> orden real en `factory/queue.txt`) ejecuta: ~~022~~ → ~~063 (manual)~~ → 023 (reintentar; 024 se adelantó sin él) → ~~024~~ → 067 **← siguiente** →
-> cimientos del entrenador (049, 043, 044, 045) → planificador (046, 047, 048) →
+> orden real en `factory/queue.txt`) ejecuta: ~~022~~ → ~~063 (manual)~~ → 023 (reintentar; 024 se adelantó sin él) → ~~024~~ → 067 (pendiente) →
+> cimientos del entrenador (~~049~~, 043 **← siguiente**, 044, 045) → planificador (046, 047, 048) →
 > panel (050–053) → cliente (054, 061) → comunicación (029, 059, 060) → IA
 > (055–058) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
 > despliegue preparado (064) → legal y cuenta (035, 034, 033) → 041, 042, 039, 040.
@@ -150,7 +150,7 @@ aparcado (pagos, legal, stores…). No se lanza a público sin el bloque legal.
 Diseño de referencia y tokens en
 `docs/08-diseno/diseno-y-ux.md §Sistema visual claro` (incluye el enlace al canvas).
 
-**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~011~~ · ~~012~~ · ~~013~~ · ~~014~~ · ~~015~~ · ~~016~~ · ~~017~~ · ~~018~~ · ~~019~~ · ~~020~~ · ~~021~~ · ~~022~~ · ~~024~~ · ~~063~~ (PRs #1-#23, #27, #30, #31).
+**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~011~~ · ~~012~~ · ~~013~~ · ~~014~~ · ~~015~~ · ~~016~~ · ~~017~~ · ~~018~~ · ~~019~~ · ~~020~~ · ~~021~~ · ~~022~~ · ~~024~~ · ~~049~~ · ~~063~~ (PRs #1-#23, #27, #30, #31, #33).
 
 ### 1 · Nuevo UX — **bloque completo**
 1. ~~**NUTRI-010** — sistema de diseño en la app.~~ ‖ ~~**NUTRI-011** — imágenes del catálogo.~~

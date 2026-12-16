@@ -7,7 +7,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 ## Dominios
 
 1. **Perfil** — `USER`, `PROFILE`, `INJURY`
-2. **Catálogos** — `EXERCISE`, `RECIPE`, `FOOD`, `RECIPE_FOOD`
+2. **Catálogos** — `SPORT`, `EXERCISE`, `RECIPE`, `FOOD`, `RECIPE_FOOD`
 3. **Entrenamiento** — `TRAINING_PLAN`, `SESSION`, `SESSION_EXERCISE`, `GOAL`, `PHASE`
 4. **Nutrición** — `NUTRITION_PLAN`, `MEAL`
 5. **Seguimiento** — `CHECKIN`, `ADJUSTMENT`, `MEASUREMENT`, `SUBSTITUTION`, `COMPLETION`
@@ -23,6 +23,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 - `TRAINING_PLAN` 1—N `SESSION`
 - `SESSION` N—N `EXERCISE` (a través de `SESSION_EXERCISE`)
 - `RECIPE` N—N `FOOD` (a través de `RECIPE_FOOD`)
+- `PROFILE.sport` y `EXERCISE.sport` → `SPORT.key` (referencia por clave validada en el modelo, sin FK)
 - `NUTRITION_PLAN` 1—N `MEAL`
 - `MEAL` N—1 `RECIPE`
 - `CHECKIN` 1—0..1 `ADJUSTMENT`
@@ -55,7 +56,7 @@ Datos del formulario inicial. Base de toda la personalización.
 | height | float | cm |
 | body_fat_pct | float | opcional |
 | goal | string | lose_fat / strength / performance / health / rehab |
-| sport | string | trail / road / strength |
+| sport | string | `key` activa de `SPORT` (o null). Se aceptan deportes no `engine_supported`; el motor no genera su entreno |
 | level | string | beginner / intermediate / advanced |
 | days_per_week | int | días que puede entrenar |
 | session_minutes | int | minutos por sesión |
@@ -114,6 +115,25 @@ fase son valores provisionales pendientes de validar por el experto.
 
 > **Trazabilidad IA (catálogos):** `EXERCISE`, `RECIPE` y `FOOD` incluyen `status` (draft / published) y `ai_origin` (bool + metadatos). El generador del usuario **solo lee contenido `published`**. El contenido creado o enriquecido por IA (MVP 3) entra como `draft` con `ai_origin = true` y requiere aprobación humana desde el admin para pasar a `published`. Ver `04-stack/` §IA generativa de catálogo.
 
+### SPORT
+Catálogo de deportes (NUTRI-049), fuente de verdad de `PROFILE.sport` y
+`EXERCISE.sport`. Datos base en `config/sports.yml`, sincronizados por
+`SportCatalog.sync!` (`catalog:sports`, upsert por `key`, nunca borra). La
+migración inserta además las 10 claves con `engine_supported` para que la
+validación funcione tras `db:prepare`. Nombres y etiquetas vía i18n
+(`sports.names.<key>`, `sports.session_types.<k>`, `sports.metrics.<k>`), no en BD.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| key | string | único, snake_case: trail / road (running) / strength / boxing / padel / hyrox / crossfit / cycling / swimming / general |
+| icon | string | nombre de glifo Ionicons |
+| session_types | string[] | ⊆ vocabulario cerrado `Sport::SESSION_TYPES` (run, run_quality, long_run, bag_work, match, wod, ride, swim…) |
+| metrics | string[] | ⊆ vocabulario cerrado `Sport::METRICS` (sets, reps, weight_kg, rir, rpe, rounds, work_seconds, rest_seconds, duration_minutes, distance_m, elevation_gain_m, pace, heart_rate_zone, power_watts) |
+| engine_supported | boolean | el motor del MVP 1 genera entreno para este deporte (solo trail, road, strength) |
+| position | integer | orden de presentación |
+| active | boolean | solo los activos se ofrecen y validan valores nuevos |
+
 ### EXERCISE
 Catálogo (biblioteca) de ejercicios. Se rellena una vez; el generador tira de aquí.
 
@@ -121,10 +141,11 @@ Catálogo (biblioteca) de ejercicios. Se rellena una vez; el generador tira de a
 |---|---|---|
 | id | uuid | PK |
 | name | string | |
-| type | string | strength / cardio / mobility |
+| type | string | strength / cardio / mobility / technique |
 | muscle_group | string | grupo muscular / patrón |
 | equipment | string | material necesario |
-| sport | string | trail / road / strength / general |
+| sport | string | `key` activa de `SPORT` (o null). El motor solo usa ejercicios sin deporte, `general` o de deportes `engine_supported` |
+| metrics | string[] | cómo se pauta (p. ej. boxeo: rounds, work_seconds, rest_seconds); ⊆ `metrics` de su deporte; default `[]` |
 | level | string | beginner / intermediate / advanced |
 | video_url | string | demostración |
 | image_url | string | imagen del ejercicio (generada por IA con plantilla de marca; ver §Imágenes) |
@@ -356,6 +377,6 @@ Implementación (Rails): un panel propio `Backoffice::` en ERB + Tailwind sobre 
 
 ## Notas para fases siguientes
 
-- MVP 2 (Hyrox, CrossFit): solo amplía valores de `sport` y `type`; la estructura no cambia.
+- MVP 2 (Hyrox, CrossFit): los deportes ya existen en `SPORT` (NUTRI-049); MVP 2 añade su metodología al motor y marca `engine_supported`.
 - MVP 3 (IA): el histórico de `CHECKIN`, `ADJUSTMENT`, `SUBSTITUTION` y `COMPLETION` alimenta el motor de aprendizaje (la sustitución es señal de preferencia; el cumplimiento, de adherencia).
 - MVP 4 (panel de entrenador): amplía el rol de `ADMIN` y se apoya en estas mismas tablas.

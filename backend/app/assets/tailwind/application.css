@@ -84,4 +84,7 @@ body {
   }
   .chip:hover { background: var(--color-green-soft); }
   .chip-on { background: var(--color-ink); color: var(--color-on-ink); }
+  /* Checkbox rendered as a chip: the input is sr-only, the chip shows its state. */
+  .chip-check:has(input:checked) { background: var(--color-ink); color: var(--color-on-ink); }
+  .chip-check:has(input:focus-visible) { outline: 2px solid var(--color-green); outline-offset: 2px; }
 }

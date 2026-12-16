@@ -3,12 +3,13 @@
 # Initial questionnaire data. Basis for all personalization.
 # See docs/02-datos/esquema-bd.md → PROFILE.
 class Profile < ApplicationRecord
+  include SportReference
+
   belongs_to :user
   has_many :injuries, dependent: :destroy
   has_many :goals, dependent: :destroy
 
   GOALS      = %w[lose_fat strength performance health rehab].freeze
-  SPORTS     = %w[trail road strength].freeze
   LEVELS     = %w[beginner intermediate advanced].freeze
   EQUIPMENTS = %w[home gym].freeze
   # NUTRI-022. Closed catalog so Rules::RecipeFilter can match reliably —
@@ -19,7 +20,6 @@ class Profile < ApplicationRecord
   ALLERGIES  = %w[huevo lactosa frutos_secos marisco gluten].freeze
 
   validates :goal, inclusion: { in: GOALS }, allow_nil: true
-  validates :sport, inclusion: { in: SPORTS }, allow_nil: true
   validates :level, inclusion: { in: LEVELS }, allow_nil: true
   validates :equipment, inclusion: { in: EQUIPMENTS }, allow_nil: true
   validates :user_id, uniqueness: true

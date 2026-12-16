@@ -47,6 +47,7 @@ Rails.application.routes.draw do
     get "profiles/me", to: "profiles#show"
 
     # Catálogos (solo lectura; el CRUD vive en el admin)
+    resources :sports, only: :index
     resources :exercises, only: %i[index show]
     resources :recipes, only: %i[index show]
 

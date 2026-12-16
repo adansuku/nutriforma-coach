@@ -62,6 +62,8 @@ usuarios (`context/decisions/pundit-scope-first-then-authorize.md`).
   organización. El generador del atleta en solitario solo usa el global publicado.
 - **Deportes**: tabla `sports` (clave, nombre i18n, tipos de sesión, métricas). Las
   columnas `sport` actuales siguen siendo strings y se validan contra esa tabla.
+  Hecho en NUTRI-049: el motor solo genera entreno para los deportes
+  `engine_supported` (trail, running, fuerza); el resto los planifica el entrenador.
 - **Bloques** (`blocks`): una sola tabla con `kind`
   (`training_session`, `training_week`, `training_program`, `meal`,
   `nutrition_day`, `nutrition_week`), organización, deporte, etiquetas y estado.

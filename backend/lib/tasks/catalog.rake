@@ -37,9 +37,11 @@ module CatalogImagePool
     :food_plate
   end
 
+  # Technique drills (boxing, padel, swimming… NUTRI-049) share the
+  # "strength and mobility" photo until per-sport photography exists.
   def self.for_exercise(attrs)
     return :ex_cardio if attrs[:type] == "cardio"
-    return :ex_strength if attrs[:type] == "mobility"
+    return :ex_strength if %w[mobility technique].include?(attrs[:type])
 
     attrs[:equipment] == "gym" ? :ex_gym : :ex_home
   end
@@ -156,8 +158,14 @@ namespace :catalog do
     puts "catalog:foods — #{Food.published.count} published foods"
   end
 
+  desc "Sync the sports catalog from config/sports.yml (NUTRI-049) — idempotent"
+  task sports: :environment do
+    SportCatalog.sync!
+    puts "catalog:sports — #{Sport.active.count} active sports"
+  end
+
   desc "Seed base exercises (strength coverage across level x equipment + cardio/mobility variety)"
-  task exercises: :environment do
+  task exercises: %i[environment sports] do
     levels = %w[beginner intermediate advanced]
     equipments = %w[home gym]
     muscle_groups = %w[legs chest back shoulders arms core]
@@ -210,7 +218,50 @@ namespace :catalog do
       { name: "Yoga suave", type: "mobility", muscle_group: "full_body", equipment: "home", level: "beginner", sport: "general" }
     ]
 
-    (strength_exercises + cardio_mobility_exercises).each do |attrs|
+    # NUTRI-049: 3 sample exercises per sport the engine doesn't plan yet, so
+    # coaches see the catalog beyond running/strength. `metrics` must be a
+    # subset of the sport's metrics (config/sports.yml). Not engine
+    # candidates: GenerateTrainingPlan filters by engine-supported sport.
+    sport_exercises = [
+      { name: "Saco: combinaciones 1-2-3", type: "technique", muscle_group: "full_body", equipment: "gym", level: nil,
+        sport: "boxing", metrics: %w[rounds work_seconds rest_seconds] },
+      { name: "Sombra (shadow boxing)", type: "technique", muscle_group: "full_body", equipment: nil, level: "beginner",
+        sport: "boxing", metrics: %w[rounds work_seconds rest_seconds] },
+      { name: "Comba de boxeador", type: "cardio", muscle_group: "full_body", equipment: "home", level: nil,
+        sport: "boxing", metrics: %w[rounds work_seconds rest_seconds heart_rate_zone] },
+      { name: "Pádel: bandeja y víbora", type: "technique", muscle_group: "shoulders", equipment: nil, level: "intermediate",
+        sport: "padel", metrics: %w[sets reps rest_seconds] },
+      { name: "Pádel: desplazamientos laterales", type: "cardio", muscle_group: "legs", equipment: nil, level: nil,
+        sport: "padel", metrics: %w[sets duration_minutes rest_seconds] },
+      { name: "Pádel: movilidad de muñeca y hombro", type: "mobility", muscle_group: "shoulders", equipment: nil, level: nil,
+        sport: "padel", metrics: %w[sets reps] },
+      { name: "Hyrox: sled push", type: "strength", muscle_group: "legs", equipment: "gym", level: nil,
+        sport: "hyrox", metrics: %w[distance_m weight_kg rest_seconds] },
+      { name: "Hyrox: wall balls", type: "strength", muscle_group: "full_body", equipment: "gym", level: nil,
+        sport: "hyrox", metrics: %w[reps weight_kg rounds] },
+      { name: "Hyrox: SkiErg", type: "cardio", muscle_group: "full_body", equipment: "gym", level: nil,
+        sport: "hyrox", metrics: %w[distance_m duration_minutes rpe] },
+      { name: "CrossFit: thrusters", type: "strength", muscle_group: "full_body", equipment: "gym", level: "intermediate",
+        sport: "crossfit", metrics: %w[reps weight_kg rounds] },
+      { name: "CrossFit: burpees", type: "cardio", muscle_group: "full_body", equipment: "home", level: nil,
+        sport: "crossfit", metrics: %w[reps rounds duration_minutes] },
+      { name: "CrossFit: técnica de kipping", type: "technique", muscle_group: "back", equipment: "gym", level: "advanced",
+        sport: "crossfit", metrics: %w[reps rounds rest_seconds] },
+      { name: "Ciclismo: rodaje en zona 2", type: "cardio", muscle_group: "legs", equipment: nil, level: nil,
+        sport: "cycling", metrics: %w[duration_minutes heart_rate_zone] },
+      { name: "Ciclismo: intervalos de umbral", type: "cardio", muscle_group: "legs", equipment: nil, level: "intermediate",
+        sport: "cycling", metrics: %w[duration_minutes power_watts rpe] },
+      { name: "Ciclismo: pedaleo a una pierna", type: "technique", muscle_group: "legs", equipment: nil, level: nil,
+        sport: "cycling", metrics: %w[duration_minutes rpe] },
+      { name: "Natación: drills de crol", type: "technique", muscle_group: "full_body", equipment: nil, level: nil,
+        sport: "swimming", metrics: %w[distance_m sets rest_seconds] },
+      { name: "Natación: series de 100 m", type: "cardio", muscle_group: "full_body", equipment: nil, level: "intermediate",
+        sport: "swimming", metrics: %w[distance_m sets rest_seconds pace] },
+      { name: "Natación: nado continuo suave", type: "cardio", muscle_group: "full_body", equipment: nil, level: "beginner",
+        sport: "swimming", metrics: %w[distance_m pace rpe] }
+    ]
+
+    (strength_exercises + cardio_mobility_exercises + sport_exercises).each do |attrs|
       exercise = Exercise.find_or_initialize_by(name: attrs[:name])
       exercise.assign_attributes(attrs.merge(status: "published"))
       CatalogImagePool.assign(exercise, CatalogImagePool.for_exercise(attrs))
@@ -308,6 +359,6 @@ namespace :catalog do
          "#{RecipeFood.count} recipe_foods"
   end
 
-  desc "Seed the full catalog (foods, exercises, recipes) — idempotent"
-  task seed: %i[foods exercises recipes]
+  desc "Seed the full catalog (sports, foods, exercises, recipes) — idempotent"
+  task seed: %i[sports foods exercises recipes]
 end

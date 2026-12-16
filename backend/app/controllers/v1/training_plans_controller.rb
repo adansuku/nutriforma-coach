@@ -23,6 +23,8 @@ module V1
       authorize current_user, :generate?, policy_class: TrainingPlanPolicy
       plan = GenerateTrainingPlan.new(current_user, week: params[:week]).call
       render json: TrainingPlanSerializer.detail(plan), status: :created
+    rescue GenerateTrainingPlan::UnsupportedSport => e
+      render json: { error: e.message }, status: :unprocessable_content
     end
   end
 end

@@ -1,0 +1,56 @@
+# frozen_string_literal: true
+
+# Sports catalog (NUTRI-049). Source of truth for `Exercise#sport` and
+# `Profile#sport`. Rows come from config/sports.yml via `SportCatalog.sync!`;
+# display names and labels are i18n (`sports.*`), never stored.
+# See docs/02-datos/esquema-bd.md → SPORT.
+class Sport < ApplicationRecord
+  # Closed vocabularies: every sport's session_types/metrics is a subset.
+  SESSION_TYPES = %w[
+    run run_quality long_run hill_repeats strength mobility technique bag_work
+    sparring conditioning match simulation wod ride intervals long_ride swim recovery
+  ].freeze
+  METRICS = %w[
+    sets reps weight_kg rir rpe rounds work_seconds rest_seconds duration_minutes
+    distance_m elevation_gain_m pace heart_rate_zone power_watts
+  ].freeze
+
+  validates :key, presence: true, uniqueness: true, format: { with: /\A[a-z][a-z0-9_]*\z/ }
+  validate :session_types_must_be_known
+  validate :metrics_must_be_known
+
+  scope :active, -> { where(active: true) }
+  scope :ordered, -> { order(:position, :key) }
+
+  def self.keys
+    active.pluck(:key)
+  end
+
+  def self.engine_supported?(key)
+    active.exists?(key: key, engine_supported: true)
+  end
+
+  def self.engine_supported_keys
+    active.where(engine_supported: true).pluck(:key)
+  end
+
+  def self.name_for(key)
+    I18n.t("sports.names.#{key}", default: key.to_s.humanize)
+  end
+
+  def name
+    self.class.name_for(key)
+  end
+
+  private
+
+  def session_types_must_be_known
+    unknown = Array(session_types) - SESSION_TYPES
+    errors.add(:session_types, :unknown_values, value: unknown.join(", ")) if unknown.any?
+  end
+
+  def metrics_must_be_known
+    unknown = Array(metrics) - METRICS
+    errors.add(:metrics, :unknown_values, value: unknown.join(", ")) if unknown.any?
+  end
+end

@@ -94,4 +94,31 @@ RSpec.describe RegenerateWeeklyPlansJob do
       end.not_to change { profile.user.training_plans.count }
     end
   end
+
+  # NUTRI-049: a coach's client in a sport the engine doesn't plan keeps
+  # getting nutrition, never a made-up training plan, and the job never
+  # raises (Sidekiq would retry an event that can't succeed).
+  describe "with a sport the engine doesn't plan" do
+    let(:profile) { create(:profile, sport: "boxing") }
+
+    it "regenerates nutrition but skips training on a check-in" do
+      expect { described_class.perform_now(profile.user.id) }.not_to raise_error
+
+      expect(profile.user.nutrition_plans.maximum(:week)).to eq(1)
+      expect(profile.user.training_plans).to be_empty
+    end
+
+    it "regenerates nutrition but skips training on a profile change" do
+      expect { described_class.perform_now(profile.user.id, reason: "profile_changed") }.not_to raise_error
+
+      expect(profile.user.nutrition_plans.count).to eq(1)
+      expect(profile.user.training_plans).to be_empty
+    end
+
+    it "does nothing on an injury change" do
+      expect { described_class.perform_now(profile.user.id, reason: "injury_changed") }.not_to raise_error
+
+      expect(profile.user.training_plans).to be_empty
+    end
+  end
 end

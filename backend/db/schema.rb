@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -98,6 +98,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
     t.datetime "updated_at", null: false
     t.string "image_origin"
     t.string "image_credit"
+    t.string "metrics", default: [], null: false, array: true
     t.index ["sport", "equipment", "level"], name: "index_exercises_on_sport_and_equipment_and_level"
     t.index ["status"], name: "index_exercises_on_status"
   end
@@ -269,6 +270,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["training_plan_id"], name: "index_sessions_on_training_plan_id"
+  end
+
+  create_table "sports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "key", null: false
+    t.string "icon"
+    t.string "session_types", default: [], null: false, array: true
+    t.string "metrics", default: [], null: false, array: true
+    t.boolean "engine_supported", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_sports_on_key", unique: true
   end
 
   create_table "substitutions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

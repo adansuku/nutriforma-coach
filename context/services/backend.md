@@ -26,12 +26,19 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   `context/decisions/goal-phase-separate-tables.md`.
 - `GET /v1/profiles/goals/:goal_id/phases[/:id]` → `Phase` (read-only;
   rows are auto-calculated by `Rules::PhaseAssigner`, not user-editable)
+- `GET /v1/sports` (NUTRI-049) → active sports ordered by `position`:
+  `{ key, name, icon, engine_supported, session_types: [{key,name}],
+  metrics: [{key,name}] }`; names/labels from i18n, not the DB
 - `GET /v1/exercises[/:id]` · `GET /v1/recipes[/:id]` — read-only catalogs;
   the list payload includes `image_url` (NUTRI-014) so plan cards can show photos.
+  Exercises also carry `metrics` (NUTRI-049); `?sport=` accepts any sport
+  key, an unknown one returns `[]`.
   `GET /v1/recipes` excludes recipes forbidden by the user's profile
   `diet_prefs`/`allergies` (NUTRI-022)
 - `GET /v1/training-plans[/:id]` · `POST /v1/training-plans/generate`
-  (NUTRI-024: each session and exercise carries `completed`/`completed_at`)
+  (NUTRI-024: each session and exercise carries `completed`/`completed_at`.
+  NUTRI-049: 422 `{ error }` when the profile's sport is not
+  `engine_supported` — `GenerateTrainingPlan::UnsupportedSport`)
 - `GET /v1/nutrition-plans[/:id]` · `POST /v1/nutrition-plans/generate`
   (NUTRI-022: response adds `unfilled_meals: [{day, type}]` for slots with
   no eligible recipe; `POST /v1/meals/:id/substitute` → 422 on a forbidden recipe.
@@ -58,7 +65,13 @@ Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscrip
 accent-insensitive `ILIKE` via the `unaccent` extension, grouped results:
 published recipes/exercises, all foods, users by name/email). Recipe/exercise
 forms carry `image_url` + `image_origin` + `image_credit` and a 16:9 preview
-(placeholder SVG when empty). Visual system shares design tokens with mobile
+(placeholder SVG when empty). Exercises (NUTRI-049): the sport select and
+the sport filter chips are built from `Sport.active.ordered` (10 sports, no
+hard-coded list); the form adds `technique` to the type select and
+"Métricas de prescripción" checkbox chips over `Sport::METRICS` (the
+controller strips the hidden blank value); the model rejects metrics outside
+the exercise's sport. Cards and the user profile show `sport_name` (i18n).
+Visual system shares design tokens with mobile
 (Barlow/Barlow Condensed, `docs/08-diseno/diseno-y-ux.md` §Sistema visual
 claro) via `app/assets/tailwind/application.css`'s `@theme` block — hand-rolled
 ERB + Tailwind, not Avo (see `context/decisions/backoffice-erb-propio.md`).
@@ -140,6 +153,28 @@ All user-visible view/controller strings go through `I18n.t` under the
   week in place with no delta. See
   `context/decisions/first-sidekiq-job.md`,
   `context/decisions/incremental-weekly-adjustment.md`.
+- `Sport` (NUTRI-049) — catalog table, source of truth for `Exercise#sport`
+  and `Profile#sport`. Closed vocabularies `Sport::SESSION_TYPES` /
+  `Sport::METRICS`; `engine_supported` marks what the MVP 1 engine can plan
+  (trail, road = running, strength). Rows come from `config/sports.yml` via
+  `SportCatalog.sync!` (idempotent upsert by `key`, never deletes — retire a
+  sport with `active: false`); also run in RSpec `before(:suite)`. Display
+  names and labels are i18n (`sports.names/session_types/metrics`). The
+  create migration inserts the 10 base keys so validation works after
+  `db:prepare` without seed. See
+  `context/decisions/sports-catalog-table-i18n-names.md`.
+- `SportReference` concern (Exercise, Profile) — validates `sport` against
+  `Sport.active` only when it changes (a later-deactivated sport doesn't
+  block unrelated updates); `#sport_name` for display. `Exercise#metrics`
+  (string[]) must be a subset of its sport's metrics; new type `technique`.
+- Engine scope (NUTRI-049): `GenerateTrainingPlan.supports?(profile)` is true
+  for no sport or an `engine_supported` one; otherwise `#call` raises
+  `GenerateTrainingPlan::UnsupportedSport` (i18n message) → 422 in the
+  controller, and `RegenerateWeeklyPlansJob` regenerates nutrition but skips
+  training quietly (no Sidekiq retry). Candidates are published exercises with
+  sport nil, `general` or engine-supported only, so boxing/Hyrox
+  strength-type exercises never reach MVP 1 plans. `BuildAthlete#met_key`
+  falls back to the strength MET for unsupported sports (PROVISIONAL, expert).
 - Services: `ProcessCheckin` (enqueues the job after its transaction
   commits), `GenerateTrainingPlan`, `GenerateNutritionPlan` (both now
   idempotent: `find_or_initialize_by(week:)`, not `create!`),
@@ -157,22 +192,27 @@ All user-visible view/controller strings go through `I18n.t` under the
   per plan day from the **current** recipe of marked meals × servings)
 
 ## Dependencies
-- PostgreSQL tables: users, admins, profiles, injuries, goals, phases, exercises,
+- PostgreSQL tables: users, admins, profiles, injuries, goals, phases, sports, exercises,
   foods, recipes, recipe_foods, training_plans, sessions, session_exercises,
   nutrition_plans, meals, checkins, adjustments, measurements, substitutions,
   completions
 - Redis + Sidekiq (background jobs) · Stripe (payments) · Sentry (errors)
 
 ## Catalog seed (`lib/tasks/catalog.rake`)
-- `catalog:foods` / `catalog:exercises` / `catalog:recipes` / `catalog:seed`
-  (aggregate) — idempotent (`find_or_initialize_by`), hand-curated data,
-  `status: "published"`. Invoked unconditionally from `db/seeds.rb` (not
-  dev-only) so any environment running `db:seed` gets a catalog the plan
-  generators can use. ~55 foods, ~46 exercises (36 strength, 6 per
-  level×equipment combo), ~28 recipes (kcal 90-610). Recipes and exercises
-  get a photo from the verified Unsplash pool (`CatalogImagePool`, 9 photos,
-  16:9 1600×900): mapping is deterministic by recipe tags / exercise type +
-  equipment, refreshes `stock` rows and never overwrites `own`/`ai`. Requires
+- `catalog:sports` / `catalog:foods` / `catalog:exercises` / `catalog:recipes`
+  / `catalog:seed` (aggregate, `sports` first; `exercises` also depends on
+  `sports`) — idempotent (`find_or_initialize_by`; sports via
+  `SportCatalog.sync!`), hand-curated data, `status: "published"`. Invoked
+  unconditionally from `db/seeds.rb` (not dev-only) so any environment
+  running `db:seed` gets a catalog the plan generators can use. 10 sports,
+  ~55 foods, ~64 exercises (36 strength, 6 per level×equipment combo, plus
+  NUTRI-049's 18 samples: 3 each for boxing, padel, hyrox, crossfit,
+  cycling, swimming, with `metrics`), ~28 recipes (kcal 90-610). Recipes and
+  exercises get a photo from the verified Unsplash pool (`CatalogImagePool`,
+  9 photos, 16:9 1600×900): mapping is deterministic by recipe tags /
+  exercise type + equipment (`mobility` and `technique` share the
+  strength/mobility photo), refreshes `stock` rows and never overwrites
+  `own`/`ai`. Requires
   `db:seed` in every environment; `db:prepare` does not populate photos.
 - Verified end-to-end (real seed + real service, not factories) in
   `spec/services/generate_*_plan_seed_spec.rb` — see

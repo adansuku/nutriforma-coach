@@ -55,6 +55,12 @@ dieta ∈ `vegetarian`, `vegan`, `gluten_free`, `lactose_free`; alergias ∈
 la lista → `422`. Un string suelto (no array) se ignora. Igual en
 `PUT /profiles/me`.
 
+`sport` (NUTRI-049) debe ser una `key` activa de `GET /sports` (o `null`);
+cualquier otro valor → `422`. Se aceptan deportes que el motor aún no
+planifica (`engine_supported: false`, p. ej. `boxing` para el cliente de un
+entrenador): el perfil se guarda, pero `POST /training-plans/generate`
+responde `422`.
+
 ### GET /profiles/me
 Devuelve el perfil del usuario.
 ```
@@ -119,12 +125,32 @@ GET /profiles/goals/{goal_id}/phases/{id}            200: { phase }
 
 ## 3. Catálogos (biblioteca)
 
+### GET /sports
+Catálogo de deportes (NUTRI-049): solo los activos, ordenados por
+`position`. `name` y las etiquetas de `session_types`/`metrics` salen de
+i18n (locale `es`), no de la BD. `engine_supported` indica si el motor del
+MVP 1 genera planes de entreno para ese deporte (hoy `trail`, `road`,
+`strength`). `icon` es un nombre de glifo de Ionicons.
+```
+200:     [ { "key": "boxing", "name": "Boxeo", "icon": "hand-right-outline",
+             "engine_supported": false,
+             "session_types": [ { "key": "bag_work", "name": "Saco" }, ... ],
+             "metrics": [ { "key": "rounds", "name": "Asaltos / rondas" }, ... ] } ]
+401:     sin token
+```
+
 ### GET /exercises
 Lista de ejercicios con filtros opcionales (query params).
 ```
 Query:   ?sport=trail&equipment=home&level=beginner&muscle_group=pierna
-200:     [ { "id", "name", "type", "muscle_group", "equipment", "sport", "level", "video_url" } ]
+200:     [ { "id", "name", "type", "muscle_group", "equipment", "sport", "level",
+             "metrics", "video_url", "image_url" } ]
 ```
+`sport` admite cualquier `key` de `GET /sports`; una clave inexistente
+devuelve `[]`. `type` ∈ `strength`, `cardio`, `mobility`, `technique`.
+`metrics` (NUTRI-049, array, puede ser `[]`) dice cómo se pauta el
+ejercicio (p. ej. boxeo: `rounds`, `work_seconds`, `rest_seconds`) y es
+siempre un subconjunto de las `metrics` de su deporte.
 
 ### GET /exercises/{id}
 ```
@@ -169,6 +195,11 @@ Body:    { "week": 1 }   (opcional; por defecto la siguiente)
 `completed` (bool) y `completed_at` (ISO 8601 o `null`) en sesiones y ejercicios
 salen de los eventos `COMPLETION` del plan (NUTRI-024), cargados en una sola
 consulta.
+
+NUTRI-049: si el `sport` del perfil no es `engine_supported` (boxeo,
+pádel…), responde `422 { "error": "Todavía no generamos planes de entreno
+automáticos para Boxeo. …" }` y no crea nada. El motor solo elige ejercicios
+sin deporte, `general` o de un deporte `engine_supported`.
 
 ### GET /training-plans
 Lista los planes del usuario (historial).
@@ -324,6 +355,8 @@ Body (opcionales):   { "digest_bloating" (0-3), "digest_transit" (1-7 Bristol),
 nueva/eliminada solo afecta al `TRAINING_PLAN` (exclusión de grupo
 muscular); un cambio de perfil puede afectar a ambos planes. Ninguno de
 estos tres endpoints cambia su payload de respuesta por esto.
+Con un deporte no `engine_supported` el job regenera la nutrición y omite
+el entreno, sin error (NUTRI-049).
 
 ### GET /checkins
 Historial de check-ins.

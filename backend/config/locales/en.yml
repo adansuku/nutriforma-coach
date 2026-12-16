@@ -28,4 +28,57 @@
 #       enabled: "ON"
 
 en:
+  activerecord:
+    errors:
+      messages:
+        unknown_values: "includes values that are not allowed: %{value}"
+  # Sports catalog (NUTRI-049): display names and labels for config/sports.yml.
+  sports:
+    names:
+      trail: "Trail"
+      road: "Running"
+      strength: "Strength"
+      boxing: "Boxing"
+      padel: "Padel"
+      hyrox: "Hyrox"
+      crossfit: "CrossFit"
+      cycling: "Cycling"
+      swimming: "Swimming"
+      general: "General"
+    session_types:
+      run: "Easy run"
+      run_quality: "Quality"
+      long_run: "Long run"
+      hill_repeats: "Hill repeats"
+      strength: "Strength"
+      mobility: "Mobility"
+      technique: "Technique"
+      bag_work: "Bag work"
+      sparring: "Sparring"
+      conditioning: "Conditioning"
+      match: "Match"
+      simulation: "Simulation"
+      wod: "WOD"
+      ride: "Ride"
+      intervals: "Intervals"
+      long_ride: "Long ride"
+      swim: "Swim"
+      recovery: "Recovery"
+    metrics:
+      sets: "Sets"
+      reps: "Reps"
+      weight_kg: "Weight (kg)"
+      rir: "RIR"
+      rpe: "RPE"
+      rounds: "Rounds"
+      work_seconds: "Work (s)"
+      rest_seconds: "Rest (s)"
+      duration_minutes: "Duration (min)"
+      distance_m: "Distance (m)"
+      elevation_gain_m: "Elevation gain (m)"
+      pace: "Pace"
+      heart_rate_zone: "Heart rate zone"
+      power_watts: "Power (W)"
+  training_plans:
+    unsupported_sport: "We don't generate automatic training plans for %{sport} yet. Your coach can plan it for you."
   hello: "Hello world"

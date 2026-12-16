@@ -30,7 +30,7 @@ describe('exercises api', () => {
   it('listExercises GETs /exercises with no query string when no params given', async () => {
     const exercise = {
       id: '1', name: 'Sentadilla', type: 'strength', muscle_group: 'legs',
-      equipment: 'gym', sport: null, level: 'beginner', video_url: null, image_url: null,
+      equipment: 'gym', sport: null, level: 'beginner', metrics: ['sets', 'reps'], video_url: null, image_url: null,
     };
     fetchMock.mockResolvedValue(mockResponse([exercise]));
 

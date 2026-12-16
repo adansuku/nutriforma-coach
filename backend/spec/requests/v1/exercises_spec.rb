@@ -29,6 +29,45 @@ RSpec.describe "V1::Exercises", type: :request do
       expect(names).to eq([ "Match" ])
     end
 
+    context "with sports beyond running/strength (NUTRI-049)" do
+      before do
+        create(:exercise, name: "Saco 1-2-3", type: "technique", sport: "boxing",
+                          metrics: %w[rounds work_seconds rest_seconds])
+        create(:exercise, name: "Bandeja", type: "technique", sport: "padel", metrics: %w[sets reps])
+      end
+
+      it "returns only boxing exercises, with their metrics, for ?sport=boxing" do
+        get "/v1/exercises", params: { sport: "boxing" }, headers: headers
+
+        expect(response.parsed_body.map { |e| e["name"] }).to eq([ "Saco 1-2-3" ])
+        expect(response.parsed_body.first["metrics"]).to eq(%w[rounds work_seconds rest_seconds])
+      end
+
+      it "returns only padel exercises for ?sport=padel" do
+        get "/v1/exercises", params: { sport: "padel" }, headers: headers
+
+        expect(response.parsed_body.map { |e| e["name"] }).to eq([ "Bandeja" ])
+        expect(response.parsed_body.first["metrics"]).to eq(%w[sets reps])
+      end
+
+      it "includes the metrics in the detail endpoint" do
+        boxing = Exercise.find_by!(name: "Saco 1-2-3")
+
+        get "/v1/exercises/#{boxing.id}", headers: headers
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body).to include("sport" => "boxing", "type" => "technique",
+                                                "metrics" => %w[rounds work_seconds rest_seconds])
+      end
+
+      it "returns an empty list for a sport that doesn't exist" do
+        get "/v1/exercises", params: { sport: "quidditch" }, headers: headers
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body).to eq([])
+      end
+    end
+
     it "requires authentication" do
       get "/v1/exercises"
       expect(response).to have_http_status(:unauthorized)

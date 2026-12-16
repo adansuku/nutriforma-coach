@@ -21,6 +21,16 @@ RSpec.describe "V1 plans", type: :request do
       expect(response.parsed_body["sessions"]).to be_present
       expect(user.training_plans.count).to eq(1)
     end
+
+    it "refuses a profile whose sport the engine doesn't plan (422, NUTRI-049)" do
+      user.profile.update!(sport: "boxing")
+
+      post "/v1/training-plans/generate", headers: headers, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["error"]).to include("Boxeo")
+      expect(user.training_plans.count).to eq(0)
+    end
   end
 
   describe "POST /v1/nutrition-plans/generate" do

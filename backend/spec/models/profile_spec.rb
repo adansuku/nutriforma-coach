@@ -39,3 +39,43 @@ RSpec.describe Profile, type: :model do
     expect(profile.reload.update(weight: 70)).to be true
   end
 end
+
+RSpec.describe Profile, "sport (NUTRI-049)", type: :model do
+  it "accepts a catalog sport the engine doesn't plan (a coach's client)" do
+    expect(build(:profile, sport: "boxing")).to be_valid
+  end
+
+  it "keeps the existing trail/road/strength values valid" do
+    %w[trail road strength].each { |sport| expect(build(:profile, sport: sport)).to be_valid }
+  end
+
+  it "allows no sport" do
+    expect(build(:profile, sport: nil)).to be_valid
+  end
+
+  it "rejects an unknown sport" do
+    profile = build(:profile, sport: "quidditch")
+    expect(profile).not_to be_valid
+    expect(profile.errors[:sport]).to be_present
+  end
+
+  it "exposes the sport's i18n name" do
+    expect(build(:profile, sport: "road").sport_name).to eq("Running")
+  end
+
+  it "rejects a deactivated sport as a new value" do
+    Sport.find_by!(key: "padel").update!(active: false)
+
+    profile = build(:profile, sport: "padel")
+    expect(profile).not_to be_valid
+    expect(profile.errors[:sport]).to be_present
+  end
+
+  # The athlete keeps editing weight/days while the coach's sport is retired.
+  it "does not block unrelated updates when its sport was deactivated later" do
+    profile = create(:profile, sport: "padel")
+    Sport.find_by!(key: "padel").update!(active: false)
+
+    expect(profile.reload.update(weight: 70)).to be true
+  end
+end
