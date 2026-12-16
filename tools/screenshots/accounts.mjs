@@ -30,6 +30,14 @@ export const ACCOUNTS = {
   invitee: {
     email: 'manual.invitado@nutriforma.dev',
   },
+  // Coach <-> client link (NUTRI-044): a client who joined the coach above
+  // with a client invitation code, for the «Tu entrenador» card and the
+  // coach-managed plan state.
+  coached: {
+    email: 'manual.vinculado@nutriforma.dev',
+    password: 'manualpass123',
+    name: 'Javier Torres',
+  },
   // Seeded by backend/db/seeds.rb in development.
   admin: {
     email: process.env.SCREENSHOTS_ADMIN_EMAIL ?? 'admin@nutriforma.dev',

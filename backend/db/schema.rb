@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_130300) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_140100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -61,6 +61,38 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_130300) do
     t.datetime "updated_at", null: false
     t.index ["user_id", "week"], name: "index_checkins_on_user_id_and_week", unique: true
     t.index ["user_id"], name: "index_checkins_on_user_id"
+  end
+
+  create_table "coach_client_assistants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "coach_client_id", null: false
+    t.uuid "assistant_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assistant_id"], name: "index_coach_client_assistants_on_assistant_id"
+    t.index ["coach_client_id", "assistant_id"], name: "idx_on_coach_client_id_assistant_id_821ca5640c", unique: true
+  end
+
+  create_table "coach_clients", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organization_id", null: false
+    t.uuid "coach_id", null: false
+    t.uuid "client_id"
+    t.uuid "invited_by_id"
+    t.string "status", default: "invited", null: false
+    t.string "email"
+    t.string "code", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "accepted_at"
+    t.datetime "archived_at"
+    t.boolean "engine_plans", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id"], name: "index_coach_clients_on_client_id"
+    t.index ["client_id"], name: "index_coach_clients_one_active_per_client", unique: true, where: "((status)::text = 'active'::text)"
+    t.index ["coach_id"], name: "index_coach_clients_on_coach_id"
+    t.index ["code"], name: "index_coach_clients_on_code", unique: true
+    t.index ["email"], name: "index_coach_clients_on_email"
+    t.index ["invited_by_id"], name: "index_coach_clients_on_invited_by_id"
+    t.index ["organization_id", "coach_id"], name: "index_coach_clients_on_organization_id_and_coach_id"
   end
 
   create_table "completions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -364,6 +396,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_130300) do
 
   add_foreign_key "adjustments", "checkins"
   add_foreign_key "checkins", "users"
+  add_foreign_key "coach_client_assistants", "coach_clients"
+  add_foreign_key "coach_client_assistants", "users", column: "assistant_id"
+  add_foreign_key "coach_clients", "organizations"
+  add_foreign_key "coach_clients", "users", column: "client_id"
+  add_foreign_key "coach_clients", "users", column: "coach_id"
+  add_foreign_key "coach_clients", "users", column: "invited_by_id"
   add_foreign_key "completions", "users"
   add_foreign_key "goals", "profiles"
   add_foreign_key "injuries", "profiles"

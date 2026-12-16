@@ -22,6 +22,10 @@
 # gets its nutrition regenerated but no training plan — skipped quietly, not
 # raised, so Sidekiq doesn't retry an event that can never succeed.
 #
+# NUTRI-044: a client whose coach plans for them (active link with
+# `engine_plans` off) is skipped entirely — the coach's plans are never
+# overwritten by the engine.
+#
 # Idempotent: both generators `find_or_initialize_by(week:)`, and the target
 # week itself is derived from stable data (the triggering checkin's `week`,
 # or the current max plan week), never from a value this job's own prior
@@ -33,6 +37,7 @@ class RegenerateWeeklyPlansJob < ApplicationJob
   def perform(user_id, reason: "checkin")
     user = User.find(user_id)
     return unless user.profile
+    return if user.coach_managed_plans?
 
     case reason
     when "checkin" then regenerate_next_week(user)

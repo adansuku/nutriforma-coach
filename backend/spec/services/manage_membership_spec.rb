@@ -44,5 +44,16 @@ RSpec.describe ManageMembership do
         .to raise_error(ActiveRecord::RecordInvalid, /al menos un propietario/)
         .and not_change(Membership, :count)
     end
+
+    it "drops the removed assistant's client assignments in this organization only (NUTRI-044)" do
+      here = create(:coach_client_assistant, assistant: assistant.user,
+                                             coach_client: create(:coach_client, organization: organization))
+      elsewhere = create(:coach_client_assistant, assistant: assistant.user)
+
+      described_class.new(assistant).remove!
+
+      expect(CoachClientAssistant.exists?(here.id)).to be(false)
+      expect(CoachClientAssistant.exists?(elsewhere.id)).to be(true)
+    end
   end
 end

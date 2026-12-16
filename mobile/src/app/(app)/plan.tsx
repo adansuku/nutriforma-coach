@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import * as checkinsApi from '@/api/checkins';
+import { ApiError } from '@/api/client';
 import * as plansApi from '@/api/plans';
 import { useAuth } from '@/auth/context';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,7 @@ import {
   sessionLabel,
   workoutMeta,
 } from '@/features/hoy/hoy';
+import { isCoachManaged } from '@/features/coach/invitation';
 import { isDone } from '@/features/plan/completion';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
@@ -61,6 +63,10 @@ export default function Hoy() {
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Set when the engine refuses to generate (409): the coach owns the plans
+  // even if the cached user did not say so yet.
+  const [refusedByCoach, setRefusedByCoach] = useState(false);
+  const coachManaged = isCoachManaged(user) || refusedByCoach;
 
   const load = useCallback(async () => {
     const [trainingPlan, nutritionPlan, checkins] = await Promise.all([
@@ -89,8 +95,12 @@ export default function Hoy() {
       ]);
       setTraining(trainingPlan);
       setNutrition(nutritionPlan);
-    } catch {
-      setError(t('hoy.generateError'));
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409) {
+        setRefusedByCoach(true);
+      } else {
+        setError(t('hoy.generateError'));
+      }
     } finally {
       setGenerating(false);
     }
@@ -124,7 +134,18 @@ export default function Hoy() {
         <Text style={[styles.date, { color: c.inkMuted }]}>{longDate(today)}</Text>
       </View>
 
-      {!hasPlan ? (
+      {!hasPlan && coachManaged ? (
+        <Card title={t('hoy.coachManagedTitle')}>
+          <View style={styles.coachManaged}>
+            <Ionicons name="clipboard-outline" size={22} color={c.greenText} />
+            <Text style={[styles.body, styles.flex, { color: c.inkMuted }]}>
+              {user?.coach?.coach_name
+                ? t('hoy.coachManagedBodyNamed', { name: user.coach.coach_name })
+                : t('hoy.coachManagedBody')}
+            </Text>
+          </View>
+        </Card>
+      ) : !hasPlan ? (
         <Card title={t('hoy.emptyTitle')}>
           <Text style={[styles.body, { color: c.inkMuted }]}>{t('hoy.emptyBody')}</Text>
           <Button
@@ -267,6 +288,8 @@ const styles = StyleSheet.create({
   meta: Type.secondary,
   body: Type.body,
   error: Type.secondaryStrong,
+  coachManaged: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
+  flex: { flex: 1 },
   calories: { alignItems: 'center', gap: Spacing.one },
   section: { gap: Spacing.two },
   sectionTitle: Type.subtitle,

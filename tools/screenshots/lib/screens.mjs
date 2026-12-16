@@ -8,7 +8,7 @@ export const VIEWPORTS = {
 };
 // Who is signed in when the screen is captured.
 export const ACCOUNTS = {
-  client: ['athlete', 'newcomer', 'anonymous'],
+  client: ['athlete', 'newcomer', 'coached', 'anonymous'],
   staff: ['admin', 'anonymous'],
 };
 

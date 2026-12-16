@@ -34,6 +34,14 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      Santos), que se registra con el `invitation_token` como asistente; y deja
      una invitación pendiente como entrenador para `manual.invitado@nutriforma.dev`
      (sin cuenta). Si la invitación pendiente ha caducado (7 días), crea otra.
+   - Clientes del entrenador (NUTRI-044): `manual.vinculado@nutriforma.dev`
+     (Javier Torres) se registra con el `invitation_code` de una invitación de
+     cliente de Marta Vidal (solo código) y rellena el perfil, sin planes: los
+     prepara su entrenadora. Si la cuenta existe pero ya no tiene entrenador,
+     acepta un código nuevo. Además quedan abiertas una invitación de cliente
+     para el email de Laura Martín (la ve en «Tu entrenador», nunca la acepta:
+     sus planes siguen siendo automáticos) y otra solo con código, para la
+     captura de `/join/<code>`. Las caducadas (7 días) se sustituyen.
    - Staff: `admin@nutriforma.dev` del seed de desarrollo.
 
    Guarda en `.state.json` los ids que usan las rutas dinámicas.
@@ -41,7 +49,9 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
    captura cada pantalla en escritorio (1440×900) y móvil (390×844, DPR 2), con
    `reducedMotion`, locale `es-ES` y zona `Europe/Madrid`. Tapa con un recuadro
    gris cualquier email que no sea de `@nutriforma.dev` (`lib/privacy.mjs`): la
-   BD de desarrollo puede tener cuentas reales y las imágenes se commitean.
+   BD de desarrollo puede tener cuentas reales y las imágenes se commitean. Una
+   mayúscula pegada al dominio de demo (el texto de una tarjeta entera, como
+   `…@nutriforma.devGratis`) no lo convierte en privado.
 6. `check-manual.mjs` falla en dos casos: si un capítulo enseña una imagen que
    no está en `screens.json` o no se ha capturado, y si queda alguna imagen que
    ya no está en la lista. Si una captura no la enseña ningún capítulo, solo
@@ -62,8 +72,8 @@ Añade una entrada a `screens.json`:
 |---|---|
 | `name` | kebab-case, único. La imagen se llama `<name>-<viewport>.png` |
 | `app` | `client` (web de Expo) o `staff` (panel `/admin`) |
-| `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}` y `{organizationId}` de `.state.json` |
-| `account` | `client`: `athlete` (por defecto), `newcomer` o `anonymous`. `staff`: `admin` (por defecto) o `anonymous` |
+| `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}` y `{clientInvitationCode}` de `.state.json` |
+| `account` | `client`: `athlete` (por defecto), `newcomer`, `coached` (cliente con entrenador) o `anonymous`. `staff`: `admin` (por defecto) o `anonymous` |
 | `viewports` | `["desktop", "mobile"]` por defecto |
 | `clicks` | textos que se pulsan en orden antes de capturar, con coincidencia exacta, para llegar a un paso interior (opcional). Ej.: `["Siguiente", "Alta", "Siguiente"]` |
 | `waitFor` | texto que tiene que verse antes de capturar, después de los `clicks` (opcional) |

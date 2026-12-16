@@ -5,20 +5,19 @@ import Profile from '@/app/(app)/profile';
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
 const mockSignOut = jest.fn();
+let mockUser: Record<string, unknown> = {};
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, replace: mockReplace }),
 }));
 jest.mock('@/auth/context', () => ({
-  useAuth: () => ({
-    user: { name: 'Ana', email: 'ana@example.com', subscription: 'free' },
-    signOut: mockSignOut,
-  }),
+  useAuth: () => ({ user: mockUser, signOut: mockSignOut }),
 }));
 
 describe('Profile screen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUser = { name: 'Ana', email: 'ana@example.com', subscription: 'free' };
   });
 
   it('groups the actions and shows the plan', async () => {
@@ -52,5 +51,26 @@ describe('Profile screen', () => {
     fireEvent.press(screen.getByText('Cerrar sesión'));
 
     expect(mockSignOut).toHaveBeenCalled();
+  });
+
+  it('shows the coach row with "Sin entrenador" and opens «Tu entrenador»', () => {
+    render(<Profile />);
+
+    expect(screen.getByText('Entrenamiento')).toBeOnTheScreen();
+    expect(screen.getByText('Sin entrenador')).toBeOnTheScreen();
+    fireEvent.press(screen.getByLabelText('Tu entrenador: Sin entrenador'));
+    expect(mockPush).toHaveBeenCalledWith('/(app)/coach');
+  });
+
+  it('shows the coach name as secondary text when linked (NUTRI-044)', () => {
+    mockUser = {
+      ...mockUser,
+      coach: { id: 'cc1', coach_name: 'Marta', organization_name: 'Marta Training', engine_plans: false, since: null },
+    };
+
+    render(<Profile />);
+
+    expect(screen.getByText('Marta')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Tu entrenador: Marta')).toBeOnTheScreen();
   });
 });

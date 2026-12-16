@@ -7,8 +7,18 @@ class Organization < ApplicationRecord
   has_many :memberships, dependent: :destroy
   has_many :users, through: :memberships
   has_many :invitations, dependent: :destroy
+  has_many :coach_clients, dependent: :destroy
 
   validates :name, presence: true, length: { maximum: 120 }
+
+  # Roles that can have clients (NUTRI-044).
+  COACH_ROLES = %w[owner coach].freeze
+
+  # The member behind `user_id` when their role is one of `roles`, else nil.
+  # An id that isn't a uuid simply matches nobody.
+  def member_user(user_id, roles:)
+    memberships.includes(:user).find_by(user_id: user_id.to_s, role: roles)&.user
+  end
 
   # Accent- and case-insensitive name search (backoffice).
   def self.search(term)

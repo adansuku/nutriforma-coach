@@ -1,0 +1,101 @@
+import React from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import Onboarding from '@/app/onboarding';
+import * as plansApi from '@/api/plans';
+import * as profileApi from '@/api/profile';
+import { ApiError } from '@/api/client';
+
+const mockReplace = jest.fn();
+const mockRefreshProfile = jest.fn();
+let mockUser: Record<string, unknown> | null = null;
+
+jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace }) }));
+jest.mock('@/auth/context', () => ({
+  useAuth: () => ({ user: mockUser, refreshProfile: mockRefreshProfile }),
+}));
+jest.mock('@/api/plans');
+jest.mock('@/api/profile');
+// The wizard has its own tests; here it only needs to submit.
+jest.mock('@/features/onboarding/wizard', () => {
+  const { Pressable, Text } = jest.requireActual('react-native');
+  return {
+    OnboardingWizard: ({ submitLabel, onSubmit }: { submitLabel: string; onSubmit: (d: unknown) => void }) => (
+      <Pressable onPress={() => onSubmit({ age: 30 })}>
+        <Text>{submitLabel}</Text>
+      </Pressable>
+    ),
+  };
+});
+
+const mockCreateProfile = profileApi.createProfile as jest.Mock;
+const mockGenerateTraining = plansApi.generateTrainingPlan as jest.Mock;
+const mockGenerateNutrition = plansApi.generateNutritionPlan as jest.Mock;
+
+const coach = { id: 'cc1', coach_name: 'Ana', organization_name: 'Ana Training', since: null };
+
+describe('Onboarding screen', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockUser = { id: 'u1', email: 'a@b.c' };
+    mockCreateProfile.mockResolvedValue({ id: 'p1' });
+    mockGenerateTraining.mockResolvedValue({ id: 't1' });
+    mockGenerateNutrition.mockResolvedValue({ id: 'n1' });
+    mockRefreshProfile.mockResolvedValue(undefined);
+  });
+
+  it('creates the profile, generates both plans and lands on Plan', async () => {
+    render(<Onboarding />);
+    fireEvent.press(screen.getByText('Crear mi plan'));
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(app)/plan'));
+    expect(mockCreateProfile).toHaveBeenCalledWith({ age: 30 });
+    expect(mockGenerateTraining).toHaveBeenCalled();
+    expect(mockGenerateNutrition).toHaveBeenCalled();
+    expect(mockRefreshProfile).toHaveBeenCalled();
+  });
+
+  it('does not generate plans for a coach-managed client (NUTRI-044)', async () => {
+    mockUser = { ...mockUser, coach: { ...coach, engine_plans: false } };
+
+    render(<Onboarding />);
+    fireEvent.press(screen.getByText('Guardar mi perfil'));
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(app)/plan'));
+    expect(mockCreateProfile).toHaveBeenCalled();
+    expect(mockGenerateTraining).not.toHaveBeenCalled();
+    expect(mockGenerateNutrition).not.toHaveBeenCalled();
+  });
+
+  it('still generates when the coach enabled engine plans', async () => {
+    mockUser = { ...mockUser, coach: { ...coach, engine_plans: true } };
+
+    render(<Onboarding />);
+    fireEvent.press(screen.getByText('Crear mi plan'));
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(app)/plan'));
+    expect(mockGenerateTraining).toHaveBeenCalled();
+  });
+
+  it('a 409 from generate does not block landing on Plan', async () => {
+    mockGenerateTraining.mockRejectedValue(new ApiError(409, 'Tu entrenador prepara tus planes'));
+
+    render(<Onboarding />);
+    fireEvent.press(screen.getByText('Crear mi plan'));
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(app)/plan'));
+    expect(screen.queryByText('No pudimos guardar tu perfil. Revisa los datos e inténtalo de nuevo.')).toBeNull();
+  });
+
+  it('shows the error and stays when the profile cannot be saved', async () => {
+    mockCreateProfile.mockRejectedValue(new ApiError(422, 'invalid'));
+
+    render(<Onboarding />);
+    fireEvent.press(screen.getByText('Crear mi plan'));
+
+    expect(
+      await screen.findByText('No pudimos guardar tu perfil. Revisa los datos e inténtalo de nuevo.'),
+    ).toBeOnTheScreen();
+    expect(mockGenerateTraining).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+});

@@ -3,6 +3,7 @@
 # Plain serializer matching the API contract shape for a user
 # (docs/03-api → /users/me, /auth/*). `role` and `memberships` come from the
 # coach platform (NUTRI-043); an athlete has an empty memberships list.
+# `coach` is the user's active coach as a client (NUTRI-044), or null.
 class UserSerializer
   def self.call(user)
     {
@@ -12,6 +13,7 @@ class UserSerializer
       role: user.role,
       subscription: user.subscription,
       memberships: memberships(user),
+      coach: CoachClientSerializer.for_client(user.active_coach_link),
       created_at: user.created_at.iso8601
     }
   end

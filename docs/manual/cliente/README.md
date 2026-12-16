@@ -14,6 +14,7 @@ La app tiene cuatro pestañas en la parte de abajo: **Hoy**, **Check-in**,
 3. [Cómo hacer el check-in semanal](check-in.md)
 4. [Cómo ver tu progreso y registrar una medida](progreso.md)
 5. [Perfil, cambios en tus datos y lesiones](perfil.md)
+6. [Tu entrenador: unirte, ver quién es y desvincularte](entrenador.md)
 
 > Nutriforma es una herramienta de bienestar, no un dispositivo médico. Si tienes
 > una lesión o un problema de salud, consulta a un profesional.

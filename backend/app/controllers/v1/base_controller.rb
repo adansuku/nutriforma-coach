@@ -15,6 +15,12 @@ module V1
       render json: { error: I18n.t("devise.failure.unauthenticated") }, status: :unauthorized
     end
 
+    # 409 for plan generation of a client whose coach plans for them and
+    # has not enabled the engine (NUTRI-044).
+    def render_coach_managed_plans
+      render json: { error: I18n.t("errors.coach_managed_plans") }, status: :conflict
+    end
+
     def current_user
       @current_user ||= warden.authenticate(:jwt, scope: :user)
     end

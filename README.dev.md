@@ -54,7 +54,7 @@ tools/screenshots/run.sh --only cliente-hoy    # solo algunas pantallas (nombres
 SKIP_EXPORT=1 tools/screenshots/run.sh         # reutiliza mobile/dist si no has tocado la app
 
 - Requisitos: backend en marcha (bin/dev up -d) con el seed de desarrollo (bin/dev exec web bin/rails db:seed). La primera vez instala Playwright y Chromium.
-- Qué hace: npx expo export --platform web, sirve mobile/dist en el puerto 8090, crea por la API las cuentas manual.cliente@nutriforma.dev (con perfil, planes y pesajes) y manual.nuevo@nutriforma.dev (sin perfil, para el formulario inicial), entra con ellas y con el admin, y guarda cada pantalla en escritorio (1440×900) y móvil (390×844) en docs/manual/img/.
+- Qué hace: npx expo export --platform web, sirve mobile/dist en el puerto 8090, crea por la API las cuentas manual.cliente@nutriforma.dev (con perfil, planes y pesajes), manual.nuevo@nutriforma.dev (sin perfil, para el formulario inicial) y las de la plataforma del entrenador (entrenadora, asistente, cliente vinculado e invitaciones; lista en tools/screenshots/README.md), entra con ellas y con el admin, y guarda cada pantalla en escritorio (1440×900) y móvil (390×844) en docs/manual/img/.
 - La lista de pantallas es tools/screenshots/screens.json (nombre → ruta). Al final comprueba que cada imagen que enseña el manual existe y que no quedan imágenes sueltas.
 - Cada ticket con interfaz añade sus pantallas a screens.json, actualiza su capítulo y vuelve a lanzar el comando. Detalle en tools/screenshots/README.md.
 

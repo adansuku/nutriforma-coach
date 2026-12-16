@@ -27,6 +27,18 @@ class User < ApplicationRecord
   has_many :accepted_invitations, class_name: "Invitation", foreign_key: :accepted_by_id,
                                   inverse_of: :accepted_by, dependent: :nullify
 
+  # Coach <-> client links (NUTRI-044). Deleting the account removes the
+  # links where the user is the coach or the client and the assistant
+  # assignments; links the user only invited keep existing.
+  has_many :coached_clients, class_name: "CoachClient", foreign_key: :coach_id,
+                             inverse_of: :coach, dependent: :destroy
+  has_many :coach_links, class_name: "CoachClient", foreign_key: :client_id,
+                         inverse_of: :client, dependent: :destroy
+  has_many :sent_client_invitations, class_name: "CoachClient", foreign_key: :invited_by_id,
+                                     inverse_of: :invited_by, dependent: :nullify
+  has_many :client_assignments, class_name: "CoachClientAssistant", foreign_key: :assistant_id,
+                                inverse_of: :assistant, dependent: :destroy
+
   SUBSCRIPTIONS = %w[free pro elite].freeze
   validates :subscription, inclusion: { in: SUBSCRIPTIONS }
 
@@ -38,5 +50,18 @@ class User < ApplicationRecord
 
   def coach?
     role == "coach"
+  end
+
+  # The user's current coach link, as a client (NUTRI-044). Not memoized:
+  # it changes within a request when an invitation is accepted.
+  def active_coach_link
+    coach_links.active.includes(:coach, :organization).first
+  end
+
+  # True when a coach plans for this user and has not enabled the engine:
+  # automatic plan generation is off for them.
+  def coach_managed_plans?
+    link = active_coach_link
+    link.present? && !link.engine_plans
   end
 end

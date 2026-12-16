@@ -13,7 +13,7 @@ const WEEKDAY_KEYS: Key[] = [
   'date.weekday.sunday',
 ];
 
-const MONTH_KEYS: Key[] = [
+export const MONTH_KEYS: Key[] = [
   'date.month.january',
   'date.month.february',
   'date.month.march',

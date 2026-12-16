@@ -40,6 +40,7 @@ Matriz de permisos *(default)*:
 | Configurar estilos de imagen y la IA de la organización | ✅ | — | — | — |
 | Ver todos los clientes de la organización | ✅ | solo los suyos | solo los asignados | — |
 | Invitar clientes | ✅ | ✅ | — | — |
+| Pasar un cliente a otro entrenador (`reassign_clients`) | ✅ | — | — | — |
 | Crear o editar la biblioteca (ejercicios, recetas, bloques) | ✅ | ✅ | solo borradores | — |
 | Publicar en la biblioteca y borrar | ✅ | ✅ (lo suyo) | — | — |
 | Asignar o editar el plan de un cliente | ✅ | ✅ (sus clientes) | — | — |
@@ -54,6 +55,11 @@ Hecho en NUTRI-043: la matriz vive en un único PORO,
 que leen las policies; ya se aplican las celdas de gestión de miembros y de la
 organización. Un miembro sin permiso recibe **403**. Las demás celdas se
 aplicarán cuando existan sus endpoints.
+Hecho en NUTRI-044: nueva fila `reassign_clients` (solo `owner`: cambiar el
+entrenador de un cliente o invitar en nombre de otro entrenador). Ya se aplican
+`view_clients` (owner todos, coach los suyos, assistant los asignados),
+`invite_clients` y `assign_plans` (planes automáticos, archivar y asistentes de
+un cliente).
 
 ## Modelo de datos (todo aditivo)
 
@@ -61,12 +67,36 @@ aplicarán cuando existan sus endpoints.
   con la misma autenticación JWT.
 - `organizations`, `memberships(user, organization, role)` y
   `coach_clients(organization, coach, client, status)`, más `invitations`
-  (token, email, rol, caducidad) para miembros y clientes.
+  (token, email, rol, caducidad) para miembros. Las invitaciones de clientes
+  viven en la propia fila de `coach_clients` (ver NUTRI-044 abajo).
   Hecho en NUTRI-043: `users.role`, `organizations`, `memberships` e
   `invitations` de **miembros** (`coach` y `assistant`, caducan a los 7 días). El
   registro con `role: coach` crea la organización de una persona. Siguen
   pendientes `coach_clients` (relación entrenador↔cliente), las invitaciones de
   **clientes** y el envío de la invitación por email.
+  Hecho en NUTRI-044: `coach_clients` (`invited` → `active` → `archived`, con
+  `engine_plans`) y `coach_client_assistants` (asistentes asignados a un
+  cliente). Un cliente tiene como mucho un entrenador activo (índice único
+  parcial). Diseño de la invitación de clientes *(default)*:
+  - **La fila de `coach_clients` es la invitación**; no se usa la tabla
+    `invitations`, para que las invitaciones de clientes no se mezclen con los
+    flujos de miembros.
+  - Código de 8 caracteres de `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (sin 0/O ni
+    1/I), enlace `nutriforma://join/<code>` (web `/join/<code>`), caduca a los
+    7 días como las de miembros. Con email, solo esa cuenta puede aceptarla;
+    sin email, cualquiera con el código. Aún no se envía email (NUTRI-059).
+  - Aceptar falla si la invitación no está abierta o ha caducado, es para otro
+    email, el usuario es miembro de esa organización o ya tiene entrenador.
+    Archivar una invitación la revoca; el cliente se desvincula archivando.
+  - Un entrenador que sale de la organización conserva sus clientes (el owner
+    puede reasignarlos); si se borra la cuenta de quien invitó, `invited_by_id`
+    queda a nulo.
+  - Con entrenador activo y `engine_plans = false` (por defecto), el motor no
+    genera planes para el cliente (409 en `/generate`, el job semanal lo
+    salta). Check-in y medidas siguen igual. Aplicar planes del entrenador
+    llega con los bloques.
+  Pendiente: el envío de la invitación por email (NUTRI-059) y la pantalla de
+  clientes del panel (NUTRI-050).
 - **Biblioteca**: `exercises`, `recipes` y `foods` ganan `organization_id` nullable.
   `NULL` es el catálogo global del staff; con valor, es contenido privado de esa
   organización. El generador del atleta en solitario solo usa el global publicado.

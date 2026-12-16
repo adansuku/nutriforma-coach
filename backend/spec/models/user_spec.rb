@@ -28,4 +28,51 @@ RSpec.describe User, type: :model do
       expect(create(:user, :coach)).to be_coach
     end
   end
+
+  describe "coach links (NUTRI-044)" do
+    it { is_expected.to have_many(:coached_clients).class_name("CoachClient").dependent(:destroy) }
+    it { is_expected.to have_many(:coach_links).class_name("CoachClient").dependent(:destroy) }
+    it { is_expected.to have_many(:sent_client_invitations).class_name("CoachClient").dependent(:nullify) }
+    it { is_expected.to have_many(:client_assignments).class_name("CoachClientAssistant").dependent(:destroy) }
+
+    let(:user) { create(:user) }
+
+    it "has no active coach link and is not coach-managed by default" do
+      expect(user.active_coach_link).to be_nil
+      expect(user).not_to be_coach_managed_plans
+    end
+
+    it "is coach-managed with an active link whose engine plans are off" do
+      link = create(:coach_client, :active, client: user)
+
+      expect(user.active_coach_link).to eq(link)
+      expect(user).to be_coach_managed_plans
+    end
+
+    it "is not coach-managed when the coach enabled the engine" do
+      create(:coach_client, :active, client: user, engine_plans: true)
+
+      expect(user).not_to be_coach_managed_plans
+    end
+
+    it "ignores archived links" do
+      create(:coach_client, :active, :archived, client: user)
+
+      expect(user.active_coach_link).to be_nil
+      expect(user).not_to be_coach_managed_plans
+    end
+
+    it "can delete an account that is a coach, a client, an assistant and an inviter" do
+      organization = create(:organization)
+      coached = create(:coach_client, :active, organization: organization, coach: user)
+      create(:coach_client_assistant, coach_client: coached)
+      create(:coach_client, :active, organization: organization, client: user)
+      invited_for_other = create(:coach_client, organization: organization, invited_by: user)
+      create(:coach_client_assistant, assistant: user)
+
+      expect { user.destroy! }.to change(CoachClient, :count).by(-2)
+      expect(invited_for_other.reload.invited_by_id).to be_nil
+      expect(CoachClientAssistant.where(assistant_id: user.id)).to be_empty
+    end
+  end
 end

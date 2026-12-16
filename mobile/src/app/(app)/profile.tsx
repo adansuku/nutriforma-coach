@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/context';
 import { Chip } from '@/components/ui/chip';
+import { coachDisplayName } from '@/features/coach/invitation';
 import { Spacing, Type } from '@/constants/theme';
 import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
@@ -18,6 +19,7 @@ type Row = {
   label: Key;
   onPress: () => void;
   danger?: boolean;
+  detail?: string; // secondary text shown before the chevron
 };
 
 export default function Profile() {
@@ -34,6 +36,17 @@ export default function Profile() {
     {
       title: 'profile.groupData',
       rows: [{ icon: 'person-outline', label: 'profile.edit', onPress: () => router.push('/(app)/edit-profile') }],
+    },
+    {
+      title: 'profile.groupCoach',
+      rows: [
+        {
+          icon: 'people-outline',
+          label: 'profile.coach',
+          detail: user?.coach ? coachDisplayName(user.coach.coach_name) : t('profile.coachNone'),
+          onPress: () => router.push('/(app)/coach'),
+        },
+      ],
     },
     {
       title: 'profile.groupHealth',
@@ -68,6 +81,9 @@ export default function Profile() {
                 key={row.label}
                 onPress={row.onPress}
                 accessibilityRole="button"
+                accessibilityLabel={
+                  row.detail ? t('profile.rowWithDetail', { label: t(row.label), detail: row.detail }) : t(row.label)
+                }
                 style={({ pressed }) => [
                   styles.row,
                   index > 0 && { borderTopWidth: 1, borderTopColor: c.border },
@@ -78,6 +94,11 @@ export default function Profile() {
                 <Text style={[styles.rowLabel, { color: row.danger ? c.danger : c.ink }]}>
                   {t(row.label)}
                 </Text>
+                {row.detail ? (
+                  <Text style={[styles.rowDetail, { color: c.inkMuted }]} numberOfLines={1}>
+                    {row.detail}
+                  </Text>
+                ) : null}
                 {!row.danger && <Ionicons name="chevron-forward" size={18} color={c.inkMuted} />}
               </Pressable>
             ))}
@@ -105,5 +126,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
   },
   rowLabel: { ...Type.body, flex: 1 },
+  rowDetail: { ...Type.secondary, flexShrink: 1, maxWidth: '45%' },
   dimmed: { opacity: 0.85 },
 });
