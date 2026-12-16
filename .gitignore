@@ -12,3 +12,7 @@ notes.md
 
 # Software factory run state (logs, results, scoreboard)
 .factory/
+
+# User manual screenshot tool
+tools/screenshots/node_modules/
+tools/screenshots/.state.json

@@ -1,0 +1,65 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { expectedImages, fillPath, imageName, parseScreens, selectScreens } from '../lib/screens.mjs';
+
+test('parseScreens applies defaults per app', () => {
+  const [client, staff] = parseScreens([
+    { name: 'hoy', app: 'client', path: '/plan' },
+    { name: 'admin-panel', app: 'staff', path: '/admin' },
+  ]);
+  assert.equal(client.account, 'athlete');
+  assert.deepEqual(client.viewports, ['desktop', 'mobile']);
+  assert.equal(client.fullPage, false);
+  assert.equal(staff.account, 'admin');
+});
+
+test('parseScreens reports every problem at once', () => {
+  assert.throws(
+    () =>
+      parseScreens([
+        { name: 'Bad Name', app: 'client', path: '/x' },
+        { name: 'ok', app: 'coach', path: 'plan' },
+        { name: 'ok', app: 'client', path: '/y', viewports: ['tablet'] },
+        { name: 'other', app: 'staff', path: '/admin', account: 'athlete' },
+      ]),
+    (err) => {
+      for (const part of ['kebab-case', 'app must be', 'must start with /', 'duplicated', 'viewports', 'account must be']) {
+        assert.match(err.message, new RegExp(part));
+      }
+      return true;
+    },
+  );
+});
+
+test('parseScreens rejects a non-array and empty waitFor', () => {
+  assert.throws(() => parseScreens({}), /must be an array/);
+  assert.throws(() => parseScreens([{ name: 'a', app: 'client', path: '/', waitFor: '' }]), /waitFor/);
+});
+
+test('fillPath replaces placeholders from the seed state', () => {
+  assert.equal(
+    fillPath('/training/{trainingPlanId}?sessionId={sessionId}', { trainingPlanId: 'abc', sessionId: 'a b' }),
+    '/training/abc?sessionId=a%20b',
+  );
+  assert.equal(fillPath('/plan', {}), '/plan');
+  assert.throws(() => fillPath('/nutrition/{nutritionPlanId}', {}), /nutritionPlanId/);
+});
+
+test('image names and expected images cover every viewport', () => {
+  assert.equal(imageName('hoy', 'mobile'), 'hoy-mobile.png');
+  const screens = parseScreens([
+    { name: 'hoy', app: 'client', path: '/plan' },
+    { name: 'login', app: 'client', path: '/login', account: 'anonymous', viewports: ['mobile'] },
+  ]);
+  assert.deepEqual(expectedImages(screens), ['hoy-desktop.png', 'hoy-mobile.png', 'login-mobile.png']);
+});
+
+test('selectScreens filters by name and rejects unknown names', () => {
+  const screens = parseScreens([
+    { name: 'a', app: 'client', path: '/a' },
+    { name: 'b', app: 'client', path: '/b' },
+  ]);
+  assert.equal(selectScreens(screens).length, 2);
+  assert.deepEqual(selectScreens(screens, ['b']).map((s) => s.name), ['b']);
+  assert.throws(() => selectScreens(screens, ['c']), /Unknown screen/);
+});
