@@ -9,3 +9,6 @@ notes.md
 .opencode/node_modules/
 .DS_Store
 # /nova-spec
+
+# Software factory run state (logs, results, scoreboard)
+.factory/

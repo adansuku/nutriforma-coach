@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Bash(git *)",
+      "Bash(gh *)",
+      "Bash(bin/dev *)",
+      "Bash(npm *)",
+      "Bash(npx *)",
+      "WebFetch(domain:docs.expo.dev)"
+    ],
+    "deny": [
+      "AskUserQuestion",
+      "Bash(gh pr merge*)",
+      "Bash(*pulls/*/merge*)",
+      "Bash(gh repo delete*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push*--force*)",
+      "Bash(git push origin master*)",
+      "Bash(git push origin HEAD:master*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean*)",
+      "Bash(*db:drop*)",
+      "Bash(*db:reset*)",
+      "Bash(*db:schema:load*)",
+      "Bash(*db:rollback*)",
+      "Bash(*db:migrate:reset*)",
+      "Bash(*db:purge*)",
+      "Bash(*docker-compose.prod.yml*)",
+      "Bash(*docker compose down -v*)"
+    ]
+  }
+}

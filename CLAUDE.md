@@ -20,6 +20,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Usar **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `test:`…), con el mensaje **en inglés**.
 - **Agrupar los commits por funcionalidad o parte de la app**, de forma lógica y coherente. Es la guía por defecto, no una regla estricta: si unos cambios llegaron juntos y forman una unidad conceptual, **déjalos en un mismo commit** aunque toquen varias áreas. No fragmentar a la fuerza ni separar hunks de un mismo archivo solo por cumplir la norma.
 
+## Factoría (`bin/factory`) — excepción acotada a las reglas de commit
+
+- Las sesiones lanzadas por `bin/factory` (variable de entorno `FACTORY_RUN=1`) tienen **autorización permanente del propietario** para hacer commit, push y abrir el PR del ticket que se les asigna, sin pedir confirmación. Es la indicación explícita que exige la regla de «no commitear hasta que lo indique».
+- **El merge a `master` lo hace solo el script**, tras la review independiente y el CI en verde. Ninguna sesión hace `gh pr merge`, push a `master` ni force-push.
+- Sin humano delante: donde un comando diga «preguntar» o «esperar confirmación», se elige la opción recomendada y la decisión se anota en `AUTOPILOT.md`. Lo que necesite credenciales externas o un cambio destructivo de BD se **aparca**, no se fuerza.
+- Los manuales internos no se tocan salvo en NUTRI-040.
+- **Fuera de la factoría (sesiones interactivas) todas las reglas de commit siguen igual.** Instrucciones de la factoría en `factory/prompts/` y uso en `README.dev.md`.
+
 ## Backlog (`tasks/README.md`) — mantenerlo al día siempre
 
 - **Al terminar un ticket** (tras `/nova-wrap`, con PR creado), en el mismo turno y sin esperar a que se pida: marcar la fila en `tasks/README.md` como `✅ hecho (PR #N)`, **mover el fichero del ticket a `tasks/done/`** (`git mv`, no borrar), y revisar si el "Orden de ejecución recomendado" / "Ruta crítica al MVP" necesitan ajustarse (dependencias que ya no bloquean, siguiente ticket sugerido).

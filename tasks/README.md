@@ -40,6 +40,8 @@ aquí y se arrancan con `/nova-start`.
 
 ## Estado
 
+Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tiene una persona: credenciales, cuentas). La factoría (`bin/factory`, ver `README.dev.md`) se salta los aparcados.
+
 | ID | Título | Área | Prioridad | Estado |
 |---|---|---|---|---|
 | NUTRI-001 | Onboarding / formulario inicial | mobile | — | ✅ hecho (PR #1) |
@@ -75,14 +77,14 @@ aquí y se arrancan con `/nova-start`.
 | NUTRI-029 | Avisos dentro de la app | backend+mobile | 🟡 baja-media | 📋 pendiente |
 | NUTRI-030 | Usuario y datos de demo listos para enseñar | backend | 🔴 alta | 📋 pendiente |
 | **3 · Más adelante (aparcados)** | | | | |
-| NUTRI-031 | Despliegue con Kamal (staging) | chore | 🟡 baja | 📋 pendiente |
-| NUTRI-032 | Demo accesible para clientes (web/instalable + staging) | mobile+infra | 🟠 media | 📋 pendiente |
+| NUTRI-031 | Despliegue con Kamal (staging) | chore | 🟡 baja | ⏸ aparcado (VPS y credenciales de Kamal) |
+| NUTRI-032 | Demo accesible para clientes (web/instalable + staging) | mobile+infra | 🟠 media | ⏸ aparcado (depende de NUTRI-031) |
 | NUTRI-033 | Recuperación de contraseña | backend+mobile | 🔴 alta para lanzar | 📋 pendiente |
 | NUTRI-034 | GDPR: borrar cuenta, exportar, consentimiento | backend+mobile | 🔴 alta para lanzar | 📋 pendiente |
 | NUTRI-035 | Disclaimers médicos y legales en la app | mobile | 🔴 alta para lanzar | 📋 pendiente |
-| NUTRI-036 | Suscripciones con Stripe | backend | 🟡 baja | 📋 pendiente |
-| NUTRI-037 | Build y publicación en stores (EAS) | mobile/infra | 🟡 baja-media | 📋 pendiente |
-| NUTRI-038 | Push: recordatorio de check-in | mobile+backend | 🟡 baja-media | 📋 pendiente |
+| NUTRI-036 | Suscripciones con Stripe | backend | 🟡 baja | ⏸ aparcado (cuenta y claves de Stripe) |
+| NUTRI-037 | Build y publicación en stores (EAS) | mobile/infra | 🟡 baja-media | ⏸ aparcado (cuentas de Apple/Google) |
+| NUTRI-038 | Push: recordatorio de check-in | mobile+backend | 🟡 baja-media | ⏸ aparcado (credenciales de EAS/push) |
 | NUTRI-039 | PDF de planes + jobs Sidekiq | backend | 🟡 baja | 📋 pendiente |
 | NUTRI-040 | Manual interno en el admin | backend | 🟡 baja | 📋 pendiente |
 | NUTRI-041 | Perfil: aversiones alimentarias en texto libre | backend+mobile | 🟡 baja | 📋 pendiente |
