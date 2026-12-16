@@ -27,9 +27,13 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
 - `GET /v1/profiles/goals/:goal_id/phases[/:id]` → `Phase` (read-only;
   rows are auto-calculated by `Rules::PhaseAssigner`, not user-editable)
 - `GET /v1/exercises[/:id]` · `GET /v1/recipes[/:id]` — read-only catalogs;
-  the list payload includes `image_url` (NUTRI-014) so plan cards can show photos
+  the list payload includes `image_url` (NUTRI-014) so plan cards can show photos.
+  `GET /v1/recipes` excludes recipes forbidden by the user's profile
+  `diet_prefs`/`allergies` (NUTRI-022)
 - `GET /v1/training-plans[/:id]` · `POST /v1/training-plans/generate`
 - `GET /v1/nutrition-plans[/:id]` · `POST /v1/nutrition-plans/generate`
+  (NUTRI-022: response adds `unfilled_meals: [{day, type}]` for slots with
+  no eligible recipe; `POST /v1/meals/:id/substitute` → 422 on a forbidden recipe)
 - `POST /v1/session-exercises/:id/substitute` · `POST /v1/meals/:id/substitute`
 - `GET /v1/substitutions` · `GET /v1/adjustments`
 - `GET /v1/checkins` · `POST /v1/checkins` (NUTRI-021: enqueues
@@ -114,7 +118,10 @@ All user-visible view/controller strings go through `I18n.t` under the
   week's `target_kcal`, same floor as `#target`), `MacroCalculator`,
   `MacroTargets`, `TrainingPlanBuilder` (now also `volume_delta_pct:`,
   scales strength `sets` within the level template's own range),
-  `NutritionPlanBuilder`, `Athlete`, `CheckinContext`, `Config`
+  `NutritionPlanBuilder`, `Athlete`, `CheckinContext`, `Config`,
+  `RecipeFilter` (NUTRI-022 — diet/allergy eligibility; allergens come from
+  `Recipe.with_allergens`, closed values in `Profile::DIET_PREFS`/`ALLERGIES`,
+  see `context/decisions/diet-allergies-closed-values.md`)
 - `RegenerateWeeklyPlansJob` (NUTRI-021, first real Sidekiq-queued job in
   the project) — closes the weekly loop: for `reason: "checkin"` (default)
   generates the next week (`checkin.week + 1`, a stable value — never
