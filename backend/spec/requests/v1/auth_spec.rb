@@ -19,7 +19,7 @@ RSpec.describe "V1::Auth", type: :request do
       create(:user, email: "new@test.com")
       post "/v1/auth/register", params: params, as: :json
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
   end
 

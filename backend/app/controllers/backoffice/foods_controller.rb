@@ -21,7 +21,7 @@ module Backoffice
       if @food.save
         redirect_to backoffice_foods_path, notice: t("backoffice.foods.created")
       else
-        render :new, status: :unprocessable_entity
+        render :new, status: :unprocessable_content
       end
     end
 
@@ -29,7 +29,7 @@ module Backoffice
       if @food.update(food_params)
         redirect_to backoffice_foods_path, notice: t("backoffice.foods.updated")
       else
-        render :edit, status: :unprocessable_entity
+        render :edit, status: :unprocessable_content
       end
     end
 
