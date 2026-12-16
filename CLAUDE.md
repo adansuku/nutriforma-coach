@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Objetivo del producto y manual de usuario
 
 - **Objetivo final (decidido el 2026-12-16):** herramienta premium para entrenadores de cualquier deporte, con planificador de entreno y dieta, bloques reutilizables, IA e imágenes de pago con estilo configurable. Visión y decisiones en `docs/11-plataforma-entrenador/vision.md`.
-- **Manual de usuario** (`docs/manual/`, entrenador, cliente y staff, con capturas automáticas de `tools/screenshots/`): lo pidió el propietario y se actualiza con cada ticket que tenga interfaz, sin preguntar. No es el manual interno del admin de la sección siguiente.
+- **Manual de usuario** (`docs/manual/`, entrenador, cliente y staff, con capturas automáticas de `tools/screenshots/`): lo pidió el propietario y se actualiza con cada ticket que tenga interfaz, sin preguntar: se añaden sus pantallas a `tools/screenshots/screens.json`, se regeneran con `tools/screenshots/run.sh` (las imágenes nunca se editan a mano) y se actualiza su capítulo. No es el manual interno del admin de la sección siguiente.
 
 ## Manuales internos por funcionalidad
 
