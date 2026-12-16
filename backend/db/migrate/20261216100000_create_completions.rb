@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Completion events (NUTRI-024): the user marks an exercise, a session or a
 # meal as done. entity_id has no FK on purpose: plans are regenerated in
 # place (sessions/meals destroyed and recreated), and the event must survive.

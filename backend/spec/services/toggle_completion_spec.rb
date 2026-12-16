@@ -91,6 +91,15 @@ RSpec.describe ToggleCompletion do
       expect(session_completion).to have_attributes(source: "user")
     end
 
+    it "a manual mark on an auto-completed session keeps it when an exercise is unmarked" do
+      mark(first)
+      mark(second)
+      mark(session)
+      unmark(first)
+
+      expect(session_completion).to have_attributes(source: "user")
+    end
+
     it "marking a session by hand does not mark its exercises" do
       mark(session)
 

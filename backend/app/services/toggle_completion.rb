@@ -35,8 +35,15 @@ class ToggleCompletion
 
   def mark
     completion = find_or_create(@kind, @record.id, attributes_for_record)
+    claim_auto_session!(completion) if @kind == "session"
     auto_complete_session! if @kind == "exercise"
     completion
+  end
+
+  # A manual mark on a session that was auto-completed takes ownership of it,
+  # so unmarking an exercise afterwards no longer reopens the session.
+  def claim_auto_session!(completion)
+    completion.update!(source: "user") if completion.source == "auto"
   end
 
   def unmark
