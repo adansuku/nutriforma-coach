@@ -27,13 +27,13 @@ Additive schema first, then the matrix PORO and policies, then the API (registra
 - [x] Existing `spec/requests/v1/auth_spec.rb` stays green (athlete register/login)
 
 ## Tasks (15–60 min)
-- [ ] 1. Migrations + models + factories + model specs — `db/migrate`, `app/models`
-- [ ] 2. `Organizations::PermissionMatrix` + unit spec of every cell — `app/domain/organizations`
-- [ ] 3. Policies + policy specs — `app/policies`
-- [ ] 4. Coach registration + invitation-token registration + user JSON `role`/`memberships` — auth controller, services
-- [ ] 5. Organizations / memberships / invitations API + routes + i18n — `app/controllers/v1`
-- [ ] 6. Request specs: permission matrix per role × action, cross-org 404, AC end-to-end flow
-- [ ] 7. Backoffice organizations index/show + request spec
-- [ ] 8. Mobile `User` type gets `role` (and `memberships`)
-- [ ] 9. Docs: API contract, DB schema, staff manual + screenshots
-- [ ] 10. Gates: rspec, rubocop, brakeman (+ mobile typecheck/lint/test/export)
+- [x] 1. Migrations + models + factories + model specs — `db/migrate`, `app/models`
+- [x] 2. `Organizations::PermissionMatrix` + unit spec of every cell — `app/domain/organizations`
+- [x] 3. Policies + policy specs — `app/policies`
+- [x] 4. Coach registration + invitation-token registration + user JSON `role`/`memberships` — auth controller, services
+- [x] 5. Organizations / memberships / invitations API + routes + i18n — `app/controllers/v1`
+- [x] 6. Request specs: permission matrix per role × action, cross-org 404, AC end-to-end flow
+- [x] 7. Backoffice organizations index/show + request spec
+- [x] 8. Mobile `User` type gets `role` (and `memberships`)
+- [x] 9. Docs: API contract, DB schema, staff manual + screenshots
+- [x] 10. Gates: rspec, rubocop, brakeman (+ mobile typecheck/lint/test/export)
