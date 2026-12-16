@@ -26,7 +26,12 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `profile.ts` — `getProfile()` (404→null), `createProfile(input)`,
   `updateProfile(input)` → `Profile`
 - `plans.ts` — `latestTrainingPlan()`, `generateTrainingPlan()`,
-  `latestNutritionPlan()`, `generateNutritionPlan()`
+  `latestNutritionPlan()`, `generateNutritionPlan()`. Rows carry
+  `completed`/`completed_at`; `NutritionPlan.intake_by_day: DayIntake[]` (NUTRI-024)
+- `completions.ts` (NUTRI-024) — `completeExercise`/`uncompleteExercise`,
+  `completeSession`/`uncompleteSession`, `completeMeal`/`uncompleteMeal` (PUT /
+  DELETE `…/completion`, idempotent). Exercise response includes the session
+  state; meal response includes `intake` (`DayIntake`) of its day.
 - `exercises.ts` / `recipes.ts` — `listExercises({ muscle_group? })`,
   `listRecipes()` (read-only catalogue, for substitution alternatives)
 - `substitutions.ts` — `substituteExercise(id, { exercise_id, reason? })`,
@@ -63,14 +68,17 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `src/components/ui/` — `Button` (primary/secondary/tertiary, 56 px),
   `Card`, `PhotoCard` (photo + veil + title, brand monogram when the photo is
   missing or fails to load), `Chip`, `ProgressRing`, `ProgressBar`, `StepBar`,
-  `ScaleOption`, `ScreenHeader`, `TabBar`, `Field`, `OptionGroup`, `TabIcon`
+  `ScaleOption`, `ScreenHeader`, `TabBar`, `Field`, `OptionGroup`, `TabIcon`,
+  `CheckButton` (NUTRI-024 — round 48 px "done" check, pop animation unless
+  Reduce Motion)
 - `src/constants/theme.ts` — `Colors` (light + dormant dark map), `Brand`,
   `Type` (body 17 / secondary 15 / label 14), `Radius`, `Spacing`,
   `TouchTarget` 48, `ButtonHeight` 56. Light only in MVP 1 — see decision.
 - `src/constants/profile-options.ts` — `Option[]` enums incl. `INJURY_AREAS`
   (10 zones, must match `Rules::InjuryZoneMap::ZONES` 1:1)
 - `src/features/hoy/` — `hoy.ts`: `planDayIndex` (day 1–7 from `starts_on`),
-  `sessionForToday`, `mealsForToday`, `plannedKcal`, `needsCheckin` (7 days),
+  `sessionForToday`, `mealsForToday`, `plannedKcal`, `intakeForDay`
+  (backend `intake_by_day`, null on old payloads), `needsCheckin` (7 days),
   `longDate`, `formatNumber`, meal/session labels. `(app)/plan.tsx` is the Hoy
   panel and refetches on focus.
 - `src/features/checkin/` — `scale-labels.ts` (provisional 1-5 labels, pending
@@ -80,10 +88,22 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `src/features/plan/substitution-sheet.tsx` — bottom sheet: alternatives as
   PhotoCards, optional reason chips, Confirmar/Cancelar. Remount per item
   (`key`) so state never leaks between openings.
+- `src/features/plan/completion.ts` — pure helpers for the done state
+  (`isDone`, `pendingExercises`, `withExerciseState`, `withSessionState`,
+  `withMealState`, `withDayIntake`); `use-in-flight.ts` — `useInFlight()`, per-key in-flight set
+  so a check can't be double-sent. Marking is optimistic with rollback + i18n
+  error (`common.completionError`).
 - `(app)/training/[id].tsx` — workout detail (header photo, duration/intensity/
-  material, numbered exercises with rest, change per exercise).
-- `(app)/nutrition/[id].tsx` — meal day (ring, macro bars planned/target, meal
-  cards with tags, change per meal).
+  material, numbered exercises with rest, change per exercise). NUTRI-024:
+  `CheckButton` per exercise, «Ahora» chip on the first pending one, sticky
+  footer «Siguiente: …» / «Terminar: …» (marks current, scrolls to next),
+  «Marcar entreno como hecho» for sessions without pending exercises,
+  «Entreno completado» + «Desmarcar entreno».
+- `(app)/nutrition/[id].tsx` — meal day (ring, macro bars consumed/target from
+  `intake_by_day`/`intake`, meal cards with tags, change per meal, `CheckButton`
+  per meal, «Hecha ·» when done).
+- `(app)/checkin.tsx` — pre-fills `workouts_done` from `prepare` and shows
+  «Has marcado N en la app».
 
 ## Dependencies
 - Backend `/v1` API; base URL auto-resolved per env by `base-url.ts`
@@ -113,4 +133,4 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   `plan-day-computed-in-mobile`.
 - Injury zone is a closed selector — `injury-area-closed-selector`.
 
-## Last update: 2026-10-25 — NUTRI-018 (welcome + login + onboarding)
+## Last update: 2026-12-16 — NUTRI-024 (mark as done + consumed kcal)

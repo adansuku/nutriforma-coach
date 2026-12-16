@@ -36,12 +36,16 @@ con separación de 16. Márgenes laterales 20.
 2. **Entreno de hoy**: `PhotoCard` 16:9 con chip de tipo (Fuerza/Carrera/
    Movilidad) y título; debajo, línea «42 min · 6 ejercicios» y `Button`
    primario «Empezar entreno» → Entreno de hoy. En día de descanso: misma
-   tarjeta sin foto, título «Hoy toca descanso», sin botón.
-3. **Anillo de calorías**: `ProgressRing` 120 con «1 850 / 2 340» dentro y
-   «kcal» debajo; toca y va a Comida del día.
-4. **Tu día**: lista vertical de pasos (comidas + entreno) con hora a la
-   izquierda y estado a la derecha (hecho = check `green`; pendiente = punto
-   `track`). Sin NUTRI-024 se muestra solo la hora, sin estado.
+   tarjeta sin foto, título «Hoy toca descanso», sin botón. Entreno hecho
+   (NUTRI-024): pastilla `greenSoft` «Entreno completado» con check y el botón
+   pasa a «Ver entreno».
+3. **Anillo de calorías**: `ProgressRing` 120 con «1 170 / 2 340» dentro
+   (consumidas de `intake_by_day` / objetivo) y «Consumidas · kcal» debajo; sin
+   `intake_by_day` cae a lo planificado con «Planificado · kcal». Toca y va a
+   Comida del día.
+4. **Tu día**: lista vertical de pasos (comidas + entreno) con estado a la
+   derecha (hecho = check `green`; pendiente = punto `track`), según
+   `completed` de la API (NUTRI-024). La hora llegará con NUTRI-023.
 5. **Comidas de hoy**: carrusel horizontal de `PhotoCard` 160×180 (tipo, kcal,
    nombre, chip de microbiota). Última tarjeta: «Ver todas».
 6. **Check-in**: tarjeta `surface` con título «Tu check-in de la semana» y
@@ -59,17 +63,31 @@ con separación de 16. Márgenes laterales 20.
 4. Lista numerada de ejercicios: número `subtitle` `greenText`, nombre
    `bodyStrong`, «4 × 8 · descanso 90 s» en `secondary`, y enlace «Cambiar».
 5. Consejo fijo al pie de la lista: «¿Te molesta algo? Toca Cambiar».
-6. `Button` primario «Empezar» (marcar hecho llega con NUTRI-024).
+6. Marcar hecho (NUTRI-024): `CheckButton` redondo de 48 a la derecha de
+   cada ejercicio (relleno `green` con check; pendiente, anillo `track`;
+   «pop» de 200 ms salvo Reduce Motion). Encima de la lista, «N de M
+   ejercicios hechos». El primer pendiente lleva `Chip` «Ahora» y fondo
+   `greenSoft`.
+7. Pie fijo: `Button` primario «Siguiente: <ejercicio>» (marca el actual y
+   desplaza al siguiente pendiente) o «Terminar: <ejercicio>» en el último.
+   Sin ejercicios pendientes ni sesión hecha: «Marcar entreno como hecho».
+   Sesión hecha: bloque `greenSoft` «Entreno completado» + terciario
+   «Desmarcar entreno».
+8. Optimista con rollback: el check cambia al instante; si falla la llamada,
+   vuelve atrás y el pie muestra el aviso en `danger`.
 
 ## 5. Comida del día (`(app)/nutrition/[id]`, NUTRI-015)
 
 1. `ScreenHeader` «Comida del día».
-2. `ProgressRing` de kcal + tres `ProgressBar` con «Proteína», «Hidratos»,
-   «Grasas» y gramos (nunca abreviaturas).
+2. `ProgressRing` de kcal consumidas frente al objetivo («Consumidas · kcal»)
+   + tres `ProgressBar` con «Proteína», «Hidratos», «Grasas» y gramos
+   consumidos / objetivo (nunca abreviaturas). Los datos vienen de
+   `intake_by_day` / `intake` (NUTRI-024).
 3. Selector L–D en `Chip` (solo con NUTRI-023; hasta entonces, día actual).
 4. Tarjetas de comida verticales: foto 16:9, nombre `bodyStrong`, kcal
    `secondary`, chips de microbiota (`recipes.tags`), `Button` terciario
-   «Ver receta» y enlace «Cambiar».
+   «Ver receta» y enlace «Cambiar». Bajo la foto, `CheckButton` de 48 para
+   marcar la comida; hecha, la línea de kcal empieza por «Hecha ·».
 5. «Cambiar» abre hoja inferior: alternativas como `PhotoCard` con kcal, motivo
    en chips opcionales, `Button` «Confirmar cambio» (≤ 3 toques + confirmar).
 
@@ -79,7 +97,9 @@ con separación de 16. Márgenes laterales 20.
 2. Una pregunta por pantalla, título `subtitle`, respuesta grande
    (`ScaleOption` para 1–5; `Chip` para opciones cerradas; peso y notas con
    `Field`).
-3. «Siguiente» bloqueado hasta responder. El último paso envía.
+3. «Siguiente» bloqueado hasta responder. El último paso envía. La pregunta
+   de entrenos llega pre-rellenada con `workouts_done` de `prepare` y la
+   línea «Has marcado N en la app. Corrígelo si no cuadra» (NUTRI-024).
 4. Resultado: título «Tu próxima semana», dos bloques antes → después (kcal y
    volumen) con flecha, y una frase llana explicando el porqué. Sin ajuste:
    «Todo en orden, seguimos igual» en `greenText`.

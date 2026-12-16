@@ -22,7 +22,10 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
 4. `seed.mjs` crea por la API pública, sin tocar la BD a mano, las cuentas de
    demo del manual. Si ya existen, las reutiliza:
    - `manual.cliente@nutriforma.dev` (Laura Martín): perfil de trail, planes de
-     entreno y comida, cuatro pesajes semanales.
+     entreno y comida, cuatro pesajes semanales. Además marca como hecho parte
+     del plan con los endpoints de `completion` (idempotentes): los primeros
+     ejercicios de la sesión capturada, otra sesión entera (el check-in sale
+     con «Has marcado 1») y las dos primeras comidas de hoy.
    - `manual.nuevo@nutriforma.dev` (Pablo Ruiz): sin perfil, para capturar el
      formulario inicial.
    - Staff: `admin@nutriforma.dev` del seed de desarrollo.
@@ -56,7 +59,8 @@ Añade una entrada a `screens.json`:
 | `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{nutritionPlanId}` y `{athleteUserId}` de `.state.json` |
 | `account` | `client`: `athlete` (por defecto), `newcomer` o `anonymous`. `staff`: `admin` (por defecto) o `anonymous` |
 | `viewports` | `["desktop", "mobile"]` por defecto |
-| `waitFor` | texto que tiene que verse antes de capturar (opcional) |
+| `clicks` | textos que se pulsan en orden antes de capturar, con coincidencia exacta, para llegar a un paso interior (opcional). Ej.: `["Siguiente", "Alta", "Siguiente"]` |
+| `waitFor` | texto que tiene que verse antes de capturar, después de los `clicks` (opcional) |
 | `fullPage` | `true` para capturar toda la página (opcional) |
 
 Después ejecuta `run.sh --only <name>` y enseña la imagen en su capítulo con

@@ -30,19 +30,19 @@ Después auditoría de tests y gates, y al final docs + manual.
 ## Tasks (15–60 min)
 
 ### Backend
-- [ ] B1. Migración `completions` + modelo `Completion` (validaciones, scopes) + `User has_many` + model spec.
-- [ ] B2. `ToggleCompletion` service (mark/unmark para exercise/session/meal, regla auto de sesión, snapshot de macros, idempotencia) + spec.
-- [ ] B3. Policies (`complete?`) + specs; rutas PUT/DELETE `completion`; controladores; request specs (idempotencia, 404 ajeno, 401).
-- [ ] B4. Serializers: `completed`/`completed_at` en ejercicio, sesión y comida (sin N+1); `intake_by_day` en nutrición; `intake` en la respuesta de comida + specs.
-- [ ] B5. `checkins/prepare` → `workouts_done` desde completions del último plan; spec incluye regeneración de la semana.
+- [x] B1. Migración `completions` + modelo `Completion` (validaciones, scopes) + `User has_many` + model spec.
+- [x] B2. `ToggleCompletion` service (mark/unmark para exercise/session/meal, regla auto de sesión, snapshot de macros, idempotencia) + spec.
+- [x] B3. Policies (`complete?`) + specs; rutas PUT/DELETE `completion`; controladores; request specs (idempotencia, 404 ajeno, 401).
+- [x] B4. Serializers: `completed`/`completed_at` en ejercicio, sesión y comida (sin N+1); `intake_by_day` en nutrición; `intake` en la respuesta de comida + specs.
+- [x] B5. `checkins/prepare` → `workouts_done` desde completions del último plan; spec incluye regeneración de la semana.
 
 ### Mobile
-- [ ] M1. Tipos y cliente API (`plans.ts`, `completions.ts`) + tests.
-- [ ] M2. Entreno: check por ejercicio, "Siguiente: …", marcar entreno; optimista con rollback.
-- [ ] M3. Comida: check por comida, "X de Y kcal" + macros del día; optimista con rollback.
-- [ ] M4. Hoy ("Tu día"): estado hecho y kcal consumidas; check-in usa `workouts_done` del prepare.
-- [ ] M5. Tests de pantalla (marcar, rollback, reabrir).
+- [x] M1. Tipos y cliente API (`plans.ts`, `completions.ts`) + tests.
+- [x] M2. Entreno: check por ejercicio, "Siguiente: …", marcar entreno; optimista con rollback.
+- [x] M3. Comida: check por comida, "X de Y kcal" + macros del día; optimista con rollback.
+- [x] M4. Hoy ("Tu día"): estado hecho y kcal consumidas; check-in usa `workouts_done` del prepare.
+- [x] M5. Tests de pantalla (marcar, rollback, reabrir).
 
 ### Close
-- [ ] T1. Auditoría de cobertura vs criterios + gates completos (backend + mobile).
-- [ ] D1. Docs: esquema BD, contrato API, manual de usuario + capturas.
+- [x] T1. Auditoría de cobertura vs criterios + gates completos (backend + mobile).
+- [x] D1. Docs: esquema BD, contrato API, manual de usuario + capturas.

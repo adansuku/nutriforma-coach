@@ -86,6 +86,41 @@ async function ensureMeasurements(token) {
   }
 }
 
+// Same rule as the app (mobile/src/features/hoy/hoy.ts planDayIndex): day
+// 1-7 of the plan week for a date, counted from the plan's starts_on.
+function planDayIndex(startsOn, today) {
+  const start = new Date(`${startsOn.slice(0, 10)}T00:00:00`);
+  const diff = Math.floor(
+    (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) -
+      Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())) /
+      86_400_000,
+  );
+  return diff < 0 ? 1 : (diff % 7) + 1;
+}
+
+// Marks part of the plan as done so the manual shows the check states
+// (NUTRI-024). The completion endpoints are idempotent PUTs, so re-running
+// the seed never duplicates anything.
+//   - Captured session: the first exercises done, so "Ahora" and the
+//     "Siguiente: …" footer show on the next pending one.
+//   - Another session marked done by hand: the check-in shows "Has marcado 1".
+//   - The first two meals of today: "X de Y kcal" in Hoy and Comida del día.
+async function ensureCompletions(token, training, nutrition, session) {
+  const exercises = session.exercises ?? [];
+  const toMark = exercises.slice(0, exercises.length >= 4 ? 2 : Math.min(1, exercises.length - 1));
+  for (const item of toMark) {
+    expectOk(await api('PUT', `/session-exercises/${item.session_exercise_id}/completion`, { token }), 'mark exercise');
+  }
+  const other = (training.sessions ?? []).find((s) => s.id !== session.id);
+  if (other) expectOk(await api('PUT', `/sessions/${other.id}/completion`, { token }), 'mark session');
+
+  const day = planDayIndex(nutrition.starts_on, new Date());
+  const meals = (nutrition.meals ?? []).filter((m) => m.day === day).slice(0, 2);
+  for (const meal of meals) {
+    expectOk(await api('PUT', `/meals/${meal.id}/completion`, { token }), 'mark meal');
+  }
+}
+
 export async function seed() {
   const up = await fetch(`${API_BASE}/up`).catch(() => null);
   if (!up || up.status !== 200) {
@@ -111,6 +146,7 @@ export async function seed() {
   const sessions = training.sessions ?? [];
   const session = sessions.find((s) => s.exercises?.length > 0) ?? sessions[0];
   if (!session) throw new Error('The demo training plan has no sessions');
+  await ensureCompletions(token, training, nutrition, session);
   const state = {
     athleteUserId: me.id,
     trainingPlanId: training.id,
