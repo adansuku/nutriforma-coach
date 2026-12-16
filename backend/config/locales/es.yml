@@ -2,6 +2,7 @@ es:
   errors:
     not_authorized: "No tienes permiso para esta acción"
     not_found: "No encontrado"
+    coach_managed_plans: "Tu entrenador se encarga de tus planes. Pídele a él los cambios."
   activerecord:
     # Attribute names used in user-facing validation messages (full_messages),
     # so a 422 body never leaks the English column name.
@@ -25,6 +26,15 @@ es:
       invitation:
         email: "El email"
         role: "El rol"
+      coach_client:
+        email: "El email"
+        coach: "El entrenador"
+        client: "El cliente"
+        invited_by: "Quien invita"
+        status: "El estado"
+        engine_plans: "Los planes automáticos"
+      coach_client_assistant:
+        assistant_id: "El asistente"
     errors:
       messages:
         invalid_url: "debe ser una URL https válida"
@@ -56,6 +66,25 @@ es:
               already_member: "Ya eres miembro de esta organización"
             email:
               already_member: "ya pertenece a un miembro de la organización"
+        # Coach <-> client links (NUTRI-044)
+        coach_client:
+          attributes:
+            base:
+              invalid: "El código de invitación no es válido"
+              not_invited: "Esta invitación ya no está disponible"
+              expired: "La invitación ha caducado"
+              email_mismatch: "La invitación es para otro email"
+              member_of_organization: "Eres miembro de esta organización: no puedes ser su cliente"
+              already_coached: "Ya tienes un entrenador. Desvincúlate antes de aceptar otro"
+              already_member: "Ese email pertenece a un miembro de la organización"
+              already_client: "Ese email ya es de un cliente de la organización"
+              invalid_coach: "El entrenador debe ser propietario o entrenador de la organización"
+              invalid_assistant: "La persona debe ser asistente de la organización"
+              archived: "El cliente está archivado"
+        coach_client_assistant:
+          attributes:
+            assistant_id:
+              taken: "ya está asignado a este cliente"
   # Coach platform (NUTRI-043)
   organizations:
     default_name: "Organización de %{name}"

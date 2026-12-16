@@ -5,7 +5,8 @@ module V1
     # POST /v1/auth/register — creates an account. Public.
     # devise-jwt issues the token in the Authorization header on success.
     # `role` (athlete | coach), `organization_name` and `invitation_token`
-    # are handled by RegisterUser (NUTRI-043).
+    # (NUTRI-043) and the client `invitation_code` (NUTRI-044) are handled
+    # by RegisterUser.
     class RegistrationsController < Devise::RegistrationsController
       skip_forgery_protection # stateless JSON API (JWT)
       respond_to :json
@@ -35,7 +36,8 @@ module V1
       private
 
       def sign_up_params
-        params.require(:user).permit(:email, :password, :name, :organization_name, :invitation_token)
+        params.require(:user).permit(:email, :password, :name, :organization_name, :invitation_token,
+                                   :invitation_code)
       end
 
       # Read as a plain value (never mass-assigned): RegisterUser only

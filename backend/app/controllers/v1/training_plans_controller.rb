@@ -21,6 +21,8 @@ module V1
 
     def generate
       authorize current_user, :generate?, policy_class: TrainingPlanPolicy
+      return render_coach_managed_plans if current_user.coach_managed_plans?
+
       plan = GenerateTrainingPlan.new(current_user, week: params[:week]).call
       render json: TrainingPlanSerializer.detail(plan), status: :created
     rescue GenerateTrainingPlan::UnsupportedSport => e

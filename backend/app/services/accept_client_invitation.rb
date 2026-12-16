@@ -1,0 +1,36 @@
+# frozen_string_literal: true
+
+# A user accepts a client invitation by its code (NUTRI-044) and becomes the
+# client of that coach. Raises ActiveRecord::RecordInvalid (→ 422) when the
+# code is no longer `invited` or has expired, when it was sent to another
+# email, when the user is a member of that organization, or when they
+# already have an active coach.
+class AcceptClientInvitation
+  def initialize(user:, coach_client:)
+    @user = user
+    @link = coach_client
+  end
+
+  # Returns the now active CoachClient.
+  def call
+    ActiveRecord::Base.transaction do
+      @link.lock!
+      check!
+      @link.update!(client: @user, status: "active", accepted_at: Time.current)
+      @link
+    rescue ActiveRecord::RecordNotUnique
+      # A concurrent acceptance gave the user an active coach first.
+      @link.reject!(:already_coached)
+    end
+  end
+
+  private
+
+  def check!
+    @link.reject!(:not_invited) unless @link.invited?
+    @link.reject!(:expired) if @link.expired?
+    @link.reject!(:email_mismatch) if @link.email && !@link.email.casecmp?(@user.email)
+    @link.reject!(:member_of_organization) if @link.organization.memberships.exists?(user_id: @user.id)
+    @link.reject!(:already_coached) if @user.coach_links.active.exists?
+  end
+end

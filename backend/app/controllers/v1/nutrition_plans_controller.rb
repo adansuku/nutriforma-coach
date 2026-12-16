@@ -21,6 +21,8 @@ module V1
 
     def generate
       authorize current_user, :generate?, policy_class: NutritionPlanPolicy
+      return render_coach_managed_plans if current_user.coach_managed_plans?
+
       generator = GenerateNutritionPlan.new(current_user, week: params[:week])
       plan = generator.call
       # unfilled_meals (NUTRI-022): slots the diet/allergy filter left

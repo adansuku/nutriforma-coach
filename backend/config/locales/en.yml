@@ -31,6 +31,7 @@ en:
   errors:
     not_authorized: "You are not allowed to perform this action"
     not_found: "Not found"
+    coach_managed_plans: "Your coach takes care of your plans. Ask them for changes."
   activerecord:
     attributes:
       user:
@@ -43,6 +44,15 @@ en:
       invitation:
         email: "The email"
         role: "The role"
+      coach_client:
+        email: "The email"
+        coach: "The coach"
+        client: "The client"
+        invited_by: "The inviter"
+        status: "The status"
+        engine_plans: "Automatic plans"
+      coach_client_assistant:
+        assistant_id: "The assistant"
     errors:
       messages:
         unknown_values: "includes values that are not allowed: %{value}"
@@ -65,6 +75,25 @@ en:
               already_member: "You are already a member of this organization"
             email:
               already_member: "already belongs to a member of the organization"
+        # Coach <-> client links (NUTRI-044)
+        coach_client:
+          attributes:
+            base:
+              invalid: "The invitation code is not valid"
+              not_invited: "This invitation is no longer available"
+              expired: "The invitation has expired"
+              email_mismatch: "The invitation was sent to a different email"
+              member_of_organization: "You are a member of this organization: you can't be its client"
+              already_coached: "You already have a coach. Unlink first to accept another one"
+              already_member: "That email belongs to a member of the organization"
+              already_client: "That email already belongs to a client of the organization"
+              invalid_coach: "The coach must be an owner or coach of the organization"
+              invalid_assistant: "The person must be an assistant of the organization"
+              archived: "The client is archived"
+        coach_client_assistant:
+          attributes:
+            assistant_id:
+              taken: "is already assigned to this client"
   # Coach platform (NUTRI-043)
   organizations:
     default_name: "%{name}'s organization"

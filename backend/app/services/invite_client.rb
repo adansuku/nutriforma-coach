@@ -1,0 +1,48 @@
+# frozen_string_literal: true
+
+# Invites a client to an organization (NUTRI-044): creates the `invited`
+# CoachClient row whose code the client accepts. With an email only that
+# email may accept it; without one, anyone holding the code. No email is
+# sent (NUTRI-059). The coach is the inviter unless `coach_id` names another
+# owner/coach member (the controller only lets the owner do that). One
+# pending invitation per organization and email: re-inviting revokes the
+# previous one. Raises ActiveRecord::RecordInvalid (→ 422) on an invalid
+# email, an email of a member or of a current client, or a wrong coach.
+class InviteClient
+  def initialize(organization:, invited_by:, email: nil, coach_id: nil)
+    @organization = organization
+    @invited_by = invited_by
+    @email = email
+    @coach_id = coach_id.presence
+  end
+
+  def call
+    ActiveRecord::Base.transaction do
+      @organization.lock!
+      link = @organization.coach_clients.new(invited_by: @invited_by, email: @email)
+      link.coach = coach_for(link)
+      link.validate!
+      check_email!(link) if link.email
+      link.save!
+      link
+    end
+  end
+
+  private
+
+  def coach_for(link)
+    return @invited_by if @coach_id.nil? || @coach_id == @invited_by.id
+
+    @organization.member_user(@coach_id, roles: Organization::COACH_ROLES) || link.reject!(:invalid_coach)
+  end
+
+  def check_email!(link)
+    user = User.find_by(email: link.email)
+    link.reject!(:already_member) if user && @organization.memberships.exists?(user_id: user.id)
+    link.reject!(:already_client) if user && @organization.coach_clients.active.exists?(client_id: user.id)
+
+    now = Time.current
+    @organization.coach_clients.pending.where(email: link.email)
+                 .update_all(status: "archived", archived_at: now, updated_at: now)
+  end
+end

@@ -41,7 +41,9 @@ module Organizations
       # Generate with AI (text and image)
       generate_ai:            { owner: :all, coach: :all,  assistant: :draft,     athlete: false },
       # See a client's check-ins, progress and messages
-      view_client_data:       { owner: :all, coach: :own,  assistant: :read_only, athlete: :own }
+      view_client_data:       { owner: :all, coach: :own,  assistant: :read_only, athlete: :own },
+      # Move a client to another coach of the organization (NUTRI-044)
+      reassign_clients:       { owner: :all, coach: false, assistant: false,      athlete: false }
     }.freeze
     # rubocop:enable Layout/HashAlignment
 

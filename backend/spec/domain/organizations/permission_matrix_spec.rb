@@ -3,7 +3,8 @@
 require "rails_helper"
 
 # Every cell of the (provisional) permission matrix of
-# docs/11-plataforma-entrenador/vision.md §Actores y permisos.
+# docs/11-plataforma-entrenador/vision.md §Actores y permisos, plus
+# reassign_clients (NUTRI-044).
 RSpec.describe Organizations::PermissionMatrix do
   expected = {
     manage_members:         { owner: :all, coach: false, assistant: false,      athlete: false },
@@ -14,10 +15,11 @@ RSpec.describe Organizations::PermissionMatrix do
     publish_library:        { owner: :all, coach: :own,  assistant: false,      athlete: false },
     assign_plans:           { owner: :all, coach: :own,  assistant: false,      athlete: false },
     generate_ai:            { owner: :all, coach: :all,  assistant: :draft,     athlete: false },
-    view_client_data:       { owner: :all, coach: :own,  assistant: :read_only, athlete: :own }
+    view_client_data:       { owner: :all, coach: :own,  assistant: :read_only, athlete: :own },
+    reassign_clients:       { owner: :all, coach: false, assistant: false,      athlete: false }
   }
 
-  it "covers exactly the nine actions of the vision" do
+  it "covers exactly the nine actions of the vision plus reassign_clients" do
     expect(described_class::ACTIONS).to match_array(expected.keys)
   end
 

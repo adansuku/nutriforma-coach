@@ -66,7 +66,8 @@ RSpec.describe "V1::Auth", type: :request do
       post "/v1/auth/register", params: params, as: :json
 
       expect(response.parsed_body["user"].keys)
-        .to contain_exactly("id", "email", "name", "role", "subscription", "memberships", "created_at")
+        .to contain_exactly("id", "email", "name", "role", "subscription", "memberships", "coach", "created_at")
+      expect(response.parsed_body.dig("user", "coach")).to be_nil
     end
 
     it "accepts an explicit athlete role" do

@@ -23,6 +23,7 @@ class ManageMembership
     ActiveRecord::Base.transaction do
       lock_and_reload!
       guard_last_owner!
+      drop_client_assignments!
       @membership.destroy!
     end
   end
@@ -34,6 +35,14 @@ class ManageMembership
   def lock_and_reload!
     @membership.organization.lock!
     @membership.reload
+  end
+
+  # A removed assistant must not keep (or regain on re-joining) the clients
+  # they were assigned to (NUTRI-044).
+  def drop_client_assignments!
+    CoachClientAssistant.where(assistant_id: @membership.user_id)
+                        .where(coach_client_id: @membership.organization.coach_clients.select(:id))
+                        .delete_all
   end
 
   def guard_last_owner!
