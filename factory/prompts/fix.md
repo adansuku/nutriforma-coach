@@ -27,3 +27,6 @@ Last thing you do, write `<run directory>/fix.json`:
 ```
 
 `status` is `pushed` or `gave_up` (with a one-sentence `reason`).
+
+If you use subagents, run them in the foreground and wait for them; never end
+your turn while one is still working.

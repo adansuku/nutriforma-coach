@@ -32,5 +32,8 @@
       "Bash(*docker-compose.prod.yml*)",
       "Bash(*docker compose down -v*)"
     ]
+  },
+  "env": {
+    "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0"
   }
 }

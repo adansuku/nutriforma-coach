@@ -29,7 +29,9 @@ task, files involved, acceptance criteria):
   (`docs/manual/` + screenshots, once NUTRI-063 has created them) for every
   change with UI.
 
-Run independent tasks in parallel (e.g. backend and mobile once the API
+**Run subagents in the foreground and wait for their results**: never end
+your turn while an agent is still working. When this headless session ends,
+background work is killed and lost. Run independent tasks in parallel (e.g. backend and mobile once the API
 contract is fixed in the spec). Check what each agent returns against the
 diff; you are responsible for the result.
 
@@ -47,6 +49,10 @@ Follow the nova-spec commands in order, reading each file when you reach it:
 Wherever those commands say to ask, confirm or wait for the user: do not.
 Pick the recommended option; if none is marked, pick the one the docs in
 `docs/` support best, and keep going.
+
+**Leftovers from a failed attempt:** if `git stash list` has an entry named
+`factory: <ID> leftovers`, check out the ticket branch and `git stash pop` it
+first, then review that work instead of redoing it.
 
 **Resume:** if a branch for the ticket already exists and
 `context/changes/active/<ID>/` has a spec or `tasks.md`, continue from the
