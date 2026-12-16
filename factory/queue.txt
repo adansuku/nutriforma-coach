@@ -3,19 +3,59 @@
 #   NUTRI-NNN after=NUTRI-AAA,...  runnable only once those are merged
 #   NUTRI-NNN parked=<reason>      never attempted (needs something only a human has)
 # "Done" is read from tasks/README.md on master (row with ✅), not from here.
+# Product goal: docs/11-plataforma-entrenador/vision.md (decided 2026-12-16).
 
-# Block 2 — features for a complete demo
+# Athlete foundations the coach platform builds on
 NUTRI-022
+NUTRI-063
 NUTRI-023
 NUTRI-024
+
+# Coach platform — foundations
+NUTRI-049
+NUTRI-043
+NUTRI-044 after=NUTRI-043
+NUTRI-045 after=NUTRI-043
+
+# Planner
+NUTRI-046 after=NUTRI-045,NUTRI-049
+NUTRI-047 after=NUTRI-045
+NUTRI-048 after=NUTRI-023,NUTRI-044,NUTRI-046,NUTRI-047
+
+# Coach panel
+NUTRI-050 after=NUTRI-043,NUTRI-044
+NUTRI-051 after=NUTRI-046,NUTRI-050
+NUTRI-052 after=NUTRI-047,NUTRI-050
+NUTRI-053 after=NUTRI-048,NUTRI-051,NUTRI-052
+
+# Client side
+NUTRI-054 after=NUTRI-048,NUTRI-024
+NUTRI-061 after=NUTRI-044,NUTRI-050
+
+# Communication
+NUTRI-029
+NUTRI-059 after=NUTRI-029,NUTRI-044
+NUTRI-060 after=NUTRI-044,NUTRI-050
+
+# AI and images
+NUTRI-055 after=NUTRI-045
+NUTRI-056 after=NUTRI-055,NUTRI-046,NUTRI-047
+NUTRI-057 after=NUTRI-050
+NUTRI-058 after=NUTRI-057
+
+# Rest of the demo block
 NUTRI-025 after=NUTRI-024
 NUTRI-026
 NUTRI-027
 NUTRI-028
-NUTRI-029
-NUTRI-030 after=NUTRI-022,NUTRI-023,NUTRI-027
 
-# Block 3 — what needs no external account
+# Demo, e2e, deploy readiness
+NUTRI-065 after=NUTRI-053
+NUTRI-030 after=NUTRI-022,NUTRI-023,NUTRI-027
+NUTRI-066 after=NUTRI-053,NUTRI-063
+NUTRI-064
+
+# Launch essentials without external accounts
 NUTRI-035
 NUTRI-034
 NUTRI-033
@@ -28,5 +68,6 @@ NUTRI-040
 NUTRI-031 parked=VPS and Kamal credentials
 NUTRI-032 parked=depends on NUTRI-031 (staging)
 NUTRI-036 parked=Stripe account and keys
+NUTRI-062 parked=Stripe account (coach plans)
 NUTRI-037 parked=Apple/Google store accounts
 NUTRI-038 parked=EAS and push credentials

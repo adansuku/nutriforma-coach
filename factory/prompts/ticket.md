@@ -13,6 +13,30 @@ open pull request, then write the result file and stop.
 - You do **not** merge. Never run `gh pr merge`, never push to the base
   branch, never force-push. The script merges after review and CI.
 
+## You are the orchestrator for this ticket
+
+You own the spec, the plan, the integration and the commits. Delegate the
+implementation of each task in `tasks.md` to the specialist subagents (Agent
+tool), giving each one a self-contained brief (ticket, spec path, the exact
+task, files involved, acceptance criteria):
+
+- `backend-engineer`: anything in `backend/`.
+- `ui-engineer`: anything in `mobile/` (athlete app and coach panel).
+- `test-engineer`: after the build, audit coverage against the acceptance
+  criteria and the permission matrix, add missing tests, and run the full gates.
+- `deploy-engineer`: Docker, CI, Kamal, env/secrets.
+- `docs-writer`: last, to update `docs/`, `context/` and the user manual
+  (`docs/manual/` + screenshots, once NUTRI-063 has created them) for every
+  change with UI.
+
+Run independent tasks in parallel (e.g. backend and mobile once the API
+contract is fixed in the spec). Check what each agent returns against the
+diff; you are responsible for the result.
+
+The product goal is in `docs/11-plataforma-entrenador/vision.md`: read it
+before writing the spec, and keep its decisions unless the ticket says
+otherwise.
+
 ## Flow
 
 Follow the nova-spec commands in order, reading each file when you reach it:
@@ -37,6 +61,13 @@ documented default, mark it as provisional in code/docs where relevant, and
 record it. Every such decision goes into a new section of `AUTOPILOT.md` for
 this ticket, using the same table format as the existing sections
 (decision point · source · result, with ✅ / 🟡 / 🔴).
+
+## API keys and external services
+
+If the ticket uses a paid or external API (Anthropic, image providers, SMTP…)
+and its key is not in the environment, **do not park**: build it behind an
+adapter with a fake implementation, test with the fake, and list the missing
+key in `needs` in the result file. The owner is notified and adds it later.
 
 ## Park instead of forcing
 
@@ -83,8 +114,10 @@ Leave the working tree clean (everything committed and pushed).
 Write `<run directory>/result.json` (the directory is given below):
 
 ```json
-{ "status": "pr_opened", "pr": 25, "reason": "" }
+{ "status": "pr_opened", "pr": 25, "reason": "", "needs": [] }
 ```
 
 `status` is `pr_opened`, `parked` or `failed`; `reason` is one sentence for
-`parked`/`failed`. If you cannot finish, still write the file.
+`parked`/`failed`. `needs` lists missing keys or accounts in plain words
+(e.g. `"ANTHROPIC_API_KEY para generar con IA real"`). If you cannot finish,
+still write the file.
