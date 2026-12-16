@@ -9,6 +9,8 @@ export type Exercise = {
   equipment: string | null;
   sport: string | null;
   level: string | null;
+  // How the exercise is prescribed (NUTRI-049), e.g. boxing → rounds, work_seconds.
+  metrics: string[];
   video_url: string | null;
   image_url: string | null;
 };
