@@ -17,8 +17,8 @@ import { AuthProvider } from '@/auth/context';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // Root layout: wraps the app in the auth provider. The (app) group is
-// protected; the login screen is public. Redirection lives in each group's
-// layout based on session state.
+// protected; the login screen and the join/[code] invitation link are public.
+// Redirection lives in each group's layout based on session state.
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Barlow_400Regular,
@@ -44,6 +44,9 @@ export default function RootLayout() {
         <Stack.Screen name="welcome" />
         <Stack.Screen name="login" />
         <Stack.Screen name="onboarding" />
+        {/* Client invitation deep link (nutriforma://join/<code>, web /join/<code>).
+            Public on purpose: it must work logged out. */}
+        <Stack.Screen name="join/[code]" />
         <Stack.Screen name="(app)" />
       </Stack>
     </AuthProvider>

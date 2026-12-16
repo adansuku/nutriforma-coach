@@ -1,3 +1,4 @@
+import type { CoachLink } from './coach';
 import { request } from './client';
 import { clearToken } from './storage';
 
@@ -20,14 +21,26 @@ export type User = {
   role?: UserRole;
   subscription: 'free' | 'pro' | 'elite';
   memberships?: UserMembership[];
+  // Active coach link (NUTRI-044). Optional so older payloads still parse.
+  coach?: CoachLink | null;
   created_at?: string;
 };
 
-export async function register(email: string, password: string, name: string): Promise<User> {
+// `invitationCode` registers the user and accepts that client invitation in
+// one backend transaction (an invalid code fails with 422, nothing created).
+export async function register(
+  email: string,
+  password: string,
+  name: string,
+  invitationCode?: string,
+): Promise<User> {
+  const user = invitationCode
+    ? { email, password, name, invitation_code: invitationCode }
+    : { email, password, name };
   const res = await request<{ user: User }>('/auth/register', {
     method: 'POST',
     auth: false,
-    body: { user: { email, password, name } },
+    body: { user },
   });
   return res.user;
 }

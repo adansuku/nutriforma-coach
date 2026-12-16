@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import Hoy from '@/app/(app)/plan';
 import * as checkinsApi from '@/api/checkins';
 import * as plansApi from '@/api/plans';
+import { ApiError } from '@/api/client';
 
 const mockPush = jest.fn();
 
@@ -10,7 +11,8 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
   useFocusEffect: (callback: () => void) => jest.requireActual('react').useEffect(callback, [callback]),
 }));
-jest.mock('@/auth/context', () => ({ useAuth: () => ({ user: { name: 'Ada' } }) }));
+let mockUser: Record<string, unknown> = { name: 'Ada' };
+jest.mock('@/auth/context', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/api/plans');
 jest.mock('@/api/checkins');
 
@@ -84,6 +86,7 @@ const restDayPlan = {
 describe('Hoy screen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUser = { name: 'Ada' };
     mockLatestTrainingPlan.mockResolvedValue(trainingPlan);
     mockLatestNutritionPlan.mockResolvedValue(nutritionPlan);
     mockListCheckins.mockResolvedValue([]);
@@ -217,5 +220,56 @@ describe('Hoy screen', () => {
     expect(await screen.findByText('1 500 / 2 340')).toBeOnTheScreen();
     expect(screen.getByText('Planificado · kcal')).toBeOnTheScreen();
     expect(screen.getByLabelText('Entreno de hoy, pendiente')).toBeOnTheScreen();
+  });
+
+  describe('coach-managed client (NUTRI-044)', () => {
+    const coach = { id: 'cc1', coach_name: 'Marta', organization_name: 'Marta Training', since: null };
+
+    beforeEach(() => {
+      mockLatestTrainingPlan.mockResolvedValue(null);
+      mockLatestNutritionPlan.mockResolvedValue(null);
+    });
+
+    it('replaces the generate CTA with a waiting state', async () => {
+      mockUser = { name: 'Ada', coach: { ...coach, engine_plans: false } };
+
+      render(<Hoy />);
+
+      expect(await screen.findByText('Tu entrenador prepara tu plan')).toBeOnTheScreen();
+      expect(screen.getByText('En cuanto Marta lo tenga listo, lo verás aquí.')).toBeOnTheScreen();
+      expect(screen.queryByText('Generar mi plan')).toBeNull();
+      expect(mockGenerateTrainingPlan).not.toHaveBeenCalled();
+    });
+
+    it('keeps the generate CTA when the coach enabled engine plans', async () => {
+      mockUser = { name: 'Ada', coach: { ...coach, engine_plans: true } };
+
+      render(<Hoy />);
+
+      expect(await screen.findByText('Generar mi plan')).toBeOnTheScreen();
+    });
+
+    it('shows the coach plans when they exist', async () => {
+      mockUser = { name: 'Ada', coach: { ...coach, engine_plans: false } };
+      mockLatestTrainingPlan.mockResolvedValue(trainingPlan);
+      mockLatestNutritionPlan.mockResolvedValue(nutritionPlan);
+
+      render(<Hoy />);
+
+      expect(await screen.findByText('Empezar entreno')).toBeOnTheScreen();
+      expect(screen.queryByText('Tu entrenador prepara tu plan')).toBeNull();
+    });
+
+    it('turns a 409 from generate into the waiting state instead of an error', async () => {
+      mockGenerateTrainingPlan.mockRejectedValue(new ApiError(409, 'Tu entrenador prepara tus planes'));
+      mockGenerateNutritionPlan.mockRejectedValue(new ApiError(409, 'Tu entrenador prepara tus planes'));
+
+      render(<Hoy />);
+      fireEvent.press(await screen.findByText('Generar mi plan'));
+
+      expect(await screen.findByText('Tu entrenador prepara tu plan')).toBeOnTheScreen();
+      expect(screen.getByText('En cuanto lo tenga listo, lo verás aquí.')).toBeOnTheScreen();
+      expect(screen.queryByText('No pudimos generar el plan. Inténtalo de nuevo.')).toBeNull();
+    });
   });
 });

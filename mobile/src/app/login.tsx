@@ -6,12 +6,16 @@ import { useAuth } from '@/auth/context';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Brand, Radius, Type } from '@/constants/theme';
+import { isValidInvitationCode, normalizeInvitationCode } from '@/features/coach/invitation';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
 export default function Login() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ mode?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; code?: string }>();
+  // Client invitation carried from /join/<code> (NUTRI-044).
+  const rawCode = normalizeInvitationCode(String(params.code ?? ''));
+  const invitationCode = isValidInvitationCode(rawCode) ? rawCode : undefined;
   const { signIn, signUp } = useAuth();
   const c = useColors();
 
@@ -27,9 +31,15 @@ export default function Login() {
     setLoading(true);
     try {
       if (mode === 'register') {
-        await signUp(email.trim(), password, name.trim());
+        // With a code the backend registers and accepts the invitation at once.
+        await signUp(email.trim(), password, name.trim(), invitationCode);
       } else {
         await signIn(email.trim(), password);
+        if (invitationCode) {
+          // Back to the invitation so the existing account can accept it.
+          router.replace({ pathname: '/join/[code]', params: { code: invitationCode } });
+          return;
+        }
       }
       // Let the entry gate decide: onboarding (no profile) or the app.
       router.replace('/');
@@ -52,6 +62,16 @@ export default function Login() {
         </View>
 
         <View style={styles.form}>
+          {invitationCode ? (
+            <View style={[styles.invitation, { backgroundColor: c.greenSoft }]}>
+              <Text style={[styles.invitationCode, { color: c.greenText }]}>
+                {t('login.invitationCode', { code: invitationCode })}
+              </Text>
+              <Text style={[styles.invitationText, { color: c.greenText }]}>
+                {mode === 'register' ? t('login.invitationRegister') : t('login.invitationSignIn')}
+              </Text>
+            </View>
+          ) : null}
           {mode === 'register' && (
             <Field label={t('login.name')} value={name} onChangeText={setName} autoCapitalize="words" placeholder={t('login.namePlaceholder')} />
           )}
@@ -87,4 +107,7 @@ const styles = StyleSheet.create({
   error: { ...Type.secondaryStrong, color: Brand.danger },
   switch: { ...Type.secondaryStrong, textAlign: 'center', marginTop: 4 },
   notice: { ...Type.secondary, textAlign: 'center', marginTop: 12 },
+  invitation: { borderRadius: Radius.md, padding: 14, gap: 2 },
+  invitationCode: Type.secondaryStrong,
+  invitationText: Type.secondary,
 });

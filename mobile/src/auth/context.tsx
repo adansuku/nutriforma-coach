@@ -9,9 +9,11 @@ type AuthState = {
   hasProfile: boolean | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, name: string) => Promise<void>;
+  signUp: (email: string, password: string, name: string, invitationCode?: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  // Re-reads /users/me (e.g. after accepting or leaving a coach).
+  refreshUser: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -51,9 +53,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await loadProfileFlag();
   }, [loadProfileFlag]);
 
-  const signUp = useCallback(async (email: string, password: string, name: string) => {
-    setUser(await authApi.register(email, password, name));
-    setHasProfile(false); // a brand-new user has no profile yet
+  const signUp = useCallback(
+    async (email: string, password: string, name: string, invitationCode?: string) => {
+      setUser(await authApi.register(email, password, name, invitationCode));
+      setHasProfile(false); // a brand-new user has no profile yet
+    },
+    [],
+  );
+
+  const refreshUser = useCallback(async () => {
+    setUser(await authApi.me());
   }, []);
 
   const signOut = useCallback(async () => {
@@ -63,8 +72,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, hasProfile, loading, signIn, signUp, signOut, refreshProfile: loadProfileFlag }),
-    [user, hasProfile, loading, signIn, signUp, signOut, loadProfileFlag],
+    () => ({
+      user,
+      hasProfile,
+      loading,
+      signIn,
+      signUp,
+      signOut,
+      refreshProfile: loadProfileFlag,
+      refreshUser,
+    }),
+    [user, hasProfile, loading, signIn, signUp, signOut, loadProfileFlag, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

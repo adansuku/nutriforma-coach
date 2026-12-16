@@ -4,15 +4,22 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { ProfileInput } from '@/api/profile';
 import { createProfile } from '@/api/profile';
 import { generateNutritionPlan, generateTrainingPlan } from '@/api/plans';
+import { useAuth } from '@/auth/context';
 import { Brand, Type } from '@/constants/theme';
+import { isCoachManaged } from '@/features/coach/invitation';
 import { OnboardingWizard } from '@/features/onboarding/wizard';
+import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
 // New-user onboarding: creates the profile, then auto-generates the plans and
 // lands on Plan. Reachable only from the entry gate (no profile yet).
+// A client whose coach prepares the plans (NUTRI-044) skips the generation:
+// the engine would refuse it (409) and the plan screen shows the waiting state.
 export default function Onboarding() {
   const router = useRouter();
   const c = useColors();
+  const { user, refreshProfile } = useAuth();
+  const coachManaged = isCoachManaged(user);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,13 +28,22 @@ export default function Onboarding() {
     setLoading(true);
     try {
       await createProfile(data);
-      // Auto-generate the first plans so the user lands on a ready plan.
-      await Promise.all([generateTrainingPlan(), generateNutritionPlan()]);
-      router.replace('/(app)/plan');
     } catch {
-      setError('No pudimos guardar tu perfil. Revisa los datos e inténtalo de nuevo.');
+      setError(t('onboarding.saveError'));
       setLoading(false);
+      return;
     }
+
+    if (!coachManaged) {
+      // Auto-generate the first plans so the user lands on a ready plan. The
+      // profile is already saved: a failure here (including a 409 from a
+      // coach-managed account) lands on Plan, which offers the right state.
+      await Promise.all([generateTrainingPlan(), generateNutritionPlan()]).catch(() => {});
+    }
+
+    // The (app) gate redirects back here while hasProfile is still false.
+    await refreshProfile();
+    router.replace('/(app)/plan');
   };
 
   return (
@@ -37,7 +53,11 @@ export default function Onboarding() {
           <Text style={styles.errorText}>{error}</Text>
         </View>
       )}
-      <OnboardingWizard submitLabel="Crear mi plan" loading={loading} onSubmit={onSubmit} />
+      <OnboardingWizard
+        submitLabel={coachManaged ? t('onboarding.submitCoached') : t('onboarding.submit')}
+        loading={loading}
+        onSubmit={onSubmit}
+      />
     </View>
   );
 }

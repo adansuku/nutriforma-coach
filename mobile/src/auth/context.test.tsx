@@ -1,5 +1,5 @@
 import React from 'react';
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { AuthProvider, useAuth } from './context';
 import * as authApi from '@/api/auth';
 import { getProfile } from '@/api/profile';
@@ -91,5 +91,43 @@ describe('AuthProvider session restore', () => {
 
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.user).toBeNull();
+  });
+});
+
+describe('AuthProvider coach link (NUTRI-044)', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  const coach = {
+    id: 'cc1',
+    coach_name: 'Ana',
+    organization_name: 'Ana Training',
+    engine_plans: false,
+    since: '2026-12-01T10:00:00Z',
+  };
+
+  it('signUp forwards the invitation code to register', async () => {
+    mockGetToken.mockResolvedValue(null);
+    (authApi.register as jest.Mock).mockResolvedValue({ ...aUser, coach });
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    await act(() => result.current.signUp('a@b.c', 'pw', 'Ada', 'K7PX9QAM'));
+
+    expect(authApi.register).toHaveBeenCalledWith('a@b.c', 'pw', 'Ada', 'K7PX9QAM');
+    expect(result.current.user?.coach).toEqual(coach);
+    expect(result.current.hasProfile).toBe(false);
+  });
+
+  it('refreshUser re-reads the user from /users/me', async () => {
+    mockGetToken.mockResolvedValue('tok');
+    mockMe.mockResolvedValueOnce(aUser).mockResolvedValueOnce({ ...aUser, coach });
+    mockGetProfile.mockResolvedValue({ id: 'p1' });
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.user?.coach).toBeUndefined();
+
+    await act(() => result.current.refreshUser());
+
+    expect(result.current.user?.coach).toEqual(coach);
   });
 });

@@ -22,6 +22,7 @@ export default function AppLayout() {
       {/* Not a tab — reachable from the Profile screen. */}
       <Tabs.Screen name="edit-profile" options={{ href: null }} />
       <Tabs.Screen name="injuries" options={{ href: null }} />
+      <Tabs.Screen name="coach" options={{ href: null }} />
     </Tabs>
   );
 }
