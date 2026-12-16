@@ -68,7 +68,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-020 | Rediseño visual del backoffice (+ buscador) | backend | 🟠 media | ✅ hecho (PR #22) · [done/](done/NUTRI-020-rediseno-backoffice.md) |
 | **2 · Funcionalidades para una demo completa** | | | | |
 | NUTRI-021 | Cerrar el bucle semanal: aplicar el ajuste y generar la semana siguiente | backend+mobile | 🔴 crítica | ✅ hecho (PR #23) · [done/](done/NUTRI-021-bucle-semanal-ajuste.md) |
-| NUTRI-022 | Respetar dieta y alergias en el generador | backend | 🔴 alta | 📋 pendiente |
+| NUTRI-022 | Respetar dieta y alergias en el generador | backend | 🔴 alta | ✅ hecho (PR #27) · [done/](done/NUTRI-022-dieta-alergias-generador.md) |
 | NUTRI-023 | Plan por fecha: "hoy" real, selector de días, horario de comidas | backend+mobile | 🔴 alta | 📋 pendiente |
 | NUTRI-024 | Marcar como hecho (entreno, ejercicios, comidas) + kcal consumidas | backend+mobile | 🟠 media | 📋 pendiente |
 | NUTRI-025 | Racha y cumplimiento en Progreso | backend+mobile | 🟡 baja-media | 📋 pendiente |
@@ -128,7 +128,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > **Revisión 2026-12-16 (decisión del propietario):** el objetivo final es una
 > **herramienta premium para entrenadores** de cualquier deporte (visión en
 > `docs/11-plataforma-entrenador/vision.md`). La factoría (`bin/factory`,
-> orden real en `factory/queue.txt`) ejecuta: 022 → 063 (manual) → 023 → 024 →
+> orden real en `factory/queue.txt`) ejecuta: ~~022~~ → 063 (manual) → 023 → 024 → 067 →
 > cimientos del entrenador (049, 043, 044, 045) → planificador (046, 047, 048) →
 > panel (050–053) → cliente (054, 061) → comunicación (029, 059, 060) → IA
 > (055–058) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
@@ -141,7 +141,7 @@ aparcado (pagos, legal, stores…). No se lanza a público sin el bloque legal.
 Diseño de referencia y tokens en
 `docs/08-diseno/diseno-y-ux.md §Sistema visual claro` (incluye el enlace al canvas).
 
-**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~011~~ · ~~012~~ · ~~013~~ · ~~014~~ · ~~015~~ · ~~016~~ · ~~017~~ · ~~018~~ · ~~019~~ · ~~020~~ · ~~021~~ (PRs #1-#23).
+**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~011~~ · ~~012~~ · ~~013~~ · ~~014~~ · ~~015~~ · ~~016~~ · ~~017~~ · ~~018~~ · ~~019~~ · ~~020~~ · ~~021~~ · ~~022~~ (PRs #1-#23, #27).
 
 ### 1 · Nuevo UX — **bloque completo**
 1. ~~**NUTRI-010** — sistema de diseño en la app.~~ ‖ ~~**NUTRI-011** — imágenes del catálogo.~~
@@ -157,7 +157,7 @@ completa en el bloque 2.
 
 ### 2 · Funcionalidades para una demo completa
 5. ~~**NUTRI-021** — cerrar el bucle semanal.~~
-6. **NUTRI-022** — dieta y alergias. ‖ **NUTRI-023** — día real del plan + horario de comidas. **← siguiente**
+6. ~~**NUTRI-022** — dieta y alergias.~~ ‖ **NUTRI-023** — día real del plan + horario de comidas. **← siguiente**
 7. **NUTRI-024** — marcar como hecho → **NUTRI-025** — racha y cumplimiento.
 8. **NUTRI-026** — detalle de receta/ejercicio. ‖ **NUTRI-027** — ampliar catálogo.
 9. **NUTRI-028** — objetivo con fecha en la app (NUTRI-013 ya hecho). ‖ **NUTRI-029** — avisos.
