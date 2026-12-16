@@ -37,6 +37,8 @@ kcal_ejercicio_sesión = MET · peso(kg) · horas
   carrera fácil ~8-10 METs · trail con desnivel ~9-11 · fuerza ~3,5-6
 ```
 
+**MET por deporte (NUTRI-049):** `trail` usa el MET de trail, `road` (running) el de carrera fácil y `strength` el de fuerza. Los deportes que el motor no planifica (boxeo, pádel, Hyrox, CrossFit, ciclismo, natación, general) o un perfil sin deporte usan **el MET de fuerza como fallback**. Es **PROVISIONAL**, pendiente de que el socio experto dé un MET por deporte (checklist §5, punto 1). Afecta al TDEE y, por tanto, a la nutrición de esos perfiles, que sí se genera.
+
 **Fallback simple** (si no se calcula por METs): multiplicadores clásicos sesgados un nivel a la baja según `dias_semana × min_sesion/semana`: ≤90 min → 1,3 · 90-180 → 1,375 · 180-300 → 1,45-1,55 · >300 → 1,6-1,7.
 
 > Fuente: [Compendium of Physical Activities (METs)](https://pacompendium.com/) · [filosofía NEAT+EAT de MacroFactor](https://macrofactor.com/macrofactors-algorithms-and-core-philosophy/). El estimado inicial se autocorrige con el check-in (§3).
@@ -219,6 +221,21 @@ check-in. Ver `context/decisions/incremental-weekly-adjustment.md`.
 
 Estructura fija de toda sesión: `calentamiento (5–10') → bloque principal → accesorio/core → vuelta a la calma/movilidad`, recortando por la cola cuando faltan minutos (lo esencial primero).
 
+### 4.4 Alcance por deporte (NUTRI-049)
+
+El catálogo de deportes (`sports`, ver `docs/02-datos/esquema-bd.md` §SPORT) tiene diez claves, pero el motor del MVP 1 solo sabe planificar tres. Lo marca la columna `engine_supported`:
+
+| Generación automática de entreno | Deportes (`key`) |
+|---|---|
+| Sí (`engine_supported: true`) | `trail`, `road` (running), `strength`. También un perfil **sin deporte** |
+| No: planificación manual del entrenador | `boxing`, `padel`, `hyrox`, `crossfit`, `cycling`, `swimming`, `general` |
+
+- **Perfil con deporte no soportado:** el perfil se guarda (es el caso del cliente de un entrenador), pero `POST /training-plans/generate` responde `422 { error }` con un mensaje i18n y no crea nada. No se inventa un plan con la plantilla de otro deporte.
+- **Job semanal** (`RegenerateWeeklyPlansJob`): para esos perfiles regenera la nutrición y **omite el entreno** sin error, para que Sidekiq no reintente algo que nunca puede salir bien.
+- **Ejercicios candidatos:** el motor solo elige ejercicios publicados **sin deporte**, de `general` o de un deporte `engine_supported`. Los ejercicios de boxeo, Hyrox, CrossFit… del catálogo (aunque sean de tipo `strength`) no entran nunca en un plan del MVP 1.
+- **Calorías:** el MET de los deportes no soportados es el de fuerza (fallback PROVISIONAL, §1.2).
+- La metodología de cada deporte nuevo (plantillas de sesión, progresión) es trabajo del MVP 2 con el socio experto. Cuando un deporte la tenga, se marca `engine_supported` en `config/sports.yml`.
+
 ---
 
 ## 4.5. Referencia: nivel de detalle del socio experto (visión, no MVP 1)
@@ -258,7 +275,7 @@ opciones múltiples por comida o periodización multi-semana explícita.
 
 Cada punto tiene un default propuesto arriba; el experto confirma o cambia:
 
-1. **Fórmula BMR y factor de actividad** — ¿Mifflin default + Katch-McArdle con %grasa? ¿Modelo partido NEAT+EAT o multiplicadores clásicos a la baja? ¿METs por tipo de sesión?
+1. **Fórmula BMR y factor de actividad** — ¿Mifflin default + Katch-McArdle con %grasa? ¿Modelo partido NEAT+EAT o multiplicadores clásicos a la baja? ¿METs por tipo de sesión? ¿MET propio para boxeo, pádel, Hyrox, CrossFit, ciclismo y natación (hoy fallback al de fuerza, §1.2)?
 2. **Magnitud déficit/superávit por perfil** — punto exacto dentro de −15/−25 % y +5/+20 % según %grasa/sexo/nivel. ¿Suelo EA 30 kcal/kg MLG como hard cap? ¿Qué hacer si no informan %grasa (estimar por CUN-BAE/Deurenberg, o suelo kcal absoluto)?
 3. **Matriz de macros objetivo × deporte** — ¿2,0 o 2,4 g/kg proteína en déficit? ¿HC 5–7 o 6–8 para el corredor de 4 días? ¿% grasa default 25 %?
 4. **Periodización de HC** — ¿2 o 3 niveles? ¿delta ±1 o ±2 g/kg? ¿a todos o solo a `rendimiento`?

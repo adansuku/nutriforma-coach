@@ -71,7 +71,7 @@ Ejercicios:
 - `type = cardio` → `ex_cardio`
 - `type = strength` + `equipment = gym` → `ex_gym`
 - `type = strength` + `equipment = home` → `ex_home`
-- `type = mobility` → `ex_strength`
+- `type = mobility` o `technique` (técnica de boxeo, pádel, natación…, NUTRI-049) → `ex_strength`
 
 El seed aplica este mapa de forma determinista (mismo ítem → misma foto) y es
 idempotente: refresca las fotos de banco y no reescribe una imagen que ya tenga

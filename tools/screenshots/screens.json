@@ -18,7 +18,8 @@
   { "name": "staff-usuario", "app": "staff", "path": "/admin/users/{athleteUserId}", "waitFor": "Laura", "viewports": ["desktop"], "description": "Ficha de un usuario y su suscripción" },
   { "name": "staff-recetas", "app": "staff", "path": "/admin/recipes", "waitFor": "Recetas", "viewports": ["desktop"], "description": "Catálogo de recetas" },
   { "name": "staff-alimentos", "app": "staff", "path": "/admin/foods", "waitFor": "Alimentos", "viewports": ["desktop"], "description": "Catálogo de alimentos" },
-  { "name": "staff-ejercicios", "app": "staff", "path": "/admin/exercises", "waitFor": "Ejercicios", "viewports": ["desktop"], "description": "Catálogo de ejercicios" },
+  { "name": "staff-ejercicios", "app": "staff", "path": "/admin/exercises", "waitFor": "Ejercicios", "viewports": ["desktop"], "description": "Catálogo de ejercicios con los filtros por deporte" },
+  { "name": "staff-ejercicio-nuevo", "app": "staff", "path": "/admin/exercises/new", "waitFor": "Métricas de prescripción", "viewports": ["desktop"], "fullPage": true, "description": "Formulario de ejercicio nuevo: tipo, deporte y métricas de prescripción" },
   { "name": "staff-revision-ia", "app": "staff", "path": "/admin/ai_review", "waitFor": "Revisar contenido IA", "viewports": ["desktop"], "description": "Cola de revisión del contenido generado con IA" },
   { "name": "staff-busqueda", "app": "staff", "path": "/admin/search?q=pollo", "viewports": ["desktop"], "description": "Búsqueda global" }
 ]

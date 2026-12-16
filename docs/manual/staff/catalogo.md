@@ -41,11 +41,37 @@ Los alimentos son los ingredientes de las recetas, con sus macros por 100 g.
 
 ## Ejercicios
 
-1. Pulsa **Ejercicios** en el menú. Filtra por estado o por deporte (**Trail**,
-   **Asfalto**, **Fuerza**).
-2. Para crear uno, pulsa **Nuevo ejercicio** y rellena **Nombre**, imagen o **URL del
-   vídeo**, **Tipo** (fuerza, cardio o movilidad), **Deporte**, **Nivel**,
-   **Material**, **Grupo muscular / patrón** y **Estado**.
-3. Pulsa **Crear ejercicio**.
+1. Pulsa **Ejercicios** en el menú. Cada tarjeta muestra el deporte, el grupo
+   muscular, el nivel y el material.
+2. Filtra por estado (**Todos**, **Publicados**, **Borradores**) o por deporte:
+   **Trail**, **Running**, **Fuerza**, **Boxeo**, **Pádel**, **Hyrox**,
+   **CrossFit**, **Ciclismo**, **Natación** y **General**.
 
-![Catálogo de ejercicios](../img/staff-ejercicios-desktop.png)
+![Catálogo de ejercicios con los filtros por deporte](../img/staff-ejercicios-desktop.png)
+
+3. Para crear uno, pulsa **Nuevo ejercicio** y rellena:
+   - **Nombre**, imagen o **URL del vídeo**.
+   - **Tipo**: fuerza, cardio, movilidad o **técnica** (para ejercicios técnicos,
+     como combinaciones de saco o golpes de pádel).
+   - **Deporte**: elige uno de los diez de la lista, o déjalo vacío si sirve para
+     cualquiera.
+   - **Nivel**, **Material** y **Grupo muscular / patrón**.
+   - **Métricas de prescripción**: marca cómo se pauta el ejercicio. Por ejemplo,
+     en boxeo **Asaltos / rondas**, **Trabajo (s)** y **Descanso (s)**; en fuerza
+     **Series**, **Repeticiones** y **Peso (kg)**. Puedes no marcar ninguna.
+   - **Estado**: **Borrador** o **Publicado**.
+4. Pulsa **Crear ejercicio** (o **Guardar cambios** si estás editando).
+
+![Formulario de un ejercicio nuevo, con el deporte y las métricas](../img/staff-ejercicio-nuevo-desktop.png)
+
+> Cada deporte solo admite sus métricas. Si marcas una que no le corresponde (por
+> ejemplo, **Potencia (W)** en boxeo), al guardar verás un aviso y tendrás que
+> quitarla.
+
+### Qué ejercicios usa la app para crear planes
+
+La app crea planes de entreno automáticos solo para **Trail**, **Running** y
+**Fuerza**. Para esos planes elige ejercicios publicados de esos tres deportes, de
+**General** o sin deporte. Los ejercicios de boxeo, pádel, Hyrox, CrossFit,
+ciclismo y natación están en el catálogo para que los entrenadores planifiquen a
+mano, pero no entran en los planes automáticos.
