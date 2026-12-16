@@ -54,6 +54,16 @@ RSpec.describe "Backoffice exercises — sports", type: :request do
     expect(checked).to contain_exactly("rounds", "rest_seconds")
   end
 
+  it "keeps a sport deactivated after saving selected when editing (regression)" do
+    exercise = create(:exercise, sport: "swimming")
+    Sport.find_by!(key: "swimming").update!(active: false)
+
+    get "/admin/exercises/#{exercise.id}/edit"
+
+    selected = Nokogiri::HTML(response.body).at_css("select[name='exercise[sport]'] option[selected]")
+    expect(selected&.[]("value")).to eq("swimming")
+  end
+
   it "rejects an unknown sport" do
     post "/admin/exercises", params: { exercise: { name: "Quidditch drill", sport: "quidditch", status: "draft" } }
 

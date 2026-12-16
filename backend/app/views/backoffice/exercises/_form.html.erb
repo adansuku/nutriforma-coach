@@ -59,7 +59,10 @@
       </div>
       <div class="<%= wrap %>">
         <%= f.label :sport, t("backoffice.exercises.form.sport"), class: label %>
-        <%= f.select :sport, Sport.active.ordered.map { |sport| [sport.name, sport.key] },
+        <%# A sport deactivated after the exercise was saved stays selectable, so editing doesn't blank it. %>
+        <% sport_options = Sport.active.ordered.map { |sport| [sport.name, sport.key] } %>
+        <% sport_options << [f.object.sport_name, f.object.sport] if f.object.sport.present? && sport_options.none? { |_, key| key == f.object.sport } %>
+        <%= f.select :sport, sport_options,
               { include_blank: t("backoffice.shared.none") }, class: field, style: si %>
       </div>
       <div class="<%= wrap %>">
