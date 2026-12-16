@@ -13,6 +13,7 @@ NUTRI-022 after=NUTRI-068
 NUTRI-063
 NUTRI-023
 NUTRI-024
+NUTRI-067
 
 # Coach platform — foundations
 NUTRI-049

@@ -101,6 +101,32 @@ Dos niveles en el MVP, etiquetando cada día del `PLAN_NUTRICION` según el tipo
 Se mantienen la proteína y las kcal semanales objetivo.
 > Fuente: [Impey et al. 2018](https://link.springer.com/article/10.1007/s40279-018-0867-7).
 
+### 2.5 Dieta y alergias (NUTRI-022)
+
+Antes de elegir receta para cada hueco de comida, el candidato se filtra
+por `Rules::RecipeFilter`:
+
+- **Alergias** (`PROFILE.allergies`): restricción dura — una receta con
+  cualquier alérgeno declarado (agregado de los `ALLERGENS_BY_FOOD` de sus
+  ingredientes) queda excluida sin excepción, nunca se sirve.
+- **Dieta** (`PROFILE.diet_prefs`): filtro de catálogo — la receta debe
+  satisfacer cada preferencia declarada. "Vegano" satisface también
+  "vegetariano" aunque el tag `vegetarian` no se repita en la receta (es
+  un subconjunto nutricional, no un dato que el catálogo deba garantizar
+  por repetición).
+- **Hueco sin cobertura**: si ningún candidato elegible queda para un
+  slot, se omite (no se sirve nada prohibido) y se reporta en
+  `unfilled_meals` en la respuesta de la API.
+
+Valores cerrados: `diet_prefs` ∈ {`vegetarian`, `vegan`, `gluten_free`,
+`lactose_free`}; `allergies` ∈ {`huevo`, `lactosa`, `frutos_secos`,
+`marisco`, `gluten`} — pescado y marisco comparten el único valor
+`marisco` en el MVP 1 (simplificación aceptada, pendiente de revisión del
+socio experto si hiciera falta distinguirlos clínicamente). Un valor no
+reconocido ya guardado (texto libre anterior a la lista cerrada) se ignora
+al filtrar (fail-open, como `Rules::InjuryZoneMap`); al guardar el perfil
+solo se aceptan valores cerrados.
+
 ---
 
 ## 3. Lógica de ajuste del check-in semanal

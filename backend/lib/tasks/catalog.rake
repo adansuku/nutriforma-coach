@@ -57,6 +57,32 @@ module CatalogImagePool
 end
 
 namespace :catalog do
+  # NUTRI-022: allergens per food, keyed by name — a separate map (not
+  # another tuple column) so most rows stay untouched and the mapping
+  # reads as what it is: which of Profile::ALLERGIES each food carries.
+  # Only direct allergens of the food itself; a recipe's allergens are the
+  # union of its ingredients' (see Rules::RecipeFilter).
+  ALLERGENS_BY_FOOD = {
+    "Huevo" => %w[huevo],
+    "Huevo cocido" => %w[huevo],
+    "Salmón" => %w[marisco], # includes fish/seafood under the single "marisco" bucket, see Profile::ALLERGIES
+    "Atún al natural" => %w[marisco],
+    "Gambas" => %w[marisco],
+    "Merluza" => %w[marisco],
+    "Yogur natural" => %w[lactosa],
+    "Kéfir" => %w[lactosa],
+    "Leche semidesnatada" => %w[lactosa],
+    "Queso fresco" => %w[lactosa],
+    "Requesón" => %w[lactosa],
+    "Almendras" => %w[frutos_secos],
+    "Nueces" => %w[frutos_secos],
+    "Avena (copos)" => %w[gluten],
+    "Pasta (cocida)" => %w[gluten],
+    "Pan integral" => %w[gluten],
+    "Copos de avena instantáneos" => %w[gluten],
+    "Pan de centeno" => %w[gluten]
+  }.freeze
+
   desc "Seed base foods (macros per 100g)"
   task foods: :environment do
     foods = [
@@ -121,7 +147,8 @@ namespace :catalog do
       food = Food.find_or_initialize_by(name: name)
       food.assign_attributes(
         kcal_100g: kcal, protein_100g: protein, carbs_100g: carbs,
-        fat_100g: fat, fiber_100g: fiber, source: "own", status: "published"
+        fat_100g: fat, fiber_100g: fiber, source: "own", status: "published",
+        allergens: ALLERGENS_BY_FOOD.fetch(name, [])
       )
       food.save!
     end

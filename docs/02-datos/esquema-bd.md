@@ -59,8 +59,8 @@ Datos del formulario inicial. Base de toda la personalización.
 | days_per_week | int | días que puede entrenar |
 | session_minutes | int | minutos por sesión |
 | equipment | string | home / gym |
-| diet_prefs | string | vegetarian / gluten_free / lactose_free / … |
-| allergies | string | lista |
+| diet_prefs | string[] | valores cerrados: vegetarian, vegan, gluten_free, lactose_free (NUTRI-022) |
+| allergies | string[] | valores cerrados: huevo, lactosa, frutos_secos, marisco, gluten (NUTRI-022) |
 
 ### INJURY
 Lesiones o limitaciones del usuario. Condicionan la selección de ejercicios.

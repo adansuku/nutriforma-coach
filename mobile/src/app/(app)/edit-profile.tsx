@@ -44,7 +44,7 @@ export default function EditProfile() {
         height: profile.height?.toString() ?? '', goal: profile.goal, sport: profile.sport, level: profile.level,
         days_per_week: profile.days_per_week?.toString() ?? '', session_minutes: profile.session_minutes?.toString() ?? '',
         equipment: profile.equipment, body_fat_pct: profile.body_fat_pct?.toString() ?? '',
-        diet_prefs: profile.diet_prefs ?? '', allergies: profile.allergies ?? '',
+        diet_prefs: (profile.diet_prefs ?? []).join(', '), allergies: (profile.allergies ?? []).join(', '),
       }
     : undefined;
 

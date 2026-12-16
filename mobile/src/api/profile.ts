@@ -14,8 +14,10 @@ export type Profile = {
   days_per_week: number | null;
   session_minutes: number | null;
   equipment: string | null;
-  diet_prefs: string | null;
-  allergies: string | null;
+  // Closed values since NUTRI-022 (backend validates them). The wizard still
+  // collects free text until the chip selector lands (NUTRI-067).
+  diet_prefs: string[];
+  allergies: string[];
 };
 
 // Fields the onboarding wizard sends. Optionals may be omitted.
@@ -31,6 +33,8 @@ export type ProfileInput = {
   session_minutes: number;
   equipment: string;
   body_fat_pct?: number;
+  // Free text for now: the backend only accepts arrays of closed values and
+  // ignores a plain string. NUTRI-067 replaces this with a chip selector.
   diet_prefs?: string;
   allergies?: string;
 };
