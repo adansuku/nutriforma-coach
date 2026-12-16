@@ -14,9 +14,14 @@ if Rails.env.development?
   puts "Seeded dev admin: #{admin.email} (password: adminpass123)"
 end
 
-# Base catalog (foods, exercises, recipes) — always seeded, not dev-only, so
-# the plan generator has candidates in any environment that runs db:seed.
+# Base catalog (foods, exercises, recipes) — seeded in every environment
+# except test, so the plan generator has candidates wherever db:seed runs.
+# The test DB must stay empty: `db:prepare` seeds a freshly created database
+# (as in CI), and catalog rows would leak into every example. Specs that need
+# the real catalog invoke `catalog:seed` inside their own transaction.
 # Guarded in case this file is ever loaded outside a Rake context (rake tasks
 # are only defined after Rails.application.load_tasks).
-Rails.application.load_tasks unless Rake::Task.task_defined?("catalog:seed")
-Rake::Task["catalog:seed"].invoke
+unless Rails.env.test?
+  Rails.application.load_tasks unless Rake::Task.task_defined?("catalog:seed")
+  Rake::Task["catalog:seed"].invoke
+end
