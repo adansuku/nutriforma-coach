@@ -71,6 +71,18 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   public `GET /v1/invitations/:token` (preview, no token) · `POST
   /v1/invitations/:token/accept` (201 `{ membership, organization }`).
   Non-member → 404, member without permission → 403
+- Coach ↔ client (NUTRI-044, `coach_clients` row = client invitation, see
+  `client-invitation-is-the-link-row.md`): `GET|POST
+  /v1/organizations/:organization_id/clients` · `GET|PATCH .../clients/:id`
+  (`engine_plans`; `coach_id` owner only via `reassign_clients`) · `POST
+  .../clients/:id/archive` · `PUT|DELETE .../clients/:id/assistants/:user_id`
+  (`OrganizationClientsController`, `CoachClientPolicy` + Scope by
+  `view_clients` reach). Client side: `GET|DELETE /v1/coach`, public `GET
+  /v1/client-invitations/:code`, `POST /v1/client-invitations/:code/accept`;
+  register accepts `invitation_code`. User JSON adds `coach`
+  (`CoachClientSerializer.for_client`). `User#coach_managed_plans?` (active
+  link, `engine_plans` false) → generate endpoints 409 and
+  `RegenerateWeeklyPlansJob` skips the user
 - `GET /up` — health check
 
 ## Admin panel (`/admin`, session auth, `Backoffice::` namespace)

@@ -9,9 +9,12 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `src/app/login.tsx` — public
 - `src/app/index.tsx` — entry gate → login / onboarding / app (see gate decision)
 - `src/app/onboarding.tsx` — new-user profile wizard; auto-generates plans then → plan
+  (skipped for coach-managed users, NUTRI-044)
+- `src/app/join/[code].tsx` — public deep link (`nutriforma://join/<code>`):
+  invitation preview; accept when signed in, register-with-code otherwise
 - `src/app/(app)/` — authed group: `plan` (tab label "Hoy", view + per-row
   substitution), `checkin`, `progress`, `profile`, `edit-profile` and
-  `injuries` (both hidden, `href: null`). `_layout.tsx` gates on session +
+  `injuries` and `coach` («Tu entrenador», NUTRI-044) (hidden, `href: null`). `_layout.tsx` gates on session +
   profile and uses the custom `TabBar`.
 
 ## Public exports — `src/api/`
@@ -21,8 +24,10 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   response header, maps `{ error }` bodies to `ApiError`.
 - `base-url.ts` — `resolveApiBase({ env, platform, hostUri, isDev })` (pure) +
   `API_BASE` (see decision).
-- `auth.ts` — `register(email, password, name)`, `login(email, password)`,
-  `me()`, `logout()` → `User`
+- `auth.ts` — `register(email, password, name, invitationCode?)`, `login(email, password)`,
+  `me()`, `logout()` → `User` (`coach: CoachLink | null`, NUTRI-044)
+- `coach.ts` — `getCoach()`, `unlinkCoach()`, `previewClientInvitation(code)`,
+  `acceptClientInvitation(code)` (NUTRI-044); UI in `src/features/coach/`
 - `profile.ts` — `getProfile()` (404→null), `createProfile(input)`,
   `updateProfile(input)` → `Profile`
 - `plans.ts` — `latestTrainingPlan()`, `generateTrainingPlan()`,
