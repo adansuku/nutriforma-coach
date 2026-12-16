@@ -27,7 +27,14 @@ jest.mock('react-native-reanimated', () => {
       createAnimatedComponent: (Component) => Component,
     },
     useReducedMotion: () => false,
-    useSharedValue: (initial) => ({ value: initial }),
+    useSharedValue: (initial) => {
+      const shared = { value: initial };
+      shared.get = () => shared.value;
+      shared.set = (next) => {
+        shared.value = typeof next === 'function' ? next(shared.value) : next;
+      };
+      return shared;
+    },
     useAnimatedStyle: (fn) => fn(),
     withTiming: (toValue) => toValue,
     withSpring: (toValue) => toValue,

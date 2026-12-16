@@ -10,9 +10,11 @@ RSpec.describe MealPolicy do
 
   describe "as the owner" do
     it { expect(described_class.new(owner, meal).substitute?).to be true }
+    it { expect(described_class.new(owner, meal).complete?).to be true }
   end
 
   describe "as another user" do
     it { expect(described_class.new(other, meal).substitute?).to be false }
+    it { expect(described_class.new(other, meal).complete?).to be false }
   end
 end

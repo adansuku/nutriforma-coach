@@ -16,6 +16,7 @@ class User < ApplicationRecord
   has_many :checkins, dependent: :destroy
   has_many :measurements, dependent: :destroy
   has_many :substitutions, dependent: :destroy
+  has_many :completions, dependent: :destroy
 
   SUBSCRIPTIONS = %w[free pro elite].freeze
   validates :subscription, inclusion: { in: SUBSCRIPTIONS }

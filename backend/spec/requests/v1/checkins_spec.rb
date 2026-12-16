@@ -42,5 +42,40 @@ RSpec.describe "V1::Checkins", type: :request do
       expect(response.parsed_body["weight"]).to eq(78.0)
       expect(response.parsed_body["week"]).to eq(1)
     end
+
+    it "returns workouts_done 0 when the user has no training plan" do
+      get "/v1/checkins/prepare", headers: headers
+
+      expect(response.parsed_body["workouts_done"]).to eq(0)
+    end
+
+    it "counts distinct days with a completed session of the latest training plan" do
+      old_plan = create(:training_plan, user: user, week: 1)
+      plan = create(:training_plan, user: user, week: 2)
+      create(:completion, user: user, kind: "session", plan_id: old_plan.id, day: 4)
+      create(:completion, user: user, kind: "session", plan_id: plan.id, day: 1)
+      create(:completion, user: user, kind: "session", plan_id: plan.id, day: 1, source: "auto")
+      create(:completion, user: user, kind: "session", plan_id: plan.id, day: 3)
+      create(:completion, user: user, kind: "exercise", plan_id: plan.id, day: 5)
+      create(:completion, kind: "session", plan_id: plan.id, day: 6) # another user
+
+      get "/v1/checkins/prepare", headers: headers
+
+      expect(response.parsed_body["workouts_done"]).to eq(2)
+    end
+
+    it "keeps workouts_done after regenerating the same week" do
+      user.profile.update!(goal: "strength", sport: "strength",
+                           level: "intermediate", days_per_week: 3, equipment: "gym")
+      3.times { create(:exercise, type: "strength", sport: "strength", level: "intermediate", equipment: "gym") }
+      plan = GenerateTrainingPlan.new(user, week: 1).call
+      put "/v1/sessions/#{plan.sessions.first.id}/completion", headers: headers, as: :json
+
+      post "/v1/training-plans/generate", params: { week: 1 }, headers: headers, as: :json
+      get "/v1/checkins/prepare", headers: headers
+
+      expect(user.training_plans.count).to eq(1)
+      expect(response.parsed_body["workouts_done"]).to eq(1)
+    end
   end
 end

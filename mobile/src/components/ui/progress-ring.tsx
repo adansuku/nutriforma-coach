@@ -9,6 +9,8 @@ type Props = {
   size?: number;
   strokeWidth?: number;
   label?: string;
+  /** Spoken label when the visible one is too terse; defaults to `label`. */
+  accessibilityLabel?: string;
   color?: string;
 };
 
@@ -20,6 +22,7 @@ export function ProgressRing({
   size = 96,
   strokeWidth = 8,
   label,
+  accessibilityLabel,
   color,
 }: Props) {
   const c = useColors();
@@ -33,7 +36,7 @@ export function ProgressRing({
       style={[styles.wrap, { width: size, height: size }]}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityValue={{ min: 0, max: 100, now: percentage }}
     >
       <Svg width={size} height={size}>

@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -11,6 +12,7 @@ import { ProgressRing } from '@/components/ui/progress-ring';
 import { Radius, Spacing, Type } from '@/constants/theme';
 import {
   formatNumber,
+  intakeForDay,
   longDate,
   mealLabel,
   mealsForToday,
@@ -21,16 +23,29 @@ import {
   sessionLabel,
   workoutMeta,
 } from '@/features/hoy/hoy';
+import { isDone } from '@/features/plan/completion';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
-function DayStep({ label }: { label: string }) {
+// One step of «Tu día»: label on the left, state on the right (done = green
+// check, pending = track dot), per canvas §3.4.
+function DayStep({ label, done }: { label: string; done: boolean }) {
   const c = useColors();
 
   return (
-    <View style={styles.step}>
-      <View style={[styles.dot, { backgroundColor: c.track }]} />
-      <Text style={[styles.stepLabel, { color: c.ink }]}>{label}</Text>
+    <View
+      style={styles.step}
+      accessible
+      accessibilityLabel={done ? t('hoy.stepDone', { label }) : t('hoy.stepPending', { label })}
+    >
+      <Text style={[styles.stepLabel, { color: done ? c.inkMuted : c.ink }]}>{label}</Text>
+      {done ? (
+        <Ionicons name="checkmark-circle" size={24} color={c.green} testID="step-done" />
+      ) : (
+        <View style={styles.dotSlot}>
+          <View style={[styles.dot, { backgroundColor: c.track }]} />
+        </View>
+      )}
     </View>
   );
 }
@@ -91,7 +106,13 @@ export default function Hoy() {
 
   const today = new Date();
   const session = sessionForToday(training, today);
-  const meals = nutrition ? mealsForToday(nutrition, planDayIndex(nutrition.starts_on, today)) : [];
+  const nutritionDay = nutrition ? planDayIndex(nutrition.starts_on, today) : 1;
+  const meals = nutrition ? mealsForToday(nutrition, nutritionDay) : [];
+  // Consumed kcal come from the backend; older payloads show the planned sum.
+  const intake = intakeForDay(nutrition, nutritionDay);
+  const kcal = intake ? intake.consumed.kcal : plannedKcal(meals);
+  const targetKcal = intake ? intake.target.kcal : (nutrition?.target_kcal ?? 0);
+  const workoutDone = isDone(session);
   const hasPlan = Boolean(training || nutrition);
 
   return (
@@ -127,8 +148,15 @@ export default function Hoy() {
               <Text style={[styles.meta, { color: c.inkMuted }]}>
                 {workoutMeta(session.duration_minutes ?? 0, session.exercises.length)}
               </Text>
+              {workoutDone ? (
+                <View style={[styles.doneBadge, { backgroundColor: c.greenSoft }]}>
+                  <Ionicons name="checkmark-circle" size={22} color={c.green} />
+                  <Text style={[styles.doneLabel, { color: c.greenText }]}>{t('hoy.workoutDone')}</Text>
+                </View>
+              ) : null}
               <Button
-                label={t('hoy.startWorkout')}
+                label={workoutDone ? t('hoy.viewWorkout') : t('hoy.startWorkout')}
+                variant={workoutDone ? 'tertiary' : 'primary'}
                 onPress={() =>
                   router.push({
                     pathname: '/(app)/training/[id]',
@@ -151,15 +179,20 @@ export default function Hoy() {
             >
               <View style={styles.calories}>
                 <ProgressRing
-                  value={nutrition.target_kcal > 0 ? plannedKcal(meals) / nutrition.target_kcal : 0}
+                  value={targetKcal > 0 ? kcal / targetKcal : 0}
                   size={120}
                   label={t('hoy.caloriesValue', {
-                    value: formatNumber(plannedKcal(meals)),
-                    target: formatNumber(nutrition.target_kcal),
+                    value: formatNumber(kcal),
+                    target: formatNumber(targetKcal),
                   })}
+                  accessibilityLabel={
+                    intake
+                      ? t('nutrition.kcalOf', { value: formatNumber(kcal), target: formatNumber(targetKcal) })
+                      : undefined
+                  }
                 />
                 <Text style={[styles.meta, { color: c.inkMuted }]}>
-                  {t('hoy.caloriesPlanned')} · {t('common.kcal')}
+                  {intake ? t('hoy.caloriesConsumed') : t('hoy.caloriesPlanned')} · {t('common.kcal')}
                 </Text>
               </View>
             </Card>
@@ -168,9 +201,13 @@ export default function Hoy() {
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: c.ink }]}>{t('hoy.dayTitle')}</Text>
             <View style={[styles.dayList, { backgroundColor: c.surface }]}>
-              {session && <DayStep label={t('hoy.workoutTitle')} />}
+              {session && <DayStep label={t('hoy.workoutTitle')} done={workoutDone} />}
               {meals.map((meal) => (
-                <DayStep key={meal.id} label={`${mealLabel(meal.type)} · ${meal.recipe.name}`} />
+                <DayStep
+                  key={meal.id}
+                  label={`${mealLabel(meal.type)} · ${meal.recipe.name}`}
+                  done={isDone(meal)}
+                />
               ))}
             </View>
           </View>
@@ -194,7 +231,8 @@ export default function Hoy() {
                         router.push({ pathname: '/(app)/nutrition/[id]', params: { id: nutrition!.id } })
                       }
                     />
-                    <Text style={[styles.meta, { color: c.inkMuted }]}>
+                    <Text style={[styles.meta, { color: isDone(meal) ? c.greenText : c.inkMuted }]}>
+                      {isDone(meal) ? `${t('nutrition.mealDone')} · ` : ''}
                       {formatNumber(meal.recipe.kcal)} {t('common.kcal')}
                     </Text>
                   </View>
@@ -233,9 +271,20 @@ const styles = StyleSheet.create({
   section: { gap: Spacing.two },
   sectionTitle: Type.subtitle,
   dayList: { borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.two },
-  step: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  step: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 28 },
+  dotSlot: { width: 24, alignItems: 'center' },
   dot: { width: 8, height: 8, borderRadius: Radius.pill },
-  stepLabel: Type.bodyMedium,
+  stepLabel: { ...Type.bodyMedium, flex: 1 },
+  doneBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    alignSelf: 'flex-start',
+    borderRadius: Radius.pill,
+    paddingVertical: Spacing.one,
+    paddingHorizontal: Spacing.three,
+  },
+  doneLabel: Type.secondaryStrong,
   carousel: { gap: Spacing.two, paddingRight: Spacing.three },
   mealCard: { width: 200, gap: Spacing.one },
 });

@@ -42,6 +42,9 @@ export function parseScreens(raw) {
     if (s.waitFor !== undefined && (typeof s.waitFor !== 'string' || s.waitFor === '')) {
       errors.push(`${where}: waitFor must be a non-empty string`);
     }
+    if (s.clicks !== undefined && (!Array.isArray(s.clicks) || s.clicks.some((c) => typeof c !== 'string' || c === ''))) {
+      errors.push(`${where}: clicks must be a list of non-empty texts`);
+    }
     return {
       name: s.name,
       app: s.app,
@@ -49,6 +52,7 @@ export function parseScreens(raw) {
       account,
       viewports,
       waitFor: s.waitFor,
+      clicks: s.clicks ?? [],
       fullPage: s.fullPage ?? false,
       description: s.description ?? '',
     };

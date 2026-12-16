@@ -1,4 +1,4 @@
-import type { NutritionPlan, TrainingPlan, TrainingSession } from '@/api/plans';
+import type { DayIntake, NutritionPlan, TrainingPlan, TrainingSession } from '@/api/plans';
 import { t, type Key } from '@/i18n';
 
 const DAY_MS = 86_400_000;
@@ -88,6 +88,15 @@ export function formatNumber(value: number): string {
 
 export function plannedKcal(meals: NutritionPlan['meals']): number {
   return meals.reduce((total, meal) => total + meal.recipe.kcal, 0);
+}
+
+/**
+ * Consumed vs target of a plan day as computed by the backend
+ * (`intake_by_day`, NUTRI-024). Null on older payloads: callers fall back to
+ * the planned kcal.
+ */
+export function intakeForDay(plan: NutritionPlan | null, dayIndex: number): DayIntake | null {
+  return plan?.intake_by_day?.find((entry) => entry.day === dayIndex) ?? null;
 }
 
 /** The weekly check-in is due when there is none or the last one is 7+ days old. */

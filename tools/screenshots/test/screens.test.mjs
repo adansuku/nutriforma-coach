@@ -36,6 +36,17 @@ test('parseScreens rejects a non-array and empty waitFor', () => {
   assert.throws(() => parseScreens([{ name: 'a', app: 'client', path: '/', waitFor: '' }]), /waitFor/);
 });
 
+test('parseScreens keeps clicks in order and rejects empty ones', () => {
+  const [plain, stepped] = parseScreens([
+    { name: 'a', app: 'client', path: '/a' },
+    { name: 'b', app: 'client', path: '/b', clicks: ['Siguiente', 'Alta', 'Siguiente'] },
+  ]);
+  assert.deepEqual(plain.clicks, []);
+  assert.deepEqual(stepped.clicks, ['Siguiente', 'Alta', 'Siguiente']);
+  assert.throws(() => parseScreens([{ name: 'a', app: 'client', path: '/', clicks: 'Siguiente' }]), /clicks/);
+  assert.throws(() => parseScreens([{ name: 'a', app: 'client', path: '/', clicks: [''] }]), /clicks/);
+});
+
 test('fillPath replaces placeholders from the seed state', () => {
   assert.equal(
     fillPath('/training/{trainingPlanId}?sessionId={sessionId}', { trainingPlanId: 'abc', sessionId: 'a b' }),

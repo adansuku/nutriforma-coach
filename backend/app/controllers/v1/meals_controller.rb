@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 module V1
-  # Substitute the recipe of a meal.
+  # Substitute the recipe of a meal or mark the meal as done.
   # POST /v1/meals/:id/substitute
+  # PUT|DELETE /v1/meals/:id/completion
   class MealsController < BaseController
     after_action :verify_authorized
 
@@ -18,7 +19,23 @@ module V1
                      substitution_id: substitution.id }, status: :ok
     end
 
+    def complete
+      toggle(completed: true)
+    end
+
+    def uncomplete
+      toggle(completed: false)
+    end
+
     private
+
+    def toggle(completed:)
+      record = owned_meal
+      authorize record, :complete?
+      ToggleCompletion.new(current_user, record: record, completed: completed).call
+      completions = Completion.for_plan(record.nutrition_plan).by_entity
+      render json: CompletionSerializer.meal(record, completions), status: :ok
+    end
 
     # Ensure the meal belongs to the current user's plan.
     def owned_meal

@@ -63,6 +63,12 @@ async function contextFor(browser, cache, screen, viewport) {
 
 async function settle(page, screen) {
   await page.waitForLoadState('networkidle', { timeout: TIMEOUT }).catch(() => {});
+  // Screens behind a few taps (a later step of a form): click each visible
+  // text in order, exact match, and let the UI react before the next one.
+  for (const text of screen.clicks) {
+    await page.getByText(text, { exact: true }).first().click({ timeout: TIMEOUT });
+    await page.waitForTimeout(300);
+  }
   if (screen.waitFor) {
     await page.getByText(screen.waitFor, { exact: false }).first().waitFor({ state: 'visible', timeout: TIMEOUT });
   }

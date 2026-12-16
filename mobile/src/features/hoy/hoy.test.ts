@@ -1,6 +1,7 @@
 import type { NutritionPlan, TrainingPlan } from '@/api/plans';
 import {
   formatNumber,
+  intakeForDay,
   longDate,
   mealLabel,
   mealsForToday,
@@ -157,5 +158,37 @@ describe('labels and date', () => {
     expect(workoutMeta(42, 6)).toBe('42 min · 6 ejercicios');
     expect(workoutMeta(42, 1)).toBe('42 min · 1 ejercicio');
     expect(workoutMeta(42, 0)).toBe('42 min');
+  });
+});
+
+describe('intakeForDay', () => {
+  const base: NutritionPlan = {
+    id: 'n1',
+    starts_on: '2026-10-19',
+    week: 1,
+    target_kcal: 2_350,
+    protein: 150,
+    carbs: 240,
+    fat: 70,
+    meals: [],
+  };
+  const target = { kcal: 2_350, protein: 150, carbs: 240, fat: 70 };
+
+  it('picks the entry of the requested day', () => {
+    const plan = {
+      ...base,
+      intake_by_day: [
+        { day: 1, consumed: { kcal: 1_240, protein: 80, carbs: 120, fat: 40 }, target },
+        { day: 2, consumed: { kcal: 0, protein: 0, carbs: 0, fat: 0 }, target },
+      ],
+    };
+
+    expect(intakeForDay(plan, 1)?.consumed.kcal).toBe(1_240);
+    expect(intakeForDay(plan, 3)).toBeNull();
+  });
+
+  it('is null for older payloads and for no plan', () => {
+    expect(intakeForDay(base, 1)).toBeNull();
+    expect(intakeForDay(null, 1)).toBeNull();
   });
 });

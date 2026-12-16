@@ -31,14 +31,23 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   `GET /v1/recipes` excludes recipes forbidden by the user's profile
   `diet_prefs`/`allergies` (NUTRI-022)
 - `GET /v1/training-plans[/:id]` · `POST /v1/training-plans/generate`
+  (NUTRI-024: each session and exercise carries `completed`/`completed_at`)
 - `GET /v1/nutrition-plans[/:id]` · `POST /v1/nutrition-plans/generate`
   (NUTRI-022: response adds `unfilled_meals: [{day, type}]` for slots with
-  no eligible recipe; `POST /v1/meals/:id/substitute` → 422 on a forbidden recipe)
+  no eligible recipe; `POST /v1/meals/:id/substitute` → 422 on a forbidden recipe.
+  NUTRI-024: each meal carries `completed`/`completed_at`, plus
+  `intake_by_day: [{ day, consumed, target }]`)
+- `PUT|DELETE /v1/session-exercises/:id/completion` ·
+  `PUT|DELETE /v1/sessions/:id/completion` · `PUT|DELETE /v1/meals/:id/completion`
+  (NUTRI-024) — idempotent mark/unmark as done; 200 with the resulting state
+  (exercise → also `session`; meal → also `intake` of its day); foreign or
+  missing row → 404
 - `POST /v1/session-exercises/:id/substitute` · `POST /v1/meals/:id/substitute`
 - `GET /v1/substitutions` · `GET /v1/adjustments`
 - `GET /v1/checkins` · `POST /v1/checkins` (NUTRI-021: enqueues
   `RegenerateWeeklyPlansJob` after the Adjustment is persisted — see Key
-  domain objects) · `GET /v1/checkins/prepare`
+  domain objects) · `GET /v1/checkins/prepare` (`workouts_done` = distinct
+  days with a `session` completion of the latest training plan, NUTRI-024)
 - `GET|POST /v1/measurements` · `GET /v1/progress`
 - `GET /up` — health check
 
@@ -59,7 +68,7 @@ All user-visible view/controller strings go through `I18n.t` under the
 ## Authorization (Pundit, `app/policies/`)
 - `ApplicationPolicy` base (deny-by-default) + one policy per user-owned
   resource: `Profile`, `Injury`, `Goal`, `Phase`, `Checkin`, `Measurement`,
-  `TrainingPlan`, `NutritionPlan`, `SessionExercise`, `Meal`, `Substitution`,
+  `TrainingPlan`, `NutritionPlan`, `Session`, `SessionExercise`, `Meal`, `Substitution`,
   `Adjustment`, `Admin`. Ownership check is `record.user_id == user.id` or
   via the owning association (`injury.profile.user_id`,
   `goal.profile.user_id`, `phase.goal.profile.user_id`,
@@ -134,14 +143,24 @@ All user-visible view/controller strings go through `I18n.t` under the
 - Services: `ProcessCheckin` (enqueues the job after its transaction
   commits), `GenerateTrainingPlan`, `GenerateNutritionPlan` (both now
   idempotent: `find_or_initialize_by(week:)`, not `create!`),
-  `ApplySubstitution`, `BuildAthlete`, `AssignPhases`
+  `ApplySubstitution`, `BuildAthlete`, `AssignPhases`, `ToggleCompletion`
+  (NUTRI-024 — marks/unmarks one `Completion`; marking the last pending
+  exercise auto-completes the session with `source: "auto"`, unmarking an
+  exercise removes only an `auto` session completion; policies gate it via
+  `#complete?` on `SessionExercise`/`Session`/`Meal`)
+- `Completion` (NUTRI-024) — event table, one row per `(user, kind,
+  entity_id)`, `entity_id`/`plan_id` without FK so it survives the in-place
+  plan regeneration; unmark deletes the row. See
+  `context/decisions/completion-events-table.md`.
 - Queries: `ExercisesQuery`, `RecipesQuery`, `ProgressQuery`,
-  `BackofficeSearchQuery`
+  `BackofficeSearchQuery`, `DayIntakeQuery` (NUTRI-024 — consumed vs target
+  per plan day from the **current** recipe of marked meals × servings)
 
 ## Dependencies
 - PostgreSQL tables: users, admins, profiles, injuries, goals, phases, exercises,
   foods, recipes, recipe_foods, training_plans, sessions, session_exercises,
-  nutrition_plans, meals, checkins, adjustments, measurements, substitutions
+  nutrition_plans, meals, checkins, adjustments, measurements, substitutions,
+  completions
 - Redis + Sidekiq (background jobs) · Stripe (payments) · Sentry (errors)
 
 ## Catalog seed (`lib/tasks/catalog.rake`)
