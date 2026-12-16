@@ -1,12 +1,12 @@
 # Stack
 
 ## Language & runtime
-- Ruby 3.3.0 (backend/.ruby-version)
+- Ruby 3.3.14 (backend/.ruby-version; latest 3.3 patch on GitHub runners)
 - TypeScript ~6.0.3 / React 19.2.3 (mobile/package.json)
 - Node — version unpinned (no .nvmrc, no `engines` field)
 
 ## Framework
-- Backend: Rails 8.0.5 (API mode + ERB admin panel under /admin)
+- Backend: Rails 8.1.4 (load_defaults 8.1, API mode + ERB admin panel under /admin)
 - Mobile: Expo ~57.0.4 / React Native 0.86.0, expo-router (typed routes, React Compiler)
 
 ## Key dependencies
