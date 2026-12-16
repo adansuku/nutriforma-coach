@@ -54,3 +54,6 @@ Write `<run directory>/review.json`:
 `approve` only if you would be comfortable with this landing on the base
 branch as it now stands. Use `block` (with a one-sentence `reason`) when a
 blocker remains that you could not or must not fix.
+
+If you use subagents, run them in the foreground and wait for them; never end
+your turn while one is still working.
