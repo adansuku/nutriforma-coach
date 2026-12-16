@@ -63,6 +63,35 @@ RSpec.describe "V1::Profiles", type: :request do
       end.to have_enqueued_job(RegenerateWeeklyPlansJob).with(user.id, reason: "profile_changed")
     end
 
+    context "with diet_prefs and allergies (NUTRI-022)" do
+      before { create(:profile, user: user) }
+
+      it "stores arrays of closed values" do
+        put "/v1/profiles", params: { profile: { diet_prefs: %w[vegan gluten_free], allergies: %w[frutos_secos] } },
+                            headers: headers, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body["diet_prefs"]).to eq(%w[vegan gluten_free])
+        expect(response.parsed_body["allergies"]).to eq(%w[frutos_secos])
+      end
+
+      it "rejects an unknown value with a fully localized 422" do
+        put "/v1/profiles", params: { profile: { allergies: %w[polen] } }, headers: headers, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["error"]).to start_with("Alergias")
+        expect(user.profile.reload.allergies).to eq([])
+      end
+
+      it "ignores a bare string (legacy free text from the app) instead of failing" do
+        put "/v1/profiles", params: { profile: { allergies: "frutos secos", goal: "strength" } },
+                            headers: headers, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(user.profile.reload.allergies).to eq([])
+      end
+    end
+
     it "does not enqueue anything when there is no plan yet" do
       create(:profile, user: user, goal: "lose_fat")
 

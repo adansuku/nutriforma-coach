@@ -76,7 +76,8 @@ RSpec.describe "V1 substitutions", type: :request do
       post "/v1/meals/#{meal.id}/substitute",
            params: { recipe_id: forbidden_recipe.id }, headers: headers, as: :json
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["error"]).to eq("La receta no está permitida por tu dieta o alergias declaradas")
       expect(meal.reload.recipe_id).not_to eq(forbidden_recipe.id)
     end
 

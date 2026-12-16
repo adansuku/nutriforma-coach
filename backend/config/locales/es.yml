@@ -3,6 +3,14 @@ es:
     not_authorized: "No tienes permiso para esta acción"
     not_found: "No encontrado"
   activerecord:
+    # Attribute names used in user-facing validation messages (full_messages),
+    # so a 422 body never leaks the English column name.
+    attributes:
+      meal:
+        recipe_id: "La receta"
+      profile:
+        diet_prefs: "Dieta"
+        allergies: "Alergias"
     errors:
       messages:
         invalid_url: "debe ser una URL https válida"

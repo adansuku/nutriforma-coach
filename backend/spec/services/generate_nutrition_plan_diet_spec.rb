@@ -31,7 +31,8 @@ RSpec.describe GenerateNutritionPlan do
     generator = described_class.new(profile.user, week: 1)
     plan = generator.call
 
-    expect(plan.meals.map(&:recipe_id)).to all(satisfy { |id| Recipe.find(id).tags.include?("vegan") })
+    served_tags = plan.meals.map { |m| Recipe.find(m.recipe_id).tags }
+    expect(served_tags).to all(include("vegan", "gluten_free", "lactose_free"))
     expect(plan.meals.count + generator.unfilled_meals.count).to eq(28)
   end
 
