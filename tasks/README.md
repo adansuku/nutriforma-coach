@@ -94,6 +94,8 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-068 | Volver a poner en verde el CI del backend (Ruby, Rails, crass) | backend+infra | 🔴 crítica | ✅ hecho (PR #29) · [done/](done/NUTRI-068-ci-backend-verde.md) |
 | NUTRI-069 | Inicio de sesión del admin con estilo y en español | backend | 🟡 baja | 📋 pendiente |
 | NUTRI-070 | Subir el backend a Ruby 3.4 (3.3 sin soporte el 2027-03-31) | backend+infra | 🟠 media | 📋 pendiente |
+| NUTRI-071 | Admin sin valores internos en inglés (perfil, suscripción, etiquetas) | backend | 🟡 baja | 📋 pendiente |
+| NUTRI-072 | App: textos fuera de i18n y fallos de maquetación | mobile | 🟠 media | 📋 pendiente |
 | **4 · Plataforma del entrenador** ([épica](epics/mvp4-plataforma-entrenador.md)) | | | | |
 | NUTRI-043 | Roles, organizaciones y permisos | backend | 🔴 crítica | 📋 pendiente |
 | NUTRI-044 | Vínculo entrenador ↔ cliente e invitaciones | backend+mobile | 🔴 crítica | 📋 pendiente |
@@ -138,7 +140,8 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > despliegue preparado (064) → legal y cuenta (035, 034, 033) → 041, 042, 039, 040.
 > ~~**NUTRI-068**~~ (CI del backend en verde, PR #29) iba delante de todo: desbloquea
 > la puerta de merge de los PR del backend. Pendientes de mantenimiento: NUTRI-070
-> (Ruby 3.4, antes del 2027-03-31) y NUTRI-069 (login del admin), al final de la cola.
+> (Ruby 3.4, antes del 2027-03-31), NUTRI-069 (login del admin), NUTRI-071 (valores sin
+> traducir en el admin) y NUTRI-072 (i18n y maquetación de la app), al final de la cola.
 > El orden de abajo es el histórico del 2026-10-25.
 
 Revisión 2026-10-25 (decisión de producto): **primero el nuevo UX**, después
