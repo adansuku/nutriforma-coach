@@ -185,6 +185,43 @@ RSpec.describe "V1 completions", type: :request do
       expect(session_json["exercises"].map { |e| e["completed"] }).to eq([ true, true ])
     end
 
+    it "GET /v1/training-plans/:id reflects an unmark when the plan is reopened" do
+      put "/v1/session-exercises/#{first.id}/completion", headers: headers, as: :json
+      put "/v1/session-exercises/#{second.id}/completion", headers: headers, as: :json
+      delete "/v1/session-exercises/#{first.id}/completion", headers: headers, as: :json
+
+      get "/v1/training-plans/#{training_plan.id}", headers: headers
+
+      session_json = body["sessions"].sole
+      expect(session_json).to include("completed" => false, "completed_at" => nil)
+      expect(session_json["exercises"].map { |e| [ e["session_exercise_id"], e["completed"] ] })
+        .to eq([ [ first.id, false ], [ second.id, true ] ])
+    end
+
+    it "GET /v1/training-plans/:id does not leak another user's completions" do
+      other = create(:user)
+      create(:completion, user: other, kind: "session", entity_id: session.id, plan_id: training_plan.id)
+
+      get "/v1/training-plans/#{training_plan.id}", headers: headers
+
+      expect(body["sessions"].sole).to include("completed" => false)
+    end
+
+    it "GET /v1/nutrition-plans/:id loads the plan's completions in one query" do
+      meals = Array.new(4) { |i| create(:meal, nutrition_plan: nutrition_plan, day: i + 1) }
+      meals.each { |m| put "/v1/meals/#{m.id}/completion", headers: headers, as: :json }
+      queries = []
+      callback = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?("\"completions\"") }
+
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+        get "/v1/nutrition-plans/#{nutrition_plan.id}", headers: headers
+      end
+
+      expect(response).to have_http_status(:ok)
+      expect(body["meals"].map { |m| m["completed"] }).to all(be true)
+      expect(queries.size).to eq(1)
+    end
+
     it "GET /v1/training-plans/:id loads the plan's completions in one query" do
       3.times { |i| create(:session_exercise, session: create(:session, training_plan: training_plan, day: i + 3)) }
       queries = []

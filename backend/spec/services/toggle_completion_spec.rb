@@ -146,5 +146,49 @@ RSpec.describe ToggleCompletion do
       expect(user.completions.count).to eq(rows)
       expect(Completion.workout_days(regenerated)).to eq(1)
     end
+
+    it "still serializes the regenerated plan with the orphaned events" do
+      done_session.session_exercises.each { |se| mark(se) }
+
+      regenerated = GenerateTrainingPlan.new(user, week: 1).call
+      json = TrainingPlanSerializer.detail(regenerated)
+
+      expect(json[:sessions]).to all(include(completed: false))
+      expect(json[:sessions].flat_map { |s| s[:exercises] }).to all(include(completed: false))
+    end
+  end
+
+  describe "nutrition plan regeneration for the same week" do
+    let(:plan) { GenerateNutritionPlan.new(user, week: 1).call }
+
+    before do
+      create(:profile, user: user, goal: "strength", sport: "strength",
+                       level: "intermediate", days_per_week: 3, equipment: "gym")
+      5.times { |i| create(:recipe, kcal: 300 + (i * 80)) }
+    end
+
+    it "keeps the meal completion rows with their macro snapshot" do
+      meal = plan.meals.first
+      snapshot = mark(meal)
+
+      regenerated = GenerateNutritionPlan.new(user, week: 1).call
+
+      expect(regenerated.id).to eq(plan.id)
+      expect(Meal.exists?(meal.id)).to be false
+      expect(Completion.find(snapshot.id)).to have_attributes(
+        kind: "meal", entity_id: meal.id, plan_id: plan.id, week: 1, day: meal.day,
+        catalog_id: meal.recipe_id, kcal: meal.recipe.kcal.round
+      )
+    end
+
+    it "serializes the regenerated plan: the new meals start pending" do
+      mark(plan.meals.first)
+
+      regenerated = GenerateNutritionPlan.new(user, week: 1).call
+      json = NutritionPlanSerializer.detail(regenerated)
+
+      expect(json[:meals]).to all(include(completed: false))
+      expect(json[:intake_by_day].map { |d| d[:consumed][:kcal] }).to all(eq(0))
+    end
   end
 end
