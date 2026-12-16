@@ -19,6 +19,19 @@ module V1
         render json: { error: e.record.errors.full_messages.to_sentence }, status: :unprocessable_content
       end
 
+      # DELETE /v1/auth/register (Devise account deletion) cascades to the
+      # user's memberships: refuse it while the user is the last owner of an
+      # organization, which must always keep one (NUTRI-043). How to hand
+      # over or close the organization is decided by GDPR account deletion
+      # (NUTRI-034).
+      def destroy
+        last_owned = resource.memberships.includes(:organization).find(&:last_owner?)
+        return super unless last_owned
+
+        last_owned.errors.add(:base, :last_owner)
+        render json: { error: last_owned.errors.full_messages.to_sentence }, status: :unprocessable_content
+      end
+
       private
 
       def sign_up_params

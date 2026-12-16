@@ -46,6 +46,32 @@ RSpec.describe "V1::Invitations", type: :request do
       expect(response.parsed_body["error"]).to include("ya pertenece a un miembro")
     end
 
+    it "creates nothing when the email is already a member" do
+      expect do
+        post org_path, params: { invitation: { email: owner.email, role: "coach" } },
+                       headers: auth_header_for(owner), as: :json
+      end.not_to change(Invitation, :count)
+    end
+
+    it "lets the owner re-invite someone who was removed" do
+      removed = create(:membership, :assistant, organization: organization, user: create(:user, email: "gone@test.com"))
+      delete "/v1/organizations/#{organization.id}/memberships/#{removed.id}", headers: auth_header_for(owner)
+
+      post org_path, params: { invitation: { email: "gone@test.com", role: "assistant" } },
+                     headers: auth_header_for(owner), as: :json
+
+      expect(response).to have_http_status(:created)
+    end
+
+    it "returns 422 for an invalid email and creates nothing" do
+      expect do
+        post org_path, params: { invitation: { email: "not-an-email", role: "coach" } },
+                       headers: auth_header_for(owner), as: :json
+      end.not_to change(Invitation, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
     it "returns 422 (not 500) for a non-scalar role" do
       post org_path, params: { invitation: { email: "ana@test.com", role: { "x" => 1 } } },
                      headers: auth_header_for(owner), as: :json
@@ -94,6 +120,33 @@ RSpec.describe "V1::Invitations", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.parsed_body["error"]).to eq("La invitación ya se ha usado")
     end
+
+    {
+      revoked: "La invitación ha sido revocada",
+      expired: "La invitación ha caducado"
+    }.each do |trait, message|
+      it "returns 422 and changes nothing for a #{trait} invitation" do
+        invitation = create(:invitation, trait, organization: organization)
+
+        expect { delete "#{org_path}/#{invitation.id}", headers: auth_header_for(owner) }
+          .not_to(change { invitation.reload.attributes })
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["error"]).to eq(message)
+      end
+    end
+
+    it "makes the revoked token unusable" do
+      invitation = create(:invitation, organization: organization, email: "ana@test.com")
+      delete "#{org_path}/#{invitation.id}", headers: auth_header_for(owner)
+
+      post "/v1/invitations/#{invitation.token}/accept",
+           headers: auth_header_for(create(:user, email: "ana@test.com")), as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["error"]).to eq("La invitación ha sido revocada")
+      expect(organization.memberships.count).to eq(1)
+    end
   end
 
   describe "GET /v1/invitations/:token (public preview)" do
@@ -115,6 +168,18 @@ RSpec.describe "V1::Invitations", type: :request do
       get "/v1/invitations/#{invitation.token}"
 
       expect(response.parsed_body["status"]).to eq("expired")
+    end
+
+    it "shows the status of a revoked or used invitation, never the token" do
+      revoked = create(:invitation, :revoked, organization: organization)
+      used = create(:invitation, :accepted, organization: organization)
+
+      get "/v1/invitations/#{revoked.token}"
+      expect(response.parsed_body["status"]).to eq("revoked")
+      expect(response.body).not_to include(revoked.token)
+
+      get "/v1/invitations/#{used.token}"
+      expect(response.parsed_body["status"]).to eq("accepted")
     end
 
     it "returns 404 for an unknown token" do
@@ -184,6 +249,42 @@ RSpec.describe "V1::Invitations", type: :request do
       expect(response.parsed_body["error"]).to eq("La invitación es para otro email")
     end
 
+    it "leaves the invitation pending and the user an athlete when the email does not match" do
+      stranger = create(:user, email: "other@test.com")
+
+      accept(as: stranger)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(invitation.reload.status).to eq("pending")
+      expect(stranger.reload.role).to eq("athlete")
+    end
+
+    it "keeps a failed acceptance from touching the user or the invitation (expired)" do
+      expired = create(:invitation, :expired, organization: organization, email: "ana@test.com")
+
+      accept(expired)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(expired.reload).to have_attributes(accepted_at: nil, accepted_by_id: nil)
+      expect(invitee.reload.role).to eq("athlete")
+    end
+
+    it "adds a second organization to a coach who already owns one" do
+      own = create(:membership, :owner, user: invitee)
+
+      accept
+
+      expect(response).to have_http_status(:created)
+      expect(invitee.memberships.reload.pluck(:organization_id, :role))
+        .to contain_exactly([ own.organization_id, "owner" ], [ organization.id, "assistant" ])
+    end
+
+    it "does not reveal the token to the invitee in the acceptance response" do
+      accept
+
+      expect(response.body).not_to include(invitation.token)
+    end
+
     it "matches the email case-insensitively" do
       invitation.update_column(:email, "ANA@TEST.COM")
 
@@ -199,6 +300,15 @@ RSpec.describe "V1::Invitations", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.parsed_body["error"]).to eq("Ya eres miembro de esta organización")
+    end
+
+    it "keeps the existing role and the invitation pending when the user is already a member" do
+      existing = create(:membership, :owner, organization: organization, user: invitee)
+
+      expect { accept }.not_to change(Membership, :count)
+
+      expect(existing.reload.role).to eq("owner")
+      expect(invitation.reload.status).to eq("pending")
     end
   end
 end

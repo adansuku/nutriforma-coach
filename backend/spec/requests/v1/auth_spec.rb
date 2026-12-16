@@ -62,6 +62,63 @@ RSpec.describe "V1::Auth", type: :request do
       expect(response.parsed_body["error"]).to eq("La invitación no es válida")
     end
 
+    it "keeps the athlete user shape: exactly the contract keys" do
+      post "/v1/auth/register", params: params, as: :json
+
+      expect(response.parsed_body["user"].keys)
+        .to contain_exactly("id", "email", "name", "role", "subscription", "memberships", "created_at")
+    end
+
+    it "accepts an explicit athlete role" do
+      post "/v1/auth/register", params: { user: params[:user].merge(role: "athlete") }, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body.dig("user", "role")).to eq("athlete")
+    end
+
+    it "ignores organization_name for an athlete (no organization is created)" do
+      expect do
+        post "/v1/auth/register", params: { user: params[:user].merge(organization_name: "Sneaky Org") }, as: :json
+      end.not_to change(Organization, :count)
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body["user"]).to include("role" => "athlete", "memberships" => [])
+    end
+
+    it "creates nothing when a coach registration fails (duplicate email)" do
+      create(:user, email: "new@test.com")
+
+      expect do
+        post "/v1/auth/register", params: { user: params[:user].merge(role: "coach") }, as: :json
+      end.not_to change(Organization, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "registers a coach with an invitation: owner of their own organization and member of the inviting one" do
+      invitation = create(:invitation, email: "new@test.com", role: "coach")
+
+      post "/v1/auth/register",
+           params: { user: params[:user].merge(role: "coach", organization_name: "Mine", invitation_token: invitation.token) },
+           as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body.dig("user", "memberships").map { |m| m.slice("organization_name", "role") })
+        .to contain_exactly({ "organization_name" => "Mine", "role" => "owner" },
+                            { "organization_name" => invitation.organization.name, "role" => "coach" })
+    end
+
+    it "returns 422 and creates nothing for a revoked invitation" do
+      invitation = create(:invitation, :revoked, email: "new@test.com")
+
+      expect do
+        post "/v1/auth/register", params: { user: params[:user].merge(invitation_token: invitation.token) }, as: :json
+      end.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["error"]).to eq("La invitación ha sido revocada")
+    end
+
     it "returns 422 and creates nothing when the invitation is for another email" do
       invitation = create(:invitation, email: "someone@test.com")
 
@@ -89,6 +146,51 @@ RSpec.describe "V1::Auth", type: :request do
       post "/v1/auth/login", params: { user: { email: "adan@test.com", password: "wrong" } }, as: :json
 
       expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
+  describe "PATCH /v1/auth/register (Devise account update)" do
+    it "cannot be used to self-assign the coach role after registration" do
+      user = create(:user, password: "password123")
+
+      patch "/v1/auth/register", params: { user: { role: "coach", current_password: "password123" } },
+                                 headers: auth_header_for(user), as: :json
+
+      expect(user.reload.role).to eq("athlete")
+    end
+  end
+
+  describe "DELETE /v1/auth/register (Devise account deletion)" do
+    it "refuses to delete the last owner of an organization, which would leave it without owner" do
+      owner = create(:membership, :owner)
+      member = create(:membership, :assistant, organization: owner.organization)
+
+      expect { delete "/v1/auth/register", headers: auth_header_for(owner.user), as: :json }
+        .not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["error"]).to eq("La organización debe tener al menos un propietario")
+      expect(owner.organization.memberships.owners.pluck(:id)).to eq([ owner.id ])
+      expect(Membership.exists?(member.id)).to be(true)
+    end
+
+    it "still lets an owner delete their account when another owner remains" do
+      owner = create(:membership, :owner)
+      create(:membership, :owner, organization: owner.organization)
+
+      delete "/v1/auth/register", headers: auth_header_for(owner.user), as: :json
+
+      expect(response).to have_http_status(:no_content)
+      expect(User.exists?(owner.user_id)).to be(false)
+    end
+
+    it "still lets an athlete delete their account" do
+      user = create(:user)
+
+      delete "/v1/auth/register", headers: auth_header_for(user), as: :json
+
+      expect(response).to have_http_status(:no_content)
+      expect(User.exists?(user.id)).to be(false)
     end
   end
 

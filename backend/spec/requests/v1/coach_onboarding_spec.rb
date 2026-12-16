@@ -52,6 +52,33 @@ RSpec.describe "Coach onboarding", type: :request do
     expect(members).to eq([ [ "laura@test.com", "owner" ], [ "pablo@test.com", "assistant" ] ])
   end
 
+  it "gives the joined assistant read access to the team but no management rights" do
+    token = invite_assistant("pablo@test.com")
+    _, assistant_auth = register(email: "pablo@test.com", name: "Pablo", invitation_token: token)
+
+    get "/v1/organizations/#{organization_id}/memberships", headers: assistant_auth
+    expect(response).to have_http_status(:ok)
+
+    post "/v1/organizations/#{organization_id}/invitations",
+         params: { invitation: { email: "x@test.com", role: "coach" } }, headers: assistant_auth, as: :json
+    expect(response).to have_http_status(:forbidden)
+
+    get "/v1/organizations/#{organization_id}/invitations", headers: assistant_auth
+    expect(response).to have_http_status(:forbidden)
+  end
+
+  it "does not let the token be reused by someone else once accepted" do
+    token = invite_assistant("pablo@test.com")
+    register(email: "pablo@test.com", name: "Pablo", invitation_token: token)
+
+    post "/v1/auth/register",
+         params: { user: { email: "intruder@test.com", password: "password123", invitation_token: token } }, as: :json
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(User.exists?(email: "intruder@test.com")).to be(false)
+    expect(members).to eq([ [ "laura@test.com", "owner" ], [ "pablo@test.com", "assistant" ] ])
+  end
+
   it "lets an existing user log in and accept the invitation" do
     create(:user, email: "marta@test.com", password: "password123")
     token = invite_assistant("marta@test.com")

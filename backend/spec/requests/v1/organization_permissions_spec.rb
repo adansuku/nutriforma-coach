@@ -62,6 +62,83 @@ RSpec.describe "Organization permission matrix", type: :request do
     end
   end
 
+  # A denied write must be a no-op, not just a 403/404: nothing in the
+  # organization, its members or its invitations may change.
+  describe "denied writes leave the database unchanged" do
+    def snapshot
+      {
+        organization_name: organization.reload.name,
+        memberships: organization.memberships.order(:id).pluck(:id, :user_id, :role),
+        invitations: Invitation.order(:id).pluck(:id, :email, :role, :revoked_at, :accepted_at),
+        invitation_count: Invitation.count
+      }
+    end
+
+    write_actions = expected.keys.reject { |action| action.start_with?("GET") }
+
+    write_actions.each do |action|
+      expected.fetch(action).each do |role, status|
+        next if status < 400
+
+        it "#{action} as #{role} (#{status}) changes nothing" do
+          verb, path, body = actions.fetch(action).call(organization, target, invitation)
+          headers = auth_header_for(actors.fetch(role))
+          before = snapshot
+
+          public_send(verb, path, params: body, headers: headers, as: :json)
+
+          expect(response).to have_http_status(status)
+          expect(snapshot).to eq(before)
+        end
+      end
+    end
+
+    it "an unauthenticated write changes nothing" do
+      before = snapshot
+
+      write_actions.each do |action|
+        verb, path, body = actions.fetch(action).call(organization, target, invitation)
+        public_send(verb, path, params: body, as: :json)
+      end
+
+      expect(snapshot).to eq(before)
+    end
+  end
+
+  describe "a user with different roles in two organizations" do
+    let(:owner_here) { owner_membership.user }
+    let(:other_org) { create(:organization) }
+    let!(:other_owner) { create(:membership, :owner, organization: other_org) }
+    let!(:other_target) { create(:membership, :assistant, organization: other_org) }
+
+    before { create(:membership, :assistant, organization: other_org, user: owner_here) }
+
+    it "gets the permissions of their role in the requested organization, not their highest one" do
+      patch "#{base}/#{other_org.id}/memberships/#{other_target.id}",
+            params: { membership: { role: "coach" } }, headers: auth_header_for(owner_here), as: :json
+
+      expect(response).to have_http_status(:forbidden)
+      expect(other_target.reload.role).to eq("assistant")
+    end
+
+    it "cannot invite into the organization where they are only an assistant" do
+      expect do
+        post "#{base}/#{other_org.id}/invitations",
+             params: { invitation: { email: "x@test.com", role: "coach" } }, headers: auth_header_for(owner_here), as: :json
+      end.not_to change(Invitation, :count)
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "still manages the organization they own" do
+      patch "#{base}/#{organization.id}/memberships/#{target.id}",
+            params: { membership: { role: "coach" } }, headers: auth_header_for(owner_here), as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(target.reload.role).to eq("coach")
+    end
+  end
+
   it "requires authentication on every organization endpoint" do
     actions.each_value do |build|
       verb, path, body = build.call(organization, target, invitation)

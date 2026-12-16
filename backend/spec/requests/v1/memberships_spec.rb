@@ -56,6 +56,28 @@ RSpec.describe "V1::Memberships", type: :request do
       expect(owner_membership.reload.role).to eq("owner")
     end
 
+    it "promotes a member to owner, who can then manage members; the demoted owner can no longer" do
+      patch "#{path}/#{assistant.id}", params: { membership: { role: "owner" } }, headers: auth_header_for(owner), as: :json
+      expect(response).to have_http_status(:ok)
+
+      patch "#{path}/#{owner_membership.id}", params: { membership: { role: "assistant" } },
+                                              headers: auth_header_for(assistant.user), as: :json
+      expect(response).to have_http_status(:ok)
+      expect(owner_membership.reload.role).to eq("assistant")
+
+      patch "#{path}/#{assistant.id}", params: { membership: { role: "coach" } }, headers: auth_header_for(owner), as: :json
+      expect(response).to have_http_status(:forbidden)
+      expect(assistant.reload.role).to eq("owner")
+    end
+
+    it "returns 422 and changes nothing when the last owner is demoted to assistant" do
+      patch "#{path}/#{owner_membership.id}", params: { membership: { role: "assistant" } },
+                                              headers: auth_header_for(owner), as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(owner_membership.reload.role).to eq("owner")
+    end
+
     it "lets an owner demote themself while another owner exists" do
       assistant.update!(role: "owner")
 
@@ -80,6 +102,28 @@ RSpec.describe "V1::Memberships", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.parsed_body["error"]).to eq("La organización debe tener al menos un propietario")
+      expect(Membership.exists?(owner_membership.id)).to be(true)
+    end
+
+    it "lets an owner leave while another owner exists, and then they lose access (404)" do
+      assistant.update!(role: "owner")
+
+      delete "#{path}/#{owner_membership.id}", headers: auth_header_for(owner)
+
+      expect(response).to have_http_status(:no_content)
+      expect(organization.memberships.owners.pluck(:id)).to eq([ assistant.id ])
+
+      get path, headers: auth_header_for(owner)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "returns 422 when removing the last owner even if other members remain" do
+      create(:membership, organization: organization, role: "coach")
+
+      expect { delete "#{path}/#{owner_membership.id}", headers: auth_header_for(owner) }
+        .not_to change(Membership, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
     end
   end
 end
