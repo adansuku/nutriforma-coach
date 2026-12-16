@@ -15,6 +15,16 @@ es:
       exercise:
         sport: "Deporte"
         metrics: "Métricas"
+      user:
+        role: "Tipo de cuenta"
+      organization:
+        name: "El nombre de la organización"
+      membership:
+        role: "El rol"
+        user_id: "El usuario"
+      invitation:
+        email: "El email"
+        role: "El rol"
     errors:
       messages:
         invalid_url: "debe ser una URL https válida"
@@ -28,6 +38,41 @@ es:
           attributes:
             recipe_id:
               forbidden_by_diet_or_allergy: "no está permitida por tu dieta o alergias declaradas"
+        # Coach platform (NUTRI-043)
+        membership:
+          attributes:
+            base:
+              last_owner: "La organización debe tener al menos un propietario"
+            user_id:
+              taken: "ya es miembro de esta organización"
+        invitation:
+          attributes:
+            base:
+              invalid: "La invitación no es válida"
+              expired: "La invitación ha caducado"
+              revoked: "La invitación ha sido revocada"
+              accepted: "La invitación ya se ha usado"
+              email_mismatch: "La invitación es para otro email"
+              already_member: "Ya eres miembro de esta organización"
+            email:
+              already_member: "ya pertenece a un miembro de la organización"
+  # Coach platform (NUTRI-043)
+  organizations:
+    default_name: "Organización de %{name}"
+    roles:
+      owner: "Propietario"
+      coach: "Entrenador"
+      assistant: "Asistente"
+  users:
+    roles:
+      athlete: "Atleta"
+      coach: "Entrenador"
+  invitations:
+    statuses:
+      pending: "Pendiente"
+      accepted: "Aceptada"
+      revoked: "Revocada"
+      expired: "Caducada"
   rules:
     adjustments:
       r1: "Tu peso se ha estancado y estás cumpliendo bien: bajamos un poco las calorías."
@@ -104,6 +149,7 @@ es:
       foods: "Alimentos"
       exercises: "Ejercicios"
       users: "Usuarios"
+      organizations: "Organizaciones"
       ai_review: "Revisar IA"
       brand: "Nutriforma"
       sign_out: "Cerrar sesión"
@@ -326,6 +372,35 @@ es:
         energy: "Energía"
         hunger: "Hambre"
         adherence: "Adherencia"
+        account_role: "Tipo de cuenta"
+        organizations_title: "Organizaciones"
+        organizations_empty: "No pertenece a ninguna organización."
+    organizations:
+      title: "Organizaciones · Nutriforma"
+      heading: "Organizaciones"
+      subtitle: "Negocios de entrenadores · miembros, roles e invitaciones pendientes"
+      back: "← Organizaciones"
+      search_label: "Buscar organizaciones por nombre"
+      search_placeholder: "Buscar por nombre…"
+      search_submit: "Buscar"
+      empty: "No hay organizaciones."
+      empty_search: "Ninguna organización coincide con «%{term}»."
+      table:
+        name: "Organización"
+        members: "Miembros"
+        owner: "Propietario"
+        created_at: "Alta"
+      show:
+        created_at: "Creada el %{date}"
+        members_title: "Miembros"
+        members_empty: "Sin miembros."
+        invitations_title: "Invitaciones pendientes"
+        invitations_empty: "Sin invitaciones pendientes."
+        name: "Nombre"
+        email: "Email"
+        role: "Rol"
+        expires_at: "Caduca"
+        invited_by: "Invitado por"
     ai_review:
       title: "Revisar IA · Nutriforma"
       heading: "Revisar contenido IA"

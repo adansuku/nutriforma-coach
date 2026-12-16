@@ -21,6 +21,57 @@ RSpec.describe "V1::Auth", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
     end
+
+    it "registers an athlete by default, with role and empty memberships (NUTRI-043)" do
+      post "/v1/auth/register", params: params, as: :json
+
+      expect(response.parsed_body["user"]).to include("role" => "athlete", "memberships" => [])
+      expect(Organization.count).to eq(0)
+    end
+
+    it "registers a coach with a default-named organization" do
+      post "/v1/auth/register", params: { user: params[:user].merge(role: "coach") }, as: :json
+
+      expect(response).to have_http_status(:created)
+      user = response.parsed_body["user"]
+      expect(user["role"]).to eq("coach")
+      expect(user["memberships"]).to match([ hash_including("organization_name" => "Organización de New", "role" => "owner") ])
+    end
+
+    it "returns 422 with an i18n message for a role that is not self-assignable" do
+      expect do
+        post "/v1/auth/register", params: { user: params[:user].merge(role: "owner") }, as: :json
+      end.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["error"]).to include("Tipo de cuenta")
+    end
+
+    it "returns 422 (not 500) for a non-scalar role" do
+      post "/v1/auth/register", params: { user: params[:user].merge(role: { "admin" => true }) }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "returns 422 and creates nothing for an unknown invitation token" do
+      expect do
+        post "/v1/auth/register", params: { user: params[:user].merge(invitation_token: "nope") }, as: :json
+      end.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["error"]).to eq("La invitación no es válida")
+    end
+
+    it "returns 422 and creates nothing when the invitation is for another email" do
+      invitation = create(:invitation, email: "someone@test.com")
+
+      expect do
+        post "/v1/auth/register", params: { user: params[:user].merge(invitation_token: invitation.token) }, as: :json
+      end.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["error"]).to eq("La invitación es para otro email")
+    end
   end
 
   describe "POST /v1/auth/login" do
@@ -31,6 +82,7 @@ RSpec.describe "V1::Auth", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.headers["Authorization"]).to be_present
+      expect(response.parsed_body["user"]).to include("role" => "athlete", "memberships" => [])
     end
 
     it "returns 401 with wrong password" do

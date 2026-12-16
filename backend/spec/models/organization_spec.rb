@@ -1,0 +1,30 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe Organization, type: :model do
+  it "has a valid factory" do
+    expect(build(:organization)).to be_valid
+  end
+
+  it { is_expected.to have_many(:memberships).dependent(:destroy) }
+  it { is_expected.to have_many(:users).through(:memberships) }
+  it { is_expected.to have_many(:invitations).dependent(:destroy) }
+  it { is_expected.to validate_presence_of(:name) }
+  it { is_expected.to validate_length_of(:name).is_at_most(120) }
+
+  describe ".search" do
+    it "matches the name ignoring case and accents" do
+      match = create(:organization, name: "Club Atlético Norte")
+      create(:organization, name: "Estudio Sur")
+
+      expect(described_class.search("atletico")).to contain_exactly(match)
+    end
+
+    it "treats LIKE wildcards literally" do
+      create(:organization, name: "Club Norte")
+
+      expect(described_class.search("%")).to be_empty
+    end
+  end
+end

@@ -1,0 +1,55 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe AcceptInvitation do
+  let(:organization) { create(:organization) }
+  let(:user) { create(:user, email: "ana@test.com") }
+  let(:invitation) { create(:invitation, organization: organization, email: "ana@test.com", role: "coach") }
+
+  def accept(inv = invitation, as: user)
+    described_class.new(user: as, invitation: inv).call
+  end
+
+  it "creates the membership, marks the invitation accepted and makes the user a coach" do
+    membership = accept
+
+    expect(membership).to have_attributes(organization: organization, user: user, role: "coach")
+    expect(invitation.reload).to have_attributes(accepted_by: user, status: "accepted")
+    expect(user.reload).to be_coach
+  end
+
+  it "matches the email case-insensitively" do
+    invitation.update_column(:email, "ANA@test.com")
+
+    expect { accept }.to change(Membership, :count).by(1)
+  end
+
+  {
+    expired: /caducado/, revoked: /revocada/, accepted: /ya se ha usado/
+  }.each do |trait, message|
+    it "rejects a #{trait} invitation" do
+      inv = create(:invitation, trait, organization: organization, email: "ana@test.com")
+
+      expect { accept(inv) }.to raise_error(ActiveRecord::RecordInvalid, message)
+    end
+  end
+
+  it "rejects a user with another email" do
+    expect { accept(as: create(:user, email: "other@test.com")) }
+      .to raise_error(ActiveRecord::RecordInvalid, /otro email/)
+  end
+
+  it "rejects a user who is already a member" do
+    create(:membership, organization: organization, user: user)
+
+    expect { accept }.to raise_error(ActiveRecord::RecordInvalid, /Ya eres miembro/)
+    expect(invitation.reload.status).to eq("pending")
+  end
+
+  it "cannot be used twice" do
+    accept
+
+    expect { accept }.to raise_error(ActiveRecord::RecordInvalid, /ya se ha usado/)
+  end
+end

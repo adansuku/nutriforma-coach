@@ -28,10 +28,94 @@
 #       enabled: "ON"
 
 en:
+  errors:
+    not_authorized: "You are not allowed to perform this action"
+    not_found: "Not found"
   activerecord:
+    attributes:
+      user:
+        role: "Account type"
+      organization:
+        name: "The organization name"
+      membership:
+        role: "The role"
+        user_id: "The user"
+      invitation:
+        email: "The email"
+        role: "The role"
     errors:
       messages:
         unknown_values: "includes values that are not allowed: %{value}"
+      # Coach platform (NUTRI-043)
+      models:
+        membership:
+          attributes:
+            base:
+              last_owner: "The organization must keep at least one owner"
+            user_id:
+              taken: "is already a member of this organization"
+        invitation:
+          attributes:
+            base:
+              invalid: "The invitation is not valid"
+              expired: "The invitation has expired"
+              revoked: "The invitation has been revoked"
+              accepted: "The invitation has already been used"
+              email_mismatch: "The invitation was sent to a different email"
+              already_member: "You are already a member of this organization"
+            email:
+              already_member: "already belongs to a member of the organization"
+  # Coach platform (NUTRI-043)
+  organizations:
+    default_name: "%{name}'s organization"
+    roles:
+      owner: "Owner"
+      coach: "Coach"
+      assistant: "Assistant"
+  users:
+    roles:
+      athlete: "Athlete"
+      coach: "Coach"
+  invitations:
+    statuses:
+      pending: "Pending"
+      accepted: "Accepted"
+      revoked: "Revoked"
+      expired: "Expired"
+  backoffice:
+    rail:
+      organizations: "Organizations"
+    users:
+      show:
+        account_role: "Account type"
+        organizations_title: "Organizations"
+        organizations_empty: "Not a member of any organization."
+    organizations:
+      title: "Organizations · Nutriforma"
+      heading: "Organizations"
+      subtitle: "Coach businesses · members, roles and pending invitations"
+      back: "← Organizations"
+      search_label: "Search organizations by name"
+      search_placeholder: "Search by name…"
+      search_submit: "Search"
+      empty: "There are no organizations."
+      empty_search: "No organization matches “%{term}”."
+      table:
+        name: "Organization"
+        members: "Members"
+        owner: "Owner"
+        created_at: "Created"
+      show:
+        created_at: "Created on %{date}"
+        members_title: "Members"
+        members_empty: "No members."
+        invitations_title: "Pending invitations"
+        invitations_empty: "No pending invitations."
+        name: "Name"
+        email: "Email"
+        role: "Role"
+        expires_at: "Expires"
+        invited_by: "Invited by"
   # Sports catalog (NUTRI-049): display names and labels for config/sports.yml.
   sports:
     names:

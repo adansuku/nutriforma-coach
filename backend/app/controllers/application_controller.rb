@@ -10,8 +10,10 @@ class ApplicationController < ActionController::API
 
   private
 
-  def not_found(error)
-    render json: { error: error.message }, status: :not_found
+  # Localized and generic: the raw exception message is English and names
+  # the model, ids and SQL conditions of the lookup.
+  def not_found(_error)
+    render json: { error: I18n.t("errors.not_found") }, status: :not_found
   end
 
   def unprocessable(error)

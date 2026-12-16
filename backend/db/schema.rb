@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_130300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -144,6 +144,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120100) do
     t.index ["profile_id"], name: "index_injuries_on_profile_id"
   end
 
+  create_table "invitations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organization_id", null: false
+    t.uuid "invited_by_id", null: false
+    t.string "email", null: false
+    t.string "role", null: false
+    t.string "token", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "accepted_at"
+    t.uuid "accepted_by_id"
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["accepted_by_id"], name: "index_invitations_on_accepted_by_id"
+    t.index ["invited_by_id"], name: "index_invitations_on_invited_by_id"
+    t.index ["organization_id", "email"], name: "index_invitations_on_organization_id_and_email"
+    t.index ["token"], name: "index_invitations_on_token", unique: true
+  end
+
   create_table "meals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "nutrition_plan_id", null: false
     t.uuid "recipe_id", null: false
@@ -169,6 +187,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120100) do
     t.index ["user_id"], name: "index_measurements_on_user_id"
   end
 
+  create_table "memberships", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organization_id", null: false
+    t.uuid "user_id", null: false
+    t.string "role", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id", "user_id"], name: "index_memberships_on_organization_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
   create_table "nutrition_plans", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.date "starts_on"
@@ -180,6 +208,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_nutrition_plans_on_user_id"
+  end
+
+  create_table "organizations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "phases", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -321,9 +355,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120100) do
     t.string "jti", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "role", default: "athlete", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["jti"], name: "index_users_on_jti", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["role"], name: "index_users_on_role"
   end
 
   add_foreign_key "adjustments", "checkins"
@@ -331,9 +367,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120100) do
   add_foreign_key "completions", "users"
   add_foreign_key "goals", "profiles"
   add_foreign_key "injuries", "profiles"
+  add_foreign_key "invitations", "organizations"
+  add_foreign_key "invitations", "users", column: "accepted_by_id"
+  add_foreign_key "invitations", "users", column: "invited_by_id"
   add_foreign_key "meals", "nutrition_plans"
   add_foreign_key "meals", "recipes"
   add_foreign_key "measurements", "users"
+  add_foreign_key "memberships", "organizations"
+  add_foreign_key "memberships", "users"
   add_foreign_key "nutrition_plans", "users"
   add_foreign_key "phases", "goals"
   add_foreign_key "profiles", "users"
