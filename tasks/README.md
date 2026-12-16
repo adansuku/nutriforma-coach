@@ -90,6 +90,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-040 | Manual interno en el admin | backend | 🟡 baja | 📋 pendiente |
 | NUTRI-041 | Perfil: aversiones alimentarias en texto libre | backend+mobile | 🟡 baja | 📋 pendiente |
 | NUTRI-042 | Perfil: objetivo secundario / prueba física específica | backend+mobile | 🟡 baja | 📋 pendiente |
+| NUTRI-068 | Volver a poner en verde el CI del backend (Ruby, Rails, crass) | backend+infra | 🔴 crítica | 📋 pendiente |
 | **4 · Plataforma del entrenador** ([épica](epics/mvp4-plataforma-entrenador.md)) | | | | |
 | NUTRI-043 | Roles, organizaciones y permisos | backend | 🔴 crítica | 📋 pendiente |
 | NUTRI-044 | Vínculo entrenador ↔ cliente e invitaciones | backend+mobile | 🔴 crítica | 📋 pendiente |
