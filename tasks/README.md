@@ -117,7 +117,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-060 | Mensajes entrenador ↔ cliente | backend+mobile | 🟠 media | 📋 pendiente |
 | NUTRI-061 | Revisión de check-ins y ajustes por el entrenador | backend+mobile | 🟠 alta | 📋 pendiente |
 | NUTRI-062 | Planes para entrenadores (límites por número de clientes) | backend | 🟡 baja | ⏸ aparcado (cuenta de Stripe) |
-| NUTRI-063 | Manual de usuario con capturas automáticas | docs+tooling | 🔴 alta | 📋 pendiente |
+| NUTRI-063 | Manual de usuario con capturas automáticas | docs+tooling | 🔴 alta | ✅ hecho (PR #30) · [done/](done/NUTRI-063-manual-usuario-capturas.md) |
 | NUTRI-064 | Preparar el despliegue (Kamal, workflow, web estática) sin credenciales | infra | 🟠 media | 📋 pendiente |
 | NUTRI-065 | Datos de demo del entrenador | backend | 🟠 media-alta | 📋 pendiente |
 | NUTRI-066 | Tests end-to-end de los flujos del entrenador y del cliente | tests | 🟠 media | 📋 pendiente |
@@ -133,7 +133,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > **Revisión 2026-12-16 (decisión del propietario):** el objetivo final es una
 > **herramienta premium para entrenadores** de cualquier deporte (visión en
 > `docs/11-plataforma-entrenador/vision.md`). La factoría (`bin/factory`,
-> orden real en `factory/queue.txt`) ejecuta: ~~022~~ → 063 (manual) → 023 → 024 → 067 →
+> orden real en `factory/queue.txt`) ejecuta: ~~022~~ → ~~063 (manual)~~ → 023 **← siguiente** → 024 → 067 →
 > cimientos del entrenador (049, 043, 044, 045) → planificador (046, 047, 048) →
 > panel (050–053) → cliente (054, 061) → comunicación (029, 059, 060) → IA
 > (055–058) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
@@ -150,7 +150,7 @@ aparcado (pagos, legal, stores…). No se lanza a público sin el bloque legal.
 Diseño de referencia y tokens en
 `docs/08-diseno/diseno-y-ux.md §Sistema visual claro` (incluye el enlace al canvas).
 
-**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~011~~ · ~~012~~ · ~~013~~ · ~~014~~ · ~~015~~ · ~~016~~ · ~~017~~ · ~~018~~ · ~~019~~ · ~~020~~ · ~~021~~ · ~~022~~ (PRs #1-#23, #27).
+**Hechos:** ~~NUTRI-001~~ · ~~002~~ · ~~003~~ · ~~004~~ · ~~005~~ · ~~006~~ · ~~007~~ · ~~008~~ · ~~009~~ · ~~010~~ · ~~011~~ · ~~012~~ · ~~013~~ · ~~014~~ · ~~015~~ · ~~016~~ · ~~017~~ · ~~018~~ · ~~019~~ · ~~020~~ · ~~021~~ · ~~022~~ · ~~063~~ (PRs #1-#23, #27, #30).
 
 ### 1 · Nuevo UX — **bloque completo**
 1. ~~**NUTRI-010** — sistema de diseño en la app.~~ ‖ ~~**NUTRI-011** — imágenes del catálogo.~~
