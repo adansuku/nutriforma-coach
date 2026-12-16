@@ -77,6 +77,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-028 | Objetivo con fecha en la app | mobile | 🟠 media | 📋 pendiente |
 | NUTRI-029 | Avisos dentro de la app | backend+mobile | 🟡 baja-media | 📋 pendiente |
 | NUTRI-030 | Usuario y datos de demo listos para enseñar | backend | 🔴 alta | 📋 pendiente |
+| NUTRI-067 | Selector cerrado de dieta y alergias en la app | mobile | 🔴 alta | 📋 pendiente |
 | **3 · Más adelante (aparcados)** | | | | |
 | NUTRI-031 | Despliegue con Kamal (staging) | chore | 🟡 baja | ⏸ aparcado (VPS y credenciales de Kamal) |
 | NUTRI-032 | Demo accesible para clientes (web/instalable + staging) | mobile+infra | 🟠 media | ⏸ aparcado (depende de NUTRI-031) |

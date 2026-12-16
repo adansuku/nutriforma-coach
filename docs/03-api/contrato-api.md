@@ -49,6 +49,11 @@ Body:    { "age", "sex", "weight", "height", "body_fat_pct", "goal",
            "diet_prefs", "allergies" }
 201:     { "id", ...profile }
 ```
+`diet_prefs` y `allergies` son **arrays de valores cerrados** (NUTRI-022):
+dieta ∈ `vegetarian`, `vegan`, `gluten_free`, `lactose_free`; alergias ∈
+`huevo`, `lactosa`, `frutos_secos`, `marisco`, `gluten`. Un valor fuera de
+la lista → `422`. Un string suelto (no array) se ignora. Igual en
+`PUT /profiles/me`.
 
 ### GET /profiles/me
 Devuelve el perfil del usuario.
@@ -127,7 +132,12 @@ Query:   ?sport=trail&equipment=home&level=beginner&muscle_group=pierna
 ```
 
 ### GET /recipes
-Lista de recetas con filtros opcionales.
+Lista de recetas con filtros opcionales. **NUTRI-022**: si el usuario
+autenticado tiene perfil con `diet_prefs`/`allergies` declarados, el
+listado ya excluye por defecto las recetas prohibidas (alergia presente en
+cualquier ingrediente, o dieta no satisfecha) — así las alternativas de
+"Cambiar" nunca muestran algo que luego `POST /meals/{id}/substitute`
+rechazaría. Sin perfil o sin restricciones declaradas, sin cambios.
 ```
 Query:   ?tags=vegetarian,gluten_free&kcal_max=600
 200:     [ { "id", "name", "kcal", "protein", "carbs", "fat", "tags", "image_url" } ]
@@ -180,11 +190,16 @@ Body:    { "exercise_id": "..." (opcional; si falta, el sistema propone uno),
 ## 5. Plan de nutrición
 
 ### POST /nutrition-plans/generate
-Genera el plan nutricional de la semana (motor de reglas: kcal y macros objetivo + selección de recetas).
+Genera el plan nutricional de la semana (motor de reglas: kcal y macros
+objetivo + selección de recetas, ya filtradas por `diet_prefs`/`allergies`
+del perfil — NUTRI-022). Si algún hueco de comida no tiene ninguna receta
+elegible, se omite en vez de servir algo prohibido y aparece en
+`unfilled_meals`.
 ```
 Body:    { "week": 1 }   (opcional)
 201:     { "id", "starts_on", "week", "target_kcal", "protein", "carbs", "fat",
-             "meals": [ { "id", "day", "type", "recipe": {...} } ] }
+             "meals": [ { "id", "day", "type", "recipe": {...} } ],
+             "unfilled_meals": [ { "day", "type" } ] }
 ```
 
 ### GET /nutrition-plans
@@ -198,7 +213,11 @@ Body:    { "week": 1 }   (opcional)
 ```
 
 ### POST /meals/{id}/substitute
-Sustituye la receta de una comida por otra compatible (respeta alergias y preferencias). Sobrescribe la fila y registra un evento `SUBSTITUTION`.
+Sustituye la receta de una comida por otra compatible (respeta alergias y
+preferencias — NUTRI-022: red de seguridad sobre el `recipe_id` recibido,
+además del filtro ya aplicado en `GET /recipes`; rechaza con `422` si viola
+`diet_prefs`/`allergies` del perfil). Sobrescribe la fila y registra un
+evento `SUBSTITUTION`.
 ```
 Body:    { "recipe_id": "..." (opcional; si falta, el sistema propone una),
            "reason": "..." (opcional: disliked / missing_ingredients / other) }
