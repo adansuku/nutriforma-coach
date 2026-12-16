@@ -161,9 +161,14 @@ Genera el plan de la semana a partir del perfil (llama al motor de reglas).
 Body:    { "week": 1 }   (opcional; por defecto la siguiente)
 201:     { "id", "starts_on", "week", "status",
              "sessions": [ { "id", "day", "type", "duration_minutes",
+               "completed", "completed_at",
                "exercises": [ { "session_exercise_id", "exercise": {...},
-                                 "sets", "reps", "rpe", "rest_seconds", "position" } ] } ] }
+                                 "sets", "reps", "rpe", "rest_seconds", "position",
+                                 "completed", "completed_at" } ] } ] }
 ```
+`completed` (bool) y `completed_at` (ISO 8601 o `null`) en sesiones y ejercicios
+salen de los eventos `COMPLETION` del plan (NUTRI-024), cargados en una sola
+consulta.
 
 ### GET /training-plans
 Lista los planes del usuario (historial).
@@ -172,7 +177,8 @@ Lista los planes del usuario (historial).
 ```
 
 ### GET /training-plans/{id}
-Devuelve un plan completo con sus sesiones y ejercicios.
+Devuelve un plan completo con sus sesiones y ejercicios (misma forma que
+`generate`, con `completed`/`completed_at` en cada sesión y cada ejercicio).
 ```
 200:     { ...plan con sesiones y ejercicios }
 ```
@@ -198,7 +204,9 @@ elegible, se omite en vez de servir algo prohibido y aparece en
 ```
 Body:    { "week": 1 }   (opcional)
 201:     { "id", "starts_on", "week", "target_kcal", "protein", "carbs", "fat",
-             "meals": [ { "id", "day", "type", "recipe": {...} } ],
+             "meals": [ { "id", "day", "type", "recipe": {...},
+                          "completed", "completed_at" } ],
+             "intake_by_day": [ { "day", "consumed": {...}, "target": {...} } ],
              "unfilled_meals": [ { "day", "type" } ] }
 ```
 
@@ -208,9 +216,23 @@ Body:    { "week": 1 }   (opcional)
 ```
 
 ### GET /nutrition-plans/{id}
+Plan completo. Cada comida lleva `completed` (bool) y `completed_at`
+(ISO 8601 o `null`); `intake_by_day` resume el consumido frente al objetivo
+para **cada día con comidas**, ordenado por día (NUTRI-024). Un día sin nada
+marcado devuelve el consumido a cero.
 ```
-200:     { ...plan con meals }
+200:     { "id", "starts_on", "week", "target_kcal", "protein", "carbs", "fat",
+             "meals": [ { "id", "day", "type", "recipe": {...}, "completed", "completed_at" } ],
+             "intake_by_day": [
+               { "day": 1,
+                 "consumed": { "kcal": 1240, "protein": 73.0, "carbs": 135.0, "fat": 37.5 },
+                 "target":   { "kcal": 2350, "protein": 160.0, "carbs": 260.0, "fat": 70.0 } } ] }
 ```
+- `consumed` = suma de `recipe.kcal/protein/carbs/fat × servings` (`servings`
+  nulo cuenta como 1) de las comidas **marcadas del plan actual**, con la
+  receta **vigente** (si hubo sustitución, sigue a la nueva). `kcal` entero;
+  macros redondeados a 1 decimal.
+- `target` = objetivos diarios del plan (`target_kcal`, `protein`, `carbs`, `fat`).
 
 ### POST /meals/{id}/substitute
 Sustituye la receta de una comida por otra compatible (respeta alergias y
@@ -226,6 +248,43 @@ Body:    { "recipe_id": "..." (opcional; si falta, el sistema propone una),
 
 ---
 
+## 5b. Marcar como hecho (NUTRI-024)
+
+Sub-recurso `completion` sobre ejercicios, sesiones y comidas del plan.
+Registra (o borra) un evento `COMPLETION` (ver `02-datos/esquema-bd.md`), que
+**sobrevive a la regeneración del plan**. Idempotentes por semántica HTTP:
+`PUT` repetido → `200` con el mismo estado (no duplica); `DELETE` de algo no
+marcado → `200` con `completed: false`. Fila de otro usuario o inexistente →
+`404`; sin token → `401`. Sin body.
+
+### PUT /session-exercises/{id}/completion · DELETE /session-exercises/{id}/completion
+Marca/desmarca un ejercicio. Marcar el **último ejercicio pendiente** de la
+sesión la da por hecha (`source: auto`); desmarcar un ejercicio solo la
+reabre si se había completado así (una sesión marcada a mano sigue hecha).
+```
+200:     { "session_exercise_id", "completed": true, "completed_at": "2026-12-16T10:00:00Z",
+           "session": { "id", "completed": true, "completed_at": "..." | null } }
+```
+
+### PUT /sessions/{id}/completion · DELETE /sessions/{id}/completion
+Marca/desmarca la sesión entera a mano. **No** marca ni desmarca sus
+ejercicios. Una sesión sin ejercicios solo puede marcarse así.
+```
+200:     { "session_id", "completed": true, "completed_at": "..." | null }
+```
+
+### PUT /meals/{id}/completion · DELETE /meals/{id}/completion
+Marca/desmarca una comida y devuelve el consumido de **su día** (mismo
+cálculo que `intake_by_day` en `GET /nutrition-plans/{id}`).
+```
+200:     { "meal_id", "completed": true, "completed_at": "..." | null,
+           "intake": { "day": 1,
+                       "consumed": { "kcal": 1240, "protein": 73.0, "carbs": 135.0, "fat": 37.5 },
+                       "target":   { "kcal": 2350, "protein": 160.0, "carbs": 260.0, "fat": 70.0 } } }
+```
+
+---
+
 ## 6. Check-in y ajuste semanal
 
 ### GET /checkins/prepare
@@ -234,6 +293,10 @@ Devuelve el check-in **pre-rellenado** para bajar la fricción: `weight` de la �
 200:     { "week", "weight": <última medida>, "workouts_done": <calculado>,
              "workouts_planned": <n> }
 ```
+- `workouts_done` (entero, NUTRI-024) = nº de **días distintos** con una
+  `COMPLETION` de tipo `session` (manual o `auto`) del último plan de
+  entreno, contados por `plan_id`: regenerar la semana no lo baja. `0` si no
+  hay nada marcado o no hay plan.
 
 ### POST /checkins
 Envía el check-in semanal. El servidor lo guarda, ejecuta el motor de reglas

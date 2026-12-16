@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_26_084230) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -61,6 +61,26 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_26_084230) do
     t.datetime "updated_at", null: false
     t.index ["user_id", "week"], name: "index_checkins_on_user_id_and_week", unique: true
     t.index ["user_id"], name: "index_checkins_on_user_id"
+  end
+
+  create_table "completions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "kind", null: false
+    t.uuid "entity_id", null: false
+    t.uuid "plan_id", null: false
+    t.integer "week"
+    t.integer "day"
+    t.uuid "catalog_id"
+    t.string "source", default: "user", null: false
+    t.integer "kcal"
+    t.float "protein"
+    t.float "carbs"
+    t.float "fat"
+    t.datetime "completed_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "kind", "entity_id"], name: "index_completions_on_user_id_and_kind_and_entity_id", unique: true
+    t.index ["user_id", "plan_id"], name: "index_completions_on_user_id_and_plan_id"
   end
 
   create_table "exercises", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -294,6 +314,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_26_084230) do
 
   add_foreign_key "adjustments", "checkins"
   add_foreign_key "checkins", "users"
+  add_foreign_key "completions", "users"
   add_foreign_key "goals", "profiles"
   add_foreign_key "injuries", "profiles"
   add_foreign_key "meals", "nutrition_plans"

@@ -61,6 +61,14 @@ Rails.application.routes.draw do
     # Sustituciones (sobrescriben la fila del plan y registran el evento)
     post "session-exercises/:id/substitute", to: "session_exercises#substitute"
     post "meals/:id/substitute", to: "meals#substitute"
+
+    # Mark as done (completion events; idempotent via PUT/DELETE)
+    put "session-exercises/:id/completion", to: "session_exercises#complete"
+    delete "session-exercises/:id/completion", to: "session_exercises#uncomplete"
+    put "sessions/:id/completion", to: "sessions#complete"
+    delete "sessions/:id/completion", to: "sessions#uncomplete"
+    put "meals/:id/completion", to: "meals#complete"
+    delete "meals/:id/completion", to: "meals#uncomplete"
     resources :substitutions, only: :index
 
     # Check-in semanal (ejecuta el motor de ajuste) y seguimiento

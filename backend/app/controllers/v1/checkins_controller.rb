@@ -20,7 +20,7 @@ module V1
       render json: {
         week: (current_user.checkins.maximum(:week) || 0) + 1,
         weight: current_user.measurements.order(:date).last&.weight,
-        workouts_done: nil,
+        workouts_done: Completion.workout_days(last_plan),
         workouts_planned: last_plan&.sessions&.count || 0
       }, status: :ok
     end

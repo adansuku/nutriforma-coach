@@ -10,7 +10,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 2. **Catálogos** — `EXERCISE`, `RECIPE`, `FOOD`, `RECIPE_FOOD`
 3. **Entrenamiento** — `TRAINING_PLAN`, `SESSION`, `SESSION_EXERCISE`, `GOAL`, `PHASE`
 4. **Nutrición** — `NUTRITION_PLAN`, `MEAL`
-5. **Seguimiento** — `CHECKIN`, `ADJUSTMENT`, `MEASUREMENT`, `SUBSTITUTION`
+5. **Seguimiento** — `CHECKIN`, `ADJUSTMENT`, `MEASUREMENT`, `SUBSTITUTION`, `COMPLETION`
 6. **Administración** — `ADMIN` (superadmin/staff interno; ver §Administración)
 
 ## Relaciones
@@ -18,7 +18,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 - `USER` 1—1 `PROFILE`
 - `PROFILE` 1—N `INJURY`, `GOAL`
 - `GOAL` 1—N `PHASE`
-- `USER` 1—N `TRAINING_PLAN`, `NUTRITION_PLAN`, `CHECKIN`, `MEASUREMENT`, `SUBSTITUTION`
+- `USER` 1—N `TRAINING_PLAN`, `NUTRITION_PLAN`, `CHECKIN`, `MEASUREMENT`, `SUBSTITUTION`, `COMPLETION`
 - `TRAINING_PLAN` N—1 `PHASE` (opcional)
 - `TRAINING_PLAN` 1—N `SESSION`
 - `SESSION` N—N `EXERCISE` (a través de `SESSION_EXERCISE`)
@@ -27,6 +27,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 - `MEAL` N—1 `RECIPE`
 - `CHECKIN` 1—0..1 `ADJUSTMENT`
 - `SUBSTITUTION` N—1 `USER` (evento de sustitución de ejercicio o comida)
+- `COMPLETION` N—1 `USER` (evento de "marcar como hecho" un ejercicio, una sesión o una comida; sin FK a la fila del plan)
 
 ## Entidades
 
@@ -308,6 +309,29 @@ Evento append-only cada vez que el usuario (o el sistema) sustituye un ejercicio
 | source | string | user / system |
 | created_at | timestamptz | |
 
+### COMPLETION
+Evento de cumplimiento (NUTRI-024): el usuario marca como hecho un ejercicio, una sesión o una comida de su plan. Es una tabla de eventos y no una columna `completed_at` en las filas del plan porque el plan se **regenera in situ** (`sessions`/`meals` se borran y se recrean para la misma semana): el evento sobrevive a la regeneración. Por eso `entity_id` **no tiene FK**. Una fila por `(user_id, kind, entity_id)`: marcar es idempotente y desmarcar **borra** la fila (el estado vigente es la verdad; el histórico que se protege es el de la regeneración).
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| user_id | uuid | FK → USER, not null |
+| kind | string | exercise / session / meal, not null |
+| entity_id | uuid | session_exercise_id / session_id / meal_id marcada (sin FK), not null |
+| plan_id | uuid | training_plan_id o nutrition_plan_id de la fila, not null (sin FK) |
+| week | integer | semana del plan al marcar |
+| day | integer | día del plan (1–7) al marcar |
+| catalog_id | uuid | exercise_id o recipe_id en el momento de marcar (señal para la IA del MVP 3); nulo en sesiones |
+| source | string | user / auto (default user). `auto`: sesión completada al marcar su último ejercicio pendiente |
+| kcal | integer | snapshot de la comida: `recipe.kcal × servings` (solo `meal`) |
+| protein / carbs / fat | float | snapshot de macros × servings (solo `meal`) |
+| completed_at | timestamptz | not null |
+| created_at / updated_at | timestamptz | |
+
+Índices: único `[user_id, kind, entity_id]` (idempotencia) y `[user_id, plan_id]` (detalle del plan y `workouts_done`).
+
+Reglas de sesión: marcar el último ejercicio pendiente crea la `COMPLETION` de la sesión con `source: auto`; desmarcar un ejercicio solo borra la de la sesión si era `auto` (una sesión marcada a mano sigue hecha); marcar la sesión a mano no marca sus ejercicios. El snapshot de macros es histórico estable; el "consumido del día" que ve el usuario se calcula sobre la receta **vigente** de las comidas marcadas del plan actual.
+
 ### ADMIN
 Cuenta de staff interno (superadmin/operador). Separada de `USER` (usuarios finales de la app). Da acceso al panel de administración web (ver §Administración).
 
@@ -333,5 +357,5 @@ Implementación (Rails): un panel propio `Backoffice::` en ERB + Tailwind sobre 
 ## Notas para fases siguientes
 
 - MVP 2 (Hyrox, CrossFit): solo amplía valores de `sport` y `type`; la estructura no cambia.
-- MVP 3 (IA): el histórico de `CHECKIN`, `ADJUSTMENT` y `SUBSTITUTION` alimenta el motor de aprendizaje (la sustitución es señal de preferencia).
+- MVP 3 (IA): el histórico de `CHECKIN`, `ADJUSTMENT`, `SUBSTITUTION` y `COMPLETION` alimenta el motor de aprendizaje (la sustitución es señal de preferencia; el cumplimiento, de adherencia).
 - MVP 4 (panel de entrenador): amplía el rol de `ADMIN` y se apoya en estas mismas tablas.

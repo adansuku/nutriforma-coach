@@ -11,9 +11,11 @@ RSpec.describe SessionExercisePolicy do
 
   describe "as the owner" do
     it { expect(described_class.new(owner, session_exercise).substitute?).to be true }
+    it { expect(described_class.new(owner, session_exercise).complete?).to be true }
   end
 
   describe "as another user" do
     it { expect(described_class.new(other, session_exercise).substitute?).to be false }
+    it { expect(described_class.new(other, session_exercise).complete?).to be false }
   end
 end
