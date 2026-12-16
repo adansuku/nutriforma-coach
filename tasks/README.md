@@ -29,6 +29,7 @@ proveedor de imágenes, histórico real de usuarios):
 - [MVP1 — huecos pendientes](epics/mvp1-huecos.md) — accionable ya (dietas, alergias, fotos)
 - [MVP2 — Hyrox + CrossFit](epics/mvp2-hyrox-crossfit.md) — amplía enums + metodología (experto)
 - [MVP3 — IA](epics/mvp3-ia.md) — chat, catálogo generativo, imágenes, ajuste adaptativo
+- [MVP4 — Plataforma del entrenador](epics/mvp4-plataforma-entrenador.md) — **objetivo principal desde 2026-12-16** (NUTRI-043…066)
 
 Cuando una fase se activa, sus candidatos se convierten en ficheros `NUTRI-NNN`
 aquí y se arrancan con `/nova-start`.
@@ -89,6 +90,31 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-040 | Manual interno en el admin | backend | 🟡 baja | 📋 pendiente |
 | NUTRI-041 | Perfil: aversiones alimentarias en texto libre | backend+mobile | 🟡 baja | 📋 pendiente |
 | NUTRI-042 | Perfil: objetivo secundario / prueba física específica | backend+mobile | 🟡 baja | 📋 pendiente |
+| **4 · Plataforma del entrenador** ([épica](epics/mvp4-plataforma-entrenador.md)) | | | | |
+| NUTRI-043 | Roles, organizaciones y permisos | backend | 🔴 crítica | 📋 pendiente |
+| NUTRI-044 | Vínculo entrenador ↔ cliente e invitaciones | backend+mobile | 🔴 crítica | 📋 pendiente |
+| NUTRI-045 | Biblioteca privada del entrenador (ejercicios, recetas, alimentos) | backend | 🔴 crítica | 📋 pendiente |
+| NUTRI-046 | Bloques reutilizables de entrenamiento (sesión, semana, programa) | backend | 🔴 crítica | 📋 pendiente |
+| NUTRI-047 | Bloques reutilizables de dieta (comida, día, semana) | backend | 🔴 crítica | 📋 pendiente |
+| NUTRI-048 | Aplicar bloques al calendario del cliente | backend | 🔴 crítica | 📋 pendiente |
+| NUTRI-049 | Deportes configurables (trail, boxeo, pádel, fuerza…) | backend | 🔴 alta | 📋 pendiente |
+| NUTRI-050 | Panel del entrenador: estructura, navegación y clientes | mobile | 🔴 crítica | 📋 pendiente |
+| NUTRI-051 | Editor de bloques de entrenamiento en el panel | mobile | 🔴 crítica | 📋 pendiente |
+| NUTRI-052 | Editor de bloques de dieta en el panel | mobile | 🔴 crítica | 📋 pendiente |
+| NUTRI-053 | Calendario del cliente en el panel (aplicar bloques) | mobile | 🔴 crítica | 📋 pendiente |
+| NUTRI-054 | El cliente ve y sigue el plan de su entrenador | mobile+backend | 🔴 alta | 📋 pendiente |
+| NUTRI-055 | IA: generar ejercicios y recetas para la biblioteca | backend+mobile | 🟠 alta | 📋 pendiente |
+| NUTRI-056 | IA: generar sesiones, días de dieta, semanas y programas | backend+mobile | 🟠 alta | 📋 pendiente |
+| NUTRI-057 | Panel de estilos de imagen (proveedor, modelo, prompt base) | backend+mobile | 🟠 alta | 📋 pendiente |
+| NUTRI-058 | Generar imágenes de recetas y ejercicios con el estilo elegido | backend+mobile | 🟠 alta | 📋 pendiente |
+| NUTRI-059 | Notificaciones del entrenador, email y preferencias | backend+mobile | 🟠 media-alta | 📋 pendiente |
+| NUTRI-060 | Mensajes entrenador ↔ cliente | backend+mobile | 🟠 media | 📋 pendiente |
+| NUTRI-061 | Revisión de check-ins y ajustes por el entrenador | backend+mobile | 🟠 alta | 📋 pendiente |
+| NUTRI-062 | Planes para entrenadores (límites por número de clientes) | backend | 🟡 baja | ⏸ aparcado (cuenta de Stripe) |
+| NUTRI-063 | Manual de usuario con capturas automáticas | docs+tooling | 🔴 alta | 📋 pendiente |
+| NUTRI-064 | Preparar el despliegue (Kamal, workflow, web estática) sin credenciales | infra | 🟠 media | 📋 pendiente |
+| NUTRI-065 | Datos de demo del entrenador | backend | 🟠 media-alta | 📋 pendiente |
+| NUTRI-066 | Tests end-to-end de los flujos del entrenador y del cliente | tests | 🟠 media | 📋 pendiente |
 
 > **Renumeración 2026-10-25:** los pendientes se renumeraron para que el ID
 > siga el orden de ejecución (nuevo UX primero). Los hechos conservan su ID.
@@ -97,6 +123,16 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > Las specs archivadas en `context/changes/archive/` citan la numeración antigua.
 
 ## Orden de ejecución recomendado
+
+> **Revisión 2026-12-16 (decisión del propietario):** el objetivo final es una
+> **herramienta premium para entrenadores** de cualquier deporte (visión en
+> `docs/11-plataforma-entrenador/vision.md`). La factoría (`bin/factory`,
+> orden real en `factory/queue.txt`) ejecuta: 022 → 063 (manual) → 023 → 024 →
+> cimientos del entrenador (049, 043, 044, 045) → planificador (046, 047, 048) →
+> panel (050–053) → cliente (054, 061) → comunicación (029, 059, 060) → IA
+> (055–058) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
+> despliegue preparado (064) → legal y cuenta (035, 034, 033) → 041, 042, 039, 040.
+> El orden de abajo es el histórico del 2026-10-25.
 
 Revisión 2026-10-25 (decisión de producto): **primero el nuevo UX**, después
 las funcionalidades que hacen la demo completa y vendible, y al final lo

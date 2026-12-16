@@ -1,0 +1,171 @@
+# Plataforma del entrenador — visión y decisiones
+
+> Estado: **aprobada por el propietario el 2026-12-16** como objetivo final del
+> producto. Las decisiones marcadas como *(default)* las tomó la factoría sin
+> consultar, siguiendo la regla «decide con el default y lo anota»; se pueden
+> revisar sin romper nada porque todo el modelo es aditivo.
+
+## Objetivo
+
+Nutriforma pasa a ser una **herramienta premium para entrenadores personales de
+cualquier deporte** (trail, running, fuerza, boxeo, pádel, Hyrox, CrossFit,
+ciclismo…). El atleta en solitario sigue existiendo (motor de reglas del MVP 1),
+pero el producto principal es:
+
+1. **Planificador de entrenamiento** y **planificador de dieta** de alta calidad.
+2. **Bloques reutilizables**: el entrenador guarda una sesión, un día de comidas,
+   una semana o un programa entero y lo vuelve a aplicar a cualquier cliente o
+   fecha en un gesto, **sin arrastrar ejercicio por ejercicio ni comida por comida**.
+3. **IA** que genera ejercicios, recetas, sesiones, días de dieta y programas
+   completos a partir de un brief, siempre como **borrador** que el entrenador revisa.
+4. **Imágenes de calidad** para recetas y ejercicios, generadas con una **API de pago**
+   según un **estilo y modelo** configurados en un panel de la aplicación.
+
+## Actores y permisos
+
+| Actor | Qué es |
+|---|---|
+| **Staff** (`Admin`, backoffice ERB) | Equipo interno de Nutriforma: catálogo global, estilos globales, soporte, todas las organizaciones. |
+| **Organización** | El negocio del entrenador: un entrenador autónomo es una organización de una persona; un club o un estudio tiene varios. |
+| **Propietario** (`owner`) | Gestiona la organización: miembros, permisos, estilos de imagen, ajustes de IA, cuotas. |
+| **Entrenador** (`coach`) | Trabaja con sus clientes: biblioteca, bloques, planificación, check-ins, mensajes. |
+| **Asistente** (`assistant`) | Apoyo: ve los clientes que le asignan y prepara borradores; no asigna ni publica. |
+| **Cliente / atleta** (`athlete`) | Usa la app móvil: ve su plan, marca lo hecho, envía check-ins y escribe a su entrenador. |
+
+Matriz de permisos *(default)*:
+
+| Acción | owner | coach | assistant | athlete |
+|---|:-:|:-:|:-:|:-:|
+| Invitar / quitar miembros, cambiar roles | ✅ | — | — | — |
+| Configurar estilos de imagen y la IA de la organización | ✅ | — | — | — |
+| Ver todos los clientes de la organización | ✅ | solo los suyos | solo los asignados | — |
+| Invitar clientes | ✅ | ✅ | — | — |
+| Crear o editar la biblioteca (ejercicios, recetas, bloques) | ✅ | ✅ | solo borradores | — |
+| Publicar en la biblioteca y borrar | ✅ | ✅ (lo suyo) | — | — |
+| Asignar o editar el plan de un cliente | ✅ | ✅ (sus clientes) | — | — |
+| Generar con IA (texto e imagen) | ✅ | ✅ | ✅ (borrador) | — |
+| Ver check-ins, progreso y mensajes del cliente | ✅ | ✅ (sus clientes) | ✅ (asignados, solo lectura) | lo suyo |
+
+Implementación: Pundit con scopes por organización y por relación entrenador↔cliente.
+Un acceso a datos de otra organización devuelve **404**, igual que hoy entre
+usuarios (`context/decisions/pundit-scope-first-then-authorize.md`).
+
+## Modelo de datos (todo aditivo)
+
+- `users.role` (`athlete` | `coach`, default `athlete`): un entrenador es un usuario
+  con la misma autenticación JWT.
+- `organizations`, `memberships(user, organization, role)` y
+  `coach_clients(organization, coach, client, status)`, más `invitations`
+  (token, email, rol, caducidad) para miembros y clientes.
+- **Biblioteca**: `exercises`, `recipes` y `foods` ganan `organization_id` nullable.
+  `NULL` es el catálogo global del staff; con valor, es contenido privado de esa
+  organización. El generador del atleta en solitario solo usa el global publicado.
+- **Deportes**: tabla `sports` (clave, nombre i18n, tipos de sesión, métricas). Las
+  columnas `sport` actuales siguen siendo strings y se validan contra esa tabla.
+- **Bloques** (`blocks`): una sola tabla con `kind`
+  (`training_session`, `training_week`, `training_program`, `meal`,
+  `nutrition_day`, `nutrition_week`), organización, deporte, etiquetas y estado.
+  - Los bloques hoja tienen ítems normalizados: `block_exercises` (ejercicio, series,
+    repeticiones/tiempo/distancia, intensidad, descanso, rondas, notas, orden) y
+    `block_recipes` (receta, ración, franja horaria).
+  - Los bloques compuestos referencian otros bloques mediante
+    `block_slots(parent, child, day_offset, position)`. Una semana tiene sesiones por
+    día y un programa tiene semanas.
+- **Aplicar un bloque** copia su contenido al plan del cliente en fechas concretas,
+  como instantánea con traza (`source_block_id`). Editar el plan del cliente no toca
+  la plantilla, y editar la plantilla no cambia los planes ya asignados. Hay una
+  acción explícita para «reaplicar».
+- Los planes ganan `origin` (`engine` | `coach` | `ai`) y fecha real (NUTRI-023). Si el
+  cliente tiene entrenador, el plan es el del entrenador. Si no, el motor sigue
+  generando como en el MVP 1. El entrenador puede pedir al motor un borrador y editarlo.
+
+## Dónde vive cada interfaz *(default)*
+
+- **Panel del entrenador**: dentro de la app Expo, como grupo de rutas `(coach)`,
+  **diseñado primero para escritorio en la web** y usable en tablet y móvil. Se
+  eligió así porque reutiliza el cliente de API tipado, el sistema de diseño
+  (NUTRI-010) y la autenticación, y mantiene el ERB solo para el staff
+  (`CLAUDE.md`). Se descartó un segundo frontend en Rails/Hotwire porque duplicaría
+  el sistema de diseño y el contrato.
+- **App del cliente**: la app móvil actual.
+- **Backoffice de staff**: el ERB actual (`Backoffice::`). Añade organizaciones,
+  estilos globales y la cola de revisión de la IA.
+
+## Planificación sin fricción
+
+- **Biblioteca** con buscador, filtros (deporte, grupo muscular, material, nivel,
+  etiquetas, alérgenos, macros) y favoritos.
+- **Editor de bloque**: listas ordenables, edición en línea de series y
+  repeticiones, duplicar ítem y añadir desde la biblioteca con búsqueda rápida.
+- **Calendario del cliente** (semana y mes): aplicar un bloque a un día, una semana o
+  un rango, duplicar una semana, mover sesiones entre días, «copiar la semana a…»
+  y deshacer. Se aplica un bloque entero en un gesto, no ítem a ítem.
+- **Guardar como bloque** cualquier cosa del plan de un cliente.
+- **Nutrición**: los totales de macros y kcal del día y de la semana los calcula el
+  backend. El editor muestra la desviación respecto al objetivo del cliente y
+  respeta dietas y alergias (NUTRI-022).
+- **Deportes**: cada deporte define sus tipos de sesión y métricas. Por ejemplo,
+  boxeo usa rondas de 3 minutos con descanso, trail usa desnivel y zonas, pádel
+  usa ejercicios técnicos y fuerza, y la fuerza usa series, repeticiones y RIR.
+
+## IA *(default)*
+
+- Gema `anthropic`, adaptador `Ai::Client` con `Ai::FakeClient` en test y en
+  desarrollo sin clave. Modelo configurable: por defecto `claude-haiku-5-5` para
+  generación masiva y `claude-sonnet-5-5` para programas completos.
+- Genera **ítems** (ejercicio, receta con alimentos y macros) y **bloques** (sesión,
+  día de dieta, semana, programa) a partir de un brief: deporte, objetivo, nivel,
+  material, restricciones y cliente concreto si lo hay.
+- Todo entra como `draft` con `source: ai`. **El entrenador es la revisión humana**:
+  revisa, edita y publica. El contenido global de la IA del staff pasa por la cola
+  «Revisar IA» del backoffice.
+- Las líneas rojas clínicas de `docs/06-microbiota/` siguen vigentes: no diagnostica,
+  no hace low-FODMAP autoadministrado y valida que una dieta no contenga alérgenos
+  declarados.
+- El uso se registra en `ai_usages` (organización, tokens, coste estimado) y hay una
+  cuota por organización.
+
+## Imágenes con API de pago *(default)*
+
+- Adaptador `Images::Provider`. Implementaciones: **fal.ai** (por defecto: pago por
+  imagen y modelos FLUX con LoRA de estilo) y **OpenAI Images**. Las claves van en
+  variables de entorno (`FAL_KEY`, `OPENAI_API_KEY`). Hay un proveedor falso para test
+  y desarrollo.
+- **Panel de estilos** (`image_styles`): proveedor, modelo, prompt base, prompt
+  negativo, encuadre (16:9 por defecto, `docs/08-diseno/imagenes.md`), imágenes de
+  referencia, LoRA o URL de estilo, semilla y tipo de ítem (receta o ejercicio).
+  Existe a dos niveles: global (staff, en el backoffice) y por organización (owner,
+  en el panel). Incluye vista previa con un ítem de muestra.
+- La generación es un job de Sidekiq. La imagen se guarda en Active Storage (disco en
+  desarrollo, compatible con S3 en producción), entra como borrador junto al ítem y,
+  al aprobarla, pasa a `image_url` con `image_origin: ai`.
+- El coste y la cuota se registran igual que los de la IA de texto.
+
+## Notificaciones
+
+Avisos dentro de la app (NUTRI-029) más email (ActionMailer; `letter_opener` en
+desarrollo). La push queda preparada pero aparcada hasta tener credenciales
+(NUTRI-038). Cada usuario elige sus preferencias por tipo y canal. Eventos:
+
+- Al cliente: plan asignado o actualizado, check-in pendiente, mensaje nuevo,
+  comentario del entrenador.
+- Al entrenador: check-in recibido, sesión completada u omitida, lesión reportada,
+  cliente inactivo varios días, mensaje nuevo, invitación aceptada, generación de
+  IA o imagen terminada.
+
+## Documentación y manual de usuario
+
+`docs/manual/` contiene el manual del **entrenador**, del **cliente** y del **staff**.
+Las capturas se generan automáticamente con Playwright sobre la web de Expo y el
+backoffice, usando los datos de demo, y se guardan en `docs/manual/img/`. Cada
+ticket con interfaz actualiza su capítulo y regenera sus capturas. Esto es distinto
+del manual interno del admin (NUTRI-040).
+
+## Fuera de alcance por ahora
+
+- Cobro a entrenadores: hay planes por número de clientes, pero aparcado hasta tener
+  Stripe (NUTRI-036 y NUTRI-062).
+- Push real y publicación en las stores: necesitan credenciales (NUTRI-037 y
+  NUTRI-038).
+- Despliegue real a un VPS: la configuración se prepara (NUTRI-064), pero el
+  despliegue necesita servidor y credenciales (NUTRI-031).

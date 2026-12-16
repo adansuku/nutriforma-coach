@@ -16,13 +16,24 @@
 # session), FACTORY_TIMEOUT_SECS (10800, per session), FACTORY_MAX_FIXES (2).
 set -uo pipefail
 
+# Run from a private copy: branch checkouts during the run must not rewrite
+# the script bash is reading.
+if [ -z "${FACTORY_COPY:-}" ]; then
+  repo="$(cd "$(dirname "$0")/.." && pwd)"
+  mkdir -p "$repo/.factory"
+  cp "$0" "$repo/.factory/factory.sh"
+  FACTORY_COPY=1 FACTORY_REPO="$repo" exec bash "$repo/.factory/factory.sh" "$@"
+fi
+
 main() {
-  cd "$(dirname "$0")/.."
+  cd "${FACTORY_REPO:-$(dirname "$0")/..}"
 
   BASE=master
-  QUEUE=factory/queue.txt
-  SETTINGS=factory/settings.json
   STATE=.factory
+  CFG="$STATE/current/factory"       # factory config snapshot from origin/master
+  QUEUE="$CFG/queue.txt"
+  SETTINGS="$CFG/settings.json"
+  AGENTS="$STATE/agents.json"
   MODE=${FACTORY_PERMISSION_MODE:-auto}
   BUDGET=${FACTORY_BUDGET_USD:-40}
   TIMEOUT=${FACTORY_TIMEOUT_SECS:-10800}
@@ -49,6 +60,7 @@ main() {
   grep -qxF '.factory/' "$exclude" 2>/dev/null || echo '.factory/' >> "$exclude"
 
   git fetch -q origin "$BASE" || die "cannot fetch origin/$BASE"
+  refresh_config
 
   if [ "$DRY" = 1 ]; then dry_run; exit 0; fi
 
@@ -64,6 +76,7 @@ main() {
     if [ "$fail_streak" -ge 2 ]; then log "2 failures in a row — stopping"; break; fi
 
     git fetch -q origin "$BASE"
+    refresh_config
     is_done "$id" && continue
     if grep -q "^$id	" "$STATE/parked"; then log "$id parked earlier — skipping (edit $STATE/parked to retry)"; continue; fi
     local blocker
@@ -87,6 +100,9 @@ main() {
   echo
   log "Scoreboard (ticket / status / PR / minutes / USD / note):"
   column -t -s '	' "$STATE/scoreboard.tsv"
+  if [ -s "$STATE/needs.txt" ]; then
+    echo; log "Keys / accounts requested by the sessions:"; sort -u "$STATE/needs.txt"
+  fi
   notify "Factoría detenida — $done_count ticket(s) procesados"
 }
 
@@ -95,6 +111,23 @@ main() {
 log() { printf '[factory %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 die() { log "ERROR: $*"; notify "Factoría: $*"; exit 1; }
 notify() { osascript -e "display notification \"$1\" with title \"Nutriforma factory\"" >/dev/null 2>&1 || true; }
+
+# Snapshot factory/ (queue, prompts, agents, settings) from origin/master, so
+# tickets on branches cut before a factory change still get the current config.
+refresh_config() {
+  rm -rf "$STATE/current" && mkdir -p "$STATE/current"
+  git archive "origin/$BASE" factory | tar -x -C "$STATE/current" || die "cannot snapshot factory/ from origin/$BASE"
+  python3 - "$CFG/agents" "$AGENTS" <<'PY' || die "cannot build agents.json"
+import json, pathlib, sys
+agents = {}
+for f in sorted(pathlib.Path(sys.argv[1]).glob("*.md")):
+    text = f.read_text()
+    _, front, body = text.split("---", 2)
+    desc = next(l.split(":", 1)[1].strip() for l in front.splitlines() if l.startswith("description:"))
+    agents[f.stem] = {"description": desc, "prompt": body.strip()}
+json.dump(agents, open(sys.argv[2], "w"), indent=1)
+PY
+}
 
 # Queue lines: "NUTRI-025 after=NUTRI-024" · "NUTRI-031 parked=<reason>" · "# comment"
 active_queue() { grep -E '^NUTRI-[0-9]+' "$QUEUE" | grep -v ' parked=' | awk '{print $1, $2}'; }
@@ -152,7 +185,7 @@ prepare_tree() {
 run_session() {
   local stage=$1 id=$2 pr=$3 run="$STATE/runs/$2"
   local prompt
-  prompt="$(cat "factory/prompts/$stage.md")
+  prompt="$(cat "$CFG/prompts/$stage.md")
 
 ---
 Ticket: $id
@@ -163,6 +196,7 @@ Base branch: $BASE"
     claude -p "$prompt" \
       --permission-mode "$MODE" \
       --settings "$SETTINGS" \
+      --agents "$AGENTS" \
       --disallowedTools AskUserQuestion \
       --max-budget-usd "$BUDGET" \
       --output-format json \
@@ -213,6 +247,13 @@ run_ticket() {
   status=$(jq -r '.status // "failed"' "$run/result.json" 2>/dev/null || echo failed)
   reason=$(jq -r '.reason // ""' "$run/result.json" 2>/dev/null || echo "no result.json written")
   pr=$(jq -r '.pr // "-"' "$run/result.json" 2>/dev/null || echo "-")
+  local needs
+  needs=$(jq -r '(.needs // [])[]' "$run/result.json" 2>/dev/null)
+  if [ -n "$needs" ]; then
+    printf '%s\n' "$needs" | sed "s/^/$id: /" >> "$STATE/needs.txt"
+    log "$id needs: $(printf '%s' "$needs" | tr '\n' ';')"
+    notify "Hace falta una clave o cuenta ($id): $(printf '%s' "$needs" | head -1)"
+  fi
   if [ "$status" = parked ]; then
     log "$id parked: $reason"
     printf '%s\t%s\n' "$id" "$reason" >> "$STATE/parked"

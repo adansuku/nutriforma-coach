@@ -16,10 +16,10 @@ aún abiertas (socio experto, proveedor de imágenes, histórico real de usuario
 |---|---|---|---|
 | [MVP1 — huecos](mvp1-huecos.md) | MVP 1 | 🟡 abierta | — (accionable ya) |
 | [MVP2 — Hyrox + CrossFit](mvp2-hyrox-crossfit.md) | MVP 2 | 🔵 planificada | Metodología del socio experto |
-| [MVP3 — IA](mvp3-ia.md) | MVP 3 | 🔵 planificada | Histórico de usuarios · proveedor de imágenes |
+| [MVP3 — IA](mvp3-ia.md) | MVP 3 | 🔵 planificada | Histórico de usuarios (solo el ajuste adaptativo) |
+| [MVP4 — Plataforma del entrenador](mvp4-plataforma-entrenador.md) | MVP 4 | 🟢 activa | — (las claves de IA/imágenes solo para uso real) |
 
-> MVP 4 (panel de entrenador / B2B) queda fuera por ahora — cuando se acerque,
-> se añade su épica aquí.
+> MVP 4 se activó el 2026-12-16 como objetivo principal del producto.
 
 ## Principio de arquitectura (transversal)
 

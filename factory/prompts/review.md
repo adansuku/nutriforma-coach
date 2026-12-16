@@ -7,7 +7,7 @@ if nobody will look again.
 
 ## What to check
 
-Read the diff (`gh pr diff <PR>`), the ticket (`tasks/done/<ID>-*.md` or
+You may use the `test-engineer` subagent to probe coverage. Read the diff (`gh pr diff <PR>`), the ticket (`tasks/done/<ID>-*.md` or
 `tasks/<ID>-*.md`), its spec (`context/changes/` active or archive) and
 `CLAUDE.md`. Then verify:
 
@@ -20,7 +20,11 @@ Read the diff (`gh pr diff <PR>`), the ticket (`tasks/done/<ID>-*.md` or
    no test was skipped, deleted or weakened.
 4. **Database safety.** Migrations are additive and reversible. A
    destructive migration is always a blocker you do not fix: verdict `block`.
-5. **Repo rules.** English code and comments, user-facing text via i18n,
+5. **Product fit.** Consistent with `docs/11-plataforma-entrenador/vision.md`
+   (permission matrix, additive model, blocks applied as snapshots). If the
+   change has UI and `docs/manual/` exists, its chapter and screenshots were
+   updated.
+6. **Repo rules.** English code and comments, user-facing text via i18n,
    API contract and schema docs updated, backlog row and `tasks/done/` move
    present, no stray debug code or secrets.
 

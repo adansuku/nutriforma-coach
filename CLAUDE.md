@@ -7,6 +7,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Nunca borrar datos ni ejecutar cambios destructivos en la base de datos sin que el usuario lo indique explícitamente.** Esto incluye: `DROP`/`TRUNCATE`, `DELETE` masivos, borrar tablas o columnas, `rails db:drop`/`db:reset`/`db:schema:load`, migraciones que eliminen o renombren columnas/tablas con datos, o cualquier operación que pueda romper o perder datos.
 - Ante una necesidad así, **proponerlo y esperar autorización**. Preferir siempre migraciones aditivas y reversibles; si un cambio es potencialmente destructivo, avisar del riesgo antes de tocar nada.
 
+## Objetivo del producto y manual de usuario
+
+- **Objetivo final (decidido el 2026-12-16):** herramienta premium para entrenadores de cualquier deporte, con planificador de entreno y dieta, bloques reutilizables, IA e imágenes de pago con estilo configurable. Visión y decisiones en `docs/11-plataforma-entrenador/vision.md`.
+- **Manual de usuario** (`docs/manual/`, entrenador, cliente y staff, con capturas automáticas de `tools/screenshots/`): lo pidió el propietario y se actualiza con cada ticket que tenga interfaz, sin preguntar. No es el manual interno del admin de la sección siguiente.
+
 ## Manuales internos por funcionalidad
 
 - Al crear una funcionalidad nueva, mantener un **manual interno breve y sencillo** (en español) que explique qué hace cada parte. Si algo cambia, actualizarlo.
@@ -26,6 +31,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **El merge a `master` lo hace solo el script**, tras la review independiente y el CI en verde. Ninguna sesión hace `gh pr merge`, push a `master` ni force-push.
 - Sin humano delante: donde un comando diga «preguntar» o «esperar confirmación», se elige la opción recomendada y la decisión se anota en `AUTOPILOT.md`. Lo que necesite credenciales externas o un cambio destructivo de BD se **aparca**, no se fuerza.
 - Los manuales internos no se tocan salvo en NUTRI-040.
+- La sesión de cada ticket actúa como **orquestador** y delega en agentes especializados (`factory/agents/`: backend, UI, tests, despliegue, documentación).
+- Si falta una API key o una cuenta externa, se desarrolla con adaptador + implementación falsa y se avisa (no se aparca).
 - **Fuera de la factoría (sesiones interactivas) todas las reglas de commit siguen igual.** Instrucciones de la factoría en `factory/prompts/` y uso en `README.dev.md`.
 
 ## Backlog (`tasks/README.md`) — mantenerlo al día siempre
