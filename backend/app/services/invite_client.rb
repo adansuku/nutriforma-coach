@@ -8,8 +8,9 @@
 # pending invitation per coach and email: re-inviting revokes the previous
 # one. Only invitations the inviter could archive themselves are revoked
 # (assign_plans reach): the owner's re-invite replaces any, a coach's only
-# their own, so a coach can't silently cancel a colleague's invitation. Raises ActiveRecord::RecordInvalid (→ 422) on an invalid
-# email, an email of a member or of a current client, or a wrong coach.
+# their own, so a coach can't silently cancel a colleague's invitation.
+# Raises ActiveRecord::RecordInvalid (→ 422) on an invalid email, an email
+# of a member or of a current client, or a wrong coach.
 class InviteClient
   def initialize(organization:, invited_by:, email: nil, coach_id: nil)
     @organization = organization

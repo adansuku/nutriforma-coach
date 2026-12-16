@@ -8,7 +8,9 @@
 # - with an `invitation_token`, the new user accepts that invitation
 #   (same rules as AcceptInvitation);
 # - with an `invitation_code` (NUTRI-044), the new user becomes the client
-#   of that coach (same rules as AcceptClientInvitation).
+#   of that coach (same rules as AcceptClientInvitation). A client account
+#   is always an `athlete`: a requested `coach` role is ignored, so signing
+#   up with a code never creates an organization.
 # If anything fails (incl. an unknown token or code), nothing is created.
 # Raises ActiveRecord::RecordInvalid; returns the persisted User.
 class RegisterUser
@@ -20,7 +22,7 @@ class RegisterUser
     ActiveRecord::Base.transaction do
       invitation = find_invitation
       client_invitation = find_client_invitation
-      user = User.create!(@params.slice(:email, :password, :name).merge(role: @params[:role].presence || "athlete"))
+      user = User.create!(@params.slice(:email, :password, :name).merge(role: role_for(client_invitation)))
       CreateOrganization.new(owner: user, name: @params[:organization_name]).call if user.coach?
       AcceptInvitation.new(user: user, invitation: invitation).call if invitation
       AcceptClientInvitation.new(user: user, coach_client: client_invitation).call if client_invitation
@@ -29,6 +31,11 @@ class RegisterUser
   end
 
   private
+
+  def role_for(client_invitation)
+    requested = @params[:role].presence || "athlete"
+    client_invitation && requested == "coach" ? "athlete" : requested
+  end
 
   def find_invitation
     token = @params[:invitation_token].presence

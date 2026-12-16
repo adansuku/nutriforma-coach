@@ -74,6 +74,14 @@ RSpec.describe RegisterUser do
       expect(user.active_coach_link).to eq(link)
     end
 
+    it "registers a client as an athlete even when a coach role is requested" do
+      user = described_class.new(base.merge(role: "coach", organization_name: "Mine", invitation_code: link.code)).call
+
+      expect(user.role).to eq("athlete")
+      expect(user.memberships).to be_empty
+      expect(link.reload).to have_attributes(status: "active", client_id: user.id)
+    end
+
     it "accepts the code in any case" do
       user = described_class.new(base.merge(invitation_code: link.code.downcase)).call
 
