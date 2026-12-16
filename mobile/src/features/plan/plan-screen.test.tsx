@@ -174,4 +174,48 @@ describe('Hoy screen', () => {
     await screen.findByText('Hola, Ada');
     expect(screen.queryByText('Tu check-in de la semana')).toBeNull();
   });
+
+  it('shows what is done today and the consumed kcal (NUTRI-024)', async () => {
+    mockLatestTrainingPlan.mockResolvedValue({
+      ...trainingPlan,
+      sessions: trainingPlan.sessions.map((item) =>
+        item.id === 's2' ? { ...item, completed: true, completed_at: '2026-12-16T10:00:00Z' } : item,
+      ),
+    });
+    mockLatestNutritionPlan.mockResolvedValue({
+      ...nutritionPlan,
+      meals: nutritionPlan.meals.map((meal) =>
+        meal.id === 'm1' ? { ...meal, completed: true, completed_at: '2026-12-16T10:00:00Z' } : meal,
+      ),
+      intake_by_day: [
+        {
+          day: 7,
+          consumed: { kcal: 850, protein: 45, carbs: 80, fat: 25 },
+          target: { kcal: 2_340, protein: 150, carbs: 240, fat: 70 },
+        },
+      ],
+    });
+
+    render(<Hoy />);
+
+    expect(await screen.findByText('Entreno completado')).toBeOnTheScreen();
+    expect(screen.getByText('Ver entreno')).toBeOnTheScreen();
+    expect(screen.queryByText('Empezar entreno')).toBeNull();
+
+    expect(screen.getByText('850 / 2 340')).toBeOnTheScreen();
+    expect(screen.getByLabelText('850 de 2 340 kcal consumidas')).toBeOnTheScreen();
+    expect(screen.getByText('Consumidas · kcal')).toBeOnTheScreen();
+
+    expect(screen.getByLabelText('Entreno de hoy, hecho')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Comida · Ensalada de pollo, hecho')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Cena · Salmón con verduras, pendiente')).toBeOnTheScreen();
+  });
+
+  it('keeps the planned kcal when the payload has no intake yet', async () => {
+    render(<Hoy />);
+
+    expect(await screen.findByText('1 500 / 2 340')).toBeOnTheScreen();
+    expect(screen.getByText('Planificado · kcal')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Entreno de hoy, pendiente')).toBeOnTheScreen();
+  });
 });

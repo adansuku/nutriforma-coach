@@ -18,12 +18,13 @@ export type Checkin = {
 };
 
 // What the backend already knows before the user fills the form.
-// workouts_done is always null server-side (not calculated) — kept here only
-// because /checkins/prepare returns the key; the form must ask the user.
+// workouts_done counts the distinct days with a completed session in the
+// latest training plan (NUTRI-024); older backends send null. The form uses it
+// as the initial answer and the user can still correct it.
 export type CheckinPrepare = {
   week: number;
   weight: number | null;
-  workouts_done: null;
+  workouts_done: number | null;
   workouts_planned: number;
 };
 

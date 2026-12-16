@@ -1,18 +1,72 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useLocalSearchParams } from 'expo-router';
+import * as completionsApi from '@/api/completions';
 import * as exercisesApi from '@/api/exercises';
 import * as plansApi from '@/api/plans';
 import * as substitutionsApi from '@/api/substitutions';
+import { Button } from '@/components/ui/button';
+import { CheckButton } from '@/components/ui/check-button';
+import { Chip } from '@/components/ui/chip';
 import { PhotoCard } from '@/components/ui/photo-card';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Radius, Spacing, Type } from '@/constants/theme';
+import {
+  isDone,
+  pendingExercises,
+  withExerciseState,
+  withSessionState,
+} from '@/features/plan/completion';
+import { useInFlight } from '@/features/plan/use-in-flight';
 import { EXERCISE_REASONS } from '@/features/plan/substitution-reasons';
 import { equipmentLabel, intensityLabel } from '@/features/plan/labels';
 import { Alternative, SubstitutionSheet } from '@/features/plan/substitution-sheet';
 import { sessionLabel, workoutMeta } from '@/features/hoy/hoy';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+
+type RowProps = {
+  item: plansApi.PlannedExercise;
+  index: number;
+  isCurrent: boolean;
+  busy: boolean;
+  onChange: () => void;
+  onToggle: () => void;
+  onLayoutY: (y: number) => void;
+};
+
+// One numbered exercise: name, sets, «Cambiar» and the big done check. The
+// exercise in progress is tinted and tagged «Ahora».
+function ExerciseRow({ item, index, isCurrent, busy, onChange, onToggle, onLayoutY }: RowProps) {
+  const c = useColors();
+  const done = isDone(item);
+
+  return (
+    <View
+      style={[styles.row, isCurrent && { backgroundColor: c.greenSoft }]}
+      onLayout={(event) => onLayoutY(event.nativeEvent.layout.y)}
+    >
+      <Text style={[styles.number, { color: c.greenText }]}>{index + 1}</Text>
+      <View style={styles.rowBody}>
+        {isCurrent ? <Chip label={t('training.now')} selected /> : null}
+        <Text style={[styles.rowTitle, { color: done ? c.inkMuted : c.ink }]}>{item.exercise.name}</Text>
+        {item.sets !== null && item.reps !== null ? (
+          <Text style={[styles.muted, { color: c.inkMuted }]}>
+            {item.rest_seconds !== null
+              ? t('training.setsRest', { sets: item.sets, reps: item.reps, seconds: item.rest_seconds })
+              : t('training.sets', { sets: item.sets, reps: item.reps })}
+          </Text>
+        ) : null}
+      </View>
+      <Pressable onPress={onChange} accessibilityRole="button" style={styles.linkTarget}>
+        <Text style={[styles.link, { color: c.greenText }]}>{t('common.change')}</Text>
+      </Pressable>
+      <CheckButton checked={done} label={item.exercise.name} busy={busy} onPress={onToggle} />
+    </View>
+  );
+}
 
 export default function TrainingDetail() {
   const c = useColors();
@@ -24,6 +78,12 @@ export default function TrainingDetail() {
   const [alternatives, setAlternatives] = useState<Alternative[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [completionError, setCompletionError] = useState<string | null>(null);
+  const { busy: inFlight, start, finish } = useInFlight();
+  const reduceMotion = useReducedMotion();
+  const scrollRef = useRef<ScrollView>(null);
+  const listOffset = useRef(0);
+  const rowOffsets = useRef<Record<string, number>>({});
 
   const load = useCallback(async () => {
     const data = await plansApi.getTrainingPlan(String(id)).catch(() => null);
@@ -38,6 +98,84 @@ export default function TrainingDetail() {
   const rpes = exercises.map((item) => item.rpe).filter((value): value is number => value !== null);
   const averageRpe = rpes.length ? rpes.reduce((total, value) => total + value, 0) / rpes.length : null;
   const equipment = exercises[0]?.exercise.equipment ?? null;
+  const pending = pendingExercises(exercises);
+  const current = pending[0] ?? null;
+  const upcoming = pending[1] ?? null;
+  const sessionDone = isDone(session);
+  const sessionKey = session ? `session:${session.id}` : '';
+
+  // Optimistic: the check flips at once and the API answer (exercise and
+  // session state) replaces the guess; on failure only this exercise rolls
+  // back, so other checks in flight are not clobbered.
+  const toggleExercise = async (item: plansApi.PlannedExercise, next: boolean) => {
+    const itemId = item.session_exercise_id;
+    if (!start(`exercise:${itemId}`)) return;
+    const previous = { completed: isDone(item), completed_at: item.completed_at ?? null };
+    setCompletionError(null);
+    setPlan((value) => value && withExerciseState(value, itemId, { completed: next, completed_at: null }));
+    try {
+      const result = next
+        ? await completionsApi.completeExercise(itemId)
+        : await completionsApi.uncompleteExercise(itemId);
+      setPlan((value) => {
+        if (!value) return value;
+        const updated = withExerciseState(value, itemId, {
+          completed: result.completed,
+          completed_at: result.completed_at,
+        });
+
+        return withSessionState(updated, result.session.id, {
+          completed: result.session.completed,
+          completed_at: result.session.completed_at,
+        });
+      });
+    } catch {
+      setPlan((value) => value && withExerciseState(value, itemId, previous));
+      setCompletionError(t('common.completionError'));
+    } finally {
+      finish(`exercise:${itemId}`);
+    }
+  };
+
+  const toggleSession = async (next: boolean) => {
+    if (!session || !start(sessionKey)) return;
+    const sessionId = session.id;
+    const previous = { completed: isDone(session), completed_at: session.completed_at ?? null };
+    setCompletionError(null);
+    setPlan((value) => value && withSessionState(value, sessionId, { completed: next, completed_at: null }));
+    try {
+      const result = next
+        ? await completionsApi.completeSession(sessionId)
+        : await completionsApi.uncompleteSession(sessionId);
+      setPlan((value) =>
+        value && withSessionState(value, sessionId, { completed: result.completed, completed_at: result.completed_at }),
+      );
+    } catch {
+      setPlan((value) => value && withSessionState(value, sessionId, previous));
+      setCompletionError(t('common.completionError'));
+    } finally {
+      finish(sessionKey);
+    }
+  };
+
+  // Brings the next pending exercise into view and tells screen readers.
+  const focusExercise = (item: plansApi.PlannedExercise) => {
+    const y = rowOffsets.current[item.session_exercise_id];
+    if (y !== undefined) {
+      scrollRef.current?.scrollTo({
+        y: Math.max(0, listOffset.current + y - Spacing.three),
+        animated: !reduceMotion,
+      });
+    }
+    AccessibilityInfo.announceForAccessibility(t('training.nowAnnouncement', { name: item.exercise.name }));
+  };
+
+  // «Siguiente»: marks the exercise in progress and moves on to the next one.
+  const advance = () => {
+    if (!current) return;
+    if (upcoming) focusExercise(upcoming);
+    toggleExercise(current, true);
+  };
 
   const openChange = async (exercise: plansApi.PlannedExercise) => {
     setActive(exercise);
@@ -90,67 +228,118 @@ export default function TrainingDetail() {
           <Text style={[styles.body, { color: c.inkMuted }]}>{t('training.notFound')}</Text>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.container}>
-          <PhotoCard
-            imageUrl={exercises[0]?.exercise.image_url ?? null}
-            title={sessionLabel(session.type)}
-            height={180}
-          />
-          {session.duration_minutes != null ? (
-            <Text style={[styles.muted, { color: c.inkMuted }]}>
-              {workoutMeta(session.duration_minutes, exercises.length)}
-            </Text>
-          ) : null}
+        <>
+          <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
+            <PhotoCard
+              imageUrl={exercises[0]?.exercise.image_url ?? null}
+              title={sessionLabel(session.type)}
+              height={180}
+            />
+            {session.duration_minutes != null ? (
+              <Text style={[styles.muted, { color: c.inkMuted }]}>
+                {workoutMeta(session.duration_minutes, exercises.length)}
+              </Text>
+            ) : null}
 
-          <View style={styles.metrics}>
-            {[
-              {
-                label: t('training.duration'),
-                value: session.duration_minutes != null
-                  ? t('training.minutes', { minutes: session.duration_minutes })
-                  : t('common.unknown'),
-              },
-              { label: t('training.intensity'), value: intensityLabel(averageRpe) },
-              { label: t('training.material'), value: equipmentLabel(equipment) },
-            ].map((metric) => (
-              <View key={metric.label} style={[styles.metric, { backgroundColor: c.surface }]}>
-                <Text style={[styles.metricLabel, { color: c.inkMuted }]}>{metric.label}</Text>
-                <Text style={[styles.metricValue, { color: c.ink }]}>{metric.value}</Text>
-              </View>
-            ))}
-          </View>
-
-          {exercises.length > 0 ? (
-            <View style={styles.list}>
-              <Text style={[styles.sectionTitle, { color: c.ink }]}>{t('training.exercises')}</Text>
-              {exercises.map((item, index) => (
-                <View key={item.session_exercise_id} style={styles.row}>
-                  <Text style={[styles.number, { color: c.greenText }]}>{index + 1}</Text>
-                  <View style={styles.rowBody}>
-                    <Text style={[styles.rowTitle, { color: c.ink }]}>{item.exercise.name}</Text>
-                    {item.sets !== null && item.reps !== null ? (
-                      <Text style={[styles.muted, { color: c.inkMuted }]}>
-                        {item.rest_seconds !== null
-                          ? t('training.setsRest', {
-                              sets: item.sets,
-                              reps: item.reps,
-                              seconds: item.rest_seconds,
-                            })
-                          : t('training.sets', { sets: item.sets, reps: item.reps })}
-                      </Text>
-                    ) : null}
-                  </View>
-                  <Pressable onPress={() => openChange(item)} accessibilityRole="button">
-                    <Text style={[styles.link, { color: c.greenText }]}>{t('common.change')}</Text>
-                  </Pressable>
+            <View style={styles.metrics}>
+              {[
+                {
+                  label: t('training.duration'),
+                  value: session.duration_minutes != null
+                    ? t('training.minutes', { minutes: session.duration_minutes })
+                    : t('common.unknown'),
+                },
+                { label: t('training.intensity'), value: intensityLabel(averageRpe) },
+                { label: t('training.material'), value: equipmentLabel(equipment) },
+              ].map((metric) => (
+                <View key={metric.label} style={[styles.metric, { backgroundColor: c.surface }]}>
+                  <Text style={[styles.metricLabel, { color: c.inkMuted }]}>{metric.label}</Text>
+                  <Text style={[styles.metricValue, { color: c.ink }]}>{metric.value}</Text>
                 </View>
               ))}
-              <Text style={[styles.tip, { color: c.inkMuted }]}>{t('training.tip')}</Text>
             </View>
-          ) : (
-            <Text style={[styles.body, { color: c.inkMuted }]}>{t('training.noExercises')}</Text>
-          )}
-        </ScrollView>
+
+            {exercises.length > 0 ? (
+              <View
+                style={styles.list}
+                onLayout={(event) => {
+                  listOffset.current = event.nativeEvent.layout.y;
+                }}
+              >
+                <Text style={[styles.sectionTitle, { color: c.ink }]}>{t('training.exercises')}</Text>
+                <Text style={[styles.muted, { color: c.inkMuted }]}>
+                  {t('training.progress', { done: exercises.length - pending.length, total: exercises.length })}
+                </Text>
+                {exercises.map((item, index) => (
+                  <ExerciseRow
+                    key={item.session_exercise_id}
+                    item={item}
+                    index={index}
+                    isCurrent={!sessionDone && current?.session_exercise_id === item.session_exercise_id}
+                    busy={inFlight.has(`exercise:${item.session_exercise_id}`)}
+                    onChange={() => openChange(item)}
+                    onToggle={() => toggleExercise(item, !isDone(item))}
+                    onLayoutY={(y) => {
+                      rowOffsets.current[item.session_exercise_id] = y;
+                    }}
+                  />
+                ))}
+                <Text style={[styles.tip, { color: c.inkMuted }]}>{t('training.tip')}</Text>
+              </View>
+            ) : (
+              <Text style={[styles.body, { color: c.inkMuted }]}>{t('training.noExercises')}</Text>
+            )}
+          </ScrollView>
+
+          {/* Sticky footer: the next action stays in reach while the list scrolls. */}
+          <View style={[styles.footer, { backgroundColor: c.background, borderTopColor: c.border }]}>
+            {completionError ? (
+              <Text
+                style={[styles.error, { color: c.danger }]}
+                accessibilityRole="alert"
+                accessibilityLiveRegion="polite"
+              >
+                {completionError}
+              </Text>
+            ) : null}
+            {sessionDone ? (
+              <>
+                <View style={[styles.done, { backgroundColor: c.greenSoft }]} accessible accessibilityRole="summary">
+                  <Ionicons name="checkmark-circle" size={28} color={c.green} />
+                  <View style={styles.rowBody}>
+                    <Text style={[styles.rowTitle, { color: c.greenText }]}>{t('training.sessionDone')}</Text>
+                    <Text style={[styles.muted, { color: c.inkMuted }]}>{t('training.sessionDoneBody')}</Text>
+                  </View>
+                </View>
+                <Button
+                  label={t('training.unmarkSession')}
+                  variant="tertiary"
+                  loading={inFlight.has(sessionKey)}
+                  onPress={() => toggleSession(false)}
+                  fullWidth
+                />
+              </>
+            ) : current ? (
+              <Button
+                label={
+                  upcoming
+                    ? t('training.next', { name: upcoming.exercise.name })
+                    : t('training.finish', { name: current.exercise.name })
+                }
+                loading={inFlight.has(`exercise:${current.session_exercise_id}`)}
+                onPress={advance}
+                fullWidth
+              />
+            ) : (
+              <Button
+                label={t('training.markSession')}
+                loading={inFlight.has(sessionKey)}
+                onPress={() => toggleSession(true)}
+                fullWidth
+              />
+            )}
+          </View>
+        </>
       )}
 
       <SubstitutionSheet
@@ -180,10 +369,21 @@ const styles = StyleSheet.create({
   metricValue: Type.bodyStrong,
   list: { gap: Spacing.two },
   sectionTitle: Type.subtitle,
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    borderRadius: Radius.md,
+    paddingVertical: Spacing.two,
+    paddingLeft: Spacing.two,
+  },
   number: { ...Type.subtitle, width: 28 },
-  rowBody: { flex: 1, gap: Spacing.half },
+  rowBody: { flex: 1, gap: Spacing.half, alignItems: 'flex-start' },
   rowTitle: Type.bodyStrong,
   link: Type.secondaryStrong,
+  linkTarget: { minHeight: 48, justifyContent: 'center' },
   tip: Type.secondary,
+  footer: { padding: Spacing.three, gap: Spacing.two, borderTopWidth: StyleSheet.hairlineWidth },
+  done: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, borderRadius: Radius.md, padding: Spacing.three },
+  error: Type.secondaryStrong,
 });

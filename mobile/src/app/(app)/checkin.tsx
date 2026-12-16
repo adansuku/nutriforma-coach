@@ -103,6 +103,10 @@ export default function Checkin() {
     if (prep.weight != null) {
       setForm((f) => ({ ...f, weight: String(prep.weight) }));
     }
+    // Workouts marked as done in the app pre-fill the answer (NUTRI-024).
+    if (typeof prep.workouts_done === 'number') {
+      setForm((f) => ({ ...f, workouts_done: String(prep.workouts_done) }));
+    }
     setLoading(false);
   }, []);
 
@@ -116,7 +120,12 @@ export default function Checkin() {
   const weight = form.weight ? Number(form.weight) : null;
   const weightValid = weight !== null && Number.isFinite(weight) && weight >= 30 && weight <= 300;
   const planned = prepare?.workouts_planned ?? 0;
-  const workoutChoices = Array.from({ length: Math.max(planned + 2, 7) }, (_, index) => index);
+  const markedWorkouts = typeof prepare?.workouts_done === 'number' ? prepare.workouts_done : null;
+  // Always offer the pre-filled value, even above the usual range.
+  const workoutChoices = Array.from(
+    { length: Math.max(planned + 2, 7, (markedWorkouts ?? 0) + 1) },
+    (_, index) => index,
+  );
 
   const canContinue = (() => {
     if (step === DIGEST_STEP) return true;
@@ -268,6 +277,11 @@ export default function Checkin() {
             <Text style={[styles.muted, { color: c.inkMuted }]}>
               {t('checkin.workoutsHint', { count: planned })}
             </Text>
+            {markedWorkouts !== null && (
+              <Text style={[styles.muted, { color: c.inkMuted }]}>
+                {t('checkin.workoutsMarked', { count: markedWorkouts })}
+              </Text>
+            )}
             <View style={styles.chips}>
               {workoutChoices.map((count) => (
                 <Chip

@@ -96,6 +96,52 @@ describe('Checkin screen', () => {
     expect(await screen.findByText('Todo en orden, seguimos igual')).toBeTruthy();
   });
 
+  it('pre-fills the workouts marked as done in the app (NUTRI-024)', async () => {
+    mockPrepare.mockResolvedValue({ ...preparePayload, workouts_done: 2 });
+
+    render(<Checkin />);
+
+    await screen.findByText('¿Cuánto pesas?');
+    await next();
+    fireEvent.press(await screen.findByText('Alta'));
+    await next();
+
+    expect(await screen.findByText('¿Cuántos entrenos has completado?')).toBeTruthy();
+    expect(screen.getByText('Has marcado 2 en la app. Corrígelo si no cuadra.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '2' })).toBeSelected();
+
+    // Already answered: «Siguiente» moves on without touching the chips.
+    await next();
+    expect(await screen.findByText('¿Cómo ha sido tu energía?')).toBeTruthy();
+  });
+
+  it('offers the pre-filled count even above the usual range', async () => {
+    mockPrepare.mockResolvedValue({ ...preparePayload, workouts_planned: 2, workouts_done: 9 });
+
+    render(<Checkin />);
+
+    await screen.findByText('¿Cuánto pesas?');
+    await next();
+    fireEvent.press(await screen.findByText('Alta'));
+    await next();
+
+    expect(await screen.findByRole('button', { name: '9' })).toBeSelected();
+  });
+
+  it('asks without a pre-filled answer when prepare sends null', async () => {
+    render(<Checkin />);
+
+    await screen.findByText('¿Cuánto pesas?');
+    await next();
+    fireEvent.press(await screen.findByText('Alta'));
+    await next();
+
+    expect(await screen.findByText('¿Cuántos entrenos has completado?')).toBeTruthy();
+    expect(screen.queryByText(/Has marcado/)).toBeNull();
+    await next();
+    expect(screen.getByText('¿Cuántos entrenos has completado?')).toBeTruthy();
+  });
+
   it('keeps the answers when going back', async () => {
     render(<Checkin />);
 

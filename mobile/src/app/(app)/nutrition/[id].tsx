@@ -1,23 +1,35 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import * as completionsApi from '@/api/completions';
 import * as plansApi from '@/api/plans';
 import * as recipesApi from '@/api/recipes';
 import * as substitutionsApi from '@/api/substitutions';
+import { CheckButton } from '@/components/ui/check-button';
 import { Chip } from '@/components/ui/chip';
 import { PhotoCard } from '@/components/ui/photo-card';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { ProgressRing } from '@/components/ui/progress-ring';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Spacing, Type } from '@/constants/theme';
-import { formatNumber, mealLabel, mealsForToday, planDayIndex, plannedKcal } from '@/features/hoy/hoy';
+import {
+  formatNumber,
+  intakeForDay,
+  mealLabel,
+  mealsForToday,
+  planDayIndex,
+  plannedKcal,
+} from '@/features/hoy/hoy';
+import { isDone, withDayIntake, withMealState } from '@/features/plan/completion';
+import { useInFlight } from '@/features/plan/use-in-flight';
 import { tagLabel } from '@/features/plan/labels';
 import { MEAL_REASONS } from '@/features/plan/substitution-reasons';
 import { Alternative, SubstitutionSheet } from '@/features/plan/substitution-sheet';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
-type Meal = plansApi.NutritionPlan['meals'][number];
+type Meal = plansApi.PlannedMeal;
+type MacroField = 'protein' | 'carbs' | 'fat';
 
 export default function NutritionDetail() {
   const c = useColors();
@@ -29,6 +41,9 @@ export default function NutritionDetail() {
   const [alternatives, setAlternatives] = useState<Alternative[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Meal whose last toggle failed; its card shows the message.
+  const [failedMealId, setFailedMealId] = useState<string | null>(null);
+  const { busy: inFlight, start, finish } = useInFlight();
 
   const load = useCallback(async () => {
     const data = await plansApi.getNutritionPlan(String(id)).catch(() => null);
@@ -38,10 +53,42 @@ export default function NutritionDetail() {
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(); }, [load]);
 
-  const meals = plan ? mealsForToday(plan, planDayIndex(plan.starts_on, new Date())) : [];
-  const kcal = plannedKcal(meals);
-  const macro = (field: 'protein' | 'carbs' | 'fat') =>
-    meals.reduce((total, meal) => total + meal.recipe[field], 0);
+  const day = plan ? planDayIndex(plan.starts_on, new Date()) : 1;
+  const meals = plan ? mealsForToday(plan, day) : [];
+  // Consumed vs target comes from the backend (`intake_by_day`, then each
+  // toggle's `intake`). Older payloads without it keep the planned totals.
+  const intake = intakeForDay(plan ?? null, day);
+  const plannedMacro = (field: MacroField) => meals.reduce((total, meal) => total + meal.recipe[field], 0);
+  const kcal = intake ? intake.consumed.kcal : plannedKcal(meals);
+  const targetKcal = intake ? intake.target.kcal : (plan?.target_kcal ?? 0);
+  const macro = (field: MacroField) => (intake ? intake.consumed[field] : plannedMacro(field));
+  const macroTarget = (field: MacroField) => (intake ? intake.target[field] : (plan?.[field] ?? 0));
+
+  // Optimistic: the check flips at once; the API answer brings the state and
+  // the day's intake. On failure only this meal rolls back.
+  const toggleMeal = async (meal: Meal, next: boolean) => {
+    if (!start(meal.id)) return;
+    const previous = { completed: isDone(meal), completed_at: meal.completed_at ?? null };
+    setFailedMealId(null);
+    setPlan((value) => value && withMealState(value, meal.id, { completed: next, completed_at: null }));
+    try {
+      const result = next
+        ? await completionsApi.completeMeal(meal.id)
+        : await completionsApi.uncompleteMeal(meal.id);
+      setPlan((value) =>
+        value &&
+        withDayIntake(
+          withMealState(value, meal.id, { completed: result.completed, completed_at: result.completed_at }),
+          result.intake,
+        ),
+      );
+    } catch {
+      setPlan((value) => value && withMealState(value, meal.id, previous));
+      setFailedMealId(meal.id);
+    } finally {
+      finish(meal.id);
+    }
+  };
 
   const openChange = async (meal: Meal) => {
     setActive(meal);
@@ -95,22 +142,27 @@ export default function NutritionDetail() {
         <ScrollView contentContainerStyle={styles.container}>
           <View style={styles.summary}>
             <ProgressRing
-              value={plan.target_kcal > 0 ? kcal / plan.target_kcal : 0}
+              value={targetKcal > 0 ? kcal / targetKcal : 0}
               size={120}
               label={t('hoy.caloriesValue', {
                 value: formatNumber(kcal),
-                target: formatNumber(plan.target_kcal),
+                target: formatNumber(targetKcal),
               })}
+              accessibilityLabel={
+                intake
+                  ? t('nutrition.kcalOf', { value: formatNumber(kcal), target: formatNumber(targetKcal) })
+                  : undefined
+              }
             />
             <Text style={[styles.muted, { color: c.inkMuted }]}>
-              {t('hoy.caloriesPlanned')} · {t('common.kcal')}
+              {intake ? t('hoy.caloriesConsumed') : t('hoy.caloriesPlanned')} · {t('common.kcal')}
             </Text>
           </View>
 
           {[
-            { label: t('nutrition.protein'), value: macro('protein'), target: plan.protein },
-            { label: t('nutrition.carbs'), value: macro('carbs'), target: plan.carbs },
-            { label: t('nutrition.fat'), value: macro('fat'), target: plan.fat },
+            { label: t('nutrition.protein'), value: macro('protein'), target: macroTarget('protein') },
+            { label: t('nutrition.carbs'), value: macro('carbs'), target: macroTarget('carbs') },
+            { label: t('nutrition.fat'), value: macro('fat'), target: macroTarget('fat') },
           ].map((item) => (
             <View key={item.label} style={styles.bar}>
               <Text style={[styles.barLabel, { color: c.ink }]}>
@@ -130,14 +182,30 @@ export default function NutritionDetail() {
                 height={180}
               />
               <View style={styles.mealRow}>
-                <Text style={[styles.muted, { color: c.inkMuted }]}>
+                <CheckButton
+                  checked={isDone(meal)}
+                  label={`${mealLabel(meal.type)}: ${meal.recipe.name}`}
+                  busy={inFlight.has(meal.id)}
+                  onPress={() => toggleMeal(meal, !isDone(meal))}
+                />
+                <Text style={[styles.muted, styles.mealMeta, { color: c.inkMuted }]}>
+                  {isDone(meal) ? `${t('nutrition.mealDone')} · ` : ''}
                   {formatNumber(meal.recipe.kcal)} {t('common.kcal')} ·{' '}
                   {t('nutrition.proteinAmount', { grams: formatNumber(meal.recipe.protein) })}
                 </Text>
-                <Pressable onPress={() => openChange(meal)} accessibilityRole="button">
+                <Pressable onPress={() => openChange(meal)} accessibilityRole="button" style={styles.linkTarget}>
                   <Text style={[styles.link, { color: c.greenText }]}>{t('common.change')}</Text>
                 </Pressable>
               </View>
+              {failedMealId === meal.id ? (
+                <Text
+                  style={[styles.error, { color: c.danger }]}
+                  accessibilityRole="alert"
+                  accessibilityLiveRegion="polite"
+                >
+                  {t('common.completionError')}
+                </Text>
+              ) : null}
               {meal.recipe.tags.length > 0 && (
                 <View style={styles.tags}>
                   {meal.recipe.tags.map((tag) => (
@@ -175,7 +243,10 @@ const styles = StyleSheet.create({
   bar: { gap: Spacing.half },
   barLabel: Type.secondaryStrong,
   meal: { gap: Spacing.one, marginTop: Spacing.two },
-  mealRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  mealRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
+  mealMeta: { flex: 1 },
   link: Type.secondaryStrong,
+  linkTarget: { minHeight: 48, justifyContent: 'center' },
+  error: Type.secondaryStrong,
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one },
 });

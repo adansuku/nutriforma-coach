@@ -1,6 +1,28 @@
 import { request } from './client';
 
-export type PlannedExercise = {
+// Completion state (NUTRI-024). Optional so payloads from before the backend
+// shipped it still parse; a missing value reads as "not done".
+export type CompletionState = {
+  completed?: boolean;
+  completed_at?: string | null;
+};
+
+export type Macros = {
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+};
+
+// Consumed vs target of one plan day, computed by the backend over the meals
+// marked as done (current recipe x servings). The app only paints it.
+export type DayIntake = {
+  day: number;
+  consumed: Macros;
+  target: Macros;
+};
+
+export type PlannedExercise = CompletionState & {
   session_exercise_id: string;
   exercise: {
     id: string;
@@ -16,7 +38,7 @@ export type PlannedExercise = {
   rest_seconds: number | null;
 };
 
-export type TrainingSession = {
+export type TrainingSession = CompletionState & {
   id: string;
   day: number;
   type: string;
@@ -32,6 +54,22 @@ export type TrainingPlan = {
   sessions: TrainingSession[];
 };
 
+export type PlannedMeal = CompletionState & {
+  id: string;
+  day: number;
+  type: string;
+  recipe: {
+    id: string;
+    name: string;
+    kcal: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    tags: string[];
+    image_url: string | null;
+  };
+};
+
 export type NutritionPlan = {
   id: string;
   starts_on: string;
@@ -40,21 +78,9 @@ export type NutritionPlan = {
   protein: number;
   carbs: number;
   fat: number;
-  meals: {
-    id: string;
-    day: number;
-    type: string;
-    recipe: {
-      id: string;
-      name: string;
-      kcal: number;
-      protein: number;
-      carbs: number;
-      fat: number;
-      tags: string[];
-      image_url: string | null;
-    };
-  }[];
+  meals: PlannedMeal[];
+  // One entry per plan day with meals (NUTRI-024); absent on older payloads.
+  intake_by_day?: DayIntake[];
 };
 
 export async function latestTrainingPlan(): Promise<TrainingPlan | null> {
