@@ -12,7 +12,7 @@ class ManageMembership
 
   def change_role!(role)
     ActiveRecord::Base.transaction do
-      @membership.organization.lock!
+      lock_and_reload!
       guard_last_owner! unless role == "owner"
       @membership.update!(role: role)
       @membership
@@ -21,13 +21,20 @@ class ManageMembership
 
   def remove!
     ActiveRecord::Base.transaction do
-      @membership.organization.lock!
+      lock_and_reload!
       guard_last_owner!
       @membership.destroy!
     end
   end
 
   private
+
+  # Lock the organization, then re-read the member so the last-owner guard
+  # sees the role committed by any request that held the lock before us.
+  def lock_and_reload!
+    @membership.organization.lock!
+    @membership.reload
+  end
 
   def guard_last_owner!
     return unless @membership.last_owner?
