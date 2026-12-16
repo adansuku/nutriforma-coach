@@ -1,6 +1,7 @@
 # Perfil, cambios en tus datos y lesiones
 
-En la pestaña **Perfil** ves tu cuenta, cambias tus datos y avisas de tus lesiones.
+En la pestaña **Perfil** ves tu cuenta, cambias tus datos, ves a tu entrenador y
+avisas de tus lesiones.
 
 ![Perfil y ajustes](../img/cliente-perfil-mobile.png)
 
@@ -18,6 +19,13 @@ material…
 4. En la última pregunta, pulsa **Guardar cambios**.
 
 ![Editar el perfil](../img/cliente-editar-perfil-mobile.png)
+
+## Tu entrenador
+
+En **Entrenamiento**, la fila **Tu entrenador** muestra el nombre de tu
+entrenador, o «Sin entrenador» si no tienes. Púlsala para unirte con un código,
+aceptar una invitación o desvincularte. Todo se explica en
+[Tu entrenador](entrenador.md).
 
 ## Cómo avisar de una lesión
 

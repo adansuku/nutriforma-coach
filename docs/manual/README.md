@@ -24,6 +24,7 @@ check-in», «cómo cambio una suscripción») y enseña la pantalla real.
 - [Cómo hacer el check-in semanal](cliente/check-in.md)
 - [Cómo ver tu progreso y registrar una medida](cliente/progreso.md)
 - [Perfil, cambios en tus datos y lesiones](cliente/perfil.md)
+- [Tu entrenador: unirte, ver quién es y desvincularte](cliente/entrenador.md)
 
 ### Entrenador
 
@@ -57,6 +58,11 @@ check-in», «cómo cambio una suscripción») y enseña la pantalla real.
   - `manual.asistente@nutriforma.dev`: **Diego Santos**, asistente de esa
     organización (entró con una invitación).
   - `manual.invitado@nutriforma.dev`: solo una invitación pendiente, sin cuenta.
+  - `manual.vinculado@nutriforma.dev`: **Javier Torres**, cliente de Marta Vidal
+    (se registró con un código de invitación). Tiene perfil pero no planes:
+    los prepara su entrenadora.
+  - Marta Vidal deja además una invitación de cliente para Laura Martín (que no
+    la acepta) y otra solo con código, para enseñar el enlace de invitación.
   - Staff: `admin@nutriforma.dev`.
 
 Este manual es distinto del **manual interno del panel de administración**

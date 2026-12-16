@@ -22,18 +22,24 @@ El token JWT viaja en la cabecera `Authorization` de la respuesta de registro
 y login, no en el body.
 
 **Usuario (JSON común a `/auth/*` y `/users/me`).** `role` y `memberships`
-llegan con NUTRI-043 (plataforma del entrenador):
+llegan con NUTRI-043 (plataforma del entrenador); `coach`, con NUTRI-044:
 ```
 { "id", "email", "name",
   "role": "athlete" | "coach",
   "subscription": "free" | "pro" | "elite",
   "memberships": [ { "id", "organization_id", "organization_name",
                      "role": "owner" | "coach" | "assistant" } ],
+  "coach": { "id", "coach_name", "organization_name",
+             "engine_plans": false, "since" } | null,
   "created_at" }
 ```
 `role` es el tipo de cuenta: `athlete` (deportista, por defecto) o `coach`
 (cuenta profesional). Los roles dentro de un negocio viven en `memberships`
 (ver §9). Un deportista tiene `memberships: []`.
+
+`coach` es el entrenador activo del usuario **como cliente** (§10), o `null`.
+`id` es el del vínculo (`coach_clients`), no el del entrenador; `since` es la
+fecha en que aceptó la invitación. Es el mismo objeto que `GET /coach`.
 
 ### POST /auth/register
 Crea una cuenta. Público.
@@ -41,18 +47,24 @@ Crea una cuenta. Público.
 Body:    { "user": { "email": "...", "password": "...", "name": "...",
                      "role": "athlete" | "coach",          (opcional, por defecto athlete)
                      "organization_name": "...",           (opcional, solo con role coach)
-                     "invitation_token": "..." } }         (opcional)
+                     "invitation_token": "...",            (opcional)
+                     "invitation_code": "K7PX9QAM" } }     (opcional, NUTRI-044)
 201:     { "user": { ...usuario } }        + cabecera Authorization: Bearer <token>
 422:     email repetido o inválido, contraseña corta, role distinto de athlete|coach,
-         invitation_token desconocido, o invitación no aceptable (ver §9.3)
+         invitation_token desconocido, o invitación no aceptable (ver §9.3),
+         invitation_code desconocido ("El código de invitación no es válido")
+         o no aceptable (ver §10)
 ```
 - `role: "coach"` crea, en la misma transacción, una **organización** con el
   usuario como `owner`. Nombre: `organization_name` o, si falta,
   «Organización de <nombre o email>».
 - `invitation_token`: el usuario se registra y **acepta la invitación** (mismas
   reglas que `POST /invitations/{token}/accept`). Queda como cuenta `coach`.
+- `invitation_code` (NUTRI-044): el usuario se registra como deportista y
+  **acepta la invitación de cliente** (mismas reglas que
+  `POST /client-invitations/{code}/accept`). La respuesta ya trae `coach`.
 - Si algo falla (rol inválido, invitación caducada, email que no coincide…) no
-  se crea nada: ni usuario, ni organización, ni membresía.
+  se crea nada: ni usuario, ni organización, ni membresía, ni vínculo.
 
 ### DELETE /auth/register
 Borra la cuenta autenticada (Devise). Se rechaza mientras el usuario sea el
@@ -242,6 +254,11 @@ pádel…), responde `422 { "error": "Todavía no generamos planes de entreno
 automáticos para Boxeo. …" }` y no crea nada. El motor solo elige ejercicios
 sin deporte, `general` o de un deporte `engine_supported`.
 
+NUTRI-044: si el usuario tiene un entrenador activo que no ha activado los
+planes automáticos (`coach.engine_plans: false`), responde
+`409 { "error": "Tu entrenador se encarga de tus planes. Pídele a él los cambios." }`
+y no crea nada. Ver §10.4.
+
 ### GET /training-plans
 Lista los planes del usuario (historial).
 ```
@@ -280,6 +297,7 @@ Body:    { "week": 1 }   (opcional)
                           "completed", "completed_at" } ],
              "intake_by_day": [ { "day", "consumed": {...}, "target": {...} } ],
              "unfilled_meals": [ { "day", "type" } ] }
+409:     el entrenador del usuario prepara sus planes (NUTRI-044, ver §10.4)
 ```
 
 ### GET /nutrition-plans
@@ -398,6 +416,8 @@ muscular); un cambio de perfil puede afectar a ambos planes. Ninguno de
 estos tres endpoints cambia su payload de respuesta por esto.
 Con un deporte no `engine_supported` el job regenera la nutrición y omite
 el entreno, sin error (NUTRI-049).
+Con un entrenador activo y `engine_plans: false`, el job no hace nada: ni tras
+el check-in ni por estos cambios (NUTRI-044, §10.4).
 
 ### GET /checkins
 Historial de check-ins.
@@ -486,6 +506,10 @@ Reglas comunes a todos los endpoints de esta sección:
 | Renombrar la organización | sí | no | no |
 | Cambiar el rol de un miembro o quitarlo | sí | no | no |
 | Listar, crear y revocar invitaciones | sí | no | no |
+| Ver clientes (`view_clients`, §10) | todos | los suyos | los asignados |
+| Invitar clientes (`invite_clients`) | sí | sí | no |
+| Planes automáticos, archivar y asistentes de un cliente (`assign_plans`) | todos | los suyos | no |
+| Pasar un cliente a otro entrenador (`reassign_clients`) | sí | no | no |
 
 El resto de celdas de la matriz (biblioteca, planes, IA, datos de clientes)
 ya están definidas, pero solo se aplicarán cuando existan sus endpoints.
@@ -562,8 +586,7 @@ usuario sigue existiendo). Solo `owner`.
 El owner invita a alguien por email como `coach` o `assistant`. La invitación
 caduca a los **7 días**. **Todavía no se envía email**: la respuesta de creación
 devuelve el `token` y el owner lo comparte (el email llegará con el ticket de
-notificaciones). Las invitaciones de **clientes** son otro flujo y aún no
-existen.
+notificaciones). Las invitaciones de **clientes** son otro flujo (§10).
 
 **Invitación (JSON, solo para el owner; incluye el `token`):**
 ```
@@ -622,8 +645,183 @@ Para quien aún no tiene cuenta, el mismo efecto se consigue registrándose con
 422:     caducada ("La invitación ha caducado"), revocada ("La invitación ha sido revocada"),
          ya usada ("La invitación ya se ha usado"), para otro email
          ("La invitación es para otro email", comparación sin mayúsculas),
-         o ya soy miembro ("Ya eres miembro de esta organización")
+         ya soy miembro ("Ya eres miembro de esta organización"),
+         o soy cliente activo de esa organización (NUTRI-044: "Eres cliente de esta
+         organización: desvincúlate antes de unirte como miembro")
 ```
+
+---
+
+## 10. Clientes del entrenador: vínculo e invitaciones (NUTRI-044)
+
+Un **cliente** es un deportista vinculado a un entrenador de una organización.
+El vínculo vive en `coach_clients` y **la propia fila es la invitación**:
+`invited` (hay código, aún sin cliente) → `active` (alguien aceptó el código)
+→ `archived` (invitación revocada, cliente archivado por el entrenador o
+desvinculado por el cliente). Las filas archivadas se conservan como
+histórico. Un usuario tiene como mucho **un entrenador activo**.
+
+- **Código:** 8 caracteres de `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (sin 0/O ni
+  1/I), sin distinguir mayúsculas. Enlace `nutriforma://join/<code>` (en web,
+  `/join/<code>`). Caduca a los **7 días**.
+- **Con email**, solo puede aceptarla esa cuenta (comparación sin
+  mayúsculas). **Sin email**, cualquiera que tenga el código.
+- **Todavía no se envía email** (NUTRI-059): el entrenador comparte el código
+  o el enlace de la respuesta.
+- Reglas de permisos de §9 (no miembro → `404`, sin permiso → `403`). Un
+  cliente fuera de tu alcance (de otro entrenador o de otra organización)
+  también es `404`. Bodies planos (`{ "email": ... }`) o anidados
+  (`{ "client": { ... } }`).
+
+### 10.1 Lado de la organización
+
+**Cliente (JSON):**
+```
+{ "id", "organization_id",
+  "status": "invited" | "active" | "archived",
+  "coach":  { "id", "name", "email" },
+  "client": { "id", "name", "email" } | null,     (null mientras está invited)
+  "email": "luis@ejemplo.com" | null,              (email de la invitación; null si es solo código)
+  "code": "K7PX9QAM" | null,                       (solo con status invited)
+  "invite_url": "nutriforma://join/K7PX9QAM" | null, (solo con status invited)
+  "expires_at": "..." | null,                      (solo con status invited)
+  "expired": false,
+  "engine_plans": false,
+  "assistant_ids": [ "uuid" ],
+  "accepted_at", "archived_at", "created_at" }
+```
+
+Alcance (`view_clients`): el `owner` ve todos los clientes de la
+organización; un `coach`, los suyos; un `assistant`, los que tiene asignados.
+
+#### GET /organizations/{organization_id}/clients
+Clientes a mi alcance, del más reciente al más antiguo.
+```
+Query:   ?status=invited,active   (por defecto invited+active; admite archived.
+                                   Los valores desconocidos se ignoran)
+200:     [ { ...client } ]
+404:     no soy miembro
+```
+
+#### POST /organizations/{organization_id}/clients
+Invita a un cliente. `owner` y `coach`. El entrenador es quien invita, salvo
+que el `owner` indique otro con `coach_id` (debe ser `owner` o `coach` de la
+organización). Si ya había una invitación abierta para el mismo email en esta
+organización, se archiva y queda solo la nueva.
+```
+Body:    { "email": "luis@ejemplo.com",   (opcional; sin email, invitación solo por código)
+           "coach_id": "uuid" }           (opcional; distinto de mí → solo owner)
+201:     { ...client }                     (con code, invite_url y expires_at)
+403:     soy assistant, o soy coach y pido otro coach_id
+404:     no soy miembro
+422:     email inválido, email de un miembro ("Ese email pertenece a un miembro de la organización"),
+         email de un cliente activo ("Ese email ya es de un cliente de la organización"),
+         o coach_id que no es owner/coach ("El entrenador debe ser propietario o entrenador de la organización")
+```
+
+#### GET /organizations/{organization_id}/clients/{id}
+```
+200:     { ...client }
+404:     no soy miembro, o el cliente no está a mi alcance
+```
+
+#### PATCH /organizations/{organization_id}/clients/{id}
+Cambia el entrenador (`coach_id`, solo `owner`: `reassign_clients`) o activa
+los planes automáticos del motor (`engine_plans`, `assign_plans`). Se aplican
+juntos o ninguno; un valor ausente o `null` no cambia nada.
+```
+Body:    { "coach_id": "uuid", "engine_plans": true }   (ambos opcionales)
+200:     { ...client }
+403:     sin permiso (assistant; coach que cambia coach_id)
+404:     no soy miembro, o el cliente no está a mi alcance
+422:     cliente archivado ("El cliente está archivado"), o coach_id que no es owner/coach
+```
+
+#### POST /organizations/{organization_id}/clients/{id}/archive
+Archiva. Sobre una invitación (`invited`) la **revoca**: el código deja de
+funcionar. Sobre un cliente activo, termina la relación.
+```
+200:     { ...client }                     (status archived)
+403:     sin permiso
+404:     no soy miembro, o el cliente no está a mi alcance
+422:     ya estaba archivado
+```
+
+#### PUT /organizations/{organization_id}/clients/{id}/assistants/{user_id}
+#### DELETE /organizations/{organization_id}/clients/{id}/assistants/{user_id}
+Asigna o quita un asistente. Ambos son idempotentes. El asistente debe ser
+miembro `assistant` de la organización.
+```
+200:     { ...client }                     (con assistant_ids actualizado)
+403:     sin permiso
+404:     no soy miembro, o el cliente no está a mi alcance
+422:     (PUT) cliente archivado, o la persona no es assistant ("La persona debe ser asistente de la organización")
+```
+
+### 10.2 Lado del cliente
+
+#### GET /coach
+Mi entrenador activo y las invitaciones abiertas dirigidas a mi email.
+```
+200:     { "coach": { "id", "coach_name", "organization_name",
+                      "engine_plans", "since" } | null,
+           "pending_invitations": [ { "code", "coach_name",
+                                      "organization_name", "expires_at" } ] }
+```
+`pending_invitations`: invitaciones `invited`, sin caducar y con `email`
+igual al mío. Las de solo código no aparecen (hay que escribir el código).
+
+#### DELETE /coach
+Me desvinculo: el vínculo activo pasa a `archived`. Mis datos, perfil y
+planes siguen siendo míos.
+```
+204:     sin body
+404:     no tengo entrenador activo
+```
+
+#### GET /client-invitations/{code}
+**Público.** Vista previa para quien tiene el código o el enlace.
+```
+200:     { "coach_name", "organization_name", "email": "..." | null,
+           "status": "invited" | "active" | "archived" | "expired", "expires_at" }
+404:     código desconocido
+```
+
+#### POST /client-invitations/{code}/accept
+El usuario autenticado pasa a ser cliente de ese entrenador. Para quien aún no
+tiene cuenta, lo mismo se consigue registrándose con `invitation_code` (§1).
+```
+201:     { "coach": { "id", "coach_name", "organization_name", "engine_plans", "since" } }
+401:     sin token
+404:     código desconocido
+422:     ya usada o revocada ("Esta invitación ya no está disponible"),
+         caducada ("La invitación ha caducado"),
+         para otro email ("La invitación es para otro email"),
+         soy miembro de esa organización ("Eres miembro de esta organización: no puedes ser su cliente"),
+         quien invitó ya no es owner ni coach de la organización ("La persona que te
+         invitó ya no es entrenador de esta organización"),
+         o ya tengo entrenador ("Ya tienes un entrenador. Desvincúlate antes de aceptar otro")
+```
+
+### 10.3 Bajas y cuentas borradas
+
+- **Un entrenador sale de la organización:** sus clientes siguen vinculados a
+  él; el `owner` puede pasarlos a otro entrenador con `PATCH` (`coach_id`).
+- **Un asistente sale de la organización:** pierde sus asignaciones de
+  clientes (no las recupera si vuelve a entrar).
+- **Se borra la cuenta del entrenador o del cliente:** se borran sus vínculos.
+  Si se borra la de quien invitó, el vínculo sigue y `invited_by_id` queda a
+  `null`.
+
+### 10.4 Planes de un cliente con entrenador
+
+Mientras el usuario tenga un entrenador activo con `engine_plans: false` (por
+defecto), el motor **no genera planes** para él: `POST /training-plans/generate`
+y `POST /nutrition-plans/generate` responden `409` y el job semanal
+(`RegenerateWeeklyPlansJob`) lo salta. Sus planes anteriores se conservan. Si
+el entrenador activa `engine_plans`, todo vuelve a funcionar como para un
+deportista sin entrenador. El check-in, las medidas y el progreso no cambian.
+Aplicar planes hechos por el entrenador llegará con los tickets de bloques.
 
 ---
 

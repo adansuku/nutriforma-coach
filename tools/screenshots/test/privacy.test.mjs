@@ -6,12 +6,15 @@ test('real email addresses are private', () => {
   assert.ok(hasPrivateEmail('someone@gmail.com'));
   assert.ok(hasPrivateEmail('Email: first.last+tag@company.co.uk'));
   assert.ok(hasPrivateEmail('x@nutriforma.dev.evil.com'));
+  assert.ok(hasPrivateEmail('x@nutriforma.devx.com'));
 });
 
 test('demo accounts and plain text are not private', () => {
   assert.ok(!hasPrivateEmail('manual.cliente@nutriforma.dev'));
   assert.ok(!hasPrivateEmail('admin@nutriforma.dev'));
   assert.ok(!hasPrivateEmail('Laura Martín · FREE'));
+  // Text of a whole card: the email runs into the next label.
+  assert.ok(!hasPrivateEmail('Laura Martínmanual.cliente@nutriforma.devGratis'));
 });
 
 test('the pattern is stateless (safe to reuse in Playwright locators)', () => {

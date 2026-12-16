@@ -169,7 +169,49 @@ async function ensureCoachOrganization() {
     }
   }
   await ensureInvitation(owner.token, orgId, invitee.email, 'coach');
-  return { organizationId: orgId, coachUserId: owner.user.id };
+  return { organizationId: orgId, coachUserId: owner.user.id, ownerToken: owner.token };
+}
+
+// Open (invited, not expired) client invitation of the organization for an
+// email, or code-only when email is null.
+async function openClientInvitation(token, orgId, email) {
+  const list = expectOk(await api('GET', `/organizations/${orgId}/clients?status=invited`, { token }), 'list client invitations');
+  return list.find((link) => (link.email ?? null) === email && !link.expired);
+}
+
+async function ensureClientInvitation(token, orgId, email = null) {
+  const existing = await openClientInvitation(token, orgId, email);
+  if (existing) return existing;
+  console.log(`  inviting a client ${email ?? '(code only)'}`);
+  const body = email ? { email } : {};
+  return expectOk(await api('POST', `/organizations/${orgId}/clients`, { token, body }), 'create client invitation');
+}
+
+// Coach <-> client link (NUTRI-044), through the public API only:
+//   - the coached client registers with a code-only invitation of the coach
+//     (or accepts a new one if the account exists but has no coach) and
+//     fills the profile, so the app shows the linked coach card and the
+//     "your coach prepares your plan" state (no plans are generated);
+//   - one invitation addressed to the demo athlete stays pending: she sees it
+//     in «Tu entrenador» but never accepts it (her plans stay automatic);
+//   - one more code-only invitation stays open for the /join/<code> capture.
+// Runs the coached client first: the code it registers with is used up.
+async function ensureCoachClients(ownerToken, orgId) {
+  const { coached, athlete } = ACCOUNTS;
+  let client = await ensureLogin(coached);
+  if (!client) {
+    const invitation = await ensureClientInvitation(ownerToken, orgId);
+    client = await ensureLogin(coached, { invitation_code: invitation.code });
+  } else if (!client.user.coach) {
+    const invitation = await ensureClientInvitation(ownerToken, orgId);
+    expectOk(await api('POST', `/client-invitations/${invitation.code}/accept`, { token: client.token }), 'accept client invitation');
+    console.log(`  ${coached.email} accepted a client invitation`);
+  }
+  await ensureProfile(client.token);
+
+  await ensureClientInvitation(ownerToken, orgId, athlete.email);
+  const open = await ensureClientInvitation(ownerToken, orgId);
+  return { clientInvitationCode: open.code };
 }
 
 export async function seed() {
@@ -200,7 +242,10 @@ export async function seed() {
   await ensureCompletions(token, training, nutrition, session);
 
   console.log(`Seeding coach organization of ${ACCOUNTS.coach.email}`);
-  const { organizationId, coachUserId } = await ensureCoachOrganization();
+  const { organizationId, coachUserId, ownerToken } = await ensureCoachOrganization();
+
+  console.log(`Seeding the clients of ${ACCOUNTS.coach.email}`);
+  const { clientInvitationCode } = await ensureCoachClients(ownerToken, organizationId);
 
   const state = {
     athleteUserId: me.id,
@@ -209,6 +254,7 @@ export async function seed() {
     nutritionPlanId: nutrition.id,
     organizationId,
     coachUserId,
+    clientInvitationCode,
   };
   await writeFile(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
   return state;

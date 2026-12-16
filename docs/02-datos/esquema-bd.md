@@ -12,7 +12,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 4. **Nutrición** — `NUTRITION_PLAN`, `MEAL`
 5. **Seguimiento** — `CHECKIN`, `ADJUSTMENT`, `MEASUREMENT`, `SUBSTITUTION`, `COMPLETION`
 6. **Administración** — `ADMIN` (superadmin/staff interno; ver §Administración)
-7. **Plataforma del entrenador** (MVP 4, NUTRI-043) — `ORGANIZATION`, `MEMBERSHIP`, `INVITATION`
+7. **Plataforma del entrenador** (MVP 4, NUTRI-043/044) — `ORGANIZATION`, `MEMBERSHIP`, `INVITATION`, `COACH_CLIENT`, `COACH_CLIENT_ASSISTANT`
 
 ## Relaciones
 
@@ -33,6 +33,8 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 - `ORGANIZATION` N—N `USER` (a través de `MEMBERSHIP`, con rol `owner` / `coach` / `assistant`; una membresía por usuario y organización)
 - `ORGANIZATION` 1—N `INVITATION`
 - `INVITATION` N—1 `USER` como `invited_by` (quien invita) y N—0..1 `USER` como `accepted_by` (quien la aceptó)
+- `ORGANIZATION` 1—N `COACH_CLIENT` (NUTRI-044): N—1 `USER` como `coach`, N—0..1 `USER` como `client` (nulo mientras es invitación) y N—0..1 `USER` como `invited_by`. Un `USER` tiene como mucho un `COACH_CLIENT` `active` como cliente
+- `COACH_CLIENT` N—N `USER` como asistentes (a través de `COACH_CLIENT_ASSISTANT`)
 
 ## Entidades
 
@@ -383,7 +385,7 @@ Rol de un usuario dentro de una organización (NUTRI-043). Qué puede hacer cada
 Reglas: una organización conserva siempre al menos un `owner` (no se puede degradar ni quitar al último, error 422). Quitar a un miembro **borra** su fila de membresía; la cuenta `USER` sigue intacta.
 
 ### INVITATION
-Invitación para entrar en una organización como `coach` o `assistant` (NUTRI-043). El `token` es el secreto con el que se acepta. La fila se conserva después de aceptarla o revocarla, como histórico. Las invitaciones de **clientes** (`coach_clients`) son un ticket posterior.
+Invitación para entrar en una organización como `coach` o `assistant` (NUTRI-043). El `token` es el secreto con el que se acepta. La fila se conserva después de aceptarla o revocarla, como histórico. Las invitaciones de **clientes** no usan esta tabla: viven en `COACH_CLIENT` (NUTRI-044).
 
 | Campo | Tipo | Notas |
 |---|---|---|
@@ -402,6 +404,41 @@ Invitación para entrar en una organización como `coach` o `assistant` (NUTRI-0
 Índices: único `[token]`, `[organization_id, email]`, `[invited_by_id]`, `[accepted_by_id]`.
 
 Estado (calculado, no es columna): `accepted` si `accepted_at`, `revoked` si `revoked_at`, `expired` si `expires_at` ya pasó, y si no `pending`. Solo hay **una pendiente por organización y email**: invitar de nuevo revoca la anterior. Aceptar exige que el email del usuario coincida (sin distinguir mayúsculas) y pasa su `USER.role` a `coach`.
+
+### COACH_CLIENT
+Vínculo entrenador ↔ cliente dentro de una organización (NUTRI-044). **La fila es también la invitación del cliente**: nace `invited` con un `code` y sin `client_id`; pasa a `active` cuando alguien acepta el código y a `archived` cuando se revoca la invitación, el entrenador archiva al cliente o el cliente se desvincula. Las filas archivadas se conservan como histórico. Quién ve y gestiona cada fila lo decide la matriz de permisos (`view_clients`, `invite_clients`, `assign_plans`, `reassign_clients`).
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| organization_id | uuid | FK → ORGANIZATION, not null |
+| coach_id | uuid | FK → USER, not null. Miembro `owner` o `coach` de la organización. Si deja la organización, sus clientes siguen con él hasta que el owner los reasigna |
+| client_id | uuid | FK → USER, nulo mientras `invited`; obligatorio en `active` |
+| invited_by_id | uuid | FK → USER, **nullable**: si se borra la cuenta de quien invitó, el vínculo sigue y queda a nulo (`dependent: :nullify` en el modelo) |
+| status | string | invited / active / archived, not null, default invited |
+| email | string | nullable, normalizado a minúsculas. Con email, solo esa cuenta puede aceptar; sin email, cualquiera con el código |
+| code | string | not null, único. 8 caracteres de `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`; se acepta sin distinguir mayúsculas. Enlace `nutriforma://join/<code>` |
+| expires_at | timestamptz | not null, alta + 7 días (cuenta solo mientras `invited`) |
+| accepted_at | timestamptz | nulo hasta que se acepta |
+| archived_at | timestamptz | nulo salvo en `archived` |
+| engine_plans | boolean | not null, default false. Con `false`, el motor no genera planes para el cliente (409 en `/generate`, el job semanal lo salta) |
+| created_at / updated_at | timestamptz | |
+
+Índices: único `[code]`; **único parcial `[client_id] WHERE status = 'active'`** (`index_coach_clients_one_active_per_client`: un solo entrenador activo por cliente); `[client_id]`, `[coach_id]`, `[organization_id, coach_id]`, `[email]`, `[invited_by_id]`.
+
+Reglas: una sola invitación abierta por organización y email (invitar de nuevo archiva la anterior); no se puede invitar el email de un miembro ni el de un cliente activo de la organización; aceptar falla (422) si la fila no está `invited`, ha caducado, es para otro email, el usuario es miembro de esa organización o ya tiene entrenador. Sobre una fila `archived` no se puede cambiar el entrenador ni `engine_plans`, ni añadir asistentes (422). Borrar la cuenta del entrenador o del cliente borra sus filas.
+
+### COACH_CLIENT_ASSISTANT
+Asistentes asignados a un cliente (NUTRI-044). Un `assistant` solo ve los clientes que tiene asignados.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| coach_client_id | uuid | FK → COACH_CLIENT, not null |
+| assistant_id | uuid | FK → USER, not null. Miembro `assistant` de la organización |
+| created_at / updated_at | timestamptz | |
+
+Índices: único `[coach_client_id, assistant_id]` y `[assistant_id]`. Si el asistente sale de la organización, se borran sus asignaciones en ella.
 
 ### ADMIN
 Cuenta de staff interno (superadmin/operador). Separada de `USER` (usuarios finales de la app). Da acceso al panel de administración web (ver §Administración).
@@ -430,4 +467,4 @@ Implementación (Rails): un panel propio `Backoffice::` en ERB + Tailwind sobre 
 
 - MVP 2 (Hyrox, CrossFit): los deportes ya existen en `SPORT` (NUTRI-049); MVP 2 añade su metodología al motor y marca `engine_supported`.
 - MVP 3 (IA): el histórico de `CHECKIN`, `ADJUSTMENT`, `SUBSTITUTION` y `COMPLETION` alimenta el motor de aprendizaje (la sustitución es señal de preferencia; el cumplimiento, de adherencia).
-- MVP 4 (panel de entrenador): organizaciones, membresías e invitaciones de miembros ya existen (NUTRI-043). Faltan `coach_clients` (relación entrenador↔cliente) e invitaciones de clientes, la biblioteca por organización y los bloques (ver `11-plataforma-entrenador/vision.md`).
+- MVP 4 (panel de entrenador): organizaciones, membresías e invitaciones de miembros (NUTRI-043) y el vínculo entrenador↔cliente con sus invitaciones (`COACH_CLIENT`, NUTRI-044) ya existen. Faltan la biblioteca por organización y los bloques (ver `11-plataforma-entrenador/vision.md`).
