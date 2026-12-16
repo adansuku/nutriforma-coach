@@ -1,0 +1,263 @@
+#!/usr/bin/env bash
+# Nutriforma software factory — runs backlog tickets end to end, unattended.
+#
+# For each ticket in factory/queue.txt: build session -> independent review
+# session -> CI gate -> merge to master. Every stage is a fresh headless
+# `claude -p` session. Only this script merges; the sessions cannot.
+#
+# Usage:
+#   bin/factory               run until the queue is empty or a breaker trips
+#   bin/factory --max 3       stop after 3 tickets
+#   bin/factory --only NUTRI-024
+#   bin/factory --dry-run     show the queue and what would run next
+#   touch .factory/STOP       stop after the ticket in progress
+#
+# Env knobs: FACTORY_PERMISSION_MODE (auto), FACTORY_BUDGET_USD (40, per
+# session), FACTORY_TIMEOUT_SECS (10800, per session), FACTORY_MAX_FIXES (2).
+set -uo pipefail
+
+main() {
+  cd "$(dirname "$0")/.."
+
+  BASE=master
+  QUEUE=factory/queue.txt
+  SETTINGS=factory/settings.json
+  STATE=.factory
+  MODE=${FACTORY_PERMISSION_MODE:-auto}
+  BUDGET=${FACTORY_BUDGET_USD:-40}
+  TIMEOUT=${FACTORY_TIMEOUT_SECS:-10800}
+  MAX_FIXES=${FACTORY_MAX_FIXES:-2}
+  MAX=0
+  DRY=0
+  ONLY=""
+
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --max) MAX=$2; shift 2 ;;
+      --only) ONLY=$2; shift 2 ;;
+      --dry-run) DRY=1; shift ;;
+      -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+      *) echo "unknown option: $1" >&2; exit 2 ;;
+    esac
+  done
+
+  mkdir -p "$STATE/runs"
+  touch "$STATE/parked" "$STATE/scoreboard.tsv"
+  # Keep factory state out of git even on branches cut before .gitignore knew it.
+  local exclude
+  exclude="$(git rev-parse --git-common-dir)/info/exclude"
+  grep -qxF '.factory/' "$exclude" 2>/dev/null || echo '.factory/' >> "$exclude"
+
+  git fetch -q origin "$BASE" || die "cannot fetch origin/$BASE"
+
+  if [ "$DRY" = 1 ]; then dry_run; exit 0; fi
+
+  command -v jq >/dev/null || die "jq is required"
+  gh auth status >/dev/null 2>&1 || die "gh is not authenticated"
+  bin/dev up -d >/dev/null 2>&1 || die "could not start the dev stack (bin/dev up -d)"
+
+  local done_count=0 fail_streak=0 failed_ids="" id deps
+  while read -r id deps; do
+    [ -n "$ONLY" ] && [ "$id" != "$ONLY" ] && continue
+    if [ -e "$STATE/STOP" ]; then log "STOP file found — stopping"; break; fi
+    if [ "$MAX" -gt 0 ] && [ "$done_count" -ge "$MAX" ]; then log "--max $MAX reached"; break; fi
+    if [ "$fail_streak" -ge 2 ]; then log "2 failures in a row — stopping"; break; fi
+
+    git fetch -q origin "$BASE"
+    is_done "$id" && continue
+    if grep -q "^$id	" "$STATE/parked"; then log "$id parked earlier — skipping (edit $STATE/parked to retry)"; continue; fi
+    local blocker
+    blocker=$(blocked_by "$deps" "$failed_ids")
+    if [ -n "$blocker" ]; then
+      log "$id skipped: depends on $blocker"
+      failed_ids="$failed_ids $id"
+      score "$id" skipped "-" 0 0 "depends on $blocker"
+      continue
+    fi
+
+    run_ticket "$id"
+    case $? in
+      0) fail_streak=0 ;;
+      3) failed_ids="$failed_ids $id" ;;                       # parked: not a failure
+      *) failed_ids="$failed_ids $id"; fail_streak=$((fail_streak + 1)) ;;
+    esac
+    done_count=$((done_count + 1))
+  done < <(active_queue)
+
+  echo
+  log "Scoreboard (ticket / status / PR / minutes / USD / note):"
+  column -t -s '	' "$STATE/scoreboard.tsv"
+  notify "Factoría detenida — $done_count ticket(s) procesados"
+}
+
+# ── helpers ──────────────────────────────────────────────────────────────
+
+log() { printf '[factory %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
+die() { log "ERROR: $*"; notify "Factoría: $*"; exit 1; }
+notify() { osascript -e "display notification \"$1\" with title \"Nutriforma factory\"" >/dev/null 2>&1 || true; }
+
+# Queue lines: "NUTRI-025 after=NUTRI-024" · "NUTRI-031 parked=<reason>" · "# comment"
+active_queue() { grep -E '^NUTRI-[0-9]+' "$QUEUE" | grep -v ' parked=' | awk '{print $1, $2}'; }
+
+is_done() { git show "origin/$BASE:tasks/README.md" | grep -qE "^\| $1 \|.*✅"; }
+
+# Prints the first dependency (after=A,B) that failed/parked in this run or is not merged yet.
+blocked_by() {
+  local deps=${1#after=} failed=$2 d
+  [ "$deps" = "$1" ] && return 0
+  for d in ${deps//,/ }; do
+    case " $failed " in *" $d "*) echo "$d"; return 0 ;; esac
+    is_done "$d" || { echo "$d"; return 0; }
+  done
+}
+
+ticket_branch() { git branch --list "*/$1-*" --format='%(refname:short)' | head -1; }
+
+score() { printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$5" "$6" >> "$STATE/scoreboard.tsv"; }
+
+dry_run() {
+  local id rest next=""
+  while read -r id rest; do
+    local status="pending"
+    case "$rest" in parked=*) status="parked (${rest#parked=})" ;; esac
+    is_done "$id" && status="done"
+    grep -q "^$id	" "$STATE/parked" && status="parked at runtime"
+    if [ "$status" = pending ] && [ -z "$next" ]; then next=$id; status="pending  <- next"; fi
+    printf '%-10s %s\n' "$id" "$status"
+  done < <(grep -E '^NUTRI-[0-9]+' "$QUEUE")
+  local b; [ -n "$next" ] && b=$(ticket_branch "$next") && [ -n "$b" ] && echo "resume: $next continues on branch $b"
+  return 0
+}
+
+# Puts the working tree where the ticket must start. Returns 1 if unsafe.
+prepare_tree() {
+  local id=$1 branch current
+  branch=$(ticket_branch "$id")
+  current=$(git rev-parse --abbrev-ref HEAD)
+  if [ -n "$branch" ] && [ "$current" = "$branch" ]; then
+    return 0                                   # resume in place, WIP allowed
+  fi
+  if [ -n "$(git status --porcelain)" ]; then
+    log "working tree is dirty on $current — refusing to switch branches"
+    return 1
+  fi
+  if [ -n "$branch" ]; then
+    git checkout -q "$branch"
+  else
+    git checkout -q "$BASE" && git pull -q --ff-only origin "$BASE"
+  fi
+}
+
+# run_session <stage> <ticket> <pr|-> — one headless Claude session. Echoes its cost.
+run_session() {
+  local stage=$1 id=$2 pr=$3 run="$STATE/runs/$2"
+  local prompt
+  prompt="$(cat "factory/prompts/$stage.md")
+
+---
+Ticket: $id
+Pull request: $pr
+Run directory: $run
+Base branch: $BASE"
+  FACTORY_RUN=1 FACTORY_TICKET="$id" perl -e 'alarm shift; exec @ARGV' "$TIMEOUT" \
+    claude -p "$prompt" \
+      --permission-mode "$MODE" \
+      --settings "$SETTINGS" \
+      --disallowedTools AskUserQuestion \
+      --max-budget-usd "$BUDGET" \
+      --output-format json \
+      > "$run/$stage.session.json" 2> "$run/$stage.err"
+  local rc=$?
+  [ $rc -ne 0 ] && log "$id/$stage session exited with $rc (see $run/$stage.err)"
+  jq -r '.total_cost_usd // 0' "$run/$stage.session.json" 2>/dev/null || echo 0
+}
+
+# Waits for GitHub checks on the PR. 0 = green (or no checks: paths outside CI filters).
+wait_ci() {
+  local pr=$1 n tries=0
+  sleep 45                                     # let the push register its runs
+  while :; do
+    n=$(gh pr checks "$pr" --json name -q 'length' 2>/dev/null || echo 0)
+    [ "${n:-0}" -gt 0 ] && break
+    tries=$((tries + 1))
+    if [ $tries -ge 6 ]; then log "PR #$pr triggered no CI checks (paths outside the workflows)"; return 0; fi
+    sleep 20
+  done
+  gh pr checks "$pr" --watch --interval 30 >/dev/null 2>&1
+}
+
+fail_ticket() {
+  local id=$1 pr=$2 mins=$3 cost=$4 reason=$5
+  log "$id FAILED: $reason"
+  if [ "$pr" != "-" ]; then
+    gh pr comment "$pr" --body "🏭 Factory stopped on this PR: $reason" >/dev/null 2>&1 || true
+    gh pr ready "$pr" --undo >/dev/null 2>&1 || true
+  fi
+  # Never discard work: park leftovers in a named stash, then go back to base.
+  [ -n "$(git status --porcelain)" ] && git stash push -q -u -m "factory: $id leftovers"
+  git checkout -q "$BASE" 2>/dev/null || true
+  score "$id" failed "$pr" "$mins" "$cost" "$reason"
+  return 1
+}
+
+run_ticket() {
+  local id=$1 run="$STATE/runs/$1" start=$SECONDS cost=0 c pr="-" status reason
+  mkdir -p "$run"
+  rm -f "$run/result.json" "$run/review.json" "$run/fix.json"
+  log "▶ $id"
+
+  prepare_tree "$id" || { score "$id" failed "-" 0 0 "dirty tree"; return 1; }
+
+  # 1 · build
+  c=$(run_session ticket "$id" "-"); cost=$(echo "$cost + $c" | bc)
+  status=$(jq -r '.status // "failed"' "$run/result.json" 2>/dev/null || echo failed)
+  reason=$(jq -r '.reason // ""' "$run/result.json" 2>/dev/null || echo "no result.json written")
+  pr=$(jq -r '.pr // "-"' "$run/result.json" 2>/dev/null || echo "-")
+  if [ "$status" = parked ]; then
+    log "$id parked: $reason"
+    printf '%s\t%s\n' "$id" "$reason" >> "$STATE/parked"
+    [ -n "$(git status --porcelain)" ] && git stash push -q -u -m "factory: $id leftovers"
+    git checkout -q "$BASE" 2>/dev/null || true
+    score "$id" parked "$pr" $(( (SECONDS - start) / 60 )) "$cost" "$reason"
+    return 3
+  fi
+  if [ "$status" != pr_opened ] || [ "$pr" = "-" ]; then
+    fail_ticket "$id" "$pr" $(( (SECONDS - start) / 60 )) "$cost" "build: ${reason:-no PR}"; return 1
+  fi
+
+  # 2 · independent review (fresh context)
+  c=$(run_session review "$id" "$pr"); cost=$(echo "$cost + $c" | bc)
+  if [ "$(jq -r '.verdict // "block"' "$run/review.json" 2>/dev/null)" != approve ]; then
+    reason=$(jq -r '.reason // "no review.json written"' "$run/review.json" 2>/dev/null)
+    fail_ticket "$id" "$pr" $(( (SECONDS - start) / 60 )) "$cost" "review: $reason"; return 1
+  fi
+
+  # 3 · CI gate, with a bounded number of fix sessions
+  local fixes=0
+  until wait_ci "$pr"; do
+    if [ "$fixes" -ge "$MAX_FIXES" ]; then
+      fail_ticket "$id" "$pr" $(( (SECONDS - start) / 60 )) "$cost" "CI still red after $fixes fix attempt(s)"; return 1
+    fi
+    fixes=$((fixes + 1))
+    log "$id CI red — fix attempt $fixes/$MAX_FIXES"
+    c=$(run_session fix "$id" "$pr"); cost=$(echo "$cost + $c" | bc)
+  done
+
+  # 4 · merge (script only)
+  if [ -n "$(git status --porcelain)" ]; then
+    fail_ticket "$id" "$pr" $(( (SECONDS - start) / 60 )) "$cost" "uncommitted changes left after sessions"; return 1
+  fi
+  if ! gh pr merge "$pr" --merge --delete-branch >/dev/null 2>"$run/merge.err"; then
+    fail_ticket "$id" "$pr" $(( (SECONDS - start) / 60 )) "$cost" "merge refused: $(head -1 "$run/merge.err")"; return 1
+  fi
+  git checkout -q "$BASE" && git pull -q --ff-only origin "$BASE"
+  if ! is_done "$id"; then
+    log "WARNING: $id merged but tasks/README.md row is not marked ✅"
+  fi
+  log "✔ $id merged (PR #$pr)"
+  score "$id" merged "$pr" $(( (SECONDS - start) / 60 )) "$cost" "fixes: $fixes"
+  return 0
+}
+
+main "$@"
+exit $?

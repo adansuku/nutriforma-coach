@@ -1,0 +1,32 @@
+# Factory queue — one ticket per line, in execution order.
+#   NUTRI-NNN                      runnable
+#   NUTRI-NNN after=NUTRI-AAA,...  runnable only once those are merged
+#   NUTRI-NNN parked=<reason>      never attempted (needs something only a human has)
+# "Done" is read from tasks/README.md on master (row with ✅), not from here.
+
+# Block 2 — features for a complete demo
+NUTRI-022
+NUTRI-023
+NUTRI-024
+NUTRI-025 after=NUTRI-024
+NUTRI-026
+NUTRI-027
+NUTRI-028
+NUTRI-029
+NUTRI-030 after=NUTRI-022,NUTRI-023,NUTRI-027
+
+# Block 3 — what needs no external account
+NUTRI-035
+NUTRI-034
+NUTRI-033
+NUTRI-041
+NUTRI-042
+NUTRI-039
+NUTRI-040
+
+# Parked — external credentials or accounts
+NUTRI-031 parked=VPS and Kamal credentials
+NUTRI-032 parked=depends on NUTRI-031 (staging)
+NUTRI-036 parked=Stripe account and keys
+NUTRI-037 parked=Apple/Google store accounts
+NUTRI-038 parked=EAS and push credentials

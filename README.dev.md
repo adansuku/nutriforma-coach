@@ -44,3 +44,20 @@ La app se conecta sola al backend en el puerto 5002, según dónde se ejecute (m
 Para apuntar a otro servidor, define EXPO_PUBLIC_API_BASE=http://… antes de expo start.
 
 Si Metro ya estaba arrancado y cambias de rama o de código, reinícialo con --clear. Si no, puede servir código antiguo o una pantalla en blanco.
+
+3. Factoría de software (piloto automático)
+
+`bin/factory` coge los tickets de `factory/queue.txt` en orden y, por cada uno, lanza sesiones de Claude sin supervisión: build (spec → plan → código → tests → PR), una review independiente que corrige lo que bloquea, y la puerta de CI. Si todo pasa, el script mergea a master y sigue con el siguiente.
+
+bin/factory --dry-run          # ver la cola y qué ticket va después
+bin/factory --max 1            # un solo ticket
+bin/factory --only NUTRI-024   # un ticket concreto
+bin/factory                    # hasta vaciar la cola o hasta que salte un corte
+touch .factory/STOP            # parar al terminar el ticket en curso
+
+- Requisitos: `gh` autenticado, Docker en marcha (`bin/dev up -d`) y el árbol de trabajo limpio. Si hay una rama del ticket ya empezada, la factoría continúa sobre ella.
+- Cortes: para tras 2 fallos seguidos. Cada sesión tiene un límite de gasto (`FACTORY_BUDGET_USD`, 40 por defecto) y un tiempo máximo (`FACTORY_TIMEOUT_SECS`, 3 h). Si CI falla, hay como mucho 2 intentos de arreglo (`FACTORY_MAX_FIXES`).
+- Un ticket fallido se queda como PR en borrador con un comentario que explica por qué. El trabajo sin commitear se guarda en un `git stash` con nombre y se saltan los tickets que dependan de él.
+- Un ticket aparcado (necesita credenciales o un cambio destructivo de BD) se apunta en `.factory/parked`. Para reintentarlo, borra su línea de ese fichero.
+- Permisos de las sesiones: `factory/settings.json`. No pueden mergear, ni hacer push a master o force-push, ni ejecutar operaciones destructivas de BD.
+- Registro: `.factory/runs/<ticket>/` (salida de cada sesión y ficheros de resultado) y `.factory/scoreboard.tsv`. Las decisiones que no estaban documentadas van a `AUTOPILOT.md`.
