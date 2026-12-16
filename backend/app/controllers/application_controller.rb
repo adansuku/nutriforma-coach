@@ -15,7 +15,7 @@ class ApplicationController < ActionController::API
   end
 
   def unprocessable(error)
-    render json: { error: error.record.errors.full_messages.to_sentence }, status: :unprocessable_entity
+    render json: { error: error.record.errors.full_messages.to_sentence }, status: :unprocessable_content
   end
 
   def forbidden(_error)

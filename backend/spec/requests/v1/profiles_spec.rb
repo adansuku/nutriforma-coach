@@ -25,7 +25,7 @@ RSpec.describe "V1::Profiles", type: :request do
       params[:profile][:goal] = "fly"
       post "/v1/profiles", params: params, headers: headers, as: :json
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
   end
 

@@ -322,7 +322,10 @@ Devise.setup do |config|
 
   # ==> JWT (devise-jwt) — token-based auth for the mobile API
   config.jwt do |jwt|
-    jwt.secret = ENV.fetch("DEVISE_JWT_SECRET_KEY") { Rails.application.credentials.secret_key_base }
+    # Fall back to the app's secret_key_base: in production it reads
+    # SECRET_KEY_BASE or the credentials; in dev/test Rails generates a local
+    # one, so CI does not need the master key to sign tokens.
+    jwt.secret = ENV.fetch("DEVISE_JWT_SECRET_KEY") { Rails.application.secret_key_base }
     # Endpoints that dispatch (issue) a token on success
     jwt.dispatch_requests = [
       [ "POST", %r{^/v1/auth/login$} ],

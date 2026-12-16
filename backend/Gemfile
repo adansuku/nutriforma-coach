@@ -1,9 +1,6 @@
 source "https://rubygems.org"
 
-gem "rails", "~> 8.0.5"
-# Pinned below 3.x: json 3.0 drops kwargs (e.g. quirks_mode) that Rails 8.0.5.1
-# still passes to JSON.generate, breaking Serializer/render json calls.
-gem "json", "~> 2.21", ">= 2.21.2"
+gem "rails", "~> 8.1.4"
 # PostgreSQL as the database for Active Record
 gem "pg", "~> 1.1"
 # Puma web server
