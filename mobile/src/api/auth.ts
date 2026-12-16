@@ -1,11 +1,25 @@
 import { request } from './client';
 import { clearToken } from './storage';
 
+export type UserRole = 'athlete' | 'coach';
+
+export type MembershipRole = 'owner' | 'coach' | 'assistant';
+
+/** The user's role inside one organization (mirrors UserSerializer). */
+export type UserMembership = {
+  id: string;
+  organization_id: string;
+  organization_name: string;
+  role: MembershipRole;
+};
+
 export type User = {
   id: string;
   email: string;
   name: string | null;
+  role?: UserRole;
   subscription: 'free' | 'pro' | 'elite';
+  memberships?: UserMembership[];
   created_at?: string;
 };
 
