@@ -137,6 +137,44 @@ RSpec.describe "V1::OrganizationClients", type: :request do
       expect(link.reload.engine_plans).to be(true)
     end
 
+    # A null coach_id keeps the current coach, so it is not a reassignment
+    # and must not need reassign_clients (a form that sends every field).
+    it "lets the coach send a null coach_id along with engine_plans" do
+      patch "#{path}/#{link.id}", params: { engine_plans: true, coach_id: nil },
+                                  headers: auth_header_for(coach), as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(link.reload).to have_attributes(coach_id: coach.id, engine_plans: true)
+    end
+
+    it "still forbids the coach a non-null coach_id, even their own" do
+      patch "#{path}/#{link.id}", params: { coach_id: coach.id }, headers: auth_header_for(coach), as: :json
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "returns 422 when the owner reassigns to an assistant member" do
+      patch "#{path}/#{link.id}", params: { coach_id: assistant.id }, headers: auth_header_for(owner), as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["error"]).to eq("El entrenador debe ser propietario o entrenador de la organización")
+      expect(link.reload.coach_id).to eq(coach.id)
+    end
+
+    it "moves the client from the old coach's reach to the new coach's on reassign" do
+      other = create(:membership, organization: organization, role: "coach").user
+
+      patch "#{path}/#{link.id}", params: { coach_id: other.id }, headers: auth_header_for(owner), as: :json
+      expect(response).to have_http_status(:ok)
+
+      get "#{path}/#{link.id}", headers: auth_header_for(coach)
+      expect(response).to have_http_status(:not_found)
+      get path, headers: auth_header_for(other)
+      expect(response.parsed_body.pluck("id")).to eq([ link.id ])
+      get "/v1/coach", headers: auth_header_for(link.client)
+      expect(response.parsed_body.dig("coach", "coach_name")).to eq(other.name)
+    end
+
     it "lets the owner reassign to another coach" do
       other = create(:membership, organization: organization, role: "coach").user
 

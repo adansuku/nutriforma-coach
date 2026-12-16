@@ -65,6 +65,21 @@ RSpec.describe AcceptClientInvitation do
     expect(link.reload).to be_invited
   end
 
+  it "rejects the invitation when its coach was removed from the organization" do
+    link
+    organization.memberships.find_by(user_id: coach.id).destroy!
+
+    expect { accept }.to raise_error(ActiveRecord::RecordInvalid, /ya no es entrenador/)
+    expect(link.reload).to be_invited
+  end
+
+  it "rejects the invitation when its coach was demoted to assistant" do
+    link
+    organization.memberships.find_by(user_id: coach.id).update!(role: "assistant")
+
+    expect { accept }.to raise_error(ActiveRecord::RecordInvalid, /ya no es entrenador/)
+  end
+
   it "accepts again after the previous link was archived" do
     create(:coach_client, :active, :archived, client: user)
 

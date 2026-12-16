@@ -52,4 +52,17 @@ RSpec.describe AcceptInvitation do
 
     expect { accept }.to raise_error(ActiveRecord::RecordInvalid, /ya se ha usado/)
   end
+
+  it "rejects an active client of the organization (NUTRI-044)" do
+    create(:coach_client, :active, organization: organization, client: user)
+
+    expect { accept }.to raise_error(ActiveRecord::RecordInvalid, /Eres cliente de esta organización/)
+    expect(organization.memberships.exists?(user_id: user.id)).to be(false)
+  end
+
+  it "lets a former (archived) client of the organization join as a member" do
+    create(:coach_client, :active, :archived, organization: organization, client: user)
+
+    expect { accept }.to change(Membership, :count).by(1)
+  end
 end

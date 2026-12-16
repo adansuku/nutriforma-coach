@@ -143,5 +143,22 @@ RSpec.describe RegenerateWeeklyPlansJob do
       expect(profile.user.nutrition_plans.maximum(:week)).to eq(1)
       expect(profile.user.training_plans.maximum(:week)).to eq(1)
     end
+
+    it "regenerates as usual once the link is archived (unlinked or archived by the coach)" do
+      create(:coach_client, :active, :archived, client: profile.user)
+
+      described_class.perform_now(profile.user.id)
+
+      expect(profile.user.nutrition_plans.maximum(:week)).to eq(1)
+      expect(profile.user.training_plans.maximum(:week)).to eq(1)
+    end
+
+    it "regenerates as usual while an invitation to the user is only pending (only an active link counts)" do
+      create(:coach_client, email: profile.user.email)
+
+      described_class.perform_now(profile.user.id)
+
+      expect(profile.user.nutrition_plans.maximum(:week)).to eq(1)
+    end
   end
 end

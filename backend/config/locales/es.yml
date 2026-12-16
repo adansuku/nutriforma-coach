@@ -64,6 +64,7 @@ es:
               accepted: "La invitación ya se ha usado"
               email_mismatch: "La invitación es para otro email"
               already_member: "Ya eres miembro de esta organización"
+              active_client: "Eres cliente de esta organización: desvincúlate antes de unirte como miembro"
             email:
               already_member: "ya pertenece a un miembro de la organización"
         # Coach <-> client links (NUTRI-044)
@@ -79,6 +80,7 @@ es:
               already_member: "Ese email pertenece a un miembro de la organización"
               already_client: "Ese email ya es de un cliente de la organización"
               invalid_coach: "El entrenador debe ser propietario o entrenador de la organización"
+              coach_unavailable: "La persona que te invitó ya no es entrenador de esta organización"
               invalid_assistant: "La persona debe ser asistente de la organización"
               archived: "El cliente está archivado"
         coach_client_assistant:

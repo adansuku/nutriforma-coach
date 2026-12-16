@@ -73,6 +73,7 @@ en:
               accepted: "The invitation has already been used"
               email_mismatch: "The invitation was sent to a different email"
               already_member: "You are already a member of this organization"
+              active_client: "You are a client of this organization: unlink before joining as a member"
             email:
               already_member: "already belongs to a member of the organization"
         # Coach <-> client links (NUTRI-044)
@@ -88,6 +89,7 @@ en:
               already_member: "That email belongs to a member of the organization"
               already_client: "That email already belongs to a client of the organization"
               invalid_coach: "The coach must be an owner or coach of the organization"
+              coach_unavailable: "The coach who invited you is no longer a coach of this organization"
               invalid_assistant: "The person must be an assistant of the organization"
               archived: "The client is archived"
         coach_client_assistant:

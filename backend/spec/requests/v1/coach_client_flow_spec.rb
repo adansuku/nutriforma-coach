@@ -62,4 +62,43 @@ RSpec.describe "Coach ↔ client flow", type: :request do
     get "/v1/coach", headers: auth_header_for(client)
     expect(response.parsed_body.dig("coach", "coach_name")).to eq(coach_a.name)
   end
+
+  it "an existing user accepts an email invitation from their pending list" do
+    client = create(:user, email: "luis@test.com")
+    bystander = create(:user)
+    code = invite(email: "Luis@Test.com")
+
+    get "/v1/coach", headers: auth_header_for(bystander)
+    expect(response.parsed_body["pending_invitations"]).to be_empty
+
+    get "/v1/coach", headers: auth_header_for(client)
+    pending = response.parsed_body["pending_invitations"]
+    expect(pending.pluck("code")).to eq([ code ])
+
+    post "/v1/client-invitations/#{pending.first['code']}/accept", headers: auth_header_for(client), as: :json
+    expect(response).to have_http_status(:created)
+
+    get "/v1/coach", headers: auth_header_for(client)
+    expect(response.parsed_body).to include("pending_invitations" => [])
+    expect(response.parsed_body.dig("coach", "coach_name")).to eq(coach_a.name)
+    expect_only_coach_a_sees(client.id)
+  end
+
+  it "a client who unlinked can be invited and accepted again" do
+    client = create(:user, email: "luis@test.com")
+    post "/v1/client-invitations/#{invite(email: client.email)}/accept", headers: auth_header_for(client), as: :json
+    expect(response).to have_http_status(:created)
+
+    delete "/v1/coach", headers: auth_header_for(client)
+    expect(response).to have_http_status(:no_content)
+    expect(client_ids(coach_a)).to be_empty
+    get "/v1/organizations/#{organization.id}/clients", params: { status: "archived" }, headers: auth_header_for(coach_a)
+    expect(response.parsed_body.filter_map { |link| link.dig("client", "id") }).to eq([ client.id ])
+
+    post "/v1/client-invitations/#{invite(email: client.email)}/accept", headers: auth_header_for(client), as: :json
+    expect(response).to have_http_status(:created)
+
+    expect_only_coach_a_sees(client.id)
+    expect(CoachClient.where(client_id: client.id).pluck(:status)).to contain_exactly("archived", "active")
+  end
 end

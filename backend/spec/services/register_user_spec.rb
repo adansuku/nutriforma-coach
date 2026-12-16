@@ -60,7 +60,11 @@ RSpec.describe RegisterUser do
   end
 
   context "with a client invitation code (NUTRI-044)" do
-    let(:link) { create(:coach_client, email: "new@test.com") }
+    let(:coach_membership) { create(:membership, role: "coach") }
+    let(:link) do
+      create(:coach_client, email: "new@test.com",
+                            organization: coach_membership.organization, coach: coach_membership.user)
+    end
 
     it "registers an athlete who becomes the coach's client" do
       user = described_class.new(base.merge(invitation_code: link.code)).call

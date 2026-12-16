@@ -35,8 +35,9 @@ module V1
 
     def update
       authorize coach_client
-      authorize coach_client, :reassign? if client_params.key?(:coach_id)
-      # A missing or null value keeps the current one.
+      # A missing or null value keeps the current one, so only a value is a
+      # reassignment (owner only).
+      authorize coach_client, :reassign? unless client_params[:coach_id].nil?
       ManageCoachClient.new(coach_client).update!(coach_id: client_params[:coach_id]&.to_s,
                                                   engine_plans: client_params[:engine_plans])
       render_client
