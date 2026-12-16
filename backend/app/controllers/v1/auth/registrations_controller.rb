@@ -16,7 +16,7 @@ module V1
           sign_in(resource_name, resource, store: false)
           render json: { user: UserSerializer.call(resource) }, status: :created
         else
-          render json: { error: resource.errors.full_messages.to_sentence }, status: :unprocessable_entity
+          render json: { error: resource.errors.full_messages.to_sentence }, status: :unprocessable_content
         end
       end
 

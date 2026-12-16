@@ -21,7 +21,7 @@ module Backoffice
       if @exercise.save
         redirect_to backoffice_exercises_path, notice: t("backoffice.exercises.created")
       else
-        render :new, status: :unprocessable_entity
+        render :new, status: :unprocessable_content
       end
     end
 
@@ -29,7 +29,7 @@ module Backoffice
       if @exercise.update(exercise_params)
         redirect_to backoffice_exercises_path, notice: t("backoffice.exercises.updated")
       else
-        render :edit, status: :unprocessable_entity
+        render :edit, status: :unprocessable_content
       end
     end
 

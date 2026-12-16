@@ -20,6 +20,8 @@ Dejar todo listo para desplegar con un comando en cuanto haya servidor y claves.
 - Workflow de GitHub Actions `deploy.yml` manual (`workflow_dispatch`) que construye y despliega con Kamal si existen los secretos; si no, falla con un mensaje claro.
 - `docs/04-stack/despliegue.md`: qué secretos y qué servidor hacen falta (lista para el propietario).
 - Healthchecks, Sentry por ENV, logs estructurados.
+- **La imagen de producción no arranca hoy** (visto en NUTRI-068): `config/environments/production.rb` usa `solid_queue` (adaptador y `connects_to`), que no está en el Gemfile, y pisa el adaptador Sidekiq de `application.rb`. Alinearlo con Sidekiq.
+- El `Dockerfile` de producción no ejecuta `assets:precompile`: el CSS de Tailwind/Propshaft del admin no se construye.
 
 ### Fuera
 - Ejecutar el despliegue real (NUTRI-031, aparcado).

@@ -5,8 +5,11 @@
 # "Done" is read from tasks/README.md on master (row with ✅), not from here.
 # Product goal: docs/11-plataforma-entrenador/vision.md (decided 2026-12-16).
 
+# CI must be green before anything can merge
+NUTRI-068
+
 # Athlete foundations the coach platform builds on
-NUTRI-022
+NUTRI-022 after=NUTRI-068
 NUTRI-063
 NUTRI-023
 NUTRI-024

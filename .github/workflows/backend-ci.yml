@@ -63,5 +63,8 @@ jobs:
           working-directory: backend
       - name: Prepare database
         run: bin/rails db:prepare
+      - name: Build admin CSS
+        # app/assets/builds is git-ignored; the backoffice layout needs tailwind.css.
+        run: bin/rails tailwindcss:build
       - name: Run tests
         run: bundle exec rspec
