@@ -17,9 +17,13 @@ cambias su suscripción.
 
 La ficha muestra:
 
-- El nombre, el email y la suscripción actual.
+- El nombre, el email, la suscripción actual y el tipo de cuenta: **Atleta** o
+  **Entrenador**.
 - **Perfil**: objetivo, deporte, nivel, días por semana, minutos por sesión y
   material. Si aún no lo ha rellenado, lo indica.
+- **Organizaciones**: los negocios de entrenador a los que pertenece y su rol en
+  cada uno (ver [Organizaciones](organizaciones.md)). Un atleta no suele tener
+  ninguna.
 - **Últimos check-ins**: semana, peso, energía, hambre y adherencia.
 
 ![Ficha de un usuario y su suscripción](../img/staff-usuario-desktop.png)

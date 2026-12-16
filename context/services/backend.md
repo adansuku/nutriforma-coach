@@ -7,7 +7,13 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
 ## Public endpoints — mobile API (`/v1`, JWT bearer)
 - `POST /v1/auth/register` · `POST /v1/auth/login` · `DELETE /v1/auth/logout` → `{ user }`
   (token issued/refreshed in the `Authorization` response header, devise-jwt)
-- `GET /v1/users/me` → `User`
+  NUTRI-043: register accepts `role` (`athlete`|`coach`, anything else 422),
+  `organization_name` and `invitation_token` (`RegisterUser`, one transaction:
+  a coach gets a one-person org as owner; a token accepts the invitation).
+  `DELETE /v1/auth/register` (Devise account deletion) → 422 while the user
+  is the last owner of an organization (handover decided in NUTRI-034)
+- `GET /v1/users/me` → `User` (NUTRI-043: adds `role` and
+  `memberships: [{ id, organization_id, organization_name, role }]`)
 - `POST|GET|PATCH /v1/profiles` · `GET /v1/profiles/me` → `Profile`
   (`PATCH` enqueues `RegenerateWeeklyPlansJob` with `reason:
   "profile_changed"` when a plan already exists, NUTRI-021 — not `POST`,
@@ -56,6 +62,15 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   domain objects) · `GET /v1/checkins/prepare` (`workouts_done` = distinct
   days with a `session` completion of the latest training plan, NUTRI-024)
 - `GET|POST /v1/measurements` · `GET /v1/progress`
+- Coach platform (NUTRI-043): `GET /v1/organizations` · `GET|PATCH
+  /v1/organizations/:id` (PATCH owner) · `GET|PATCH|DELETE
+  /v1/organizations/:organization_id/memberships[/:id]` (list any member;
+  change role/remove owner only, 422 on the last owner) · `GET|POST|DELETE
+  /v1/organizations/:organization_id/invitations[/:id]` (owner;
+  `OrganizationInvitationsController`, returns the token, no email yet) ·
+  public `GET /v1/invitations/:token` (preview, no token) · `POST
+  /v1/invitations/:token/accept` (201 `{ membership, organization }`).
+  Non-member → 404, member without permission → 403
 - `GET /up` — health check
 
 ## Admin panel (`/admin`, session auth, `Backoffice::` namespace)
@@ -63,7 +78,11 @@ Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscrip
 — superadmin only, see Authorization) · `ai_review` · `search` (NUTRI-020,
 `GET /admin/search?q=`, `BackofficeSearchQuery` in `app/queries/` —
 accent-insensitive `ILIKE` via the `unaccent` extension, grouped results:
-published recipes/exercises, all foods, users by name/email). Recipe/exercise
+published recipes/exercises, all foods, users by name/email). Organizations
+(NUTRI-043, read-only): `GET /admin/organizations[?q=]`
+(`BackofficeOrganizationsQuery`: member count + first owner email in one
+query) and `/admin/organizations/:id` (members, pending invitations, never
+the token); the user page shows the account role and an Organizations card. Recipe/exercise
 forms carry `image_url` + `image_origin` + `image_credit` and a 16:9 preview
 (placeholder SVG when empty). Exercises (NUTRI-049): the sport select and
 the sport filter chips are built from `Sport.active.ordered` (10 sports, no
@@ -82,7 +101,8 @@ All user-visible view/controller strings go through `I18n.t` under the
 - `ApplicationPolicy` base (deny-by-default) + one policy per user-owned
   resource: `Profile`, `Injury`, `Goal`, `Phase`, `Checkin`, `Measurement`,
   `TrainingPlan`, `NutritionPlan`, `Session`, `SessionExercise`, `Meal`, `Substitution`,
-  `Adjustment`, `Admin`. Ownership check is `record.user_id == user.id` or
+  `Adjustment`, `Admin`, plus `Organization`, `Membership`, `Invitation`
+  (NUTRI-043). Ownership check is `record.user_id == user.id` or
   via the owning association (`injury.profile.user_id`,
   `goal.profile.user_id`, `phase.goal.profile.user_id`,
   `session_exercise.session.training_plan.user_id`, `meal.nutrition_plan.user_id`).
@@ -102,6 +122,15 @@ All user-visible view/controller strings go through `I18n.t` under the
 - `Backoffice::BaseController` needed its own `Pundit::Authorization` +
   `pundit_user` override (→ `current_admin`) — it inherits `WebController`,
   not `ApplicationController`, so it didn't have Pundit wired at all before.
+- Organization policies (NUTRI-043) inherit `OrganizationScopedPolicy`: it
+  resolves the user's membership role and asks
+  `Organizations::PermissionMatrix` (`app/domain/organizations/`, PORO,
+  9 actions × owner/coach/assistant/athlete, provisional) — permissions are
+  changed in the matrix, never in a policy. See
+  `context/decisions/permission-matrix-single-poro.md`. Controllers scope to
+  `current_user.organizations`/`memberships` first (404), then authorize (403).
+  The generic 404 body is localized (`errors.not_found`), never the raw
+  exception message.
 - Role gate: `Admin#role` is `"superadmin"`/`"operator"` (English in the DB,
   despite Spanish "operador" in prose docs). Only
   `Backoffice::UsersController#subscription` is superadmin-gated today —
@@ -109,6 +138,14 @@ All user-visible view/controller strings go through `I18n.t` under the
   documented restriction there).
 
 ## Key domain objects
+- Coach platform (NUTRI-043): `User#role` (`athlete`|`coach`, account type);
+  `Organization`; `Membership` (`owner`|`coach`|`assistant`, unique per
+  org+user, ≥1 owner kept by `ManageMembership`); `Invitation`
+  (`coach`|`assistant`, `has_secure_token`, 7-day TTL, status computed:
+  pending/accepted/revoked/expired, one pending per org+email). Services:
+  `RegisterUser`, `CreateOrganization`, `InviteMember`, `AcceptInvitation`
+  (email must match, user becomes `coach`), `ManageMembership`. Not yet:
+  `coach_clients`, client invitations, invitation emails.
 - `Rules::AdjustmentEngine` — pure PORO, evaluates check-in rules **R1–R11**
   and picks the governing adjustment. Meta-rules: at most one calorie
   adjustment, capped at ±`max_calorie_adjust_pct`; volume never increases
@@ -195,7 +232,7 @@ All user-visible view/controller strings go through `I18n.t` under the
 - PostgreSQL tables: users, admins, profiles, injuries, goals, phases, sports, exercises,
   foods, recipes, recipe_foods, training_plans, sessions, session_exercises,
   nutrition_plans, meals, checkins, adjustments, measurements, substitutions,
-  completions
+  completions, organizations, memberships, invitations
 - Redis + Sidekiq (background jobs) · Stripe (payments) · Sentry (errors)
 
 ## Catalog seed (`lib/tasks/catalog.rake`)

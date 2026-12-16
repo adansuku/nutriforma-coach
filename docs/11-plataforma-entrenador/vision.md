@@ -49,6 +49,11 @@ Matriz de permisos *(default)*:
 Implementación: Pundit con scopes por organización y por relación entrenador↔cliente.
 Un acceso a datos de otra organización devuelve **404**, igual que hoy entre
 usuarios (`context/decisions/pundit-scope-first-then-authorize.md`).
+Hecho en NUTRI-043: la matriz vive en un único PORO,
+`Organizations::PermissionMatrix` (`context/decisions/permission-matrix-single-poro.md`),
+que leen las policies; ya se aplican las celdas de gestión de miembros y de la
+organización. Un miembro sin permiso recibe **403**. Las demás celdas se
+aplicarán cuando existan sus endpoints.
 
 ## Modelo de datos (todo aditivo)
 
@@ -57,6 +62,11 @@ usuarios (`context/decisions/pundit-scope-first-then-authorize.md`).
 - `organizations`, `memberships(user, organization, role)` y
   `coach_clients(organization, coach, client, status)`, más `invitations`
   (token, email, rol, caducidad) para miembros y clientes.
+  Hecho en NUTRI-043: `users.role`, `organizations`, `memberships` e
+  `invitations` de **miembros** (`coach` y `assistant`, caducan a los 7 días). El
+  registro con `role: coach` crea la organización de una persona. Siguen
+  pendientes `coach_clients` (relación entrenador↔cliente), las invitaciones de
+  **clientes** y el envío de la invitación por email.
 - **Biblioteca**: `exercises`, `recipes` y `foods` ganan `organization_id` nullable.
   `NULL` es el catálogo global del staff; con valor, es contenido privado de esa
   organización. El generador del atleta en solitario solo usa el global publicado.

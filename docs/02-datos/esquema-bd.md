@@ -12,6 +12,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 4. **Nutrición** — `NUTRITION_PLAN`, `MEAL`
 5. **Seguimiento** — `CHECKIN`, `ADJUSTMENT`, `MEASUREMENT`, `SUBSTITUTION`, `COMPLETION`
 6. **Administración** — `ADMIN` (superadmin/staff interno; ver §Administración)
+7. **Plataforma del entrenador** (MVP 4, NUTRI-043) — `ORGANIZATION`, `MEMBERSHIP`, `INVITATION`
 
 ## Relaciones
 
@@ -29,6 +30,9 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 - `CHECKIN` 1—0..1 `ADJUSTMENT`
 - `SUBSTITUTION` N—1 `USER` (evento de sustitución de ejercicio o comida)
 - `COMPLETION` N—1 `USER` (evento de "marcar como hecho" un ejercicio, una sesión o una comida; sin FK a la fila del plan)
+- `ORGANIZATION` N—N `USER` (a través de `MEMBERSHIP`, con rol `owner` / `coach` / `assistant`; una membresía por usuario y organización)
+- `ORGANIZATION` 1—N `INVITATION`
+- `INVITATION` N—1 `USER` como `invited_by` (quien invita) y N—0..1 `USER` como `accepted_by` (quien la aceptó)
 
 ## Entidades
 
@@ -40,6 +44,7 @@ Cuenta y acceso. Separada del perfil a propósito: el perfil evoluciona sin toca
 | id | uuid | PK |
 | email | string | único |
 | name | string | |
+| role | string | athlete / coach, not null, default athlete, con índice (NUTRI-043). Tipo de cuenta: `coach` es una cuenta profesional (se registró como entrenador o aceptó una invitación). Los roles dentro de un negocio viven en `MEMBERSHIP` |
 | subscription | string | free / pro / elite |
 | created_at | timestamp | |
 
@@ -353,6 +358,51 @@ Evento de cumplimiento (NUTRI-024): el usuario marca como hecho un ejercicio, un
 
 Reglas de sesión: marcar el último ejercicio pendiente crea la `COMPLETION` de la sesión con `source: auto`; desmarcar un ejercicio solo borra la de la sesión si era `auto` (una sesión marcada a mano sigue hecha); marcar la sesión a mano no marca sus ejercicios. El snapshot de macros es histórico estable; el "consumido del día" que ve el usuario se calcula sobre la receta **vigente** de las comidas marcadas del plan actual.
 
+### ORGANIZATION
+Negocio del entrenador (NUTRI-043). Un entrenador autónomo es una organización de una persona (se crea al registrarse con `role: coach`); un club o estudio tiene varios miembros. Ver `11-plataforma-entrenador/vision.md`.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| name | string | not null, máx. 120 caracteres. Por defecto «Organización de <nombre o email>». Búsqueda sin acentos ni mayúsculas (`unaccent`) en el backoffice |
+| created_at / updated_at | timestamptz | |
+
+### MEMBERSHIP
+Rol de un usuario dentro de una organización (NUTRI-043). Qué puede hacer cada rol **no** está en la tabla sino en la matriz de permisos `Organizations::PermissionMatrix` (PORO; `context/decisions/permission-matrix-single-poro.md`).
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| organization_id | uuid | FK → ORGANIZATION, not null |
+| user_id | uuid | FK → USER, not null |
+| role | string | owner / coach / assistant, not null |
+| created_at / updated_at | timestamptz | |
+
+Índices: único `[organization_id, user_id]` (un usuario es miembro una sola vez) y `[user_id]`.
+
+Reglas: una organización conserva siempre al menos un `owner` (no se puede degradar ni quitar al último, error 422). Quitar a un miembro **borra** su fila de membresía; la cuenta `USER` sigue intacta.
+
+### INVITATION
+Invitación para entrar en una organización como `coach` o `assistant` (NUTRI-043). El `token` es el secreto con el que se acepta. La fila se conserva después de aceptarla o revocarla, como histórico. Las invitaciones de **clientes** (`coach_clients`) son un ticket posterior.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| organization_id | uuid | FK → ORGANIZATION, not null |
+| invited_by_id | uuid | FK → USER, not null (quien invita, un `owner`) |
+| email | string | not null, normalizado a minúsculas |
+| role | string | coach / assistant, not null |
+| token | string | not null, único (`has_secure_token`) |
+| expires_at | timestamptz | not null, alta + 7 días |
+| accepted_at | timestamptz | nulo mientras no se acepta |
+| accepted_by_id | uuid | FK → USER, nulo mientras no se acepta |
+| revoked_at | timestamptz | nulo salvo si el owner la revoca (o la sustituye una invitación nueva al mismo email) |
+| created_at / updated_at | timestamptz | |
+
+Índices: único `[token]`, `[organization_id, email]`, `[invited_by_id]`, `[accepted_by_id]`.
+
+Estado (calculado, no es columna): `accepted` si `accepted_at`, `revoked` si `revoked_at`, `expired` si `expires_at` ya pasó, y si no `pending`. Solo hay **una pendiente por organización y email**: invitar de nuevo revoca la anterior. Aceptar exige que el email del usuario coincida (sin distinguir mayúsculas) y pasa su `USER.role` a `coach`.
+
 ### ADMIN
 Cuenta de staff interno (superadmin/operador). Separada de `USER` (usuarios finales de la app). Da acceso al panel de administración web (ver §Administración).
 
@@ -361,7 +411,7 @@ Cuenta de staff interno (superadmin/operador). Separada de `USER` (usuarios fina
 | id | uuid | PK |
 | email | string | único |
 | name | string | |
-| role | string | superadmin / operator / (futuro: trainer en MVP 4) |
+| role | string | superadmin / operator. Los entrenadores **no** son `ADMIN`: son `USER` con `role: coach` y membresías (NUTRI-043) |
 | created_at | timestamptz | |
 
 ## Administración
@@ -372,11 +422,12 @@ El backend necesita un **panel de administración web interno desde el MVP 1** �
 - **Suscripciones:** ver/cambiar `USER.subscription`, gestionar altas/bajas, incidencias de pago (Stripe).
 - **Soporte:** consultar perfil, planes, check-ins y `SUBSTITUTION` de un usuario para dar soporte.
 - **Superadmin:** gestión de cuentas `ADMIN`.
+- **Organizaciones** (NUTRI-043, solo lectura): listado en `/admin/organizations` con búsqueda por nombre, número de miembros, email del primer owner y fecha de alta; ficha `/admin/organizations/{id}` con los miembros (nombre con enlace a su ficha de usuario, email y rol) y las invitaciones pendientes (email, rol, quién invitó y caducidad; **nunca el token**). La ficha de usuario muestra su tipo de cuenta (`USER.role`) y una tarjeta con sus organizaciones y su rol en cada una.
 
-Implementación (Rails): un panel propio `Backoffice::` en ERB + Tailwind sobre los modelos, protegido por autenticación de `ADMIN` (se evaluaron ActiveAdmin / Avo / Administrate y se descartaron: el panel es pequeño y el sistema visual es propio). Es CRUD web casi gratuito en Rails. El **panel de entrenador del MVP 4** (clientes ELITE, revisión y ajuste supervisado) se construirá sobre estas mismas tablas ampliando roles.
+Implementación (Rails): un panel propio `Backoffice::` en ERB + Tailwind sobre los modelos, protegido por autenticación de `ADMIN` (se evaluaron ActiveAdmin / Avo / Administrate y se descartaron: el panel es pequeño y el sistema visual es propio). Es CRUD web casi gratuito en Rails. El **panel de entrenador del MVP 4** se construye sobre estas mismas tablas con `USER.role`, `ORGANIZATION` y `MEMBERSHIP` (NUTRI-043), no ampliando `ADMIN`.
 
 ## Notas para fases siguientes
 
 - MVP 2 (Hyrox, CrossFit): los deportes ya existen en `SPORT` (NUTRI-049); MVP 2 añade su metodología al motor y marca `engine_supported`.
 - MVP 3 (IA): el histórico de `CHECKIN`, `ADJUSTMENT`, `SUBSTITUTION` y `COMPLETION` alimenta el motor de aprendizaje (la sustitución es señal de preferencia; el cumplimiento, de adherencia).
-- MVP 4 (panel de entrenador): amplía el rol de `ADMIN` y se apoya en estas mismas tablas.
+- MVP 4 (panel de entrenador): organizaciones, membresías e invitaciones de miembros ya existen (NUTRI-043). Faltan `coach_clients` (relación entrenador↔cliente) e invitaciones de clientes, la biblioteca por organización y los bloques (ver `11-plataforma-entrenador/vision.md`).
