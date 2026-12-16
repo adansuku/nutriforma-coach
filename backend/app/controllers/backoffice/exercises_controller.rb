@@ -48,16 +48,19 @@ module Backoffice
       case @filter
       when "published" then Exercise.published
       when "draft" then Exercise.draft
-      when "trail", "road", "strength" then Exercise.where(sport: @filter)
+      when *Sport.keys then Exercise.where(sport: @filter)
       else Exercise.all
       end
     end
 
+    # `metrics` comes from checkboxes, whose hidden field sends a blank value.
     def exercise_params
-      params.require(:exercise).permit(
+      permitted = params.require(:exercise).permit(
         :name, :type, :muscle_group, :equipment, :sport, :level,
-        :video_url, :image_url, :image_origin, :image_credit, :status
+        :video_url, :image_url, :image_origin, :image_credit, :status, metrics: []
       )
+      permitted[:metrics] = permitted[:metrics].compact_blank if permitted.key?(:metrics)
+      permitted
     end
   end
 end

@@ -53,15 +53,13 @@
         <%= f.label :type, t("backoffice.exercises.form.type"), class: label %>
         <%= f.select :type, [[t("backoffice.exercises.form.type_strength"),"strength"],
                               [t("backoffice.exercises.form.type_cardio"),"cardio"],
-                              [t("backoffice.exercises.form.type_mobility"),"mobility"]],
+                              [t("backoffice.exercises.form.type_mobility"),"mobility"],
+                              [t("backoffice.exercises.form.type_technique"),"technique"]],
               { include_blank: t("backoffice.shared.none") }, class: field, style: si %>
       </div>
       <div class="<%= wrap %>">
         <%= f.label :sport, t("backoffice.exercises.form.sport"), class: label %>
-        <%= f.select :sport, [[t("backoffice.exercises.form.sport_trail"),"trail"],
-                               [t("backoffice.exercises.form.sport_road"),"road"],
-                               [t("backoffice.exercises.form.sport_strength"),"strength"],
-                               [t("backoffice.exercises.form.sport_general"),"general"]],
+        <%= f.select :sport, Sport.active.ordered.map { |sport| [sport.name, sport.key] },
               { include_blank: t("backoffice.shared.none") }, class: field, style: si %>
       </div>
       <div class="<%= wrap %>">
@@ -82,6 +80,15 @@
       <%= f.label :muscle_group, t("backoffice.exercises.form.muscle_group"), class: label %>
       <%= f.text_field :muscle_group, class: field, style: si, placeholder: t("backoffice.exercises.form.muscle_group_placeholder") %>
     </div>
+    <fieldset class="<%= wrap %> mt-4">
+      <legend class="<%= label %> mb-1.5"><%= t("backoffice.exercises.form.metrics") %></legend>
+      <p class="text-[12.5px] mb-1.5" style="color: var(--color-ink-muted)"><%= t("backoffice.exercises.form.metrics_hint") %></p>
+      <div class="flex gap-2 flex-wrap">
+        <%= f.collection_check_boxes :metrics, Sport::METRICS, :itself, ->(metric) { t("sports.metrics.#{metric}") } do |b| %>
+          <%= b.label(class: "chip chip-check") { b.check_box(class: "sr-only") + b.text } %>
+        <% end %>
+      </div>
+    </fieldset>
   </div>
 
   <div class="<%= card %>" style="<%= card_sh %>">

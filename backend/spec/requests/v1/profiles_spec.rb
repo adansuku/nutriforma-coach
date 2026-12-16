@@ -27,6 +27,22 @@ RSpec.describe "V1::Profiles", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
     end
+
+    it "accepts a catalog sport the engine doesn't plan, like boxing (NUTRI-049)" do
+      params[:profile][:sport] = "boxing"
+      post "/v1/profiles", params: params, headers: headers, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body["sport"]).to eq("boxing")
+    end
+
+    it "rejects a sport that is not in the catalog (422)" do
+      params[:profile][:sport] = "quidditch"
+      post "/v1/profiles", params: params, headers: headers, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["error"]).to include("Deporte")
+    end
   end
 
   describe "GET /v1/profiles/me" do

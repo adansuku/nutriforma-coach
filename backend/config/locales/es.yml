@@ -11,9 +11,14 @@ es:
       profile:
         diet_prefs: "Dieta"
         allergies: "Alergias"
+        sport: "Deporte"
+      exercise:
+        sport: "Deporte"
+        metrics: "Métricas"
     errors:
       messages:
         invalid_url: "debe ser una URL https válida"
+        unknown_values: "incluye valores no admitidos: %{value}"
       models:
         goal:
           attributes:
@@ -38,6 +43,55 @@ es:
       r11: "Has indicado una molestia nueva: en tu próximo plan quitaremos los ejercicios que puedan afectar a esa zona y añadiremos movilidad."
       r11_persistent: "Llevas varias semanas con esta molestia: en tu próximo plan seguimos evitando los ejercicios de esa zona. Como no termina de resolverse, te recomendamos consultar a un profesional."
       taper_volume_capped: "Estás en la fase final (taper) antes de tu objetivo: mantenemos el volumen bajo aunque la señal de esta semana apuntara a subirlo."
+  # Sports catalog (NUTRI-049): display names and labels for config/sports.yml.
+  sports:
+    names:
+      trail: "Trail"
+      road: "Running"
+      strength: "Fuerza"
+      boxing: "Boxeo"
+      padel: "Pádel"
+      hyrox: "Hyrox"
+      crossfit: "CrossFit"
+      cycling: "Ciclismo"
+      swimming: "Natación"
+      general: "General"
+    session_types:
+      run: "Rodaje"
+      run_quality: "Calidad"
+      long_run: "Tirada larga"
+      hill_repeats: "Cuestas"
+      strength: "Fuerza"
+      mobility: "Movilidad"
+      technique: "Técnica"
+      bag_work: "Saco"
+      sparring: "Sparring"
+      conditioning: "Acondicionamiento"
+      match: "Partido"
+      simulation: "Simulación"
+      wod: "WOD"
+      ride: "Salida en bici"
+      intervals: "Intervalos"
+      long_ride: "Salida larga"
+      swim: "Nado"
+      recovery: "Recuperación"
+    metrics:
+      sets: "Series"
+      reps: "Repeticiones"
+      weight_kg: "Peso (kg)"
+      rir: "RIR"
+      rpe: "RPE"
+      rounds: "Asaltos / rondas"
+      work_seconds: "Trabajo (s)"
+      rest_seconds: "Descanso (s)"
+      duration_minutes: "Duración (min)"
+      distance_m: "Distancia (m)"
+      elevation_gain_m: "Desnivel (m)"
+      pace: "Ritmo"
+      heart_rate_zone: "Zona de pulso"
+      power_watts: "Potencia (W)"
+  training_plans:
+    unsupported_sport: "Todavía no generamos planes de entreno automáticos para %{sport}. Tu entrenador puede planificarlo por ti."
   goals:
     viability:
       insufficient_time: "El plazo hasta tu fecha objetivo es más corto de lo recomendado para este tipo de prueba: te preparamos para terminarla, no para tu mejor marca. Si quieres buscar tu mejor rendimiento, valora mover la fecha o elegir una prueba intermedia."
@@ -204,9 +258,6 @@ es:
         all: "Todos"
         published: "Publicados"
         draft: "Borradores"
-        trail: "Trail"
-        road: "Asfalto"
-        strength: "Fuerza"
       form:
         name: "Nombre"
         name_placeholder: "p. ej. Sentadilla goblet"
@@ -221,11 +272,10 @@ es:
         type_strength: "Fuerza"
         type_cardio: "Cardio"
         type_mobility: "Movilidad"
+        type_technique: "Técnica"
         sport: "Deporte"
-        sport_trail: "Trail"
-        sport_road: "Asfalto"
-        sport_strength: "Fuerza"
-        sport_general: "General"
+        metrics: "Métricas de prescripción"
+        metrics_hint: "Cómo se pauta el ejercicio. Solo las que admite su deporte."
         level: "Nivel"
         level_beginner: "Principiante"
         level_intermediate: "Intermedio"

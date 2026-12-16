@@ -18,6 +18,10 @@
 #   only affects the training plan (muscle-group exclusion); a profile
 #   change can affect both.
 #
+# NUTRI-049: a profile whose sport the engine can't plan (boxing, padel…)
+# gets its nutrition regenerated but no training plan — skipped quietly, not
+# raised, so Sidekiq doesn't retry an event that can never succeed.
+#
 # Idempotent: both generators `find_or_initialize_by(week:)`, and the target
 # week itself is derived from stable data (the triggering checkin's `week`,
 # or the current max plan week), never from a value this job's own prior
@@ -45,16 +49,22 @@ class RegenerateWeeklyPlansJob < ApplicationJob
     adjustment = checkin&.adjustment
 
     GenerateNutritionPlan.new(user, week: target_week, delta_kcal_pct: delta_kcal_pct(adjustment)).call
-    GenerateTrainingPlan.new(user, week: target_week, delta_volume_pct: delta_volume_pct(adjustment)).call
+    generate_training(user, week: target_week, delta_volume_pct: delta_volume_pct(adjustment))
   end
 
   def regenerate_current_training_plan(user)
-    GenerateTrainingPlan.new(user, week: current_training_week(user)).call
+    generate_training(user, week: current_training_week(user))
   end
 
   def regenerate_current_week(user)
     GenerateNutritionPlan.new(user, week: current_nutrition_week(user)).call
-    GenerateTrainingPlan.new(user, week: current_training_week(user)).call
+    generate_training(user, week: current_training_week(user))
+  end
+
+  def generate_training(user, **options)
+    return unless GenerateTrainingPlan.supports?(user.profile)
+
+    GenerateTrainingPlan.new(user, **options).call
   end
 
   # Regenerating "in place" means the active week if one exists, or the
