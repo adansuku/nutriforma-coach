@@ -11,6 +11,10 @@ es:
           attributes:
             target_date:
               not_future: "debe ser una fecha futura"
+        meal:
+          attributes:
+            recipe_id:
+              forbidden_by_diet_or_allergy: "no está permitida por tu dieta o alergias declaradas"
   rules:
     adjustments:
       r1: "Tu peso se ha estancado y estás cumpliendo bien: bajamos un poco las calorías."

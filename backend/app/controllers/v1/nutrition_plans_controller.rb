@@ -21,8 +21,15 @@ module V1
 
     def generate
       authorize current_user, :generate?, policy_class: NutritionPlanPolicy
-      plan = GenerateNutritionPlan.new(current_user, week: params[:week]).call
-      render json: NutritionPlanSerializer.detail(plan), status: :created
+      generator = GenerateNutritionPlan.new(current_user, week: params[:week])
+      plan = generator.call
+      # unfilled_meals (NUTRI-022): slots the diet/allergy filter left
+      # without an eligible recipe — surfaced instead of silently filling
+      # them with something forbidden.
+      body = NutritionPlanSerializer.detail(plan).merge(
+        unfilled_meals: generator.unfilled_meals.map { |m| { day: m.day, type: m.type } }
+      )
+      render json: body, status: :created
     end
   end
 end

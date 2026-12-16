@@ -6,9 +6,14 @@ module Rules
   # dietary tags. Pure Ruby — receives candidate recipes as plain data, returns
   # a plan structure. The service layer persists it. See motor-reglas.md §2.
   #
-  # A `recipe` candidate responds to: id, kcal, tags (array).
+  # A `recipe` candidate responds to: id, kcal, tags (array). The caller is
+  # responsible for pre-filtering candidates (e.g. by diet/allergies,
+  # NUTRI-022) — this builder is blind to *why* a slot has no eligible
+  # candidate, it just records that it couldn't fill one rather than
+  # serving something it wasn't given to choose from.
   PlannedMeal = Data.define(:day, :type, :recipe_id)
-  NutritionPlanDraft = Data.define(:target_kcal, :protein_g, :carbs_g, :fat_g, :meals)
+  UnfilledMeal = Data.define(:day, :type)
+  NutritionPlanDraft = Data.define(:target_kcal, :protein_g, :carbs_g, :fat_g, :meals, :unfilled_meals)
 
   class NutritionPlanBuilder
     MEAL_SLOTS = %w[breakfast lunch dinner snack].freeze
@@ -23,13 +28,14 @@ module Rules
     end
 
     def call
-      meals = DAYS.flat_map { |day| meals_for_day(day) }.compact
+      planned, unfilled = DAYS.flat_map { |day| meals_for_day(day) }.partition { |m| m.is_a?(PlannedMeal) }
       NutritionPlanDraft.new(
         target_kcal: @targets.kcal,
         protein_g: @targets.protein_g,
         carbs_g: @targets.carbs_g,
         fat_g: @targets.fat_g,
-        meals:
+        meals: planned,
+        unfilled_meals: unfilled
       )
     end
 
@@ -39,7 +45,7 @@ module Rules
       MEAL_SLOTS.map do |slot|
         target = @targets.kcal * SLOT_SHARE[slot]
         recipe = closest_recipe(target)
-        next if recipe.nil?
+        next UnfilledMeal.new(day:, type: slot) if recipe.nil?
 
         PlannedMeal.new(day:, type: slot, recipe_id: recipe.id)
       end

@@ -9,18 +9,30 @@
 # context/decisions/incremental-weekly-adjustment.md. Defaults to 0.0 (no
 # adjustment), which keeps today's from-scratch behavior when there's no
 # prior plan.
+#
+# NUTRI-022: candidates are filtered by the profile's diet_prefs/allergies
+# (Rules::RecipeFilter) before the builder picks among them — a slot with
+# no eligible candidate is skipped rather than filled with something
+# forbidden. `#call` keeps returning the persisted plan (unchanged
+# contract for existing callers); `#unfilled_meals` is readable after
+# `#call` for the caller that wants to report the gaps (empty when the
+# profile has no restrictions, or every slot was covered).
 class GenerateNutritionPlan
+  attr_reader :unfilled_meals
+
   def initialize(user, week: nil, delta_kcal_pct: 0.0, config: Rules::Config.default)
     @user = user
     @week = week
     @delta_kcal_pct = delta_kcal_pct
     @config = config
+    @unfilled_meals = []
   end
 
   def call
     athlete = BuildAthlete.new(profile, config: @config).call
     targets = macro_targets(athlete)
     draft = Rules::NutritionPlanBuilder.new(targets, recipe_candidates, config: @config).call
+    @unfilled_meals = draft.unfilled_meals
 
     persist(draft)
   end
@@ -44,9 +56,11 @@ class GenerateNutritionPlan
     @previous_plan ||= @user.nutrition_plans.where(week: ...next_week).order(:week).last
   end
 
-  # Published recipes as plain candidates for the builder.
+  # Published recipes eligible for the profile's diet/allergies, as plain
+  # candidates for the builder.
   def recipe_candidates
-    Recipe.published.select(:id, :kcal, :tags)
+    filter = Rules::RecipeFilter.new(diet_prefs: profile.diet_prefs, allergies: profile.allergies)
+    Recipe.published.with_allergens.select { |r| filter.eligible?(r) }
   end
 
   # `find_or_initialize_by` (not `create!`): a retried job or a duplicate

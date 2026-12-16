@@ -31,6 +31,23 @@ RSpec.describe "V1 plans", type: :request do
       expect(response.parsed_body["target_kcal"]).to be_positive
       expect(response.parsed_body["meals"]).to be_present
     end
+
+    it "includes an empty unfilled_meals when the profile has no diet/allergy restrictions" do
+      post "/v1/nutrition-plans/generate", headers: headers, as: :json
+
+      expect(response.parsed_body["unfilled_meals"]).to eq([])
+    end
+
+    it "reports unfilled_meals (NUTRI-022) when the diet/allergy filter leaves slots uncovered" do
+      user.profile.update!(diet_prefs: %w[vegan])
+      allow(Recipe).to receive(:published).and_return(Recipe.none)
+
+      post "/v1/nutrition-plans/generate", headers: headers, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body["unfilled_meals"]).not_to be_empty
+      expect(response.parsed_body["unfilled_meals"].first).to include("day", "type")
+    end
   end
 
   describe "GET /v1/training-plans" do

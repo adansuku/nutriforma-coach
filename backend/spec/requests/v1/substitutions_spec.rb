@@ -65,6 +65,21 @@ RSpec.describe "V1 substitutions", type: :request do
       expect(sub.new_id).to eq(replacement.id)
     end
 
+    it "rejects a replacement that violates the user's declared allergies (NUTRI-022)" do
+      create(:profile, user: user, allergies: %w[frutos_secos])
+      plan = create(:nutrition_plan, user: user)
+      meal = create(:meal, nutrition_plan: plan, recipe: create(:recipe))
+      almonds = create(:food, allergens: %w[frutos_secos])
+      forbidden_recipe = create(:recipe)
+      create(:recipe_food, recipe: forbidden_recipe, food: almonds)
+
+      post "/v1/meals/#{meal.id}/substitute",
+           params: { recipe_id: forbidden_recipe.id }, headers: headers, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(meal.reload.recipe_id).not_to eq(forbidden_recipe.id)
+    end
+
     it "does not allow user_a to substitute a meal in user_b's plan" do
       user_a = user
       user_b = create(:user)
