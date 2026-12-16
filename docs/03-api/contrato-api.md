@@ -706,8 +706,10 @@ Query:   ?status=invited,active   (por defecto invited+active; admite archived.
 #### POST /organizations/{organization_id}/clients
 Invita a un cliente. `owner` y `coach`. El entrenador es quien invita, salvo
 que el `owner` indique otro con `coach_id` (debe ser `owner` o `coach` de la
-organización). Si ya había una invitación abierta para el mismo email en esta
-organización, se archiva y queda solo la nueva.
+organización). Si ya había una invitación abierta para el mismo email, se
+archiva y queda solo la nueva: la del propio entrenador, o cualquiera de la
+organización si invita el `owner`. Un `coach` nunca anula la invitación de un
+compañero.
 ```
 Body:    { "email": "luis@ejemplo.com",   (opcional; sin email, invitación solo por código)
            "coach_id": "uuid" }           (opcional; distinto de mí → solo owner)

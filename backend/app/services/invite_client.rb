@@ -5,8 +5,10 @@
 # email may accept it; without one, anyone holding the code. No email is
 # sent (NUTRI-059). The coach is the inviter unless `coach_id` names another
 # owner/coach member (the controller only lets the owner do that). One
-# pending invitation per organization and email: re-inviting revokes the
-# previous one. Raises ActiveRecord::RecordInvalid (→ 422) on an invalid
+# pending invitation per coach and email: re-inviting revokes the previous
+# one. Only invitations the inviter could archive themselves are revoked
+# (assign_plans reach): the owner's re-invite replaces any, a coach's only
+# their own, so a coach can't silently cancel a colleague's invitation. Raises ActiveRecord::RecordInvalid (→ 422) on an invalid
 # email, an email of a member or of a current client, or a wrong coach.
 class InviteClient
   def initialize(organization:, invited_by:, email: nil, coach_id: nil)
@@ -41,8 +43,19 @@ class InviteClient
     link.reject!(:already_member) if user && @organization.memberships.exists?(user_id: user.id)
     link.reject!(:already_client) if user && @organization.coach_clients.active.exists?(client_id: user.id)
 
+    revoke_previous!(link)
+  end
+
+  def revoke_previous!(link)
+    previous = @organization.coach_clients.pending.where(email: link.email)
+    previous = previous.where(coach_id: @invited_by.id) unless inviter_reach == :all
+
     now = Time.current
-    @organization.coach_clients.pending.where(email: link.email)
-                 .update_all(status: "archived", archived_at: now, updated_at: now)
+    previous.update_all(status: "archived", archived_at: now, updated_at: now)
+  end
+
+  def inviter_reach
+    role = @organization.memberships.find_by(user_id: @invited_by.id)&.role
+    Organizations::PermissionMatrix.scope_for(role, :assign_plans)
   end
 end

@@ -27,5 +27,5 @@ Backend first (schema → matrix/policies → services → API → engine gate),
 - [x] 4. Org clients API + client API (`/coach`, `/client-invitations/:code`) + register `invitation_code` + routes + i18n + request specs (per role, 404/403, AC end-to-end)
 - [x] 5. `UserSerializer#coach`; engine gate (job + generate 409) + specs
 - [x] 6. Mobile: API client, «Tu entrenador» screen, `join/[code]`, profile row, onboarding/plan gating, register with code, i18n + Jest
-- [ ] 7. Test audit + full gates (backend + mobile)
-- [ ] 8. Docs: API contract, schema, vision, client manual chapter + screenshots
+- [x] 7. Test audit + full gates (backend + mobile)
+- [x] 8. Docs: API contract, schema, vision, client manual chapter + screenshots

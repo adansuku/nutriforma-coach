@@ -62,6 +62,24 @@ RSpec.describe InviteClient do
     expect(organization.coach_clients.pending.where(email: "luis@test.com").count).to eq(1)
   end
 
+  it "does not let a coach revoke another coach's pending invitation to the same email" do
+    other_coach = create(:membership, organization: organization, role: "coach").user
+    colleague = invite(by: other_coach, email: "luis@test.com")
+
+    mine = invite(email: "luis@test.com")
+
+    expect(colleague.reload).to be_invited
+    expect(mine).to be_invited
+  end
+
+  it "revokes the coach's own previous pending invitation to the same email" do
+    previous = invite(email: "luis@test.com")
+
+    invite(email: "luis@test.com")
+
+    expect(previous.reload).to be_archived
+  end
+
   it "keeps several code-only invitations open" do
     invite
     invite
