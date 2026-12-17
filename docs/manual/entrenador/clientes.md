@@ -128,6 +128,7 @@ desde su app.
   entrenador o al propietario.
 - **Soy asistente y no puedo archivar ni revocar.** Es normal: el asistente
   consulta la ficha de los clientes que le asignan, pero no cambia nada.
-- **La web dice que la página no existe.** El cliente no existe o no está a tu
+- **Veo «No encontramos esta página».** El cliente no existe o no está a tu
   cargo (por ejemplo, es de otro entrenador de la organización o de otra
-  organización).
+  organización). Ver
+  [Página no encontrada](panel.md#si-ves-no-encontramos-esta-página).

@@ -103,4 +103,5 @@ todavía este panel».
 - **La organización se ha borrado mientras estaba dentro.** Vuelves al inicio
   del panel interno con un aviso.
 - **No veo un cliente o un bloque de otra organización.** Es lo esperado: en
-  modo soporte solo ves la organización que abriste.
+  modo soporte solo ves la organización que abriste. Si abres su enlace, verás
+  «No encontramos esta página»: pulsa **Volver al inicio**.
