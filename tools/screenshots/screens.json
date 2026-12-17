@@ -29,7 +29,8 @@
   { "name": "entrenador-ajustes", "app": "client", "path": "/panel/settings", "account": "coach", "viewports": ["desktop"], "waitFor": "Diego Santos", "description": "Ajustes de la organización vistos por la propietaria: miembros, roles e invitaciones" },
   { "name": "entrenador-invitar", "app": "client", "path": "/panel/clients", "account": "coach", "viewports": ["desktop"], "clicks": ["Invitar cliente", "Crear invitación"], "waitFor": "Invitación creada", "description": "Invitar cliente: invitación solo con código creada, con el código y los enlaces para compartir" },
 
-  { "name": "staff-acceso", "app": "staff", "path": "/admin/sign_in", "account": "anonymous", "viewports": ["desktop"], "description": "Acceso al panel interno" },
+  { "name": "staff-acceso", "app": "staff", "path": "/admin/sign_in", "account": "anonymous", "waitFor": "Entra en el panel de Nutriforma.", "viewports": ["desktop"], "description": "Acceso al panel: email, contraseña y Recordarme" },
+  { "name": "staff-recuperar-contrasena", "app": "staff", "path": "/admin/password/new", "account": "anonymous", "waitFor": "Enviar instrucciones", "viewports": ["desktop"], "description": "¿Has olvidado tu contraseña?: pedir el enlace para crear una nueva" },
   { "name": "staff-inicio", "app": "staff", "path": "/admin", "waitFor": "Hola", "viewports": ["desktop"], "description": "Inicio del panel" },
   { "name": "staff-usuarios", "app": "staff", "path": "/admin/users", "waitFor": "Usuarios", "viewports": ["desktop"], "description": "Listado de usuarios" },
   { "name": "staff-usuario", "app": "staff", "path": "/admin/users/{athleteUserId}", "waitFor": "Laura", "viewports": ["desktop"], "description": "Ficha de un usuario y su suscripción" },
