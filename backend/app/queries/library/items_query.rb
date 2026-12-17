@@ -10,6 +10,8 @@ module Library
   #   favorites  - "true": only the user's favorites
   # Subclasses (one per kind) add their own filters in `filter`.
   class ItemsQuery
+    include SearchFilters
+
     ORIGINS = %w[global organization].freeze
 
     def initialize(organization:, user:)
@@ -41,16 +43,6 @@ module Library
       scope
     end
 
-    # unaccent(name) ILIKE unaccent('%term%'), built with Arel (no SQL strings).
-    def by_name(scope, term)
-      pattern = Arel::Nodes.build_quoted("%#{model.sanitize_sql_like(term.to_s.strip)}%")
-      scope.where(unaccent(model.arel_table[:name]).matches(unaccent(pattern)))
-    end
-
-    def unaccent(node)
-      Arel::Nodes::NamedFunction.new("unaccent", [ node ])
-    end
-
     def by_origin(scope, origin)
       case origin
       when "global" then scope.where(organization_id: nil)
@@ -61,19 +53,6 @@ module Library
 
     def favorites(scope)
       scope.where(id: LibraryFavorite.where(user: @user, item_type: model.name).select(:item_id))
-    end
-
-    # "a,b" or ["a", "b"] → ["a", "b"] (blank entries dropped).
-    def list(value)
-      (value.is_a?(Array) ? value : value.to_s.split(",")).map { |entry| entry.to_s.strip }.compact_blank
-    end
-
-    def contains_all(scope, column, value)
-      values = list(value)
-      return scope if values.empty?
-
-      array = Arel.sql(model.sanitize_sql_array([ "ARRAY[?]::varchar[]", values ]))
-      scope.where(Arel::Nodes::InfixOperation.new("@>", model.arel_table[column], array))
     end
 
     # Numeric bounds; a value that isn't a number is ignored.

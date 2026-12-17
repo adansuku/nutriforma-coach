@@ -40,6 +40,7 @@ en:
     blocks:
       in_use: "It can't be deleted: the block is part of another block"
       stale_version: "The block has changed since you opened it: reload it and apply your changes again"
+      too_deep: "The block exceeds the maximum of 4 levels of nested blocks"
   activerecord:
     attributes:
       exercise:
@@ -223,6 +224,13 @@ en:
   backoffice:
     rail:
       organizations: "Organizations"
+    # Catalog deletion refused because the item is in use
+    exercises:
+      in_use: "It can't be deleted: the exercise is used in a training plan or a block."
+    recipes:
+      in_use: "It can't be deleted: the recipe is used in a nutrition plan."
+    foods:
+      in_use: "It can't be deleted: the food is used in a recipe."
     users:
       show:
         account_role: "Account type"

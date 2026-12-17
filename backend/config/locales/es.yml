@@ -11,6 +11,7 @@ es:
     blocks:
       in_use: "No se puede borrar: el bloque forma parte de otro bloque"
       stale_version: "El bloque ha cambiado desde que lo abriste: recárgalo y vuelve a aplicar tus cambios"
+      too_deep: "El bloque supera el máximo de 4 niveles de bloques anidados"
   activerecord:
     # Attribute names used in user-facing validation messages (full_messages),
     # so a 422 body never leaks the English column name.
@@ -360,6 +361,7 @@ es:
       created: "Receta creada."
       updated: "Receta actualizada."
       destroyed: "Receta eliminada."
+      in_use: "No se puede eliminar: la receta se usa en un plan de nutrición."
       filters:
         all: "Todas"
         published: "Publicadas"
@@ -406,6 +408,7 @@ es:
       created: "Alimento creado."
       updated: "Alimento actualizado."
       destroyed: "Alimento eliminado."
+      in_use: "No se puede eliminar: el alimento se usa en una receta."
       filters:
         all: "Todos"
         published: "Publicados"
@@ -454,6 +457,7 @@ es:
       created: "Ejercicio creado."
       updated: "Ejercicio actualizado."
       destroyed: "Ejercicio eliminado."
+      in_use: "No se puede eliminar: el ejercicio se usa en un plan de entrenamiento o en un bloque."
       filters:
         all: "Todos"
         published: "Publicados"

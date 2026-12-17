@@ -1,0 +1,47 @@
+# frozen_string_literal: true
+
+# A block of an organization (NUTRI-046). `summary` for lists and nested
+# children; `detail` adds the session's exercises or the composite's slots
+# and the length in days; `schedule` is the expanded calendar of
+# Blocks::Schedule. Counts come precomputed (BlocksQuery.items_counts) so
+# nothing here queries. See docs/03-api/contrato-api.md §12.
+class BlockSerializer
+  SUMMARY_FIELDS = %i[id kind name description sport session_type tags status source organization_id
+                      created_by_id copied_from_id source_session_id version].freeze
+  EXERCISE_ROW_FIELDS = %i[id position sets reps duration_seconds distance_m intensity rest_seconds rounds notes
+                           metrics].freeze
+  EXERCISE_FIELDS = %i[id name type muscle_group sport image_url].freeze
+
+  def self.summary(block, items_count:)
+    SUMMARY_FIELDS.index_with { |field| block.public_send(field) }
+                  .merge(items_count: items_count, created_at: block.created_at.iso8601,
+                         updated_at: block.updated_at.iso8601)
+  end
+
+  def self.detail(block, counts:, length_days:)
+    body = summary(block, items_count: counts[block.id]).merge(length_days: length_days)
+    return body.merge(exercises: block.block_exercises.map { |row| exercise_row(row) }) if block.session?
+
+    body.merge(slots: block.slots.map do |slot|
+      { id: slot.id, day_offset: slot.day_offset, position: slot.position,
+        child: summary(slot.child_block, items_count: counts[slot.child_block_id]) }
+    end)
+  end
+
+  # entries: Blocks::Schedule#entries; blocks: { id => Block } of its sessions.
+  def self.schedule(block, length_days:, entries:, blocks:, counts:)
+    days = entries.group_by { |entry| entry[:day_offset] }.map do |day_offset, day_entries|
+      { day_offset: day_offset, sessions: day_entries.map do |entry|
+        session = blocks.fetch(entry[:session_block_id])
+        { position: entry[:position], block: summary(session, items_count: counts[session.id]) }
+      end }
+    end
+    { block_id: block.id, length_days: length_days, days: days }
+  end
+
+  def self.exercise_row(row)
+    EXERCISE_ROW_FIELDS.index_with { |field| row.public_send(field) }
+                       .merge(exercise: EXERCISE_FIELDS.index_with { |field| row.exercise.public_send(field) })
+  end
+  private_class_method :exercise_row
+end
