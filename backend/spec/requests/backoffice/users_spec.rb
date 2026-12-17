@@ -74,6 +74,32 @@ RSpec.describe "Backoffice users", type: :request do
     end
   end
 
+  # NUTRI-104: the coach card crosses organizations, so the page stays staff-only.
+  describe "GET /admin/users/:id as a non-staff visitor" do
+    let(:organization) { create(:organization) }
+    let(:coach) { create(:user, :coach) }
+
+    before { create(:coach_client, :active, organization: organization, coach: coach, client: target_user) }
+
+    %w[owner coach assistant].each do |role|
+      it "sends the organization #{role} back to the panel without the card" do
+        create(:membership, role: role, organization: organization, user: coach)
+        sign_in_coach(coach)
+
+        get "/admin/users/#{target_user.id}"
+
+        expect(response).to redirect_to("/admin/panel")
+        expect(response.body).not_to include("coach-link-title", target_user.email)
+      end
+    end
+
+    it "sends anonymous visitors to the login" do
+      get "/admin/users/#{target_user.id}"
+
+      expect(response).to redirect_to("/admin/sign_in")
+    end
+  end
+
   describe "PATCH /admin/users/:id/subscription" do
     it "lets a superadmin change the subscription" do
       admin = create(:admin, role: "superadmin")

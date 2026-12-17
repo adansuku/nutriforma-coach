@@ -26,6 +26,17 @@ RSpec.describe "Backoffice organizations", type: :request do
     end
 
     describe "GET /admin/organizations" do
+      # NUTRI-104: the visually hidden column header is absolutely positioned;
+      # unless the scroll box is its containing block it widens the page at 375 px.
+      it "keeps the hidden column header inside the table's scroll box" do
+        create(:organization)
+
+        get "/admin/organizations"
+
+        scroll_box = Nokogiri::HTML(response.body).at_css("table").parent
+        expect(scroll_box["class"].split).to include("overflow-x-auto", "relative")
+      end
+
       it "lists organizations with member count and owner email" do
         create(:organization, name: "Estudio Sur")
 

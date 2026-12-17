@@ -346,6 +346,19 @@ RSpec.describe "Coach panel clients", type: :request do
 
         expect(page.text).to include(I18n.t("backoffice.panel.clients.show.pending_body", count: count))
         expect(page.text.include?("uno de los enlaces")).to eq(count == 2)
+        expect(page.at_css("form[action='/admin/panel/clients/#{link.id}/archive']")["data-turbo-confirm"])
+          .to eq(I18n.t("backoffice.panel.clients.show.revoke_confirm", count: count))
+      end
+
+      it "words the just-created notice for #{count} link(s)" do
+        allow(ENV).to receive(:fetch).and_call_original
+        allow(ENV).to receive(:fetch).with("APP_WEB_URL", "").and_return(web_url)
+        sign_in_coach(coach)
+
+        post "/admin/panel/clients", params: { client: { email: "nueva@club.test" } }
+        follow_redirect!
+
+        expect(page.text).to include(I18n.t("backoffice.panel.clients.invite.created", count: count))
       end
     end
 
