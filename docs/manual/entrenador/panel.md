@@ -36,6 +36,18 @@ Lo que conviene saber:
 > Por ahora la cuenta de entrenador no se crea desde esta página. Si aún no la
 > tienes, pídesela al equipo de Nutriforma.
 
+## Si entras en la app con tu cuenta de entrenador
+
+La app de Nutriforma no tiene panel de entrenador. Si inicias sesión en ella con
+tu cuenta de entrenador, verás un aviso: **Tu panel de entrenador está en la
+web**. Debajo aparece la dirección del panel, que puedes seleccionar y copiar.
+
+1. Pulsa **Abrir el panel web**. Se abre el navegador en la página de acceso.
+2. Entra con tu email y tu contraseña, como en [Cómo entrar](#cómo-entrar).
+
+Si no quieres seguir en la app, pulsa **Cerrar sesión**. Vuelves a la pantalla de
+bienvenida.
+
 ## El menú
 
 En el ordenador, el menú está siempre a la izquierda. Arriba ves el nombre de tu

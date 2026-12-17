@@ -290,6 +290,18 @@ RSpec.describe "Coach panel clients", type: :request do
       expect(page.css("form[action$='/archive']")).to be_empty
     end
 
+    # The owner reaches every client of the organization, not only their own
+    # (permission matrix; covered by the removed API overview spec until NUTRI-074).
+    it "shows the owner another coach's client file" do
+      create(:checkin, user: ana.client, week: 4, date: 1.week.ago.to_date)
+      sign_in_coach(owner)
+      get "/admin/panel/clients/#{ana.id}"
+
+      expect(response).to have_http_status(:ok)
+      expect(page.at_css("h1").text).to eq("Ana Martín")
+      expect(response.body).to include("Semana 4")
+    end
+
     it "is 404 for another coach's client (coach) and an unassigned client (assistant)" do
       bruno = active_link(coach: other_coach, name: "Bruno Sanz")
 

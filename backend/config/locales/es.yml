@@ -445,7 +445,7 @@ es:
         switch_organization_named: "Organización: %{organization}. Cambiar de organización"
         switch_submit: "Cambiar"
         signed_in_as: "%{name} · %{role}"
-      # Coach home (NUTRI-073): same lists as the API dashboard (NUTRI-050)
+      # Coach home (NUTRI-073): counts, check-ins, skipped sessions and alerts (CoachDashboardQuery)
       dashboard:
         page_title: "Inicio · Nutriforma"
         title: "Inicio"

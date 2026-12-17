@@ -3,8 +3,8 @@
 module Backoffice
   module Panel
     # Rows of the coach home's lists (NUTRI-073): { link:, name:, detail: },
-    # where `link` is the CoachClient whose file the row opens. Same items as
-    # CoachDashboardSerializer (NUTRI-050).
+    # where `link` is the CoachClient whose file the row opens. Items come
+    # from CoachDashboardQuery (NUTRI-050).
     module DashboardHelper
       def panel_checkin_rows(checkins, active_links)
         checkins.map do |checkin|

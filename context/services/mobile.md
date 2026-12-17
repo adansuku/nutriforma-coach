@@ -7,28 +7,24 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 ## Routes (expo-router, file-based, typed routes on)
 - `src/app/_layout.tsx` — root: loads Barlow fonts, then wraps in `AuthProvider`
 - `src/app/login.tsx` — public
-- `src/app/index.tsx` — entry gate → welcome / coach panel (`role: coach`, no
-  profile needed) / onboarding / app (see gate decision)
+- `src/app/index.tsx` — entry gate → welcome / coach notice `/coach-web`
+  (`role: coach`, no profile needed) / onboarding / app (see gate decision)
 - `src/app/onboarding.tsx` — new-user profile wizard; auto-generates plans then → plan
-  (skipped for coach-managed users, NUTRI-044)
+  (skipped for coach-managed users, NUTRI-044); a coach account → `/coach-web`
 - `src/app/join/[code].tsx` — public deep link (`nutriforma://join/<code>`):
   invitation preview; accept when signed in, register-with-code otherwise
 - `src/app/(app)/` — authed group: `plan` (tab label "Hoy", view + per-row
   substitution), `checkin`, `progress`, `profile`, `edit-profile` and
   `injuries`, `coach` («Tu entrenador», NUTRI-044) and `meal-times` («Horario
   de comidas», NUTRI-023) (hidden, `href: null`). `_layout.tsx` gates on session +
-  profile and uses the custom `TabBar`; it sends coach accounts to `/panel`.
-- `src/app/(coach)/panel/` — coach panel (NUTRI-050), web-first: `index`
-  (Inicio), `clients/index`, `clients/[id]` (link id), `settings`, and
-  «Próximamente» placeholders `calendar`, `library`, `blocks`, `messages`,
-  `ai`. Under `/panel` because a `(coach)/index` would clash with the entry
-  gate `/`. `(coach)/_layout.tsx`: no session → login, athlete → `/plan`.
-  Screens live in `src/features/coach-panel/` (`PanelShell`: sidebar with
-  labels ≥ 1024 px, icon rail 768–1023, top bar + drawer < 768; `nav.ts`
-  `layoutFor`/`isActive`; `organization.ts` current org = first of
-  `user.memberships` and the UI mirror of the permission matrix).
-  **Superseded** by the web panel `/admin/panel` (NUTRI-073, owner decision
-  2026-12-17: the app is athlete-only); removed in NUTRI-074. Do not extend.
+  profile and uses the custom `TabBar`; it sends coach accounts to `/coach-web`.
+- `src/app/coach-web.tsx` — coach notice (NUTRI-074). The app is athlete-only
+  (owner decision 2026-12-17); the coach panel is the web `/admin/panel`
+  (NUTRI-073). Screen in `src/features/coach-web/`: «Cuenta de entrenador»,
+  title, body, the address `${API_BASE}/admin` as selectable text, «Abrir el
+  panel web» (`Linking.openURL`, a rejection is ignored) and «Cerrar sesión»
+  (→ `/welcome`). Guest → `/login`, athlete → `/`. i18n `coachweb.*`. No coach
+  screens are built in the app (the NUTRI-050 `(coach)` panel was deleted).
 
 ## Public exports — `src/api/`
 - `client.ts` — `request<T>(path, { method, body, auth })`, re-exports `API_BASE`,
@@ -39,16 +35,10 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `base-url.ts` — `resolveApiBase({ env, platform, hostUri, isDev })` (pure) +
   `API_BASE` (see decision).
 - `auth.ts` — `register(email, password, name, invitationCode?)`, `login(email, password)`,
-  `me()`, `logout()` → `User` (`coach: CoachLink | null`, NUTRI-044)
+  `me()`, `logout()` → `User` (`role`, `coach: CoachLink | null`, NUTRI-044).
+  The API's `memberships` is not mapped: the app only reads `role`.
 - `coach.ts` — `getCoach()`, `unlinkCoach()`, `previewClientInvitation(code)`,
   `acceptClientInvitation(code)` (NUTRI-044); UI in `src/features/coach/`
-- `organizations.ts` — organizations, memberships (`updateMembershipRole`,
-  `removeMembership`) and member invitations (list/create/revoke) (NUTRI-050).
-- `clients.ts` — `listClients(org, statuses?)`, `inviteClient(org, { email? })`,
-  `getClient`, `archiveClient` (also revokes an invitation),
-  `getClientOverview(org, linkId)` → `ClientOverview` (NUTRI-050).
-- `dashboard.ts` — `getDashboard(org)` → counts, `pending_checkins`,
-  `skipped_sessions`, `alerts` (NUTRI-050, docs/03-api §14).
 - `profile.ts` — `getProfile()` (404→null), `createProfile(input)`,
   `updateProfile(input)`, `updateMealTimes(partial)` → `Profile` (with the full
   `meal_times`, NUTRI-023). `ProfileInput.diet_prefs`/`allergies` are `string[]`
@@ -81,7 +71,7 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   localStorage web, key `nutriforma.jwt`)
 
 ## Key schemas
-- `User = { id, email, name: string | null, subscription: 'free'|'pro'|'elite', created_at? }`
+- `User = { id, email, name: string | null, subscription: 'free'|'pro'|'elite', role?: 'athlete'|'coach', coach?: CoachLink | null, created_at? }`
 - `TrainingPlan = PlanCalendar & { id, starts_on, week, status, days: TrainingDay[], sessions: TrainingSession[] }`
 - `TrainingSession = { id, day, type, duration_minutes, exercises: PlannedExercise[] }`
 - `PlannedExercise = { session_exercise_id, exercise: { id, name, muscle_group }, sets, reps, rpe }`
@@ -182,4 +172,4 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   (also reused by `edit-profile`); a `422` from `/profiles` shows the backend's
   message, any other error the i18n one — `diet-allergies-closed-values`.
 
-## Last update: 2026-12-17 — NUTRI-050 (coach panel shell, clients, settings)
+## Last update: 2026-12-17 — NUTRI-074 (coach panel removed from the app, `/coach-web` notice)

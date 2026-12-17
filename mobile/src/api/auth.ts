@@ -4,23 +4,15 @@ import { clearToken } from './storage';
 
 export type UserRole = 'athlete' | 'coach';
 
-export type MembershipRole = 'owner' | 'coach' | 'assistant';
-
-/** The user's role inside one organization (mirrors UserSerializer). */
-export type UserMembership = {
-  id: string;
-  organization_id: string;
-  organization_name: string;
-  role: MembershipRole;
-};
-
+// Mirrors UserSerializer. Its `memberships` list (coach platform) is left out
+// on purpose: the app is athlete-only and coaches work in the web /admin, so
+// only `role` is read, to send a coach account to the web-panel notice.
 export type User = {
   id: string;
   email: string;
   name: string | null;
   role?: UserRole;
   subscription: 'free' | 'pro' | 'elite';
-  memberships?: UserMembership[];
   // Active coach link (NUTRI-044). Optional so older payloads still parse.
   coach?: CoachLink | null;
   created_at?: string;

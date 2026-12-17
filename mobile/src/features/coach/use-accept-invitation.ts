@@ -7,7 +7,7 @@ import { coachErrorMessage } from './invitation';
  * the inline error of each. `onAccepted` runs after the link exists (refresh
  * the user, navigate…); its own failures do not undo or mask the accept.
  */
-export function useAcceptInvitation(onAccepted: (coach: CoachLink) => void | Promise<void>) {
+export function useAcceptInvitation(onAccepted: (link: CoachLink) => void | Promise<void>) {
   const [acceptingCode, setAcceptingCode] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -19,16 +19,16 @@ export function useAcceptInvitation(onAccepted: (coach: CoachLink) => void | Pro
       delete next[code];
       return next;
     });
-    let coach: CoachLink;
+    let link: CoachLink;
     try {
-      coach = await acceptClientInvitation(code);
+      link = await acceptClientInvitation(code);
     } catch (error) {
       setErrors((prev) => ({ ...prev, [code]: coachErrorMessage(error, 'coach.acceptError') }));
       setAcceptingCode(null);
       return;
     }
     try {
-      await onAccepted(coach);
+      await onAccepted(link);
     } catch {
       // The link was created; a failed follow-up refresh is not an accept error.
     } finally {

@@ -20,7 +20,7 @@ function mockResponse(json: unknown, status = 200) {
   };
 }
 
-const coach = {
+const coachLink = {
   id: 'cc1',
   coach_name: 'Ana',
   organization_name: 'Ana Training',
@@ -40,7 +40,7 @@ describe('coach api', () => {
 
   it('getCoach GETs /coach with the token', async () => {
     const body = {
-      coach,
+      coach: coachLink,
       pending_invitations: [],
     };
     fetchMock.mockResolvedValue(mockResponse(body));
@@ -96,14 +96,14 @@ describe('coach api', () => {
   });
 
   it('acceptClientInvitation POSTs to /accept and returns the coach link', async () => {
-    fetchMock.mockResolvedValue(mockResponse({ coach }, 201));
+    fetchMock.mockResolvedValue(mockResponse({ coach: coachLink }, 201));
 
     const result = await acceptClientInvitation('K7PX9QAM');
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toMatch(/\/v1\/client-invitations\/K7PX9QAM\/accept$/);
     expect(init.method).toBe('POST');
-    expect(result).toEqual(coach);
+    expect(result).toEqual(coachLink);
   });
 
   it('acceptClientInvitation rejects with the API message on 422', async () => {
@@ -122,7 +122,7 @@ describe('register with an invitation code', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     fetchMock = jest.fn().mockResolvedValue(
-      mockResponse({ user: { id: 'u1', email: 'a@b.c', name: 'Luis', subscription: 'free', coach } }, 201),
+      mockResponse({ user: { id: 'u1', email: 'a@b.c', name: 'Luis', subscription: 'free', coach: coachLink } }, 201),
     );
     globalThis.fetch = fetchMock as unknown as typeof fetch;
   });
@@ -134,7 +134,7 @@ describe('register with an invitation code', () => {
     expect(body).toEqual({
       user: { email: 'a@b.c', password: 'secret123', name: 'Luis', invitation_code: 'K7PX9QAM' },
     });
-    expect(user.coach).toEqual(coach);
+    expect(user.coach).toEqual(coachLink);
   });
 
   it('omits invitation_code without a code', async () => {

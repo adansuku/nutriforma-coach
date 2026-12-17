@@ -16,9 +16,9 @@ import { AuthProvider } from '@/auth/context';
 // ready, and never block the app if loading fails.
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-// Root layout: wraps the app in the auth provider. The (app) and (coach) groups are
+// Root layout: wraps the app in the auth provider. The (app) group is
 // protected; the login screen and the join/[code] invitation link are public.
-// Redirection lives in each group's layout based on session state.
+// Redirection lives in the group's layout (and in coach-web) based on session state.
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Barlow_400Regular,
@@ -48,8 +48,8 @@ export default function RootLayout() {
             Public on purpose: it must work logged out. */}
         <Stack.Screen name="join/[code]" />
         <Stack.Screen name="(app)" />
-        {/* Coach panel (NUTRI-050): coach accounts only, under /panel. */}
-        <Stack.Screen name="(coach)" />
+        {/* Coach accounts (NUTRI-074): the app is athlete-only, this points to the web /admin. */}
+        <Stack.Screen name="coach-web" />
       </Stack>
     </AuthProvider>
   );

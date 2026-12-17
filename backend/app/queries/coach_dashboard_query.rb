@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
-# The coach's home (NUTRI-050, docs/03-api → GET /organizations/:id/dashboard).
+# The coach's home (NUTRI-050; rendered by the backoffice at /admin/panel,
+# NUTRI-073).
 # `links` is the organization's coach links already narrowed to the user's
 # view_clients reach (CoachClientPolicy::Scope); `today` is the request's
 # day (X-Time-Zone). Every list is one grouped query over the active

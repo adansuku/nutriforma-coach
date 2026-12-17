@@ -2,7 +2,7 @@
 
 **Fecha**: 2026-12-17 (NUTRI-073)
 
-> Supersedes: coach-panel-route-group-under-panel.md (el panel del entrenador deja la app Expo y pasa a `/admin/panel`, decisión del propietario del 2026-12-17; el grupo `(coach)` de Expo se borra en NUTRI-074).
+> Supersedes: coach-panel-route-group-under-panel.md (el panel del entrenador deja la app Expo y pasa a `/admin/panel`, decisión del propietario del 2026-12-17; el grupo `(coach)` de Expo se borró en NUTRI-074).
 
 ## Contexto
 El panel del entrenador vive en el backoffice `/admin` y comparte el acceso con

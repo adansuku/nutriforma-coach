@@ -2,9 +2,9 @@
 
 require "rails_helper"
 
-# Coach home in the backoffice (NUTRI-073, task 4): the same counts, lists
-# and alerts as the API dashboard (CoachDashboardQuery, NUTRI-050), within
-# the user's view_clients reach. "Today" is 2027-01-13 in the app zone.
+# Coach home in the backoffice (NUTRI-073, task 4): the counts, lists and
+# alerts of CoachDashboardQuery (NUTRI-050), within the user's view_clients
+# reach. "Today" is 2027-01-13 in the app zone.
 RSpec.describe "Coach panel home", type: :request do
   include ActiveSupport::Testing::TimeHelpers
 

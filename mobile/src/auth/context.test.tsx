@@ -97,7 +97,7 @@ describe('AuthProvider session restore', () => {
 describe('AuthProvider coach link (NUTRI-044)', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  const coach = {
+  const coachLink = {
     id: 'cc1',
     coach_name: 'Ana',
     organization_name: 'Ana Training',
@@ -107,20 +107,20 @@ describe('AuthProvider coach link (NUTRI-044)', () => {
 
   it('signUp forwards the invitation code to register', async () => {
     mockGetToken.mockResolvedValue(null);
-    (authApi.register as jest.Mock).mockResolvedValue({ ...aUser, coach });
+    (authApi.register as jest.Mock).mockResolvedValue({ ...aUser, coach: coachLink });
     const { result } = renderHook(() => useAuth(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     await act(() => result.current.signUp('a@b.c', 'pw', 'Ada', 'K7PX9QAM'));
 
     expect(authApi.register).toHaveBeenCalledWith('a@b.c', 'pw', 'Ada', 'K7PX9QAM');
-    expect(result.current.user?.coach).toEqual(coach);
+    expect(result.current.user?.coach).toEqual(coachLink);
     expect(result.current.hasProfile).toBe(false);
   });
 
   it('refreshUser re-reads the user from /users/me', async () => {
     mockGetToken.mockResolvedValue('tok');
-    mockMe.mockResolvedValueOnce(aUser).mockResolvedValueOnce({ ...aUser, coach });
+    mockMe.mockResolvedValueOnce(aUser).mockResolvedValueOnce({ ...aUser, coach: coachLink });
     mockGetProfile.mockResolvedValue({ id: 'p1' });
     const { result } = renderHook(() => useAuth(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -128,6 +128,6 @@ describe('AuthProvider coach link (NUTRI-044)', () => {
 
     await act(() => result.current.refreshUser());
 
-    expect(result.current.user?.coach).toEqual(coach);
+    expect(result.current.user?.coach).toEqual(coachLink);
   });
 });

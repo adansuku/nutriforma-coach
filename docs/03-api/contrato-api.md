@@ -42,7 +42,9 @@ llegan con NUTRI-043 (plataforma del entrenador); `coach`, con NUTRI-044:
 ```
 `role` es el tipo de cuenta: `athlete` (deportista, por defecto) o `coach`
 (cuenta profesional). Los roles dentro de un negocio viven en `memberships`
-(ver §9). Un deportista tiene `memberships: []`.
+(ver §9). Un deportista tiene `memberships: []`. La app del deportista solo
+lee `role`, para llevar una cuenta de entrenador al aviso del panel web
+(NUTRI-074).
 
 `coach` es el entrenador activo del usuario **como cliente** (§10), o `null`.
 `id` es el del vínculo (`coach_clients`), no el del entrenador; `since` es la
@@ -612,8 +614,8 @@ Reglas comunes a todos los endpoints de esta sección:
 | Renombrar la organización | sí | no | no |
 | Cambiar el rol de un miembro o quitarlo | sí | no | no |
 | Listar, crear y revocar invitaciones | sí | no | no |
-| Ver clientes (`view_clients`, §10, §13, inicio del panel §14) | todos | los suyos | los asignados |
-| Ver la ficha de un cliente: perfil, check-ins y progreso (`view_client_data`, §14) | todos | los suyos | los asignados, solo lectura |
+| Ver clientes (`view_clients`, §10, §13; en la web, Inicio del panel) | todos | los suyos | los asignados |
+| Ver la ficha de un cliente: perfil, check-ins y progreso (`view_client_data`; en la web, ficha del panel, §14) | todos | los suyos | los asignados, solo lectura |
 | Invitar clientes (`invite_clients`) | sí | sí | no |
 | Planes automáticos, archivar y asistentes de un cliente (`assign_plans`) | todos | los suyos | no |
 | Pasar un cliente a otro entrenador (`reassign_clients`) | sí | no | no |
@@ -1908,98 +1910,39 @@ guarda con `warnings` (`diet_mismatch`).
 
 ---
 
-## 14. Panel del entrenador: inicio y ficha del cliente (NUTRI-050)
+## 14. Panel del entrenador: inicio y ficha del cliente (retirado en NUTRI-074)
 
-Dos endpoints de **solo lectura** que alimentaban el panel del entrenador de la
-app (`/panel`, NUTRI-050). Desde NUTRI-073 el panel vive en la web `/admin/panel`,
-que usa los mismos query objects sin pasar por la API; el de la app se borra en
-NUTRI-074. No crean ni cambian nada. Reglas de §9 y §10:
-no miembro → `404`; un cliente fuera de tu alcance → `404`; sin token → `401`.
+`GET /organizations/{organization_id}/dashboard` y
+`GET /organizations/{organization_id}/clients/{id}/overview` (NUTRI-050)
+**ya no existen** (sin ruta → `404`). Solo los usaba el panel del entrenador de
+la app Expo, que se borró en NUTRI-074. El panel vive en la web `/admin/panel`
+(NUTRI-073), que usa los mismos query objects (`CoachDashboardQuery`,
+`CoachDashboard::AlertsQuery`, `ClientOverviewQuery`) y las mismas políticas
+(`CoachClientPolicy`, `view_clients` y `view_client_data`) sin pasar por la API.
 
-- `coach_client_id` (y el `{id}` de la ficha) es el `id` del vínculo
-  `coach_clients` de §10.1, no el del usuario.
-- `client_name`: el nombre del cliente; si no tiene, su email; si aún no hay
-  cliente, el email de la invitación; si tampoco, `null`.
-- "Hoy" se calcula en la zona de `X-Time-Zone` (Convenciones), como el
-  calendario de los planes.
-- La organización con la que trabaja el panel es la **primera** de
-  `user.memberships` (la más antigua). Aún no hay selector de organización.
+Reglas que siguen vigentes en la web *(defaults provisionales, `AUTOPILOT.md`)*.
+"Hoy" es el día en la zona de la aplicación (Madrid):
 
-### GET /organizations/{organization_id}/dashboard
+- **Inicio** (`view_clients`: el `owner` ve todos, el `coach` los suyos y el
+  `assistant` los asignados):
+  - Las invitaciones pendientes cuentan **también las caducadas**.
+  - Check-ins por revisar: de clientes **activos**, de hoy-6 a hoy. Aún no hay
+    estado «revisado» (NUTRI-061).
+  - Sesiones no hechas: de clientes activos, de hoy-7 a hoy-1, sin marcar como
+    hechas; los días de descanso no cuentan. Aún no hay «omitida» (NUTRI-054).
+  - Alertas: `no_checkin` (cliente activo desde hace 14 días o más sin
+    check-in de hoy-13 a hoy), `injury` (lesión creada desde hoy-6) e
+    `invitation_expired` (invitación con `expires_at` pasado).
+  - Cada lista, de lo más reciente a lo más antiguo, con **20 como mucho**.
+- **Ficha del cliente**: se acota con `view_clients` (fuera de alcance → `404`)
+  y se autoriza `view_client_data` (el `assistant`, solo lectura). Solo un
+  vínculo **activo** enseña datos; una invitación o un cliente archivado, no.
+  Objetivos activos, los **8 últimos** check-ins, el progreso de las **últimas
+  12 semanas** y el plan que cubre hoy (si no hay, el último empezado; si
+  tampoco, el siguiente).
 
-La pantalla **Inicio** del panel. Alcance `view_clients`: el `owner` ve todos
-los clientes de la organización, un `coach` los suyos y un `assistant` los
-que tiene asignados. Solo cuenta los vínculos a su alcance.
-
-```
-200: {
-  "organization_id": "uuid",
-  "counts": { "active_clients": 3, "invited_clients": 1 },
-  "pending_checkins": [
-    { "coach_client_id", "client_name", "checkin_id", "date", "week", "adherence", "energy" } ],
-  "skipped_sessions": [
-    { "coach_client_id", "client_name", "session_id", "date", "name": "..." | null, "type": "strength" } ],
-  "alerts": [
-    { "kind": "no_checkin" | "injury" | "invitation_expired",
-      "coach_client_id", "client_name", "date", "detail": "..." | null } ]
-}
-404: no soy miembro
-```
-
-Reglas *(defaults provisionales, `AUTOPILOT.md`)*:
-
-- `counts.invited_clients` cuenta todas las invitaciones abiertas, **también
-  las caducadas** (siguen sin aceptar hasta que se revocan).
-- `pending_checkins`: check-ins de clientes **activos** con fecha entre hoy-6
-  y hoy (7 días). Aún no existe el estado «revisado»: llega con NUTRI-061.
-- `skipped_sessions`: sesiones de clientes **activos** con fecha entre hoy-7
-  y hoy-1 que no están marcadas como hechas (los días de descanso, `type: rest`,
-  no cuentan). Aún no hay «omitida» explícita:
-  llega con NUTRI-054.
-- `alerts`:
-  - `no_checkin`: cliente activo que aceptó hace **14 días o más** y no tiene
-    ningún check-in entre hoy-13 y hoy. `date` = fecha de su último check-in
-    (o de la aceptación si no tiene); `detail` = `null`.
-  - `injury`: lesión de un cliente activo creada desde hoy-6. `date` = día de
-    creación; `detail` = la zona (`area`, p. ej. `"rodilla"`).
-  - `invitation_expired`: invitación (`invited`) con `expires_at` ya pasado.
-    `date` = día de caducidad; `detail` = email de la invitación o `null`.
-- Cada lista va de lo más reciente a lo más antiguo y tiene **20 elementos
-  como mucho**.
-
-### GET /organizations/{organization_id}/clients/{id}/overview
-
-La **ficha del cliente** en el panel. Primero se acota con `view_clients`
-(fuera de alcance → `404`) y después se autoriza `view_client_data`: el
-`owner` todos, el `coach` los suyos y el `assistant` los asignados, **solo
-lectura** (la policy trata su `:read_only` como `:assigned`, `ClientReach`).
-Vale para cualquier estado del vínculo.
-
-```
-200: {
-  "client":   { ...cliente de §10.1 },
-  "profile":  { ...igual que GET /profiles/me } | null,
-  "goals":    [ { ...igual que GET /profiles/goals } ],
-  "injuries": [ { ...igual que GET /profiles/injuries } ],
-  "checkins": [ { ...igual que un elemento de GET /checkins } ],
-  "progress": { ...igual que GET /progress },
-  "plans": {
-    "training":  { "id", "origin", "starts_on", "ends_on" } | null,
-    "nutrition": { "id", "origin", "starts_on", "ends_on", "target_kcal" } | null }
-}
-404: no soy miembro, o el cliente no está a mi alcance
-```
-
-- Solo un vínculo **activo** enseña datos. Una invitación (`invited`) aún no
-  tiene cliente, y un cliente archivado ya no es del entrenador (sus datos
-  vuelven a ser solo suyos): en ambos casos `profile: null`, listas vacías,
-  series de `progress` vacías y `plans` a `null`. `profile` también es `null`
-  si el cliente activo aún no ha rellenado su perfil.
-- `goals`: solo los objetivos activos, por fecha objetivo.
-- `checkins`: los **8 últimos**, del más reciente al más antiguo.
-- `progress`: las series de `GET /progress` de las **últimas 12 semanas**.
-- `plans`: el plan que cubre hoy; si no hay, el último empezado; si tampoco,
-  el siguiente. `origin` dice quién lo escribió (`engine` o `coach`, §13).
+Cómo se ve cada pantalla: `docs/manual/entrenador/inicio.md` y
+`docs/manual/entrenador/clientes.md`.
 
 ---
 

@@ -25,6 +25,16 @@ describe('Button', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
+  it('passes an optional hint to screen readers, and none by default', () => {
+    const { getByRole, rerender } = render(
+      <Button label="Abrir" onPress={() => {}} accessibilityHint="Se abre en el navegador" />,
+    );
+    expect(getByRole('button', { name: 'Abrir' }).props.accessibilityHint).toBe('Se abre en el navegador');
+
+    rerender(<Button label="Abrir" onPress={() => {}} />);
+    expect(getByRole('button', { name: 'Abrir' }).props.accessibilityHint).toBeUndefined();
+  });
+
   it('renders all three variants without crashing', () => {
     (['primary', 'secondary', 'tertiary'] as const).forEach((variant) => {
       const { getByRole } = render(
