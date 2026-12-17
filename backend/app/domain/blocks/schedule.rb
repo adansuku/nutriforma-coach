@@ -8,8 +8,9 @@ module Blocks
   #   entries     → [{ day_offset:, session_block_id:, position: }], sorted by
   #                 day_offset then position; `position` is 0.. within each
   #                 day, ordered by the slots' order along the path.
-  #   length_days → session 1, week 7, program = max(child offset + child
-  #                 length) rounded up to whole weeks (an empty program is 0).
+  #   length_days → session, meal and nutrition day 1; training or nutrition
+  #                 week 7; program = max(child offset + child length)
+  #                 rounded up to whole weeks (an empty program is 0).
   #   depth       → levels of the tree (a session alone is 1).
   #
   # A tree deeper than MAX_DEPTH raises TooDeep (also the guard against a
@@ -18,7 +19,8 @@ module Blocks
     MAX_DEPTH = 4
     DAYS_IN_WEEK = 7
     SESSION_KIND = "training_session"
-    WEEK_KIND = "training_week"
+    ONE_DAY_KINDS = %w[training_session meal nutrition_day].freeze
+    WEEK_KINDS = %w[training_week nutrition_week].freeze
 
     class TooDeep < StandardError; end
 
@@ -75,8 +77,8 @@ module Blocks
     end
 
     def length_of(node)
-      return 1 if node.kind == SESSION_KIND
-      return DAYS_IN_WEEK if node.kind == WEEK_KIND
+      return 1 if ONE_DAY_KINDS.include?(node.kind)
+      return DAYS_IN_WEEK if WEEK_KINDS.include?(node.kind)
 
       span = node.slots.map { |slot| slot.day_offset + length_of(slot.child) }.max || 0
       (span.to_f / DAYS_IN_WEEK).ceil * DAYS_IN_WEEK

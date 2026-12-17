@@ -69,6 +69,9 @@ Hecho en NUTRI-046: los bloques de entrenamiento ya aplican `edit_library` y
 `publish_library` con las mismas reglas que la biblioteca (misma policy). Guardar
 como bloque una sesión del plan de un cliente exige además que ese cliente esté
 al alcance del usuario en `view_clients`.
+Hecho en NUTRI-047: los bloques de dieta usan las mismas celdas; guardar un día
+de dieta de un cliente exige `view_clients` como una sesión, escalar a una copia
+es crear un borrador (`edit_library`) y escalar el propio bloque es editarlo.
 
 ## Modelo de datos (todo aditivo)
 
@@ -153,8 +156,38 @@ al alcance del usuario en `view_clients`.
     si se edita una versión vieja).
   - Las métricas propias del deporte van en `block_exercises.metrics` y se
     validan contra la tabla `sports`.
-  Pendiente: bloques de nutrición y `block_recipes` (NUTRI-047), aplicar bloques
-  al plan de un cliente (NUTRI-048), el editor de bloques del panel (NUTRI-051) y
+  Hecho en NUTRI-047: los tres tipos de dieta (`meal`, `nutrition_day`,
+  `nutrition_week`) con la tabla `block_recipes` (receta, raciones, tipo de
+  comida, hora y notas), totales de kcal y macros calculados por el backend
+  (por receta, por comida, por día y por semana, con la media diaria de la
+  semana), etiquetas de dieta y alérgenos derivados de las recetas, filtro por
+  receta, **escalar** una comida o un día a un objetivo de kcal y guardar como
+  bloque un día del plan de nutrición de un cliente. Mismos endpoints y
+  permisos que los de entrenamiento (`03-api/contrato-api.md` §12; decisión en
+  `context/decisions/nutrition-blocks-leaf-days-totals-on-read.md`). Defaults
+  elegidos:
+  - El **día de nutrición es un bloque hoja** con sus `block_recipes` (cada
+    fila con su `meal_type`), no un compuesto de bloques `meal`: guardar el día
+    de un cliente no crea un bloque por comida, y las comidas del día salen de
+    agrupar las recetas por tipo. Un bloque `meal` es una comida suelta
+    reutilizable; meterla en un día será copiar sus recetas (editor, NUTRI-052).
+    La semana de nutrición sí es compuesta: días en los días 0–6, como mucho
+    uno por día.
+  - Los **totales se calculan al leer y nunca se guardan**: los macros de una
+    receta propia pueden cambiar después de guardar el bloque.
+  - **Escalar** crea por defecto una **copia en borrador** (no destructivo,
+    nombre "<nombre> · 2000 kcal"); cambiar el propio bloque (`in_place`) es
+    opcional. Las raciones se redondean a 0,01, así que el total queda dentro
+    de ±2 % del objetivo. Las **semanas no se escalan**: sus días se comparten
+    con otras semanas.
+  - La **media diaria** de una semana divide entre los días que tiene, no
+    entre 7.
+  - Desde un día del plan de un cliente, la hora de cada comida es la de su
+    horario (sus horas de comida o las de por defecto) y una comida sin
+    raciones cuenta como 1.
+  Pendiente: aplicar bloques al plan de un cliente, con el aviso cuando la
+  dieta o las alergias del cliente no encajan con el bloque (NUTRI-048), los
+  editores de bloques del panel (entrenamiento NUTRI-051, dieta NUTRI-052) y
   favoritos sobre bloques.
 - **Aplicar un bloque** copia su contenido al plan del cliente en fechas concretas,
   como instantánea con traza (`source_block_id`). Editar el plan del cliente no toca

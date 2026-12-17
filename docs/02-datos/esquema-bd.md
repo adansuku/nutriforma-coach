@@ -12,7 +12,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 4. **Nutrición** — `NUTRITION_PLAN`, `MEAL`
 5. **Seguimiento** — `CHECKIN`, `ADJUSTMENT`, `MEASUREMENT`, `SUBSTITUTION`, `COMPLETION`
 6. **Administración** — `ADMIN` (superadmin/staff interno; ver §Administración)
-7. **Plataforma del entrenador** (MVP 4, NUTRI-043/044/045/046) — `ORGANIZATION`, `MEMBERSHIP`, `INVITATION`, `COACH_CLIENT`, `COACH_CLIENT_ASSISTANT`, `LIBRARY_FAVORITE` (la biblioteca privada vive en las tablas de catálogo, ver §Biblioteca privada), `BLOCK`, `BLOCK_EXERCISE`, `BLOCK_SLOT` (bloques reutilizables)
+7. **Plataforma del entrenador** (MVP 4, NUTRI-043/044/045/046/047) — `ORGANIZATION`, `MEMBERSHIP`, `INVITATION`, `COACH_CLIENT`, `COACH_CLIENT_ASSISTANT`, `LIBRARY_FAVORITE` (la biblioteca privada vive en las tablas de catálogo, ver §Biblioteca privada), `BLOCK`, `BLOCK_EXERCISE`, `BLOCK_RECIPE`, `BLOCK_SLOT` (bloques reutilizables)
 
 ## Relaciones
 
@@ -39,7 +39,8 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 - `USER` 1—N `LIBRARY_FAVORITE` → `EXERCISE` / `RECIPE` / `FOOD` (polimórfica: `item_type` + `item_id`, sin FK)
 - `ORGANIZATION` 1—N `BLOCK` (NUTRI-046, obligatorio: no hay bloques globales). `BLOCK` N—0..1 `USER` como `created_by`; `copied_from_id` (original de un duplicado) y `source_session_id` (sesión del plan de origen) sin FK
 - `BLOCK` (sesión) N—N `EXERCISE` (a través de `BLOCK_EXERCISE`, con la pauta)
-- `BLOCK` (semana o programa) N—N `BLOCK` (a través de `BLOCK_SLOT`: padre → hijo en un `day_offset`). La composición es por referencia y forma un grafo sin ciclos de hasta 4 niveles
+- `BLOCK` (comida o día de nutrición) N—N `RECIPE` (a través de `BLOCK_RECIPE`, con raciones, tipo de comida y hora; NUTRI-047)
+- `BLOCK` (semana, programa o semana de nutrición) N—N `BLOCK` (a través de `BLOCK_SLOT`: padre → hijo en un `day_offset`). La composición es por referencia y forma un grafo sin ciclos de hasta 4 niveles
 
 ## Entidades
 
@@ -480,20 +481,20 @@ Favoritos de la biblioteca (NUTRI-045). Son **por usuario**, no por organizació
 Índices: único `[user_id, item_type, item_id]` y `[item_type, item_id]`.
 
 ### BLOCK
-Bloque reutilizable de una organización (NUTRI-046): una plantilla de sesión, semana o programa de entrenamiento. **Una sola tabla para todos los tipos**: los bloques hoja guardan sus ítems (`BLOCK_EXERCISE`) y los compuestos referencian otros bloques (`BLOCK_SLOT`). Decisión en `context/decisions/blocks-single-table-with-slots.md`. Permisos: las celdas `edit_library` / `publish_library` de la biblioteca (`LibraryItemPolicy`). API en `03-api/contrato-api.md` §12.
+Bloque reutilizable de una organización: una plantilla de sesión, semana o programa de entrenamiento (NUTRI-046) o de comida, día o semana de nutrición (NUTRI-047). **Una sola tabla para todos los tipos**: los bloques hoja guardan sus ítems (`BLOCK_EXERCISE` o `BLOCK_RECIPE`) y los compuestos referencian otros bloques (`BLOCK_SLOT`). Decisiones en `context/decisions/blocks-single-table-with-slots.md` y `context/decisions/nutrition-blocks-leaf-days-totals-on-read.md`. Permisos: las celdas `edit_library` / `publish_library` de la biblioteca (`LibraryItemPolicy`). API en `03-api/contrato-api.md` §12.
 
 | Campo | Tipo | Notas |
 |---|---|---|
 | id | uuid | PK |
 | organization_id | uuid | FK → ORGANIZATION, **not null** (por ahora no hay bloques globales; permitir nulo más adelante sería aditivo). Una organización con bloques no se puede borrar (`restrict_with_error`) |
-| kind | string | not null. `training_session` / `training_week` / `training_program`; `meal` / `nutrition_day` / `nutrition_week` reservados para NUTRI-047 (la API aún no los acepta). **No se puede cambiar** después de crear |
-| sport | string | `key` activa de `SPORT` (o null). Decide qué `metrics` admiten sus ejercicios |
-| session_type | string | null; ⊆ `session_types` de su deporte (sin deporte, `Sport::SESSION_TYPES`) |
+| kind | string | not null. Entrenamiento: `training_session` / `training_week` / `training_program` (NUTRI-046). Dieta: `meal` / `nutrition_day` / `nutrition_week` (NUTRI-047). **No se puede cambiar** después de crear |
+| sport | string | `key` activa de `SPORT` (o null), opcional en cualquier tipo. Decide qué `metrics` admiten sus ejercicios |
+| session_type | string | null; ⊆ `session_types` de su deporte (sin deporte, `Sport::SESSION_TYPES`). **Solo en los tipos de entrenamiento**: en un bloque de dieta es un error |
 | name | string | not null, máx. 120. Búsqueda sin acentos (`unaccent`) |
 | description | text | máx. 2000 |
 | tags | string[] | not null, default `[]`; máx. 20, de hasta 40 caracteres, sin repetir |
 | status | string | draft / published, not null, default draft |
-| source | string | manual / plan / ai, not null, default manual. `plan` = guardado desde una sesión de un cliente |
+| source | string | manual / plan / ai, not null, default manual. `plan` = guardado desde una sesión o un día de dieta de un cliente |
 | created_by_id | uuid | FK → USER, null, `on_delete: nullify`. Decide quién puede publicarlo o borrarlo |
 | copied_from_id | uuid | null, **sin FK**: el original de un duplicado puede borrarse |
 | source_session_id | uuid | null, **sin FK**: la sesión del plan de origen puede borrarse o regenerarse |
@@ -502,7 +503,9 @@ Bloque reutilizable de una organización (NUTRI-046): una plantilla de sesión, 
 
 Índices: `[organization_id, kind]`, GIN `[tags]`, `[created_by_id]`.
 
-Reglas: una sesión tiene ejercicios y nunca huecos; una semana o un programa tienen huecos y nunca ejercicios (se valida en los modelos, no con restricciones de la BD). Un bloque que es hijo de otro no se puede borrar (422); al borrarlo se borran sus ejercicios y sus huecos.
+Reglas: una sesión tiene ejercicios y nunca huecos; una comida o un día de nutrición tienen recetas y nunca huecos ni ejercicios; una semana, un programa o una semana de nutrición tienen huecos y nunca ejercicios ni recetas (se valida en los modelos y en `Blocks::SaveBlock`, no con restricciones de la BD). Un bloque que es hijo de otro no se puede borrar (422); al borrarlo se borran sus ejercicios, sus recetas y sus huecos.
+
+Los totales de kcal y macros de los bloques de dieta **no se guardan**: se calculan al leer (`Blocks::NutritionQuery` + `Nutrition::BlockTotals`) desde los macros por ración de cada `RECIPE`, que pueden cambiar después de guardar el bloque. Las etiquetas de dieta y los alérgenos del bloque también se derivan de sus recetas al leer.
 
 ### BLOCK_EXERCISE
 Ejercicio pautado dentro de un bloque `training_session` (NUTRI-046).
@@ -528,21 +531,40 @@ Ejercicio pautado dentro de un bloque `training_session` (NUTRI-046).
 
 Las columnas de pauta valen para cualquier deporte; `metrics` es lo específico. Si cambia el deporte del bloque, se revalidan las métricas de sus ejercicios.
 
+### BLOCK_RECIPE
+Receta de un bloque de dieta `meal` o `nutrition_day` (NUTRI-047). Las comidas de un día salen de agrupar sus filas por `meal_type`: un día no se compone de bloques `meal` (decisión en `context/decisions/nutrition-blocks-leaf-days-totals-on-read.md`).
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| block_id | uuid | FK → BLOCK, not null, `on_delete: cascade`. Debe ser una comida o un día de nutrición (una semana de nutrición se compone de días, no de recetas) |
+| recipe_id | uuid | FK → RECIPE, not null, **restrict**: una receta usada en un bloque no se puede borrar (422 `in_use`). Debe estar en la biblioteca de la organización (`library_for`: global publicada o propia) |
+| position | integer | not null, default 0. Orden en el bloque, renumerado 0..n-1 al guardar |
+| servings | float | not null, default 1.0. > 0 y ≤ 50. Multiplica los macros por ración de la receta; al escalar se redondea a 0,01 |
+| meal_type | string | null; ∈ `MEAL.type` (breakfast / lunch / dinner / snack). **Obligatorio en un día de nutrición**, opcional en una comida |
+| time | string | null; hora `HH:MM` (00:00–23:59), como `PROFILE.meal_times` |
+| notes | text | máx. 1000 |
+| created_at / updated_at | timestamptz | |
+
+Índices: `[block_id, position]`, `[recipe_id]`.
+
+Sin columnas de totales: los kcal y macros de cada fila (receta × `servings`), de cada comida y del bloque se calculan al leer.
+
 ### BLOCK_SLOT
-Hueco de un bloque compuesto (NUTRI-046): coloca un bloque hijo en un día relativo al inicio del padre. Composición **por referencia**: el hijo no se copia, así que editarlo cambia todos los bloques que lo usan.
+Hueco de un bloque compuesto (NUTRI-046; semana de nutrición, NUTRI-047): coloca un bloque hijo en un día relativo al inicio del padre. Composición **por referencia**: el hijo no se copia, así que editarlo cambia todos los bloques que lo usan.
 
 | Campo | Tipo | Notas |
 |---|---|---|
 | id | uuid | PK |
 | parent_block_id | uuid | FK → BLOCK, not null, `on_delete: cascade` |
 | child_block_id | uuid | FK → BLOCK, not null, **restrict**: un bloque en uso no se puede borrar |
-| day_offset | integer | not null, default 0. Semana: 0–6. Programa: ≥ 0 y múltiplo de 7 |
+| day_offset | integer | not null, default 0. Semana y semana de nutrición: 0–6. Programa: ≥ 0 y múltiplo de 7 |
 | position | integer | not null, default 0. Orden dentro del mismo día, renumerado 0..n-1 al guardar |
 | created_at / updated_at | timestamptz | |
 
 Índices: `[parent_block_id, day_offset, position]` y `[child_block_id]`.
 
-Reglas: una semana solo contiene sesiones; un programa, semanas o programas. El hijo es de la misma organización y nunca el propio padre ni uno de sus antecesores (sin ciclos); el árbol, contando los bloques que ya contienen al padre, tiene como mucho 4 niveles. Los ciclos y la profundidad los comprueba `Blocks::SaveBlock` (necesitan el árbol entero); el PORO `Blocks::Schedule` expande el árbol en sesiones por día.
+Reglas: una semana solo contiene sesiones; un programa, semanas o programas; una semana de nutrición, solo días de nutrición y **como mucho uno por `day_offset`** (el mismo día guardado sí puede repetirse en varios días; se valida en el modelo, sin índice único). El hijo es de la misma organización y nunca el propio padre ni uno de sus antecesores (sin ciclos); el árbol, contando los bloques que ya contienen al padre, tiene como mucho 4 niveles. Los ciclos y la profundidad los comprueba `Blocks::SaveBlock` (necesitan el árbol entero); el PORO `Blocks::Schedule` expande el árbol en sesiones por día.
 
 ### ADMIN
 Cuenta de staff interno (superadmin/operador). Separada de `USER` (usuarios finales de la app). Da acceso al panel de administración web (ver §Administración).
@@ -571,4 +593,4 @@ Implementación (Rails): un panel propio `Backoffice::` en ERB + Tailwind sobre 
 
 - MVP 2 (Hyrox, CrossFit): los deportes ya existen en `SPORT` (NUTRI-049); MVP 2 añade su metodología al motor y marca `engine_supported`.
 - MVP 3 (IA): el histórico de `CHECKIN`, `ADJUSTMENT`, `SUBSTITUTION` y `COMPLETION` alimenta el motor de aprendizaje (la sustitución es señal de preferencia; el cumplimiento, de adherencia).
-- MVP 4 (panel de entrenador): organizaciones, membresías e invitaciones de miembros (NUTRI-043), el vínculo entrenador↔cliente con sus invitaciones (`COACH_CLIENT`, NUTRI-044), la biblioteca privada por organización con favoritos (NUTRI-045) y los bloques de entrenamiento (`BLOCK`, NUTRI-046) ya existen. Faltan los bloques de nutrición (`block_recipes`, NUTRI-047) y aplicar bloques al plan de un cliente (NUTRI-048) (ver `11-plataforma-entrenador/vision.md`).
+- MVP 4 (panel de entrenador): organizaciones, membresías e invitaciones de miembros (NUTRI-043), el vínculo entrenador↔cliente con sus invitaciones (`COACH_CLIENT`, NUTRI-044), la biblioteca privada por organización con favoritos (NUTRI-045), los bloques de entrenamiento (`BLOCK`, NUTRI-046) y los de dieta (`BLOCK_RECIPE`, NUTRI-047) ya existen. Falta aplicar bloques al plan de un cliente (NUTRI-048) (ver `11-plataforma-entrenador/vision.md`).

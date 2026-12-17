@@ -41,6 +41,8 @@ en:
       in_use: "It can't be deleted: the block is part of another block"
       stale_version: "The block has changed since you opened it: reload it and apply your changes again"
       too_deep: "The block exceeds the maximum of 4 levels of nested blocks"
+      # Nutrition blocks (NUTRI-047)
+      not_supported: "The calendar is only available for training blocks"
   activerecord:
     attributes:
       exercise:
@@ -96,6 +98,16 @@ en:
         exercises: "Exercises"
         slots: "Blocks"
         parent_slots: "blocks containing it"
+        recipes: "The recipes"
+      # Nutrition blocks (NUTRI-047)
+      block_recipe:
+        block: "The block"
+        recipe: "The recipe"
+        position: "The position"
+        servings: "The servings"
+        meal_type: "The meal type"
+        time: "The time"
+        notes: "The notes"
       block_exercise:
         block: "The block"
         exercise: "The exercise"
@@ -172,7 +184,12 @@ en:
           attributes:
             kind:
               immutable: "can't be changed: create a new block"
-              not_supported: "is not supported yet: only training session, week or program"
+              not_supported: "can't be scaled: only a meal or a nutrition day can (a week's days are shared with other blocks)"
+            session_type:
+              training_only: "is only allowed on training blocks"
+            base:
+              target_kcal_out_of_range: "The kcal target must be an integer between %{min} and %{max}"
+              plan_day_outside_week: "The plan day must be a number between 1 and 7"
             version:
               invalid: "must be an integer"
             tags:
@@ -181,6 +198,13 @@ en:
             exercises:
               invalid_list: "must be a list of objects with exercise_id"
               outside_library: "must be in the organization's library (published global catalog or its own)"
+              training_only: "are only allowed in a training session"
+            recipes:
+              invalid_list: "must be a list of objects with recipe_id"
+              outside_library: "must be in the organization's library (published global catalog or its own)"
+              nutrition_only: "are only allowed in a meal or a nutrition day"
+              no_kcal: "add up to no kcal: there is nothing to scale"
+              empty_plan_day: "can't be taken from that day: the plan day has no meals"
             slots:
               invalid_list: "must be a list of objects with child_block_id and day_offset"
               outside_organization: "must be blocks of this organization"
@@ -193,17 +217,25 @@ en:
             metrics:
               invalid: "must be an object with the value of each metric"
               invalid_values: "must be zero or positive numbers (pace and zone accept a short text): check %{value}"
+        # Nutrition blocks (NUTRI-047)
+        block_recipe:
+          attributes:
+            block:
+              not_nutrition: "must be a meal or a nutrition day: a week is made of days, not recipes"
+            meal_type:
+              required_in_day: "is required in a nutrition day (breakfast, lunch, snack or dinner)"
         block_slot:
           attributes:
             parent_block:
-              not_composite: "must be a week or a program: a session doesn't contain blocks"
+              not_composite: "must be a week or a program: a session, a meal or a day doesn't contain blocks"
             child_block:
               itself: "can't be the block itself"
               other_organization: "must belong to the same organization"
-              wrong_kind: "is not valid here (%{kind}): a week holds sessions and a program holds weeks or programs"
+              wrong_kind: "is not valid here (%{kind}): a week holds sessions, a program holds weeks or programs and a nutrition week holds nutrition days"
             day_offset:
               outside_week: "must be between 0 and 6 within a week"
               not_week_start: "must be a multiple of 7 within a program (start of a week)"
+              day_taken: "already has a nutrition day in this week"
   # Coach platform (NUTRI-043)
   organizations:
     default_name: "%{name}'s organization"
@@ -228,7 +260,7 @@ en:
     exercises:
       in_use: "It can't be deleted: the exercise is used in a training plan or a block."
     recipes:
-      in_use: "It can't be deleted: the recipe is used in a nutrition plan."
+      in_use: "It can't be deleted: the recipe is used in a nutrition plan or a block."
     foods:
       in_use: "It can't be deleted: the food is used in a recipe."
     users:
@@ -318,6 +350,8 @@ en:
       meal: "meal"
       nutrition_day: "nutrition day"
       nutrition_week: "nutrition week"
+    # Name of a copy scaled to a kcal target (NUTRI-047)
+    scaled_name: "%{name} · %{kcal} kcal"
   training_plans:
     unsupported_sport: "We don't generate automatic training plans for %{sport} yet. Your coach can plan it for you."
   hello: "Hello world"

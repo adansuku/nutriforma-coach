@@ -38,8 +38,9 @@ RSpec.describe Blocks::SaveBlock do
       expect(create_block(status: "published")).to be_published
     end
 
-    it "refuses the nutrition kinds for now and unknown kinds" do
-      expect { create_block(kind: "meal") }.to invalid_on(:kind, :not_supported)
+    it "refuses exercises on a nutrition kind (NUTRI-047) and unknown kinds" do
+      expect { create_block(kind: "meal", exercises: [ { exercise_id: squat.id } ]) }
+        .to invalid_on(:exercises, :training_only)
       expect { create_block(kind: "circuit") }.to raise_error(ActiveRecord::RecordInvalid)
       expect(Block.count).to eq(0)
     end

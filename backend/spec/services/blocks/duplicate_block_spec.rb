@@ -45,4 +45,17 @@ RSpec.describe Blocks::DuplicateBlock do
 
     expect(described_class.call(source, user: user)).to have_attributes(source: "manual", source_session_id: nil)
   end
+
+  # NUTRI-047
+  it "copies a nutrition day's recipes" do
+    source = create(:block, :nutrition_day, organization: organization)
+    create(:block_recipe, block: source, position: 0, servings: 1.5, meal_type: "breakfast", time: "08:00", notes: "Fría")
+    create(:block_recipe, block: source, position: 1, meal_type: "dinner")
+
+    copy = described_class.call(source, user: user)
+
+    expect(copy.block_recipes.map { |row| [ row.recipe_id, row.position, row.servings, row.meal_type, row.time, row.notes ] })
+      .to eq(source.block_recipes.map { |row| [ row.recipe_id, row.position, row.servings, row.meal_type, row.time, row.notes ] })
+    expect(copy.block_recipes.map(&:id)).not_to include(*source.block_recipes.map(&:id))
+  end
 end

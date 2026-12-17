@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -58,6 +58,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_120000) do
     t.datetime "updated_at", null: false
     t.index ["block_id"], name: "index_block_exercises_on_block_id"
     t.index ["exercise_id"], name: "index_block_exercises_on_exercise_id"
+  end
+
+  create_table "block_recipes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "block_id", null: false
+    t.uuid "recipe_id", null: false
+    t.integer "position", default: 0, null: false
+    t.float "servings", default: 1.0, null: false
+    t.string "meal_type"
+    t.string "time"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["block_id", "position"], name: "index_block_recipes_on_block_id_and_position"
+    t.index ["recipe_id"], name: "index_block_recipes_on_recipe_id"
   end
 
   create_table "block_slots", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -474,6 +488,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_120000) do
   add_foreign_key "adjustments", "checkins"
   add_foreign_key "block_exercises", "blocks", on_delete: :cascade
   add_foreign_key "block_exercises", "exercises"
+  add_foreign_key "block_recipes", "blocks", on_delete: :cascade
+  add_foreign_key "block_recipes", "recipes"
   add_foreign_key "block_slots", "blocks", column: "child_block_id"
   add_foreign_key "block_slots", "blocks", column: "parent_block_id", on_delete: :cascade
   add_foreign_key "blocks", "organizations"

@@ -2,18 +2,23 @@
 
 # A block placed inside a composite block (NUTRI-046), on a day relative to
 # the parent's start:
-#   - week    ← training_session children, day_offset 0..6;
-#   - program ← training_week or training_program children, day_offset ≥ 0
-#               and a multiple of 7 (children start on a week boundary).
-# A session has exercises, never slots. The child belongs to the same
+#   - week           ← training_session children, day_offset 0..6;
+#   - program        ← training_week or training_program children,
+#                      day_offset ≥ 0 and a multiple of 7 (children start on
+#                      a week boundary);
+#   - nutrition_week ← nutrition_day children, day_offset 0..6, at most one
+#                      day per day_offset (NUTRI-047).
+# Leaves (a session, a meal, a nutrition day) have rows, never slots. The child belongs to the same
 # organization and is never the parent itself; deeper cycles and the depth
 # cap are checked by Blocks::SaveBlock (they need the whole tree).
 # See docs/02-datos/esquema-bd.md → BLOCK_SLOT.
 class BlockSlot < ApplicationRecord
   CHILD_KINDS = {
     "training_week" => %w[training_session],
-    "training_program" => %w[training_week training_program]
+    "training_program" => %w[training_week training_program],
+    "nutrition_week" => %w[nutrition_day]
   }.freeze
+  WEEK_KINDS = %w[training_week nutrition_week].freeze
   DAYS_IN_WEEK = 7
 
   belongs_to :parent_block, class_name: "Block", inverse_of: :slots
@@ -37,10 +42,17 @@ class BlockSlot < ApplicationRecord
   end
 
   def day_offset_fits_parent
-    if parent_block.kind == "training_week"
+    if WEEK_KINDS.include?(parent_block.kind)
       errors.add(:day_offset, :outside_week) if day_offset >= DAYS_IN_WEEK
+      day_free if parent_block.kind == "nutrition_week"
     elsif (day_offset % DAYS_IN_WEEK).nonzero?
       errors.add(:day_offset, :not_week_start)
     end
+  end
+
+  # A nutrition week eats one day per day_offset.
+  def day_free
+    taken = BlockSlot.where(parent_block_id: parent_block.id, day_offset: day_offset).where.not(id: id).exists?
+    errors.add(:day_offset, :day_taken) if taken
   end
 end

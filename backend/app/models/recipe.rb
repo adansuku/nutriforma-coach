@@ -6,6 +6,10 @@ class Recipe < ApplicationRecord
   include Catalogable
   include CatalogImage
 
+  # Nutrition blocks using this recipe (NUTRI-047) prevent its deletion
+  # (Library::DestroyItem → 422 `in_use`); the FK restricts it too.
+  # Declared first so the check runs before anything else is destroyed.
+  has_many :block_recipes, dependent: :restrict_with_error
   has_many :recipe_foods, dependent: :destroy
   has_many :foods, through: :recipe_foods
 

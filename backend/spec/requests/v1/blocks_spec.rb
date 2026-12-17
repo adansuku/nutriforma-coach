@@ -82,8 +82,9 @@ RSpec.describe "V1::Blocks", type: :request do
 
       expect(body.keys).to match_array(%w[id kind name description sport session_type tags status source organization_id
                                           created_by_id copied_from_id source_session_id version items_count
-                                          created_at updated_at length_days exercises])
+                                          nutrition created_at updated_at length_days exercises])
       expect(body).to include("kind" => "training_session", "status" => "draft", "source" => "manual", "version" => 1,
+                              "nutrition" => nil,
                               "organization_id" => organization.id, "created_by_id" => coach.id, "items_count" => 2,
                               "length_days" => 1, "tags" => %w[pierna])
       expect(body["exercises"].map { |row| [ row["position"], row.dig("exercise", "name") ] })
@@ -99,10 +100,10 @@ RSpec.describe "V1::Blocks", type: :request do
       expect(json).to include("kind" => "training_week", "slots" => [], "length_days" => 7, "items_count" => 0)
     end
 
-    it "returns 422 for a nutrition kind, an exercise out of the library and a metric outside the sport" do
+    it "returns 422 for exercises on a nutrition kind, an exercise out of the library and a metric outside the sport" do
       foreign = create(:exercise, organization: create(:organization))
       [
-        { kind: "meal", name: "Desayuno" },
+        { kind: "meal", name: "Desayuno", exercises: [ { exercise_id: squat.id } ] },
         { kind: "training_session", name: "X", exercises: [ { exercise_id: foreign.id } ] },
         { kind: "training_session", name: "X", sport: "trail", exercises: [ { exercise_id: squat.id, metrics: { rounds: 3 } } ] },
         { kind: "training_session", name: "X", exercises: nil }

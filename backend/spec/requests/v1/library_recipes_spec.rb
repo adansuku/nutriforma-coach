@@ -235,6 +235,19 @@ RSpec.describe "V1::LibraryRecipes", type: :request do
       expect(Meal.exists?(meal.id)).to be(true)
     end
 
+    # NUTRI-047: a recipe used by a nutrition block is kept.
+    it "refuses a recipe used in a nutrition block (422) and keeps the block's row" do
+      used = create(:recipe, organization: organization, created_by: coach)
+      row = create(:block_recipe, block: create(:block, :meal, organization: organization), recipe: used, meal_type: nil)
+
+      delete "#{path}/#{used.id}", headers: auth_header_for(coach)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["error"]).to eq(I18n.t("errors.library.in_use"))
+      expect(Recipe.exists?(used.id)).to be(true)
+      expect(BlockRecipe.exists?(row.id)).to be(true)
+    end
+
     it "is 403 for a colleague's recipe and for an assistant" do
       recipe = create(:recipe, organization: organization, created_by: owner)
 
