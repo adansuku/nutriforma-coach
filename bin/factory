@@ -126,6 +126,9 @@ for f in sorted(pathlib.Path(sys.argv[1]).glob("*.md")):
     _, front, body = text.split("---", 2)
     desc = next(l.split(":", 1)[1].strip() for l in front.splitlines() if l.startswith("description:"))
     agents[f.stem] = {"description": desc, "prompt": body.strip()}
+    model = next((l.split(":", 1)[1].strip() for l in front.splitlines() if l.startswith("model:")), None)
+    if model:
+        agents[f.stem]["model"] = model
 json.dump(agents, open(sys.argv[2], "w"), indent=1)
 PY
 }
@@ -200,10 +203,19 @@ prepare_tree() {
   fi
 }
 
+# model_for <stage> <ticket> — first match in factory/models.conf, opus otherwise.
+model_for() {
+  local m
+  m=$(awk -v s="$1" -v t="$2" '$1 == s && ($2 == t || $2 == "*") {print $3; exit}' "$CFG/models.conf" 2>/dev/null)
+  echo "${m:-opus}"
+}
+
 # run_session <stage> <ticket> <pr|-> — one headless Claude session. Echoes its cost.
 run_session() {
   local stage=$1 id=$2 pr=$3 run="$STATE/runs/$2"
-  local prompt
+  local prompt model
+  model=$(model_for "$stage" "$id")
+  log "$id/$stage runs on $model" >&2
   prompt="$(cat "$CFG/prompts/$stage.md")
 
 ---
@@ -215,6 +227,7 @@ Base branch: $BASE"
   while :; do
   FACTORY_RUN=1 FACTORY_TICKET="$id" perl -e 'alarm shift; exec @ARGV' "$TIMEOUT" \
     claude -p "$prompt" \
+      --model "$model" \
       --permission-mode "$MODE" \
       --settings "$SETTINGS" \
       --agents "$AGENTS" \
