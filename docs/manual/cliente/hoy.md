@@ -42,6 +42,17 @@ anterior. En su lugar verás **Tu semana ha terminado, haz el check-in**:
 2. Responde las preguntas (ver [Cómo hacer el check-in semanal](check-in.md)).
 3. Con tus respuestas se prepara el plan de la semana siguiente.
 
+### Cuando faltan comidas en tu plan
+
+Al crear tu plan (al terminar el formulario inicial o al pulsar **Generar mi
+plan**), puede que algunas comidas no tengan ninguna receta
+que encaje con tu dieta y tus alergias. Entonces verás arriba el aviso **Faltan
+algunas comidas**. Esas comidas no aparecen en tu plan.
+
+- Revisa lo que marcaste en
+  [Cambiar tu dieta o tus alergias](perfil.md#cambiar-tu-dieta-o-tus-alergias).
+- Si todo está bien, escribe a soporte.
+
 ### Cuando tu plan aún no ha empezado
 
 Si tu plan empieza otro día, verás **Tu plan empieza el …** con la fecha. Ese día

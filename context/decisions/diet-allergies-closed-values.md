@@ -24,10 +24,9 @@ Con valores cerrados en backend el contrato queda fijado para que la app
 pase a un selector de chips (NUTRI-067).
 
 ## Accepted cost
-- Hasta NUTRI-067 la app sigue enviando un string, que el backend ignora:
-  lo que se escribe en el onboarding no se guarda. No empeora la seguridad
-  frente a antes (el generador ya ignoraba el texto), pero el aviso al
-  usuario llega con ese ticket.
+- Entre NUTRI-022 y NUTRI-067 la app enviaba un string que el backend
+  ignoraba. Resuelto en NUTRI-067: la app usa chips con los valores
+  cerrados y envía arrays.
 - Pescado y marisco comparten el valor `marisco` (simplificación del MVP,
   pendiente del socio experto).
 - `foods.allergens` se mantiene a mano en el seed (`ALLERGENS_BY_FOOD`); un

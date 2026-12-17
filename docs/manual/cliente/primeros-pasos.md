@@ -41,6 +41,26 @@ Las preguntas, en orden:
 - Opcionales (puedes dejarlas en blanco): tu porcentaje de grasa corporal, si sigues
   alguna dieta y si tienes alergias.
 
+### Tu dieta y tus alergias
+
+En **¿Sigues alguna dieta?** y **¿Tienes alguna alergia?** no se escribe: se
+marcan opciones.
+
+1. Toca cada opción que te aplique. Se pone en verde. Puedes marcar varias.
+2. Para quitarla, tócala otra vez.
+3. Si no tienes ninguna, pulsa **Siguiente** sin marcar nada.
+
+- Dietas: **Vegetariana**, **Vegana**, **Sin gluten** y **Sin lactosa**.
+- Alergias: **Huevo**, **Lactosa**, **Frutos secos**, **Pescado y marisco** y
+  **Gluten**.
+
+Tu plan de comidas solo usa recetas que encajan con lo que marques.
+
+![Paso de dieta con «Sin lactosa» marcada](../img/cliente-dieta-mobile.png)
+
+Si la app no puede guardar tus respuestas, verás arriba un aviso en rojo con el
+motivo. Revisa la pregunta y vuelve a pulsar **Crear mi plan**.
+
 Al terminar llegas a la pestaña **Hoy** con tu plan ya preparado. Si la app te dice
 «Aún no tienes plan», pulsa **Generar mi plan**.
 
@@ -53,3 +73,5 @@ La app funciona igual en el navegador; las pantallas se adaptan al ancho.
 ![Inicio de sesión en el ordenador](../img/cliente-acceso-desktop.png)
 
 ![Formulario inicial en el ordenador](../img/cliente-onboarding-desktop.png)
+
+![Paso de dieta en el ordenador](../img/cliente-dieta-desktop.png)

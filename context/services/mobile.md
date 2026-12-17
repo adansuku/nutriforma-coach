@@ -32,13 +32,16 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   `acceptClientInvitation(code)` (NUTRI-044); UI in `src/features/coach/`
 - `profile.ts` — `getProfile()` (404→null), `createProfile(input)`,
   `updateProfile(input)`, `updateMealTimes(partial)` → `Profile` (with the full
-  `meal_times`, NUTRI-023)
+  `meal_times`, NUTRI-023). `ProfileInput.diet_prefs`/`allergies` are `string[]`
+  of closed values; the wizard always sends both, empty included (NUTRI-067)
 - `plans.ts` — `latestTrainingPlan()`, `generateTrainingPlan()`,
   `latestNutritionPlan()`, `generateNutritionPlan()`. Rows carry
   `completed`/`completed_at`; `NutritionPlan.intake_by_day: DayIntake[]` (NUTRI-024).
   Both plans carry the backend calendar (`PlanCalendar`: `ends_on`, `today_day`,
   `period`, `days`) and each session/meal its `date`; meals also `time`, already
-  ordered by day then time (NUTRI-023)
+  ordered by day then time (NUTRI-023). `NutritionPlan.unfilled_meals`
+  (`{ day, type }[]`) only comes in the generate response; Hoy shows the
+  «Faltan algunas comidas» notice when it is non-empty (NUTRI-067)
 - `completions.ts` (NUTRI-024) — `completeExercise`/`uncompleteExercise`,
   `completeSession`/`uncompleteSession`, `completeMeal`/`uncompleteMeal` (PUT /
   DELETE `…/completion`, idempotent). Exercise response includes the session
@@ -79,14 +82,20 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `src/components/ui/` — `Button` (primary/secondary/tertiary, 56 px),
   `Card`, `PhotoCard` (photo + veil + title, brand monogram when the photo is
   missing or fails to load), `Chip`, `ProgressRing`, `ProgressBar`, `StepBar`,
-  `ScaleOption`, `ScreenHeader`, `TabBar`, `Field`, `OptionGroup`, `TabIcon`,
+  `ScaleOption`, `ScreenHeader`, `TabBar`, `Field`, `OptionGroup`,
+  `MultiOptionGroup` (NUTRI-067 — same chips, several values,
+  `accessibilityRole="checkbox"`), `TabIcon`,
   `CheckButton` (NUTRI-024 — round 48 px "done" check, pop animation unless
   Reduce Motion)
 - `src/constants/theme.ts` — `Colors` (light + dormant dark map), `Brand`,
   `Type` (body 17 / secondary 15 / label 14), `Radius`, `Spacing`,
   `TouchTarget` 48, `ButtonHeight` 56. Light only in MVP 1 — see decision.
 - `src/constants/profile-options.ts` — `Option[]` enums incl. `INJURY_AREAS`
-  (10 zones, must match `Rules::InjuryZoneMap::ZONES` 1:1)
+  (10 zones, must match `Rules::InjuryZoneMap::ZONES` 1:1). `DIET_PREFS` /
+  `ALLERGIES` (NUTRI-067): closed values synced by hand with
+  `Profile::DIET_PREFS` / `Profile::ALLERGIES`, labels via i18n
+  (`profile.diet.*`, `profile.allergy.*`, `marisco` = «Pescado y marisco»);
+  `translateOptions`, `knownValues` (edit-profile drops unknown stored values)
 - `src/features/hoy/` — `hoy.ts`: reads the backend calendar, never computes
   the day (`planToday`, `planPeriod`, `weekOverview` → current / finished /
   upcoming, `sessionForDay`, `mealsForDay`, `planDays`, `defaultDay`,
@@ -150,5 +159,8 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - El día del plan lo calcula el backend (`today_day`, `period`, `days`) con la
   zona de `X-Time-Zone` — `plan-calendar-in-backend-tz-header`.
 - Injury zone is a closed selector — `injury-area-closed-selector`.
+- Diet and allergies are closed multi-select chips in the onboarding wizard
+  (also reused by `edit-profile`); a `422` from `/profiles` shows the backend's
+  message, any other error the i18n one — `diet-allergies-closed-values`.
 
-## Last update: 2026-12-16 — NUTRI-024 (mark as done + consumed kcal)
+## Last update: 2026-12-17 — NUTRI-067 (closed diet/allergy selector)
