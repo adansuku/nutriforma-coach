@@ -142,6 +142,8 @@ describe('Edit profile screen (NUTRI-106)', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Escribe tu edad como número entero entre 14 y 100.');
     expect(button('Guardar Datos personales')).toBeDisabled();
     type('Edad', '');
+    // An emptied required field says why too, instead of a silent grey button.
+    expect(screen.getByRole('alert')).toHaveTextContent('Escribe tu edad como número entero entre 14 y 100.');
     expect(button('Guardar Datos personales')).toBeDisabled();
   });
 

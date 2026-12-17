@@ -130,4 +130,20 @@ describe('AuthProvider coach link (NUTRI-044)', () => {
 
     expect(result.current.user?.coach).toEqual(coachLink);
   });
+
+  it('signOut ends the local session even when the server call fails', async () => {
+    mockGetToken.mockResolvedValue('tok');
+    mockMe.mockResolvedValue(aUser);
+    mockGetProfile.mockResolvedValue({ id: 'p1' });
+    (authApi.logout as jest.Mock).mockRejectedValue(new Error('offline'));
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.user).toEqual(aUser));
+
+    await act(async () => {
+      await expect(result.current.signOut()).rejects.toThrow('offline');
+    });
+
+    expect(result.current.user).toBeNull();
+    expect(result.current.hasProfile).toBeNull();
+  });
 });

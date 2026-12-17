@@ -52,9 +52,13 @@ export function isValidNumber(key: NumericKey, value: string): boolean {
   return Number.isFinite(number) && number >= min && number <= max && (!integer || Number.isInteger(number));
 }
 
-/** Message with the accepted values for a non-empty invalid input, else null. */
-export function rangeError(key: NumericKey, value: string): string | null {
-  if (value === '' || isValidNumber(key, value)) return null;
+/**
+ * Message with the accepted values for an invalid input, else null. An empty
+ * required field only counts with `emptyIsError` (the edit screen, where it
+ * was filled before; the wizard starts empty and must not nag).
+ */
+export function rangeError(key: NumericKey, value: string, { emptyIsError = false } = {}): string | null {
+  if (isValidNumber(key, value) || (value === '' && !emptyIsError)) return null;
   const { min, max, message } = RANGES[key];
 
   return t(message, { min, max });

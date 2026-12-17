@@ -65,10 +65,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(await authApi.me());
   }, []);
 
+  // The token is cleared even when the server call fails, so the session
+  // ends locally either way; the error still reaches the caller.
   const signOut = useCallback(async () => {
-    await authApi.logout();
-    setUser(null);
-    setHasProfile(null);
+    try {
+      await authApi.logout();
+    } finally {
+      setUser(null);
+      setHasProfile(null);
+    }
   }, []);
 
   const value = useMemo(

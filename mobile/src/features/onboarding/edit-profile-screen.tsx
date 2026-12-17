@@ -152,7 +152,7 @@ export default function EditProfileScreen() {
       keyboardType="numeric"
       placeholder={placeholder}
       autoCapitalize="none"
-      error={rangeError(key, draft[key])}
+      error={rangeError(key, draft[key], { emptyIsError: true })}
       onSurface
     />
   );
