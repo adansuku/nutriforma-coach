@@ -344,6 +344,9 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
   web; ver `03-api/contrato-api.md` §14.
 - **Backoffice de staff**: en el mismo `/admin`, con el menú de staff: catálogo global,
   usuarios, organizaciones, estilos globales y la cola de revisión de la IA.
+  El staff ve todo: desde Organizaciones abre el panel de cualquier organización en
+  **modo soporte**, con los permisos del owner, una barra que lo avisa y cada acción
+  registrada (NUTRI-075, pedido por el propietario el 2026-12-17).
 
 ## Planificación sin fricción
 

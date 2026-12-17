@@ -110,6 +110,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-051 | Editor de bloques de entrenamiento en el panel web | backend (backoffice) | 🔴 crítica | ✅ hecho (PR #49) · [done/](done/NUTRI-051-editor-bloques-entreno-ui.md) |
 | NUTRI-052 | Editor de bloques de dieta en el panel web | backend (backoffice) | 🔴 crítica | 📋 pendiente |
 | NUTRI-053 | Calendario del cliente en el panel web (aplicar bloques) | backend (backoffice) | 🔴 crítica | 📋 pendiente |
+| NUTRI-075 | El staff abre el panel de cualquier organización (modo soporte) | backend (backoffice) | 🟠 alta | 📋 pendiente |
 | NUTRI-054 | El cliente ve y sigue el plan de su entrenador | mobile+backend | 🔴 alta | 📋 pendiente |
 | NUTRI-055 | IA: generar ejercicios y recetas para la biblioteca | backend (+ backoffice) | 🟠 alta | 📋 pendiente |
 | NUTRI-056 | IA: generar sesiones, días de dieta, semanas y programas | backend (+ backoffice) | 🟠 alta | 📋 pendiente |
@@ -123,6 +124,16 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-064 | Preparar el despliegue (Kamal, workflow, web estática) sin credenciales | infra | 🟠 media | 📋 pendiente |
 | NUTRI-065 | Datos de demo del entrenador | backend | 🟠 media-alta | 📋 pendiente |
 | NUTRI-066 | Tests end-to-end de los flujos del entrenador y del cliente | tests | 🟠 media | 📋 pendiente |
+| **5 · Revisión QA con Chrome (2026-12-17)** | | | | |
+| NUTRI-100 | Alta de entrenadores y aceptación de invitaciones de miembro en la web | backend (backoffice) | 🔴 alta | 📋 pendiente |
+| NUTRI-101 | Ficha del cliente: asignar asistentes y cambiar de entrenador | backend (backoffice) | 🟠 media | 📋 pendiente |
+| NUTRI-102 | Páginas de error 404 y 500 propias en `/admin` | backend | 🟠 media | 📋 pendiente |
+| NUTRI-103 | Contraseña y cuenta propia del entrenador en la web | backend (backoffice) | 🟠 media | 📋 pendiente |
+| NUTRI-104 | Backoffice: pulido de detalles en staff y panel | backend (backoffice) | 🟡 baja | 📋 pendiente |
+| NUTRI-105 | App: «atrás» vuelve a Hoy, Enter no envía el acceso, título y textos del check-in | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-106 | App: editar el perfil sin recorrer 13 pasos y poder salir del formulario inicial | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-107 | App: la sesión de carrera no dice qué hay que hacer | backend+mobile | 🟠 media | 📋 pendiente |
+| NUTRI-108 | App: el deportista elige cualquier deporte configurado | backend+mobile | 🔴 alta | 📋 pendiente |
 
 > **Renumeración 2026-10-25:** los pendientes se renumeraron para que el ID
 > siga el orden de ejecución (nuevo UX primero). Los hechos conservan su ID.
