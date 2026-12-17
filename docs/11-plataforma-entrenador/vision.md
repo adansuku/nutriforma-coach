@@ -79,6 +79,14 @@ mover, deshacer, reaplicar, borrador del motor y ediciones puntuales: owner
 todos, coach los suyos; el assistant recibe 403). Policy `ClientCalendarPolicy`
 sobre el vínculo, que comparte con `CoachClientPolicy` el cálculo de alcance
 (`ClientReach`). Un cliente fuera de alcance es 404 y un vínculo no activo, 422.
+Hecho en NUTRI-050: ya se aplica `view_client_data` a la ficha del cliente
+(`GET …/clients/{id}/overview`: perfil, objetivos, lesiones, check-ins,
+progreso y planes): owner todos, coach los suyos y assistant los asignados en
+solo lectura (`ClientReach` trata su `:read_only` como `:assigned`). Antes se
+acota con `view_clients`, así que un cliente fuera de alcance sigue siendo 404.
+El inicio del panel (`GET …/dashboard`) usa `view_clients`. Un cliente
+archivado no enseña sus datos al entrenador: desvinculado, sus datos vuelven a
+ser solo suyos. API en `03-api/contrato-api.md` §14.
 
 ## Modelo de datos (todo aditivo)
 
@@ -114,8 +122,9 @@ sobre el vínculo, que comparte con `CoachClientPolicy` el cálculo de alcance
     genera planes para el cliente (409 en `/generate`, el job semanal lo
     salta). Check-in y medidas siguen igual. El entrenador escribe sus planes
     desde el calendario del cliente (NUTRI-048).
-  Pendiente: el envío de la invitación por email (NUTRI-059) y la pantalla de
-  clientes del panel (NUTRI-050).
+  Pendiente: el envío de la invitación por email (NUTRI-059). La pantalla de
+  clientes del panel (lista, invitar y ficha) quedó hecha en NUTRI-050 (ver
+  «Dónde vive cada interfaz»).
 - **Biblioteca**: `exercises`, `recipes` y `foods` ganan `organization_id` nullable.
   `NULL` es el catálogo global del staff; con valor, es contenido privado de esa
   organización. El generador del atleta en solitario solo usa el global publicado.
@@ -262,6 +271,25 @@ sobre el vínculo, que comparte con `CoachClientPolicy` el cálculo de alcance
   (NUTRI-010) y la autenticación, y mantiene el ERB solo para el staff
   (`CLAUDE.md`). Se descartó un segundo frontend en Rails/Hotwire porque duplicaría
   el sistema de diseño y el contrato.
+  Hecho en NUTRI-050 *(defaults provisionales, `AUTOPILOT.md`)*:
+  - Las rutas del panel viven bajo **`/panel`** (`/panel`, `/panel/clients`,
+    `/panel/clients/<id del vínculo>`, `/panel/settings`, y `/panel/calendar`,
+    `/panel/library`, `/panel/blocks`, `/panel/messages` y `/panel/ai` como
+    «Próximamente»). Un `(coach)/index` chocaría con la puerta de entrada `/`.
+  - Enrutado por rol: un usuario con `role: coach` entra directo a `/panel`,
+    sin perfil ni formulario inicial; `(app)` manda a los entrenadores al
+    panel y `(coach)` manda a los deportistas a `/plan`.
+  - La organización con la que se trabaja es la primera de `user.memberships`
+    (la más antigua). Aún no hay selector para quien está en varias. El rol en
+    esa organización decide la interfaz: solo el owner cambia miembros e
+    invitaciones; el assistant no ve «Invitar cliente».
+  - Puntos de corte: desde 1024 px, barra lateral con textos; de 768 a 1023
+    px, solo iconos; por debajo de 768 px, barra superior con menú lateral
+    desplegable. La ficha del cliente pasa a dos columnas desde 1100 px.
+  - Ventanas del inicio (alertas, check-ins por revisar, sesiones no hechas)
+    en `03-api/contrato-api.md` §14. El estado «revisado» de un check-in
+    llega con NUTRI-061 y la sesión «omitida» explícita con NUTRI-054.
+  - Manual: `docs/manual/entrenador/`.
 - **App del cliente**: la app móvil actual.
 - **Backoffice de staff**: el ERB actual (`Backoffice::`). Añade organizaciones,
   estilos globales y la cola de revisión de la IA.

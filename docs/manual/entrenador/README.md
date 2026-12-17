@@ -1,43 +1,36 @@
 # Manual del entrenador
 
-> **En construcción.** El panel del entrenador todavía no existe. Se está
-> construyendo dentro de la épica
-> [Plataforma del entrenador](../../../tasks/epics/mvp4-plataforma-entrenador.md)
-> (tickets NUTRI-043 a NUTRI-061 en el [backlog](../../../tasks/README.md)). Cada
-> capítulo se escribirá, con sus capturas, cuando su pantalla esté lista.
+El **panel del entrenador** es tu herramienta para trabajar con tus clientes: ves
+cómo les va, los invitas y consultas su ficha. Está pensado para el navegador del
+ordenador, y también funciona en tablet y móvil.
 
-El panel del entrenador será la herramienta del profesional para preparar los planes
-de entreno y de dieta de sus clientes. Se usará sobre todo en el navegador del
-ordenador, y también en tablet y móvil. La visión completa está en
+El panel crece por partes, dentro de la épica
+[Plataforma del entrenador](../../../tasks/epics/mvp4-plataforma-entrenador.md).
+Las secciones que aún no están listas salen en el menú con el aviso
+**Próximamente**. La visión completa está en
 [Plataforma del entrenador — visión y decisiones](../../11-plataforma-entrenador/vision.md).
 
-## Capítulos previstos
+![Inicio del panel del entrenador](../img/entrenador-inicio-desktop.png)
 
-| Capítulo | Qué explicará | Estado |
-|---|---|---|
-| Tus clientes | Invitar a un cliente y ver su ficha, su progreso y sus check-ins. | Próximamente (ver nota) |
-| Tu biblioteca | Tus ejercicios, recetas y alimentos propios, con buscador y filtros. | Próximamente |
-| Bloques reutilizables | Guardar una sesión, un día de comidas, una semana o un programa para reutilizarlo. | Próximamente |
-| Cómo planificar 4 semanas con bloques | Aplicar bloques al calendario del cliente en un gesto, duplicar semanas y deshacer. | Próximamente |
-| Planificar la dieta | Montar los días de comidas viendo calorías y macros frente al objetivo del cliente. | Próximamente |
-| Generar con IA | Crear ejercicios, recetas, sesiones o programas desde una descripción, siempre como borrador que tú revisas. | Próximamente |
-| Estilo de las imágenes | Elegir el estilo con el que se generan las fotos de recetas y ejercicios. | Próximamente |
-| Revisar check-ins | Ver cómo le ha ido la semana a cada cliente y ajustar su plan. | Próximamente |
-| Mensajes y avisos | Hablar con tus clientes y elegir qué avisos recibes. | Próximamente |
+## Capítulos
 
-## Nota: invitar a tus clientes antes de que exista el panel
+1. [Entrar en el panel y moverte por él](panel.md)
+2. [Inicio: lo que necesita tu atención esta semana](inicio.md)
+3. [Tus clientes: invitar, buscar y ver su ficha](clientes.md)
+4. [Ajustes de la organización: miembros e invitaciones](ajustes.md)
 
-La invitación de clientes ya funciona por dentro (NUTRI-044), pero todavía no
-tiene pantalla para el entrenador: de momento solo se crea por la API
-(`POST /v1/organizations/{organization_id}/clients`, ver el
-[contrato de API](../../03-api/contrato-api.md) §10). La pantalla llegará con el
-panel del entrenador (NUTRI-050). La invitación devuelve un **código** (8 letras
-y números) y un **enlace**. Lo que conviene saber:
+## Lo que viene
 
-- La invitación caduca a los **7 días**.
-- Puede ir a un email concreto (solo esa cuenta podrá aceptarla) o ser solo un
-  código, que vale para quien lo tenga.
-- Nutriforma aún no envía emails: tú le pasas el código o el enlace a tu cliente.
-- Mientras sea tu cliente, la app **no le genera planes automáticos**: los
-  preparas tú. Lo que ve el cliente está en
-  [Tu entrenador](../cliente/entrenador.md).
+| Capítulo | Qué explicará |
+|---|---|
+| Tu biblioteca | Tus ejercicios, recetas y alimentos propios, con buscador y filtros. |
+| Bloques reutilizables | Guardar una sesión, un día de comidas, una semana o un programa para reutilizarlo. |
+| Cómo planificar 4 semanas con bloques | Aplicar bloques al calendario del cliente en un gesto, duplicar semanas y deshacer. |
+| Planificar la dieta | Montar los días de comidas viendo calorías y macros frente al objetivo del cliente. |
+| Generar con IA | Crear ejercicios, recetas, sesiones o programas desde una descripción, siempre como borrador que tú revisas. |
+| Estilo de las imágenes | Elegir el estilo con el que se generan las fotos de recetas y ejercicios. |
+| Revisar check-ins | Marcar un check-in como revisado y ajustar el plan del cliente. |
+| Mensajes y avisos | Hablar con tus clientes y elegir qué avisos recibes. |
+
+Lo que ve tu cliente en su app está en el [manual del cliente](../cliente/README.md),
+sobre todo en [Tu entrenador](../cliente/entrenador.md).

@@ -189,6 +189,21 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   `CoachPlanProtected` on a plan whose `origin` ≠ engine (`/generate` → 409,
   `RegenerateWeeklyPlansJob` logs and skips; its "current week" is
   `current_first(today)`, not `max(week)`)
+- Coach panel reads (NUTRI-050, contract §14, read-only):
+  `GET /v1/organizations/:organization_id/dashboard`
+  (`OrganizationDashboardsController`, `CoachDashboardQuery` +
+  `CoachDashboard::AlertsQuery`, `CoachDashboardSerializer`; links in the
+  user's `view_clients` scope → `counts`, `pending_checkins` (today-6..today),
+  `skipped_sessions` (today-7..today-1, not completed), `alerts`
+  (`no_checkin`/`injury`/`invitation_expired`), each newest first, max 20,
+  "today" from `X-Time-Zone`) · `GET
+  /v1/organizations/:organization_id/clients/:client_id/overview`
+  (`ClientOverviewsController`: link from `CoachClientPolicy::Scope` → 404,
+  then `CoachClientPolicy#overview?` = `view_client_data`;
+  `ClientOverviewQuery` + `ClientOverviewSerializer` reuse the athlete-side
+  serializers: profile, active goals, injuries, last 8 check-ins, 12-week
+  `ProgressQuery`, plans via `current_first(today)`. Only an active link
+  shows data; invited and archived → `profile: null`, empty lists).
 - `GET /up` — health check
 
 ## Admin panel (`/admin`, session auth, `Backoffice::` namespace)
@@ -275,7 +290,9 @@ All user-visible view/controller strings go through `I18n.t` under the
 - `ClientCalendarPolicy` (NUTRI-048) < `OrganizationScopedPolicy`, record =
   the `CoachClient` link: `show?` → `view_clients`, `edit?` → `assign_plans`
   (assistant 403). Reach (`:all`/`:own`/`:assigned`) lives in the `ClientReach`
-  module, shared with `CoachClientPolicy`.
+  module, shared with `CoachClientPolicy`. NUTRI-050: `ClientReach` maps
+  `:read_only` (assistant on `view_client_data`) to the assigned clients;
+  `CoachClientPolicy#overview?` checks `view_client_data`.
 - Role gate: `Admin#role` is `"superadmin"`/`"operator"` (English in the DB,
   despite Spanish "operador" in prose docs). Only
   `Backoffice::UsersController#subscription` is superadmin-gated today —

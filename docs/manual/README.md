@@ -11,7 +11,7 @@ check-in», «cómo cambio una suscripción») y enseña la pantalla real.
 | Actor | Quién es | Dónde trabaja |
 |---|---|---|
 | **Cliente** | El deportista que sigue su plan de entreno y comidas. | La app (móvil o navegador). |
-| **Entrenador** | El profesional que prepara los planes de sus clientes. | El panel del entrenador, **aún en construcción**. |
+| **Entrenador** | El profesional que prepara los planes de sus clientes. | El panel del entrenador, en la web de la app (`/panel`). Algunas secciones aún están en construcción. |
 | **Staff** | El equipo interno de Nutriforma: catálogo, usuarios y soporte. | El panel interno, en `/admin`. |
 
 ## Índice
@@ -28,7 +28,11 @@ check-in», «cómo cambio una suscripción») y enseña la pantalla real.
 
 ### Entrenador
 
-- [Panel del entrenador (próximamente)](entrenador/README.md)
+- [Índice del entrenador](entrenador/README.md)
+- [Entrar en el panel y moverte por él](entrenador/panel.md)
+- [Inicio: lo que necesita tu atención esta semana](entrenador/inicio.md)
+- [Tus clientes: invitar, buscar y ver su ficha](entrenador/clientes.md)
+- [Ajustes de la organización: miembros e invitaciones](entrenador/ajustes.md)
 
 ### Staff
 
@@ -59,10 +63,12 @@ check-in», «cómo cambio una suscripción») y enseña la pantalla real.
     organización (entró con una invitación).
   - `manual.invitado@nutriforma.dev`: solo una invitación pendiente, sin cuenta.
   - `manual.vinculado@nutriforma.dev`: **Javier Torres**, cliente de Marta Vidal
-    (se registró con un código de invitación). Tiene perfil pero no planes:
-    los prepara su entrenadora.
+    (se registró con un código de invitación). Tiene perfil, pesajes, un
+    objetivo, check-ins y una lesión reciente, para enseñar el panel del
+    entrenador, pero no planes: los prepara su entrenadora.
   - Marta Vidal deja además una invitación de cliente para Laura Martín (que no
     la acepta) y otra solo con código, para enseñar el enlace de invitación.
+    Las capturas del panel entran con la cuenta de Marta Vidal.
   - Staff: `admin@nutriforma.dev`.
 
 Este manual es distinto del **manual interno del panel de administración**
