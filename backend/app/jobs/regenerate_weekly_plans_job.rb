@@ -26,9 +26,15 @@
 # `engine_plans` off) is skipped entirely — the coach's plans are never
 # overwritten by the engine.
 #
+# NUTRI-048: a coach may write plans on the calendar (origin "coach",
+# `week` = creation ordinal, possibly weeks ahead). The "current" week is
+# the plan the app shows first (PlanListOrder#current_first by today), not
+# the highest week number, and a target week whose plan a coach wrote is
+# skipped (CoachPlanProtected, logged): the engine never overwrites it.
+#
 # Idempotent: both generators `find_or_initialize_by(week:)`, and the target
 # week itself is derived from stable data (the triggering checkin's `week`,
-# or the current max plan week), never from a value this job's own prior
+# or the current plan week), never from a value this job's own prior
 # run could have changed. Retrying this job for the same event always
 # targets the same week and overwrites it with the same inputs.
 class RegenerateWeeklyPlansJob < ApplicationJob
@@ -53,33 +59,42 @@ class RegenerateWeeklyPlansJob < ApplicationJob
     target_week = checkin ? checkin.week + 1 : 1
     adjustment = checkin&.adjustment
 
-    GenerateNutritionPlan.new(user, week: target_week, delta_kcal_pct: delta_kcal_pct(adjustment)).call
+    generate_nutrition(user, week: target_week, delta_kcal_pct: delta_kcal_pct(adjustment))
     generate_training(user, week: target_week, delta_volume_pct: delta_volume_pct(adjustment))
   end
 
   def regenerate_current_training_plan(user)
-    generate_training(user, week: current_training_week(user))
+    generate_training(user, week: current_week(user.training_plans))
   end
 
   def regenerate_current_week(user)
-    GenerateNutritionPlan.new(user, week: current_nutrition_week(user)).call
-    generate_training(user, week: current_training_week(user))
+    generate_nutrition(user, week: current_week(user.nutrition_plans))
+    generate_training(user, week: current_week(user.training_plans))
+  end
+
+  def generate_nutrition(user, **options)
+    skip_coach_plans(user) { GenerateNutritionPlan.new(user, **options).call }
   end
 
   def generate_training(user, **options)
     return unless GenerateTrainingPlan.supports?(user.profile)
 
-    GenerateTrainingPlan.new(user, **options).call
+    skip_coach_plans(user) { GenerateTrainingPlan.new(user, **options).call }
   end
 
-  # Regenerating "in place" means the active week if one exists, or the
-  # first week for a brand-new profile with no plan yet.
-  def current_training_week(user)
-    user.training_plans.maximum(:week) || 1
+  def skip_coach_plans(user)
+    yield
+  rescue CoachPlanProtected => e
+    Rails.logger.info("[RegenerateWeeklyPlansJob] user=#{user.id} skipped #{e.plan.class.name} " \
+                      "week=#{e.plan.week} origin=#{e.plan.origin}: written by a coach")
+    nil
   end
 
-  def current_nutrition_week(user)
-    user.nutrition_plans.maximum(:week) || 1
+  # Regenerating "in place" means the current week (the plan the app shows
+  # first, NUTRI-048) if one exists, or the first week for a brand-new
+  # profile with no plan yet. For engine-only plans this is the highest week.
+  def current_week(plans)
+    plans.current_first(Time.zone.today).first&.week || 1
   end
 
   # Stored as percentage points (e.g. -8 means -8%); the calculator wants a

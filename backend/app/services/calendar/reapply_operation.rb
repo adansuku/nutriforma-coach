@@ -16,8 +16,10 @@ module Calendar
   # → Calendar::Result: the new operation and report { warnings:, blocked: [],
   #   kept:, counts: }.
   # Errors: ActiveRecord::RecordNotFound (link or operation out of reach);
-  # Calendar::Error client_not_active, not_reapplicable (not an apply, undone,
-  # or its block is gone), allergen_conflict, nothing_to_apply.
+  # Calendar::Error client_not_active, engine_plans_enabled, not_reapplicable
+  # (not an apply, undone, already reapplied by a not-undone reapply — only
+  # the latest link of the chain — or its block is gone), allergen_conflict,
+  # nothing_to_apply.
   class ReapplyOperation
     include ClientLock
 

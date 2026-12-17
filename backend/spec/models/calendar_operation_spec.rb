@@ -46,6 +46,22 @@ RSpec.describe CalendarOperation do
     expect(operation(undone_at: Time.current).reapplicable?).to be(false)
   end
 
+  # Review regression: reapplying an apply that was already reapplied added
+  # the block a second time. Only the latest link of the chain qualifies.
+  it "is not reapplicable while a not-undone reapply points at it, preloaded or not" do
+    source = operation
+    reapply = operation(kind: "reapply", reapplied_from: source)
+
+    expect(source.reload.reapplicable?).to be(false)
+    expect(reapply.reapplicable?).to be(true)
+    expect(described_class.includes(:reapplies).find(source.id).reapplicable?).to be(false)
+
+    reapply.update!(undone_at: Time.current)
+
+    expect(source.reload.reapplicable?).to be(true)
+    expect(described_class.includes(:reapplies).find(source.id).reapplicable?).to be(true)
+  end
+
   it "keeps the operation when its block, coach or source operation is deleted (FK nullify)" do
     coach = create(:user, :coach)
     block = create(:block, organization: organization)

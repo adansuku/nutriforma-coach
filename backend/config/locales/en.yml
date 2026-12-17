@@ -32,6 +32,8 @@ en:
     not_authorized: "You are not allowed to perform this action"
     not_found: "Not found"
     coach_managed_plans: "Your coach takes care of your plans. Ask them for changes."
+    # The engine never overwrites a plan a coach wrote (NUTRI-048)
+    coach_plan_protected: "Your coach planned that week: the engine doesn't overwrite it."
     # Coach library (NUTRI-045)
     library:
       in_use: "It can't be deleted: it is used in a plan, a recipe or a block"
@@ -46,6 +48,7 @@ en:
     # Client calendar (NUTRI-048)
     calendar:
       client_not_active: "The client has no active link with you: their calendar can't be changed"
+      engine_plans_enabled: "The engine manages this client's plans. Turn off automatic plans to plan by hand."
       invalid_dates: "The dates are not valid: use the YYYY-MM-DD format"
       until_before_start: "The end date can't be before the start date"
       span_too_long: "The range can't be longer than %{max_days} days"

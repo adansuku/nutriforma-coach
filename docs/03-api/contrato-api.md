@@ -521,6 +521,9 @@ Con un deporte no `engine_supported` el job regenera la nutrición y omite
 el entreno, sin error (NUTRI-049).
 Con un entrenador activo y `engine_plans: false`, el job no hace nada: ni tras
 el check-in ni por estos cambios (NUTRI-044, §10.4).
+La «semana actual» es el primer plan del orden de la lista (empezados primero,
+por fecha; NUTRI-048), y el motor nunca sobrescribe un plan con `origin` distinto
+de `engine`: el job lo salta y `POST …/generate` con ese `week` → `409`.
 
 ### GET /checkins
 Historial de check-ins.
@@ -1640,6 +1643,9 @@ DELETE /organizations/{organization_id}/clients/{client_id}/calendar/meals/{id} 
   cliente fuera de alcance → `404`; sin token → `401`.
 - El vínculo debe estar **activo**: una invitación pendiente o un cliente
   archivado → `422` `client_not_active` (también al leer).
+- Con `engine_plans: true` el motor gestiona los planes del cliente: toda
+  escritura (aplicar, copiar, mover, borrador, deshacer, reaplicar y ediciones
+  puntuales) → `422` `engine_plans_enabled`; leer sigue funcionando.
 - **Errores** `422` con `{ "error": "mensaje", "code": "...", "details": {...} }`
   (`details` solo cuando hay algo que mostrar). Un fallo de validación de una
   columna sigue siendo `422 { "error" }` como en el resto de la API.
@@ -1688,13 +1694,16 @@ DELETE /organizations/{organization_id}/clients/{client_id}/calendar/meals/{id} 
 ```
 
 `kind` ∈ `apply` | `copy` | `move` | `reapply` | `engine_draft`.
-`reapplicable` es `true` en un `apply` o `reapply` no deshecho.
+`reapplicable` es `true` en un `apply` o `reapply` no deshecho que no tenga
+ya un `reapply` no deshecho (solo el último eslabón de la cadena se reaplica;
+deshacer ese `reapply` lo vuelve a habilitar).
 
 **Códigos de error (`code`):**
 
 | code | Cuándo |
 |---|---|
 | `client_not_active` | el vínculo no está activo |
+| `engine_plans_enabled` | escritura con `engine_plans: true` (el motor gestiona sus planes) |
 | `invalid_dates` | una fecha no es `YYYY-MM-DD` |
 | `until_before_start` | la fecha final es anterior a la inicial |
 | `span_too_long` | rango demasiado largo (calendario 92 días, aplicar 364, copiar 28) |
@@ -1706,7 +1715,7 @@ DELETE /organizations/{organization_id}/clients/{client_id}/calendar/meals/{id} 
 | `too_deep` | el bloque supera 4 niveles |
 | `block_required` | falta `block_id` |
 | `nothing_to_undo` | no hay operación que deshacer |
-| `not_reapplicable` | no es un `apply`/`reapply`, está deshecha o su bloque ya no existe |
+| `not_reapplicable` | no es un `apply`/`reapply`, está deshecha, ya tiene un `reapply` no deshecho o su bloque ya no existe |
 | `invalid_scope` | `scope` no es `all`, `training` ni `nutrition` |
 | `invalid_targets` | `targets` no tiene entre 1 y 12 fechas |
 | `invalid_item_type` / `invalid_position` | `type` no es `session`/`meal` / `position` no es un entero ≥ 0 |
@@ -1847,7 +1856,7 @@ Body:   {}
 201:    { "operation": { "kind": "reapply", "reapplied_from_id": "uuid", ... },
           "report": { "warnings", "blocked": [], "kept", "counts" } }
 404:    la operación no es de este cliente
-422:    not_reapplicable, allergen_conflict, nothing_to_apply
+422:    engine_plans_enabled, not_reapplicable, allergen_conflict, nothing_to_apply
 ```
 Quita las filas de la operación original que siguen existiendo y no están
 completadas, y pone las del bloque actual, salvo en una fecha (o fecha y

@@ -178,4 +178,85 @@ RSpec.describe RegenerateWeeklyPlansJob do
       expect(profile.user.nutrition_plans.maximum(:week)).to eq(1)
     end
   end
+
+  # NUTRI-048 review regression: a coach laid weeks on the calendar while the
+  # engine was off (origin "coach", week = creation ordinal 2 and 3), then
+  # turned the engine on. The engine regenerates the week that is current by
+  # date and never overwrites (or destroys completed rows of) a coach plan.
+  describe "with coach plans laid ahead and the engine turned on (NUTRI-048)" do
+    include ActiveSupport::Testing::TimeHelpers
+    include CalendarHelpers
+
+    let(:organization) { create(:organization) }
+    let(:coach) { create(:membership, organization: organization, role: "coach").user }
+    let(:link) { create(:coach_client, :active, organization: organization, coach: coach) }
+    let(:user) { link.client }
+    let(:monday) { Date.new(2027, 1, 4) }
+    let(:coach_plans) { user.training_plans.where(origin: "coach").order(:week) }
+
+    def coach_session_ids
+      Session.where(training_plan: coach_plans).order(:id).pluck(:id)
+    end
+
+    before do
+      create(:profile, user: user)
+      travel_to(Time.utc(2027, 1, 4, 10)) do
+        link.update!(engine_plans: true)
+        described_class.perform_now(user.id) # engine week 1, starts on monday
+        link.update!(engine_plans: false)
+      end
+      strength = session_block(organization, name: "Fuerza")
+      week = training_week(organization, { 0 => strength, 3 => strength })
+      Calendar::ApplyBlock.new(organization: organization, coach_client: link, performed_by: coach,
+                               block: training_program(organization, [ week, week ]), starts_on: monday + 7).call
+      done = Session.where(training_plan: coach_plans.last).order(:day).first
+      create(:completion, user: user, kind: "session", entity_id: done.id, plan_id: done.training_plan_id)
+      link.update!(engine_plans: true)
+    end
+
+    it "has the setup of the review: engine week 1, coach weeks 2 and 3" do
+      expect(user.training_plans.order(:week).pluck(:week, :origin, :starts_on))
+        .to eq([ [ 1, "engine", monday ], [ 2, "coach", monday + 7 ], [ 3, "coach", monday + 14 ] ])
+    end
+
+    it "regenerates the current engine week on a profile change and leaves the coach weeks alone" do
+      engine_plan = user.training_plans.find_by!(week: 1)
+      engine_session_ids = engine_plan.sessions.pluck(:id)
+      coach_ids = coach_session_ids
+      completed = Completion.where(user: user).pluck(:entity_id)
+
+      travel_to(Time.utc(2027, 1, 6, 10)) { described_class.perform_now(user.id, reason: "profile_changed") }
+
+      expect(coach_session_ids).to eq(coach_ids)
+      expect(coach_ids.size).to eq(4)
+      expect(Session.where(id: completed)).to exist
+      expect(engine_plan.reload.sessions.pluck(:id)).not_to match_array(engine_session_ids)
+      expect(user.training_plans.count).to eq(3)
+    end
+
+    it "skips the current week when a coach wrote it, without raising" do
+      coach_ids = coach_session_ids
+      engine_ids = Session.joins(:training_plan).where(training_plans: { user_id: user.id, origin: "engine" }).pluck(:id)
+
+      travel_to(Time.utc(2027, 1, 19, 10)) do
+        expect { described_class.perform_now(user.id, reason: "profile_changed") }.not_to raise_error
+        expect { described_class.perform_now(user.id, reason: "injury_changed") }.not_to raise_error
+      end
+
+      expect(coach_session_ids).to eq(coach_ids)
+      expect(Session.joins(:training_plan).where(training_plans: { user_id: user.id, origin: "engine" }).pluck(:id))
+        .to match_array(engine_ids)
+    end
+
+    it "skips a check-in's next week when it is a coach week, and still generates the other plan" do
+      coach_ids = coach_session_ids
+      create(:checkin, user: user, week: 1)
+
+      travel_to(Time.utc(2027, 1, 10, 10)) { expect { described_class.perform_now(user.id) }.not_to raise_error }
+
+      expect(coach_session_ids).to eq(coach_ids)
+      expect(user.training_plans.find_by!(week: 2).origin).to eq("coach")
+      expect(user.nutrition_plans.find_by!(week: 2).origin).to eq("engine")
+    end
+  end
 end

@@ -76,9 +76,13 @@ class GenerateTrainingPlan
 
   # `find_or_initialize_by` (not `create!`): a retried job or a duplicate
   # check-in/injury trigger for the same week must not create a second plan.
+  # A plan a coach wrote (NUTRI-048, origin not "engine") is never
+  # overwritten: CoachPlanProtected, before anything is touched.
   def persist(draft)
     ActiveRecord::Base.transaction do
       plan = @user.training_plans.find_or_initialize_by(week: next_week)
+      raise CoachPlanProtected, plan unless plan.origin == "engine"
+
       plan.starts_on ||= Time.zone.today # request zone (X-Time-Zone); jobs inherit the enqueuing request's zone
       plan.status = "active"
       plan.save!

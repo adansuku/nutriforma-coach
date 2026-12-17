@@ -57,8 +57,15 @@ se puede perder.
   calendario (NUTRI-053).
 - Restaurar con el id original mantiene válidas las `completions`, las
   sustituciones y cualquier referencia de la app a esa fila.
-- Las tablas de planes siguen sin estados nuevos: el deportista, el motor y
-  el check-in leen igual que antes.
+- Las tablas de planes siguen sin estados nuevos: el deportista y el
+  check-in leen igual que antes. El motor toma como «semana actual» el plan
+  que va primero en la lista (por fecha, no `max(week)`) y nunca sobrescribe
+  un plan con `origin` distinto de `engine` (`CoachPlanProtected`: el job lo
+  salta, `/generate` → 409). Con `engine_plans: true` el calendario es de
+  solo lectura (`engine_plans_enabled`), así que motor y entrenador no se
+  pisan (provisional, revisión de NUTRI-048).
+- Solo el último eslabón de una cadena de `reapply` es reaplicable: una
+  operación con un `reapply` no deshecho ya no tiene filas propias.
 - Todo es aditivo (tabla nueva y columnas nulas), sin dependencias.
 
 ## Accepted cost

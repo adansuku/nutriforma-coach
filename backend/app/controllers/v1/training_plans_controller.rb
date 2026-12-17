@@ -28,6 +28,8 @@ module V1
       render json: TrainingPlanSerializer.detail(plan), status: :created
     rescue GenerateTrainingPlan::UnsupportedSport => e
       render json: { error: e.message }, status: :unprocessable_content
+    rescue CoachPlanProtected => e
+      render_coach_plan_protected(e)
     end
   end
 end

@@ -3,6 +3,8 @@ es:
     not_authorized: "No tienes permiso para esta acción"
     not_found: "No encontrado"
     coach_managed_plans: "Tu entrenador se encarga de tus planes. Pídele a él los cambios."
+    # The engine never overwrites a plan a coach wrote (NUTRI-048)
+    coach_plan_protected: "Esa semana la ha planificado tu entrenador: el motor no la sobrescribe."
     # Coach library (NUTRI-045)
     library:
       in_use: "No se puede borrar: se está usando en un plan, una receta o un bloque"
@@ -17,6 +19,7 @@ es:
     # Client calendar (NUTRI-048)
     calendar:
       client_not_active: "El cliente no tiene un vínculo activo contigo: no se puede tocar su calendario"
+      engine_plans_enabled: "El motor gestiona los planes de este cliente. Desactiva los planes automáticos para planificar a mano."
       invalid_dates: "Las fechas no son válidas: usa el formato AAAA-MM-DD"
       until_before_start: "La fecha final no puede ser anterior a la de inicio"
       span_too_long: "El rango no puede superar %{max_days} días"

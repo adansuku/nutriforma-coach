@@ -33,6 +33,8 @@ module V1
         unfilled_meals: generator.unfilled_meals.map { |m| { day: m.day, type: m.type } }
       )
       render json: body, status: :created
+    rescue CoachPlanProtected => e
+      render_coach_plan_protected(e)
     end
   end
 end

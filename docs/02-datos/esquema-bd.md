@@ -480,7 +480,7 @@ Vínculo entrenador ↔ cliente dentro de una organización (NUTRI-044). **La fi
 | expires_at | timestamptz | not null, alta + 7 días (cuenta solo mientras `invited`) |
 | accepted_at | timestamptz | nulo hasta que se acepta |
 | archived_at | timestamptz | nulo salvo en `archived` |
-| engine_plans | boolean | not null, default false. Con `false`, el motor no genera planes para el cliente (409 en `/generate`, el job semanal lo salta) |
+| engine_plans | boolean | not null, default false. Con `false`, el motor no genera planes para el cliente (409 en `/generate`, el job semanal lo salta). Con `true`, el calendario del entrenador es de solo lectura (`422 engine_plans_enabled`) y el motor no sobrescribe planes con `origin` ≠ `engine` (NUTRI-048) |
 | created_at / updated_at | timestamptz | |
 
 Índices: único `[code]`; **único parcial `[client_id] WHERE status = 'active'`** (`index_coach_clients_one_active_per_client`: un solo entrenador activo por cliente); `[client_id]`, `[coach_id]`, `[organization_id, coach_id]`, `[email]`, `[invited_by_id]`.

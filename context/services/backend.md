@@ -183,7 +183,12 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   `ClientCalendarsController` + `ClientCalendarOperations/Sessions/
   MealsController`, shared `V1::ClientCalendarScope` (org → link via
   `CoachClientPolicy::Scope` → 404, then `ClientCalendarPolicy`; inactive
-  link → 422 `client_not_active`)
+  link → 422 `client_not_active`; any write with `engine_plans` on → 422
+  `engine_plans_enabled`, reads still work). `reapplicable` only on the
+  latest not-undone link of a reapply chain. Generators raise
+  `CoachPlanProtected` on a plan whose `origin` ≠ engine (`/generate` → 409,
+  `RegenerateWeeklyPlansJob` logs and skips; its "current week" is
+  `current_first(today)`, not `max(week)`)
 - `GET /up` — health check
 
 ## Admin panel (`/admin`, session auth, `Backoffice::` namespace)

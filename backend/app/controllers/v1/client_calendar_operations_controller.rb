@@ -13,8 +13,9 @@ module V1
     def index
       authorize_read!
       ensure_active_client!
-      render json: operations.latest_first.limit(limit).map { |operation| CalendarOperationSerializer.call(operation) },
-             status: :ok
+      # `reapplies` preloaded: CalendarOperation#reapplicable? reads them.
+      list = operations.includes(:reapplies).latest_first.limit(limit)
+      render json: list.map { |operation| CalendarOperationSerializer.call(operation) }, status: :ok
     end
 
     def reapply

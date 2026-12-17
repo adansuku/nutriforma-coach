@@ -36,6 +36,12 @@ module V1
       render json: { error: I18n.t("errors.coach_managed_plans") }, status: :conflict
     end
 
+    # 409 too when the week asked for holds a plan a coach wrote (NUTRI-048):
+    # the engine never overwrites it.
+    def render_coach_plan_protected(error)
+      render json: { error: error.message }, status: :conflict
+    end
+
     def current_user
       @current_user ||= warden.authenticate(:jwt, scope: :user)
     end

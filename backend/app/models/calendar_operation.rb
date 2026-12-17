@@ -21,6 +21,8 @@ class CalendarOperation < ApplicationRecord
   belongs_to :performed_by, class_name: "User", optional: true
   belongs_to :block, optional: true
   belongs_to :reapplied_from, class_name: "CalendarOperation", optional: true
+  has_many :reapplies, class_name: "CalendarOperation", foreign_key: :reapplied_from_id,
+                       inverse_of: :reapplied_from, dependent: nil
 
   validates :kind, inclusion: { in: KINDS }
   validates :mode, inclusion: { in: MODES }, allow_nil: true
@@ -33,8 +35,20 @@ class CalendarOperation < ApplicationRecord
     undone_at.present?
   end
 
+  # Only the latest link of a reapply chain can be reapplied: once an
+  # operation has a not-undone reapply, its rows were replaced by that
+  # reapply's, so reapplying it again would add the block a second time.
+  # Undoing that reapply makes it reapplicable again.
   def reapplicable?
-    REAPPLICABLE_KINDS.include?(kind) && !undone?
+    REAPPLICABLE_KINDS.include?(kind) && !undone? && !reapplied?
+  end
+
+  # Whether a not-undone reapply points at this operation. Uses the
+  # preloaded `reapplies` when there (operations list), else one query.
+  def reapplied?
+    return reapplies.any? { |reapply| reapply.undone_at.nil? } if reapplies.loaded?
+
+    reapplies.not_undone.exists?
   end
 
   private

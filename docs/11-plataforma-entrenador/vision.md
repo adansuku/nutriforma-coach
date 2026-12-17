@@ -214,6 +214,11 @@ sobre el vínculo, que comparte con `CoachClientPolicy` el cálculo de alcance
   (una vez o repetido hasta una fecha, con días de la semana opcionales),
   copiar un rango a otras fechas, mover, borrador del motor de una semana,
   deshacer, historial, reaplicar y ediciones puntuales. Defaults elegidos:
+  - **Motor y calendario no se pisan** (provisional): con `engine_plans: true`
+    el calendario es de solo lectura (`422 engine_plans_enabled`), y el motor
+    nunca sobrescribe un plan con `origin` distinto de `engine` (lo salta).
+  - **Reaplicar** solo el último eslabón: una aplicación ya reaplicada deja de
+    ser reaplicable hasta que se deshace su `reapply`.
   - **Rejilla de semanas**: una fecha va al plan del cliente (de ese tipo) que
     la cubre; si no hay, se crea uno en la rejilla de 7 días anclada en su
     último plan de ese tipo (si no, del otro tipo; si no, el lunes ISO). Plan

@@ -44,4 +44,33 @@ RSpec.describe "Coach-managed plan generation", type: :request do
       end
     end
   end
+
+  # NUTRI-048: with the engine on, a week a coach wrote on the calendar is
+  # never overwritten by a generation asked for that week.
+  describe "a week a coach wrote, with the engine enabled" do
+    before { link.update!(engine_plans: true) }
+
+    it "returns 409 for training and leaves the coach plan untouched" do
+      plan = create(:training_plan, user: user, week: 1, origin: "coach")
+      session = create(:session, training_plan: plan, day: 2)
+
+      post "/v1/training-plans/generate", params: { week: 1 }, headers: headers, as: :json
+
+      expect(response).to have_http_status(:conflict)
+      expect(response.parsed_body["error"]).to eq(I18n.t("errors.coach_plan_protected"))
+      expect(plan.reload.sessions.pluck(:id)).to eq([ session.id ])
+    end
+
+    it "returns 409 for nutrition and leaves the coach plan untouched" do
+      plan = create(:nutrition_plan, user: user, week: 1, origin: "coach", target_kcal: nil)
+      meal = create(:meal, nutrition_plan: plan, day: 1)
+
+      post "/v1/nutrition-plans/generate", params: { week: 1 }, headers: headers, as: :json
+
+      expect(response).to have_http_status(:conflict)
+      expect(response.parsed_body["error"]).to eq(I18n.t("errors.coach_plan_protected"))
+      expect(plan.reload).to have_attributes(target_kcal: nil)
+      expect(plan.meals.pluck(:id)).to eq([ meal.id ])
+    end
+  end
 end
