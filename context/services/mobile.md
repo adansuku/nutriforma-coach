@@ -99,6 +99,10 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `src/constants/theme.ts` — `Colors` (light + dormant dark map), `Brand`,
   `Type` (body 17 / secondary 15 / label 14), `Radius`, `Spacing`,
   `TouchTarget` 48, `ButtonHeight` 56. Light only in MVP 1 — see decision.
+- Sport step (NUTRI-108): `features/onboarding/sport-picker.tsx` +
+  `use-sports.ts` read `GET /sports` (`api/sports.ts`); no fixed sport list in
+  the app. Grid, search above 8, hint when `engine_supported` is false.
+  Hoy keeps the nutrition plan and shows the reason on a training 422.
 - `src/constants/profile-options.ts` — `Option[]` enums incl. `INJURY_AREAS`
   (10 zones, must match `Rules::InjuryZoneMap::ZONES` 1:1). `DIET_PREFS` /
   `ALLERGIES` (NUTRI-067): closed values synced by hand with
