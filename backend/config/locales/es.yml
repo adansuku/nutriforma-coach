@@ -14,12 +14,45 @@ es:
       too_deep: "El bloque supera el máximo de 4 niveles de bloques anidados"
       # Nutrition blocks (NUTRI-047)
       not_supported: "El calendario solo está disponible para bloques de entrenamiento"
+    # Client calendar (NUTRI-048)
+    calendar:
+      client_not_active: "El cliente no tiene un vínculo activo contigo: no se puede tocar su calendario"
+      invalid_dates: "Las fechas no son válidas: usa el formato AAAA-MM-DD"
+      until_before_start: "La fecha final no puede ser anterior a la de inicio"
+      span_too_long: "El rango no puede superar %{max_days} días"
+      invalid_weekdays: "Los días de la semana deben ir del 1 (lunes) al 7 (domingo)"
+      invalid_mode: "El modo debe ser «replace» o «append»"
+      invalid_meal_type: "El tipo de comida no es válido"
+      meal_type_required: "Indica el tipo de comida (desayuno, comida, merienda o cena) para aplicar esta comida"
+      allergen_conflict: "No se puede aplicar: contiene alérgenos que el cliente ha declarado (%{recipes})"
+      nothing_to_apply: "El bloque no tiene nada que aplicar en esas fechas"
+      too_deep: "El bloque supera el máximo de 4 niveles de bloques anidados"
+      nothing_to_undo: "No hay ninguna operación que deshacer"
+      not_reapplicable: "Solo se puede reaplicar una aplicación de bloque que no se haya deshecho y cuyo bloque siga existiendo"
   activerecord:
     # Attribute names used in user-facing validation messages (full_messages),
     # so a 422 body never leaks the English column name.
     attributes:
       meal:
         recipe_id: "La receta"
+        # Coach calendar (NUTRI-048)
+        time: "La hora"
+        notes: "Las notas"
+        position: "La posición"
+        origin: "El origen"
+      session:
+        name: "El nombre"
+        type: "El tipo de sesión"
+        notes: "Las notas"
+        position: "La posición"
+        origin: "El origen"
+      session_exercise:
+        duration_seconds: "La duración"
+        distance_m: "La distancia"
+        rounds: "Las rondas"
+        intensity: "La intensidad"
+        notes: "Las notas"
+        metrics: "Métricas"
       profile:
         diet_prefs: "Dieta"
         allergies: "Alergias"
@@ -324,6 +357,13 @@ es:
       nutrition_week: "semana de nutrición"
     # Name of a copy scaled to a kcal target (NUTRI-047)
     scaled_name: "%{name} · %{kcal} kcal"
+  # Client calendar reports (NUTRI-048)
+  calendar:
+    warnings:
+      diet_mismatch: "«%{recipe}» no cumple la dieta del cliente"
+      sport_mismatch: "El bloque es de %{sport} y el cliente practica %{client_sport}"
+    blocked:
+      allergen_conflict: "«%{recipe}» contiene alérgenos del cliente: %{allergens}"
   training_plans:
     unsupported_sport: "Todavía no generamos planes de entreno automáticos para %{sport}. Tu entrenador puede planificarlo por ti."
   goals:

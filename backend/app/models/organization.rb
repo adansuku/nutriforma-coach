@@ -8,6 +8,7 @@ class Organization < ApplicationRecord
   has_many :users, through: :memberships
   has_many :invitations, dependent: :destroy
   has_many :coach_clients, dependent: :destroy
+  has_many :calendar_operations, dependent: :delete_all
   # Private library (NUTRI-045). Never destroyed along with the organization:
   # items may be referenced by plans, so deleting an organization that still
   # owns library items is refused.

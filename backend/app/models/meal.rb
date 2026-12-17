@@ -1,13 +1,19 @@
 # frozen_string_literal: true
 
 # A meal within a nutrition plan, linked to a recipe.
+# NUTRI-048: a coach's meal may carry its own `time` ("HH:MM", else the
+# owner's schedule applies), `notes` and an order within the day
+# (`position`); `calendar_operation` is the operation that wrote it (undo).
 # See docs/02-datos/esquema-bd.md → MEAL.
 class Meal < ApplicationRecord
+  include PlanOrigin
+
   # `type` is a domain column (breakfast/lunch/dinner/snack), not Rails STI.
   self.inheritance_column = nil
 
   belongs_to :nutrition_plan
   belongs_to :recipe
+  belongs_to :calendar_operation, optional: true
 
   TYPES = %w[breakfast lunch dinner snack].freeze
 
@@ -22,5 +28,10 @@ class Meal < ApplicationRecord
   # "HH:MM", 00:00-23:59.
   TIME_FORMAT = /\A([01]\d|2[0-3]):[0-5]\d\z/
 
+  normalizes :time, with: ->(value) { value.to_s.strip.presence }
+
   validates :type, inclusion: { in: TYPES }, allow_nil: true
+  validates :time, format: { with: TIME_FORMAT }, allow_nil: true
+  validates :notes, length: { maximum: 1000 }
+  validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 end

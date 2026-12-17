@@ -8,6 +8,11 @@ module Blocks
   #   entries     → [{ day_offset:, session_block_id:, position: }], sorted by
   #                 day_offset then position; `position` is 0.. within each
   #                 day, ordered by the slots' order along the path.
+  #                 Training sessions only (a nutrition tree has none).
+  #   leaves      → [{ day_offset:, block_id:, kind:, position: }], same order
+  #                 and numbering, for any kind (NUTRI-048): the training
+  #                 sessions, or the nutrition days and meals of a nutrition
+  #                 tree. What Calendar::ApplyBlock lays on dates.
   #   length_days → session, meal and nutrition day 1; training or nutrition
   #                 week 7; program = max(child offset + child length)
   #                 rounded up to whole weeks (an empty program is 0).
@@ -19,6 +24,7 @@ module Blocks
     MAX_DEPTH = 4
     DAYS_IN_WEEK = 7
     SESSION_KIND = "training_session"
+    LEAF_KINDS = %w[training_session meal nutrition_day].freeze
     ONE_DAY_KINDS = %w[training_session meal nutrition_day].freeze
     WEEK_KINDS = %w[training_week nutrition_week].freeze
 
@@ -40,8 +46,14 @@ module Blocks
     end
 
     def entries
+      @entries ||= leaves.select { |leaf| leaf[:kind] == SESSION_KIND }.map do |leaf|
+        { day_offset: leaf[:day_offset], session_block_id: leaf[:block_id], position: leaf[:position] }
+      end
+    end
+
+    def leaves
       depth
-      @entries ||= number_within_days(expand(@root, 0, []))
+      @leaves ||= number_within_days(expand(@root, 0, []))
     end
 
     def length_days
@@ -57,10 +69,10 @@ module Blocks
       ([ level ] + node.slots.map { |slot| depth_of(slot.child, level + 1) }).max
     end
 
-    # Raw entries with the absolute day and the path of slot keys from the
-    # root, used to order the sessions of the same day.
+    # Raw leaves with the absolute day and the path of slot keys from the
+    # root, used to order the leaves of the same day.
     def expand(node, day, path)
-      return [ { day: day, path: path, id: node.id } ] if node.kind == SESSION_KIND
+      return [ { day: day, path: path, id: node.id, kind: node.kind } ] if LEAF_KINDS.include?(node.kind)
 
       node.slots.flat_map do |slot|
         expand(slot.child, day + slot.day_offset, path + [ [ slot.day_offset, slot.position ] ])
@@ -72,7 +84,7 @@ module Blocks
       raw.each_with_index.sort_by { |entry, index| [ entry[:day], entry[:path], index ] }.map do |entry, _index|
         position = next_position[entry[:day]]
         next_position[entry[:day]] += 1
-        { day_offset: entry[:day], session_block_id: entry[:id], position: position }
+        { day_offset: entry[:day], block_id: entry[:id], kind: entry[:kind], position: position }
       end
     end
 

@@ -43,8 +43,42 @@ en:
       too_deep: "The block exceeds the maximum of 4 levels of nested blocks"
       # Nutrition blocks (NUTRI-047)
       not_supported: "The calendar is only available for training blocks"
+    # Client calendar (NUTRI-048)
+    calendar:
+      client_not_active: "The client has no active link with you: their calendar can't be changed"
+      invalid_dates: "The dates are not valid: use the YYYY-MM-DD format"
+      until_before_start: "The end date can't be before the start date"
+      span_too_long: "The range can't be longer than %{max_days} days"
+      invalid_weekdays: "Weekdays go from 1 (Monday) to 7 (Sunday)"
+      invalid_mode: "The mode must be «replace» or «append»"
+      invalid_meal_type: "The meal type is not valid"
+      meal_type_required: "Choose the meal type (breakfast, lunch, snack or dinner) to apply this meal"
+      allergen_conflict: "It can't be applied: it contains allergens the client declared (%{recipes})"
+      nothing_to_apply: "The block has nothing to apply on those dates"
+      too_deep: "The block exceeds the maximum of 4 levels of nested blocks"
+      nothing_to_undo: "There is no operation to undo"
+      not_reapplicable: "Only a block apply that was not undone and whose block still exists can be reapplied"
   activerecord:
     attributes:
+      # Coach calendar (NUTRI-048)
+      meal:
+        time: "The time"
+        notes: "The notes"
+        position: "The position"
+        origin: "The origin"
+      session:
+        name: "The name"
+        type: "The session type"
+        notes: "The notes"
+        position: "The position"
+        origin: "The origin"
+      session_exercise:
+        duration_seconds: "The duration"
+        distance_m: "The distance"
+        rounds: "The rounds"
+        intensity: "The intensity"
+        notes: "The notes"
+        metrics: "Metrics"
       exercise:
         name: "The name"
         type: "The type"
@@ -352,6 +386,13 @@ en:
       nutrition_week: "nutrition week"
     # Name of a copy scaled to a kcal target (NUTRI-047)
     scaled_name: "%{name} · %{kcal} kcal"
+  # Client calendar reports (NUTRI-048)
+  calendar:
+    warnings:
+      diet_mismatch: "«%{recipe}» doesn't fit the client's diet"
+      sport_mismatch: "The block is for %{sport} and the client does %{client_sport}"
+    blocked:
+      allergen_conflict: "«%{recipe}» contains allergens of the client: %{allergens}"
   training_plans:
     unsupported_sport: "We don't generate automatic training plans for %{sport} yet. Your coach can plan it for you."
   hello: "Hello world"

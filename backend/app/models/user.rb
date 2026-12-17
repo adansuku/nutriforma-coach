@@ -21,6 +21,10 @@ class User < ApplicationRecord
   # (NUTRI-046) the user created keep existing with `created_by_id` nulled
   # by the FK.
   has_many :library_favorites, dependent: :destroy
+  # NUTRI-048: the calendar log of this client goes with the account (the
+  # rows they wrote are already gone with the plans); as the coach who ran
+  # an operation, the FK nulls performed_by.
+  has_many :calendar_operations, foreign_key: :client_id, inverse_of: :client, dependent: :delete_all
 
   # Coach platform (NUTRI-043): organizations the user belongs to, and the
   # member invitations they sent or accepted.
