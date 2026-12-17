@@ -153,6 +153,8 @@ namespace :catalog do
         allergens: ALLERGENS_BY_FOOD.fetch(name, [])
       )
       food.save!
+      # NUTRI-045: private library recipes may use this global food.
+      Library::RecomputeRecipeMacros.for_food(food) if food.saved_change_to_macros?
     end
 
     puts "catalog:foods — #{Food.global.published.count} published foods"

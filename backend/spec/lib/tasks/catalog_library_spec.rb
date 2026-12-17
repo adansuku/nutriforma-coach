@@ -19,4 +19,21 @@ RSpec.describe "catalog:seed and the private library" do
     expect(recipe.recipe_foods).to be_empty
     expect(Food.global.where(name: "Huevo")).to exist
   end
+
+  it "recomputes private recipes when the seed changes a global food's macros" do
+    seed_catalog!
+    honey = Food.global.find_by!(name: "Miel")
+    # The food as an older seed left it.
+    honey.update_columns(kcal_100g: 100, carbs_100g: 10)
+    organization = create(:organization)
+    recipe = create(:recipe, :draft, base_servings: 1, organization: organization)
+    create(:recipe_food, recipe: recipe, food: honey, quantity_g: 100)
+    Library::RecomputeRecipeMacros.for_recipe(recipe)
+    expect(recipe.reload).to have_attributes(kcal: 100, carbs: 10.0)
+
+    seed_catalog!
+
+    expect(honey.reload.kcal_100g).to eq(304.0)
+    expect(recipe.reload).to have_attributes(kcal: 304, carbs: 82.4)
+  end
 end
