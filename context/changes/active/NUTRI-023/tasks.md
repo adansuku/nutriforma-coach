@@ -39,5 +39,5 @@ manual.
 - [x] M5. Screen tests with fixed dates.
 
 ### Close
-- [ ] T1. Coverage audit + full gates (backend + mobile).
-- [ ] D1. Docs: API contract, DB schema, user manual + screenshots.
+- [x] T1. Coverage audit + full gates (backend + mobile).
+- [x] D1. Docs: API contract, DB schema, user manual + screenshots.

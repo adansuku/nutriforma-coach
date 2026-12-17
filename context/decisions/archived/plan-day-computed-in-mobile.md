@@ -2,6 +2,10 @@
 
 **Date**: 2026-10-25
 
+> **Superseded by NUTRI-023** (2026-12-17): el backend calcula el día del plan
+> con `Rules::PlanCalendar` y la zona de `X-Time-Zone`; `planDayIndex` se ha
+> borrado. Ver `../plan-calendar-in-backend-tz-header.md`.
+
 ## Decision
 La app calcula el día del plan con `planDayIndex(starts_on, today)`:
 `((today - starts_on) mod 7) + 1`, sesión = la que tenga ese `day`, sin sesión =

@@ -112,7 +112,7 @@ Body:    { "age", "sex", "weight", "height", "body_fat_pct", "goal",
 dieta ∈ `vegetarian`, `vegan`, `gluten_free`, `lactose_free`; alergias ∈
 `huevo`, `lactosa`, `frutos_secos`, `marisco`, `gluten`. Un valor fuera de
 la lista → `422`. Un string suelto (no array) se ignora. Igual en
-`PUT /profiles/me`.
+`PUT /profiles`.
 
 `meal_times` (NUTRI-023, opcional): horario de comidas, objeto
 `{ "<type>": "HH:MM" }` con `type` ∈ `breakfast`, `lunch`, `snack`, `dinner` y
@@ -136,7 +136,7 @@ Devuelve el perfil del usuario.
 (`Meal::DEFAULT_TIMES`, horario español, **provisional**) con los cambios del
 usuario encima.
 
-### PUT /profiles/me
+### PUT /profiles
 Actualiza el perfil (p. ej. cambia días disponibles o material).
 ```
 Body:    { ...campos a modificar }
@@ -284,7 +284,10 @@ consulta.
   `current`; en otro caso `null` (un plan caducado no "da la vuelta").
 - `days`: siempre 7 entradas; un día sin sesión es descanso explícito
   (`rest: true`, `session_id: null`). Cada sesión lleva su `date`.
-- "Hoy" se resuelve en la zona de `X-Time-Zone` (ver Convenciones).
+- "Hoy" se resuelve en la zona de `X-Time-Zone` (ver Convenciones); la app
+  la envía siempre con la zona del dispositivo.
+- Un plan antiguo sin `starts_on` devuelve `ends_on`, `today_day`, `period`
+  y las `date` a `null` y `days: []`.
 
 NUTRI-049: si el `sport` del perfil no es `engine_supported` (boxeo,
 pádel…), responde `422 { "error": "Todavía no generamos planes de entreno

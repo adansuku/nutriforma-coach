@@ -14,14 +14,16 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   invitation preview; accept when signed in, register-with-code otherwise
 - `src/app/(app)/` — authed group: `plan` (tab label "Hoy", view + per-row
   substitution), `checkin`, `progress`, `profile`, `edit-profile` and
-  `injuries` and `coach` («Tu entrenador», NUTRI-044) (hidden, `href: null`). `_layout.tsx` gates on session +
+  `injuries`, `coach` («Tu entrenador», NUTRI-044) and `meal-times` («Horario
+  de comidas», NUTRI-023) (hidden, `href: null`). `_layout.tsx` gates on session +
   profile and uses the custom `TabBar`.
 
 ## Public exports — `src/api/`
 - `client.ts` — `request<T>(path, { method, body, auth })`, re-exports `API_BASE`,
   `class ApiError extends Error { status }`. Prefixes `/v1`, sets JSON headers,
   attaches the bearer token, captures refreshed tokens from the `Authorization`
-  response header, maps `{ error }` bodies to `ApiError`.
+  response header, maps `{ error }` bodies to `ApiError`. Sends the device zone
+  (`deviceTimeZone()`, IANA) as `X-Time-Zone` on every request (NUTRI-023).
 - `base-url.ts` — `resolveApiBase({ env, platform, hostUri, isDev })` (pure) +
   `API_BASE` (see decision).
 - `auth.ts` — `register(email, password, name, invitationCode?)`, `login(email, password)`,
@@ -29,10 +31,14 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `coach.ts` — `getCoach()`, `unlinkCoach()`, `previewClientInvitation(code)`,
   `acceptClientInvitation(code)` (NUTRI-044); UI in `src/features/coach/`
 - `profile.ts` — `getProfile()` (404→null), `createProfile(input)`,
-  `updateProfile(input)` → `Profile`
+  `updateProfile(input)`, `updateMealTimes(partial)` → `Profile` (with the full
+  `meal_times`, NUTRI-023)
 - `plans.ts` — `latestTrainingPlan()`, `generateTrainingPlan()`,
   `latestNutritionPlan()`, `generateNutritionPlan()`. Rows carry
-  `completed`/`completed_at`; `NutritionPlan.intake_by_day: DayIntake[]` (NUTRI-024)
+  `completed`/`completed_at`; `NutritionPlan.intake_by_day: DayIntake[]` (NUTRI-024).
+  Both plans carry the backend calendar (`PlanCalendar`: `ends_on`, `today_day`,
+  `period`, `days`) and each session/meal its `date`; meals also `time`, already
+  ordered by day then time (NUTRI-023)
 - `completions.ts` (NUTRI-024) — `completeExercise`/`uncompleteExercise`,
   `completeSession`/`uncompleteSession`, `completeMeal`/`uncompleteMeal` (PUT /
   DELETE `…/completion`, idempotent). Exercise response includes the session
@@ -54,10 +60,10 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 
 ## Key schemas
 - `User = { id, email, name: string | null, subscription: 'free'|'pro'|'elite', created_at? }`
-- `TrainingPlan = { id, starts_on, week, status, sessions: TrainingSession[] }`
+- `TrainingPlan = PlanCalendar & { id, starts_on, week, status, days: TrainingDay[], sessions: TrainingSession[] }`
 - `TrainingSession = { id, day, type, duration_minutes, exercises: PlannedExercise[] }`
 - `PlannedExercise = { session_exercise_id, exercise: { id, name, muscle_group }, sets, reps, rpe }`
-- `NutritionPlan = { id, week, target_kcal, protein, carbs, fat, meals[] }`
+- `NutritionPlan = PlanCalendar & { id, week, target_kcal, protein, carbs, fat, days: NutritionDay[], meals[] }`
 - `Checkin` — mirrors `CheckinSerializer::FIELDS`: id, week, date, weight, energy,
   hunger, sleep, adherence, workouts_done, digest_bloating, digest_transit, rpe,
   performance, discomfort.
@@ -81,8 +87,10 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   `TouchTarget` 48, `ButtonHeight` 56. Light only in MVP 1 — see decision.
 - `src/constants/profile-options.ts` — `Option[]` enums incl. `INJURY_AREAS`
   (10 zones, must match `Rules::InjuryZoneMap::ZONES` 1:1)
-- `src/features/hoy/` — `hoy.ts`: `planDayIndex` (day 1–7 from `starts_on`),
-  `sessionForToday`, `mealsForToday`, `plannedKcal`, `intakeForDay`
+- `src/features/hoy/` — `hoy.ts`: reads the backend calendar, never computes
+  the day (`planToday`, `planPeriod`, `weekOverview` → current / finished /
+  upcoming, `sessionForDay`, `mealsForDay`, `planDays`, `defaultDay`,
+  `weekdayInitial`, `mealHeading` «Desayuno · 8:00»), `plannedKcal`, `intakeForDay`
   (backend `intake_by_day`, null on old payloads), `needsCheckin` (7 days),
   `longDate`, `formatNumber`, meal/session labels. `(app)/plan.tsx` is the Hoy
   panel and refetches on focus.
@@ -106,7 +114,12 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   «Entreno completado» + «Desmarcar entreno».
 - `(app)/nutrition/[id].tsx` — meal day (ring, macro bars consumed/target from
   `intake_by_day`/`intake`, meal cards with tags, change per meal, `CheckButton`
-  per meal, «Hecha ·» when done).
+  per meal, «Hecha ·» when done). NUTRI-023: `DaySelector`
+  (`src/features/nutrition/day-selector.tsx`, L–D pills in plan order, dot on
+  today) under the header; defaults to `today_day` or day 1.
+- `(app)/meal-times.tsx` — «Horario de comidas» (NUTRI-023), from Perfil › Mis
+  datos: four HH:MM fields (`src/features/meal-times/`), saves only
+  `meal_times` (no regeneration).
 - `(app)/checkin.tsx` — pre-fills `workouts_done` from `prepare` and shows
   «Has marcado N en la app».
 
@@ -134,8 +147,8 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - La sustitución vive en los detalles (hoja inferior); los detalles cargan el
   plan por id (`getTrainingPlan`/`getNutritionPlan`) y buscan la sesión/comida,
   sin endpoint nuevo.
-- El día del plan se calcula en mobile hasta NUTRI-023 —
-  `plan-day-computed-in-mobile`.
+- El día del plan lo calcula el backend (`today_day`, `period`, `days`) con la
+  zona de `X-Time-Zone` — `plan-calendar-in-backend-tz-header`.
 - Injury zone is a closed selector — `injury-area-closed-selector`.
 
 ## Last update: 2026-12-16 — NUTRI-024 (mark as done + consumed kcal)

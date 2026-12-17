@@ -27,8 +27,12 @@ const ATHLETE_PROFILE = {
 // Weekly weigh-ins so the progress chart has a trend (oldest first).
 const WEIGHINS = [64.8, 64.5, 64.1, 63.9];
 
+// Same zone as the capture browser (capture.mjs): the backend resolves the
+// plan's "today" and a new plan's starts_on with it (NUTRI-023).
+const TIME_ZONE = 'Europe/Madrid';
+
 async function api(method, path, { token, body } = {}) {
-  const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
+  const headers = { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Time-Zone': TIME_ZONE };
   if (token) headers.Authorization = token;
   const res = await fetch(`${API_BASE}/v1${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const text = await res.text();
@@ -65,11 +69,19 @@ async function ensureProfile(token) {
   return expectOk(await api('POST', '/profiles', { token, body: { profile: ATHLETE_PROFILE } }), 'create profile');
 }
 
-// Returns the latest plan of a kind, generating the first one if needed.
+// Returns the latest plan of a kind. Generates one when there is none or
+// when today is outside its week (period != "current", NUTRI-023): Hoy only
+// shows the plan of the current week, so an old plan would capture the
+// "Tu semana ha terminado" card instead of the day.
 async function ensurePlan(token, kind) {
   const list = expectOk(await api('GET', `/${kind}`, { token }), `list ${kind}`);
-  if (list.length > 0) return expectOk(await api('GET', `/${kind}/${list[0].id}`, { token }), `read ${kind}`);
-  console.log(`  generating ${kind}`);
+  if (list.length > 0) {
+    const plan = expectOk(await api('GET', `/${kind}/${list[0].id}`, { token }), `read ${kind}`);
+    if (plan.period === 'current') return plan;
+    console.log(`  latest ${kind} is ${plan.period}, generating this week's`);
+  } else {
+    console.log(`  generating ${kind}`);
+  }
   return expectOk(await api('POST', `/${kind}/generate`, { token, body: {} }), `generate ${kind}`);
 }
 
@@ -84,18 +96,6 @@ async function ensureMeasurements(token) {
     const body = { measurement: { date: date.toISOString().slice(0, 10), weight } };
     expectOk(await api('POST', '/measurements', { token, body }), 'add measurement');
   }
-}
-
-// Same rule as the app (mobile/src/features/hoy/hoy.ts planDayIndex): day
-// 1-7 of the plan week for a date, counted from the plan's starts_on.
-function planDayIndex(startsOn, today) {
-  const start = new Date(`${startsOn.slice(0, 10)}T00:00:00`);
-  const diff = Math.floor(
-    (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) -
-      Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())) /
-      86_400_000,
-  );
-  return diff < 0 ? 1 : (diff % 7) + 1;
 }
 
 // Marks part of the plan as done so the manual shows the check states
@@ -114,7 +114,8 @@ async function ensureCompletions(token, training, nutrition, session) {
   const other = (training.sessions ?? []).find((s) => s.id !== session.id);
   if (other) expectOk(await api('PUT', `/sessions/${other.id}/completion`, { token }), 'mark session');
 
-  const day = planDayIndex(nutrition.starts_on, new Date());
+  // The plan day of today comes from the backend (NUTRI-023).
+  const day = nutrition.today_day;
   const meals = (nutrition.meals ?? []).filter((m) => m.day === day).slice(0, 2);
   for (const meal of meals) {
     expectOk(await api('PUT', `/meals/${meal.id}/completion`, { token }), 'mark meal');
