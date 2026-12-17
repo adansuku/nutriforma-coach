@@ -235,6 +235,16 @@ claro) via `app/assets/tailwind/application.css`'s `@theme` block — hand-rolle
 ERB + Tailwind, not Avo (see `context/decisions/backoffice-erb-propio.md`).
 All user-visible view/controller strings go through `I18n.t` under the
 `backoffice:` namespace in `config/locales/es.yml`.
+Logged-out admin screens (NUTRI-069): `config.scoped_views = true`, views
+for sign in, forgot/reset password and the reset e-mail in
+`app/views/admins/`, rendered with the `backoffice_auth` layout
+(`WebController#layout_by_resource`, admin Devise controllers only); texts in
+`devise.es.yml` (`devise.sessions.new.*`, `devise.passwords.*`,
+`devise.shared.*`). `:turbo_stream` is a Devise navigational format so a
+Turbo-submitted wrong password re-renders the form with the flash instead of
+a bare 401. `Rack::MethodOverride` is added back in `config/application.rb`
+(api_only drops it): without it sign out and every PATCH/PUT/DELETE form in
+`/admin` fails in the browser.
 
 ## Authorization (Pundit, `app/policies/`)
 - `ApplicationPolicy` base (deny-by-default) + one policy per user-owned
