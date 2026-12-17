@@ -24,19 +24,19 @@ manual.
 ## Tasks
 
 ### Backend
-- [ ] B1. `Rules::PlanCalendar` PORO + spec (date_for(day), ends_on, today_day, period, days with rest).
-- [ ] B2. `X-Time-Zone` in `V1::BaseController` (`Time.use_zone` around action; invalid → app default) + request spec.
-- [ ] B3. Migration `profiles.meal_times` jsonb default {} null false; `Meal::DEFAULT_TIMES`; `Profile` validation (known keys, HH:MM) + `resolved_meal_times`; i18n errors; model specs.
-- [ ] B4. Serializers: training/nutrition detail + list add the calendar fields; meals carry `time` and are ordered by day then time; `ProfileSerializer` adds `meal_times`. Controllers permit `meal_times`; `PUT /profiles` regenerates only on generation-field changes.
-- [ ] B5. Generators set `starts_on` with `Time.zone.today` (request zone).
-- [ ] B6. Request specs with fixed dates (Wednesday case, rest day, finished, upcoming, TZ boundary, meal_times 422, no regeneration on meal_times-only update).
+- [x] B1. `Rules::PlanCalendar` PORO + spec (date_for(day), ends_on, today_day, period, days with rest).
+- [x] B2. `X-Time-Zone` in `V1::BaseController` (`Time.use_zone` around action; invalid → app default) + request spec.
+- [x] B3. Migration `profiles.meal_times` jsonb default {} null false; `Meal::DEFAULT_TIMES`; `Profile` validation (known keys, HH:MM) + `resolved_meal_times`; i18n errors; model specs.
+- [x] B4. Serializers: training/nutrition detail + list add the calendar fields; meals carry `time` and are ordered by day then time; `ProfileSerializer` adds `meal_times`. Controllers permit `meal_times`; `PUT /profiles` regenerates only on generation-field changes.
+- [x] B5. Generators set `starts_on` with `Time.zone.today` (request zone).
+- [x] B6. Request specs with fixed dates (Wednesday case, rest day, finished, upcoming, TZ boundary, meal_times 422, no regeneration on meal_times-only update).
 
 ### Mobile
-- [ ] M1. `client.ts` sends `X-Time-Zone`; types in `plans.ts`/`profile.ts` updated.
-- [ ] M2. Hoy uses `today_day`/`period`/`days`; rest explicit; finished/upcoming states; "Tu día" ordered with "Desayuno · 8:00"; remove `planDayIndex`.
-- [ ] M3. Comida del día: 7-day selector (weekday initial from `date`), default `today_day` or 1.
-- [ ] M4. "Horario de comidas" screen from Perfil, saves `meal_times`.
-- [ ] M5. Screen tests with fixed dates.
+- [x] M1. `client.ts` sends `X-Time-Zone`; types in `plans.ts`/`profile.ts` updated.
+- [x] M2. Hoy uses `today_day`/`period`/`days`; rest explicit; finished/upcoming states; "Tu día" ordered with "Desayuno · 8:00"; remove `planDayIndex`.
+- [x] M3. Comida del día: 7-day selector (weekday initial from `date`), default `today_day` or 1.
+- [x] M4. "Horario de comidas" screen from Perfil, saves `meal_times`.
+- [x] M5. Screen tests with fixed dates.
 
 ### Close
 - [ ] T1. Coverage audit + full gates (backend + mobile).

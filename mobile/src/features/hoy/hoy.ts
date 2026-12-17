@@ -1,9 +1,18 @@
-import type { DayIntake, NutritionPlan, TrainingPlan, TrainingSession } from '@/api/plans';
+import type {
+  DayIntake,
+  NutritionDay,
+  NutritionPlan,
+  PlanCalendar,
+  PlanPeriod,
+  PlannedMeal,
+  TrainingPlan,
+  TrainingSession,
+} from '@/api/plans';
 import { t, type Key } from '@/i18n';
 
 const DAY_MS = 86_400_000;
 
-const WEEKDAY_KEYS: Key[] = [
+export const WEEKDAY_KEYS: Key[] = [
   'date.weekday.monday',
   'date.weekday.tuesday',
   'date.weekday.wednesday',
@@ -42,43 +51,145 @@ const SESSION_KEYS: Record<string, Key> = {
   mobility: 'session.mobility',
 };
 
-const MEAL_ORDER: Record<string, number> = { breakfast: 0, lunch: 1, dinner: 2, snack: 3 };
+// Fallback order when a meal has no `time` (payloads before NUTRI-023). It
+// matches the default meal times: breakfast, lunch, snack, dinner.
+const MEAL_ORDER: Record<string, number> = { breakfast: 0, lunch: 1, snack: 2, dinner: 3 };
 
-/**
- * Plan day (1–7) that `today` falls on. `starts_on` is the generation date and
- * session days are 1-based from it, so day 1 is `starts_on`. Dates before the
- * start clamp to day 1. NUTRI-023 should make this the backend's job.
- */
-export function planDayIndex(startsOn: string, today: Date): number {
-  const start = new Date(`${startsOn.slice(0, 10)}T00:00:00`);
-  const startUtc = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
-  const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  const diffDays = Math.floor((todayUtc - startUtc) / DAY_MS);
-  if (diffDays < 0) return 1;
+const WEEKDAY_INITIAL_KEYS: Key[] = [
+  'date.weekdayInitial.monday',
+  'date.weekdayInitial.tuesday',
+  'date.weekdayInitial.wednesday',
+  'date.weekdayInitial.thursday',
+  'date.weekdayInitial.friday',
+  'date.weekdayInitial.saturday',
+  'date.weekdayInitial.sunday',
+];
 
-  return (diffDays % 7) + 1;
+/** "2026-12-16" -> local midnight of that calendar day (no time-zone shift). */
+export function parseIsoDate(iso: string): Date {
+  const [year, month, day] = iso.slice(0, 10).split('-').map(Number);
+
+  return new Date(year, month - 1, day);
 }
 
-export function sessionForToday(plan: TrainingPlan | null, today: Date): TrainingSession | null {
-  if (!plan || plan.sessions.length === 0) return null;
-  const day = planDayIndex(plan.starts_on, today);
+/**
+ * Plan day (1–7) that is today, as the backend computed it (NUTRI-023): null
+ * outside the plan week. A payload from before NUTRI-023 has no `today_day`
+ * at all and reads as day 1, the old "show the first day" behaviour.
+ */
+export function planToday(plan: PlanCalendar | null): number | null {
+  if (!plan) return null;
+  if (plan.today_day === undefined) return 1;
+
+  return plan.today_day;
+}
+
+/** Where the plan week stands; older payloads count as the current week. */
+export function planPeriod(plan: PlanCalendar): PlanPeriod {
+  return plan.period ?? 'current';
+}
+
+export type WeekOverview =
+  | { period: 'current' }
+  | { period: 'upcoming'; startsOn: string }
+  | { period: 'finished' };
+
+/**
+ * State of Hoy from both plans: any plan in its week makes it "current";
+ * otherwise a plan still to come wins ("upcoming", earliest start); and only
+ * when every plan is past, the week has finished.
+ */
+export function weekOverview(plans: (TrainingPlan | NutritionPlan | null)[]): WeekOverview {
+  const present = plans.filter((plan): plan is TrainingPlan | NutritionPlan => plan !== null);
+  if (present.length === 0 || present.some((plan) => planPeriod(plan) === 'current')) {
+    return { period: 'current' };
+  }
+
+  const upcoming = present
+    .filter((plan) => planPeriod(plan) === 'upcoming')
+    .map((plan) => plan.starts_on)
+    .sort();
+  if (upcoming.length > 0) return { period: 'upcoming', startsOn: upcoming[0] };
+
+  return { period: 'finished' };
+}
+
+/**
+ * Session of a plan day, or null when that day is a rest day. The backend's
+ * `days` decides (explicit `rest` and `session_id`); older payloads fall back
+ * to the session numbered with that day.
+ */
+export function sessionForDay(plan: TrainingPlan | null, day: number | null): TrainingSession | null {
+  if (!plan || day === null) return null;
+  const entry = plan.days?.find((item) => item.day === day);
+  if (entry) {
+    if (entry.rest || !entry.session_id) return null;
+
+    return plan.sessions.find((session) => session.id === entry.session_id) ?? null;
+  }
 
   return plan.sessions.find((session) => session.day === day) ?? null;
 }
 
-/**
- * Meals of the given plan day. The caller derives the index from the
- * nutrition plan's own `starts_on` (the API returns it).
- */
-export function mealsForToday(
-  plan: NutritionPlan | null,
-  dayIndex: number,
-): NutritionPlan['meals'] {
-  if (!plan) return [];
+/** Meals of a plan day, by time of day ("08:00" < "14:00"), then by slot. */
+export function mealsForDay(plan: NutritionPlan | null, day: number | null): PlannedMeal[] {
+  if (!plan || day === null) return [];
 
   return plan.meals
-    .filter((meal) => meal.day === dayIndex)
-    .sort((a, b) => (MEAL_ORDER[a.type] ?? 9) - (MEAL_ORDER[b.type] ?? 9));
+    .filter((meal) => meal.day === day)
+    .sort((a, b) => {
+      if (a.time && b.time && a.time !== b.time) return a.time < b.time ? -1 : 1;
+
+      return (MEAL_ORDER[a.type] ?? 9) - (MEAL_ORDER[b.type] ?? 9);
+    });
+}
+
+/** "08:00" -> "8:00", "21:30" -> "21:30" (no leading zero on the hour). */
+export function formatTime(time: string): string {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(time);
+  if (!match) return time;
+
+  return `${Number(match[1])}:${match[2]}`;
+}
+
+/** "Desayuno · 8:00"; just "Desayuno" when the payload has no time. */
+export function mealHeading(meal: Pick<PlannedMeal, 'type' | 'time'>): string {
+  if (!meal.time) return mealLabel(meal.type);
+
+  return t('hoy.mealAt', { meal: mealLabel(meal.type), time: formatTime(meal.time) });
+}
+
+/**
+ * The seven days of a nutrition plan, in plan order (day 1 = `starts_on`).
+ * Older payloads without `days` get them from `starts_on`: plain calendar
+ * arithmetic, not a guess of which day is today.
+ */
+export function planDays(plan: NutritionPlan): NutritionDay[] {
+  if (plan.days && plan.days.length > 0) return [...plan.days].sort((a, b) => a.day - b.day);
+  const start = parseIsoDate(plan.starts_on);
+
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
+
+    return { day: index + 1, date: isoDate(date) };
+  });
+}
+
+/** Day selected when Comida del día opens: today, or day 1 outside the week. */
+export function defaultDay(plan: NutritionPlan | null): number {
+  return planToday(plan) ?? 1;
+}
+
+/** "2026-12-16" (a Wednesday) -> "X". */
+export function weekdayInitial(iso: string): string {
+  return t(WEEKDAY_INITIAL_KEYS[(parseIsoDate(iso).getDay() + 6) % 7]);
+}
+
+function isoDate(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 /** 2340 -> "2 340" (documented thousand separator, no abbreviation). */

@@ -35,7 +35,10 @@ export default function Profile() {
   const groups: { title: Key; rows: Row[] }[] = [
     {
       title: 'profile.groupData',
-      rows: [{ icon: 'person-outline', label: 'profile.edit', onPress: () => router.push('/(app)/edit-profile') }],
+      rows: [
+        { icon: 'person-outline', label: 'profile.edit', onPress: () => router.push('/(app)/edit-profile') },
+        { icon: 'time-outline', label: 'profile.mealTimes', onPress: () => router.push('/(app)/meal-times') },
+      ],
     },
     {
       title: 'profile.groupCoach',

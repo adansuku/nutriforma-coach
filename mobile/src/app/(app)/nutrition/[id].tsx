@@ -10,16 +10,20 @@ import { Chip } from '@/components/ui/chip';
 import { PhotoCard } from '@/components/ui/photo-card';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { ProgressRing } from '@/components/ui/progress-ring';
+import { Reveal } from '@/components/ui/reveal';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Spacing, Type } from '@/constants/theme';
 import {
+  defaultDay,
   formatNumber,
   intakeForDay,
-  mealLabel,
-  mealsForToday,
-  planDayIndex,
+  mealHeading,
+  mealsForDay,
+  planDays,
   plannedKcal,
+  planToday,
 } from '@/features/hoy/hoy';
+import { DaySelector } from '@/features/nutrition/day-selector';
 import { isDone, withDayIntake, withMealState } from '@/features/plan/completion';
 import { useInFlight } from '@/features/plan/use-in-flight';
 import { tagLabel } from '@/features/plan/labels';
@@ -44,6 +48,9 @@ export default function NutritionDetail() {
   // Meal whose last toggle failed; its card shows the message.
   const [failedMealId, setFailedMealId] = useState<string | null>(null);
   const { busy: inFlight, start, finish } = useInFlight();
+  // Plan day picked in the selector; until the user picks one, today's (or
+  // day 1 outside the plan week), as the backend reports it.
+  const [pickedDay, setPickedDay] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     const data = await plansApi.getNutritionPlan(String(id)).catch(() => null);
@@ -53,8 +60,8 @@ export default function NutritionDetail() {
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(); }, [load]);
 
-  const day = plan ? planDayIndex(plan.starts_on, new Date()) : 1;
-  const meals = plan ? mealsForToday(plan, day) : [];
+  const day = pickedDay ?? defaultDay(plan ?? null);
+  const meals = mealsForDay(plan ?? null, day);
   // Consumed vs target comes from the backend (`intake_by_day`, then each
   // toggle's `intake`). Older payloads without it keep the planned totals.
   const intake = intakeForDay(plan ?? null, day);
@@ -140,6 +147,8 @@ export default function NutritionDetail() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.container}>
+          <DaySelector days={planDays(plan)} selected={day} today={planToday(plan)} onSelect={setPickedDay} />
+
           <View style={styles.summary}>
             <ProgressRing
               value={targetKcal > 0 ? kcal / targetKcal : 0}
@@ -173,48 +182,55 @@ export default function NutritionDetail() {
             </View>
           ))}
 
-          {meals.map((meal) => (
-            <View key={meal.id} style={styles.meal}>
-              <PhotoCard
-                imageUrl={meal.recipe.image_url}
-                title={meal.recipe.name}
-                chipLabel={mealLabel(meal.type)}
-                height={180}
-              />
-              <View style={styles.mealRow}>
-                <CheckButton
-                  checked={isDone(meal)}
-                  label={`${mealLabel(meal.type)}: ${meal.recipe.name}`}
-                  busy={inFlight.has(meal.id)}
-                  onPress={() => toggleMeal(meal, !isDone(meal))}
+          {/* Remounts per day so the new day's meals fade in (none under Reduce Motion). */}
+          <Reveal key={day} style={styles.meals}>
+            {meals.length === 0 ? (
+              <Text style={[styles.body, { color: c.inkMuted }]}>{t('nutrition.dayEmpty')}</Text>
+            ) : null}
+
+            {meals.map((meal) => (
+              <View key={meal.id} style={styles.meal}>
+                <PhotoCard
+                  imageUrl={meal.recipe.image_url}
+                  title={meal.recipe.name}
+                  chipLabel={mealHeading(meal)}
+                  height={180}
                 />
-                <Text style={[styles.muted, styles.mealMeta, { color: c.inkMuted }]}>
-                  {isDone(meal) ? `${t('nutrition.mealDone')} · ` : ''}
-                  {formatNumber(meal.recipe.kcal)} {t('common.kcal')} ·{' '}
-                  {t('nutrition.proteinAmount', { grams: formatNumber(meal.recipe.protein) })}
-                </Text>
-                <Pressable onPress={() => openChange(meal)} accessibilityRole="button" style={styles.linkTarget}>
-                  <Text style={[styles.link, { color: c.greenText }]}>{t('common.change')}</Text>
-                </Pressable>
-              </View>
-              {failedMealId === meal.id ? (
-                <Text
-                  style={[styles.error, { color: c.danger }]}
-                  accessibilityRole="alert"
-                  accessibilityLiveRegion="polite"
-                >
-                  {t('common.completionError')}
-                </Text>
-              ) : null}
-              {meal.recipe.tags.length > 0 && (
-                <View style={styles.tags}>
-                  {meal.recipe.tags.map((tag) => (
-                    <Chip key={tag} label={tagLabel(tag)} />
-                  ))}
+                <View style={styles.mealRow}>
+                  <CheckButton
+                    checked={isDone(meal)}
+                    label={`${mealHeading(meal)}: ${meal.recipe.name}`}
+                    busy={inFlight.has(meal.id)}
+                    onPress={() => toggleMeal(meal, !isDone(meal))}
+                  />
+                  <Text style={[styles.muted, styles.mealMeta, { color: c.inkMuted }]}>
+                    {isDone(meal) ? `${t('nutrition.mealDone')} · ` : ''}
+                    {formatNumber(meal.recipe.kcal)} {t('common.kcal')} ·{' '}
+                    {t('nutrition.proteinAmount', { grams: formatNumber(meal.recipe.protein) })}
+                  </Text>
+                  <Pressable onPress={() => openChange(meal)} accessibilityRole="button" style={styles.linkTarget}>
+                    <Text style={[styles.link, { color: c.greenText }]}>{t('common.change')}</Text>
+                  </Pressable>
                 </View>
-              )}
-            </View>
-          ))}
+                {failedMealId === meal.id ? (
+                  <Text
+                    style={[styles.error, { color: c.danger }]}
+                    accessibilityRole="alert"
+                    accessibilityLiveRegion="polite"
+                  >
+                    {t('common.completionError')}
+                  </Text>
+                ) : null}
+                {meal.recipe.tags.length > 0 && (
+                  <View style={styles.tags}>
+                    {meal.recipe.tags.map((tag) => (
+                      <Chip key={tag} label={tagLabel(tag)} />
+                    ))}
+                  </View>
+                )}
+              </View>
+            ))}
+          </Reveal>
         </ScrollView>
       )}
 
@@ -242,6 +258,7 @@ const styles = StyleSheet.create({
   body: Type.body,
   bar: { gap: Spacing.half },
   barLabel: Type.secondaryStrong,
+  meals: { gap: Spacing.three },
   meal: { gap: Spacing.one, marginTop: Spacing.two },
   mealRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
   mealMeta: { flex: 1 },
