@@ -44,10 +44,11 @@ export default function Onboarding() {
       // Auto-generate the first plans so the user lands on a ready plan. The
       // profile is already saved: a failure here (including a 409 from a
       // coach-managed account) lands on Plan, which offers the right state.
-      const plans = await Promise.all([generateTrainingPlan(), generateNutritionPlan()]).catch(() => null);
+      // Settled, not all: a refused training plan must not lose the nutrition result.
+      const [, nutrition] = await Promise.allSettled([generateTrainingPlan(), generateNutritionPlan()]);
       // `unfilled_meals` only comes in the generate response: hand it to Plan
       // so the notice shows on the very first plan too.
-      unfilled = (plans?.[1].unfilled_meals?.length ?? 0) > 0;
+      unfilled = nutrition.status === 'fulfilled' && (nutrition.value.unfilled_meals?.length ?? 0) > 0;
     }
 
     // The (app) gate redirects back here while hasProfile is still false.

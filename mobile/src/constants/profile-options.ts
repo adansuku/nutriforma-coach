@@ -18,12 +18,6 @@ export const GOAL: Option[] = [
   { value: 'rehab', label: 'Readaptación' },
 ];
 
-export const SPORT: Option[] = [
-  { value: 'trail', label: 'Trail' },
-  { value: 'road', label: 'Asfalto' },
-  { value: 'strength', label: 'Fuerza' },
-];
-
 export const LEVEL: Option[] = [
   { value: 'beginner', label: 'Principiante' },
   { value: 'intermediate', label: 'Intermedio' },

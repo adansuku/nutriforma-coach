@@ -110,6 +110,14 @@ export const es = {
   'onboarding.heightLabel': 'Altura (cm)',
   'onboarding.goalTitle': '¿Qué quieres conseguir?',
   'onboarding.sportTitle': '¿Qué deporte practicas?',
+  'onboarding.sportSearch': 'Buscar deporte',
+  'onboarding.sportNoResults': 'No encontramos ningún deporte con ese nombre.',
+  'onboarding.sportLoading': 'Cargando deportes',
+  'onboarding.sportError': 'No pudimos cargar los deportes.',
+  'onboarding.sportRetry': 'Reintentar',
+  'onboarding.sportCurrent': 'Tu deporte actual',
+  'onboarding.sportGeneralPlanHint':
+    'Aún no generamos planes específicos de este deporte. Sin entrenador tendrás un plan general de fuerza; con entrenador, lo prepara él.',
   'onboarding.levelTitle': '¿Cuál es tu nivel?',
   'onboarding.daysTitle': '¿Cuántos días puedes entrenar?',
   'onboarding.daysLabel': 'Días por semana',
@@ -262,6 +270,7 @@ export const es = {
   'hoy.emptyBody': 'Genera tu primer plan de entrenamiento y nutrición a partir de tu perfil.',
   'hoy.emptyCta': 'Generar mi plan',
   'hoy.generateError': 'No pudimos generar el plan. Inténtalo de nuevo.',
+  'hoy.trainingRefusedTitle': 'Sin plan de entrenamiento',
   'hoy.unfilledMealsTitle': 'Faltan algunas comidas',
   'hoy.unfilledMealsBody':
     'Algunas comidas se han quedado sin receta compatible con tu dieta y alergias. Revisa tus preferencias o contacta con soporte.',
