@@ -1,0 +1,53 @@
+<%# The clients list, inside the Turbo Frame `clients_list`. %>
+<% scope = "backoffice.panel.clients" %>
+<% if !@has_clients %>
+  <section class="panel-card panel-reveal max-w-[640px]">
+    <h2 class="text-[18px] font-bold"><%= t("#{scope}.empty.title") %></h2>
+    <p class="text-[14.5px] mt-1.5 leading-relaxed" style="color: var(--color-ink-muted)">
+      <%= panel_can_invite_clients? ? t("#{scope}.empty.body") : t("backoffice.panel.dashboard.empty.body_assigned") %>
+    </p>
+    <% if panel_can_invite_clients? %>
+      <%= link_to t("#{scope}.invite_button"), new_backoffice_panel_client_path, class: "btn-primary mt-4" %>
+    <% end %>
+  </section>
+<% else %>
+  <p role="status" class="text-[13px] font-semibold mb-2.5" style="color: var(--color-ink-muted)">
+    <%= t("#{scope}.list.count", count: @clients.size) %>
+  </p>
+  <% if @clients.empty? %>
+    <div class="panel-card text-[14.5px]" style="color: var(--color-ink-muted)">
+      <%= @search.present? ? t("#{scope}.list.no_results", query: @search) : t("#{scope}.list.empty_filter") %>
+    </div>
+  <% else %>
+    <ul class="panel-card !p-2 flex flex-col">
+      <% @clients.each_with_index do |link, index| %>
+        <% name = panel_client_name(link) %>
+        <% email = link.client&.email || link.email %>
+        <% coach_name = link.coach.name.presence || link.coach.email %>
+        <li class="panel-reveal" style="--reveal-delay: <%= [index, 10].min * 25 %>ms">
+          <%= link_to backoffice_panel_client_path(link), class: "panel-row flex items-center gap-3 px-3 py-3 rounded-2xl" do %>
+            <%= render "backoffice/panel/shared/avatar", name: name, size: 40 %>
+            <span class="flex-1 min-w-0">
+              <span class="block font-semibold text-[15px] truncate"><%= name %></span>
+              <span class="block text-[13px] break-words md:truncate" style="color: var(--color-ink-muted)">
+                <%= [(email if email != name), (t("#{scope}.list.code", code: link.code) if link.invited? && link.email.nil?),
+                     panel_client_meta(link)].compact.join(t("backoffice.panel.common.separator")) %>
+              </span>
+              <% if @show_coach %>
+                <span class="md:hidden block text-[13px] truncate" style="color: var(--color-ink-muted)"><%= t("#{scope}.list.coached_by", name: coach_name) %></span>
+              <% end %>
+            </span>
+            <% if @show_coach %>
+              <span class="hidden md:block md:w-[150px] lg:w-[200px] shrink-0 text-[13.5px] truncate" style="color: var(--color-ink-muted)">
+                <span class="sr-only"><%= t("#{scope}.list.coach_column") %>:</span> <%= coach_name %>
+              </span>
+            <% end %>
+            <span class="shrink-0 md:w-[160px] flex justify-end">
+              <%= render "backoffice/panel/shared/client_status_badge", link: link %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

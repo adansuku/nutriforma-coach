@@ -1,0 +1,30 @@
+<%# Weight over the last weeks: an inline SVG sparkline (decorative) plus a
+    visually hidden table with every point for screen readers. %>
+<% scope = "backoffice.panel.clients.show.weight" %>
+<% first = weight.first %>
+<% last = weight.last %>
+<% points = panel_sparkline_points(weight, width: 320, height: 96) %>
+<p class="text-[14.5px] font-semibold">
+  <%= t("#{scope}.last", value: panel_kg(last[:value]), date: panel_date(last[:date])) %>
+</p>
+<% if weight.size > 1 %>
+  <% delta = (last[:value].to_f - first[:value].to_f).round(1) %>
+  <p class="text-[13.5px]" style="color: var(--color-ink-muted)">
+    <%= t("#{scope}.change", sign: (delta.positive? ? "+" : ""), value: panel_kg(delta), date: panel_date(first[:date])) %>
+  </p>
+<% end %>
+<% if points %>
+  <svg viewBox="0 0 320 96" preserveAspectRatio="none" class="weight-spark w-full h-[96px] mt-3" aria-hidden="true" focusable="false">
+    <polyline points="<%= points.join(" ") %>" fill="none" stroke="var(--color-green)" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  </svg>
+<% end %>
+<table class="sr-only">
+  <caption><%= t("#{scope}.table_caption") %></caption>
+  <thead><tr><th scope="col"><%= t("#{scope}.date") %></th><th scope="col"><%= t("#{scope}.value") %></th></tr></thead>
+  <tbody>
+    <% weight.each do |point| %>
+      <tr><td><%= panel_date(point[:date]) %></td><td><%= t("backoffice.panel.clients.show.kg", value: panel_kg(point[:value])) %></td></tr>
+    <% end %>
+  </tbody>
+</table>

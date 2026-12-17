@@ -1,0 +1,157 @@
+<%# Ficha of an active client: profile, goals, injuries, diet, weight,
+    last check-ins and current plans (ClientOverviewQuery, NUTRI-050). %>
+<% scope = "backoffice.panel.clients.show" %>
+<% sep = t("backoffice.panel.common.separator") %>
+<% profile = @overview.profile %>
+<% goals = @overview.goals %>
+<% injuries = @overview.injuries %>
+<% checkins = @overview.checkins %>
+<% weight = @overview.progress[:weight] %>
+<% training_plan = @overview.training_plan %>
+<% nutrition_plan = @overview.nutrition_plan %>
+
+<% unless profile %>
+  <div role="status" class="mb-5 px-4 py-3 rounded-2xl text-[14px] font-semibold"
+       style="background: var(--color-surface); color: var(--color-ink-muted)"><%= t("#{scope}.no_profile") %></div>
+<% end %>
+
+<div class="grid gap-5 lg:grid-cols-2 items-start">
+  <div class="flex flex-col gap-5 min-w-0">
+    <% if profile %>
+      <section class="panel-card panel-reveal" style="--reveal-delay: 0ms" aria-labelledby="ficha-about">
+        <h2 id="ficha-about" class="text-[16px] font-bold mb-2"><%= t("#{scope}.about.title") %></h2>
+        <dl>
+          <%= render "backoffice/panel/clients/fact", label: t("#{scope}.about.age"),
+                value: (t("#{scope}.about.age_value", count: profile.age) if profile.age) %>
+          <%= render "backoffice/panel/clients/fact", label: t("#{scope}.about.sex"), value: panel_value(:sex, profile.sex) %>
+          <%= render "backoffice/panel/clients/fact", label: t("#{scope}.about.height"),
+                value: (t("#{scope}.about.height_value", value: panel_kg(profile.height)) if profile.height) %>
+          <%= render "backoffice/panel/clients/fact", label: t("#{scope}.about.weight"),
+                value: (t("#{scope}.kg", value: panel_kg(profile.weight)) if profile.weight) %>
+        </dl>
+      </section>
+    <% end %>
+
+    <section class="panel-card panel-reveal" style="--reveal-delay: 50ms" aria-labelledby="ficha-goal">
+      <h2 id="ficha-goal" class="text-[16px] font-bold mb-2"><%= t("#{scope}.goal.title") %></h2>
+      <% if profile&.goal %>
+        <p class="text-[15px] font-semibold"><%= value_label(:goal, profile.goal) %></p>
+      <% end %>
+      <% if goals.any? %>
+        <ul class="mt-1 flex flex-col gap-1 text-[14.5px]">
+          <% goals.each do |goal| %>
+            <li><%= t("#{scope}.goal.target", event: panel_value(:goal_event, goal.event_type) || t("backoffice.shared.none"),
+                      date: panel_date(goal.target_date)) %></li>
+          <% end %>
+        </ul>
+      <% elsif profile&.goal.blank? %>
+        <p class="text-[14px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.goal.none") %></p>
+      <% end %>
+    </section>
+
+    <% if profile %>
+      <section class="panel-card panel-reveal" style="--reveal-delay: 100ms" aria-labelledby="ficha-training">
+        <h2 id="ficha-training" class="text-[16px] font-bold mb-2"><%= t("#{scope}.training.title") %></h2>
+        <dl>
+          <%= render "backoffice/panel/clients/fact", label: t("#{scope}.training.sport"), value: panel_sport(profile.sport) %>
+          <%= render "backoffice/panel/clients/fact", label: t("#{scope}.training.level"), value: value_label(:level, profile.level) %>
+          <%= render "backoffice/panel/clients/fact", label: t("#{scope}.training.days"),
+                value: (t("#{scope}.training.days_value", count: profile.days_per_week) if profile.days_per_week) %>
+          <%= render "backoffice/panel/clients/fact", label: t("#{scope}.training.minutes"),
+                value: (t("#{scope}.training.minutes_value", minutes: profile.session_minutes) if profile.session_minutes) %>
+          <%= render "backoffice/panel/clients/fact", label: t("#{scope}.training.equipment"),
+                value: value_label(:equipment, profile.equipment) %>
+        </dl>
+      </section>
+    <% end %>
+
+    <section class="panel-card panel-reveal" style="--reveal-delay: 150ms" aria-labelledby="ficha-injuries">
+      <h2 id="ficha-injuries" class="text-[16px] font-bold mb-2"><%= t("#{scope}.injuries.title") %></h2>
+      <% if injuries.any? %>
+        <ul class="flex flex-col gap-1.5 text-[14.5px]">
+          <% injuries.each do |injury| %>
+            <li class="break-words">
+              <span class="font-semibold"><%= panel_value(:injury_area, injury.area) || t("backoffice.shared.none") %></span>
+              <% if injury.note.present? %><span style="color: var(--color-ink-muted)"><%= sep %><%= injury.note %></span><% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-[14px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.injuries.none") %></p>
+      <% end %>
+    </section>
+
+    <% if profile %>
+      <section class="panel-card panel-reveal" style="--reveal-delay: 200ms" aria-labelledby="ficha-diet">
+        <h2 id="ficha-diet" class="text-[16px] font-bold mb-3"><%= t("#{scope}.diet.title") %></h2>
+        <% { diet: profile.diet_prefs, allergy: profile.allergies }.each do |kind, values| %>
+          <div class="mb-3 last:mb-0">
+            <p class="text-[13.5px] mb-1.5" style="color: var(--color-ink-muted)"><%= t("#{scope}.diet.#{kind}_label") %></p>
+            <% if values.any? %>
+              <ul class="flex flex-wrap gap-2">
+                <% values.each do |value| %>
+                  <li class="text-[13px] font-semibold px-3 py-1.5 rounded-full"
+                      style="<%= kind == :allergy ? 'background: var(--color-draft-bg); color: var(--color-draft-text)' : 'background: var(--color-green-soft); color: var(--color-green-text)' %>"><%= panel_value(kind, value) %></li>
+                <% end %>
+              </ul>
+            <% else %>
+              <p class="text-[14.5px] font-semibold"><%= t("#{scope}.diet.none") %></p>
+            <% end %>
+          </div>
+        <% end %>
+      </section>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-5 min-w-0">
+    <section class="panel-card panel-reveal" style="--reveal-delay: 80ms" aria-labelledby="ficha-weight">
+      <h2 id="ficha-weight" class="text-[16px] font-bold mb-2"><%= t("#{scope}.weight.title") %></h2>
+      <% if weight.empty? %>
+        <p class="text-[14px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.weight.empty") %></p>
+      <% else %>
+        <%= render "backoffice/panel/clients/weight_chart", weight: weight %>
+      <% end %>
+    </section>
+
+    <section class="panel-card panel-reveal" style="--reveal-delay: 130ms" aria-labelledby="ficha-checkins">
+      <h2 id="ficha-checkins" class="text-[16px] font-bold mb-2"><%= t("#{scope}.checkins.title") %></h2>
+      <% if checkins.any? %>
+        <ul class="flex flex-col">
+          <% checkins.each do |checkin| %>
+            <li class="py-2.5 border-t first:border-t-0" style="border-color: var(--color-border)">
+              <p class="text-[14.5px] font-semibold">
+                <%= [t("backoffice.panel.dashboard.checkins.week", week: checkin.week), panel_date(checkin.date)].join(sep) %>
+              </p>
+              <p class="text-[13.5px]" style="color: var(--color-ink-muted)">
+                <%= [
+                      (t("#{scope}.kg", value: panel_kg(checkin.weight)) if checkin.weight),
+                      (t("backoffice.panel.dashboard.checkins.adherence", value: checkin.adherence) if checkin.adherence),
+                      (t("backoffice.panel.dashboard.checkins.energy", value: checkin.energy) if checkin.energy)
+                    ].compact.join(sep).presence || t("backoffice.shared.none") %>
+              </p>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="text-[14px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.checkins.empty") %></p>
+      <% end %>
+    </section>
+
+    <section class="panel-card panel-reveal" style="--reveal-delay: 180ms" aria-labelledby="ficha-plans">
+      <h2 id="ficha-plans" class="text-[16px] font-bold mb-2"><%= t("#{scope}.plans.title") %></h2>
+      <dl>
+        <% [[:training, training_plan, nil],
+            [:nutrition, nutrition_plan, (t("#{scope}.plans.kcal", kcal: nutrition_plan.target_kcal) if nutrition_plan&.target_kcal)]].each do |kind, plan, extra| %>
+          <%= render "backoffice/panel/clients/fact", label: t("#{scope}.plans.#{kind}"),
+                value: (if plan
+                          [panel_plan_origin(plan),
+                           panel_plan_range(plan),
+                           extra].compact.join(sep)
+                        else
+                          t("#{scope}.plans.none")
+                        end) %>
+        <% end %>
+      </dl>
+    </section>
+  </div>
+</div>

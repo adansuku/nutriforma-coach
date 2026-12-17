@@ -1,0 +1,49 @@
+<% name = panel_client_name(@link) %>
+<% scope = "backoffice.panel.clients.show" %>
+<% content_for :title, t("#{scope}.page_title", name: name) %>
+<% email = @link.client&.email || @link.email %>
+<% coach_name = @link.coach.name.presence || @link.coach.email %>
+<% can_manage = policy(@link).archive? %>
+
+<%= link_to backoffice_panel_clients_path, class: "panel-back inline-flex items-center gap-1.5 text-[13.5px] font-semibold mb-4",
+      style: "color: var(--color-ink-muted)" do %>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+  <%= t("#{scope}.back") %>
+<% end %>
+
+<%= render "backoffice/shared/flash" %>
+<% if @action_error %>
+  <div role="alert" class="mb-5 px-4 py-3 rounded-2xl text-[14px] font-semibold"
+       style="background: var(--color-draft-bg); color: var(--color-draft-text)"><%= @action_error %></div>
+<% end %>
+
+<header class="flex items-center gap-4 mb-7">
+  <%= render "backoffice/panel/shared/avatar", name: name, size: 60 %>
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <h1 class="text-[28px] md:text-[36px] leading-tight font-extrabold tracking-tight break-words min-w-0"><%= name %></h1>
+      <%= render "backoffice/panel/shared/client_status_badge", link: @link %>
+    </div>
+    <p class="text-[14px] mt-1 break-words" style="color: var(--color-ink-muted)">
+      <%= [(email if email != name), panel_client_meta(@link), t("#{scope}.coach", name: coach_name)].compact.join(t("backoffice.panel.common.separator")) %>
+    </p>
+  </div>
+</header>
+
+<% if @link.invited? %>
+  <%= render "backoffice/panel/clients/pending_invitation", can_manage: can_manage %>
+<% elsif @link.archived? %>
+  <div role="status" class="panel-card panel-reveal max-w-[720px] text-[14.5px] leading-relaxed" style="color: var(--color-ink-muted)">
+    <p class="font-bold" style="color: var(--color-ink)"><%= t("#{scope}.archived_notice") %></p>
+    <p class="mt-1"><%= t("#{scope}.archived_body") %></p>
+  </div>
+<% else %>
+  <%= render "backoffice/panel/clients/overview", name: name %>
+  <% if can_manage %>
+    <div class="mt-8 pt-6 border-t flex flex-col sm:flex-row sm:items-center gap-3 justify-between" style="border-color: var(--color-border)">
+      <p class="text-[13.5px] max-w-[520px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.archive_hint") %></p>
+      <%= button_to t("#{scope}.archive"), archive_backoffice_panel_client_path(@link), method: :post,
+            class: "btn-danger", form: { data: { turbo_confirm: t("#{scope}.archive_confirm", name: name) } } %>
+    </div>
+  <% end %>
+<% end %>

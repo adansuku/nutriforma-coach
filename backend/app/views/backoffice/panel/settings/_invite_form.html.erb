@@ -1,0 +1,45 @@
+<%# Invite a member as coach or assistant, owner only (locals: invitation —
+    a new one or the one the service refused, with its errors — and created,
+    the invitation just made, whose token is shown until emails exist). %>
+<% field = "w-full px-4 py-3 rounded-2xl text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)]"
+   input_style = "background: var(--color-surface); color: var(--color-ink)"
+   error = invitation.errors.full_messages.to_sentence.presence %>
+<section class="bg-white rounded-[22px] p-5 md:p-6" style="border: 1px solid var(--color-border)" aria-labelledby="settings-invite-title">
+  <h2 id="settings-invite-title" class="text-[17px] font-extrabold"><%= t("backoffice.panel.settings.invite_title") %></h2>
+  <p class="text-[14px] mt-1" style="color: var(--color-ink-muted)"><%= t("backoffice.panel.settings.invite_hint") %></p>
+
+  <% if created %>
+    <div id="created_invitation_<%= created.id %>" role="status"
+         class="mt-4 rounded-2xl p-4 motion-safe:animate-[auth-enter_420ms_cubic-bezier(0.2,0.8,0.2,1)_both]"
+         style="background: var(--color-green-soft)">
+      <p class="text-[14px] font-semibold" style="color: var(--color-green-text)"><%= t("backoffice.panel.settings.token_hint", email: created.email) %></p>
+      <p class="text-[12px] font-bold uppercase tracking-wide mt-3" style="color: var(--color-ink-muted)"><%= t("backoffice.panel.settings.token") %></p>
+      <code class="block mt-1 px-3 py-2 rounded-xl bg-white font-mono text-[14px] select-all [overflow-wrap:anywhere]"><%= created.token %></code>
+    </div>
+  <% end %>
+
+  <%= form_with url: backoffice_panel_invitations_path, scope: :invitation, method: :post, class: "mt-5 space-y-4" do |f| %>
+    <div class="space-y-1.5">
+      <%= f.label :email, t("backoffice.panel.settings.invite_email"), class: "text-[13px] font-semibold" %>
+      <%= f.email_field :email, value: invitation.email, required: true, autocomplete: "off",
+            placeholder: t("backoffice.panel.settings.invite_email_placeholder"), class: field, style: input_style,
+            aria: { invalid: error.present?, describedby: ("invite-error" if error) } %>
+    </div>
+    <fieldset>
+      <legend class="text-[13px] font-semibold mb-2"><%= t("backoffice.panel.settings.invite_role") %></legend>
+      <div class="flex flex-wrap gap-2">
+        <% Invitation::ROLES.each do |role| %>
+          <label class="chip chip-check">
+            <%= f.radio_button :role, role, checked: invitation.role == role, class: "sr-only" %>
+            <%= t("organizations.roles.#{role}") %>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+    <% if error %>
+      <p id="invite-error" role="alert" class="px-3 py-2 rounded-xl text-[13.5px] font-semibold"
+         style="background: var(--color-draft-bg); color: var(--color-draft-text)"><%= error %></p>
+    <% end %>
+    <%= f.submit t("backoffice.panel.settings.invite_submit"), class: "btn-primary" %>
+  <% end %>
+</section>

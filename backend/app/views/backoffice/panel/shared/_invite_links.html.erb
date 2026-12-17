@@ -1,0 +1,17 @@
+<%# Code and links of an open client invitation (link.invited?), to share
+    by hand: no email is sent yet (NUTRI-059). %>
+<div class="flex flex-col gap-4">
+  <%= render "backoffice/panel/shared/copy_field", label: t("backoffice.panel.common.invite.code"),
+        value: link.code, large: true %>
+  <%= render "backoffice/panel/shared/copy_field", label: t("backoffice.panel.common.invite.app_link"),
+        value: link.invite_url %>
+  <%= render "backoffice/panel/shared/copy_field", label: t("backoffice.panel.common.invite.web_link"),
+        value: panel_web_join_path(link) %>
+  <ul class="flex flex-col gap-1 text-[13.5px]" style="color: var(--color-ink-muted)">
+    <li><%= link.email ? t("backoffice.panel.common.invite.for_email", email: link.email) : t("backoffice.panel.common.invite.anyone") %></li>
+    <li>
+      <%= link.expired? ? t("backoffice.panel.common.invite.expired_on", date: panel_date(link.expires_at))
+                        : t("backoffice.panel.common.invite.expires", date: panel_date(link.expires_at)) %>
+    </li>
+  </ul>
+</div>
