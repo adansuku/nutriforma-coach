@@ -1,0 +1,46 @@
+<%# Coach panel «Ajustes» (NUTRI-073): the organization and its team. Every
+    member sees it; only the owner (manage_members) gets the role selects, the
+    remove buttons, the pending invitations and the invite form. Rows patch
+    in place with Turbo Streams; without JavaScript every form posts and
+    comes back here. %>
+<% content_for :title, t("backoffice.panel.settings.page_title") %>
+
+<div id="<%= Backoffice::Panel::SettingsScreen::SETTINGS_FLASH_ID %>" class="max-w-[880px]"><%= render "backoffice/shared/flash" %></div>
+<%= render "backoffice/panel/shared/page_header", title: t("backoffice.panel.settings.title"),
+      subtitle: t("backoffice.panel.settings.subtitle", organization: current_organization.name) %>
+
+<div class="max-w-[880px] space-y-8">
+  <%# Organization and the signed-in member's role %>
+  <section class="bg-white rounded-[22px] p-5 md:p-6 flex flex-wrap items-center gap-4 motion-safe:animate-[auth-enter_420ms_cubic-bezier(0.2,0.8,0.2,1)_both]"
+           style="border: 1px solid var(--color-border)" aria-labelledby="settings-organization-title">
+    <span class="w-12 h-12 rounded-2xl grid place-items-center text-[20px] font-extrabold shrink-0"
+          style="background: var(--color-green-soft); color: var(--color-green-text)" aria-hidden="true"><%= current_organization.name.first.upcase %></span>
+    <div class="min-w-0 flex-1">
+      <p id="settings-organization-title" class="text-[12px] font-bold uppercase tracking-wide" style="color: var(--color-ink-muted)"><%= t("backoffice.panel.settings.organization") %></p>
+      <p class="text-[18px] font-extrabold [overflow-wrap:anywhere]"><%= current_organization.name %></p>
+    </div>
+    <p class="basis-full sm:basis-auto flex items-center gap-2 text-[14px] font-semibold" style="color: var(--color-ink-muted)">
+      <%= t("backoffice.panel.settings.your_role") %>
+      <%= render "backoffice/shared/role_badge", role: current_membership.role, scope: "organizations" %>
+    </p>
+  </section>
+
+  <%# Members %>
+  <section aria-labelledby="settings-members-title">
+    <h2 id="settings-members-title" class="text-[17px] font-extrabold mb-3"><%= t("backoffice.panel.settings.members") %></h2>
+    <% unless manage_members? %>
+      <p class="mb-3 px-4 py-3 rounded-2xl text-[14px] font-semibold"
+         style="background: var(--color-surface); color: var(--color-ink-muted)"><%= t("backoffice.panel.settings.read_only") %></p>
+    <% end %>
+    <ul id="settings-members" class="bg-white rounded-[22px] overflow-hidden" style="border: 1px solid var(--color-border)">
+      <% @memberships.each do |membership| %>
+        <%= render "backoffice/panel/settings/member", membership: membership, error: @row_errors[membership.id] %>
+      <% end %>
+    </ul>
+  </section>
+
+  <% if manage_members? %>
+    <%= render "backoffice/panel/settings/invitations", invitations: @invitations %>
+    <%= render "backoffice/panel/settings/invite_form", invitation: @invitation, created: @created_invitation %>
+  <% end %>
+</div>

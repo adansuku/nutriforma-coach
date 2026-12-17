@@ -1,0 +1,57 @@
+<%# Below 768 px: top bar with the brand and a menu button; the menu panel
+    drops down under it (Stimulus `menu`: aria-expanded, Escape and
+    navigation close it). %>
+<div class="md:hidden sticky top-0 z-30" data-controller="menu">
+  <div class="flex items-center justify-between gap-3 px-4 h-14 border-b"
+       style="background: var(--color-background); border-color: var(--color-border)">
+    <%= link_to (backoffice_area == :coach ? backoffice_panel_root_path : backoffice_dashboard_path),
+          class: "flex items-center gap-2.5 min-w-0" do %>
+      <span class="w-9 h-9 rounded-[12px] grid place-items-center text-white font-extrabold text-lg shrink-0"
+            style="background: var(--color-green-text)" aria-hidden="true">N</span>
+      <span class="font-extrabold text-[16px] tracking-tight truncate"><%= t("backoffice.rail.brand") %></span>
+    <% end %>
+
+    <button type="button" data-menu-target="button" data-action="menu#toggle"
+            aria-expanded="false" aria-controls="backoffice-menu"
+            aria-label="<%= t("backoffice.rail.open_menu") %>"
+            data-label-open="<%= t("backoffice.rail.open_menu") %>" data-label-close="<%= t("backoffice.rail.close_menu") %>"
+            class="menu-button w-11 h-11 rounded-full grid place-items-center cursor-pointer border-0 bg-transparent shrink-0"
+            style="color: var(--color-ink)">
+      <%= nav_icon(:menu, classes: "menu-icon-open w-[22px] h-[22px]") %>
+      <%= nav_icon(:close, classes: "menu-icon-close w-[22px] h-[22px]") %>
+    </button>
+  </div>
+
+  <nav id="backoffice-menu" data-menu-target="panel" hidden aria-label="<%= t("backoffice.rail.nav_label") %>"
+       class="menu-panel absolute inset-x-0 top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto px-3 py-4 border-b flex flex-col gap-1
+              shadow-[0_16px_32px_-16px_rgba(18,26,22,0.25)]"
+       style="background: var(--color-background); border-color: var(--color-border)">
+    <% if backoffice_area == :staff %>
+      <%= form_with url: backoffice_search_path, method: :get, class: "px-1 mb-2" do %>
+        <label for="backoffice-search-menu" class="sr-only"><%= t("backoffice.rail.search_placeholder") %></label>
+        <input id="backoffice-search-menu" type="search" name="q" value="<%= params[:q] %>"
+               placeholder="<%= t("backoffice.rail.search_placeholder") %>"
+               class="w-full px-3.5 py-2.5 rounded-full text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)]"
+               style="background: var(--color-surface); color: var(--color-ink)">
+      <% end %>
+    <% else %>
+      <%= render "layouts/backoffice/organization", variant: :menu %>
+    <% end %>
+
+    <% backoffice_nav_items.each do |item| %>
+      <%= render "layouts/backoffice/nav_link", item: item, variant: :menu %>
+    <% end %>
+
+    <div class="mt-2 pt-2 border-t" style="border-color: var(--color-border)">
+      <% if backoffice_area == :coach %>
+        <%= render "layouts/backoffice/account", variant: :menu %>
+      <% end %>
+      <%= button_to destroy_admin_session_path, method: :delete,
+            class: "nav-link flex items-center gap-2.5 px-3 py-2.5 rounded-full font-semibold text-[14.5px] whitespace-nowrap border-0 cursor-pointer bg-transparent w-full",
+            style: "color: var(--color-ink-muted)" do %>
+        <%= nav_icon(:sign_out) %>
+        <%= t("backoffice.rail.sign_out") %>
+      <% end %>
+    </div>
+  </nav>
+</div>

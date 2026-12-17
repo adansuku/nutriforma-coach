@@ -1,17 +1,40 @@
 # Entrar en el panel y moverte por él
 
+El panel del entrenador está en la **web de Nutriforma**, en la dirección
+`/admin`. Es la misma página de acceso que usa el equipo de Nutriforma: según
+la cuenta con la que entres, ves tu panel o el del equipo.
+
+La **app** de Nutriforma es para tus clientes (marcar entrenos y comidas, hacer
+el check-in). Tú trabajas desde la web.
+
 ## Cómo entrar
 
-1. Abre Nutriforma en el navegador y pulsa **Entrar**.
-2. Escribe el email y la contraseña de tu **cuenta de entrenador** y pulsa
-   **Entrar**.
-3. Llegas directamente al panel, a la pantalla **Inicio**. No tienes que
-   rellenar el formulario inicial del deportista.
+1. Abre `/admin` en el navegador del ordenador o del móvil (en desarrollo,
+   `http://localhost:5002/admin`).
+2. Escribe el **Email** y la **Contraseña** de tu cuenta de Nutriforma, la
+   misma que usarías en la app.
+3. Pulsa **Iniciar sesión**. Llegas a **Inicio**.
 
-> Por ahora la cuenta de entrenador no se crea desde la pantalla de registro de
-> la app. Si aún no la tienes, pídesela al equipo de Nutriforma.
+![Acceso a la web de Nutriforma](../img/staff-acceso-desktop.png)
 
-Si entras con una cuenta de deportista, verás la app del cliente, no el panel.
+En el móvil la página es la misma, en una columna:
+
+![Acceso desde el móvil](../img/entrenador-acceso-mobile.png)
+
+Lo que conviene saber:
+
+- **Recordarme** no tiene efecto en las cuentas de entrenador: la sesión se
+  cierra al cerrar el navegador.
+- Si el email o la contraseña no son correctos, verás «Email o contraseña no
+  válidos.».
+- Si tu cuenta no pertenece a ninguna organización, verás «Tu cuenta es de
+  deportista: entra desde la app de Nutriforma.». Pide una invitación al
+  propietario de tu negocio.
+- El enlace **¿Has olvidado tu contraseña?** de esta página es solo para el
+  equipo de Nutriforma. Si no recuerdas tu contraseña, pide ayuda al equipo.
+
+> Por ahora la cuenta de entrenador no se crea desde esta página. Si aún no la
+> tienes, pídesela al equipo de Nutriforma.
 
 ## El menú
 
@@ -22,39 +45,63 @@ organización (tu negocio) y debajo las secciones:
 |---|---|
 | **Inicio** | Lo que necesita tu atención esta semana. Ver [Inicio](inicio.md). |
 | **Clientes** | Tus clientes, sus fichas y las invitaciones. Ver [Tus clientes](clientes.md). |
-| **Calendario**, **Biblioteca**, **Bloques**, **Mensajes**, **IA** | Próximamente. Al abrirlas ves qué harán cuando estén listas. |
+| **Calendario**, **Biblioteca**, **Bloques**, **Mensajes**, **IA** | Llevan la etiqueta **Próximamente**. Al abrirlas ves qué harán cuando estén listas. |
 | **Ajustes** | Tu organización, sus miembros y sus invitaciones. Ver [Ajustes](ajustes.md). |
 
-Abajo del todo está **Cerrar sesión**.
+Abajo del todo ves tu nombre y tu rol, y **Cerrar sesión**.
 
 ![Panel en el ordenador, con el menú a la izquierda](../img/entrenador-inicio-desktop.png)
 
-En una pantalla mediana (una tablet, o una ventana estrecha), el menú se queda a la
-izquierda pero solo con los iconos.
+En una pantalla mediana (una tablet, o una ventana estrecha), el menú se queda a
+la izquierda pero solo con los iconos. Deja el ratón sobre un icono para ver su
+nombre.
+
+### Las secciones «Próximamente»
+
+Calendario, Biblioteca, Bloques, Mensajes e IA aún no están listas. Si abres una,
+verás qué hará y el botón **Volver al inicio**.
+
+![Sección Calendario, todavía en preparación](../img/entrenador-proximamente-desktop.png)
 
 ## En el móvil
 
-1. El menú se esconde. Arriba ves una barra con el nombre de tu organización, y
-   debajo la pantalla en una sola columna.
+El panel está pensado para el ordenador, pero en el móvil puedes hacer las tareas
+rápidas: ver cómo van tus clientes, revisar sus check-ins y abrir su ficha.
+
+1. Arriba ves una barra con **Nutriforma** y el botón del menú (tres rayas). La
+   pantalla va en una sola columna.
 
    ![Inicio en el móvil, con la barra de arriba](../img/entrenador-inicio-mobile.png)
 
-2. Pulsa el botón de las tres rayas, a la izquierda, para abrir el menú.
+2. Pulsa el botón del menú para abrirlo. Verás tu organización, las secciones,
+   tu nombre y **Cerrar sesión**.
 3. Elige una sección. El menú se cierra solo.
-4. Para cerrarlo sin elegir, pulsa la **X** o fuera del menú.
+4. Para cerrarlo sin elegir, pulsa la **X**.
 
 ![Menú del panel abierto en el móvil](../img/entrenador-menu-mobile.png)
 
-## Si trabajas en una organización con más personas
+## Los roles de tu organización
 
 Lo que ves depende de tu **rol** en la organización:
 
 | Rol | Qué ve y qué puede hacer |
 |---|---|
-| **Propietario** | Todos los clientes de la organización. Invita clientes y gestiona miembros e invitaciones en Ajustes. |
-| **Entrenador** | Sus propios clientes. Invita clientes. En Ajustes solo consulta. |
-| **Asistente** | Solo los clientes que le asignan, sin cambiar nada. No ve el botón **Invitar cliente**. |
+| **Propietario** | Todos los clientes de la organización. Invita clientes, archiva y revoca invitaciones. En Ajustes gestiona miembros e invitaciones. |
+| **Entrenador** | Sus propios clientes. Los invita, los archiva y revoca sus invitaciones. En Ajustes solo consulta. |
+| **Asistente** | Solo los clientes que le asignan, sin cambiar nada. No ve el botón **Invitar cliente**. En Ajustes solo consulta. |
 
-Si perteneces a varias organizaciones, por ahora el panel abre siempre la primera
-a la que te uniste. Si no perteneces a ninguna, verás el aviso **Aún no perteneces
-a ninguna organización**: pide una invitación al propietario de tu negocio.
+Si intentas algo que tu rol no permite, verás «No tienes permiso para esto».
+Pídeselo al propietario.
+
+## Si trabajas en varias organizaciones
+
+Al entrar se abre la primera organización a la que te uniste. Si perteneces a
+más de una, debajo de **Organización** aparece un desplegable: elige otra y el
+panel cambia a ella. La web recuerda tu elección mientras dure la sesión.
+
+Si te quitan de tu última organización mientras trabajas, la web te devuelve a la
+página de acceso con el aviso «Ya no formas parte de ningún equipo.».
+
+## Salir
+
+Pulsa **Cerrar sesión**, abajo en el menú (en el móvil, dentro del menú).

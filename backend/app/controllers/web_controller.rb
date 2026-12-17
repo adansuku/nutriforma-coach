@@ -24,6 +24,15 @@ class WebController < ActionController::Base
 
   private
 
+  # Organization member signed in to the web backoffice (NUTRI-073). Lives in
+  # the Warden scope `:coach` (config/initializers/warden_coach_scope.rb),
+  # which is read, never authenticated: only Admins::SessionsController sets it.
+  def current_coach
+    return @current_coach if defined?(@current_coach)
+
+    @current_coach = request.env["warden"]&.user(:coach)
+  end
+
   # Logged-out admin screens (sign in, forgot/reset password) use the
   # backoffice look without the rail (NUTRI-069). Users' Devise controllers
   # under /v1/auth also inherit from here but only render JSON, so they keep

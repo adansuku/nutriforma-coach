@@ -1,8 +1,8 @@
 # Capturas del manual de usuario
 
 Regenera todas las imágenes de `docs/manual/img/` con Playwright (Chromium
-headless) sobre la web de Expo y el panel interno (`/admin`). Solo para
-desarrollo.
+headless) sobre la web de Expo y la web `/admin` (panel del staff y panel del
+entrenador). Solo para desarrollo.
 
 ```
 tools/screenshots/run.sh                        # todo
@@ -54,9 +54,15 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      fecha de ayer y vuelve a crear la lesión (borra la suya de demo y crea
      otra). No le prepara planes: la captura `cliente-hoy-entrenador` enseña
      el estado «Tu entrenador prepara tu plan». La captura
-     `entrenador-invitar` crea una invitación solo con código cada vez; la
-     siguiente ejecución revoca (archiva) todas las de solo código de la
-     organización de demo menos la que usa `/join/<code>`.
+     `entrenador-invitar` envía el formulario de `/admin/panel/clients/new` y
+     crea una invitación solo con código cada vez; la siguiente ejecución
+     revoca (archiva) todas las de solo código de la organización de demo menos
+     la que usa `/join/<code>`. Va la última de `screens.json` para que las
+     capturas de Inicio y Clientes de la misma ejecución no la enseñen.
+   - Panel del entrenador en `/admin` (NUTRI-073): las capturas `entrenador-*`
+     entran como Marta Vidal (o Diego Santos, la vista del asistente) por la
+     misma página de acceso que el staff. El selector de organización no se
+     captura: Marta Vidal solo pertenece a una.
    - Staff: `admin@nutriforma.dev` del seed de desarrollo.
 
    Guarda en `.state.json` los ids que usan las rutas dinámicas.
@@ -86,13 +92,13 @@ Añade una entrada a `screens.json`:
 | Campo | Valores |
 |---|---|
 | `name` | kebab-case, único. La imagen se llama `<name>-<viewport>.png` |
-| `app` | `client` (web de Expo) o `staff` (panel `/admin`) |
+| `app` | `client` (web de Expo) o `staff` (web `/admin`: panel del staff y panel del entrenador, NUTRI-073) |
 | `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}`, `{clientInvitationCode}`, `{coachedClientLinkId}` (vínculo de Javier Torres) y `{invitedClientLinkId}` (invitación a Laura Martín) de `.state.json` |
-| `account` | `client`: `athlete` (por defecto), `newcomer`, `coached` (cliente con entrenador), `coach` (Marta Vidal, entra al panel `/panel`) o `anonymous`. `staff`: `admin` (por defecto) o `anonymous` |
+| `account` | `client`: `athlete` (por defecto), `newcomer`, `coached` (cliente con entrenador) o `anonymous`. `staff`: `admin` (por defecto), `coach` (Marta Vidal, propietaria: entra al panel del entrenador `/admin/panel`), `assistant` (Diego Santos, asistente de la misma organización) o `anonymous`. Todas entran por el formulario real de `/admin/sign_in` |
 | `viewports` | `["desktop", "mobile"]` por defecto |
 | `clicks` | textos que se pulsan en orden antes de capturar, con coincidencia exacta, para llegar a un paso interior (opcional). Ej.: `["Siguiente", "Alta", "Siguiente"]`. Para un botón solo con icono, `{ "label": "Abrir menú" }` lo busca por su nombre accesible (`aria-label`) |
 | `waitFor` | texto que tiene que verse antes de capturar, después de los `clicks` (opcional) |
-| `fullPage` | `true` para capturar toda la página (opcional). No sirve en las pantallas de la app que hacen scroll dentro de su propio contenedor (como las del panel del entrenador): la captura se queda en el alto de la ventana |
+| `fullPage` | `true` para capturar toda la página (opcional). No sirve en las pantallas de la app que hacen scroll dentro de su propio contenedor: la captura se queda en el alto de la ventana. En `/admin` sí sirve (la barra lateral se queda en el alto de la ventana) |
 
 Después ejecuta `run.sh --only <name>` y enseña la imagen en su capítulo con
 una ruta relativa (`../img/<name>-mobile.png`).

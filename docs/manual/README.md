@@ -11,8 +11,11 @@ check-in», «cómo cambio una suscripción») y enseña la pantalla real.
 | Actor | Quién es | Dónde trabaja |
 |---|---|---|
 | **Cliente** | El deportista que sigue su plan de entreno y comidas. | La app (móvil o navegador). |
-| **Entrenador** | El profesional que prepara los planes de sus clientes. | El panel del entrenador, en la web de la app (`/panel`). Algunas secciones aún están en construcción. |
-| **Staff** | El equipo interno de Nutriforma: catálogo, usuarios y soporte. | El panel interno, en `/admin`. |
+| **Entrenador** | El profesional (o su centro y su equipo) que prepara los planes de sus clientes. | El panel del entrenador, en la web `/admin` (`/admin/panel`). Algunas secciones aún están en construcción. |
+| **Staff** | El equipo interno de Nutriforma: catálogo, usuarios y soporte. | El panel interno, también en `/admin`. |
+
+Entrenadores y staff entran por la misma página, `/admin`, y cada uno ve su
+menú. La app es solo para el cliente.
 
 ## Índice
 
@@ -68,7 +71,8 @@ check-in», «cómo cambio una suscripción») y enseña la pantalla real.
     entrenador, pero no planes: los prepara su entrenadora.
   - Marta Vidal deja además una invitación de cliente para Laura Martín (que no
     la acepta) y otra solo con código, para enseñar el enlace de invitación.
-    Las capturas del panel entran con la cuenta de Marta Vidal.
+    Las capturas del panel del entrenador entran en `/admin` con la cuenta de
+    Marta Vidal (y la de Diego Santos para la vista del asistente).
   - Staff: `admin@nutriforma.dev`.
 
 Este manual es distinto del **manual interno del panel de administración**

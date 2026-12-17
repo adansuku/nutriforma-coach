@@ -1910,8 +1910,10 @@ guarda con `warnings` (`diet_mismatch`).
 
 ## 14. Panel del entrenador: inicio y ficha del cliente (NUTRI-050)
 
-Dos endpoints de **solo lectura** que alimentan el panel del entrenador
-(`/panel` en la web de la app). No crean ni cambian nada. Reglas de §9 y §10:
+Dos endpoints de **solo lectura** que alimentaban el panel del entrenador de la
+app (`/panel`, NUTRI-050). Desde NUTRI-073 el panel vive en la web `/admin/panel`,
+que usa los mismos query objects sin pasar por la API; el de la app se borra en
+NUTRI-074. No crean ni cambian nada. Reglas de §9 y §10:
 no miembro → `404`; un cliente fuera de tu alcance → `404`; sin token → `401`.
 
 - `coach_client_id` (y el `{id}` de la ficha) es el `id` del vínculo

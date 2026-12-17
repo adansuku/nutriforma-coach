@@ -1,0 +1,33 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+# Coach nav sections not built yet (NUTRI-073): a «Próximamente» page each.
+RSpec.describe "Coach panel «Próximamente» pages", type: :request do
+  let(:coach) { create(:user, :coach) }
+
+  before do
+    create(:membership, :assistant, organization: create(:organization), user: coach)
+    sign_in_coach(coach)
+  end
+
+  %w[calendar library blocks messages ai].each do |section|
+    it "renders the #{section} page" do
+      get "/admin/panel/#{section}"
+
+      expect(response).to have_http_status(:ok)
+      title = I18n.t("backoffice.panel.nav.#{section}")
+      expect(response.body).to include("<h1", title, I18n.t("backoffice.panel.coming_soon.sections.#{section}"))
+      expect(response.body).to include(I18n.t("backoffice.panel.nav.coming_soon_tag"))
+      expect(response.body).not_to include("NUTRI-")
+      current = Nokogiri::HTML(response.body).css("a[aria-current='page']").map { |a| a["href"] }.uniq
+      expect(current).to eq([ "/admin/panel/#{section}" ])
+    end
+  end
+
+  it "answers 404 for an unknown section" do
+    get "/admin/panel/whatever"
+
+    expect(response).to have_http_status(:not_found)
+  end
+end

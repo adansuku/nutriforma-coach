@@ -5,8 +5,7 @@ miembro. Si tienes un estudio o un club, puedes sumar a más entrenadores y a
 asistentes.
 
 En **Ajustes** ves el nombre de la organización, tu rol y sus miembros. Solo el
-**propietario** puede cambiar los miembros y las invitaciones; el resto ve la
-lista sin poder tocarla.
+**propietario** puede cambiar los miembros y las invitaciones.
 
 ![Ajustes de la organización vistos por la propietaria](../img/entrenador-ajustes-desktop.png)
 
@@ -18,20 +17,28 @@ lista sin poder tocarla.
 | **Entrenador** | Trabaja con sus clientes y los invita. |
 | **Asistente** | Ayuda al entrenador: consulta los clientes que le asignan, sin cambiar nada. |
 
+## Si no eres el propietario
+
+Ves a los miembros y su rol, con el aviso «Solo el propietario puede cambiar los
+miembros y las invitaciones.». No hay botones para cambiar nada ni la lista de
+invitaciones pendientes.
+
+![Ajustes vistos por un asistente: solo consulta](../img/entrenador-ajustes-asistente-desktop.png)
+
 ## Cómo cambiar el rol de un miembro
 
 1. Pulsa **Ajustes** en el menú.
 2. En **Miembros**, busca a la persona.
-3. Pulsa su nuevo rol: **Propietario**, **Entrenador** o **Asistente**. El cambio
-   se guarda al momento.
+3. Elige su nuevo rol en el desplegable: **Propietario**, **Entrenador** o
+   **Asistente**. El cambio se guarda al momento y lo confirma un aviso arriba.
 
-La organización siempre tiene al menos un propietario: al último no se le puede
-cambiar el rol.
+La organización siempre tiene al menos un propietario: si intentas cambiar el
+rol del último, verás un aviso y no se cambia.
 
 ## Cómo quitar a un miembro
 
 1. En **Miembros**, pulsa **Quitar** junto a la persona.
-2. Confirma con **Sí, quitar**.
+2. El navegador te pide confirmación: acepta.
 
 Su cuenta sigue existiendo; solo pierde el acceso al panel de tu organización. Si
 era entrenador, sus clientes siguen vinculados a él.
@@ -40,15 +47,16 @@ era entrenador, sus clientes siguen vinculados a él.
 
 1. Baja hasta **Invitar a un miembro**.
 2. Escribe su **Email**.
-3. Elige el **Rol**: **Entrenador** o **Asistente**.
+3. Elige el **Rol**: **Entrenador** o **Asistente**. Luego puedes cambiarlo.
 4. Pulsa **Crear invitación**.
-5. Verás el **Token de invitación**. Nutriforma aún no envía emails: guárdalo
-   para dárselo a esa persona.
+5. Verás el **Token de invitación**. Nutriforma aún no envía emails: cópialo y
+   dáselo a esa persona.
 
 La invitación aparece en **Invitaciones pendientes**, con su rol y la fecha en
 que caduca (a los 7 días). La pantalla para que esa persona acepte la invitación
 desde la app aún no existe: mientras tanto, pide ayuda al equipo de Nutriforma
-con ese token.
+con ese token. Cuando la acepte, entrará en esta web con su cuenta (ver
+[Entrar en el panel](panel.md)).
 
 ## Cómo revocar una invitación de miembro
 

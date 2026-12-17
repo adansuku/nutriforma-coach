@@ -10,6 +10,14 @@
 Si el email o la contraseña no son correctos, verás el aviso «Email o contraseña
 no válidos.». Revísalos y vuelve a probar.
 
+Esta página es también la de los **entrenadores**: con una cuenta de la app que
+pertenece a una organización se entra en el panel del entrenador
+(`/admin/panel`), no en el del staff (ver
+[Entrar en el panel del entrenador](../entrenador/panel.md)). Una cuenta de
+deportista sin organización ve «Tu cuenta es de deportista: entra desde la app de
+Nutriforma.». Si el mismo email es a la vez de staff y de la app, entra como
+staff.
+
 ![Acceso al panel interno](../img/staff-acceso-desktop.png)
 
 ### Si no recuerdas la contraseña

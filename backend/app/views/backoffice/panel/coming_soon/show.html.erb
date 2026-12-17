@@ -1,0 +1,19 @@
+<% section_title = t("backoffice.panel.nav.#{@section}") %>
+<% content_for :title, t("backoffice.panel.coming_soon.page_title", section: section_title) %>
+
+<section class="coming-soon max-w-[560px] mx-auto mt-4 md:mt-12 text-center">
+  <span class="mx-auto w-16 h-16 rounded-[20px] grid place-items-center auth-enter"
+        style="background: var(--color-green-soft); color: var(--color-green-text)">
+    <%= nav_icon(@section.to_sym, classes: "w-[30px] h-[30px]") %>
+  </span>
+  <div class="auth-enter-late">
+    <span class="inline-block mt-5 text-[11.5px] font-bold uppercase tracking-wide px-3 py-[5px] rounded-full"
+          style="background: var(--color-draft-bg); color: var(--color-draft-text)"><%= t("backoffice.panel.nav.coming_soon_tag") %></span>
+    <h1 class="mt-3 text-[32px] md:text-[40px] leading-tight font-extrabold tracking-tight"><%= section_title %></h1>
+    <p class="mt-3 text-[15.5px] leading-relaxed" style="color: var(--color-ink-muted)">
+      <%= t("backoffice.panel.coming_soon.sections.#{@section}") %>
+    </p>
+    <p class="mt-2 text-[14px]" style="color: var(--color-ink-muted)"><%= t("backoffice.panel.coming_soon.note") %></p>
+    <%= link_to t("backoffice.panel.coming_soon.back"), backoffice_panel_root_path, class: "btn-primary mt-7" %>
+  </div>
+</section>

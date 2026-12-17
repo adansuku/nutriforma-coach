@@ -1,0 +1,9 @@
+<%# Status of a coach <-> client link; an expired invitation is called out. %>
+<% styles = {
+  "active"   => "background: var(--color-green-soft); color: var(--color-green-text)",
+  "invited"  => "background: var(--color-draft-bg); color: var(--color-draft-text)",
+  "expired"  => "background: var(--color-draft-text); color: var(--color-on-draft)",
+  "archived" => "background: var(--color-surface); color: var(--color-ink-muted)"
+} %>
+<span class="text-[11.5px] font-bold px-3 py-[5px] rounded-full whitespace-nowrap"
+      style="<%= styles[panel_status_key(link)] %>"><%= panel_status_label(link) %></span>

@@ -53,7 +53,8 @@ async function contextFor(browser, cache, screen, viewport) {
   });
   const page = await context.newPage();
   if (screen.account !== 'anonymous') {
-    if (screen.app === 'staff') await signInStaff(page, ACCOUNTS.admin);
+    // Staff and coaches share the /admin sign-in form (NUTRI-073).
+    if (screen.app === 'staff') await signInStaff(page, ACCOUNTS[screen.account]);
     else await signInClient(page, ACCOUNTS[screen.account]);
   }
   const entry = { context, page };

@@ -1,59 +1,47 @@
-<% nav = [
-  { path: backoffice_dashboard_path, title: t("backoffice.rail.home"), on: controller_name == "dashboard",
-    icon: '<path d="M3 11l9-8 9 8"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1v-9"/>' },
-  { path: backoffice_recipes_path, title: t("backoffice.rail.recipes"), on: controller_name == "recipes",
-    icon: '<path d="M5 3h14v13a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V3z"/><path d="M9 3v9M15 3v9"/>' },
-  { path: backoffice_foods_path, title: t("backoffice.rail.foods"), on: controller_name == "foods",
-    icon: '<path d="M12 3c4 0 7 3 7 7 0 5-4 11-7 11S5 15 5 10c0-4 3-7 7-7z"/><path d="M12 3c1.5 2 1.5 4 0 6"/>' },
-  { path: backoffice_exercises_path, title: t("backoffice.rail.exercises"), on: controller_name == "exercises",
-    icon: '<path d="M3 12h3M18 12h3M6 8v8M18 8v8M9 12h6"/>' },
-  { path: backoffice_users_path, title: t("backoffice.rail.users"), on: controller_name == "users",
-    icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>' },
-  { path: backoffice_organizations_path, title: t("backoffice.rail.organizations"), on: controller_name == "organizations",
-    icon: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5M9 10h.01M15 10h.01"/>' },
-  { path: backoffice_ai_review_path, title: t("backoffice.rail.ai_review"), on: controller_name == "ai_review",
-    icon: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' }
-] %>
-
-<%# Light rail with icon + visible label: no hover needed to know the section. %>
-<nav class="flex lg:flex-col items-center lg:items-stretch gap-1 lg:gap-1.5 px-3 py-3 lg:py-5
-            overflow-x-auto lg:overflow-visible border-b lg:border-b-0 lg:border-r
-            lg:sticky lg:top-0 lg:h-screen shrink-0"
+<%# Sidebar from 768 px: icon + visible label from 1024 px (no hover needed to
+    know the section), icons only between 768 and 1023 px (title + aria-label). %>
+<nav aria-label="<%= t("backoffice.rail.nav_label") %>"
+     class="hidden md:flex flex-col items-center lg:items-stretch gap-1.5 px-3 py-5
+            border-r sticky top-0 h-screen shrink-0"
      style="background: var(--color-background); border-color: var(--color-border)">
-  <span class="flex items-center gap-2.5 px-2 lg:mb-4 shrink-0">
+  <span class="flex items-center gap-2.5 px-2 mb-4 shrink-0">
     <span class="w-10 h-10 rounded-[13px] grid place-items-center text-white font-extrabold text-xl shrink-0"
-          style="background: var(--color-green-text)">N</span>
+          style="background: var(--color-green-text)" aria-hidden="true">N</span>
     <span class="hidden lg:block font-extrabold text-[17px] tracking-tight"><%= t("backoffice.rail.brand") %></span>
   </span>
 
-  <%= form_with url: backoffice_search_path, method: :get, class: "px-2 mb-2 lg:mb-3" do %>
-    <label for="backoffice-search" class="sr-only"><%= t("backoffice.rail.search_placeholder") %></label>
-    <input id="backoffice-search" type="search" name="q" value="<%= params[:q] %>"
-           placeholder="<%= t("backoffice.rail.search_placeholder") %>"
-           class="w-full px-3.5 py-2.5 rounded-full text-[14px] outline-none focus:ring-2 focus:ring-[var(--color-green)]"
-           style="background: var(--color-surface); color: var(--color-ink)">
-  <% end %>
-
-  <% nav.each do |item| %>
-    <%= link_to item[:path],
-          class: "flex items-center gap-2.5 px-3 py-2.5 rounded-full font-semibold text-[14.5px] whitespace-nowrap transition",
-          "aria-current": (item[:on] ? "page" : nil),
-          style: item[:on] ? "background: var(--color-green-soft); color: var(--color-green-text)" : "color: var(--color-ink-muted)" do %>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="w-[19px] h-[19px] shrink-0"><%== item[:icon] %></svg>
-      <%= item[:title] %>
-      <% if item[:title] == t("backoffice.rail.ai_review") && pending_ai_count.positive? %>
-        <span class="ml-auto min-w-5 h-5 px-1.5 rounded-full grid place-items-center text-[12px] font-bold tabular-nums"
-              style="background: var(--color-draft-bg); color: var(--color-draft-text)"><%= pending_ai_count %></span>
-      <% end %>
+  <% if backoffice_area == :staff %>
+    <%= form_with url: backoffice_search_path, method: :get, class: "hidden lg:block px-2 mb-3" do %>
+      <label for="backoffice-search" class="sr-only"><%= t("backoffice.rail.search_placeholder") %></label>
+      <input id="backoffice-search" type="search" name="q" value="<%= params[:q] %>"
+             placeholder="<%= t("backoffice.rail.search_placeholder") %>"
+             class="w-full px-3.5 py-2.5 rounded-full text-[14px] outline-none focus:ring-2 focus:ring-[var(--color-green)]"
+             style="background: var(--color-surface); color: var(--color-ink)">
     <% end %>
+    <%= link_to backoffice_search_path, class: "nav-link lg:hidden w-11 h-11 grid place-items-center rounded-full mb-1",
+          title: t("backoffice.rail.search_placeholder"), "aria-label": t("backoffice.rail.search_placeholder"),
+          style: "color: var(--color-ink-muted)" do %>
+      <%= nav_icon(:search) %>
+    <% end %>
+  <% else %>
+    <%= render "layouts/backoffice/organization", variant: :rail %>
   <% end %>
 
-  <span class="hidden lg:block flex-1"></span>
+  <% backoffice_nav_items.each do |item| %>
+    <%= render "layouts/backoffice/nav_link", item: item, variant: :rail %>
+  <% end %>
+
+  <span class="flex-1"></span>
+
+  <% if backoffice_area == :coach %>
+    <%= render "layouts/backoffice/account", variant: :rail %>
+  <% end %>
 
   <%= button_to destroy_admin_session_path, method: :delete,
-        class: "flex items-center gap-2.5 px-3 py-2.5 rounded-full font-semibold text-[14.5px] whitespace-nowrap transition border-0 cursor-pointer bg-transparent",
+        class: "nav-link flex items-center justify-center lg:justify-start gap-2.5 px-3 py-2.5 rounded-full font-semibold text-[14.5px] whitespace-nowrap border-0 cursor-pointer bg-transparent w-full",
+        title: t("backoffice.rail.sign_out"), "aria-label": t("backoffice.rail.sign_out"),
         style: "color: var(--color-ink-muted)" do %>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="w-[19px] h-[19px] shrink-0"><path d="M16 17l5-5-5-5M21 12H9M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>
-    <%= t("backoffice.rail.sign_out") %>
+    <%= nav_icon(:sign_out) %>
+    <span class="hidden lg:inline"><%= t("backoffice.rail.sign_out") %></span>
   <% end %>
 </nav>
