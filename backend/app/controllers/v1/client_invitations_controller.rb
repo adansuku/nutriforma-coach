@@ -2,7 +2,8 @@
 
 module V1
   # Client invitations by code (NUTRI-044). The code is case-insensitive.
-  # GET /v1/client-invitations/:code — public preview (404 if unknown)
+  # GET /v1/client-invitations/:code — public preview (404 if unknown); a valid
+  #   token only adds `viewer_relation` (NUTRI-105)
   # POST /v1/client-invitations/:code/accept — the user becomes the client
   class ClientInvitationsController < BaseController
     skip_before_action :authenticate_user!, only: :show
@@ -10,7 +11,7 @@ module V1
 
     def show
       authorize coach_client, :preview?
-      render json: CoachClientSerializer.preview(coach_client), status: :ok
+      render json: CoachClientSerializer.preview(coach_client, viewer: current_user), status: :ok
     end
 
     def accept

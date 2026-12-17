@@ -66,6 +66,16 @@ class CoachClient < ApplicationRecord
     expired? ? "expired" : status
   end
 
+  # How a signed-in viewer of the code relates to the invitation (NUTRI-105):
+  # "own" (its coach), "member" (of its organization) or nil. Neither can
+  # accept it.
+  def viewer_relation(user)
+    return if user.nil?
+    return "own" if user.id == coach_id
+
+    "member" if user.role_in(organization)
+  end
+
   def invite_url
     "#{INVITE_URL_PREFIX}#{code}"
   end
