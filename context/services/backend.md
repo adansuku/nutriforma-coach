@@ -246,6 +246,34 @@ a bare 401. `Rack::MethodOverride` is added back in `config/application.rb`
 (api_only drops it): without it sign out and every PATCH/PUT/DELETE form in
 `/admin` fails in the browser.
 
+Coach panel (NUTRI-073, `/admin/panel/…`, `Backoffice::Panel::*`, helpers
+`backoffice_panel_*`): `/admin/sign_in` (`Admins::SessionsController`) tries
+`Admin` first, then a `User` with a valid password and ≥1 membership, signed
+in to the Warden scope `:coach` (not a Devise mapping → no JWT, never
+authenticates `/v1`; serialized as id + salt in
+`config/initializers/warden_coach_scope.rb`; remember-me ignored). Athlete
+without membership → `backoffice.auth.app_only_account` (422). Signing in
+with one kind logs the other out; sign out clears both. A coach on staff
+routes → `/admin/panel`; an admin on `/admin/panel` → `/admin`; a coach who
+lost every membership is logged out (`backoffice.panel.access.no_memberships`).
+`BaseController`: `pundit_user` = the coach `User`, same policies and
+`Organizations::PermissionMatrix` as the API; `policy_scope(...).find` → 404
+out of reach / other org, `Pundit::NotAuthorizedError` → rendered 403
+(`shared/forbidden`). Active org = `session[:panel_organization_id]` if still
+a membership, else the oldest; switcher `PATCH /admin/panel/organization`
+(only with several memberships). Screens: dashboard (`CoachDashboardQuery`),
+`clients` index (`CoachClientsQuery`; status chips + search, GET params,
+Turbo Frame `clients_list`, no pagination) / `new` + `create` (`InviteClient`, redirects
+to the ficha with code and links) / `show` (`ClientOverviewQuery`; invited →
+code, links, revoke) / `archive` (`ManageCoachClient`), `settings`
+(`memberships` update/destroy via `ManageMembership`, `invitations`
+create via `InviteMember` / destroy = `revoke!`; owner only, others read-only) and
+`calendar|library|blocks|messages|ai` → `coming_soon#show`. One `backoffice`
+layout for both areas (`backoffice_area` :staff/:coach): ≥1024 px sidebar
+with labels, 768–1023 icons only, <768 top bar + dropdown. Stimulus via
+importmap (`menu`, `auto_submit`, `filter_form`, `clipboard`). Texts under
+`backoffice.panel.*`.
+
 ## Authorization (Pundit, `app/policies/`)
 - `ApplicationPolicy` base (deny-by-default) + one policy per user-owned
   resource: `Profile`, `Injury`, `Goal`, `Phase`, `Checkin`, `Measurement`,

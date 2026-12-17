@@ -6,10 +6,12 @@ export const VIEWPORTS = {
   desktop: { width: 1440, height: 900, deviceScaleFactor: 1, isMobile: false, hasTouch: false },
   mobile: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 };
-// Who is signed in when the screen is captured.
+// Who is signed in when the screen is captured. The web /admin takes staff
+// accounts and organization members (NUTRI-073): `coach` (owner of the demo
+// organization) and `assistant` sign in there and land on /admin/panel.
 export const ACCOUNTS = {
-  client: ['athlete', 'newcomer', 'coached', 'coach', 'anonymous'],
-  staff: ['admin', 'anonymous'],
+  client: ['athlete', 'newcomer', 'coached', 'anonymous'],
+  staff: ['admin', 'coach', 'assistant', 'anonymous'],
 };
 
 const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;

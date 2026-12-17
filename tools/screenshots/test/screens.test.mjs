@@ -54,9 +54,14 @@ test('parseScreens accepts clicks by accessible label for icon-only controls', (
   assert.throws(() => parseScreens([{ name: 'a', app: 'client', path: '/', clicks: [{ text: 'x' }] }]), /clicks/);
 });
 
-test('parseScreens accepts the coach account in the client app', () => {
-  const [screen] = parseScreens([{ name: 'panel', app: 'client', path: '/panel', account: 'coach' }]);
-  assert.equal(screen.account, 'coach');
+test('parseScreens signs coaches in to the web /admin, not the client app', () => {
+  const [owner, assistant] = parseScreens([
+    { name: 'panel', app: 'staff', path: '/admin/panel', account: 'coach' },
+    { name: 'panel-assistant', app: 'staff', path: '/admin/panel/settings', account: 'assistant' },
+  ]);
+  assert.equal(owner.account, 'coach');
+  assert.equal(assistant.account, 'assistant');
+  assert.throws(() => parseScreens([{ name: 'panel', app: 'client', path: '/panel', account: 'coach' }]), /account must be/);
 });
 
 test('fillPath replaces placeholders from the seed state', () => {

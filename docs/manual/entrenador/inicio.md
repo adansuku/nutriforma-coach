@@ -1,7 +1,7 @@
 # Inicio: lo que necesita tu atención esta semana
 
-**Inicio** es lo primero que ves al entrar. Resume en una pantalla cómo van tus
-clientes, para que sepas a quién atender primero.
+**Inicio** es lo primero que ves al entrar. Te saluda por tu nombre y resume en
+una pantalla cómo van tus clientes, para que sepas a quién atender primero.
 
 ![Inicio del panel](../img/entrenador-inicio-desktop.png)
 
@@ -18,11 +18,12 @@ clientes, para que sepas a quién atender primero.
   - **Sin check-in desde hace 2 semanas**: el cliente lleva 14 días o más
     contigo y no ha enviado ningún check-in en los últimos 14 días.
   - **Lesión nueva**: el cliente ha apuntado una lesión en los últimos 7 días.
-    Verás la zona (por ejemplo, «Rodilla»).
+    Verás la zona (por ejemplo, «Lesión nueva: Rodilla»).
   - **Invitación caducada**: una invitación que nadie aceptó a tiempo. Revócala y
     crea otra desde [Clientes](clientes.md).
 
-Cada lista enseña primero lo más reciente.
+Cada lista enseña primero lo más reciente. El número junto al título dice cuántos
+avisos hay.
 
 ## Cómo atender a un cliente desde Inicio
 
@@ -30,12 +31,15 @@ Cada lista enseña primero lo más reciente.
 2. Pulsa la fila. Se abre su **ficha**, con su perfil, su progreso y sus últimos
    check-ins (ver [Tus clientes](clientes.md)).
 
+En el móvil, Inicio va en una sola columna: primero los contadores y después las
+listas. Es la forma más rápida de echar un vistazo entre sesión y sesión.
+
 ## Dudas habituales
 
 - **Un check-in sigue en la lista después de verlo.** Todavía no se puede marcar
   como revisado: sale durante 7 días desde su fecha. Marcarlo llegará más
   adelante.
-- **No tengo clientes.** Inicio te lo dice y te ofrece **Ir a clientes** para
-  invitar al primero.
-- **Soy asistente y no veo a nadie.** Solo ves los clientes que te han asignado.
-  Pídeselo al entrenador o al propietario.
+- **No tengo clientes.** Inicio te lo dice («Aún no tienes clientes») y te ofrece
+  **Ir a clientes** para invitar al primero.
+- **Soy asistente y no veo a nadie.** Solo ves los clientes que te han asignado
+  («Aún no tienes clientes asignados»). Pídeselo al entrenador o al propietario.

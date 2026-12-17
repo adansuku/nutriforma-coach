@@ -283,6 +283,33 @@ ser solo suyos. API en `03-api/contrato-api.md` §14.
     iconos; por debajo de 768 px, barra superior con menú desplegable.
   - Tickets: NUTRI-073 (acceso, navegación, inicio, clientes y ajustes), 051–053
     (editores y calendario), 055–058 (IA e imágenes), 059–061 (avisos, mensajes y check-ins).
+  - **Hecho en NUTRI-073** (valores provisionales en `AUTOPILOT.md`):
+    - **Acceso doble.** `/admin/sign_in` prueba primero el `Admin` (Devise) y, si
+      falla, un `User` con contraseña válida y alguna membresía. Ese usuario entra en
+      el scope de Warden `:coach`: cookie de sesión, sin JWT y sin autenticar `/v1`
+      (`context/decisions/coach-web-session-warden-scope.md`). Un deportista sin
+      membresía ve «tu sitio es la app». Mismo email en `Admin` y `User`: gana el
+      `Admin`. Entrar con un tipo cierra el otro; cerrar sesión limpia los dos.
+      «Recordarme» no aplica al entrenador.
+    - **Rutas** `/admin/panel/…` (módulo `Backoffice::Panel`, helpers
+      `backoffice_panel_*`): inicio, `clients` (lista, `new`, ficha, archivar o
+      revocar), `settings` (miembros, roles, invitaciones) y `calendar`, `library`,
+      `blocks`, `messages` y `ai` como «Próximamente». Un entrenador que abre una
+      ruta del staff vuelve a `/admin/panel`; el staff que abre `/admin/panel`
+      vuelve a `/admin`.
+    - **Organización activa:** la elegida en la sesión si sigue siendo suya, si no
+      la membresía más antigua. Con varias membresías, un selector en el menú
+      (`PATCH /admin/panel/organization`).
+    - **Permisos:** las mismas políticas de Pundit y la misma matriz que la API.
+      Un recurso fuera de tu alcance o de otra organización → 404; algo que tu rol
+      no permite en tu organización (el asistente invita, el coach toca miembros)
+      → página 403.
+    - **Puntos de corte** como arriba (menú desplegable con Stimulus,
+      `aria-expanded`, Esc lo cierra). Se aplican también al staff, sin cambiar el
+      escritorio.
+    - **Pendiente:** borrar el panel de la app Expo (`(coach)`, `/panel`) en
+      NUTRI-074. Hasta entonces conviven los dos; el manual ya enseña solo el de
+      `/admin`.
 - **App (Expo): solo del deportista.** Marca entrenos y comidas, hace el check-in,
   recibe avisos y mensajes, y ve a su entrenador («Tu entrenador»). Un entrenador que
   abre la app ve un aviso con el enlace al panel web.

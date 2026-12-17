@@ -1,12 +1,16 @@
 # Manual del entrenador
 
 El **panel del entrenador** es tu herramienta para trabajar con tus clientes: ves
-cómo les va, los invitas y consultas su ficha. Está pensado para el navegador del
-ordenador, y también funciona en tablet y móvil.
+cómo les va, los invitas y consultas su ficha. Vive en la **web de Nutriforma**
+(`/admin`), la misma que usa el equipo de Nutriforma, y cada uno ve su menú.
+
+Está pensado para el ordenador, y también funciona en tablet y móvil para las
+tareas rápidas. La **app** de Nutriforma es para tus clientes: allí marcan sus
+entrenos y comidas y hacen el check-in.
 
 El panel crece por partes, dentro de la épica
 [Plataforma del entrenador](../../../tasks/epics/mvp4-plataforma-entrenador.md).
-Las secciones que aún no están listas salen en el menú con el aviso
+Las secciones que aún no están listas salen en el menú con la etiqueta
 **Próximamente**. La visión completa está en
 [Plataforma del entrenador — visión y decisiones](../../11-plataforma-entrenador/vision.md).
 

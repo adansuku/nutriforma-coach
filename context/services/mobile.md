@@ -27,6 +27,8 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   labels ≥ 1024 px, icon rail 768–1023, top bar + drawer < 768; `nav.ts`
   `layoutFor`/`isActive`; `organization.ts` current org = first of
   `user.memberships` and the UI mirror of the permission matrix).
+  **Superseded** by the web panel `/admin/panel` (NUTRI-073, owner decision
+  2026-12-17: the app is athlete-only); removed in NUTRI-074. Do not extend.
 
 ## Public exports — `src/api/`
 - `client.ts` — `request<T>(path, { method, body, auth })`, re-exports `API_BASE`,

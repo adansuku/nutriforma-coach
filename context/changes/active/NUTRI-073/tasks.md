@@ -37,5 +37,5 @@ First the access layer and shell (login for both account types, Warden `:coach` 
 - [x] 4. Inicio (dashboard) — controller, view, spec.
 - [x] 5. Clientes: list with search/filter (Turbo Frame), invite (email or code-only, code + links + copy), ficha (active/invited/archived), revoke/archive — controllers, views, specs.
 - [x] 6. Ajustes: members (role change, remove), invitations (create, revoke) owner-only, read-only for others — controllers, views, specs.
-- [ ] 7. Test audit vs acceptance criteria + permission matrix; full gates (RSpec, RuboCop, Brakeman).
-- [ ] 8. Manual `docs/manual/entrenador/` + `tools/screenshots` against `/admin` as coach (desktop + mobile); vision/docs touch-ups.
+- [x] 7. Test audit vs acceptance criteria + permission matrix; full gates (RSpec, RuboCop, Brakeman).
+- [x] 8. Manual `docs/manual/entrenador/` + `tools/screenshots` against `/admin` as coach (desktop + mobile); vision/docs touch-ups.

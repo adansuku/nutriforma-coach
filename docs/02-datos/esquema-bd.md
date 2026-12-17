@@ -661,7 +661,7 @@ El backend necesita un **panel de administración web interno desde el MVP 1** �
 - **Superadmin:** gestión de cuentas `ADMIN`.
 - **Organizaciones** (NUTRI-043, solo lectura): listado en `/admin/organizations` con búsqueda por nombre, número de miembros, email del primer owner y fecha de alta; ficha `/admin/organizations/{id}` con los miembros (nombre con enlace a su ficha de usuario, email y rol) y las invitaciones pendientes (email, rol, quién invitó y caducidad; **nunca el token**). La ficha de usuario muestra su tipo de cuenta (`USER.role`) y una tarjeta con sus organizaciones y su rol en cada una.
 
-Implementación (Rails): un panel propio `Backoffice::` en ERB + Tailwind sobre los modelos, protegido por autenticación de `ADMIN` (se evaluaron ActiveAdmin / Avo / Administrate y se descartaron: el panel es pequeño y el sistema visual es propio). Es CRUD web casi gratuito en Rails. El **panel de entrenador del MVP 4** se construye sobre estas mismas tablas con `USER.role`, `ORGANIZATION` y `MEMBERSHIP` (NUTRI-043), no ampliando `ADMIN`.
+Implementación (Rails): un panel propio `Backoffice::` en ERB + Tailwind sobre los modelos, protegido por autenticación de `ADMIN` (se evaluaron ActiveAdmin / Avo / Administrate y se descartaron: el panel es pequeño y el sistema visual es propio). Es CRUD web casi gratuito en Rails. El **panel de entrenador del MVP 4** se construye sobre estas mismas tablas con `USER.role`, `ORGANIZATION` y `MEMBERSHIP` (NUTRI-043), no ampliando `ADMIN`. Vive en el mismo `/admin` (`/admin/panel/…`, NUTRI-073): la página de acceso acepta `ADMIN` y `USER` con membresía, y cada uno ve su menú.
 
 ## Notas para fases siguientes
 
