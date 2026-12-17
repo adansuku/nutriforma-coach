@@ -166,6 +166,8 @@ export function mealHeading(meal: Pick<PlannedMeal, 'type' | 'time'>): string {
  */
 export function planDays(plan: NutritionPlan): NutritionDay[] {
   if (plan.days && plan.days.length > 0) return [...plan.days].sort((a, b) => a.day - b.day);
+  // A legacy plan without starts_on has no calendar (the backend sends `days: []`).
+  if (!plan.starts_on) return [];
   const start = parseIsoDate(plan.starts_on);
 
   return Array.from({ length: 7 }, (_, index) => {

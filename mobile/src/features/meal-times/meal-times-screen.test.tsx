@@ -61,6 +61,27 @@ describe('Meal times screen (NUTRI-023)', () => {
     expect(screen.queryByText('Escribe la hora como 08:00, entre 00:00 y 23:59.')).toBeNull();
   });
 
+  it('starts empty on a profile without meal_times and flags every slot on save', async () => {
+    mockGetProfile.mockResolvedValue({ id: 'p1' });
+    render(<MealTimesScreen />);
+
+    expect(await screen.findByLabelText('Desayuno')).toHaveDisplayValue('');
+    fireEvent.press(screen.getByText('Guardar horario'));
+
+    expect(await screen.findAllByText('Escribe la hora como 08:00, entre 00:00 y 23:59.')).toHaveLength(4);
+    expect(mockUpdateMealTimes).not.toHaveBeenCalled();
+  });
+
+  it('accepts a dotted time and sends it as HH:MM', async () => {
+    mockUpdateMealTimes.mockResolvedValue({ id: 'p1', meal_times: { ...mealTimes, snack: '18:00' } });
+    render(<MealTimesScreen />);
+
+    fireEvent.changeText(await screen.findByLabelText('Merienda'), ' 18.00 ');
+    fireEvent.press(screen.getByText('Guardar horario'));
+
+    await waitFor(() => expect(mockUpdateMealTimes).toHaveBeenCalledWith({ ...mealTimes, snack: '18:00' }));
+  });
+
   it('shows the API message on a 422', async () => {
     mockUpdateMealTimes.mockRejectedValue(new ApiError(422, 'La hora de la cena no es válida'));
     render(<MealTimesScreen />);

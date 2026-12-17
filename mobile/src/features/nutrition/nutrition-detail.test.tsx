@@ -151,6 +151,22 @@ describe('Nutrition detail', () => {
     expect(screen.getByText('No hay comidas planificadas este día.')).toBeOnTheScreen();
   });
 
+  it('still renders a legacy plan without starts_on, on day 1 (NUTRI-023)', async () => {
+    mockGetNutritionPlan.mockResolvedValue({
+      ...plan,
+      starts_on: null,
+      ends_on: null,
+      today_day: null,
+      period: null,
+      days: [],
+      meals: plan.meals.map((meal) => ({ ...meal, day: 1, date: null })),
+    });
+    render(<NutritionDetail />);
+
+    expect(await screen.findByText('Ensalada de pollo')).toBeOnTheScreen();
+    expect(screen.getByText('Gachas de avena')).toBeOnTheScreen();
+  });
+
   it('changes a meal and reloads the plan', async () => {
     render(<NutritionDetail />);
 

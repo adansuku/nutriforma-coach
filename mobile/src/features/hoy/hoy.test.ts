@@ -205,6 +205,14 @@ describe('selector days', () => {
     expect(days[6]).toEqual({ day: 7, date: '2027-01-03' });
   });
 
+  // Regression (NUTRI-023 T1): a legacy plan without starts_on comes back with
+  // `days: []`; there are no dates to derive, so no days instead of a crash.
+  it('has no days for a legacy plan without starts_on', () => {
+    const legacy = { ...nutritionPlan, starts_on: null as unknown as string, days: [], today_day: null };
+
+    expect(planDays(legacy)).toEqual([]);
+  });
+
   it('labels each date with its weekday initial', () => {
     expect(['2026-10-19', '2026-10-20', '2026-10-21', '2026-10-22', '2026-10-23', '2026-10-24', '2026-10-25'].map(weekdayInitial))
       .toEqual(['L', 'M', 'X', 'J', 'V', 'S', 'D']);

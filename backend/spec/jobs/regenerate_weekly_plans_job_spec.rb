@@ -63,6 +63,23 @@ RSpec.describe RegenerateWeeklyPlansJob do
     end
   end
 
+  describe "reason: profile_changed (NUTRI-023 calendar)" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    it "keeps the current week's starts_on, so the plan calendar does not shift" do
+      profile = create(:profile)
+      travel_to(Time.utc(2026, 12, 14, 10)) do
+        GenerateNutritionPlan.new(profile.user, week: 1).call
+        GenerateTrainingPlan.new(profile.user, week: 1).call
+      end
+
+      travel_to(Time.utc(2026, 12, 16, 10)) { described_class.perform_now(profile.user.id, reason: "profile_changed") }
+
+      expect(profile.user.training_plans.sole.starts_on).to eq(Date.new(2026, 12, 14))
+      expect(profile.user.nutrition_plans.sole.starts_on).to eq(Date.new(2026, 12, 14))
+    end
+  end
+
   describe "reason: injury_changed" do
     it "regenerates only the current training plan, excluding the injured zone" do
       profile = create(:profile, equipment: "gym")

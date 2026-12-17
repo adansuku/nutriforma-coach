@@ -172,6 +172,26 @@ RSpec.describe "V1::Profiles", type: :request do
         expect(response.parsed_body["error"]).to include("25:00")
       end
 
+      # T1 coverage audit: malformed payloads never reach a 500.
+      [ "20:30", [ "20:30" ] ].each do |value|
+        it "ignores a non-object meal_times (#{value.inspect}) without failing" do
+          put "/v1/profiles", params: { profile: { meal_times: value } }, headers: headers, as: :json
+
+          expect(response).to have_http_status(:ok)
+          expect(user.profile.reload.meal_times).to eq("breakfast" => "07:30")
+        end
+      end
+
+      [ { "at" => "20:30" }, 2030, true ].each do |value|
+        it "rejects a non-string time (#{value.inspect}) with a 422" do
+          put "/v1/profiles", params: { profile: { meal_times: { dinner: value } } }, headers: headers, as: :json
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.parsed_body["error"]).to start_with("El horario de comidas")
+          expect(user.profile.reload.meal_times).to eq("breakfast" => "07:30")
+        end
+      end
+
       it "does not enqueue a regeneration when the update is rejected" do
         expect do
           put "/v1/profiles", params: { profile: { goal: "strength", meal_times: { dinner: "9pm" } } },

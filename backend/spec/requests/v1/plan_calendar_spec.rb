@@ -171,4 +171,117 @@ RSpec.describe "V1 plan calendar", type: :request do
       expect(response.parsed_body["days"].size).to eq(7)
     end
   end
+  # T1 coverage audit (NUTRI-023).
+  describe "time zone header and authentication" do
+    it "still answers 401 to an unauthenticated request carrying X-Time-Zone" do
+      get "/v1/training-plans/#{training_plan.id}", headers: { "X-Time-Zone" => "America/New_York" }
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "does not leak the request zone into the process after the request" do
+      get "/v1/training-plans/#{training_plan.id}", headers: headers.merge("X-Time-Zone" => "Asia/Tokyo")
+
+      expect(response).to have_http_status(:ok)
+      expect(Time.zone.name).to eq("Madrid")
+    end
+
+    it "falls back to the app zone for an empty or path-like header" do
+      [ "", "../../etc/passwd" ].each do |zone|
+        at([ 2026, 12, 15, 23, 30 ]) do
+          get "/v1/training-plans/#{training_plan.id}", headers: headers.merge("X-Time-Zone" => zone)
+        end
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body["today_day"]).to eq(3)
+      end
+    end
+  end
+
+  describe "GET /v1/nutrition-plans/:id of another user" do
+    it "is hidden (404)" do
+      other = create(:nutrition_plan, starts_on: monday)
+      get "/v1/nutrition-plans/#{other.id}", headers: headers
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "legacy plans without starts_on" do
+    it "serializes a training plan with empty calendar fields instead of failing" do
+      legacy = create(:training_plan, user: user, starts_on: nil)
+      create(:session, training_plan: legacy, day: 2)
+
+      get "/v1/training-plans/#{legacy.id}", headers: headers
+
+      body = response.parsed_body
+      expect(response).to have_http_status(:ok)
+      expect(body).to include("starts_on" => nil, "ends_on" => nil, "today_day" => nil, "period" => nil, "days" => [])
+      expect(body["sessions"].first).to include("day" => 2, "date" => nil)
+    end
+
+    it "serializes a nutrition plan with empty calendar fields, meals keep their time" do
+      legacy = create(:nutrition_plan, user: user, starts_on: nil)
+      create(:meal, nutrition_plan: legacy, day: 1, type: "dinner")
+
+      get "/v1/nutrition-plans/#{legacy.id}", headers: headers
+
+      body = response.parsed_body
+      expect(response).to have_http_status(:ok)
+      expect(body).to include("ends_on" => nil, "today_day" => nil, "period" => nil, "days" => [])
+      expect(body["meals"].first).to include("date" => nil, "time" => "21:00")
+    end
+
+    it "lists them with a nil ends_on" do
+      create(:training_plan, user: user, starts_on: nil)
+      get "/v1/training-plans", headers: headers
+
+      expect(response.parsed_body.first).to include("starts_on" => nil, "ends_on" => nil)
+    end
+  end
+
+  describe "meal ordering edge cases" do
+    it "sorts a type-less meal after the typed ones of its day, with no time" do
+      create(:meal, nutrition_plan: nutrition_plan, day: 1, type: nil)
+      create(:meal, nutrition_plan: nutrition_plan, day: 1, type: "dinner")
+      create(:meal, nutrition_plan: nutrition_plan, day: 1, type: "breakfast")
+
+      get "/v1/nutrition-plans/#{nutrition_plan.id}", headers: headers
+
+      expect(response.parsed_body["meals"].map { |m| [ m["type"], m["time"] ] })
+        .to eq([ [ "breakfast", "08:00" ], [ "dinner", "21:00" ], [ nil, nil ] ])
+    end
+
+    it "uses the default schedule for an owner without a profile" do
+      user.profile.destroy!
+      create(:meal, nutrition_plan: nutrition_plan, day: 1, type: "snack")
+
+      get "/v1/nutrition-plans/#{nutrition_plan.id}", headers: headers
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["meals"].first["time"]).to eq("17:30")
+    end
+  end
+
+  describe "POST /v1/nutrition-plans/generate response" do
+    before do
+      user.profile.update!(goal: "strength", sport: "strength", level: "intermediate",
+                           days_per_week: 3, equipment: "gym", meal_times: { "lunch" => "13:15" })
+      3.times { |i| create(:recipe, kcal: 300 + (i * 80)) }
+    end
+
+    it "carries each meal's date and the owner's time" do
+      at([ 2026, 12, 16, 10 ]) { post "/v1/nutrition-plans/generate", headers: headers, as: :json }
+
+      body = response.parsed_body
+      expect(response).to have_http_status(:created)
+      expect(body).to include("starts_on" => "2026-12-16", "ends_on" => "2026-12-22", "today_day" => 1)
+      expect(body).to have_key("unfilled_meals")
+      expect(body["meals"]).not_to be_empty
+      body["meals"].each do |meal|
+        expect(meal["date"]).to eq((Date.new(2026, 12, 16) + (meal["day"] - 1)).iso8601)
+        expect(meal["time"]).to eq(meal["type"] == "lunch" ? "13:15" : Meal::DEFAULT_TIMES[meal["type"]])
+      end
+    end
+  end
 end
