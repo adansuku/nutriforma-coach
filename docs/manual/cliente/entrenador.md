@@ -49,6 +49,10 @@ Si tu entrenador te invitó con el email de tu cuenta, la invitación ya te espe
 Una invitación hecha para otro email solo la puede aceptar esa cuenta. Entra con
 ella.
 
+Las invitaciones de tu propio equipo no se pueden aceptar. Si abres una con la
+sesión iniciada, la app te lo explica y no muestra el botón **Aceptar
+invitación**.
+
 ## Ver quién es tu entrenador
 
 En **Perfil** → **Tu entrenador** ves su nombre, su negocio y desde cuándo

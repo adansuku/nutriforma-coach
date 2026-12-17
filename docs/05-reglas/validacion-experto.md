@@ -17,10 +17,13 @@ Decisión: las escalas del check-in son **ordinales ascendentes** (1 = mínimo,
 interpreta el significado clínico de un nivel concreto.
 
 - Energía, hambre, sueño, adherencia y RPE usan 1–5.
-- Las etiquetas visibles (`Muy baja … Muy alta`, etc.) son **copy provisional**
-  en `mobile/src/features/checkin/scale-labels.ts`.
-- El experto puede reescribir las cinco etiquetas de una escala sin tocar
-  código: se cambia solo ese archivo y sigue cumpliendo los tests.
+- Las etiquetas visibles son **copy provisional** y cada escala responde a su
+  pregunta (energía `Muy baja … Muy alta`, adherencia `Nada … Del todo`, sueño
+  `Muy mal … Muy bien`). Los textos están en `mobile/src/i18n/es.ts`
+  (`checkin.*`); `mobile/src/features/checkin/scale-labels.ts` los asocia a los
+  valores.
+- El experto puede reescribir las cinco etiquetas de una escala cambiando solo
+  los textos de `es.ts`. Los valores que se envían a la API no cambian.
 - Prohibido en UI: mostrar el número pelado. Siempre texto + barras de nivel.
 
 Señales digestivas (escala propia, no 1–5):

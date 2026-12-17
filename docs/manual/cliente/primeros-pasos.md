@@ -18,6 +18,9 @@ Al abrir la app por primera vez verás la bienvenida.
 3. Si aún no tienes cuenta, toca **¿No tienes cuenta? Regístrate**: aparece el campo
    **Nombre** y el botón cambia a **Crear cuenta**.
 
+Puedes hacerlo todo desde el teclado: la tecla de enviar (**Enter** en el ordenador)
+pasa al campo siguiente y, en la contraseña, entra o crea la cuenta.
+
 ![Inicio de sesión](../img/cliente-acceso-mobile.png)
 
 ## 3. Rellenar el formulario inicial

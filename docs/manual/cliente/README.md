@@ -7,6 +7,9 @@ del ordenador.
 La app tiene cuatro pestañas en la parte de abajo: **Hoy**, **Check-in**,
 **Progreso** y **Perfil**.
 
+Para volver a la pantalla anterior, pulsa la flecha de arriba a la izquierda. En
+Android también sirven el botón y el gesto de «atrás».
+
 ## Capítulos
 
 1. [Primeros pasos: crear la cuenta y el formulario inicial](primeros-pasos.md)
