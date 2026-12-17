@@ -79,6 +79,7 @@ RSpec.describe "Coach panel settings", type: :request do
         expect(page.css("#backoffice-main form")).to be_empty
         expect(page.css("select[name='membership[role]']")).to be_empty
         expect(response.body).not_to include("nueva@club.test", I18n.t("backoffice.panel.settings.invite_title"))
+        expect(response.body).not_to include(pending_invitation.token, "/admin/invitations/")
       end
     end
   end

@@ -1,6 +1,6 @@
 <%# Invite a member as coach or assistant, owner only (locals: invitation —
     a new one or the one the service refused, with its errors — and created,
-    the invitation just made, whose token is shown until emails exist). %>
+    the invitation just made, whose link is highlighted to be shared). %>
 <% field = "w-full px-4 py-3 rounded-2xl text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)]"
    input_style = "background: var(--color-surface); color: var(--color-ink)"
    error = invitation.errors.full_messages.to_sentence.presence %>
@@ -12,9 +12,10 @@
     <div id="created_invitation_<%= created.id %>" role="status"
          class="mt-4 rounded-2xl p-4 motion-safe:animate-[auth-enter_420ms_cubic-bezier(0.2,0.8,0.2,1)_both]"
          style="background: var(--color-green-soft)">
-      <p class="text-[14px] font-semibold" style="color: var(--color-green-text)"><%= t("backoffice.panel.settings.token_hint", email: created.email) %></p>
-      <p class="text-[12px] font-bold uppercase tracking-wide mt-3" style="color: var(--color-ink-muted)"><%= t("backoffice.panel.settings.token") %></p>
-      <code class="block mt-1 px-3 py-2 rounded-xl bg-white font-mono text-[14px] select-all [overflow-wrap:anywhere]"><%= created.token %></code>
+      <p class="text-[14px] font-semibold mb-3 [overflow-wrap:anywhere]" style="color: var(--color-green-text)"><%= t("backoffice.panel.settings.link_hint", email: created.email) %></p>
+      <%= render "backoffice/panel/shared/copy_field", label: t("backoffice.panel.settings.invitation_link"),
+            copy_name: t("backoffice.panel.settings.invitation_link_of", email: created.email),
+            value: member_invitation_url(created.token) %>
     </div>
   <% end %>
 

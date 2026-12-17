@@ -52,8 +52,9 @@ RSpec.describe "Admin session", type: :request do
       expect(response.body).not_to include("backoffice-search", I18n.t("backoffice.rail.sign_out"))
     end
 
-    it "offers no sign-up link (admin accounts are created by staff)" do
-      expect(response.body).not_to include("/admin/sign_up")
+    it "links to the coach sign-up" do
+      link = Nokogiri::HTML(response.body).at("a[href='/admin/sign_up']")
+      expect(link.text.strip).to eq(I18n.t("backoffice.auth.sign_in.create_account"))
     end
   end
 

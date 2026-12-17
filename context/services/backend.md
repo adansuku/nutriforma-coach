@@ -244,6 +244,15 @@ a bare 401. `Rack::MethodOverride` is added back in `config/application.rb`
 (api_only drops it): without it sign out and every PATCH/PUT/DELETE form in
 `/admin` fails in the browser.
 
+Public web onboarding (NUTRI-100, logged out, `WebController`):
+`GET|POST /admin/sign_up` (`Admins::CoachSignUpsController`, `CoachSignUpForm`
+→ `RegisterUser`, coach + organization) and `GET /admin/invitations/:token`
+with `POST …/register|sign_in|accept` and `DELETE …/session`
+(`Admins::MemberInvitationsController`, state in `InvitationVisit`; the email
+always comes from the invitation). Both start the `:coach` web session through
+`Backoffice::CoachSignIn`, shared with the login: signs out staff, ends support
+mode, renews the session. Settings shows the invitation link (owner only).
+
 Coach panel (NUTRI-073, `/admin/panel/…`, `Backoffice::Panel::*`, helpers
 `backoffice_panel_*`): `/admin/sign_in` (`Admins::SessionsController`) tries
 `Admin` first, then a `User` with a valid password and ≥1 membership, signed
@@ -708,4 +717,4 @@ Nutriforma». Texts in `config/locales/support.*.yml`. See
 - R11 reads `Injury` (profile-level, structured `area`), not `Checkin.discomfort`
   (unused free-text field) — see `context/decisions/data-define-shared-factory-for-defaults.md`.
 
-## Last update: 2026-12-17 — NUTRI-075 (staff support mode: `SupportActor`, `panel_actor`/`panel_author`, `support_events` audit, `invitations.invited_by_id` nullable)
+## Last update: 2026-12-17 — NUTRI-100 (web coach sign-up and member-invitation acceptance)

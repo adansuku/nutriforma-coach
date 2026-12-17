@@ -9,7 +9,7 @@ module Admins
   # type signs the other one out; signing out clears both. Staff support mode
   # (NUTRI-075) never survives a sign-in, and signing out records its exit.
   class SessionsController < Devise::SessionsController
-    include Backoffice::SupportSession
+    include Backoffice::CoachSignIn
 
     prepend_before_action :redirect_signed_in_coach, only: :new
 
@@ -24,7 +24,8 @@ module Admins
       return super unless user # Replays Devise's failure: «Email o contraseña no válidos.»
       return render_app_only_account unless user.memberships.exists?
 
-      sign_in_coach(user)
+      start_coach_session(user)
+      redirect_to backoffice_panel_root_path, status: :see_other, notice: I18n.t("devise.sessions.signed_in")
     end
 
     def destroy
@@ -51,15 +52,6 @@ module Admins
 
       password = sign_in_params[:password].to_s
       user if user.valid_for_authentication? { user.valid_password?(password) }
-    end
-
-    # Remember-me is ignored for coach accounts: session cookie only (provisional).
-    def sign_in_coach(user)
-      warden.logout(:admin)
-      session.delete(KEY) # Not reset by logging one scope out.
-      expire_data_after_sign_in!
-      warden.set_user(user, scope: :coach, event: :authentication)
-      redirect_to backoffice_panel_root_path, status: :see_other, notice: I18n.t("devise.sessions.signed_in")
     end
 
     def render_app_only_account
