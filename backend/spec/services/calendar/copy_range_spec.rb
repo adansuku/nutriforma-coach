@@ -106,6 +106,16 @@ RSpec.describe Calendar::CopyRange do
       expect(dated_sessions(client)).to eq([ [ monday + 1, "Fuerza" ], [ monday + 2, "Fuerza" ], [ monday + 4, nil ] ])
     end
 
+    it "undoes an overlapping copy back to the previous rows (the source it replaced comes back with its id)" do
+      before = plan_rows(client)
+
+      copy(from: monday + 1, to: monday + 3, targets: [ monday + 2 ], scope: "training")
+      expect(Session.exists?(engine_thursday.id)).to be(false)
+      undo
+
+      expect(plan_rows(client)).to eq(before)
+    end
+
     it "writes nothing on a dry run but reports" do
       before = plan_rows(client)
 

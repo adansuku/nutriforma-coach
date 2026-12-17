@@ -52,6 +52,39 @@ RSpec.describe "V1 athlete plans written by a coach", type: :request do
     end
   end
 
+  # A coach lays weeks ahead (week = creation ordinal), so the highest week
+  # is no longer the current one: the check-in must count the plan the
+  # athlete is living, like the plan list does.
+  describe "weekly check-in with weeks laid ahead" do
+    let!(:current) do
+      create(:training_plan, user: user, starts_on: monday, week: 1).tap do |plan|
+        3.times { |i| create(:session, training_plan: plan, day: i + 1) }
+        create(:completion, user: user, kind: "session", plan_id: plan.id, day: 1)
+        create(:completion, user: user, kind: "session", plan_id: plan.id, day: 2)
+      end
+    end
+
+    before do
+      ahead = create(:training_plan, user: user, starts_on: monday + 7, week: 2, origin: "coach")
+      create(:session, training_plan: ahead, day: 1, origin: "coach")
+    end
+
+    it "prepares it from the current plan, not the furthest one" do
+      on_wednesday { get "/v1/checkins/prepare", headers: headers }
+
+      expect(response.parsed_body).to include("workouts_done" => 2, "workouts_planned" => 3)
+    end
+
+    it "gives the adjustment engine the sessions planned in the current plan" do
+      create(:profile, user: user)
+      allow(Rules::CheckinContext).to receive(:new).and_call_original
+
+      on_wednesday { ProcessCheckin.new(user, attributes_for(:checkin, workouts_done: 2)).call }
+
+      expect(Rules::CheckinContext).to have_received(:new).with(hash_including(workouts_planned: 3))
+    end
+  end
+
   describe "training plan detail" do
     it "exposes the coach fields, every prescription column and all the sessions of a day" do
       plan = create(:training_plan, user: user, starts_on: monday, origin: "coach", source_block_id: block.id)

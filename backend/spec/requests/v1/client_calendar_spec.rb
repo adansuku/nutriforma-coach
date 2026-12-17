@@ -300,6 +300,24 @@ RSpec.describe "V1 client calendar", type: :request do
       expect(dated_sessions(client).map(&:last)).to include("V2")
     end
 
+    it "ignores the operations another organization ran on the same client (list, undo flag, reapply, undo)" do
+      foreign = CalendarOperation.create!(organization: create(:organization), client: client, kind: "apply",
+                                          payload: { "options" => { "starts_on" => "2027-01-04" } })
+
+      get "#{base}/operations", headers: headers
+      expect(body).to eq([])
+
+      get_calendar
+      expect(body["undo_available"]).to be(false)
+
+      post "#{base}/operations/#{foreign.id}/reapply", headers: headers
+      expect(response).to have_http_status(:not_found)
+
+      post "#{base}/undo", headers: headers
+      expect_calendar_error("nothing_to_undo")
+      expect(foreign.reload.undone_at).to be_nil
+    end
+
     it "404s an operation of another client and 422s one that can't be reapplied" do
       other = CalendarOperation.create!(organization: organization, client: create(:user), kind: "apply")
       post "#{base}/operations/#{other.id}/reapply", headers: headers

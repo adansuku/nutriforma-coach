@@ -90,6 +90,38 @@ RSpec.describe "Client calendar permissions", type: :request do
     end
   end
 
+  describe "without a token" do
+    actions.each do |action, action_proc|
+      it "#{action} returns 401 and touches nothing" do
+        create(:session, training_plan: plan, day: 1)
+        verb, path, body = action_proc.call(self)
+        before = [ plan_rows(link.client), CalendarOperation.count ]
+
+        public_send(verb, "/v1/organizations/#{organization.id}/clients/#{link.id}/calendar#{path}",
+                    params: body, as: :json)
+
+        expect(response).to have_http_status(:unauthorized)
+        expect([ plan_rows(link.client), CalendarOperation.count ]).to eq(before)
+      end
+    end
+  end
+
+  describe "on an archived link" do
+    actions.each do |action, action_proc|
+      it "#{action} answers 422 client_not_active to its coach" do
+        create(:session, training_plan: plan, day: 1)
+        verb, path, body = action_proc.call(self)
+        link.update!(status: "archived", archived_at: Time.current)
+
+        public_send(verb, "/v1/organizations/#{organization.id}/clients/#{link.id}/calendar#{path}",
+                    params: body, headers: auth_header_for(coach), as: :json)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["code"]).to eq("client_not_active")
+      end
+    end
+  end
+
   it "404s a client of another organization through this organization's URL" do
     foreign = create(:coach_client, :active)
 

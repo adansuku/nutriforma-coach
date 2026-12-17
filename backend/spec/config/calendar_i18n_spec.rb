@@ -36,6 +36,27 @@ RSpec.describe "calendar i18n" do
     end
   end
 
+  # The list above is hand-kept: a code raised in the code but missing from
+  # it (and from the locales) would slip through. Scan the sources instead.
+  it "lists every Calendar::Error code the app raises" do
+    calendar = Dir[Rails.root.join("app/services/calendar/*.rb")].map { |path| File.read(path) }.join("\n")
+    elsewhere = Dir[Rails.root.join("app/**/*.rb")].map { |path| File.read(path) }.join("\n")
+    raised = (calendar.scan(/\bError(?:\.new\(|, ):([a-z_]+)/) +
+              elsewhere.scan(/Calendar::Error(?:\.new\(|, ):([a-z_]+)/)).flatten.uniq
+    tiling = Rails.root.join("app/domain/calendar/tiling.rb").read.scan(/InvalidRange, :([a-z_]+)/).flatten
+
+    expect(raised.size).to be > 20
+    expect((raised + tiling).uniq - error_codes).to be_empty
+  end
+
+  it "lists every report code the calendar services emit" do
+    sources = Dir[Rails.root.join("app/services/calendar/*.rb")].map { |path| File.read(path) }.join("\n")
+    emitted = sources.scan(/I18n\.t\("(calendar\.(?:warnings|blocked)\.[a-z_]+)"/).flatten.uniq
+
+    expect(emitted).not_to be_empty
+    expect(emitted - report_keys).to be_empty
+  end
+
   it "keeps the same keys in es and en" do
     %w[errors.calendar calendar activerecord.attributes.session activerecord.attributes.session_exercise].each do |key|
       expect(leaf_keys(I18n.t(key, locale: :es))).to match_array(leaf_keys(I18n.t(key, locale: :en))), key

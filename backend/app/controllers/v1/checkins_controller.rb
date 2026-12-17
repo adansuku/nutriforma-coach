@@ -16,7 +16,9 @@ module V1
     # workouts_done from marked sessions).
     def prepare
       authorize current_user, :index?, policy_class: CheckinPolicy
-      last_plan = current_user.training_plans.order(:week).last
+      # The plan the athlete is living, not the highest week: a coach may lay
+      # weeks ahead (NUTRI-048).
+      last_plan = current_user.training_plans.current_first(Time.zone.today).first
       render json: {
         week: (current_user.checkins.maximum(:week) || 0) + 1,
         weight: current_user.measurements.order(:date).last&.weight,
