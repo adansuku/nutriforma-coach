@@ -1,0 +1,37 @@
+<%# The saved blocks side panel (NUTRI-053): search and kind chips (the
+    kinds of the calendar's filter) swap only the list's Turbo Frame
+    `calendar_blocks`. Static from 1280 px; below, a drawer opened by
+    «Bloques» (calendar_drawer_controller). %>
+<% scope = "backoffice.panel.calendar.blocks_panel" %>
+<div class="calendar-aside-card">
+  <header class="flex items-center justify-between gap-2 mb-3">
+    <h2 class="text-[17px] font-extrabold tracking-tight" id="calendar-blocks-title" tabindex="-1"><%= t("#{scope}.title") %></h2>
+    <button type="button" class="block-icon-button xl:hidden" data-action="calendar-drawer#close"
+            title="<%= t("#{scope}.close") %>" aria-label="<%= t("#{scope}.close") %>"><%= block_icon(:close, classes: "w-[18px] h-[18px]") %></button>
+  </header>
+  <%= form_with url: blocks_backoffice_panel_client_calendar_path(coach_client), method: :get, role: "search", id: "calendar-blocks-search",
+        data: { controller: "filter-form", turbo_frame: "calendar_blocks" } do %>
+    <%= panel_calendar_context_fields %>
+    <label for="calendar-blocks-q" class="sr-only"><%= t("#{scope}.search_label") %></label>
+    <div class="flex items-center gap-2 rounded-full px-3.5 h-10 focus-within:ring-2 focus-within:ring-[var(--color-green)]" style="background: var(--color-surface)">
+      <%= nav_icon(:search, classes: "w-4 h-4 shrink-0") %>
+      <input type="search" id="calendar-blocks-q" name="q" autocomplete="off" spellcheck="false"
+             placeholder="<%= t("#{scope}.search_placeholder") %>" data-action="input->filter-form#debouncedSubmit"
+             class="flex-1 min-w-0 bg-transparent outline-none text-[14px]">
+    </div>
+    <fieldset class="flex flex-wrap gap-1.5 mt-2.5">
+      <legend class="sr-only"><%= t("#{scope}.kinds_label") %></legend>
+      <% [ nil, *calendar_side_kinds ].each do |kind| %>
+        <label class="chip chip-sm chip-check !px-2.5 !py-1 !text-[12px]">
+          <input type="radio" name="kind" value="<%= kind %>" class="sr-only" <%= "checked" if kind.nil? %>
+                 data-action="change->filter-form#submit"><%= kind ? block_kind_label(kind) : t("#{scope}.all") %>
+        </label>
+      <% end %>
+    </fieldset>
+    <button type="submit" data-filter-form-target="button" class="chip chip-sm mt-2 border-0"><%= t("#{scope}.search_submit") %></button>
+  <% end %>
+  <p class="text-[12px] mt-3 mb-2 hidden xl:block" style="color: var(--color-ink-muted)"><%= t("#{scope}.drag_hint") %></p>
+  <%= turbo_frame_tag "calendar_blocks", class: "clients-frame block mt-2 xl:mt-0" do %>
+    <%= render "backoffice/panel/client_calendars/blocks_list", blocks: @side_blocks, query: "" %>
+  <% end %>
+</div>

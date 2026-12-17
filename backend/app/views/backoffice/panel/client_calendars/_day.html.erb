@@ -1,0 +1,39 @@
+<%# One day of the week view. The section is the drop target of later
+    operations: id calendar-day-YYYY-MM-DD and data-calendar-date. %>
+<% scope = "backoffice.panel.calendar" %>
+<% date = day.date.iso8601 %>
+<% today = day.date == Time.zone.today %>
+<section id="calendar-day-<%= date %>" data-calendar-date="<%= date %>" aria-labelledby="calendar-day-<%= date %>-title"
+         class="calendar-day panel-reveal <%= 'calendar-day-today' if today %> <%= 'calendar-day-empty' if day.empty? %>"
+         style="--reveal-delay: <%= index * 30 %>ms">
+  <header class="flex items-center justify-between gap-2 mb-2">
+    <h3 id="calendar-day-<%= date %>-title" class="flex items-baseline gap-1.5">
+      <span class="calendar-weekday" aria-hidden="true"><%= panel_calendar_weekday(day.date) %></span>
+      <span class="calendar-daynum" aria-hidden="true"><%= day.date.day %></span>
+      <span class="sr-only"><%= panel_calendar_full_date(day.date) %></span>
+    </h3>
+    <% if today %><span class="calendar-today-tag"><%= t("#{scope}.today") %></span><% end %>
+  </header>
+
+  <% if day.empty? %>
+    <p class="calendar-day-hint"><%= t("#{scope}.day_empty") %></p>
+  <% end %>
+  <% if day.sessions.any? %>
+    <ul class="flex flex-col gap-1.5" aria-label="<%= t("#{scope}.sessions_label") %>">
+      <% day.sessions.each_with_index do |item, position| %>
+        <%= render "backoffice/panel/client_calendars/session", item: item, date: day.date, position: position,
+                                                               last: position == day.sessions.size - 1 %>
+      <% end %>
+    </ul>
+  <% end %>
+  <% if day.meals.any? %>
+    <ul class="flex flex-col gap-1.5 <%= 'mt-2' if day.sessions.any? %>" aria-label="<%= t("#{scope}.meals_label") %>">
+      <% day.meals.each do |item| %>
+        <%= render "backoffice/panel/client_calendars/meal", item: item, date: day.date %>
+      <% end %>
+    </ul>
+  <% end %>
+  <% if day.kcal %>
+    <%= render "backoffice/panel/client_calendars/day_kcal", day: day %>
+  <% end %>
+</section>

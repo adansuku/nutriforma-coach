@@ -62,8 +62,11 @@ RSpec.describe "Backoffice navigation by role", type: :request do
     it "labels the icon-only links for the narrow sidebar" do
       link = page.at_css("nav a[href='/admin/panel/clients'][title]")
       expect(link["aria-label"]).to eq(I18n.t("backoffice.panel.nav.clients"))
+      messages = page.at_css("nav a[href='/admin/panel/messages'][title]")
+      expect(messages["title"]).to eq(I18n.t("backoffice.panel.nav.coming_soon_label", section: "Mensajes"))
+      # Built in NUTRI-053: no longer «Próximamente»
       calendar = page.at_css("nav a[href='/admin/panel/calendar'][title]")
-      expect(calendar["title"]).to eq(I18n.t("backoffice.panel.nav.coming_soon_label", section: "Calendario"))
+      expect(calendar["title"]).to eq(I18n.t("backoffice.panel.nav.calendar"))
     end
 
     it "renders the mobile menu wired to Stimulus with its ARIA state" do

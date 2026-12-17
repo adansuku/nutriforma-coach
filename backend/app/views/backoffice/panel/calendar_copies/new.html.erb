@@ -1,0 +1,80 @@
+<%# «Copiar semana a…» (in the calendar dialog): the week shown goes to the
+    next N weeks or to up to four start dates; scope and mode. Submits to
+    the dry-run preview. %>
+<% scope = "backoffice.panel.calendar.copy" %>
+<% content_for :title, t("#{scope}.title") %>
+<% from = Date.iso8601(@form.from) rescue nil %>
+<% to = Date.iso8601(@form.to) rescue nil %>
+<%= turbo_frame_tag Backoffice::Panel::CalendarOperationFlow::DIALOG_FRAME do %>
+  <%= render "backoffice/panel/client_calendars/dialog_header", title: t("#{scope}.title"),
+        subtitle: (t("#{scope}.source", range: t("backoffice.panel.calendar.formats.range", from: l(from, format: t("backoffice.panel.calendar.formats.short_date")),
+                                                                                          to: l(to, format: t("backoffice.panel.calendar.formats.short_date")))) if from && to) %>
+  <%= form_with url: copy_backoffice_panel_client_calendar_path(coach_client), id: "calendar-copy-form", class: "calendar-dialog-body calendar-form" do %>
+    <%= panel_calendar_context_fields %>
+    <input type="hidden" name="from" value="<%= @form.from %>">
+    <input type="hidden" name="to" value="<%= @form.to %>">
+
+    <fieldset class="calendar-form-field">
+      <legend class="block-label mb-1.5"><%= t("#{scope}.targets_label") %></legend>
+      <div class="calendar-options">
+        <div class="calendar-option">
+          <input type="radio" id="calendar-copy-mode-weeks" name="target_mode" value="weeks" <%= "checked" if @form.target_mode == "weeks" %>>
+          <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <label for="calendar-copy-mode-weeks" class="calendar-option-title"><%= t("#{scope}.next_weeks") %></label>
+            <input type="number" id="calendar-copy-weeks" name="weeks" value="<%= @form.weeks %>" min="1" max="<%= Calendar::CopyRange::MAX_TARGETS %>"
+                   step="1" inputmode="numeric" class="block-input block-input-sm !w-20 !bg-white" autofocus
+                   aria-label="<%= t("#{scope}.weeks_label") %>">
+            <span class="calendar-option-hint"><%= t("#{scope}.weeks_hint", max: Calendar::CopyRange::MAX_TARGETS) %></span>
+          </span>
+        </div>
+        <label class="calendar-option">
+          <input type="radio" name="target_mode" value="dates" <%= "checked" if @form.target_mode == "dates" %>>
+          <span>
+            <span class="calendar-option-title"><%= t("#{scope}.on_dates") %></span>
+            <span class="calendar-option-hint"><%= t("#{scope}.on_dates_hint") %></span>
+          </span>
+        </label>
+      </div>
+      <div class="calendar-dates-field grid grid-cols-2 gap-2 mt-2">
+        <% CalendarCopyForm::DATE_INPUTS.times do |index| %>
+          <div>
+            <label for="calendar-copy-date-<%= index %>" class="sr-only"><%= t("#{scope}.date_label", number: index + 1) %></label>
+            <input type="date" id="calendar-copy-date-<%= index %>" name="dates[]" value="<%= @form.dates[index] %>" class="block-input block-input-sm">
+          </div>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <fieldset class="calendar-form-field">
+      <legend class="block-label mb-1.5"><%= t("#{scope}.scope_label") %></legend>
+      <div class="flex flex-wrap gap-1.5">
+        <% Calendar::Params::SCOPES.each do |option| %>
+          <label class="chip chip-sm chip-check">
+            <input type="radio" name="scope" value="<%= option %>" class="sr-only" <%= "checked" if @form.scope == option %>><%= t("backoffice.panel.calendar.toolbar.filters.#{option}") %>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <fieldset class="calendar-form-field">
+      <legend class="block-label mb-1.5"><%= t("backoffice.panel.calendar.apply.mode_label") %></legend>
+      <div class="calendar-options calendar-options-2">
+        <% CalendarOperation::MODES.each do |mode| %>
+          <label class="calendar-option">
+            <input type="radio" name="mode" value="<%= mode %>" <%= "checked" if @form.mode == mode %>>
+            <span>
+              <span class="calendar-option-title"><%= t("backoffice.panel.calendar.modes.#{mode}") %></span>
+              <span class="calendar-option-hint"><%= t("#{scope}.mode_hints.#{mode}") %></span>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <footer class="calendar-dialog-footer">
+      <%= link_to t("backoffice.panel.calendar.preview.cancel"), backoffice_panel_client_calendar_path(coach_client, calendar_path_params),
+            class: "chip", data: { action: "calendar-dialog#close", turbo_frame: "_top" } %>
+      <button type="submit" class="btn-primary"><%= t("backoffice.panel.calendar.preview.submit") %></button>
+    </footer>
+  <% end %>
+<% end %>

@@ -1,0 +1,14 @@
+<%# The calendar's modal dialog (calendar_dialog_controller): a native
+    <dialog> around the Turbo Frame `calendar_dialog`. Any link or form that
+    targets the frame (panel_calendar_dialog_target) loads into it and opens
+    it; Escape, the close button and a click on the backdrop close it, and
+    the focus goes back to what opened it. Each view loaded here has a
+    heading #calendar-dialog-title. %>
+<dialog id="calendar-dialog" class="calendar-dialog" aria-labelledby="calendar-dialog-title"
+        data-controller="calendar-dialog"
+        data-action="click->calendar-dialog#backdrop close->calendar-dialog#closed">
+  <%= turbo_frame_tag Backoffice::Panel::CalendarOperationFlow::DIALOG_FRAME, class: "calendar-dialog-frame block",
+        data: { calendar_dialog_target: "frame" } do %>
+    <p class="p-6 text-[14px]" style="color: var(--color-ink-muted)" id="calendar-dialog-title"><%= t("backoffice.panel.calendar.dialog.loading") %></p>
+  <% end %>
+</dialog>

@@ -1,0 +1,10 @@
+<%# Dry-run preview of the engine's week (in the calendar dialog). %>
+<% scope = "backoffice.panel.calendar.preview" %>
+<% content_for :title, t("#{scope}.titles.engine_draft") %>
+<%= turbo_frame_tag Backoffice::Panel::CalendarOperationFlow::DIALOG_FRAME do %>
+  <%= render "backoffice/panel/client_calendars/preview",
+        report: @report, title: t("#{scope}.titles.engine_draft"),
+        subtitle: t("#{scope}.subtitles.engine_draft", from: panel_calendar_full_date(@fields[:starts_on].to_date),
+                                                       kind: t("backoffice.panel.calendar.toolbar.filters.#{@fields[:scope]}")),
+        mode: @fields[:mode], url: engine_draft_backoffice_panel_client_calendar_path(coach_client), fields: @fields, back_url: nil %>
+<% end %>

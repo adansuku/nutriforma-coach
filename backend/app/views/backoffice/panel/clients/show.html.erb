@@ -17,9 +17,9 @@
        style="background: var(--color-draft-bg); color: var(--color-draft-text)"><%= @action_error %></div>
 <% end %>
 
-<header class="flex items-center gap-4 mb-7">
+<header class="flex flex-wrap items-center gap-4 mb-7">
   <%= render "backoffice/panel/shared/avatar", name: name, size: 60 %>
-  <div class="min-w-0">
+  <div class="min-w-0 flex-1">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       <h1 class="text-[28px] md:text-[36px] leading-tight font-extrabold tracking-tight break-words min-w-0"><%= name %></h1>
       <%= render "backoffice/panel/shared/client_status_badge", link: @link %>
@@ -28,6 +28,12 @@
       <%= [(email if email != name), panel_client_meta(@link), t("#{scope}.coach", name: coach_name)].compact.join(t("backoffice.panel.common.separator")) %>
     </p>
   </div>
+  <% if panel_calendar_readable?(@link) %>
+    <%= link_to backoffice_panel_client_calendar_path(@link), class: "btn-primary", id: "client-calendar-link" do %>
+      <%= nav_icon(:calendar, classes: "w-[18px] h-[18px]") %>
+      <%= t("#{scope}.calendar") %>
+    <% end %>
+  <% end %>
 </header>
 
 <% if @link.invited? %>

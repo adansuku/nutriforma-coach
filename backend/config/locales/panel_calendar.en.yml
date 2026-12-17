@@ -1,0 +1,317 @@
+# Coach panel: a client's calendar (NUTRI-053).
+# Backoffice::Panel::CalendarsController (client chooser),
+# ClientCalendarsController (week / month view) and the operations
+# (Calendar{Applies,Copies,EngineDrafts,Moves,Operations,Blocks}Controller).
+en:
+  backoffice:
+    panel:
+      clients:
+        show:
+          # Entry point on an active client's file
+          calendar: "Calendar"
+      calendar:
+        page_title: "%{name}'s calendar · Nutriforma"
+        eyebrow: "Calendar"
+        back_to_client: "%{name}'s file"
+        inactive_client: "Only active clients have a calendar."
+        profile_chips: "Client's diet and allergies"
+        allergy_prefix: "Allergy: "
+        no_profile: "No profile yet"
+        read_only: "Read only"
+        aside_label: "Calendar side panel"
+        today: "Today"
+        day_empty: "Nothing planned"
+        sessions_label: "Training"
+        meals_label: "Meals"
+        engine:
+          title: "The engine manages this client's plans"
+          body: "Their weeks are generated automatically from their profile and check-ins: you can look at them here, but not change them."
+        empty:
+          title_week: "Nothing planned this week"
+          title_month: "Nothing planned this month"
+          body_all: "There are no sessions or meals for %{name} on these dates yet."
+          body_training: "There are no sessions for %{name} on these dates yet."
+          body_nutrition: "There are no meals for %{name} on these dates yet."
+        # Who wrote a session (PlanOrigin)
+        origin:
+          coach: "Coach"
+          engine: "Engine"
+          ai: "AI"
+        session:
+          duration: "%{minutes} min"
+          exercises:
+            one: "1 exercise"
+            other: "%{count} exercises"
+          completed: "Completed by the client"
+        meal:
+          servings:
+            one: "%{value} serving"
+            other: "%{value} servings"
+          completed: "Completed by the client"
+        kcal:
+          incomplete: "· incomplete"
+          incomplete_hint: "Some recipe has no kcal: the total falls short."
+          deviation: "%{level}: %{detail}"
+        toolbar:
+          label: "Calendar navigation"
+          today: "Today"
+          previous:
+            week: "Previous week"
+            month: "Previous month"
+          next:
+            week: "Next week"
+            month: "Next month"
+          view_label: "View"
+          views:
+            week: "Week"
+            month: "Month"
+          filter_label: "Show"
+          filters:
+            all: "All"
+            training: "Training"
+            nutrition: "Diet"
+          summary:
+            sessions:
+              zero: "No sessions"
+              one: "1 session"
+              other: "%{count} sessions"
+            meals:
+              zero: "No meals"
+              one: "1 meal"
+              other: "%{count} meals"
+            completed:
+              zero: "Nothing completed yet"
+              one: "1 completed"
+              other: "%{count} completed"
+        month:
+          sessions:
+            one: "1 session"
+            other: "%{count} sessions"
+          meals:
+            one: "1 meal"
+            other: "%{count} meals"
+          more: "+%{count}"
+        # Operations (T2): header actions, dialog, side panel, previews,
+        # history, item moves and flash summaries
+        actions:
+          apply: "Apply block"
+          week_menu: "Week"
+          duplicate_week: "Duplicate week"
+          duplicate_week_hint: "Copies it into the next week"
+          copy_week: "Copy week to…"
+          copy_week_hint: "To the next weeks or to other dates"
+          engine_draft: "Engine draft"
+          engine_draft_hint: "The engine proposes this week from the profile"
+          undo: "Undo"
+          undo_named: "Undo: %{operation}"
+          undo_unavailable: "Nothing to undo"
+          history: "History"
+          blocks: "Blocks"
+        dialog:
+          loading: "Loading…"
+          close: "Close"
+        modes:
+          replace: "Replace"
+          append: "Add after"
+        mode_hints:
+          replace: "Removes what the receiving days hold (completed items stay)"
+          append: "Keeps what is there and adds the block after it"
+        blocks_panel:
+          title: "Saved blocks"
+          close: "Close blocks"
+          search_label: "Search blocks"
+          search_placeholder: "Search by name"
+          search_submit: "Search"
+          kinds_label: "Block kind"
+          all: "All"
+          drag_hint: "Drag a block onto a day or press Apply."
+          apply: "Apply"
+          apply_named: "Apply “%{name}”"
+          draft: "Draft"
+          empty: "No saved blocks of this kind yet."
+          create: "Create a block"
+          no_results: "No block matches “%{query}”."
+          limit: "Showing the first %{count}: refine the search."
+        apply:
+          title: "Apply a block"
+          block_label: "Block"
+          block_prompt: "Choose a block"
+          starts_on: "Starts on"
+          range_label: "How much"
+          ranges:
+            once: "Just this day"
+            week: "The whole week"
+            until: "Until…"
+          range_hints:
+            once: "Once from that date (a multi-day block takes its own days)"
+            week: "Repeated until that week's Sunday"
+            until: "Repeated until the date you choose"
+          until_label: "Until"
+          weekdays_label: "Only these days"
+          weekdays_hint: "Optional: none checked means every day."
+          mode_label: "If something is already there"
+          meal_type_label: "Meal type"
+          meal_type_blank: "Each recipe's own"
+          no_blocks:
+            title: "You have no saved blocks yet"
+            body: "Create training sessions, weeks or programs and meals, days or weeks of diet to apply them here in one go."
+            cta: "Go to Blocks"
+        copy:
+          title: "Copy week"
+          source: "Source week: %{range}"
+          targets_label: "Where to"
+          next_weeks: "The next"
+          weeks_label: "Number of weeks"
+          weeks_hint: "weeks (max. %{max})"
+          on_dates: "On these dates"
+          on_dates_hint: "Each date is the first day of a copy"
+          date_label: "Start date %{number}"
+          scope_label: "What to copy"
+          mode_hints:
+            replace: "Clears the target days before copying (completed items stay)"
+            append: "Keeps what is there and adds the copy after it"
+        preview:
+          submit: "Preview"
+          cancel: "Cancel"
+          close: "Close"
+          back: "Back"
+          confirm: "Confirm"
+          titles:
+            apply: "Preview: “%{block}”"
+            copy: "Copy preview"
+            engine_draft: "Engine draft"
+          subtitles:
+            apply_once: "Once from %{from}"
+            apply_until: "From %{from} to %{until}"
+            copy: "From %{from} to %{to} → %{targets}"
+            engine_draft: "Week of %{from} · %{kind}"
+          counts_title: "To be created"
+          counts:
+            sessions:
+              one: "session"
+              other: "sessions"
+            meals:
+              one: "meal"
+              other: "meals"
+            plans_created:
+              one: "new weekly plan"
+              other: "new weekly plans"
+          conflicts_title: "What those dates already hold"
+          conflicts_hint:
+            replace: "Replaced by the new items, except what the client already completed."
+            append: "Kept; the new items are added after it."
+          no_conflicts: "No conflicts: those dates are free."
+          states:
+            replaced: "Replaced"
+            stays: "Stays"
+            kept_completed: "Completed · stays"
+          meal_item: "%{type}: %{recipe}"
+          warnings_title: "Warnings"
+          blocked_title: "Cannot be applied to this client"
+          blocked_hint: "Change the recipe in the block or choose another block: it cannot be confirmed."
+        summary:
+          sessions:
+            one: "1 session"
+            other: "%{count} sessions"
+          meals:
+            one: "1 meal"
+            other: "%{count} meals"
+          plans_created:
+            one: "1 new weekly plan"
+            other: "%{count} new weekly plans"
+          sessions_removed:
+            one: "1 session replaced"
+            other: "%{count} sessions replaced"
+          meals_removed:
+            one: "1 meal replaced"
+            other: "%{count} meals replaced"
+          kept:
+            one: "1 item completed by the client stays"
+            other: "%{count} items completed by the client stay"
+          nothing: "no changes"
+        undo_summary:
+          deleted:
+            one: "1 item deleted"
+            other: "%{count} items deleted"
+          restored:
+            one: "1 item restored"
+            other: "%{count} items restored"
+          moved_back:
+            one: "1 item moved back"
+            other: "%{count} items moved back"
+          not_restored:
+            one: "1 item could not be restored"
+            other: "%{count} items could not be restored"
+        flash:
+          applied: "“%{block}” applied: %{summary}."
+          copied: "Week copied: %{summary}."
+          engine_drafted: "Engine draft written: %{summary}."
+          reapplied: "“%{block}” reapplied: %{summary}."
+          moved: "Moved to %{date}."
+          reordered: "Day order updated."
+          undone: "%{kind} undone: %{summary}."
+          undo: "Undo"
+        history:
+          title: "History"
+          subtitle: "The last %{count} operations, latest first."
+          empty: "No operations on this calendar yet."
+          kinds:
+            apply: "Block applied"
+            copy: "Copy"
+            move: "Move"
+            reapply: "Block reapplied"
+            engine_draft: "Engine draft"
+          with_block: "%{kind} · %{block}"
+          moved:
+            one: "1 item moved"
+            other: "%{count} items moved"
+          by: "%{name} · %{time}"
+          support_author: "Nutriforma support"
+          undone: "Undone"
+          reapply: "Reapply"
+          reapply_named: "Reapply %{operation}"
+          reapply_hint: "Reapplying puts the block's current content on the same dates again."
+        item:
+          move_up: "Move up"
+          move_up_named: "Move “%{name}” up"
+          move_down: "Move down"
+          move_down_named: "Move “%{name}” down"
+          move_to: "Move to…"
+          move_to_named: "Move “%{name}” to another date"
+          move_date_named: "New date of “%{name}”"
+          move_submit: "Move"
+        # strftime patterns, localized by I18n.l (%a, %A, %b, %B)
+        formats:
+          range: "%{from} – %{to}"
+          month: "%B %Y"
+          short_date: "%b %-d"
+          timestamp: "%b %-d, %H:%M"
+          full_date: "%A, %B %-d, %Y"
+          week:
+            same_month:
+              from: "%B %-d"
+              to: "%-d, %Y"
+            same_year:
+              from: "%B %-d"
+              to: "%B %-d, %Y"
+            other:
+              from: "%B %-d, %Y"
+              to: "%B %-d, %Y"
+        # «Calendar» in the nav: pick a client
+        chooser:
+          page_title: "Calendar · Nutriforma"
+          title: "Calendar"
+          subtitle: "Pick a client of %{organization} to see and plan their week."
+          search_label: "Search clients"
+          search_placeholder: "Search by name or email"
+          search_submit: "Search"
+          count:
+            one: "1 active client"
+            other: "%{count} active clients"
+          no_results: "No active client matches “%{query}”."
+          open: "Open calendar"
+          engine_tag: "Engine plans"
+          empty:
+            title: "You have no active clients yet"
+            body: "Invite your first client: once they accept, you can plan their training and diet here."
+            body_assigned: "When the team assigns you clients, they will show up here."

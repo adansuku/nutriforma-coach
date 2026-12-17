@@ -1,0 +1,102 @@
+<%# «Aplicar bloque» (in the calendar dialog): block, start, range preset,
+    weekdays, mode and (meal blocks) the meal type. Submits to the dry-run
+    preview. The meal type and the «Hasta…» date show only when they apply
+    (CSS :has, no script). %>
+<% scope = "backoffice.panel.calendar.apply" %>
+<% content_for :title, t("#{scope}.title") %>
+<%= turbo_frame_tag Backoffice::Panel::CalendarOperationFlow::DIALOG_FRAME do %>
+  <%= render "backoffice/panel/client_calendars/dialog_header", title: t("#{scope}.title"), subtitle: panel_client_name(coach_client) %>
+  <% if @blocks.empty? %>
+    <div class="calendar-dialog-body" id="calendar-apply-no-blocks">
+      <p class="font-bold"><%= t("#{scope}.no_blocks.title") %></p>
+      <p class="text-[14px] mt-1" style="color: var(--color-ink-muted)"><%= t("#{scope}.no_blocks.body") %></p>
+      <%= link_to t("#{scope}.no_blocks.cta"), backoffice_panel_blocks_path, class: "btn-primary mt-4", data: { turbo_frame: "_top" } %>
+    </div>
+  <% else %>
+    <%= form_with url: apply_backoffice_panel_client_calendar_path(coach_client), id: "calendar-apply-form", class: "calendar-dialog-body calendar-form" do %>
+      <%= panel_calendar_context_fields %>
+      <div class="calendar-form-field">
+        <label for="calendar-apply-block" class="block-label"><%= t("#{scope}.block_label") %></label>
+        <select id="calendar-apply-block" name="block_id" required class="block-input field-select" <%= "autofocus" if @form.block_id.blank? %>>
+          <option value=""><%= t("#{scope}.block_prompt") %></option>
+          <% Block::KINDS.each do |kind| %>
+            <% next unless @blocks[kind] %>
+            <optgroup label="<%= block_kind_label(kind) %>">
+              <% @blocks[kind].each do |block| %>
+                <option value="<%= block.id %>" data-kind="<%= block.kind %>" <%= "selected" if block.id == @form.block_id %>><%= block.name %></option>
+              <% end %>
+            </optgroup>
+          <% end %>
+        </select>
+      </div>
+
+      <div class="calendar-form-field">
+        <label for="calendar-apply-starts-on" class="block-label"><%= t("#{scope}.starts_on") %></label>
+        <input type="date" id="calendar-apply-starts-on" name="starts_on" value="<%= @form.starts_on %>" required class="block-input"
+               <%= "autofocus" if @form.block_id.present? %>>
+      </div>
+
+      <fieldset class="calendar-form-field">
+        <legend class="block-label mb-1.5"><%= t("#{scope}.range_label") %></legend>
+        <div class="calendar-options">
+          <% CalendarApplyForm::RANGES.each do |range| %>
+            <label class="calendar-option">
+              <input type="radio" name="range" value="<%= range %>" <%= "checked" if @form.range == range %>>
+              <span>
+                <span class="calendar-option-title"><%= t("#{scope}.ranges.#{range}") %></span>
+                <span class="calendar-option-hint"><%= t("#{scope}.range_hints.#{range}") %></span>
+              </span>
+            </label>
+          <% end %>
+        </div>
+        <div class="calendar-until-field mt-2">
+          <label for="calendar-apply-until" class="block-label"><%= t("#{scope}.until_label") %></label>
+          <input type="date" id="calendar-apply-until" name="until" value="<%= @form.until_date %>" class="block-input mt-1">
+        </div>
+      </fieldset>
+
+      <fieldset class="calendar-form-field">
+        <legend class="block-label mb-1.5"><%= t("#{scope}.weekdays_label") %></legend>
+        <div class="flex flex-wrap gap-1.5">
+          <% panel_calendar_weekday_options.each do |day, label| %>
+            <label class="chip chip-sm chip-check">
+              <input type="checkbox" name="weekdays[]" value="<%= day %>" class="sr-only" <%= "checked" if @form.weekday?(day) %>><%= label %>
+            </label>
+          <% end %>
+        </div>
+        <p class="calendar-option-hint mt-1.5"><%= t("#{scope}.weekdays_hint") %></p>
+      </fieldset>
+
+      <fieldset class="calendar-form-field">
+        <legend class="block-label mb-1.5"><%= t("#{scope}.mode_label") %></legend>
+        <div class="calendar-options calendar-options-2">
+          <% CalendarOperation::MODES.each do |mode| %>
+            <label class="calendar-option">
+              <input type="radio" name="mode" value="<%= mode %>" <%= "checked" if @form.mode == mode %>>
+              <span>
+                <span class="calendar-option-title"><%= t("backoffice.panel.calendar.modes.#{mode}") %></span>
+                <span class="calendar-option-hint"><%= t("backoffice.panel.calendar.mode_hints.#{mode}") %></span>
+              </span>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+
+      <div class="calendar-form-field calendar-meal-type-field">
+        <label for="calendar-apply-meal-type" class="block-label"><%= t("#{scope}.meal_type_label") %></label>
+        <select id="calendar-apply-meal-type" name="meal_type" class="block-input field-select">
+          <option value=""><%= t("#{scope}.meal_type_blank") %></option>
+          <% Meal::TYPES.each do |type| %>
+            <option value="<%= type %>" <%= "selected" if @form.meal_type == type %>><%= nutrition_meal_label(type) %></option>
+          <% end %>
+        </select>
+      </div>
+
+      <footer class="calendar-dialog-footer">
+        <%= link_to t("backoffice.panel.calendar.preview.cancel"), backoffice_panel_client_calendar_path(coach_client, calendar_path_params),
+              class: "chip", data: { action: "calendar-dialog#close", turbo_frame: "_top" } %>
+        <button type="submit" class="btn-primary"><%= t("backoffice.panel.calendar.preview.submit") %></button>
+      </footer>
+    <% end %>
+  <% end %>
+<% end %>

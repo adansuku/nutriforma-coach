@@ -59,5 +59,6 @@ module CalendarHelpers
 end
 
 RSpec.configure do |config|
-  config.include CalendarHelpers, file_path: %r{spec/(services/calendar|requests/v1/(client_calendar|athlete_coach_plans))}
+  config.include CalendarHelpers,
+                 file_path: %r{spec/(services/calendar|requests/v1/(client_calendar|athlete_coach_plans)|requests/backoffice/panel/client_calendar)}
 end

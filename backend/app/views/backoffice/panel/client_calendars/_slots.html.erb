@@ -1,0 +1,71 @@
+<%# Slots of the calendar page, filled with content_for (rendered before the
+    page body):
+      :calendar_actions → header buttons: «Aplicar bloque», the week menu
+                          («Duplicar semana», «Copiar semana a…», «Borrador
+                          del motor»), «Deshacer» and «Bloques» (the side
+                          panel's drawer below 1280 px) for who may write;
+                          «Historial» for every reader;
+      :calendar_aside   → the saved blocks side panel (who may write). %>
+<% scope = "backoffice.panel.calendar.actions" %>
+<% context = calendar_path_params %>
+<% week = @range.view == "week" %>
+<% monday = @range.from %>
+<% content_for :calendar_actions do %>
+  <% if calendar_writable? %>
+    <%= link_to new_apply_backoffice_panel_client_calendar_path(coach_client, context.merge(starts_on: panel_calendar_default_start.iso8601)),
+          id: "calendar-apply-button", class: "calendar-action calendar-action-primary", data: panel_calendar_dialog_target do %>
+      <%= block_icon(:plus, classes: "w-4 h-4") %><%= t("#{scope}.apply") %>
+    <% end %>
+    <% if week %>
+      <div class="relative" data-controller="menu">
+        <button type="button" class="calendar-action" id="calendar-week-menu-button" data-menu-target="button" data-action="menu#toggle"
+                aria-expanded="false" aria-controls="calendar-week-menu" aria-haspopup="true">
+          <%= block_icon(:copy, classes: "w-4 h-4") %><%= t("#{scope}.week_menu") %>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="w-3.5 h-3.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div id="calendar-week-menu" class="menu-panel calendar-menu" data-menu-target="panel" hidden>
+          <%= button_to copy_backoffice_panel_client_calendar_path(coach_client),
+                params: context.merge(from: monday.iso8601, to: (monday + 6).iso8601, target_mode: "weeks", weeks: 1, scope: calendar_filter),
+                class: "calendar-menu-item", form: { id: "calendar-duplicate-week", data: panel_calendar_dialog_target } do %>
+            <span class="font-bold"><%= t("#{scope}.duplicate_week") %></span>
+            <span class="calendar-menu-hint"><%= t("#{scope}.duplicate_week_hint") %></span>
+          <% end %>
+          <%= link_to new_copy_backoffice_panel_client_calendar_path(coach_client, context), id: "calendar-copy-week",
+                class: "calendar-menu-item", data: panel_calendar_dialog_target do %>
+            <span class="font-bold"><%= t("#{scope}.copy_week") %></span>
+            <span class="calendar-menu-hint"><%= t("#{scope}.copy_week_hint") %></span>
+          <% end %>
+          <%= button_to engine_draft_backoffice_panel_client_calendar_path(coach_client),
+                params: context.merge(starts_on: monday.iso8601, scope: calendar_filter),
+                class: "calendar-menu-item", form: { id: "calendar-engine-draft", data: panel_calendar_dialog_target } do %>
+            <span class="font-bold"><%= t("#{scope}.engine_draft") %></span>
+            <span class="calendar-menu-hint"><%= t("#{scope}.engine_draft_hint") %></span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+    <% undo_label = @last_operation ? t("#{scope}.undo_named", operation: panel_calendar_operation_title(@last_operation)) : t("#{scope}.undo_unavailable") %>
+    <%= button_to undo_backoffice_panel_client_calendar_path(coach_client), params: context, disabled: !@undo_available,
+          class: "calendar-action", title: undo_label, aria: { label: undo_label }, form: { id: "calendar-undo" } do %>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      <%= t("#{scope}.undo") %>
+    <% end %>
+  <% end %>
+  <%= link_to backoffice_panel_client_calendar_operations_path(coach_client, context), id: "calendar-history-link",
+        class: "calendar-action", data: panel_calendar_dialog_target do %>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+    <%= t("#{scope}.history") %>
+  <% end %>
+  <% if calendar_writable? %>
+    <button type="button" class="calendar-action xl:hidden" id="calendar-blocks-button" aria-controls="calendar-aside" aria-expanded="false"
+            data-calendar-drawer-target="button" data-action="calendar-drawer#open">
+      <%= nav_icon(:blocks, classes: "w-4 h-4") %><%= t("#{scope}.blocks") %>
+    </button>
+  <% end %>
+<% end %>
+
+<% if calendar_writable? %>
+  <% content_for :calendar_aside do %>
+    <%= render "backoffice/panel/client_calendars/blocks_panel" %>
+  <% end %>
+<% end %>

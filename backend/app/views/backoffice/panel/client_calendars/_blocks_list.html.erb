@@ -1,0 +1,42 @@
+<%# Rows of the saved blocks side panel. Each row: «Aplicar» (the apply
+    dialog with the block preset) and draggable onto a day (the same
+    dialog, preset with that date). Locals: blocks, query. %>
+<% scope = "backoffice.panel.calendar.blocks_panel" %>
+<% counts = BlocksQuery.items_counts(blocks) %>
+<% start = panel_calendar_default_start.iso8601 %>
+<% if blocks.empty? %>
+  <div class="text-[13.5px] py-2" style="color: var(--color-ink-muted)" id="calendar-blocks-empty">
+    <% if query.present? %>
+      <p><%= t("#{scope}.no_results", query: query) %></p>
+    <% else %>
+      <p><%= t("#{scope}.empty") %></p>
+      <%= link_to t("#{scope}.create"), backoffice_panel_blocks_path, class: "inline-block mt-1 font-semibold underline",
+            style: "color: var(--color-green-text)", data: { turbo_frame: "_top" } %>
+    <% end %>
+  </div>
+<% else %>
+  <ul class="flex flex-col gap-1 -mx-1" id="calendar-blocks-list" aria-labelledby="calendar-blocks-title">
+    <% blocks.each do |block| %>
+      <li class="calendar-block-row" id="calendar-block-<%= block.id %>" draggable="true"
+          data-block-id="<%= block.id %>" data-block-kind="<%= block.kind %>">
+        <span class="calendar-block-icon calendar-block-icon-<%= block.nutrition? ? "nutrition" : "training" %>" aria-hidden="true">
+          <%= nav_icon(block.nutrition? ? :recipes : :exercises, classes: "w-4 h-4") %>
+        </span>
+        <span class="flex-1 min-w-0">
+          <span class="block font-semibold text-[13.5px] leading-snug [overflow-wrap:anywhere]"><%= block.name %></span>
+          <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] leading-snug" style="color: var(--color-ink-muted)">
+            <%= [ block_kind_label(block.kind), block_items_label(block, counts[block.id]) ].join(t("backoffice.panel.common.separator")) %>
+            <% unless block.published? %><span class="block-chip-draft !text-[10.5px]"><%= t("#{scope}.draft") %></span><% end %>
+          </span>
+        </span>
+        <%= link_to t("#{scope}.apply"),
+              new_apply_backoffice_panel_client_calendar_path(coach_client, calendar_path_params.merge(block_id: block.id, starts_on: start)),
+              class: "block-add-button !px-3 !py-1 !text-[12.5px]", aria: { label: t("#{scope}.apply_named", name: block.name) },
+              data: panel_calendar_dialog_target.merge(action: "calendar-drawer#close") %>
+      </li>
+    <% end %>
+  </ul>
+  <% if blocks.size >= Backoffice::Panel::ClientCalendarScope::SIDE_BLOCKS_LIMIT %>
+    <p class="text-[12px] mt-2" style="color: var(--color-ink-muted)"><%= t("#{scope}.limit", count: Backoffice::Panel::ClientCalendarScope::SIDE_BLOCKS_LIMIT) %></p>
+  <% end %>
+<% end %>
