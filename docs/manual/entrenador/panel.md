@@ -60,7 +60,8 @@ organización (tu negocio) y debajo las secciones:
 | **Clientes** | Tus clientes, sus fichas y las invitaciones. Ver [Tus clientes](clientes.md). |
 | **Biblioteca** | Tus ejercicios y los del catálogo de Nutriforma. Ver [Tu biblioteca](biblioteca.md). |
 | **Bloques** | Tus sesiones, semanas y programas reutilizables. Ver [Bloques](bloques.md). |
-| **Calendario**, **Mensajes**, **IA** | Llevan la etiqueta **Próximamente**. Al abrirlas ves qué harán cuando estén listas. |
+| **Calendario** | El calendario de cada cliente: aplicas bloques y planificas semanas. Ver [Calendario](calendario.md). |
+| **Mensajes**, **IA** | Llevan la etiqueta **Próximamente**. Al abrirlas ves qué harán cuando estén listas. |
 | **Ajustes** | Tu organización, sus miembros y sus invitaciones. Ver [Ajustes](ajustes.md). |
 
 Abajo del todo ves tu nombre y tu rol, y **Cerrar sesión**.
@@ -73,10 +74,10 @@ nombre.
 
 ### Las secciones «Próximamente»
 
-Calendario, Mensajes e IA aún no están listas. Si abres una, verás qué hará y el
+Mensajes e IA aún no están listas. Si abres una, verás qué hará y el
 botón **Volver al inicio**.
 
-![Sección Calendario, todavía en preparación](../img/entrenador-proximamente-desktop.png)
+![Sección Mensajes, todavía en preparación](../img/entrenador-proximamente-desktop.png)
 
 ## Si ves «No encontramos esta página»
 

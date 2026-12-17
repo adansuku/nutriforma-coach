@@ -1692,6 +1692,9 @@ borrarla) no son operaciones y no se deshacen.
 `{client_id}` es el `id` del vínculo `COACH_CLIENT` (el de §10.1), no el del
 usuario.
 
+> El calendario del panel web `/admin/panel` (NUTRI-053) usa estos mismos
+> servicios directamente, sin pasar por la API: no añade endpoints.
+
 ```
 GET    /organizations/{organization_id}/clients/{client_id}/calendar                 leer un rango de fechas
 POST   /organizations/{organization_id}/clients/{client_id}/calendar/apply           aplicar un bloque
