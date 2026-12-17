@@ -1,0 +1,62 @@
+# Public web onboarding (NUTRI-100): coach sign-up and member invitation.
+en:
+  activemodel:
+    attributes:
+      account_form:
+        name: "Name"
+        email: "Email"
+        password: "Password"
+      coach_sign_up_form:
+        organization_name: "Organization name"
+  backoffice:
+    auth:
+      fields:
+        name: "Your name"
+        email: "Email"
+        password: "Password"
+        password_hint: "At least %{count} characters."
+        organization_name: "Your organization's name"
+      password_errors:
+        too_short: "is too short (minimum is %{count} characters)"
+        too_long: "is too long (maximum is %{count} characters)"
+      sign_in:
+        create_account: "Create a coach account"
+      sign_up:
+        page_title: "Create a coach account · Nutriforma"
+        title: "Create your account"
+        subtitle: "For coaches, gyms and clubs."
+        submit: "Create account"
+        have_account: "I already have an account"
+        welcome: "Your account is ready. Welcome."
+      invitation:
+        page_title: "Invitation · Nutriforma"
+        title: "Join %{organization}"
+        invited_by: "%{inviter} invites you to join the team as %{role}."
+        invited: "You've been invited to join the team as %{role}."
+        for_email: "Invitation for %{email}."
+        register_hint: "Create your account to accept the invitation."
+        register_submit: "Create account and join"
+        sign_in_hint: "You already have an account: enter your password to accept."
+        sign_in_submit: "Sign in and accept"
+        wrong_password: "isn't right."
+        accept: "Accept invitation"
+        athlete_warning: "This is an athlete account. If you accept, it becomes a coach account and you will no longer see your plan in the app. To keep it, ask to be invited with another email."
+        another_email: "You're signed in as %{current} and this invitation is for another email. Sign out to continue."
+        switch_account: "Sign out and continue"
+        already_member: "You already belong to this organization."
+        active_client: "You're a client of this organization. To join the team, first unlink from the app."
+        joined: "You're now part of %{organization}."
+        go_to_panel: "Go to the panel"
+        go_to_sign_in: "Go to sign in"
+        unknown:
+          title: "This link is not valid"
+          body: "Check that you copied the whole link or ask whoever invited you for a new one."
+        expired:
+          title: "The invitation has expired"
+          body: "Ask whoever invited you for a new link."
+        revoked:
+          title: "The invitation was withdrawn"
+          body: "This link no longer works. If you think it's a mistake, talk to whoever invited you."
+        accepted:
+          title: "The invitation has already been used"
+          body: "If you accepted it, sign in with your account."

@@ -678,8 +678,9 @@ es:
         invite_email_placeholder: "persona@email.com"
         invite_role: "Rol"
         invite_submit: "Crear invitación"
-        token_hint: "Todavía no enviamos emails: comparte este token con %{email} para que se una."
-        token: "Token de invitación"
+        link_hint: "Todavía no enviamos emails: comparte este enlace con %{email} para que se una."
+        invitation_link: "Enlace de invitación"
+        invitation_link_of: "enlace de invitación de %{email}"
         flash:
           role_changed: "%{name} ahora es %{role}."
           removed: "%{name} ya no forma parte del equipo."

@@ -21,12 +21,13 @@ Las secciones que aún no están listas salen en el menú con la etiqueta
 
 ## Capítulos
 
-1. [Entrar en el panel y moverte por él](panel.md)
-2. [Inicio: lo que necesita tu atención esta semana](inicio.md)
-3. [Tus clientes: invitar, buscar y ver su ficha](clientes.md)
-4. [Ajustes de la organización: miembros e invitaciones](ajustes.md)
-5. [Tu biblioteca de ejercicios y recetas: buscar, filtrar y crear los tuyos](biblioteca.md)
-6. [Bloques: entreno y dieta reutilizables (sesiones, semanas, programas, comidas y días)](bloques.md)
+1. [Cómo crear tu cuenta o unirte a un equipo](alta.md)
+2. [Entrar en el panel y moverte por él](panel.md)
+3. [Inicio: lo que necesita tu atención esta semana](inicio.md)
+4. [Tus clientes: invitar, buscar y ver su ficha](clientes.md)
+5. [Ajustes de la organización: miembros e invitaciones](ajustes.md)
+6. [Tu biblioteca de ejercicios y recetas: buscar, filtrar y crear los tuyos](biblioteca.md)
+7. [Bloques: entreno y dieta reutilizables (sesiones, semanas, programas, comidas y días)](bloques.md)
 
 ## Lo que viene
 

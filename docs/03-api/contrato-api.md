@@ -697,7 +697,9 @@ usuario sigue existiendo). Solo `owner`.
 El owner invita a alguien por email como `coach` o `assistant`. La invitación
 caduca a los **7 días**. **Todavía no se envía email**: la respuesta de creación
 devuelve el `token` y el owner lo comparte (el email llegará con el ticket de
-notificaciones). Las invitaciones de **clientes** son otro flujo (§10).
+notificaciones). En la web `/admin` se comparte como enlace
+(`/admin/invitations/:token`, NUTRI-100), una página HTML que no forma parte de
+esta API. Las invitaciones de **clientes** son otro flujo (§10).
 
 **Invitación (JSON, solo para el owner; incluye el `token`):**
 ```

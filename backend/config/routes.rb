@@ -19,6 +19,20 @@ Rails.application.routes.draw do
   # Custom admin panel, under /admin. One login for staff (Admin) and
   # organization members (coach panel, NUTRI-073): see Admins::SessionsController.
   devise_for :admins, path: "admin", skip: [ :registrations ], controllers: { sessions: "admins/sessions" }
+  # Public web onboarding of professionals (NUTRI-100): coach sign-up and
+  # acceptance of a member invitation. Cookie session (scope :coach), no JWT.
+  scope "admin", module: "admins" do
+    get "sign_up", to: "coach_sign_ups#new", as: :coach_sign_up
+    post "sign_up", to: "coach_sign_ups#create"
+    scope "invitations/:token", controller: "member_invitations" do
+      get "/", action: :show, as: :member_invitation
+      post "register", action: :register, as: :register_member_invitation
+      post "sign_in", action: :login, as: :login_member_invitation
+      post "accept", action: :accept, as: :accept_member_invitation
+      delete "session", action: :switch_account, as: :member_invitation_session
+    end
+  end
+
   # URL stays /admin; the controller namespace is Backoffice to avoid clashing
   # with the Admin model. Auth is enforced in Backoffice::BaseController
   # (authenticate_admin!), so no route-level `authenticate` wrapper needed.

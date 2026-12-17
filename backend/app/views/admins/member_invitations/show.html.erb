@@ -1,0 +1,42 @@
+<% content_for :title, t("backoffice.auth.invitation.page_title") %>
+<% link_class = "font-semibold rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-green)]" %>
+
+<% if %i[unknown expired revoked accepted].include?(@state) %>
+  <h1 class="text-[24px] leading-tight font-extrabold tracking-tight"><%= t("backoffice.auth.invitation.#{@state}.title") %></h1>
+  <p class="mt-2 text-[15px]" style="color: var(--color-ink-muted)"><%= t("backoffice.auth.invitation.#{@state}.body") %></p>
+  <p class="mt-5 text-[14px]">
+    <% if @visit.viewer_member? %>
+      <%= link_to t("backoffice.auth.invitation.go_to_panel"), backoffice_panel_root_path,
+            class: link_class, style: "color: var(--color-green-text)" %>
+    <% else %>
+      <%= link_to t("backoffice.auth.invitation.go_to_sign_in"), new_admin_session_path,
+            class: link_class, style: "color: var(--color-green-text)" %>
+    <% end %>
+  </p>
+<% else %>
+  <% organization = @invitation.organization.name
+     role = t("organizations.roles.#{@invitation.role}").downcase # Mid-sentence.
+     inviter = @invitation.invited_by&.then { |user| user.name.presence || user.email } %>
+
+  <h1 class="text-[28px] leading-tight font-extrabold tracking-tight [overflow-wrap:anywhere]">
+    <%= t("backoffice.auth.invitation.title", organization: organization) %>
+  </h1>
+  <p class="mt-1.5 text-[15px]" style="color: var(--color-ink-muted)">
+    <% if inviter %>
+      <%= t("backoffice.auth.invitation.invited_by", inviter: inviter, role: role) %>
+    <% else %>
+      <%= t("backoffice.auth.invitation.invited", role: role) %>
+    <% end %>
+  </p>
+  <p class="mt-1 text-[14px] [overflow-wrap:anywhere]" style="color: var(--color-ink-muted)">
+    <%= t("backoffice.auth.invitation.for_email", email: @invitation.email) %>
+  </p>
+
+  <% if @visit.turns_athlete_into_coach? %>
+    <p role="note" class="mt-4 px-4 py-3 rounded-2xl text-[14px] font-semibold leading-relaxed"
+       style="background: var(--color-draft-bg); color: var(--color-draft-text)"><%= t("backoffice.auth.invitation.athlete_warning") %></p>
+  <% end %>
+
+  <%= render "admins/shared/form_errors", form: @form %>
+  <%= render "admins/member_invitations/#{@state}" %>
+<% end %>

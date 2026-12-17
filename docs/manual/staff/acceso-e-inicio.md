@@ -18,6 +18,11 @@ deportista sin organización ve «Tu cuenta es de deportista: entra desde la app
 Nutriforma.». Si el mismo email es a la vez de staff y de la app, entra como
 staff.
 
+El enlace **Crear cuenta de entrenador** de esta página es para entrenadores y
+centros nuevos (ver
+[Cómo crear tu cuenta](../entrenador/alta.md#cómo-crear-tu-cuenta-de-entrenador)).
+Las cuentas de staff no se crean desde aquí.
+
 ![Acceso al panel interno](../img/staff-acceso-desktop.png)
 
 ### Si no recuerdas la contraseña
