@@ -17,7 +17,8 @@ module Backoffice
     # SupportEvent: actions named create/duplicate are `create`,
     # destroy/unfavorite are `destroy`, anything else `update`. Controllers
     # name the record with `audit_resource` (always for a new record);
-    # otherwise the event points to `params[:id]`.
+    # otherwise the event points to `params[:id]`. A write refused without
+    # an error status calls `skip_support_audit!`.
     module SupportMode
       extend ActiveSupport::Concern
       include Backoffice::SupportSession
@@ -72,7 +73,14 @@ module Backoffice
         @support_action = action&.to_s
       end
 
+      # A write that changed nothing although it answers < 400 (a delete
+      # refused because the item is in use): no event.
+      def skip_support_audit!
+        @support_audit_skipped = true
+      end
+
       def audit_support_write
+        return if @support_audit_skipped
         return unless support_mode? && !request.get? && !request.head? && response.status < 400
 
         record_support_event(support_event_action, admin: current_admin, organization_id: support_organization.id,

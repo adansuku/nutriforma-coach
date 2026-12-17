@@ -83,6 +83,7 @@ module Backoffice
           redirect_to backoffice_panel_library_recipes_path, status: :see_other,
                                                              notice: t("backoffice.panel.library.flash.destroyed", name: recipe.name)
         else
+          skip_support_audit! # In use: nothing was deleted.
           redirect_to edit_backoffice_panel_library_recipe_path(recipe), status: :see_other,
                                                                          alert: t("backoffice.panel.library.recipes.flash.in_use")
         end

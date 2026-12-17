@@ -125,6 +125,7 @@ module Backoffice
           redirect_to backoffice_panel_blocks_path(kind: block.kind), status: :see_other,
                                                                       notice: t("backoffice.panel.blocks.flash.destroyed", name: block.name)
         else
+          skip_support_audit! # In use: nothing was deleted.
           redirect_to backoffice_panel_blocks_path(kind: block.kind), status: :see_other,
                                                                       alert: t("backoffice.panel.blocks.flash.in_use", name: block.name)
         end

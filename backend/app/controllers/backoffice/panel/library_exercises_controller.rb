@@ -75,6 +75,7 @@ module Backoffice
           redirect_to backoffice_panel_library_exercises_path, status: :see_other,
                                                                notice: t("backoffice.panel.library.flash.destroyed", name: exercise.name)
         else
+          skip_support_audit! # In use: nothing was deleted.
           redirect_to edit_backoffice_panel_library_exercise_path(exercise), status: :see_other,
                                                                              alert: t("backoffice.panel.library.flash.in_use")
         end
