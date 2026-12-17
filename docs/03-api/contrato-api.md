@@ -1041,7 +1041,7 @@ Necesita `publish_library` (owner: todo; coach: lo que creó).
 404:     no soy miembro, o el elemento no está en la biblioteca de la organización
 422:     se está usando ("No se puede borrar: se está usando en un plan, una receta o un bloque"):
          un ejercicio en una sesión de un plan o en un bloque (§12), una receta en una
-         comida o un alimento en una receta
+         comida o en un bloque de dieta (§12, NUTRI-047) o un alimento en una receta
 ```
 
 #### POST /organizations/{organization_id}/library/{kind}/{id}/duplicate
@@ -1072,10 +1072,10 @@ organización). Ambos son idempotentes. Cualquier miembro.
 
 ---
 
-## 12. Bloques del entrenador: sesión, semana y programa (NUTRI-046)
+## 12. Bloques del entrenador: entrenamiento (NUTRI-046) y dieta (NUTRI-047)
 
-Un **bloque** es una plantilla reutilizable de la organización. Hay tres tipos
-(`kind`):
+Un **bloque** es una plantilla reutilizable de la organización. Hay seis tipos
+(`kind`), tres de entrenamiento y tres de dieta:
 
 - `training_session` — **sesión**: una lista ordenada de ejercicios con su
   pauta.
@@ -1083,13 +1083,27 @@ Un **bloque** es una plantilla reutilizable de la organización. Hay tres tipos
   0–6.
 - `training_program` — **programa**: semanas (o programas) colocados en
   desfases de semana completa (0, 7, 14…).
+- `meal` — **comida** (NUTRI-047): una o varias recetas con sus raciones;
+  una comida reutilizable suelta.
+- `nutrition_day` — **día de nutrición** (NUTRI-047): las recetas de un
+  día, cada una con su tipo de comida (`meal_type`); las comidas del día
+  salen de agrupar las recetas por tipo. Es un bloque hoja: no se compone de
+  bloques `meal`.
+- `nutrition_week` — **semana de nutrición** (NUTRI-047): días de nutrición
+  guardados colocados en los días 0–6, como mucho uno por día.
 
-La composición es **por referencia**: una semana no copia sus sesiones, las
-apunta. Si se edita una sesión, cambian todas las semanas y programas que la
-usan. Así, un programa de 4 semanas hecho con 3 sesiones guardadas no repite
-ningún ejercicio. Los bloques son **siempre privados de la organización**
-(todavía no hay bloques globales del staff) y no los ve ningún deportista.
-Aplicarlos al calendario de un cliente llegará en NUTRI-048.
+La composición es **por referencia**: una semana no copia sus sesiones (ni
+sus días), las apunta. Si se edita una sesión, cambian todas las semanas y
+programas que la usan. Así, un programa de 4 semanas hecho con 3 sesiones
+guardadas no repite ningún ejercicio. Los bloques son **siempre privados de
+la organización** (todavía no hay bloques globales del staff) y no los ve
+ningún deportista. Aplicarlos al calendario de un cliente llegará en
+NUTRI-048.
+
+Los **totales de kcal y macros** de los bloques de dieta los calcula el
+backend al leer, a partir de los macros por ración de cada receta (nunca se
+guardan: los macros de una receta propia pueden cambiar después). El
+frontend no calcula nada.
 
 ```
 GET    /organizations/{organization_id}/blocks                    listado
@@ -1099,7 +1113,9 @@ PATCH  /organizations/{organization_id}/blocks/{id}               editar (tambi�
 DELETE /organizations/{organization_id}/blocks/{id}               borrar
 POST   /organizations/{organization_id}/blocks/{id}/duplicate     duplicar
 POST   /organizations/{organization_id}/blocks/from_session       guardar una sesión de un cliente
-GET    /organizations/{organization_id}/blocks/{id}/schedule      calendario expandido
+POST   /organizations/{organization_id}/blocks/from_plan_day      guardar un día de dieta de un cliente (NUTRI-047)
+POST   /organizations/{organization_id}/blocks/{id}/scale         escalar a un objetivo de kcal (NUTRI-047)
+GET    /organizations/{organization_id}/blocks/{id}/schedule      calendario expandido (solo entrenamiento)
 ```
 
 **Reglas comunes:**
@@ -1112,13 +1128,11 @@ GET    /organizations/{organization_id}/blocks/{id}/schedule      calendario exp
 - Bodies planos (`{ "name": ... }`) o anidados (`{ "block": { ... } }`).
 - `status` ∈ `draft` | `published`. Un bloque nuevo es `draft` salvo que se
   pida otro estado.
-- `source` ∈ `manual` | `plan` | `ai` (solo lectura): `manual` al crearlo o
-  duplicarlo, `plan` si viene de una sesión de un cliente (`from_session`).
-  `ai` queda reservado para la IA.
-- Por ahora la API solo acepta los tres tipos de entrenamiento. Los tipos de
-  nutrición (`meal`, `nutrition_day`, `nutrition_week`) ya existen en la
-  columna pero llegan en NUTRI-047: pedirlos → `422` (`"todavía no se admite:
-  solo sesión, semana o programa de entrenamiento"`).
+- `source` ∈ `manual` | `plan` | `ai` (solo lectura): `manual` al crearlo,
+  duplicarlo o escalarlo, `plan` si viene de una sesión o de un día de dieta
+  de un cliente (`from_session`, `from_plan_day`). `ai` queda reservado para
+  la IA.
+- Se admiten los seis tipos (NUTRI-047 abrió los de dieta).
 - Sin paginación ni favoritos (pendientes).
 
 **Permisos** (las mismas celdas que la biblioteca, §11: `edit_library` y
@@ -1127,11 +1141,11 @@ GET    /organizations/{organization_id}/blocks/{id}/schedule      calendario exp
 | Acción | `owner` | `coach` | `assistant` |
 |---|---|---|---|
 | Listar, ver, ver el calendario | sí | sí | sí |
-| Crear (también `from_session`) | sí | sí | solo en `draft` |
-| Editar | sí | sí | solo borradores, que siguen en `draft` |
+| Crear (también `from_session` y `from_plan_day`) | sí | sí | solo en `draft` |
+| Editar (también escalar con `in_place: true`) | sí | sí | solo borradores, que siguen en `draft` |
 | Cambiar `status` (publicar / despublicar) | todo | lo que creó | no |
 | Borrar | todo | lo que creó | no |
-| Duplicar | sí | sí | sí (la copia es `draft`) |
+| Duplicar, escalar a una copia | sí | sí | sí (la copia es `draft`) |
 
 - Un `coach` puede crear directamente en `published` (lo crea él).
 - Un bloque sin creador (`created_by_id: null`) solo lo publica o borra el
@@ -1142,24 +1156,58 @@ GET    /organizations/{organization_id}/blocks/{id}/schedule      calendario exp
 bloque y en el calendario:
 ```
 { "id": "uuid",
-  "kind": "training_session" | "training_week" | "training_program",
+  "kind": "training_session" | "training_week" | "training_program"
+          | "meal" | "nutrition_day" | "nutrition_week",
   "name": "Fuerza A",
   "description": "texto" | null,
-  "sport": "strength" | null,             (key de §3 GET /sports)
-  "session_type": "strength" | null,      (solo tiene sentido en sesiones)
+  "sport": "strength" | null,             (key de §3 GET /sports; opcional en cualquier tipo)
+  "session_type": "strength" | null,      (solo en bloques de entrenamiento; tiene sentido en sesiones)
   "tags": [ "pierna" ],
   "status": "draft" | "published",
   "source": "manual" | "plan" | "ai",
   "organization_id": "uuid",
   "created_by_id": "uuid" | null,
-  "copied_from_id": "uuid" | null,        (original de un duplicado)
-  "source_session_id": "uuid" | null,     (sesión del plan de origen, si source = plan)
+  "copied_from_id": "uuid" | null,        (original de un duplicado o de una copia escalada)
+  "source_session_id": "uuid" | null,     (sesión del plan de origen, si viene de from_session)
   "version": 3,
-  "items_count": 2,                       (ejercicios de una sesión; huecos de una semana o programa)
+  "items_count": 2,                       (ejercicios de una sesión; recetas de una comida o un día;
+                                           huecos de una semana o programa)
+  "nutrition": { ... } | null,            (resumen nutricional; null en los tipos de entrenamiento)
   "created_at": "...", "updated_at": "..." }
 ```
-El **detalle** (`GET :id` y las respuestas de crear, editar, duplicar y
-`from_session`) añade `length_days` y, según el tipo, `exercises` o `slots`:
+**Resumen nutricional** (`nutrition`, NUTRI-047), en los tres tipos de
+dieta:
+```
+"nutrition": {
+  "totals": { "kcal": 2400, "protein": 98.5, "carbs": 300.0, "fat": 70.0, "fiber_g": 20.0 },
+  "daily_average": { "kcal": 2350, ... } | null,   (solo semana; null en comida y día)
+  "days_count": 7 | null,                          (solo semana; null en comida y día)
+  "complete": true,
+  "diet_tags": [ "vegetarian" ],
+  "allergens": [ "frutos_secos" ] }
+```
+- `totals`: suma de cada receta × sus raciones. `kcal` en entero y los
+  macros (`protein`, `carbs`, `fat`, `fiber_g`, en gramos) con un decimal;
+  se suma sin redondear y se redondea al final.
+- `complete: false` si alguna receta no tiene `kcal`: cuenta como 0 y el
+  total se queda corto.
+- `diet_tags`: las preferencias de dieta (`vegetarian`, `vegan`,
+  `gluten_free`, `lactose_free`, `Profile::DIET_PREFS`) que cumplen **todas**
+  las recetas del bloque, con la misma regla que el generador de planes (una
+  receta vegana cuenta como vegetariana). Un bloque sin recetas → `[]`.
+- `allergens`: unión ordenada de los alérgenos de sus recetas (valores
+  cerrados de `Profile::ALLERGIES`: `huevo`, `lactosa`, `frutos_secos`,
+  `marisco`, `gluten`). Con `diet_tags` y `allergens`, NUTRI-048 avisará al
+  aplicar un bloque a un cliente con el que no encaja.
+- **Semana:** `totals` es la suma de sus días; `daily_average` = `totals`
+  dividido entre los **días que tiene** (no entre 7; `null` si no tiene
+  ninguno); `days_count` = número de días colocados; `complete` solo si
+  todos los días lo son; `diet_tags` se calculan sobre todas las recetas de
+  todos sus días y `allergens` es la unión.
+
+El **detalle** (`GET :id` y las respuestas de crear, editar, duplicar,
+escalar, `from_session` y `from_plan_day`) añade `length_days` y, según el
+tipo, `exercises`, `recipes` y `meals`, o `slots`:
 ```
 Sesión:    "length_days": 1,
            "exercises": [ { "id", "position": 0, "sets": 5, "reps": "5",
@@ -1168,15 +1216,36 @@ Sesión:    "length_days": 1,
                             "notes": null, "metrics": { "rpe": 8 },
                             "exercise": { "id", "name", "type", "muscle_group",
                                           "sport", "image_url" } } ]
+Comida o   "length_days": 1,
+día:       "recipes": [ { "id", "position": 0, "servings": 1.5,
+                          "meal_type": "breakfast" | null, "time": "08:00" | null,
+                          "notes": null,
+                          "recipe": { "id", "name", "kcal", "protein", "carbs", "fat",
+                                      "fiber_g", "tags", "image_url", "status",
+                                      "organization_id", "allergens": [ "lactosa" ] },
+                          "totals": { "kcal": 540, "protein": 30.0, "carbs": 60.0,
+                                      "fat": 18.0, "fiber_g": 6.0 } } ],
+           "meals": [ { "meal_type": "breakfast", "time": "08:00",
+                        "recipe_row_ids": [ "uuid", "uuid" ],
+                        "totals": { "kcal": 720, ... } } ]
 Semana o   "length_days": 28,
 programa:  "slots": [ { "id", "day_offset": 0, "position": 0,
-                        "child": { ...resumen del bloque hijo } } ]
+                        "child": { ...resumen del bloque hijo, con su nutrition } } ]
 ```
-- `length_days`: una sesión dura 1 día, una semana 7 y un programa lo que
-  ocupan sus hijos (desfase más duración de cada uno) redondeado a semanas
+- `length_days`: una sesión, una comida y un día de nutrición duran 1 día,
+  una semana (de entrenamiento o de nutrición) 7 y un programa lo que ocupan
+  sus hijos (desfase más duración de cada uno) redondeado a semanas
   completas; un programa vacío, 0.
-- `exercises` va ordenado por `position`; `slots`, por `day_offset` y
-  `position`.
+- `exercises` y `recipes` van ordenados por `position`; `slots`, por
+  `day_offset` y `position`.
+- `recipes[].totals`: los de esa fila (receta × raciones), redondeados igual
+  que `nutrition.totals`.
+- `meals`: las filas agrupadas por `meal_type` en el **orden en que aparece
+  cada tipo** por primera vez; `time` es la primera hora no nula del grupo y
+  `recipe_row_ids` los `id` de sus filas. En una comida sin `meal_type`, las
+  filas forman un grupo con `meal_type: null`.
+- El detalle de una semana de nutrición no repite las recetas de sus días:
+  cada hueco trae el resumen del día, con su `nutrition`.
 
 #### GET /organizations/{organization_id}/blocks
 Bloques de la organización ordenados por nombre. Cualquier miembro. Todos
@@ -1188,6 +1257,7 @@ Query:  ?q=pierna                      (contiene, sin distinguir acentos ni may�
                                        (coincidencia exacta)
         &tags=pierna,base              (tiene todas)
         &exercise_id=uuid              (sesiones que pautan ese ejercicio)
+        &recipe_id=uuid                (comidas y días que usan esa receta)
         &mine=true                     (solo los que creé yo)
 200:    [ { ...resumen } ]
 404:    no soy miembro
@@ -1207,10 +1277,11 @@ Body:   { "kind": "training_session",          (obligatorio; no se puede cambiar
           "name": "Pierna",                    (obligatorio, máx. 120)
           "description": "...",                (máx. 2000)
           "sport": "strength",                 (key activa de §3, opcional)
-          "session_type": "strength",          (opcional)
+          "session_type": "strength",          (opcional; solo tipos de entrenamiento)
           "tags": [ "pierna" ],                (máx. 20, de hasta 40 caracteres)
           "status": "draft",
           "exercises": [ ... ],                (solo sesiones)
+          "recipes": [ ... ],                  (solo comidas y días de nutrición)
           "slots": [ ... ] }                   (solo semanas y programas)
 201:    { ...detalle }
 403:    sin permiso (assistant que pide status published)
@@ -1246,7 +1317,47 @@ Body:   { "kind": "training_session",          (obligatorio; no se puede cambiar
   admiten también un texto corto (máx. 20: `"4:30/km"`, `"Z2"`). Ejemplo:
   `metrics: { "rounds": 3 }` en un bloque de `trail` → `422`.
 - `session_type` debe ser uno de los `session_types` del deporte (sin
-  deporte, cualquiera del vocabulario cerrado).
+  deporte, cualquiera del vocabulario cerrado). En un bloque de dieta no se
+  admite → `422` (`"solo se admite en bloques de entrenamiento"`).
+- `exercises` en un bloque de dieta → `422` (`"solo se admiten en una sesión
+  de entrenamiento"`).
+
+**Recetas de una comida o un día de nutrición** (`recipes`, NUTRI-047). Una
+fila por receta; el **orden del array es el orden** (`position` se renumera
+0, 1, 2…). Las comidas de un día salen de agrupar las filas por
+`meal_type`:
+```
+{ "recipe_id": "uuid",            (obligatorio; de la biblioteca de la organización, §11)
+  "servings": 1.5,                (> 0 y ≤ 50; si falta, 1)
+  "meal_type": "breakfast",       (breakfast | lunch | dinner | snack; obligatorio en un día,
+                                   opcional en una comida)
+  "time": "08:00",                (opcional, "HH:MM")
+  "notes": "..." }                (opcional, máx. 1000)
+```
+- La receta debe estar en la biblioteca de la organización (global
+  publicada o propia); si no, `422` (`"deben estar en la biblioteca de la
+  organización (catálogo global publicado o propias)"`). Una receta global
+  en borrador tampoco vale.
+- Un día con una fila sin `meal_type` → `422` (`"es obligatorio en un día
+  de nutrición (desayuno, comida, merienda o cena)"`).
+- `recipes` en un bloque de entrenamiento → `422` (`"solo se admiten en una
+  comida o un día de nutrición"`). Una semana de nutrición no tiene recetas:
+  se compone de días.
+- Lista mal formada (`null`, un objeto suelto, entradas sin `recipe_id`) →
+  `422` (`"deben ser una lista de objetos con recipe_id"`).
+
+Ejemplo, un día de nutrición con dos recetas en el desayuno:
+```
+{ "kind": "nutrition_day", "name": "Día tipo 2 400",
+  "recipes": [ { "recipe_id": "<avena>",  "servings": 1,   "meal_type": "breakfast", "time": "08:00" },
+               { "recipe_id": "<yogur>",  "servings": 1,   "meal_type": "breakfast" },
+               { "recipe_id": "<arroz>",  "servings": 1.5, "meal_type": "lunch",     "time": "14:00" } ] }
+201:    { ..., "kind": "nutrition_day", "items_count": 3, "length_days": 1,
+          "nutrition": { "totals": { "kcal": 1450, ... }, "complete": true, ... },
+          "recipes": [ ... ],
+          "meals": [ { "meal_type": "breakfast", "time": "08:00", "recipe_row_ids": [ ... ], ... },
+                     { "meal_type": "lunch", "time": "14:00", ... } ] }
+```
 
 **Huecos de una semana o un programa** (`slots`). Cada uno coloca un bloque
 hijo en un día relativo al inicio del padre; dentro del mismo día, el orden
@@ -1259,8 +1370,13 @@ Reglas de composición (`422` si no se cumplen):
 - **Programa** ← semanas (`training_week`) o programas (`training_program`),
   `day_offset` ≥ 0 y múltiplo de 7 (cada hijo empieza al inicio de una semana
   del programa).
-- Una sesión no tiene `slots` y una semana o un programa no tiene
-  `exercises`.
+- **Semana de nutrición** ← solo días de nutrición (`nutrition_day`),
+  `day_offset` de 0 a 6 y **como mucho un día por `day_offset`** (`"ya tiene
+  un día de nutrición en esta semana"`). El mismo día guardado sí puede
+  repetirse en varios días de la semana. Una comida (`meal`) como hijo →
+  `422`.
+- Una sesión, una comida o un día no tienen `slots`, y una semana o un
+  programa no tiene `exercises` ni `recipes`.
 - El hijo debe ser un bloque de la misma organización.
 - **Sin ciclos:** un bloque no puede contenerse a sí mismo ni contener uno
   que ya lo contiene (`"no pueden incluir este mismo bloque ni uno que ya lo
@@ -1281,9 +1397,10 @@ Ejemplo, un programa de 4 semanas que repite la misma semana:
 
 #### PATCH /organizations/{organization_id}/blocks/{id}
 Mismo body que `POST` (sin `kind`); solo cambia lo que se envía.
-`exercises` y `slots` **sustituyen** todas las filas: si faltan, se
-conservan; `[]` las vacía; un valor mal formado (`null`, un objeto suelto,
-entradas sin `exercise_id` / `child_block_id`) → `422`.
+`exercises`, `recipes` y `slots` **sustituyen** todas las filas: si faltan,
+se conservan; `[]` las vacía; un valor mal formado (`null`, un objeto
+suelto, entradas sin `exercise_id` / `recipe_id` / `child_block_id`) →
+`422`.
 ```
 Body:   { "name": "Pierna v2", "version": 3, "exercises": [ ... ] }
 200:    { ...detalle }                  ("version" sube en 1)
@@ -1306,21 +1423,24 @@ Body:   { "name": "Pierna v2", "version": 3, "exercises": [ ... ] }
 
 #### DELETE /organizations/{organization_id}/blocks/{id}
 Necesita `publish_library` (owner: todo; coach: lo que creó). Borra también
-sus ejercicios y sus huecos; los bloques hijos siguen existiendo.
+sus ejercicios, sus recetas y sus huecos; los bloques hijos y las recetas de
+la biblioteca siguen existiendo.
 ```
 204:    sin body
 403:    sin permiso
 404:    no soy miembro, o el bloque no es de esta organización
-422:    lo usa otro bloque ("No se puede borrar: el bloque forma parte de otro bloque")
+422:    lo usa otro bloque ("No se puede borrar: el bloque forma parte de otro bloque"),
+        p. ej. un día de nutrición colocado en una semana
 ```
 
 #### POST /organizations/{organization_id}/blocks/{id}/duplicate
 Copia un bloque de la organización como **borrador**: mismo nombre, tipo,
 deporte, tipo de sesión, descripción y etiquetas; `created_by_id` = yo,
 `copied_from_id` = el original, `source: manual`, `version: 1`. La copia es
-**superficial**: copia los ejercicios de una sesión, pero los huecos de una
-semana o un programa siguen apuntando a **los mismos bloques hijos** (no se
-copian). Necesita `edit_library` (incluido `assistant`). Sin body.
+**superficial**: copia los ejercicios de una sesión y las recetas de una
+comida o un día (con sus raciones, tipo de comida, hora y notas), pero los
+huecos de una semana o un programa siguen apuntando a **los mismos bloques
+hijos** (no se copian). Necesita `edit_library` (incluido `assistant`). Sin body.
 ```
 201:    { ...detalle }                  (status draft)
 403:    sin permiso
@@ -1351,10 +1471,77 @@ Body:   { "session_id": "uuid",                 (obligatorio)
 - Cada ejercicio de la sesión, en su orden, con `sets`, `reps` y
   `rest_seconds`; su `rpe` pasa a `metrics.rpe` si el deporte admite `rpe`.
 
+#### POST /organizations/{organization_id}/blocks/from_plan_day
+Guarda como bloque `nutrition_day` un día del plan de nutrición de un
+cliente (NUTRI-047), para reutilizar su "día tipo" sin teclear sus recetas.
+```
+Body:   { "nutrition_plan_id": "uuid",          (obligatorio)
+          "day": 3,                             (obligatorio, de 1 a 7: el day de sus comidas)
+          "name": "Día tipo Ana",               (obligatorio)
+          "description", "tags", "status",      (opcionales)
+          "sport": "trail" }                    (opcional)
+201:    { ...detalle }                          (kind nutrition_day, source "plan")
+403:    sin permiso (assistant que pide status published)
+404:    no soy miembro, o el plan no existe o no es de un cliente a mi alcance
+422:    day fuera de 1..7 ("El día del plan debe ser un número entre 1 y 7");
+        día sin comidas ("no se pueden tomar de ese día: el día del plan no tiene comidas");
+        una receta del día ya no está en la biblioteca; otra validación
+```
+- **Alcance:** el mismo que `from_session`: el plan debe ser de un cliente
+  de esta organización que yo puedo ver (`view_clients`), con el vínculo
+  `active` o `archived`; una invitación pendiente no.
+- Una fila por comida de ese día, con su receta y:
+  - `servings`: las raciones de la comida o, si no tiene, 1;
+  - `meal_type`: el tipo de la comida (`breakfast`, `lunch`, `dinner`,
+    `snack`);
+  - `time`: la hora de esa comida **según el horario del cliente** (sus
+    horas de comida o, si no las configuró, las de por defecto).
+- Las filas quedan ordenadas por esa hora.
+- `sport`: el enviado o, si falta, el deporte del perfil del cliente.
+  `kind` y `session_type` del body se ignoran. `source_session_id` queda
+  `null`.
+
+#### POST /organizations/{organization_id}/blocks/{id}/scale
+Escala las raciones de una **comida** o un **día de nutrición** para
+acercar sus kcal a un objetivo (NUTRI-047): p. ej. adaptar un "día tipo" de
+2 400 kcal a un cliente de 2 000 kcal en un solo gesto.
+```
+Body:   { "target_kcal": 2000,              (obligatorio, entero de 100 a 10 000)
+          "in_place": false,                (opcional, por defecto false)
+          "version": 3 }                    (opcional; solo cuenta con in_place)
+201:    { ...detalle }                      (in_place false: copia nueva)
+200:    { ...detalle }                      (in_place true: el mismo bloque, version + 1)
+403:    sin permiso (assistant que escala in_place un bloque publicado)
+404:    no soy miembro, o el bloque no es de esta organización
+409:    { "error": "...", "current_version": 4 }   (in_place con una version desfasada)
+422:    una semana o un bloque de entrenamiento ("no admite escalado: solo se escala una
+        comida o un día de nutrición (los días de una semana se comparten con otros bloques)");
+        target_kcal fuera de rango o no entero ("El objetivo de kcal debe ser un número
+        entero entre 100 y 10000"); un bloque sin kcal ("no suman kcal: no hay nada que
+        escalar"); una ración escalada por encima de 50
+```
+- **Por defecto crea una copia en borrador** y no toca el original: como
+  `duplicate`, con `copied_from_id` = el original y `source: manual`, y de
+  nombre `"<nombre> · 2000 kcal"` (recortado para no pasar de 120
+  caracteres). Necesita `edit_library`, como crear un borrador (incluido
+  `assistant`).
+- **`in_place: true`** cambia las raciones del propio bloque y sube su
+  `version`; necesita los mismos permisos que editarlo (un `assistant` solo
+  sus borradores). Bloqueo optimista con `version` como en `PATCH`.
+  Como los días son compartidos, escalar un día en sitio cambia también los
+  totales de las semanas de nutrición que lo usan.
+- **Cálculo:** factor = objetivo ÷ kcal actuales (sin redondear); cada
+  ración × factor se redondea a 0,01 (mínimo 0,01). Los macros escalan con
+  las kcal y el total final queda dentro de **±2 %** del objetivo.
+- Las semanas no se escalan: sus días son bloques compartidos que pueden
+  estar en otras semanas.
+
 #### GET /organizations/{organization_id}/blocks/{id}/schedule
 Calendario expandido: todas las sesiones que programa el bloque, día a día,
 recorriendo semanas y programas anidados. Los días sin sesiones no
-aparecen. Cualquier miembro.
+aparecen. Cualquier miembro. **Solo bloques de entrenamiento**: un bloque
+de dieta → `422` (`"El calendario solo está disponible para bloques de
+entrenamiento"`).
 ```
 200:    { "block_id": "uuid", "length_days": 28,
           "days": [ { "day_offset": 0,

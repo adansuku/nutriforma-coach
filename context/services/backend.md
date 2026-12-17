@@ -109,7 +109,7 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   `exclude_allergens`, `kcal|protein|carbs|fat_min/_max` inclusive; foods
   `tags`, `exclude_allergens`; unknown status/origin → `[]`) · `GET :id` 200 ·
   `POST` 201 · `PATCH|PUT :id` 200 · `DELETE :id` 204 (422
-  `errors.library.in_use` when a plan/recipe references it) · `POST
+  `errors.library.in_use` when a plan/recipe/block references it) · `POST
   :id/duplicate` 201 · `PUT|DELETE :id/favorite` 200. One base
   `LibraryItemsController` + `LibraryExercises/Recipes/FoodsController`
   (`PERMITTED`, `FILTERS`, `wrap_parameters :item`: flat or `{ item: {} }`
@@ -121,28 +121,45 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   `image_url` forces `image_origin: own`. `LibraryItemSerializer` adds
   `status organization_id created_by_id copied_from_id origin favorite
   updated_at` (+ recipe `allergens`, detail `foods`)
-- Coach blocks (NUTRI-046, contract `docs/03-api/contrato-api.md` §12):
+- Coach blocks (NUTRI-046 training, NUTRI-047 nutrition; contract
+  `docs/03-api/contrato-api.md` §12):
   `/v1/organizations/:organization_id/blocks` — `GET` index (200, org blocks
   ordered by name, id; filters `q` (unaccent), `kind` (comma list),
   `sport/session_type/status/source` exact, `tags` (all), `exercise_id`,
-  `mine=true`) · `GET :id` 200 · `POST` 201 · `PATCH|PUT :id` 200 (optional
+  `recipe_id` (meal/day blocks using it), `mine=true`) · `GET :id` 200 ·
+  `POST` 201 · `PATCH|PUT :id` 200 (optional
   `version` → 409 `{ error, current_version }` when stale; `kind` change →
   422) · `DELETE :id` 204 (422 `errors.blocks.in_use` when a slot uses it) ·
   `POST :id/duplicate` 201 · `POST from_session` 201 (`session_id`, `name`,
-  optional `description/tags/status/sport`) · `GET :id/schedule` 200 (`{
+  optional `description/tags/status/sport`) · `POST from_plan_day` 201
+  (`nutrition_plan_id`, `day` 1..7, `name`, optional
+  `description/tags/status/sport`; plan out of reach → 404, day outside
+  1..7 / day without meals → 422) · `POST :id/scale` (`target_kcal` integer
+  100..10000, `in_place` default false, `version`; copy → 201, in place →
+  200, stale → 409, week/training block, out-of-range target, no kcal or a
+  scaled serving > 50 → 422; copy authorizes `create?` as draft, in place
+  `update?`) · `GET :id/schedule` 200 (`{
   block_id, length_days, days: [{ day_offset, sessions: [{ position, block
-  }] }] }`, 422 `errors.blocks.too_deep`). `BlocksController` +
+  }] }] }`, 422 `errors.blocks.too_deep`; nutrition kinds → 422
+  `errors.blocks.not_supported`). `BlocksController` +
   `BlockSchedulesController`, shared `V1::OrganizationBlocks` concern (org
   from `current_user.organizations` → 404, block scoped to the org → 404,
   `LibraryItemPolicy::Context`). `wrap_parameters :block` (flat or `{ block:
   {} }`). `exercises: [{ exercise_id, sets, reps, duration_seconds,
   distance_m, intensity, rest_seconds, rounds, notes, metrics }]` /
+  `recipes: [{ recipe_id, servings, meal_type, time, notes }]` /
   `slots: [{ child_block_id, day_offset }]` replace rows (absent keeps,
-  `[]` clears, malformed → 422); referenced exercises/children out of reach
-  → 422, never 404. Only the training kinds are accepted (nutrition kinds →
-  422 `not_supported`). `BlockSerializer.summary/detail/schedule` (detail
-  adds `length_days` + `exercises` or `slots` with child summary;
-  `items_count` precomputed by `BlocksQuery.items_counts`)
+  `[]` clears, malformed → 422); referenced exercises/recipes/children out
+  of reach → 422, never 404. All six kinds accepted; `exercises` on a
+  nutrition block / `recipes` on a training block / `session_type` on a
+  nutrition block → 422. `BlockSerializer.summary/detail/schedule` (summary
+  carries `nutrition` — `{ totals, daily_average, days_count, complete,
+  diet_tags, allergens }`, null for training kinds; detail adds
+  `length_days` + `exercises`, `recipes` (row + recipe summary with
+  `allergens` + row `totals`) and `meals` (`[{ meal_type, time,
+  recipe_row_ids, totals }]`), or `slots` with child summary;
+  `items_count` precomputed by `BlocksQuery.items_counts`, nutrition by
+  `Blocks::NutritionQuery`, so the serializer never queries)
 - `GET /up` — health check
 
 ## Admin panel (`/admin`, session auth, `Backoffice::` namespace)
@@ -158,7 +175,8 @@ see organizations' private library items). Organizations
 query) and `/admin/organizations/:id` (members, pending invitations, never
 the token); the user page shows the account role and an Organizations card.
 NUTRI-046: deleting a recipe/food/exercise goes through
-`Library::DestroyItem`; one still in use (plan, recipe or block) is kept and
+`Library::DestroyItem`; one still in use (plan, recipe or block — since
+NUTRI-047 also a recipe in a nutrition block) is kept and
 the list shows an alert (`backoffice.<kind>.in_use`) instead of failing. Recipe/exercise
 forms carry `image_url` + `image_origin` + `image_credit` and a 16:9 preview
 (placeholder SVG when empty). Exercises (NUTRI-049): the sport select and
@@ -222,6 +240,9 @@ All user-visible view/controller strings go through `I18n.t` under the
   NUTRI-046: blocks reuse it as is (`Block#global?` is always false,
   `#published?`); `from_session` authorizes `create?` after finding the
   session in `Blocks::SessionsInReachQuery` (404 when out of reach).
+  NUTRI-047: `from_plan_day` the same over
+  `Blocks::NutritionPlansInReachQuery`; `scale` authorizes `create?` with
+  status draft for the copy and `update?` on the block for `in_place`.
 - Role gate: `Admin#role` is `"superadmin"`/`"operator"` (English in the DB,
   despite Spanish "operador" in prose docs). Only
   `Backoffice::UsersController#subscription` is superadmin-gated today —
@@ -343,8 +364,10 @@ All user-visible view/controller strings go through `I18n.t` under the
   the recipe's org. `LibraryFavorite` (polymorphic `item`, `item_type` ∈
   Exercise|Recipe|Food, unique per user+item).
 - Blocks (NUTRI-046, see `context/decisions/blocks-single-table-with-slots.md`):
-  `Block` (one table, `KINDS` training_session/week/program + nutrition
-  kinds reserved for NUTRI-047, `TRAINING_KINDS`, `COMPOSITE_KINDS`;
+  `Block` (one table, `KINDS` training_session/week/program +
+  meal/nutrition_day/nutrition_week, `TRAINING_KINDS`, `NUTRITION_KINDS`,
+  `RECIPE_KINDS` (meal, nutrition_day: `#recipe_leaf?`), `COMPOSITE_KINDS`
+  (incl. nutrition_week); `session_type` only on training kinds;
   `organization_id` NOT NULL; `status` draft|published; `source`
   manual|plan|ai; `version` counter; `kind` immutable; `SportReference`;
   `session_type` ⊆ `Sport.session_types_for(sport)`; `parent_slots`
@@ -372,6 +395,39 @@ All user-visible view/controller strings go through `I18n.t` under the
   `TooDeep`; the tree comes from `Blocks::TreeQuery` (one query per level).
   `Sport.metrics_for` (also used by `Exercise` now) / `Sport.session_types_for`
   (no or unknown sport → closed vocabulary).
+- Nutrition blocks (NUTRI-047, see
+  `context/decisions/nutrition-blocks-leaf-days-totals-on-read.md`):
+  `BlockRecipe` (meal/nutrition_day only, else `not_nutrition`; `servings`
+  > 0 and ≤ `MAX_SERVINGS` 50; `meal_type` ∈ `Meal::TYPES`, required in a
+  nutrition_day; `time` `Meal::TIME_FORMAT`; `recipe_id` FK restrict →
+  `Recipe has_many :block_recipes, restrict_with_error`, so
+  `Library::DestroyItem` refuses → 422). `BlockSlot` `CHILD_KINDS` adds
+  nutrition_week ← nutrition_day on 0..6, one day per `day_offset`
+  (`day_taken`). `Blocks::Schedule#length_days`: meal/day 1, nutrition_week
+  7. Pure POROs in `app/domain/nutrition/`: `Nutrition::BlockTotals` (rows
+  `{ id, servings, meal_type, time, macros }` → `totals`, `row_totals`,
+  `meals` grouped by meal_type in first-appearance order, `complete?` false
+  when a recipe has no kcal; `.week(days)` sums days, `daily_average` over
+  the days present, `days_count`; unrounded `raw`, rounded at the edge:
+  kcal integer, grams 1 decimal), `Nutrition::ScaleServings` (factor =
+  target / current kcal, servings × factor rounded to 0.01, floor 0.01;
+  kcal ≤ 0 → `NoKcal`), `Nutrition::BlockDiet` (`diet_tags` = each of
+  `Profile::DIET_PREFS` every recipe satisfies via `Rules::RecipeFilter`,
+  `allergens` = sorted union). Totals are computed on read, never stored.
+  Services: `Blocks::ReplaceRecipes` (array order → `position`, missing
+  servings → 1, recipes in `Recipe.library_for(org)`), `Blocks::SaveBlock`
+  (all kinds; `check_rows_fit_kind`), `Blocks::DuplicateBlock` (copies
+  recipe rows; `recipe_servings:` override used by scaling),
+  `Blocks::ScaleBlock` (`TARGET_RANGE` 100..10_000; default draft copy
+  named `blocks.scaled_name` "%{name} · %{kcal} kcal" truncated to 120;
+  `in_place` locks, checks `Blocks::ExpectedVersion`, bumps `version`; week
+  or training → `kind` not_supported, no kcal → `recipes` no_kcal),
+  `Blocks::SaveFromPlanDay` (one row per meal of the plan day, servings nil
+  → 1, `meal_type` = meal type, `time` = client's `resolved_meal_times`,
+  ordered by that time; sport = param or profile sport; `source: plan`;
+  day outside 1..7 → `plan_day_outside_week`, no meals → `empty_plan_day`),
+  `Blocks::ExpectedVersion` (optimistic lock check shared by `SaveBlock`
+  and `ScaleBlock` → `Blocks::StaleVersion`).
 - Queries: `ExercisesQuery`, `RecipesQuery`, `ProgressQuery`,
   `BackofficeSearchQuery`, `DayIntakeQuery` (NUTRI-024 — consumed vs target
   per plan day from the **current** recipe of marked meals × servings),
@@ -380,7 +436,11 @@ All user-visible view/controller strings go through `I18n.t` under the
   `by_name` unaccent / `list` / `contains_all` helpers), `BlocksQuery`
   (NUTRI-046, org block filters + `items_counts`), `Blocks::TreeQuery`,
   `Blocks::AncestryQuery`, `Blocks::SessionsInReachQuery` (plan sessions of
-  the org's clients in the user's `view_clients` reach, link not `invited`)
+  the org's clients in the user's `view_clients` reach, link not `invited`),
+  `Blocks::NutritionPlansInReachQuery` (NUTRI-047, nutrition plans of those
+  same clients), `Blocks::NutritionQuery` (NUTRI-047, batched: weeks' day
+  slots + recipe rows + recipes with allergens in three queries whatever the
+  number of blocks → `summaries`, `rows(id)`, `totals(id)`)
 
 ## Dependencies
 - PostgreSQL tables: users, admins, profiles, injuries, goals, phases, sports, exercises,
@@ -388,7 +448,7 @@ All user-visible view/controller strings go through `I18n.t` under the
   nutrition_plans, meals, checkins, adjustments, measurements, substitutions,
   completions, organizations, memberships, invitations, coach_clients,
   coach_client_assistants, library_favorites, blocks, block_exercises,
-  block_slots
+  block_recipes, block_slots
 - Redis + Sidekiq (background jobs) · Stripe (payments) · Sentry (errors)
 
 ## Catalog seed (`lib/tasks/catalog.rake`)
