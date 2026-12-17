@@ -117,10 +117,11 @@ module Backoffice
       end
 
       # The submitted slots as unsaved BlockSlot objects; a child that isn't
-      # a block of the organization is not shown.
+      # a training block of the organization is not shown (the editors only
+      # label training kinds; the error message still names it).
       def draft_slots
         rows = slot_rows.grep(Hash)
-        children = Block.where(organization_id: current_organization.id)
+        children = Block.where(organization_id: current_organization.id, kind: Block::TRAINING_KINDS)
                         .where(id: rows.map { |row| row["child_block_id"].to_s.downcase }).index_by(&:id)
         rows.filter_map do |row|
           child = children[row["child_block_id"].to_s.downcase]

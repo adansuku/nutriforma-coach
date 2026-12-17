@@ -59,13 +59,14 @@ module Backoffice
         minutes == minutes.round ? minutes.round : minutes.round(2)
       end
 
-      # Shown value → stored seconds; anything that isn't a number is kept
-      # as typed so the model rejects it (422).
+      # Shown value → stored seconds; anything that isn't a finite number
+      # ("abc", "Infinity", "NaN", "1e400") is kept as typed so the model
+      # rejects it (422) instead of failing to round (500).
       def self.duration_seconds(value, unit)
         return if value.blank?
 
         number = Float(value.to_s.tr(",", "."), exception: false)
-        return value if number.nil?
+        return value if number.nil? || !number.finite?
 
         unit == "seconds" ? number.round : (number * 60).round
       end

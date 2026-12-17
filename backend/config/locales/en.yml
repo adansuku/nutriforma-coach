@@ -606,6 +606,9 @@ en:
     shared:
       cancel: "Cancel"
       none: "—"
+      status:
+        published: "Published"
+        draft: "Draft"
       subscription:
         free: "Free"
         pro: "Pro"
