@@ -81,6 +81,10 @@ RSpec.describe "Coach panel home", type: :request do
 
       expect(section_text("dashboard-checkins")).to include("Ana Martín")
       expect(response.body).not_to include("Bruno Sanz", "late@test.com")
+      # NUTRI-101: no «Invitaciones pendientes» card (always 0 for them).
+      expect(count_for("active")).to include("1")
+      expect(page.at_css("a[href='/admin/panel/clients?#{{ status: [ 'invited' ] }.to_query}']")).to be_nil
+      expect(response.body).not_to include(I18n.t("backoffice.panel.dashboard.counts.invited_clients"))
     end
 
     it "never shows another organization's clients" do
@@ -112,6 +116,9 @@ RSpec.describe "Coach panel home", type: :request do
 
       expect(response.body).to include(I18n.t("backoffice.panel.dashboard.empty.body_assigned"))
       expect(page.css("a[href='/admin/panel/clients/new']")).to be_empty
+      # NUTRI-101: no button to Clientes (another empty screen) nor invited card.
+      expect(page.css("#dashboard-empty a")).to be_empty
+      expect(response.body).not_to include(I18n.t("backoffice.panel.dashboard.counts.invited_clients"))
     end
   end
 end

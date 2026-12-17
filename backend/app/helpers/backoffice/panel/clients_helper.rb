@@ -14,6 +14,12 @@ module Backoffice
         CoachClientPolicy.new(panel_actor, current_organization).create?
       end
 
+      # Whether the user manages the organization's members (owner): the
+      # «Equipo» empty state then links to Ajustes to invite assistants.
+      def panel_can_manage_members?
+        InvitationPolicy.new(panel_actor, current_organization).create?
+      end
+
       # Name the coach sees: the client's name, else their email, else the
       # invitation email, else a code-only invitation label.
       def panel_client_name(link)
