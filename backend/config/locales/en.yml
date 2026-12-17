@@ -320,6 +320,50 @@ en:
       footer: "Nutriforma panel for coaches, centres and staff."
     rail:
       organizations: "Organizations"
+    shared:
+      subscription:
+        free: "Free"
+        pro: "Pro"
+        elite: "Elite"
+    # Labels of closed vocabularies stored as English keys (NUTRI-071).
+    # Read through Backoffice::ValuesHelper#value_label.
+    values:
+      goal:
+        lose_fat: "Lose fat"
+        strength: "Strength"
+        performance: "Performance"
+        health: "Health"
+        rehab: "Rehab"
+      level:
+        beginner: "Beginner"
+        intermediate: "Intermediate"
+        advanced: "Advanced"
+      equipment:
+        home: "Home"
+        gym: "Gym"
+      muscle_group:
+        legs: "Legs"
+        chest: "Chest"
+        back: "Back"
+        shoulders: "Shoulders"
+        arms: "Arms"
+        core: "Core"
+        full_body: "Full body"
+      recipe_tag:
+        vegetarian: "Vegetarian"
+        vegan: "Vegan"
+        gluten_free: "Gluten free"
+        lactose_free: "Lactose free"
+        fermented: "Fermented"
+        prebiotic: "Prebiotic"
+        high_fiber: "High fiber"
+        plant_diversity: "Plant diversity"
+        polyphenols: "Polyphenols"
+      food_source:
+        usda: "USDA"
+        bedca: "BEDCA"
+        "off": "Open Food Facts"
+        own: "Own"
     # Catalog deletion refused because the item is in use
     exercises:
       in_use: "It can't be deleted: the exercise is used in a training plan or a block."

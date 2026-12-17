@@ -62,7 +62,9 @@ module Backoffice
         :name, :base_servings, :instructions, :kcal, :protein, :carbs, :fat,
         :fiber_g, :image_url, :image_origin, :image_credit, :status, tags: []
       )
-      # The tags field comes as a single comma-separated string; normalize to array.
+      # Tags come from the checkboxes (plus the hidden blank that lets unticking
+      # all of them clear the column); a comma-separated entry is still split.
+      # Blanks are dropped either way.
       if permitted[:tags].is_a?(Array)
         permitted[:tags] = permitted[:tags].join(",").split(",").map(&:strip).reject(&:blank?)
       end
