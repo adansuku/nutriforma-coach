@@ -29,6 +29,22 @@ es:
       too_deep: "El bloque supera el máximo de 4 niveles de bloques anidados"
       nothing_to_undo: "No hay ninguna operación que deshacer"
       not_reapplicable: "Solo se puede reaplicar una aplicación de bloque que no se haya deshecho y cuyo bloque siga existiendo"
+      invalid_scope: "El alcance debe ser «all», «training» o «nutrition»"
+      invalid_targets: "Indica entre 1 y %{max} fechas de destino"
+      nothing_to_copy: "No hay sesiones ni comidas que copiar en esas fechas"
+      nothing_to_draft: "El motor no ha propuesto nada para esa semana"
+      invalid_item_type: "El tipo debe ser «session» o «meal»"
+      invalid_position: "La posición debe ser un número entero mayor o igual que 0"
+      completed_item: "El cliente ya lo ha completado: no se puede mover ni borrar"
+      same_date: "Ya está en esa fecha: elige otra fecha u otra posición"
+      invalid_sport: "El deporte no existe en el catálogo"
+      invalid_exercises: "Los ejercicios deben ser una lista de objetos"
+      exercise_not_available: "Algún ejercicio no existe o no está en la biblioteca de tu organización"
+      recipe_not_available: "La receta no existe o no está en la biblioteca de tu organización"
+      invalid_servings: "Las raciones deben ser un número mayor que 0"
+      profile_required: "El cliente todavía no ha rellenado su perfil: el motor no puede proponer un plan"
+      unsupported_sport: "El motor todavía no genera planes de entreno para %{sport}"
+      block_required: "Indica el bloque que quieres aplicar"
   activerecord:
     # Attribute names used in user-facing validation messages (full_messages),
     # so a 422 body never leaks the English column name.
@@ -362,6 +378,12 @@ es:
     warnings:
       diet_mismatch: "«%{recipe}» no cumple la dieta del cliente"
       sport_mismatch: "El bloque es de %{sport} y el cliente practica %{client_sport}"
+      unfilled_meal: "Sin receta apta para %{meal_type} el %{date}"
+    meal_types:
+      breakfast: "el desayuno"
+      lunch: "la comida"
+      snack: "la merienda"
+      dinner: "la cena"
     blocked:
       allergen_conflict: "«%{recipe}» contiene alérgenos del cliente: %{allergens}"
   training_plans:

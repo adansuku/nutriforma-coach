@@ -29,12 +29,18 @@ class GenerateNutritionPlan
   end
 
   def call
+    persist(draft)
+  end
+
+  # The engine's week for the profile (Rules::NutritionPlanDraft), without
+  # persisting anything (NUTRI-048: Calendar::EngineDraft writes it as a
+  # coach operation). Sets #unfilled_meals like #call.
+  def draft
     athlete = BuildAthlete.new(profile, config: @config).call
     targets = macro_targets(athlete)
-    draft = Rules::NutritionPlanBuilder.new(targets, recipe_candidates, config: @config).call
-    @unfilled_meals = draft.unfilled_meals
-
-    persist(draft)
+    Rules::NutritionPlanBuilder.new(targets, recipe_candidates, config: @config).call.tap do |draft|
+      @unfilled_meals = draft.unfilled_meals
+    end
   end
 
   private
@@ -45,7 +51,9 @@ class GenerateNutritionPlan
 
   def macro_targets(athlete)
     calculator = Rules::CalorieCalculator.new(athlete, config: @config)
-    kcal = previous_plan ? calculator.target_with_delta(previous_plan.target_kcal, @delta_kcal_pct) : calculator.target
+    # A coach's plan may have no targets (NUTRI-048): then from scratch.
+    base = previous_plan&.target_kcal
+    kcal = base ? calculator.target_with_delta(base, @delta_kcal_pct) : calculator.target
     Rules::MacroCalculator.new(athlete, kcal, config: @config).call
   end
 

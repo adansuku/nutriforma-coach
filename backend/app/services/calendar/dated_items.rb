@@ -23,6 +23,20 @@ module Calendar
         Meal.joins(:nutrition_plan).where(id: meal_ids).pluck(Arel.sql(DATE_SQL[:meal]))
     end
 
+    # The client's sessions / meals dated from..to (each with `on_date`), by
+    # position. Also used by the coach's calendar read (ClientCalendarQuery).
+    def self.sessions_between(client, from, to)
+      Session.joins(:training_plan).where(training_plans: { user_id: client.id })
+             .where("#{DATE_SQL[:session]} BETWEEN ? AND ?", from, to)
+             .select("sessions.*, #{DATE_SQL[:session]} AS on_date").order(:position, :created_at)
+    end
+
+    def self.meals_between(client, from, to)
+      Meal.joins(:nutrition_plan).where(nutrition_plans: { user_id: client.id })
+          .where("#{DATE_SQL[:meal]} BETWEEN ? AND ?", from, to)
+          .select("meals.*, #{DATE_SQL[:meal]} AS on_date").order(:position, :created_at)
+    end
+
     def initialize(client:, from:, to:)
       @client = client
       @items = { session: group(load_sessions(from, to)), meal: group(load_meals(from, to)) }
@@ -62,16 +76,11 @@ module Calendar
     private
 
     def load_sessions(from, to)
-      Session.joins(:training_plan).where(training_plans: { user_id: @client.id })
-             .where("#{DATE_SQL[:session]} BETWEEN ? AND ?", from, to)
-             .select("sessions.*, #{DATE_SQL[:session]} AS on_date")
-             .preload(:session_exercises).order(:position, :created_at).to_a
+      self.class.sessions_between(@client, from, to).preload(:session_exercises).to_a
     end
 
     def load_meals(from, to)
-      Meal.joins(:nutrition_plan).where(nutrition_plans: { user_id: @client.id })
-          .where("#{DATE_SQL[:meal]} BETWEEN ? AND ?", from, to)
-          .select("meals.*, #{DATE_SQL[:meal]} AS on_date").order(:position, :created_at).to_a
+      self.class.meals_between(@client, from, to).to_a
     end
 
     def group(items)

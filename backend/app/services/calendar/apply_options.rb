@@ -13,22 +13,14 @@ module Calendar
   # (`to_payload`) so a reapply repeats them (`from_payload`).
   ApplyOptions = Data.define(:starts_on, :until_on, :weekdays, :mode, :meal_type) do
     def self.parse(starts_on:, until_on: nil, weekdays: nil, mode: nil, meal_type: nil)
-      new(starts_on: date!(starts_on), until_on: until_on.blank? ? nil : date!(until_on),
-          weekdays: weekdays!(weekdays), mode: mode!(mode), meal_type: meal_type!(meal_type))
+      new(starts_on: Params.date!(starts_on), until_on: Params.optional_date!(until_on),
+          weekdays: weekdays!(weekdays), mode: Params.mode!(mode), meal_type: meal_type!(meal_type))
     end
 
     def self.from_payload(payload)
       payload = payload.to_h
       parse(starts_on: payload["starts_on"], until_on: payload["until"], weekdays: payload["weekdays"],
             mode: payload["mode"], meal_type: payload["meal_type"])
-    end
-
-    def self.date!(value)
-      return value if value.is_a?(Date)
-
-      Date.iso8601(value.to_s)
-    rescue Date::Error
-      raise Error, :invalid_dates
     end
 
     def self.weekdays!(value)
@@ -40,20 +32,13 @@ module Calendar
       days.uniq.sort
     end
 
-    def self.mode!(value)
-      return "replace" if value.blank?
-      raise Error, :invalid_mode unless CalendarOperation::MODES.include?(value.to_s)
-
-      value.to_s
-    end
-
     def self.meal_type!(value)
       return nil if value.blank?
       raise Error, :invalid_meal_type unless Meal::TYPES.include?(value.to_s)
 
       value.to_s
     end
-    private_class_method :date!, :weekdays!, :mode!, :meal_type!
+    private_class_method :weekdays!, :meal_type!
 
     def replace?
       mode == "replace"

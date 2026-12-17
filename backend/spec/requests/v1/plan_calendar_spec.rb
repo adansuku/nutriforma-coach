@@ -30,7 +30,8 @@ RSpec.describe "V1 plan calendar", type: :request do
       expect(response).to have_http_status(:ok)
       expect(body).to include("starts_on" => "2026-12-14", "ends_on" => "2026-12-20",
                               "today_day" => 3, "period" => "current")
-      expect(body["days"][2]).to eq("day" => 3, "date" => "2026-12-16", "rest" => false, "session_id" => day3.id)
+      expect(body["days"][2]).to eq("day" => 3, "date" => "2026-12-16", "rest" => false, "session_id" => day3.id,
+                                    "session_ids" => [ day3.id ])
       expect(body["sessions"].map { |s| [ s["day"], s["date"] ] }).to eq([ [ 1, "2026-12-14" ], [ 3, "2026-12-16" ] ])
     end
 
@@ -40,7 +41,7 @@ RSpec.describe "V1 plan calendar", type: :request do
       days = response.parsed_body["days"]
       expect(response.parsed_body["today_day"]).to eq(2)
       expect(days.size).to eq(7)
-      expect(days[1]).to eq("day" => 2, "date" => "2026-12-15", "rest" => true, "session_id" => nil)
+      expect(days[1]).to eq("day" => 2, "date" => "2026-12-15", "rest" => true, "session_id" => nil, "session_ids" => [])
       expect(days.map { |d| d["rest"] }).to eq([ false, true, false, true, true, true, true ])
       expect(days.last["date"]).to eq("2026-12-20")
     end

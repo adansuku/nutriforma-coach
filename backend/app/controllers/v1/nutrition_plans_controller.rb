@@ -7,9 +7,10 @@ module V1
   class NutritionPlansController < BaseController
     after_action :verify_authorized
 
+    # Started plans first (the current one leads), upcoming after (NUTRI-048).
     def index
       authorize current_user, :index?, policy_class: NutritionPlanPolicy
-      plans = current_user.nutrition_plans.order(week: :desc)
+      plans = current_user.nutrition_plans.current_first(Time.zone.today)
       render json: plans.map { |p| NutritionPlanSerializer.list(p) }, status: :ok
     end
 

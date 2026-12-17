@@ -7,6 +7,7 @@
 # See docs/02-datos/esquema-bd.md → NUTRITION_PLAN.
 class NutritionPlan < ApplicationRecord
   include PlanOrigin
+  include PlanListOrder
 
   belongs_to :user
   has_many :meals, -> { order(:day, :position) }, dependent: :destroy, inverse_of: :nutrition_plan

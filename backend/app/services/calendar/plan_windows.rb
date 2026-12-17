@@ -7,15 +7,16 @@ module Calendar
   #   origin ← the operation's, source_block_id ← its block,
   #   week ← max(week) + 1 of that type (creation ordinal: callers go in
   #   date order), training status "active", nutrition targets from
-  #   Calendar::NutritionTargets.
+  #   Calendar::NutritionTargets (or the ones given, e.g. an engine draft's).
   #   created → { "training_plans" => [ids], "nutrition_plans" => [ids] }
   class PlanWindows
     TYPES = { training: TrainingPlan, nutrition: NutritionPlan }.freeze
 
-    def initialize(client:, operation:, origin:)
+    def initialize(client:, operation:, origin:, nutrition_targets: nil)
       @client = client
       @operation = operation
       @origin = origin
+      @nutrition_targets = nutrition_targets
       @plans = {}
       @created = { training: [], nutrition: [] }
     end

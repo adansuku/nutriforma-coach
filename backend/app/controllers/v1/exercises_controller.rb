@@ -2,7 +2,8 @@
 
 module V1
   # Read-only exercise catalog. Only published global records are exposed:
-  # a private library item (NUTRI-045) is a 404.
+  # a private library item (NUTRI-045) is a 404, unless it is in one of the
+  # user's own sessions (NUTRI-048: their coach planned it for them).
   # GET /v1/exercises · GET /v1/exercises/:id
   class ExercisesController < BaseController
     def index
@@ -11,11 +12,16 @@ module V1
     end
 
     def show
-      exercise = Exercise.global.published.find(params[:id])
+      exercise = Exercise.global.published.or(Exercise.where(id: own_exercise_ids)).find(params[:id])
       render json: ExerciseSerializer.call(exercise), status: :ok
     end
 
     private
+
+    def own_exercise_ids
+      SessionExercise.joins(session: :training_plan).where(training_plans: { user_id: current_user.id })
+                     .select(:exercise_id)
+    end
 
     def filter_params
       params.permit(:sport, :equipment, :level, :muscle_group)

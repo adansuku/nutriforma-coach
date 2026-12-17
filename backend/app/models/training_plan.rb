@@ -6,6 +6,7 @@
 # See docs/02-datos/esquema-bd.md → TRAINING_PLAN.
 class TrainingPlan < ApplicationRecord
   include PlanOrigin
+  include PlanListOrder
 
   belongs_to :user
   belongs_to :phase, optional: true

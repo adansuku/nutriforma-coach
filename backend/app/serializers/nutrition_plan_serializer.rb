@@ -3,8 +3,10 @@
 # Serializer for a nutrition plan (docs/03-api → /nutrition-plans).
 # completions: { entity_id => Completion } of the plan, loaded in one query.
 # Calendar fields (NUTRI-023): ends_on, today_day, period, days, and each
-# meal's date + time ("HH:MM", from the owner's meal schedule). Meals are
-# ordered by day, then time.
+# meal's date + time ("HH:MM": the meal's own time, NUTRI-048, else the
+# owner's meal schedule). Meals are ordered by day, then time, then their
+# position. NUTRI-048: origin and source_block_id of the plan; origin,
+# notes and servings of each meal.
 class NutritionPlanSerializer
   # Day-less / type-less rows sort last.
   LAST = 99
@@ -12,7 +14,7 @@ class NutritionPlanSerializer
 
   def self.list(plan)
     { id: plan.id, starts_on: plan.starts_on, ends_on: PlanCalendarSerializer.ends_on(plan),
-      week: plan.week, target_kcal: plan.target_kcal }
+      week: plan.week, target_kcal: plan.target_kcal, origin: plan.origin, source_block_id: plan.source_block_id }
   end
 
   def self.detail(plan, completions: Completion.for_plan(plan).by_entity)
@@ -32,17 +34,22 @@ class NutritionPlanSerializer
     plan.user&.profile&.resolved_meal_times || Meal::DEFAULT_TIMES
   end
 
-  # By day, then time; type and id keep the order stable on a tie.
+  # By day, then time, position; type and id keep the order stable on a tie.
   def self.ordered_meals(plan, times)
     plan.meals.includes(:recipe).sort_by do |m|
-      [ m.day || LAST, times.fetch(m.type, LATEST_TIME), Meal::TYPES.index(m.type) || LAST, m.id ]
+      [ m.day || LAST, time_of(m, times) || LATEST_TIME, m.position, Meal::TYPES.index(m.type) || LAST, m.id ]
     end
+  end
+
+  def self.time_of(meal, times)
+    meal.time || times[meal.type]
   end
 
   def self.meal(meal, calendar, times, completions)
     { id: meal.id, day: meal.day, date: PlanCalendarSerializer.date(calendar, meal.day),
-      time: times[meal.type], type: meal.type, recipe: RecipeSerializer.list(meal.recipe),
+      time: time_of(meal, times), type: meal.type, servings: meal.servings, notes: meal.notes, origin: meal.origin,
+      recipe: RecipeSerializer.list(meal.recipe),
       **CompletionSerializer.state(completions, meal.id) }
   end
-  private_class_method :meal_times, :ordered_meals, :meal
+  private_class_method :meal_times, :ordered_meals, :time_of, :meal
 end

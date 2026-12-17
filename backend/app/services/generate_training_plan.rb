@@ -32,14 +32,19 @@ class GenerateTrainingPlan
   end
 
   def call
+    persist(draft)
+  end
+
+  # The engine's week for the profile (Rules::TrainingPlanDraft), without
+  # persisting anything (NUTRI-048: Calendar::EngineDraft writes it as a
+  # coach operation). Raises UnsupportedSport like #call.
+  def draft
     ensure_supported_sport!
     athlete = BuildAthlete.new(profile, config: @config).call
-    draft = Rules::TrainingPlanBuilder.new(
+    Rules::TrainingPlanBuilder.new(
       athlete, exercise_candidates, excluded_muscle_groups: excluded_muscle_groups,
       volume_delta_pct: @delta_volume_pct, config: @config
     ).call
-
-    persist(draft)
   end
 
   private
