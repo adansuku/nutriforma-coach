@@ -72,5 +72,6 @@ touch .factory/STOP            # parar al terminar el ticket en curso
 - Cortes: para tras 2 fallos seguidos. Cada sesión tiene un límite de gasto (`FACTORY_BUDGET_USD`, 40 por defecto) y un tiempo máximo (`FACTORY_TIMEOUT_SECS`, 3 h). Si CI falla, hay como mucho 2 intentos de arreglo (`FACTORY_MAX_FIXES`).
 - Un ticket fallido se queda como PR en borrador con un comentario que explica por qué. El trabajo sin commitear se guarda en un `git stash` con nombre y se saltan los tickets que dependan de él.
 - Un ticket aparcado (necesita credenciales o un cambio destructivo de BD) se apunta en `.factory/parked`. Para reintentarlo, borra su línea de ese fichero.
+- Modelo de cada sesión: `factory/models.conf` (etapa y ticket → `opus` o `sonnet`). La review y los arreglos van siempre en Opus; la implementación en Sonnet salvo los tickets difíciles.
 - Permisos de las sesiones: `factory/settings.json`. No pueden mergear, ni hacer push a master o force-push, ni ejecutar operaciones destructivas de BD.
 - Registro: `.factory/runs/<ticket>/` (salida de cada sesión y ficheros de resultado) y `.factory/scoreboard.tsv`. Las decisiones que no estaban documentadas van a `AUTOPILOT.md`.
