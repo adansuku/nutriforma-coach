@@ -29,6 +29,13 @@ export const ACCOUNTS = {
     password: 'manualpass123',
     name: 'Diego Santos',
   },
+  // Second coach of the organization (NUTRI-101), so the owner sees the coach
+  // select in the client file and in «Invitar cliente». Joins by invitation.
+  coachMember: {
+    email: 'manual.coach@nutriforma.dev',
+    password: 'manualpass123',
+    name: 'Sergio Navarro',
+  },
   invitee: {
     email: 'manual.invitado@nutriforma.dev',
   },

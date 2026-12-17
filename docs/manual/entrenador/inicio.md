@@ -9,7 +9,8 @@ una pantalla cómo van tus clientes, para que sepas a quién atender primero.
 
 - **Clientes activos** e **Invitaciones pendientes**: cuántos clientes tienes y
   cuántas invitaciones siguen sin aceptar (también las caducadas, hasta que las
-  revoques). Pulsa una de las dos para ir a **Clientes**.
+  revoques). Pulsa una de las dos para ir a **Clientes**. Los asistentes no ven
+  las invitaciones pendientes.
 - **Check-ins por revisar**: los check-ins que tus clientes han enviado en los
   últimos 7 días, con la semana, la fecha, la adherencia y la energía.
 - **Sesiones no hechas**: sesiones de entreno de los últimos 7 días (sin contar
@@ -42,4 +43,8 @@ listas. Es la forma más rápida de echar un vistazo entre sesión y sesión.
 - **No tengo clientes.** Inicio te lo dice («Aún no tienes clientes») y te ofrece
   **Ir a clientes** para invitar al primero.
 - **Soy asistente y no veo a nadie.** Solo ves los clientes que te han asignado
-  («Aún no tienes clientes asignados»). Pídeselo al entrenador o al propietario.
+  («Aún no tienes clientes asignados»), sin botón para ir a **Clientes**: el
+  entrenador o el propietario te asigna desde la ficha del cliente (ver
+  [Equipo del cliente](clientes.md#equipo-del-cliente-entrenador-y-asistentes)).
+
+![Inicio visto por un asistente con un cliente asignado](../img/entrenador-inicio-asistente-desktop.png)

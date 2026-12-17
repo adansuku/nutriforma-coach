@@ -69,7 +69,10 @@ menú. La app es solo para el cliente.
   - `manual.entrenador@nutriforma.dev`: **Marta Vidal**, entrenadora y propietaria
     de la organización «Estudio Vidal Trail».
   - `manual.asistente@nutriforma.dev`: **Diego Santos**, asistente de esa
-    organización (entró con una invitación).
+    organización (entró con una invitación). Tiene asignado a Javier Torres.
+  - `manual.coach@nutriforma.dev`: **Sergio Navarro**, segundo entrenador de esa
+    organización (entró con una invitación), para que el propietario vea el
+    selector de entrenador.
   - `manual.invitado@nutriforma.dev`: solo una invitación pendiente, sin cuenta.
   - `manual.vinculado@nutriforma.dev`: **Javier Torres**, cliente de Marta Vidal
     (se registró con un código de invitación). Tiene perfil, pesajes, un

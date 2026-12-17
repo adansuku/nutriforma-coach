@@ -32,6 +32,9 @@ En el móvil la lista va en una columna, con el buscador y los filtros arriba:
 2. Si quieres que solo una persona pueda usar la invitación, escribe su email en
    **Email del cliente (opcional)**. Si lo dejas en blanco, la invitación sirve
    para cualquiera que tenga el código.
+   Si eres propietario y en tu organización hay más de un entrenador, elige en
+   **Entrenador** quién llevará al cliente (por defecto, tú). Después puedes
+   cambiarlo desde su ficha, ver [Equipo del cliente](#equipo-del-cliente-entrenador-y-asistentes).
 
    ![Formulario para invitar a un cliente](../img/entrenador-invitar-formulario-desktop.png)
 
@@ -83,7 +86,8 @@ cliente activo ves además:
 
 ![Ficha de un cliente activo](../img/entrenador-ficha-desktop.png)
 
-En el ordenador la ficha va a dos columnas; en el móvil, en una.
+En el ordenador la ficha va a dos columnas; en el móvil, en una. Abajo del todo
+está el bloque **Equipo**, que se explica [más abajo](#equipo-del-cliente-entrenador-y-asistentes).
 
 ![Ficha de un cliente en el móvil](../img/entrenador-ficha-mobile.png)
 
@@ -94,6 +98,46 @@ Con un cliente activo, el botón **Calendario** abre su calendario para planific
 su entreno y su dieta con tus bloques. Ver [Calendario](calendario.md).
 
 Para volver a la lista, pulsa **Volver a clientes**.
+
+## Equipo del cliente: entrenador y asistentes
+
+En la ficha de un cliente **activo**, el bloque **Equipo** dice quién lo lleva:
+el **entrenador responsable** y los **asistentes** asignados. Los asistentes
+asignados ven su ficha y su calendario, sin poder cambiarlos.
+
+![Bloque Equipo de la ficha, con el selector de entrenador y un asistente asignado](../img/entrenador-ficha-equipo-desktop.png)
+
+### Cómo asignar o quitar a un asistente
+
+Pueden hacerlo el propietario (en cualquier cliente) y el entrenador del cliente
+(en los suyos).
+
+1. Abre la ficha del cliente y baja hasta **Equipo**.
+2. En **Asistentes**, elige a la persona en **Añadir asistente** y pulsa
+   **Añadir**. Un aviso confirma el cambio.
+3. Para quitarla, pulsa **Quitar** junto a su nombre. Quitarla no borra a nadie:
+   solo deja de ver a ese cliente.
+
+Si todos los asistentes ya están asignados, lo dice. Si tu equipo aún no tiene
+asistentes, el propietario ve un enlace a **Ajustes** para invitarlos (ver
+[Ajustes](ajustes.md)).
+
+### Cómo cambiar el entrenador de un cliente
+
+Solo el propietario, y solo si la organización tiene al menos dos entrenadores
+(el propietario cuenta).
+
+1. En **Equipo**, elige al nuevo entrenador en **Cambiar de entrenador**.
+2. Pulsa **Cambiar** y acepta la confirmación del navegador.
+
+El cliente pasa a ese entrenador, con su ficha y su calendario. El entrenador
+anterior deja de verlo.
+
+### Si eres asistente
+
+Ves el bloque **Equipo** en solo lectura, sin selectores ni botones.
+
+![Ficha vista por un asistente: el bloque Equipo en solo lectura](../img/entrenador-ficha-asistente-desktop.png)
 
 ## La ficha de una invitación pendiente
 
@@ -131,6 +175,9 @@ desde su app.
   entrenador o al propietario.
 - **Soy asistente y no puedo archivar ni revocar.** Es normal: el asistente
   consulta la ficha de los clientes que le asignan, pero no cambia nada.
+- **No me sale el selector de entrenador.** Solo lo ve el propietario y solo si
+  hay dos o más entrenadores en la organización. Invita a otro desde
+  [Ajustes](ajustes.md).
 - **Veo «No encontramos esta página».** El cliente no existe o no está a tu
   cargo (por ejemplo, es de otro entrenador de la organización o de otra
   organización). Ver
