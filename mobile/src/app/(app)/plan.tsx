@@ -23,7 +23,7 @@ import {
   plannedKcal,
   planToday,
   sessionForDay,
-  sessionLabel,
+  sessionTitle,
   weekOverview,
   workoutMeta,
 } from '@/features/hoy/hoy';
@@ -238,8 +238,8 @@ export default function Hoy() {
             <View style={styles.workout}>
               <PhotoCard
                 imageUrl={session.exercises[0]?.exercise.image_url ?? null}
-                title={t('hoy.workoutTitle')}
-                chipLabel={sessionLabel(session.type)}
+                title={sessionTitle(session)}
+                chipLabel={t('hoy.workoutTitle')}
                 height={180}
               />
               <Text style={[styles.meta, { color: c.inkMuted }]}>
@@ -302,7 +302,9 @@ export default function Hoy() {
             <View style={styles.section}>
               <Text style={[styles.sectionTitle, { color: c.ink }]}>{t('hoy.dayTitle')}</Text>
               <View style={[styles.dayList, { backgroundColor: c.surface }]}>
-                {session && <DayStep label={t('hoy.workoutTitle')} done={workoutDone} />}
+                {session && (
+                  <DayStep label={t('hoy.workoutTitle')} detail={sessionTitle(session)} done={workoutDone} />
+                )}
                 {isRestDay && (
                   <View style={styles.step} accessible accessibilityLabel={t('hoy.restStep')}>
                     <Text style={[styles.stepLabel, { color: c.ink }]}>{t('hoy.restStep')}</Text>

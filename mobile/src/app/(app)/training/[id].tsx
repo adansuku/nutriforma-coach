@@ -8,6 +8,7 @@ import * as exercisesApi from '@/api/exercises';
 import * as plansApi from '@/api/plans';
 import * as substitutionsApi from '@/api/substitutions';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { CheckButton } from '@/components/ui/check-button';
 import { Chip } from '@/components/ui/chip';
 import { PhotoCard } from '@/components/ui/photo-card';
@@ -22,8 +23,9 @@ import {
 import { useInFlight } from '@/features/plan/use-in-flight';
 import { EXERCISE_REASONS } from '@/features/plan/substitution-reasons';
 import { equipmentLabel, intensityLabel } from '@/features/plan/labels';
+import { SessionGuide } from '@/features/plan/session-guide';
 import { Alternative, SubstitutionSheet } from '@/features/plan/substitution-sheet';
-import { sessionLabel, workoutMeta } from '@/features/hoy/hoy';
+import { sessionTitle } from '@/features/hoy/hoy';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
@@ -103,6 +105,20 @@ export default function TrainingDetail() {
   const upcoming = pending[1] ?? null;
   const sessionDone = isDone(session);
   const sessionKey = session ? `session:${session.id}` : '';
+  const guide = session?.guide ?? null;
+  const notes = session?.notes?.trim() || null;
+  // Only tiles with data: an unknown value is left out, never painted as «—».
+  const metrics = [
+    session?.duration_minutes != null
+      ? { label: t('training.duration'), value: t('training.minutes', { minutes: session.duration_minutes }) }
+      : null,
+    guide
+      ? { label: t('training.intensity'), value: `${guide.intensity.label} · ${guide.intensity.zone}` }
+      : averageRpe !== null
+        ? { label: t('training.intensity'), value: intensityLabel(averageRpe) }
+        : null,
+    equipment ? { label: t('training.material'), value: equipmentLabel(equipment) } : null,
+  ].filter((metric) => metric !== null);
 
   // Optimistic: the check flips at once and the API answer (exercise and
   // session state) replaces the guess; on failure only this exercise rolls
@@ -232,32 +248,28 @@ export default function TrainingDetail() {
           <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
             <PhotoCard
               imageUrl={exercises[0]?.exercise.image_url ?? null}
-              title={sessionLabel(session.type)}
+              title={sessionTitle(session)}
               height={180}
             />
-            {session.duration_minutes != null ? (
-              <Text style={[styles.muted, { color: c.inkMuted }]}>
-                {workoutMeta(session.duration_minutes, exercises.length)}
-              </Text>
+
+            {metrics.length > 0 ? (
+              <View style={styles.metrics}>
+                {metrics.map((metric) => (
+                  <View key={metric.label} style={[styles.metric, { backgroundColor: c.surface }]} accessible>
+                    <Text style={[styles.metricLabel, { color: c.inkMuted }]}>{metric.label}</Text>
+                    <Text style={[styles.metricValue, { color: c.ink }]}>{metric.value}</Text>
+                  </View>
+                ))}
+              </View>
             ) : null}
 
-            <View style={styles.metrics}>
-              {[
-                {
-                  label: t('training.duration'),
-                  value: session.duration_minutes != null
-                    ? t('training.minutes', { minutes: session.duration_minutes })
-                    : t('common.unknown'),
-                },
-                { label: t('training.intensity'), value: intensityLabel(averageRpe) },
-                { label: t('training.material'), value: equipmentLabel(equipment) },
-              ].map((metric) => (
-                <View key={metric.label} style={[styles.metric, { backgroundColor: c.surface }]}>
-                  <Text style={[styles.metricLabel, { color: c.inkMuted }]}>{metric.label}</Text>
-                  <Text style={[styles.metricValue, { color: c.ink }]}>{metric.value}</Text>
-                </View>
-              ))}
-            </View>
+            {guide ? <SessionGuide guide={guide} /> : null}
+
+            {notes ? (
+              <Card title={t('training.notes')}>
+                <Text style={[styles.body, { color: c.inkMuted }]}>{notes}</Text>
+              </Card>
+            ) : null}
 
             {exercises.length > 0 ? (
               <View
@@ -286,9 +298,9 @@ export default function TrainingDetail() {
                 ))}
                 <Text style={[styles.tip, { color: c.inkMuted }]}>{t('training.tip')}</Text>
               </View>
-            ) : (
+            ) : !guide && !notes ? (
               <Text style={[styles.body, { color: c.inkMuted }]}>{t('training.noExercises')}</Text>
-            )}
+            ) : null}
           </ScrollView>
 
           {/* Sticky footer: the next action stays in reach while the list scrolls. */}

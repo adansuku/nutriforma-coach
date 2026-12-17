@@ -239,6 +239,11 @@ export function sessionLabel(type: string): string {
   return t(SESSION_KEYS[type] ?? 'session.other');
 }
 
+/** The session's own name; its type in words when it has none. */
+export function sessionTitle(session: Pick<TrainingSession, 'name' | 'type'>): string {
+  return session.name?.trim() || sessionLabel(session.type);
+}
+
 export function workoutMeta(minutes: number, exercises: number): string {
   // Run sessions have no exercises; only the duration applies.
   if (exercises === 0) return t('hoy.workoutDuration', { minutes });

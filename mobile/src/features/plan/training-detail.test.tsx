@@ -89,7 +89,10 @@ describe('Training detail', () => {
     render(<TrainingDetail />);
 
     expect(await screen.findByText('Fuerza')).toBeOnTheScreen();
-    expect(screen.getByText('45 min · 2 ejercicios')).toBeOnTheScreen();
+    expect(screen.getByText('45 min')).toBeOnTheScreen();
+    expect(screen.queryByText('45 min · 2 ejercicios')).toBeNull();
+    expect(screen.queryByText('Qué hacer')).toBeNull();
+    expect(screen.queryByText('Notas')).toBeNull();
     expect(screen.getByText('Moderada')).toBeOnTheScreen();
     expect(screen.getByText('Gimnasio')).toBeOnTheScreen();
     expect(screen.getByText('Sentadilla')).toBeOnTheScreen();
@@ -117,19 +120,87 @@ describe('Training detail', () => {
     expect(mockSubstitute).toHaveBeenCalledTimes(1);
   });
 
-  it('shows a run session without inventing intensity or material', async () => {
+  it('shows no empty tile for a run session without data', async () => {
     mockGetTrainingPlan.mockResolvedValue({
       ...plan,
-      sessions: [{ id: 's1', day: 1, type: 'run', duration_minutes: null, exercises: [] }],
+      sessions: [{ id: 's1', day: 1, type: 'run', duration_minutes: null, exercises: [], guide: null }],
     });
 
     render(<TrainingDetail />);
 
     expect(await screen.findByText('Carrera')).toBeOnTheScreen();
     expect(screen.getByText('Sesión continua, sin ejercicios pautados.')).toBeOnTheScreen();
-    expect(screen.queryByText('Suave')).toBeNull();
-    expect(screen.queryByText('0 min')).toBeNull();
-    expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(3);
+    for (const label of ['Duración', 'Intensidad', 'Material', '—', '0 min']) {
+      expect(screen.queryByText(label)).toBeNull();
+    }
+  });
+
+  describe('run session guide (NUTRI-107)', () => {
+    const guide = {
+      kind: 'quality',
+      provisional: true,
+      summary: 'Series para ganar ritmo.',
+      intensity: { label: 'Alta', zone: 'Z4', rpe_min: 7, rpe_max: 8, description: 'Te cuesta hablar.' },
+      blocks: [
+        { key: 'warmup', title: 'Calentamiento', minutes: 15, description: 'Trote suave.' },
+        { key: 'main', title: 'Parte principal', minutes: 35, description: '6 series de 3 min.' },
+        { key: 'cooldown', title: 'Vuelta a la calma', minutes: 10, description: 'Trote muy suave.' },
+      ],
+    };
+    const run = { id: 's1', day: 1, type: 'run_quality', duration_minutes: 60, exercises: [], guide };
+    const load = (changes: object = {}) =>
+      mockGetTrainingPlan.mockResolvedValue({ ...plan, sessions: [{ ...run, ...changes }] });
+
+    it('explains the intensity and lists the three blocks in order', async () => {
+      load();
+
+      render(<TrainingDetail />);
+
+      expect(await screen.findByText('Series para ganar ritmo.')).toBeOnTheScreen();
+      expect(screen.getByText('Carrera de calidad')).toBeOnTheScreen();
+      expect(screen.getByText('Alta · Z4')).toBeOnTheScreen();
+      expect(screen.getByText('Z4 · esfuerzo 7-8 de 10')).toBeOnTheScreen();
+      expect(screen.getByText('Te cuesta hablar.')).toBeOnTheScreen();
+      expect(
+        screen.getAllByText(/^(Calentamiento|Parte principal|Vuelta a la calma)$/).map((node) => node.props.children),
+      ).toEqual(['Calentamiento', 'Parte principal', 'Vuelta a la calma']);
+      for (const text of ['15 min', '35 min', '10 min', '6 series de 3 min.']) {
+        expect(screen.getByText(text)).toBeOnTheScreen();
+      }
+      // The duration appears once, in its tile.
+      expect(screen.getAllByText('60 min')).toHaveLength(1);
+      expect(screen.queryByText('Material')).toBeNull();
+      expect(screen.queryByText('—')).toBeNull();
+      expect(screen.queryByText('Sesión continua, sin ejercicios pautados.')).toBeNull();
+    });
+
+    it('writes a single effort value when both ends match', async () => {
+      load({ guide: { ...guide, intensity: { ...guide.intensity, rpe_min: 7, rpe_max: 7 } } });
+
+      render(<TrainingDetail />);
+
+      expect(await screen.findByText('Z4 · esfuerzo 7 de 10')).toBeOnTheScreen();
+    });
+
+    it('uses the session name as the title and shows its notes', async () => {
+      load({ name: 'Series en cuesta', notes: 'Busca una pendiente suave.' });
+
+      render(<TrainingDetail />);
+
+      expect(await screen.findByText('Series en cuesta')).toBeOnTheScreen();
+      expect(screen.queryByText('Carrera de calidad')).toBeNull();
+      expect(screen.getByText('Busca una pendiente suave.')).toBeOnTheScreen();
+    });
+
+    it('shows the notes instead of the empty message when there is no guide', async () => {
+      load({ guide: null, notes: 'Rodaje por el parque.' });
+
+      render(<TrainingDetail />);
+
+      expect(await screen.findByText('Rodaje por el parque.')).toBeOnTheScreen();
+      expect(screen.queryByText('Sesión continua, sin ejercicios pautados.')).toBeNull();
+      expect(screen.queryByText('Intensidad')).toBeNull();
+    });
   });
 
   describe('marking as done (NUTRI-024)', () => {
