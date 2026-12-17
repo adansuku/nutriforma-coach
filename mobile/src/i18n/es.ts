@@ -117,7 +117,7 @@ export const es = {
   'onboarding.sportRetry': 'Reintentar',
   'onboarding.sportCurrent': 'Tu deporte actual',
   'onboarding.sportGeneralPlanHint':
-    'Aún no generamos planes específicos de este deporte. Sin entrenador tendrás un plan general de fuerza; con entrenador, lo prepara él.',
+    'Aún no generamos planes específicos de este deporte. Sin entrenador tendrás un plan general de fuerza; si tienes entrenador, te lo preparará.',
   'onboarding.levelTitle': '¿Cuál es tu nivel?',
   'onboarding.daysTitle': '¿Cuántos días puedes entrenar?',
   'onboarding.daysLabel': 'Días por semana',
