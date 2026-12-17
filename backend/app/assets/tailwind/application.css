@@ -686,7 +686,7 @@ body {
 
 /* Calendar operations (NUTRI-053 T2): header actions, the week menu, the
    modal dialog (rises in over a dimmed backdrop), dialog forms and the
-   dry-run preview, the saved blocks side panel (a drawer below 1280 px),
+   dry-run preview, the saved blocks side panel (a drawer below 1536 px),
    the card move controls and the drag and drop highlight. Nothing moves
    under prefers-reduced-motion. */
 @layer components {
@@ -800,16 +800,16 @@ body {
   .calendar-history-item { @apply rounded-2xl px-3.5 py-3; background: var(--color-surface); }
   .calendar-history-undone { opacity: 0.6; }
 
-  /* Side panel: static column from 1280 px, a drawer from the right below. */
+  /* Side panel: static column from 1536 px, a drawer from the right below. */
   .calendar-aside-card {
     @apply bg-white rounded-[22px] p-4;
     border: 1px solid var(--color-border);
   }
-  @media (min-width: 1280px) {
+  @media (min-width: 1536px) {
     .calendar-aside { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; }
     .calendar-aside-backdrop { display: none !important; }
   }
-  @media (max-width: 1279.98px) {
+  @media (max-width: 1535.98px) {
     .calendar-aside {
       position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(380px, 92vw);
       overflow: auto; padding: 12px; background: var(--color-background);
@@ -826,7 +826,7 @@ body {
     transition: background-color 140ms ease, opacity 140ms ease;
   }
   .calendar-block-row:hover { background: var(--color-surface); }
-  @media (min-width: 1280px) { .calendar-block-row { cursor: grab; } }
+  @media (min-width: 1536px) { .calendar-block-row { cursor: grab; } }
   .calendar-block-icon { @apply grid place-items-center w-8 h-8 rounded-xl shrink-0; }
   .calendar-block-icon-training { background: var(--color-green-soft); color: var(--color-green-text); }
   .calendar-block-icon-nutrition { background: #fdf3dc; color: #8a5a06; }

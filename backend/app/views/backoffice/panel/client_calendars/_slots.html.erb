@@ -3,7 +3,7 @@
       :calendar_actions → header buttons: «Aplicar bloque», the week menu
                           («Duplicar semana», «Copiar semana a…», «Borrador
                           del motor»), «Deshacer» and «Bloques» (the side
-                          panel's drawer below 1280 px) for who may write;
+                          panel's drawer below 1536 px) for who may write;
                           «Historial» for every reader;
       :calendar_aside   → the saved blocks side panel (who may write). %>
 <% scope = "backoffice.panel.calendar.actions" %>
@@ -57,7 +57,7 @@
     <%= t("#{scope}.history") %>
   <% end %>
   <% if calendar_writable? %>
-    <button type="button" class="calendar-action xl:hidden" id="calendar-blocks-button" aria-controls="calendar-aside" aria-expanded="false"
+    <button type="button" class="calendar-action 2xl:hidden" id="calendar-blocks-button" aria-controls="calendar-aside" aria-expanded="false"
             data-calendar-drawer-target="button" data-action="calendar-drawer#open">
       <%= nav_icon(:blocks, classes: "w-4 h-4") %><%= t("#{scope}.blocks") %>
     </button>

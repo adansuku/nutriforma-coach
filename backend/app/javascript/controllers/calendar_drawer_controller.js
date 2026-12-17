@@ -1,9 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The saved blocks side panel as a drawer below 1280 px (NUTRI-053): the
+// The saved blocks side panel as a drawer below 1536 px (NUTRI-053): the
 // header's «Bloques» button opens it from the right over a backdrop;
 // Escape, the backdrop, its close button or picking «Aplicar» close it and
-// focus returns to the button. From 1280 px the panel is a static column
+// focus returns to the button. From 1536 px the panel is a static column
 // (CSS) and this does nothing visible.
 export default class extends Controller {
   static targets = ["panel", "backdrop", "button"]

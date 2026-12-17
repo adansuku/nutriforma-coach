@@ -1,12 +1,12 @@
 <%# The saved blocks side panel (NUTRI-053): search and kind chips (the
     kinds of the calendar's filter) swap only the list's Turbo Frame
-    `calendar_blocks`. Static from 1280 px; below, a drawer opened by
+    `calendar_blocks`. Static from 1536 px; below, a drawer opened by
     «Bloques» (calendar_drawer_controller). %>
 <% scope = "backoffice.panel.calendar.blocks_panel" %>
 <div class="calendar-aside-card">
   <header class="flex items-center justify-between gap-2 mb-3">
     <h2 class="text-[17px] font-extrabold tracking-tight" id="calendar-blocks-title" tabindex="-1"><%= t("#{scope}.title") %></h2>
-    <button type="button" class="block-icon-button xl:hidden" data-action="calendar-drawer#close"
+    <button type="button" class="block-icon-button 2xl:hidden" data-action="calendar-drawer#close"
             title="<%= t("#{scope}.close") %>" aria-label="<%= t("#{scope}.close") %>"><%= block_icon(:close, classes: "w-[18px] h-[18px]") %></button>
   </header>
   <%= form_with url: blocks_backoffice_panel_client_calendar_path(coach_client), method: :get, role: "search", id: "calendar-blocks-search",
@@ -30,8 +30,8 @@
     </fieldset>
     <button type="submit" data-filter-form-target="button" class="chip chip-sm mt-2 border-0"><%= t("#{scope}.search_submit") %></button>
   <% end %>
-  <p class="text-[12px] mt-3 mb-2 hidden xl:block" style="color: var(--color-ink-muted)"><%= t("#{scope}.drag_hint") %></p>
-  <%= turbo_frame_tag "calendar_blocks", class: "clients-frame block mt-2 xl:mt-0" do %>
+  <p class="text-[12px] mt-3 mb-2 hidden 2xl:block" style="color: var(--color-ink-muted)"><%= t("#{scope}.drag_hint") %></p>
+  <%= turbo_frame_tag "calendar_blocks", class: "clients-frame block mt-2 2xl:mt-0" do %>
     <%= render "backoffice/panel/client_calendars/blocks_list", blocks: @side_blocks, query: "" %>
   <% end %>
 </div>

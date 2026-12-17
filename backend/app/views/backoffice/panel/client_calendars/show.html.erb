@@ -1,7 +1,7 @@
 <%# A client's calendar (NUTRI-053): header, toolbar and the week or month
     grid. The header actions and the side panel are content_for slots
     (see _slots), left out while empty. The page wrapper holds the drag and
-    drop (calendar-dnd) and the side panel drawer below 1280 px
+    drop (calendar-dnd) and the side panel drawer below 1536 px
     (calendar-drawer); the <dialog> hosts apply / copy / previews / history. %>
 <% name = panel_client_name(coach_client) %>
 <% scope = "backoffice.panel.calendar" %>
@@ -28,7 +28,7 @@
 
 <%= render "backoffice/panel/client_calendars/toolbar" %>
 
-<div class="<%= 'xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-6 items-start' if content_for?(:calendar_aside) %>">
+<div class="<%= '2xl:grid 2xl:grid-cols-[minmax(0,1fr)_300px] 2xl:gap-6 items-start' if content_for?(:calendar_aside) %>">
   <div id="calendar-main" class="min-w-0" data-calendar-writable="<%= calendar_writable? %>"
        data-calendar-view="<%= @range.view %>" data-calendar-from="<%= @range.from.iso8601 %>"
        data-calendar-to="<%= @range.to.iso8601 %>">
