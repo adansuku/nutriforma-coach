@@ -73,6 +73,16 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      sábado), y el programa «Bloque 4 semanas», que repite esa semana ×4.
      Si se cambia su contenido en `seed.mjs`, hay que borrar el bloque en la
      web para que el seed lo vuelva a crear.
+   - Recetas y bloques de dieta de Marta Vidal (NUTRI-052), con
+     `POST /v1/organizations/:id/library/recipes` y `…/blocks`, igual que los
+     de entreno (se buscan por nombre): la receta propia «Avena nocturna con
+     kéfir y arándanos», hecha con alimentos del catálogo y etiquetada como
+     desayuno (sin foto: la lista enseña sus iniciales); la comida «Desayuno
+     de tirada larga»; los días «Día de entreno» (cuatro franjas, objetivo de
+     2 000 kcal y 140 g de proteína: se queda corto, así que se ven los avisos
+     «Cerca» y «Lejos») y «Día de descanso», y la semana «Semana de dieta
+     base» (entreno de lunes a viernes, descanso el fin de semana). La captura
+     de solo lectura abre la receta global «Pollo con arroz y brócoli».
    - Panel del entrenador en `/admin` (NUTRI-073): las capturas `entrenador-*`
      entran como Marta Vidal (o Diego Santos, la vista del asistente) por la
      misma página de acceso que el staff. El selector de organización no se
@@ -107,7 +117,7 @@ Añade una entrada a `screens.json`:
 |---|---|
 | `name` | kebab-case, único. La imagen se llama `<name>-<viewport>.png` |
 | `app` | `client` (web de Expo) o `staff` (web `/admin`: panel del staff y panel del entrenador, NUTRI-073) |
-| `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}`, `{clientInvitationCode}`, `{coachedClientLinkId}` (vínculo de Javier Torres), `{invitedClientLinkId}` (invitación a Laura Martín), `{sessionBlockId}` («Fuerza A»), `{weekBlockId}` («Semana base») y `{programBlockId}` («Bloque 4 semanas») de `.state.json` |
+| `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}`, `{clientInvitationCode}`, `{coachedClientLinkId}` (vínculo de Javier Torres), `{invitedClientLinkId}` (invitación a Laura Martín), `{sessionBlockId}` («Fuerza A»), `{weekBlockId}` («Semana base»), `{programBlockId}` («Bloque 4 semanas»), `{ownRecipeId}` (receta propia), `{globalRecipeId}` (receta de Nutriforma), `{mealBlockId}` («Desayuno de tirada larga»), `{dayBlockId}` («Día de entreno») y `{nutritionWeekBlockId}` («Semana de dieta base») de `.state.json` |
 | `account` | `client`: `athlete` (por defecto), `newcomer`, `coached` (cliente con entrenador) o `anonymous`. `staff`: `admin` (por defecto), `coach` (Marta Vidal, propietaria: entra al panel del entrenador `/admin/panel`), `assistant` (Diego Santos, asistente de la misma organización) o `anonymous`. Todas entran por el formulario real de `/admin/sign_in` |
 | `viewports` | `["desktop", "mobile"]` por defecto |
 | `clicks` | textos que se pulsan en orden antes de capturar, con coincidencia exacta, para llegar a un paso interior (opcional). Ej.: `["Siguiente", "Alta", "Siguiente"]`. Para un botón solo con icono, `{ "label": "Abrir menú" }` lo busca por su nombre accesible (`aria-label`) |

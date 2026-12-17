@@ -145,8 +145,18 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
   nivel, origen, estado y favoritos; foto o iniciales; crear y editar
   ejercicios propios (métricas según el deporte, imagen por URL); lo global se
   abre en solo lectura con «Duplicar para editar»; borrar lo propio (si está en
-  uso, aviso). Pendiente: recetas y alimentos en el panel (NUTRI-052) y la
-  subida de imágenes (NUTRI-058).
+  uso, aviso). Hecho en NUTRI-052: la biblioteca de **recetas** en el panel
+  (`/admin/panel/library/recipes`, pestaña junto a Ejercicios): buscador y
+  filtros por dieta, sin alérgenos, kcal mínimas y máximas, proteína mínima por
+  ración, franja, origen, estado y favoritos; foto o iniciales; recetas propias
+  hechas con alimentos (buscador de alimentos: `/` lo abre, Intro añade el
+  primero) con los macros por ración calculados al guardar; lo global en solo
+  lectura con «Duplicar para editar»; borrar lo propio (si está en uso, aviso);
+  el asistente solo en borrador. Default elegido: la **franja** de una receta
+  son las etiquetas `breakfast`/`lunch`/`dinner`/`snack` (`Recipe::MEAL_TAGS`,
+  sin migración) y una receta sin ninguna encaja en todas las franjas (filtro
+  `meal_type` también en la API §11). Pendiente: crear alimentos propios desde
+  el panel (la API ya lo permite) y la subida de imágenes (NUTRI-058).
 - **Deportes**: tabla `sports` (clave, nombre i18n, tipos de sesión, métricas). Las
   columnas `sport` actuales siguen siendo strings y se validan contra esa tabla.
   Hecho en NUTRI-049: el motor solo genera entreno para los deportes
@@ -195,7 +205,7 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     fila con su `meal_type`), no un compuesto de bloques `meal`: guardar el día
     de un cliente no crea un bloque por comida, y las comidas del día salen de
     agrupar las recetas por tipo. Un bloque `meal` es una comida suelta
-    reutilizable; meterla en un día será copiar sus recetas (editor, NUTRI-052).
+    reutilizable; meterla en un día copia sus recetas (editor, NUTRI-052).
     La semana de nutrición sí es compuesta: días en los días 0–6, como mucho
     uno por día.
   - Los **totales se calculan al leer y nunca se guardan**: los macros de una
@@ -223,9 +233,32 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
   `version`: si otro lo guardó antes, aviso y «Recargar» sin perder el
   borrador. El asistente solo trabaja en borrador. Defaults elegidos: reordenar
   con botones y teclado, sin arrastrar; la duración se edita en minutos, o en
-  segundos en los deportes con `work_seconds`. Pendiente: el editor de bloques
-  de dieta (NUTRI-052), favoritos sobre bloques y aplicar bloques desde el
-  calendario del panel (NUTRI-053).
+  segundos en los deportes con `work_seconds`. Hecho en NUTRI-052: los editores
+  de bloques de **dieta** en el mismo panel (lista con dos grupos de pestañas,
+  Entreno y Dieta, y en los de dieta kcal, macros, etiquetas de dieta y
+  alérgenos): comida (con franja opcional para toda la comida), día por las 4
+  franjas de `Meal::TYPES` con su hora, raciones de 0,25 en 0,25 y «Añadir
+  comida guardada», y semana de 7 días con varios días marcados a la vez.
+  Totales en vivo por fila, franja y día, barra de macros, objetivo y
+  desviación, y «Escalar a objetivo». Defaults elegidos:
+  - El **objetivo** se guarda en el bloque (`blocks.target` jsonb, aditivo:
+    `{ kcal, protein, carbs, fat }`, todo opcional; solo tipos de dieta; en una
+    semana es por día y se compara con la media diaria). Así un «día tipo de
+    2 400 kcal» conserva su objetivo al recargar. Escalar fija `target.kcal` y
+    escala los objetivos de macros por el mismo factor. Objetivos por cliente:
+    fuera (los bloques no son de un cliente).
+  - Los **totales en vivo los calcula el servidor**: el editor envía el
+    formulario a un endpoint de vista previa ~300 ms después de cada cambio
+    (`Blocks::DraftNutrition`, mismo cálculo que `Blocks::NutritionQuery`), sin
+    sumar macros en el navegador. «Incompleto» si una receta no tiene kcal.
+  - **Desviación**: «En objetivo» hasta ±5 %, «Cerca» hasta ±10 %, «Lejos» más
+    allá. Bandas **provisionales**, pendientes del socio experto.
+  - **Escalar** solo un bloque guardado y sin cambios pendientes (el botón se
+    desactiva), en copia por defecto o en el propio bloque.
+  - «Añadir comida guardada» **copia** las recetas de la comida en la franja
+    (no la referencia); en la semana, marcar un día ocupado lo sustituye.
+  Pendiente: favoritos sobre bloques y aplicar bloques desde el calendario del
+  panel (NUTRI-053).
 - **Aplicar un bloque** copia su contenido al plan del cliente en fechas concretas,
   como instantánea con traza (`source_block_id`). Editar el plan del cliente no toca
   la plantilla, y editar la plantilla no cambia los planes ya asignados. Hay una

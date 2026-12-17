@@ -165,7 +165,13 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   `allergens` + row `totals`) and `meals` (`[{ meal_type, time,
   recipe_row_ids, totals }]`), or `slots` with child summary;
   `items_count` precomputed by `BlocksQuery.items_counts`, nutrition by
-  `Blocks::NutritionQuery`, so the serializer never queries)
+  `Blocks::NutritionQuery`, so the serializer never queries). NUTRI-052:
+  nullable `blocks.target` jsonb (`{ kcal, protein, carbs, fat }`, each
+  optional; normalized/validated by `Nutrition::BlockTarget` in the model;
+  nutrition kinds only, training → 422 `not_supported`; `PATCH` without
+  `target` keeps it, `null`/`{}` clears it); summary/detail return it,
+  `DuplicateBlock` copies it, `ScaleBlock` sets `target.kcal` and scales the
+  macro targets (`BlockTarget.scale`)
 - Client calendar (NUTRI-048, contract `docs/03-api/contrato-api.md` §13):
   `/v1/organizations/:organization_id/clients/:client_id/calendar`
   (`client_id` = coach link id) — `GET` (`from`/`to`, default current ISO
@@ -270,22 +276,41 @@ destroy via `Library::DestroyItem` (in use → alert), `duplicate`
 (`Library::DuplicateItem` → edit of the draft copy), `favorite` PUT/DELETE
 (`Library::Favorites`, turbo_stream); edit of a global item → `read_only`
 view (403);
-authorized with `LibraryItemPolicy` contexts), `blocks` (NUTRI-051,
-training kinds only: index per `?kind=` + search, new/create/edit/update →
+authorized with `LibraryItemPolicy` contexts), `library_recipes` (NUTRI-052,
+`/admin/panel/library/recipes`, same shape as `library_exercises` over
+`Library::RecipesQuery`: diet tags, `exclude_allergens`, kcal min/max,
+protein min, `meal_type`, origin, status, favourites; ingredient rows →
+`Library::SaveItem` `ingredients:` (macros computed on save); global →
+`read_only` 403 view with «Duplicar para editar»; in use → alert) and
+`recipe_food_pickers` (`library/recipes/picker/foods`, `Library::FoodsQuery`,
+max 30), `blocks` (NUTRI-051 training kinds; NUTRI-052 all six kinds, list
+grouped Entreno/Dieta with kcal/macros/diet chips: index per `?kind=` + search, new/create/edit/update →
 one `Blocks::SaveBlock` call with the whole form (rows replaced, `version` →
 `Blocks::StaleVersion` re-renders 409 with the draft; 422 re-renders the
 submitted rows), destroy (in use → alert), `duplicate` (`Blocks::DuplicateBlock`
 → the copy's editor); form parsing in the
 `Backoffice::Panel::BlockEditorForm` concern) and `block_pickers`
 (`blocks/picker/exercises|blocks`, Turbo Frame `block_picker_results`, max 30,
-each result carries its editor row in a `<template>`); and
+each result carries its editor row in a `<template>`; NUTRI-052:
+`blocks/picker/recipes` (q + `meal_type`) and `blocks` with `parent_kind`
+`nutrition_day` → saved meals (rows copied into the franja) /
+`nutrition_week` → saved days). NUTRI-052 also: `POST
+blocks/nutrition_preview` (the editor form → Turbo Stream replacing the
+totals panels from `Blocks::DraftNutrition`; the edit page renders the same
+partials; no writes) and `POST blocks/:id/scale` (meal/day,
+`Blocks::ScaleBlock`, copy → its editor, in place → `version`/409; scale
+failure → alert); and
 `calendar|messages|ai` → `coming_soon#show`. One `backoffice`
 layout for both areas (`backoffice_area` :staff/:coach): ≥1024 px sidebar
 with labels, 768–1023 icons only, <768 top bar + dropdown. Stimulus via
 importmap (`menu`, `auto_submit`, `filter_form`, `clipboard`; NUTRI-051:
 `hotkey` (`/` focuses a search), `block_editor` (rows in the DOM as hidden
 inputs: picker, several days at once, «Repetir ×N», Alt+↑/↓, ⌘/Ctrl+S,
-unsaved-changes guard), `library_metrics`, `library_image_preview`). Texts under
+unsaved-changes guard), `library_metrics`, `library_image_preview`;
+NUTRI-052: `nutrition_preview` (debounced ~300 ms POST of the editor form;
+`block_editor` disables «Escalar» while dirty), `recipe_ingredients` (food
+picker: `/` opens, Enter adds the first, Esc closes; rows add/remove/
+reorder)). Texts under
 `backoffice.panel.*` (library and blocks in their own
 `config/locales/panel_library.*.yml` and `panel_blocks.*.yml`).
 
@@ -517,6 +542,10 @@ unsaved-changes guard), `library_metrics`, `library_image_preview`). Texts under
   kcal ≤ 0 → `NoKcal`), `Nutrition::BlockDiet` (`diet_tags` = each of
   `Profile::DIET_PREFS` every recipe satisfies via `Rules::RecipeFilter`,
   `allergens` = sorted union). Totals are computed on read, never stored.
+  NUTRI-052: `Nutrition::BlockTarget` (`normalize`/`errors`/`scale`; kcal
+  100..10_000 integer, grams 0..1_000 one decimal) and
+  `Nutrition::TargetDeviation` (`{ key => { actual, target, diff, percent,
+  level } }`, level ok ≤ 5 % / warn ≤ 10 % / off — provisional bands).
   Services: `Blocks::ReplaceRecipes` (array order → `position`, missing
   servings → 1, recipes in `Recipe.library_for(org)`), `Blocks::SaveBlock`
   (all kinds; `check_rows_fit_kind`), `Blocks::DuplicateBlock` (copies
@@ -556,7 +585,10 @@ unsaved-changes guard), `library_metrics`, `library_image_preview`). Texts under
   `BackofficeSearchQuery`, `DayIntakeQuery` (NUTRI-024 — consumed vs target
   per plan day from the **current** recipe of marked meals × servings),
   `Library::ItemsQuery` + `Library::ExercisesQuery/RecipesQuery/FoodsQuery`
-  (NUTRI-045, org library filters), `Library::SearchFilters` (shared
+  (NUTRI-045, org library filters; NUTRI-052: `RecipesQuery` `meal_type` =
+  recipes tagged with it **or with no `Recipe::MEAL_TAGS` tag**, unknown →
+  none; `Recipe::MEAL_TAGS` = `Meal::TYPES` join `Recipe::TAGS`),
+  `Library::SearchFilters` (shared
   `by_name` unaccent / `list` / `contains_all` helpers), `BlocksQuery`
   (NUTRI-046, org block filters + `items_counts`), `Blocks::TreeQuery`,
   `Blocks::AncestryQuery`, `Blocks::SessionsInReachQuery` (plan sessions of
@@ -565,6 +597,11 @@ unsaved-changes guard), `library_metrics`, `library_image_preview`). Texts under
   same clients), `Blocks::NutritionQuery` (NUTRI-047, batched: weeks' day
   slots + recipe rows + recipes with allergens in three queries whatever the
   number of blocks → `summaries`, `rows(id)`, `totals(id)`),
+  `Blocks::DraftNutrition` (NUTRI-052, totals of an unsaved meal/day/week
+  from editor rows via `Blocks::DraftInput`, same row mapping as
+  `NutritionQuery` so draft == saved; out-of-reach recipes/days ignored;
+  `for_block(block)`; `deviation` vs the target, of the totals or the week's
+  daily average),
   `ClientCalendarQuery` (NUTRI-048, a client's dated sessions/meals between
   two dates + completed ids + `undo_available?`)
 
@@ -622,4 +659,4 @@ unsaved-changes guard), `library_metrics`, `library_image_preview`). Texts under
 - R11 reads `Injury` (profile-level, structured `area`), not `Checkin.discomfort`
   (unused free-text field) — see `context/decisions/data-define-shared-factory-for-defaults.md`.
 
-## Last update: 2026-12-17 — NUTRI-051 (coach panel: exercise library and training block editors in `/admin/panel`, no API change)
+## Last update: 2026-12-17 — NUTRI-052 (coach panel: recipe library and nutrition block editors with live totals; API: blocks `target`, recipes `meal_type`)
