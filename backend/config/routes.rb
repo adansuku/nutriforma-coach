@@ -85,6 +85,8 @@ Rails.application.routes.draw do
     resources :organizations, only: %i[index show update] do
       resources :memberships, only: %i[index update destroy]
       resources :invitations, only: %i[index create destroy], controller: "organization_invitations"
+      # The coach's home (NUTRI-050)
+      resource :dashboard, only: :show, controller: "organization_dashboards"
       # Coach <-> client links (NUTRI-044)
       resources :clients, only: %i[index show create update], controller: "organization_clients" do
         member do
@@ -92,6 +94,8 @@ Rails.application.routes.draw do
           put "assistants/:user_id", action: :add_assistant, as: :assistant
           delete "assistants/:user_id", action: :remove_assistant
         end
+        # The client's file for the coach (NUTRI-050)
+        resource :overview, only: :show, controller: "client_overviews"
         # The client's calendar: apply blocks, copy, move, undo… (NUTRI-048)
         resource :calendar, only: :show, controller: "client_calendars" do
           post :apply

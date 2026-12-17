@@ -3,7 +3,9 @@
 require "rails_helper"
 
 # CoachClientPolicy applies the matrix cells view_clients, invite_clients,
-# assign_plans and reassign_clients to the client's reach (NUTRI-044).
+# assign_plans and reassign_clients to the client's reach (NUTRI-044), and
+# view_client_data for the client's file (NUTRI-050; the assistant's
+# :read_only cell reaches the assigned clients, like :assigned).
 RSpec.describe CoachClientPolicy do
   let(:organization) { create(:organization) }
   let(:owner) { member("owner") }
@@ -46,12 +48,12 @@ RSpec.describe CoachClientPolicy do
   end
 
   describe "member actions" do
-    actions = %i[show? update? archive? manage_assistants? reassign?]
+    actions = %i[show? update? archive? manage_assistants? reassign? overview?]
 
     {
-      owner: { own: [ true, true, true, true, true ], others: [ true, true, true, true, true ] },
-      coach: { own: [ true, true, true, true, false ], others: [ false, false, false, false, false ] },
-      assistant: { own: [ true, false, false, false, false ], others: [ false, false, false, false, false ] }
+      owner: { own: [ true, true, true, true, true, true ], others: [ true, true, true, true, true, true ] },
+      coach: { own: [ true, true, true, true, false, true ], others: [ false, false, false, false, false, false ] },
+      assistant: { own: [ true, false, false, false, false, true ], others: [ false, false, false, false, false, false ] }
     }.each do |role, by_target|
       by_target.each do |target, results|
         actions.zip(results).each do |action, allowed|
@@ -67,6 +69,13 @@ RSpec.describe CoachClientPolicy do
       outsider = create(:membership, :owner).user
 
       actions.each { |action| expect(policy(outsider, own_client).public_send(action)).to be(false) }
+    end
+  end
+
+  describe "overview? for a client without assistants" do
+    it "denies an assistant (read_only reaches only assigned clients) and the client themself" do
+      expect(policy(assistant, others_client).overview?).to be(false)
+      expect(policy(own_client.client, own_client).overview?).to be(false)
     end
   end
 
