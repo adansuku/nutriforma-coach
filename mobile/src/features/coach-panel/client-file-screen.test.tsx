@@ -218,6 +218,17 @@ describe('coach panel client file', () => {
     expect(mockArchive).toHaveBeenCalledWith('o1', 'cc1');
   });
 
+  it('shows the invitation code to assistants but not the revoke action', async () => {
+    mockRole = 'assistant';
+    mockOverview.mockResolvedValue(invitedOverview);
+
+    render(<PanelClient />);
+
+    expect(await screen.findByText('Invitación pendiente')).toBeOnTheScreen();
+    expect(screen.getByText('K7PX9QAM')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Revocar invitación' })).toBeNull();
+  });
+
   it('flags an expired invitation', async () => {
     mockOverview.mockResolvedValue({ ...invitedOverview, client: { ...invitedOverview.client, expired: true } });
 

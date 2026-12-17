@@ -213,6 +213,16 @@ describe('coach panel «Clientes»', () => {
     expect(screen.getAllByRole('button', { name: 'Invitar cliente' }).length).toBeGreaterThan(0);
   });
 
+  it('shows the empty state without the invite call to action to assistants', async () => {
+    mockRole = 'assistant';
+    mockList.mockResolvedValue([]);
+
+    render(<PanelClients />);
+
+    expect(await screen.findByText('Aún no tienes clientes')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Invitar cliente' })).toBeNull();
+  });
+
   it('shows an error with retry', async () => {
     mockList.mockRejectedValueOnce(new Error('offline'));
 

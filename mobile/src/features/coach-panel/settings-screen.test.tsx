@@ -152,8 +152,8 @@ describe('coach panel «Ajustes»', () => {
     expect(await screen.findByText('El email ya es de un miembro')).toBeOnTheScreen();
   });
 
-  it('is read-only for non-owners', async () => {
-    mockRole = 'coach';
+  it.each(['coach', 'assistant'])('is read-only for the %s role', async (role) => {
+    mockRole = role;
 
     render(<PanelSettings />);
 
@@ -163,6 +163,8 @@ describe('coach panel «Ajustes»', () => {
     expect(screen.queryByRole('button', { name: 'Quitar' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Crear invitación' })).toBeNull();
     expect(screen.queryByText('Invitaciones pendientes')).toBeNull();
+    // No role chips (owner-only role changes and member invitations).
+    expect(screen.queryByRole('button', { name: 'Asistente' })).toBeNull();
     expect(screen.getByText('Propietario')).toBeOnTheScreen();
   });
 

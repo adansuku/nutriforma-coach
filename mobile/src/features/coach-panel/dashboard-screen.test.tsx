@@ -98,6 +98,22 @@ describe('coach panel «Inicio»', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/panel/clients');
   });
 
+  it('does not ask an assistant to invite when there are no clients', async () => {
+    mockMemberships = [{ ...owner[0], role: 'assistant' }];
+    mockGetDashboard.mockResolvedValue({
+      organization_id: 'o1',
+      counts: { active_clients: 0, invited_clients: 0 },
+      pending_checkins: [],
+      skipped_sessions: [],
+      alerts: [],
+    });
+
+    render(<PanelHome />);
+
+    expect(await screen.findByText('Aún no tienes clientes asignados. Aparecerán aquí cuando te asignen alguno.')).toBeOnTheScreen();
+    expect(screen.queryByText(/Invita a tu primer cliente/)).toBeNull();
+  });
+
   it('shows an error with retry when loading fails', async () => {
     mockGetDashboard.mockRejectedValueOnce(new Error('offline')).mockResolvedValue(dashboard);
 

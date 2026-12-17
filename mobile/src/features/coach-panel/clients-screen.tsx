@@ -114,7 +114,7 @@ export function ClientsScreen() {
         ) : null
       ) : total === 0 ? (
         <Card title={t('panel.clients.emptyTitle')}>
-          <Text style={[Type.body, { color: c.inkMuted }]}>{t('panel.clients.emptyBody')}</Text>
+          <Text style={[Type.body, { color: c.inkMuted }]}>{canInvite ? t('panel.clients.emptyBody') : t('panel.home.emptyBodyAssigned')}</Text>
           {canInvite ? (
             <View style={styles.inline}>
               <Button label={t('panel.clients.invite')} onPress={openInvite} />

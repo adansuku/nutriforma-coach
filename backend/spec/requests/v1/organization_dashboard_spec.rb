@@ -45,6 +45,14 @@ RSpec.describe "V1 organization dashboard", type: :request do
         expect(response).to have_http_status(:not_found)
       end
     end
+
+    # Athletes are never members (Membership::ROLES), so the matrix row
+    # athlete: false on view_clients is enforced by the membership lookup.
+    it "is 404 for the organization's own client (an athlete is not a member)" do
+      get_dashboard(client)
+
+      expect(response).to have_http_status(:not_found)
+    end
   end
 
   describe "counts" do
@@ -101,6 +109,19 @@ RSpec.describe "V1 organization dashboard", type: :request do
       spare = create(:membership, :assistant, organization: organization).user
       expect(get_dashboard(spare)).to include("counts" => { "active_clients" => 0, "invited_clients" => 0 },
                                               "pending_checkins" => [])
+    end
+
+    it "keeps an assistant's skipped sessions and alerts within the assigned clients" do
+      [ client, others_link.client ].each do |user|
+        create(:session, training_plan: create(:training_plan, user: user, starts_on: today - 7), day: 1)
+      end
+      create(:coach_client, organization: organization, coach: other_coach, expires_at: at_noon(today - 1))
+
+      body = get_dashboard(assistant)
+
+      expect(body["skipped_sessions"].pluck("coach_client_id")).to eq([ link.id ])
+      expect(body["alerts"]).to be_empty
+      expect(get_dashboard(owner)["alerts"].pluck("kind")).to eq([ "invitation_expired" ])
     end
   end
 

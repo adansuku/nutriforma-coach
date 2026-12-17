@@ -12,7 +12,7 @@ import { sessionLabel } from '@/features/hoy/hoy';
 import { useColors } from '@/hooks/use-colors';
 import { t } from '@/i18n';
 import { alertText, displayClientName, formatDate, joinParts } from './format';
-import { useCurrentOrganization } from './organization';
+import { canInviteClients, useCurrentOrganization } from './organization';
 import { CenteredSpinner, LoadError, NoOrganization, PanelPage, PanelRow, SectionTitle } from './ui';
 
 type Row = { key: string; linkId: string; name: string; detail: string };
@@ -129,7 +129,7 @@ export function DashboardScreen() {
 
       {noClients ? (
         <Card title={t('panel.home.emptyTitle')}>
-          <Text style={[Type.body, { color: c.inkMuted }]}>{t('panel.home.emptyBody')}</Text>
+          <Text style={[Type.body, { color: c.inkMuted }]}>{canInviteClients(organization?.role) ? t('panel.home.emptyBody') : t('panel.home.emptyBodyAssigned')}</Text>
           <View style={styles.inline}>
             <Button label={t('panel.home.emptyCta')} onPress={() => router.navigate('/panel/clients')} />
           </View>

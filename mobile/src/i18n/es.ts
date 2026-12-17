@@ -391,6 +391,7 @@ export const es = {
   'panel.home.alertsEmpty': 'Todo en orden: no hay alertas.',
   'panel.home.emptyTitle': 'Aún no tienes clientes',
   'panel.home.emptyBody': 'Invita a tu primer cliente para empezar a planificar su entreno y su dieta.',
+  'panel.home.emptyBodyAssigned': 'Aún no tienes clientes asignados. Aparecerán aquí cuando te asignen alguno.',
   'panel.home.emptyCta': 'Ir a clientes',
   'panel.home.rowAccessible': '{name}: {detail}. Abrir ficha',
   'panel.alert.no_checkin': 'Sin check-in desde hace 2 semanas',
