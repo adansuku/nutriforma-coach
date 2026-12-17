@@ -58,6 +58,11 @@ module Backoffice
         { item_type: type, item_id: item.record.id, item_date: date.iso8601, item_completed: item.completed.to_s }
       end
 
+      # A session type: a sport's vocabulary, else the engine's (mixed, rest).
+      def panel_calendar_session_type(type)
+        t("sports.session_types.#{type}", default: [ :"#{SCOPE}.session_types.#{type}", type.to_s.humanize ])
+      end
+
       # Operations (NUTRI-053 T2) ----------------------------------------
 
       # The Turbo Frame inside the calendar's <dialog>: links and forms that

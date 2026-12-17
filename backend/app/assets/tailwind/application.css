@@ -840,6 +840,14 @@ body {
   }
   .calendar-item-btn:hover { background: var(--color-surface); color: var(--color-ink); }
   .calendar-item-btn:focus-visible { outline: 2px solid var(--color-green); outline-offset: 1px; }
+  /* «Guardar día como bloque» at the foot of a day (NUTRI-053) */
+  .calendar-day-tool {
+    @apply mt-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-semibold;
+    color: var(--color-ink-muted);
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+  .calendar-day-tool:hover { background: var(--color-surface); color: var(--color-ink); }
+  .calendar-day-tool:focus-visible { outline: 2px solid var(--color-green); outline-offset: 1px; }
   .calendar-item-btn:disabled { opacity: 0.3; cursor: default; background: transparent; }
   .calendar-item-move > summary { list-style: none; }
   .calendar-item-move > summary::-webkit-details-marker { display: none; }

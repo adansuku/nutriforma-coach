@@ -249,6 +249,11 @@ es:
           reapplied: "«%{block}» reaplicado: %{summary}."
           moved: "Movido al %{date}."
           reordered: "Orden del día actualizado."
+          session_saved: "Sesión «%{name}» guardada."
+          session_deleted: "Sesión «%{name}» borrada."
+          meal_saved: "Comida guardada: %{recipe}."
+          meal_deleted: "Comida «%{recipe}» borrada."
+          block_saved: "Bloque «%{name}» guardado como borrador en tu biblioteca."
           undone: "%{kind} deshecho: %{summary}."
           undo: "Deshacer"
         history:
@@ -280,6 +285,63 @@ es:
           move_to_named: "Mover «%{name}» a otra fecha"
           move_date_named: "Nueva fecha de «%{name}»"
           move_submit: "Mover"
+          edit: "Editar"
+          edit_named: "Editar «%{name}»"
+        # Engine session types without a sport label (sports.session_types)
+        session_types:
+          mixed: "Mixta"
+          rest: "Descanso"
+        # Point edit of a session (its own page)
+        session_edit:
+          page_title: "Editar «%{name}» · Nutriforma"
+          back: "Calendario de %{name}"
+          eyebrow: "Sesión del calendario"
+          details: "Datos de la sesión"
+          name: "Nombre"
+          duration: "Duración (min)"
+          notes: "Notas para el cliente"
+          notes_placeholder: "Calentamiento, objetivo del día, cómo debe sentirse…"
+          more: "Más acciones"
+          save_block:
+            title: "Guardar como bloque"
+            hint: "Copia la sesión tal como está guardada a tu biblioteca, como borrador, para reutilizarla con otros clientes."
+            name: "Nombre del bloque"
+            submit: "Guardar como bloque"
+          delete:
+            title: "Borrar sesión"
+            hint: "Se quita del calendario del cliente. No se puede deshacer."
+            completed: "El cliente ya la ha completado: forma parte de su historial y no se puede borrar."
+            confirm: "¿Borrar «%{name}» del calendario? No se puede deshacer."
+            submit: "Borrar sesión"
+        # Point edit of a meal (dialog)
+        meal_edit:
+          title: "Editar comida"
+          recipe: "Receta"
+          search_label: "Buscar otra receta"
+          search_placeholder: "Buscar otra receta en la biblioteca"
+          search_submit: "Buscar"
+          search_hint: "Elige una de los resultados para cambiarla. Se avisa si no encaja con la dieta del cliente."
+          no_results: "Ninguna receta coincide con «%{query}»."
+          servings: "Raciones"
+          type: "Franja"
+          no_type: "Sin franja"
+          time: "Hora"
+          notes: "Notas"
+          submit: "Guardar"
+          delete: "Borrar"
+          delete_confirm: "¿Borrar «%{recipe}» del calendario? No se puede deshacer."
+        # «Guardar día como bloque» (dialog)
+        day_block:
+          open: "Guardar día como bloque"
+          open_named: "Guardar las comidas del %{date} como bloque"
+          title: "Guardar día como bloque"
+          hint:
+            one: "Se guarda 1 comida de este día como un día de nutrición en tu biblioteca, como borrador."
+            other: "Se guardan las %{count} comidas de este día como un día de nutrición en tu biblioteca, como borrador."
+          empty: "Este día no tiene comidas que guardar."
+          name: "Nombre del bloque"
+          submit: "Guardar bloque"
+          default_name: "%{client} · %{date}"
         # strftime patterns, localized by I18n.l (%a, %A, %b, %B)
         formats:
           range: "%{from} – %{to}"

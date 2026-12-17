@@ -74,6 +74,14 @@ Rails.application.routes.draw do
         resources :operations, only: :index, controller: "calendar_operations" do
           post :reapply, on: :member
         end
+        # Point edits (not undoable): the session's page, the meal's dialog,
+        # and «Guardar como bloque» of a session or of a day's meals.
+        resources :sessions, only: %i[edit update destroy], controller: "calendar_sessions" do
+          post :save_as_block, on: :member
+        end
+        resources :meals, only: %i[edit update destroy], controller: "calendar_meals"
+        get "days/:date/save_as_block/new", to: "calendar_days#new", as: :new_day_block
+        post "days/:date/save_as_block", to: "calendar_days#create", as: :day_block
       end
     end
     # «Calendario» in the nav: pick a client to open their calendar

@@ -36,4 +36,12 @@
   <% if day.kcal %>
     <%= render "backoffice/panel/client_calendars/day_kcal", day: day %>
   <% end %>
+  <% if calendar_writable? && day.meals.any? %>
+    <%= link_to new_day_block_backoffice_panel_client_calendar_path(coach_client, calendar_path_params.merge(date: date)),
+          class: "calendar-day-tool", id: "calendar-day-#{date}-save-block", data: panel_calendar_dialog_target,
+          aria: { label: t("#{scope}.day_block.open_named", date: panel_calendar_full_date(day.date)) } do %>
+      <%= block_icon(:copy, classes: "w-3.5 h-3.5") %>
+      <span><%= t("#{scope}.day_block.open") %></span>
+    <% end %>
+  <% end %>
 </section>

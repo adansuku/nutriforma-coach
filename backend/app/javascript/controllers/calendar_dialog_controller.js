@@ -23,12 +23,22 @@ export default class extends Controller {
   static targets = ["frame"]
 
   connect() {
-    this.onLoad = () => this.loaded()
+    // Only the dialog's own frame: a nested frame (the meal dialog's recipe
+    // search) loading must not move the focus.
+    this.onLoad = (event) => { if (event.target === this.frameTarget) this.loaded() }
     this.onFetch = () => {
       if (!this.element.open) this.opener = document.activeElement
     }
     this.onCache = () => this.close()
+    // A response without the dialog's frame (a form that ends on another
+    // page, e.g. «Guardar día como bloque» → the block's editor): visit it.
+    this.onMissing = (event) => {
+      if (event.target !== this.frameTarget) return
+      event.preventDefault()
+      event.detail.visit(event.detail.response)
+    }
     this.frameTarget.addEventListener("turbo:frame-load", this.onLoad)
+    this.frameTarget.addEventListener("turbo:frame-missing", this.onMissing)
     this.frameTarget.addEventListener("turbo:before-fetch-request", this.onFetch)
     document.addEventListener("turbo:before-cache", this.onCache)
     this.placeholder = this.frameTarget.innerHTML
@@ -36,6 +46,7 @@ export default class extends Controller {
 
   disconnect() {
     this.frameTarget.removeEventListener("turbo:frame-load", this.onLoad)
+    this.frameTarget.removeEventListener("turbo:frame-missing", this.onMissing)
     this.frameTarget.removeEventListener("turbo:before-fetch-request", this.onFetch)
     document.removeEventListener("turbo:before-cache", this.onCache)
   }

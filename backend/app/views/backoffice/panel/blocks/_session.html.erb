@@ -1,5 +1,6 @@
 <%# Session editor: ordered exercise rows + the library picker (beside the
-    rows from 1280 px, below them on narrower screens). %>
+    rows from 1280 px, below them on narrower screens). Also the exercise
+    list of a client session's editor (NUTRI-053), with its `sport`. %>
 <% scope = "backoffice.panel.blocks.editor.session" %>
 <section class="mt-6 xl:grid xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-6 xl:items-start" aria-labelledby="block-rows-title">
   <div class="min-w-0">
@@ -29,5 +30,6 @@
   </div>
 
   <%= render "backoffice/panel/blocks/picker", mode: "exercises", picker_url: picker_url, open: @rows.empty?,
+        sport: local_assigns.fetch(:sport) { @block.sport },
         classes: "mt-4 xl:mt-0 xl:sticky xl:top-6" %>
 </section>
