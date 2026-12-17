@@ -268,7 +268,10 @@ lost every membership is logged out (`backoffice.panel.access.no_memberships`).
 `BaseController`: `pundit_user` = the coach `User`, same policies and
 `Organizations::PermissionMatrix` as the API; `policy_scope(...).find` → 404
 out of reach / other org, `Pundit::NotAuthorizedError` → rendered 403
-(`shared/forbidden`). Active org = `session[:panel_organization_id]` if still
+(`shared/forbidden`). `RecordNotFound` in either backoffice base controller
+and unknown `/admin/*` URLs → own 404 inside the shell (`Backoffice::NotFoundPage`,
+catch-all routes declared last; signed out → login). Outside the layout:
+static `public/{404,422,500}.html`. Active org = `session[:panel_organization_id]` if still
 a membership, else the oldest; switcher `PATCH /admin/panel/organization`
 (only with several memberships). Screens: dashboard (`CoachDashboardQuery`
 + `CoachDashboard::AlertsQuery` over the `view_clients` scope, "today" =

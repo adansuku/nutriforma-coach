@@ -209,4 +209,10 @@ Rails.application.routes.draw do
     get "client-invitations/:code", to: "client_invitations#show", as: :client_invitation
     post "client-invitations/:code/accept", to: "client_invitations#accept", as: :accept_client_invitation
   end
+
+  # Unknown URLs under /admin get the backoffice 404 (NUTRI-102), with the
+  # shell of whoever asks. Keep these two routes last.
+  match "admin/*path", to: "backoffice/panel/errors#show", via: :all, format: false,
+                       constraints: Backoffice::PanelAudience
+  match "admin/*path", to: "backoffice/errors#show", via: :all, format: false
 end

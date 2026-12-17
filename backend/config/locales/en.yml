@@ -322,6 +322,11 @@ en:
       revoked: "Revoked"
       expired: "Expired"
   backoffice:
+    not_found:
+      page_title: "Page not found · Nutriforma"
+      title: "We can't find this page"
+      body: "The link may be old, the page may have moved or you may not have access to it."
+      back: "Back to home"
     # Logged-out admin screens: layout of sign in / password reset (NUTRI-069)
     auth:
       brand: "Nutriforma"

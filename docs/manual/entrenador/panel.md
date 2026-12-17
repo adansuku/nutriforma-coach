@@ -78,6 +78,16 @@ botón **Volver al inicio**.
 
 ![Sección Calendario, todavía en preparación](../img/entrenador-proximamente-desktop.png)
 
+## Si ves «No encontramos esta página»
+
+Sale cuando abres un enlace que ya no existe o está mal copiado, o algo que no
+está a tu alcance (por ejemplo, el cliente de otro entrenador). No se ha roto
+nada y tu sesión sigue abierta.
+
+1. Pulsa **Volver al inicio**, o elige otra sección en el menú.
+
+![Aviso de página no encontrada, dentro del panel](../img/entrenador-no-encontrada-desktop.png)
+
 ## En el móvil
 
 El panel está pensado para el ordenador, pero en el móvil puedes hacer las tareas
