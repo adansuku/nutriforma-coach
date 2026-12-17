@@ -98,7 +98,7 @@ RSpec.describe "Coach panel access boundaries", type: :request do
       sign_in_coach(owner)
 
       [ "/v1/organizations", "/v1/organizations/#{organization.id}",
-        "/v1/organizations/#{organization.id}/dashboard" ].each do |path|
+        "/v1/organizations/#{organization.id}/clients" ].each do |path|
         get path, as: :json
         expect(response).to have_http_status(:unauthorized), "expected #{path} to be 401"
       end

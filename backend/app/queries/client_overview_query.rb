@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# A client's file for the coach (NUTRI-050, docs/03-api →
-# GET /organizations/:org/clients/:id/overview). Only an active link shows
+# A client's file for the coach (NUTRI-050; rendered by the backoffice at
+# /admin/panel/clients/:id, NUTRI-073). Only an active link shows
 # the client's data: an invitation has no client yet, and an unlinked
 # (archived) client's data is theirs again — both get no profile, empty
 # collections, empty progress series and no plans.

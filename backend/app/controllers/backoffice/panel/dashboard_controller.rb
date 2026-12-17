@@ -2,8 +2,7 @@
 
 module Backoffice
   module Panel
-    # Coach home (NUTRI-073): GET /admin/panel. The same data as the API's
-    # GET /v1/organizations/:id/dashboard (CoachDashboardQuery, NUTRI-050)
+    # Coach home (NUTRI-073): GET /admin/panel. CoachDashboardQuery (NUTRI-050)
     # over the clients in the user's view_clients reach.
     class DashboardController < BaseController
       def show

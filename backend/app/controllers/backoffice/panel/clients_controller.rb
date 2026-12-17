@@ -3,7 +3,7 @@
 module Backoffice
   module Panel
     # The organization's clients (NUTRI-073), over the same domain code as
-    # the API (V1::OrganizationClientsController, V1::ClientOverviewsController):
+    # the API (V1::OrganizationClientsController) and ClientOverviewQuery:
     #   GET  /admin/panel/clients              list (status filter + search)
     #   GET  /admin/panel/clients/new          invite form
     #   POST /admin/panel/clients              InviteClient → the new client's file
