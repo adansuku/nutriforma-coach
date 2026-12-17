@@ -50,7 +50,8 @@ module Backoffice
         return if entry[:percent].nil?
 
         sign = { 1 => "+", -1 => "\u2212" }.fetch(entry[:percent] <=> 0, "")
-        "#{sign}#{number_with_precision(entry[:percent].abs, precision: 1, strip_insignificant_zeros: true)} %"
+        # The unit and its spacing come from the locale (number.percentage.format).
+        "#{sign}#{number_to_percentage(entry[:percent].abs, precision: 1, strip_insignificant_zeros: true)}"
       end
 
       # Stable hooks of an item card for drag and drop and point edits.
