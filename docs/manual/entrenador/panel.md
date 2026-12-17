@@ -29,12 +29,13 @@ Lo que conviene saber:
   válidos.».
 - Si tu cuenta no pertenece a ninguna organización, verás «Tu cuenta es de
   deportista: entra desde la app de Nutriforma.». Pide una invitación al
-  propietario de tu negocio.
+  propietario del equipo (ver
+  [Cómo aceptar una invitación](alta.md#cómo-aceptar-una-invitación-a-un-equipo)).
 - El enlace **¿Has olvidado tu contraseña?** de esta página es solo para el
   equipo de Nutriforma. Si no recuerdas tu contraseña, pide ayuda al equipo.
 
-> Por ahora la cuenta de entrenador no se crea desde esta página. Si aún no la
-> tienes, pídesela al equipo de Nutriforma.
+¿Aún no tienes cuenta? Pulsa **Crear cuenta de entrenador** en esta misma
+página (ver [Cómo crear tu cuenta](alta.md#cómo-crear-tu-cuenta-de-entrenador)).
 
 ## Si entras en la app con tu cuenta de entrenador
 

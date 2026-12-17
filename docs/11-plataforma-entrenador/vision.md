@@ -350,6 +350,13 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
       `blocks`, `messages` y `ai` como «Próximamente». Un entrenador que abre una
       ruta del staff vuelve a `/admin/panel`; el staff que abre `/admin/panel`
       vuelve a `/admin`, salvo en modo soporte (abajo).
+    - **Alta e invitaciones en la web (NUTRI-100).** Páginas públicas, sin JWT:
+      `/admin/sign_up` (nombre, email, contraseña y nombre de la organización;
+      enlazada desde `/admin/sign_in`) y `/admin/invitations/:token` (aceptar una
+      invitación de miembro, con cuenta nueva o existente). Ambas dejan iniciada
+      la sesión `:coach`. En Ajustes, el propietario copia el enlace de cada
+      invitación pendiente. El nombre y el de la organización son obligatorios en
+      la web *(provisional)*.
     - **Organización activa:** la elegida en la sesión si sigue siendo suya, si no
       la membresía más antigua. Con varias membresías, un selector en el menú
       (`PATCH /admin/panel/organization`).

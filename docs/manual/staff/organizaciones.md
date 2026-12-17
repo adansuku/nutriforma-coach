@@ -44,10 +44,9 @@ La ficha de una organización muestra:
 
 ![Ficha de una organización con sus miembros e invitaciones](../img/staff-organizacion-desktop.png)
 
-> Por seguridad, el panel **no enseña el código de la invitación**. Todavía no se
-> envía por email: el propietario lo comparte con la persona invitada. Si se
-> pierde, el propietario puede invitarla otra vez y la invitación anterior deja de
-> valer.
+> Esta ficha **no enseña el enlace de la invitación**. Todavía no se envía por
+> email: el propietario lo copia en **Ajustes** y se lo pasa a la persona
+> invitada. Para ayudarle, puedes verlo ahí en [modo soporte](modo-soporte.md).
 
 ## 3. Saber si un usuario es entrenador
 

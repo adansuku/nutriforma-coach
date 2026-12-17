@@ -49,14 +49,19 @@ era entrenador, sus clientes siguen vinculados a él.
 2. Escribe su **Email**.
 3. Elige el **Rol**: **Entrenador** o **Asistente**. Luego puedes cambiarlo.
 4. Pulsa **Crear invitación**.
-5. Verás el **Token de invitación**. Nutriforma aún no envía emails: cópialo y
-   dáselo a esa persona.
+5. Aparece el **Enlace de invitación**. Pulsa **Copiar** y envíaselo a esa
+   persona (por WhatsApp, email…). Nutriforma todavía no envía emails.
 
-La invitación aparece en **Invitaciones pendientes**, con su rol y la fecha en
-que caduca (a los 7 días). La pantalla para que esa persona acepte la invitación
-desde la app aún no existe: mientras tanto, pide ayuda al equipo de Nutriforma
-con ese token. Cuando la acepte, entrará en esta web con su cuenta (ver
-[Entrar en el panel](panel.md)).
+La invitación queda en **Invitaciones pendientes**, con su rol, la fecha en que
+caduca (a los 7 días) y su enlace: puedes volver a copiarlo cuando quieras.
+
+![Ajustes con las invitaciones pendientes y sus enlaces](../img/entrenador-ajustes-desktop.png)
+
+Con ese enlace, la persona crea su cuenta o entra con la que ya tiene, y accede
+al panel con el rol elegido (ver
+[Cómo aceptar una invitación](alta.md#cómo-aceptar-una-invitación-a-un-equipo)).
+
+El enlace es personal: compártelo solo con la persona invitada.
 
 ## Cómo revocar una invitación de miembro
 

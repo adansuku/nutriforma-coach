@@ -32,6 +32,7 @@ menú. La app es solo para el cliente.
 ### Entrenador
 
 - [Índice del entrenador](entrenador/README.md)
+- [Cómo crear tu cuenta o unirte a un equipo](entrenador/alta.md)
 - [Entrar en el panel y moverte por él](entrenador/panel.md)
 - [Inicio: lo que necesita tu atención esta semana](entrenador/inicio.md)
 - [Tus clientes: invitar, buscar y ver su ficha](entrenador/clientes.md)
@@ -63,6 +64,8 @@ menú. La app es solo para el cliente.
   herramienta):
   - `manual.cliente@nutriforma.dev`: **Laura Martín**, con perfil, planes y medidas.
   - `manual.nuevo@nutriforma.dev`: sin perfil, para enseñar el formulario inicial.
+    Tiene una invitación de miembro que nunca acepta, para enseñar la pantalla de
+    quien ya tiene cuenta.
   - `manual.entrenador@nutriforma.dev`: **Marta Vidal**, entrenadora y propietaria
     de la organización «Estudio Vidal Trail».
   - `manual.asistente@nutriforma.dev`: **Diego Santos**, asistente de esa
