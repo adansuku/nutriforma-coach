@@ -67,11 +67,14 @@ async function settle(page, screen) {
   // Screens behind a few taps (a later step of a form): click each visible
   // text in order, exact match, and let the UI react before the next one.
   // A { label } click targets an icon-only control by its accessible name.
+  // A { fill, value } step types into the input with that accessible name.
   // Only visible matches count: /admin renders the nav twice (side rail and
   // the hidden mobile menu), so the first match may be the hidden one.
   for (const click of screen.clicks) {
-    const target = typeof click === 'string' ? page.getByText(click, { exact: true }) : page.getByLabel(click.label, { exact: true });
-    await target.filter({ visible: true }).first().click({ timeout: TIMEOUT });
+    const target = typeof click === 'string' ? page.getByText(click, { exact: true }) : page.getByLabel(click.fill ?? click.label, { exact: true });
+    const control = target.filter({ visible: true }).first();
+    if (click.fill) await control.fill(click.value, { timeout: TIMEOUT });
+    else await control.click({ timeout: TIMEOUT });
     await page.waitForTimeout(300);
   }
   if (screen.waitFor) {
