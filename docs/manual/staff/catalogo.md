@@ -72,8 +72,9 @@ Los alimentos son los ingredientes de las recetas, con sus macros por 100 g.
 
 ### Qué ejercicios usa la app para crear planes
 
-La app crea planes de entreno automáticos solo para **Trail**, **Running** y
-**Fuerza**. Para esos planes elige ejercicios publicados de esos tres deportes, de
+La app crea planes de entreno específicos solo para **Trail**, **Running** y
+**Fuerza**. A quien practica otro deporte y no tiene entrenador le crea un plan
+general de fuerza. Para esos planes elige ejercicios publicados de esos tres deportes, de
 **General** o sin deporte. Los ejercicios de boxeo, pádel, Hyrox, CrossFit,
 ciclismo y natación están en el catálogo para que los entrenadores planifiquen a
 mano, pero no entran en los planes automáticos.
