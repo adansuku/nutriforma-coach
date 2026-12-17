@@ -312,6 +312,28 @@ describe('OnboardingWizard', () => {
       expect(screen.queryByLabelText('Buscar deporte')).toBeNull();
     });
 
+    it('has no search box with exactly 8 sports', async () => {
+      mockListSports.mockResolvedValue(MANY_SPORTS.slice(0, 8));
+      render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} />);
+      reachSportStep();
+
+      expect(await screen.findAllByRole('radio')).toHaveLength(8);
+      expect(screen.queryByLabelText('Buscar deporte')).toBeNull();
+    });
+
+    it('preselects the stored sport when editing and submits the new choice', async () => {
+      const onSubmit = jest.fn();
+      render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} initial={{ sport: 'trail' }} />);
+      reachSportStep();
+
+      expect(await screen.findByRole('radio', { name: 'Trail' })).toBeSelected();
+      expect(screen.queryByRole('radio', { name: 'Tu deporte actual' })).toBeNull();
+      await answerSport('Pádel');
+      await finishFromLevel();
+
+      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ sport: 'padel' }));
+    });
+
     it('searches ignoring accents and case when there are more than 8 sports', async () => {
       mockListSports.mockResolvedValue(MANY_SPORTS);
       render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} />);

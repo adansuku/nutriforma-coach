@@ -86,6 +86,13 @@ RSpec.describe GenerateTrainingPlan, "sport scope" do
       end
     end
 
+    it "also applies while a coach invitation is still pending" do
+      profile = create(:profile, sport: "boxing")
+      create(:coach_client, client: profile.user)
+
+      expect(described_class.new(profile.user).call).to be_persisted
+    end
+
     it "also applies once the coach link is archived" do
       profile = create(:profile, sport: "boxing")
       create(:coach_client, :active, :archived, client: profile.user)

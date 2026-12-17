@@ -48,6 +48,22 @@ RSpec.describe "V1::Profiles", type: :request do
       expect(response.parsed_body["sport"]).to eq("judo")
     end
 
+    it "requires authentication (401, nothing created)" do
+      expect { post "/v1/profiles", params: params, as: :json }.not_to change(Profile, :count)
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "rejects a deactivated sport (422, NUTRI-108)" do
+      Sport.find_by!(key: "padel").update!(active: false)
+      params[:profile][:sport] = "padel"
+
+      post "/v1/profiles", params: params, headers: headers, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(user.reload.profile).to be_nil
+    end
+
     it "rejects a sport that is not in the catalog (422)" do
       params[:profile][:sport] = "quidditch"
       post "/v1/profiles", params: params, headers: headers, as: :json
@@ -90,6 +106,25 @@ RSpec.describe "V1::Profiles", type: :request do
         expect(response).to have_http_status(:ok)
         expect(user.profile.reload.sport).to eq(sport)
       end
+    end
+
+    it "requires authentication (401, nothing changed) (NUTRI-108)" do
+      profile = create(:profile, user: user, sport: "trail")
+
+      put "/v1/profiles", params: { profile: { sport: "boxing" } }, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(profile.reload.sport).to eq("trail")
+    end
+
+    it "saves a profile resubmitting its stored, now deactivated sport (NUTRI-108)" do
+      create(:profile, user: user, sport: "padel")
+      Sport.find_by!(key: "padel").update!(active: false)
+
+      put "/v1/profiles", params: { profile: { sport: "padel", goal: "health" } }, headers: headers, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(user.profile.reload).to have_attributes(sport: "padel", goal: "health")
     end
 
     it "enqueues a plan regeneration when a plan already exists (NUTRI-021)" do

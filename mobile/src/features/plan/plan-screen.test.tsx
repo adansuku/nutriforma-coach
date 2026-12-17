@@ -386,6 +386,18 @@ describe('Hoy screen', () => {
       expect(screen.queryByText('No pudimos generar el plan. Inténtalo de nuevo.')).toBeNull();
     });
 
+    it('shows the generic error when training fails for any other reason', async () => {
+      mockGenerateTrainingPlan.mockRejectedValue(new ApiError(500, 'boom'));
+      mockGenerateNutritionPlan.mockResolvedValue(nutritionPlan);
+
+      render(<Hoy />);
+      fireEvent.press(await screen.findByText('Generar mi plan'));
+
+      expect(await screen.findByText('No pudimos generar el plan. Inténtalo de nuevo.')).toBeOnTheScreen();
+      expect(screen.queryByText('Sin plan de entrenamiento')).toBeNull();
+      expect(screen.queryByText('boom')).toBeNull();
+    });
+
     it('stays on the generic error when nutrition fails too', async () => {
       mockGenerateNutritionPlan.mockRejectedValue(new ApiError(500, 'boom'));
 
