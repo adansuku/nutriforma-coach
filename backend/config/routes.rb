@@ -47,9 +47,25 @@ Rails.application.routes.draw do
     resources :invitations, only: %i[create destroy]
     # Switch the active organization (users with several memberships)
     resource :organization, only: :update
+    # Library (NUTRI-051): the organization's exercises plus the global catalog
+    get "library", to: redirect("/admin/panel/library/exercises"), as: :library
+    # Explicit `only`: in api_only apps `resources` skips new/edit by default.
+    resources :library_exercises, path: "library/exercises", only: %i[index new create edit update destroy] do
+      member do
+        post :duplicate
+        put :favorite
+        delete :favorite, action: :unfavorite
+      end
+    end
+    # Training blocks and their editors (NUTRI-051)
+    get "blocks/picker/exercises", to: "block_pickers#exercises", as: :block_picker_exercises
+    get "blocks/picker/blocks", to: "block_pickers#blocks", as: :block_picker_blocks
+    resources :blocks, only: %i[index new create edit update destroy] do
+      post :duplicate, on: :member
+    end
     # Sections not built yet: a «Próximamente» page each
     get ":section", to: "coming_soon#show", as: :coming_soon,
-                    constraints: { section: /calendar|library|blocks|messages|ai/ }
+                    constraints: { section: /calendar|messages|ai/ }
   end
 
   # API pública de la app (contrato en docs/03-api). Versionada bajo /v1.

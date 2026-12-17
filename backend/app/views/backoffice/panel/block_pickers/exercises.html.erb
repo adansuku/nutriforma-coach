@@ -1,0 +1,34 @@
+<%# Exercise picker results (Turbo Frame `block_picker_results`): each
+    result carries the editor row to insert in a <template>. %>
+<% scope = "backoffice.panel.blocks.picker" %>
+<%= turbo_frame_tag "block_picker_results" do %>
+  <% if @exercises.empty? %>
+    <p class="text-[13.5px] py-3" style="color: var(--color-ink-muted)">
+      <%= @query.present? ? t("#{scope}.no_results", query: @query) : t("#{scope}.empty.exercises") %>
+    </p>
+  <% else %>
+    <ul class="flex flex-col -mx-1.5" aria-label="<%= t("#{scope}.title.exercises") %>">
+      <% @exercises.each do |exercise| %>
+        <li class="block-result flex items-center gap-3 px-1.5 py-1.5 rounded-xl" data-picker-result data-name="<%= exercise.name %>">
+          <%= render "backoffice/panel/shared/exercise_thumb", exercise: exercise, size: 36 %>
+          <span class="flex-1 min-w-0">
+            <span class="block font-semibold text-[14px] leading-snug break-words"><%= exercise.name %></span>
+            <span class="flex flex-wrap items-center gap-x-1.5 text-[12px]" style="color: var(--color-ink-muted)">
+              <%= [ (Sport.name_for(exercise.sport) if exercise.sport.present?),
+                    t("#{scope}.#{exercise.organization_id ? 'own' : 'global'}") ].compact.join(t("backoffice.panel.common.separator")) %>
+              <% unless exercise.published? %><span class="block-chip-draft"><%= t("#{scope}.draft") %></span><% end %>
+            </span>
+          </span>
+          <button type="button" class="block-add-button" data-action="block-editor#add"
+                  aria-label="<%= t("#{scope}.add_named", name: exercise.name) %>"><%= t("#{scope}.add") %></button>
+          <template data-picker-template>
+            <%= render "backoffice/panel/blocks/exercise_row", row: BlockExercise.new(exercise: exercise), metrics: @metrics %>
+          </template>
+        </li>
+      <% end %>
+    </ul>
+    <% if @exercises.size >= Backoffice::Panel::BlockPickersController::LIMIT %>
+      <p class="text-[12px] mt-2" style="color: var(--color-ink-muted)"><%= t("#{scope}.limit", count: Backoffice::Panel::BlockPickersController::LIMIT) %></p>
+    <% end %>
+  <% end %>
+<% end %>

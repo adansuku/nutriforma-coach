@@ -1,0 +1,67 @@
+<%# Picker panel of an editor: a search box (no `name`: never submitted with
+    the block) that reloads the results Turbo Frame, plus the week's day
+    chips or the program's «Repetir ×N». Enter adds the first result, Esc
+    closes it. Results come from BlockPickersController. %>
+<% scope = "backoffice.panel.blocks.picker" %>
+<% mode = local_assigns[:mode] %>
+<% exercises = mode == "exercises" %>
+<% sport = exercises ? @block.sport.presence : nil %>
+<% query = exercises ? { sport: sport, only_sport: (sport ? 1 : nil) } : { parent_kind: mode, exclude_id: @block.id } %>
+<% src = "#{picker_url}?#{query.compact.to_query}" %>
+<aside id="block-picker" class="block-picker panel-card !p-4 md:!p-5 <%= local_assigns[:classes] %>"
+       aria-labelledby="block-picker-title" data-block-editor-target="picker"
+       data-action="keydown.esc->block-editor#closePicker" <%= "hidden" unless open %>>
+  <div class="flex items-center justify-between gap-3 mb-3">
+    <h2 id="block-picker-title" class="text-[16px] font-bold"><%= t("#{scope}.title.#{mode}") %></h2>
+    <button type="button" class="block-icon-button" data-action="block-editor#closePicker"
+            aria-label="<%= t("#{scope}.close") %>" title="<%= t("#{scope}.close") %>"><%= block_icon(:close) %></button>
+  </div>
+
+  <label class="sr-only" for="block-picker-search"><%= t("#{scope}.search_label.#{exercises ? 'exercises' : 'blocks'}") %></label>
+  <div class="flex items-center gap-2.5 rounded-full px-4 h-11 focus-within:ring-2 focus-within:ring-[var(--color-green)]"
+       style="background: var(--color-surface)">
+    <%= nav_icon(:search, classes: "w-[17px] h-[17px] shrink-0") %>
+    <input type="search" id="block-picker-search" autocomplete="off" spellcheck="false" aria-keyshortcuts="/"
+           aria-describedby="block-picker-hint" aria-controls="block_picker_results"
+           placeholder="<%= t("#{scope}.search_placeholder.#{exercises ? 'exercises' : 'blocks'}") %>"
+           data-block-editor-target="search"
+           data-action="input->block-editor#search keydown.enter->block-editor#addFirst"
+           class="flex-1 min-w-0 bg-transparent outline-none text-[15px]">
+    <kbd class="block-kbd hidden md:inline-grid">/</kbd>
+  </div>
+
+  <% if exercises %>
+    <label class="chip chip-check select-none inline-flex mt-3" data-block-editor-target="sportOnly" <%= "hidden" unless sport %>>
+      <input type="checkbox" class="sr-only" <%= "checked" if sport %> data-action="change->block-editor#search">
+      <span data-block-editor-target="sportOnlyLabel"><%= t("#{scope}.sport_only", sport: Sport.name_for(sport)) if sport %></span>
+    </label>
+  <% elsif mode == "training_week" %>
+    <fieldset class="mt-3">
+      <legend class="block-label mb-1.5"><%= t("backoffice.panel.blocks.editor.week.days_legend") %></legend>
+      <div class="flex flex-wrap gap-1.5">
+        <% block_day_short.each_with_index do |short, day| %>
+          <label class="chip chip-check block-day-chip select-none" title="<%= block_day_names[day] %>">
+            <input type="checkbox" class="sr-only" value="<%= day %>" data-block-editor-target="dayCheck"
+                   aria-label="<%= block_day_names[day] %>">
+            <span aria-hidden="true"><%= short %></span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+  <% else %>
+    <label class="mt-3 flex items-center gap-2 text-[13.5px] font-semibold">
+      <span><%= t("backoffice.panel.blocks.editor.program.repeat") %></span>
+      <input type="number" min="1" max="52" step="1" value="1" inputmode="numeric" data-block-editor-target="repeat"
+             aria-describedby="block-repeat-hint" class="block-input block-input-sm !w-20">
+    </label>
+    <p id="block-repeat-hint" class="text-[12px] mt-1" style="color: var(--color-ink-muted)"><%= t("backoffice.panel.blocks.editor.program.repeat_hint") %></p>
+  <% end %>
+
+  <p id="block-picker-hint" class="text-[12px] mt-2" style="color: var(--color-ink-muted)"><%= t("#{scope}.hint") %></p>
+  <p class="sr-only" role="status" aria-live="polite" data-block-editor-target="announcer"></p>
+
+  <%= turbo_frame_tag "block_picker_results", src: src, loading: :lazy, class: "clients-frame block mt-3 -mx-1 px-1 max-h-[26rem] xl:max-h-[calc(100vh-20rem)] overflow-y-auto overscroll-contain",
+        data: { block_editor_target: "frame" } do %>
+    <p class="text-[13.5px] py-3" style="color: var(--color-ink-muted)"><%= t("#{scope}.loading") %></p>
+  <% end %>
+</aside>

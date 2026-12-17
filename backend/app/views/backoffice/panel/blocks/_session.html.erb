@@ -1,0 +1,33 @@
+<%# Session editor: ordered exercise rows + the library picker (beside the
+    rows from 1280 px, below them on narrower screens). %>
+<% scope = "backoffice.panel.blocks.editor.session" %>
+<section class="mt-6 xl:grid xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-6 xl:items-start" aria-labelledby="block-rows-title">
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <div class="flex items-baseline gap-3">
+        <h2 id="block-rows-title" class="text-[20px] font-extrabold"><%= t("#{scope}.rows_title") %></h2>
+        <span class="text-[13px] font-semibold" style="color: var(--color-ink-muted)" data-block-editor-target="count">
+          <%= t("#{scope}.count", count: @rows.size) %>
+        </span>
+      </div>
+      <button type="button" class="chip inline-flex items-center gap-1.5 border-0" data-action="block-editor#openPicker"
+              data-block-editor-target="pickerToggle" aria-controls="block-picker" aria-expanded="<%= @rows.empty? %>">
+        <%= block_icon(:plus) %> <%= t("#{scope}.add") %>
+      </button>
+    </div>
+
+    <ol class="flex flex-col gap-3" data-block-editor-target="list" data-action="keydown->block-editor#rowKeydown">
+      <% @rows.each do |row| %>
+        <%= render "backoffice/panel/blocks/exercise_row", row: row, metrics: sport_metrics %>
+      <% end %>
+    </ol>
+
+    <div class="panel-card block-empty text-center !py-8" data-block-editor-target="empty" <%= "hidden" if @rows.any? %>>
+      <p class="font-bold text-[16px]"><%= t("#{scope}.empty_title") %></p>
+      <p class="text-[14px] mt-1 max-w-[440px] mx-auto leading-relaxed" style="color: var(--color-ink-muted)"><%= t("#{scope}.empty_body") %></p>
+    </div>
+  </div>
+
+  <%= render "backoffice/panel/blocks/picker", mode: "exercises", picker_url: picker_url, open: @rows.empty?,
+        classes: "mt-4 xl:mt-0 xl:sticky xl:top-6" %>
+</section>

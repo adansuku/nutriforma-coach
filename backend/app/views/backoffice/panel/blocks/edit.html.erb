@@ -1,0 +1,129 @@
+<%# Editor of a training block (NUTRI-051): one form, saved in one go
+    (Blocks::SaveBlock replaces the rows). Used for new and existing blocks
+    and re-rendered with the user's draft on 409 / 422. The rows live in the
+    DOM (hidden inputs); block_editor_controller.js adds, moves and removes
+    them. %>
+<% scope = "backoffice.panel.blocks" %>
+<% kind = @block.kind %>
+<% persisted = @block.persisted? %>
+<% heading = persisted ? @block.name_in_database : t("#{scope}.new.#{kind}") %>
+<% content_for :title, t("#{scope}.editor.page_title", name: heading) %>
+<% sport_metrics = Backoffice::Panel::BlocksHelper.sport_metrics(@block.sport) %>
+<% item_policy = persisted ? library_policy(LibraryItemPolicy::Context.new(organization: current_organization, item: @block, status: nil)) : nil %>
+<% picker_url = kind == "training_session" ? backoffice_panel_block_picker_exercises_path : backoffice_panel_block_picker_blocks_path %>
+<% count_scope = { "training_session" => "session", "training_week" => "week", "training_program" => "program" }.fetch(kind) %>
+
+<%= link_to backoffice_panel_blocks_path(kind: kind), class: "panel-back inline-flex items-center gap-1.5 text-[13.5px] font-semibold mb-3",
+      style: "color: var(--color-ink-muted)" do %>
+  <%= block_icon(:back, classes: "w-4 h-4") %>
+  <%= t("#{scope}.editor.back") %>
+<% end %>
+
+<%= render "backoffice/shared/flash" %>
+
+<% if @stale_version %>
+  <div role="alert" id="block-stale" class="block-banner mb-5 flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3.5 rounded-2xl">
+    <div class="flex-1 min-w-0">
+      <p class="font-bold text-[15px]"><%= t("#{scope}.editor.stale.title") %></p>
+      <p class="text-[13.5px] mt-0.5 leading-relaxed"><%= t("#{scope}.editor.stale.body") %></p>
+    </div>
+    <%= link_to t("#{scope}.editor.stale.reload"), edit_backoffice_panel_block_path(@block),
+          class: "btn-danger shrink-0 justify-center", data: { turbo_action: "replace" } %>
+  </div>
+<% end %>
+
+<% if @errors.present? %>
+  <div role="alert" id="block-errors" class="mb-5 px-4 py-3 rounded-2xl text-[14px] font-semibold"
+       style="background: var(--color-draft-bg); color: var(--color-draft-text)">
+    <p><%= t("#{scope}.editor.errors_title") %></p>
+    <ul class="list-disc pl-5 mt-1 font-medium">
+      <% @errors.each do |message| %><li><%= message %></li><% end %>
+    </ul>
+  </div>
+<% end %>
+
+<header class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 mb-6">
+  <div class="min-w-0">
+    <p class="text-[12.5px] font-bold uppercase tracking-[0.08em]" style="color: var(--color-green-text)"><%= block_kind_label(kind) %></p>
+    <h1 class="text-[28px] md:text-[36px] leading-tight font-extrabold tracking-tight break-words"><%= heading %></h1>
+  </div>
+  <% if persisted %>
+    <div class="flex items-center gap-2">
+      <% if item_policy.duplicate? %>
+        <%= button_to duplicate_backoffice_panel_block_path(@block), method: :post, class: "chip inline-flex items-center gap-1.5 border-0",
+              form: { class: "contents" } do %>
+          <%= block_icon(:copy) %> <%= t("#{scope}.list.duplicate") %>
+        <% end %>
+      <% end %>
+      <% if item_policy.destroy? %>
+        <%= button_to backoffice_panel_block_path(@block), method: :delete, class: "chip block-chip-danger inline-flex items-center gap-1.5 border-0",
+              form: { class: "contents", data: { turbo_confirm: t("#{scope}.list.delete_confirm", name: heading) } } do %>
+          <%= block_icon(:trash) %> <%= t("#{scope}.list.delete") %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</header>
+
+<%= form_with url: (persisted ? backoffice_panel_block_path(@block) : backoffice_panel_blocks_path),
+      method: (persisted ? :patch : :post), scope: :block, id: "block-editor", class: "block-editor",
+      data: { controller: "block-editor",
+              action: "input->block-editor#markDirty change->block-editor#markDirty " \
+                      "turbo:submit-start->block-editor#submitting keydown@window->block-editor#shortcut",
+              block_editor_kind_value: kind,
+              block_editor_dirty_value: (@errors.present? || @stale_version.present?),
+              block_editor_picker_url_value: picker_url,
+              block_editor_exclude_id_value: @block.id.to_s,
+              block_editor_sport_metrics_value: @sports.to_h { |sport| [ sport.key, sport.metrics ] }.to_json,
+              block_editor_session_types_value: @sports.to_h { |sport| [ sport.key, sport.session_types ] }
+                                                       .merge("" => Sport::SESSION_TYPES).to_json,
+              block_editor_sport_names_value: @sports.to_h { |sport| [ sport.key, sport.name ] }.to_json,
+              block_editor_messages_value: {
+                leave: t("#{scope}.editor.leave_confirm"),
+                added: t("#{scope}.picker.added", name: "%{name}"),
+                noDay: t("#{scope}.editor.week.no_day"),
+                countOne: t("#{scope}.editor.#{count_scope}.count.one", count: "%{count}"),
+                countOther: t("#{scope}.editor.#{count_scope}.count.other", count: "%{count}"),
+                week: t("#{scope}.editor.program.week_label", number: "%{number}"),
+                weeks: t("#{scope}.editor.program.weeks_label", from: "%{from}", to: "%{to}"),
+                sportOnly: t("#{scope}.picker.sport_only", sport: "%{sport}")
+              }.to_json } do |f| %>
+  <% unless persisted %>
+    <%= hidden_field_tag "block[kind]", kind, id: nil %>
+  <% end %>
+  <% if persisted %>
+    <%= hidden_field_tag "block[version]", @version, id: "block-version" %>
+  <% end %>
+
+  <%= render "backoffice/panel/blocks/details", kind: kind, sport_metrics: sport_metrics %>
+
+  <% case kind %>
+  <% when "training_session" %>
+    <%= render "backoffice/panel/blocks/session", sport_metrics: sport_metrics, picker_url: picker_url %>
+  <% when "training_week" %>
+    <%= render "backoffice/panel/blocks/week", picker_url: picker_url %>
+  <% else %>
+    <%= render "backoffice/panel/blocks/program", picker_url: picker_url %>
+  <% end %>
+
+  <div class="block-savebar sticky bottom-0 z-10 -mx-5 md:-mx-8 lg:-mx-10 mt-8 px-5 md:px-8 lg:px-10 py-3 flex flex-wrap items-center gap-3">
+    <p class="flex-1 min-w-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]" style="color: var(--color-ink-muted)">
+      <span data-block-editor-target="dirtyFlag" class="inline-flex items-center gap-1.5 font-bold" style="color: var(--color-draft-text)"
+            <%= "hidden" unless @errors.present? || @stale_version.present? %>>
+        <span class="w-2 h-2 rounded-full" style="background: currentColor" aria-hidden="true"></span>
+        <%= t("#{scope}.editor.unsaved") %>
+      </span>
+      <span class="hidden md:inline-flex items-center gap-2" aria-label="<%= t("#{scope}.editor.shortcuts.label") %>">
+        <span><kbd class="block-kbd">/</kbd> <%= t("#{scope}.editor.shortcuts.search") %></span>
+        <span><kbd class="block-kbd">Alt</kbd>+<kbd class="block-kbd">↑</kbd><kbd class="block-kbd">↓</kbd> <%= t("#{scope}.editor.shortcuts.move") %></span>
+        <span><kbd class="block-kbd">⌘S</kbd> / <kbd class="block-kbd">Ctrl+S</kbd> <%= t("#{scope}.editor.shortcuts.save") %></span>
+      </span>
+    </p>
+    <%= link_to t("#{scope}.editor.cancel"), backoffice_panel_blocks_path(kind: kind),
+          class: "text-[14px] font-semibold px-3 py-2 rounded-full hover:underline", style: "color: var(--color-ink-muted)" %>
+    <%= f.button type: "submit", class: "btn-primary border-0", aria: { keyshortcuts: "Control+S Meta+S" },
+          data: { turbo_submits_with: t("#{scope}.editor.saving") } do %>
+      <%= t("#{scope}.editor.save") %>
+    <% end %>
+  </div>
+<% end %>

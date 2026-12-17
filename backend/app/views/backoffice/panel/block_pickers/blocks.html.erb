@@ -1,0 +1,51 @@
+<%# Saved blocks picker results (Turbo Frame `block_picker_results`): the
+    sessions of a week or the weeks/programs of a program. Each result
+    carries the editor row to insert in a <template>. %>
+<% scope = "backoffice.panel.blocks.picker" %>
+<% week = @parent_kind == "training_week" %>
+<%= turbo_frame_tag "block_picker_results" do %>
+  <% if @blocks.empty? %>
+    <div class="text-[13.5px] py-3" style="color: var(--color-ink-muted)">
+      <% if @query.present? %>
+        <p><%= t("#{scope}.no_results", query: @query) %></p>
+      <% else %>
+        <p><%= t("#{scope}.empty.#{@parent_kind}") %></p>
+        <% child_kind = week ? "training_session" : "training_week" %>
+        <%= link_to t("#{scope}.create_first.#{@parent_kind}"), new_backoffice_panel_block_path(kind: child_kind),
+              class: "inline-block mt-1 font-semibold underline", style: "color: var(--color-green-text)", data: { turbo_frame: "_top" } %>
+      <% end %>
+    </div>
+  <% else %>
+    <ul class="flex flex-col -mx-1.5" aria-label="<%= t("#{scope}.title.#{@parent_kind}") %>">
+      <% @blocks.each do |block| %>
+        <% slot = BlockSlot.new(child_block: block, day_offset: 0) %>
+        <li class="block-result flex items-center gap-3 px-1.5 py-1.5 rounded-xl" data-picker-result data-name="<%= block.name %>">
+          <span class="w-9 h-9 rounded-xl grid place-items-center shrink-0" style="background: var(--color-surface); color: var(--color-ink-muted)">
+            <%= nav_icon(:blocks, classes: "w-4 h-4") %>
+          </span>
+          <span class="flex-1 min-w-0">
+            <span class="block font-semibold text-[14px] leading-snug break-words"><%= block.name %></span>
+            <span class="flex flex-wrap items-center gap-x-1.5 text-[12px]" style="color: var(--color-ink-muted)">
+              <%= [ (block_kind_label(block.kind) unless week), (Sport.name_for(block.sport) if block.sport.present?),
+                    block_items_label(block, @counts[block.id]) ].compact.join(t("backoffice.panel.common.separator")) %>
+              <% unless block.published? %><span class="block-chip-draft"><%= t("#{scope}.draft") %></span><% end %>
+            </span>
+          </span>
+          <button type="button" class="block-add-button" data-action="block-editor#add"
+                  aria-label="<%= t("#{scope}.add_named", name: block.name) %>"><%= t("#{scope}.add") %></button>
+          <template data-picker-template>
+            <% if week %>
+              <%= render "backoffice/panel/blocks/week_slot", slot: slot, counts: @counts %>
+            <% else %>
+              <%= render "backoffice/panel/blocks/program_slot", slot: slot, counts: @counts,
+                    length_days: block_length_days(block) %>
+            <% end %>
+          </template>
+        </li>
+      <% end %>
+    </ul>
+    <% if @blocks.size >= Backoffice::Panel::BlockPickersController::LIMIT %>
+      <p class="text-[12px] mt-2" style="color: var(--color-ink-muted)"><%= t("#{scope}.limit", count: Backoffice::Panel::BlockPickersController::LIMIT) %></p>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,105 @@
+# Coach panel exercise library (NUTRI-051): /admin/panel/library/exercises.
+# Closed vocabularies reuse backoffice.values.* (level, muscle group,
+# equipment), sports.* (sports and metrics) and backoffice.shared.status.
+en:
+  backoffice:
+    panel:
+      library:
+        page_title: "Library · Nutriforma"
+        title: "Library"
+        subtitle: "%{organization}'s exercises and the Nutriforma catalog."
+        new_button: "New exercise"
+        back: "Library"
+        origin:
+          organization: "Own"
+          global: "Nutriforma"
+        values:
+          type:
+            strength: "Strength"
+            cardio: "Cardio"
+            mobility: "Mobility"
+            technique: "Technique"
+        filters:
+          legend: "Filters"
+          search_label: "Search exercises"
+          search_placeholder: "Search by name"
+          search_hint: "Press / to search"
+          sport: "Sport"
+          type: "Type"
+          muscle_group: "Muscle group"
+          level: "Level"
+          origin: "Origin"
+          status: "Status"
+          any_sport: "All sports"
+          any_type: "All types"
+          any_muscle_group: "All groups"
+          any_level: "All levels"
+          any_origin: "Own and Nutriforma"
+          any_status: "Any status"
+          favorites: "Favourites"
+          submit: "Filter"
+          clear: "Clear filters"
+        list:
+          label: "Exercises"
+          count:
+            one: "1 exercise"
+            other: "%{count} exercises"
+          own: "Own"
+          global: "Nutriforma"
+          favorite: "Favourite: %{name}"
+          favorite_title: "Favourite"
+          duplicate: "Duplicate to edit"
+          duplicate_named: "Duplicate %{name} to edit it"
+          no_results: "No exercise matches these filters."
+          no_results_query: "No exercise matches “%{query}”."
+        empty:
+          title: "Your library is empty"
+          body: "Create your first exercise: its sport, how it is prescribed and a demo image or video."
+          body_read_only: "There are no exercises yet. When the team creates one, it will show up here."
+        new:
+          page_title: "New exercise · Nutriforma"
+          title: "New exercise"
+          subtitle: "Only your team will see it. You can use it in your sessions and blocks."
+        edit:
+          page_title: "%{name} · Nutriforma"
+          duplicate: "Duplicate"
+          delete: "Delete"
+          delete_confirm: "Delete “%{name}”? This cannot be undone."
+        form:
+          error_title: "Please check these fields:"
+          sections:
+            basics: "Exercise details"
+            metrics: "How it is prescribed"
+            media: "Image and video"
+          name: "Name"
+          name_placeholder: "e.g. Goblet squat"
+          sport: "Sport"
+          type: "Type"
+          muscle_group: "Muscle group"
+          level: "Level"
+          equipment: "Equipment"
+          none: "Not set"
+          metrics: "Metrics"
+          metrics_hint: "The metrics you will prescribe it with in your sessions. Only those the chosen sport allows are shown."
+          image_url: "Image URL"
+          image_url_hint: "An https link to a photo. Without one, the exercise's initials are shown."
+          video_url: "Video URL"
+          video_url_hint: "Optional: a link to a demo (YouTube, Vimeo…)."
+          status: "Status"
+          status_hint: "Only published exercises are ready for the team; drafts are for work in progress."
+          status_locked_draft: "Draft. Your role cannot publish it: the owner or its author will."
+          status_locked_published: "Published. Your role cannot change its status."
+          create: "Create exercise"
+          save: "Save changes"
+          saving: "Saving…"
+        read_only:
+          page_title: "Nutriforma catalog · Nutriforma"
+          title: "From the Nutriforma catalog: read-only"
+          body: "Nutriforma exercises cannot be edited. Duplicate it to get your own draft copy and change whatever you like."
+          body_no_copy: "Nutriforma exercises cannot be edited and your role cannot create a copy."
+        flash:
+          created: "“%{name}” has been created."
+          updated: "“%{name}” has been saved."
+          destroyed: "“%{name}” has been deleted."
+          duplicated: "Draft copy created: you can edit it now."
+          in_use: "It cannot be deleted: the exercise is used in a plan or a block."

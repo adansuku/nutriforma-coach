@@ -29,7 +29,7 @@ module Backoffice
       switch: '<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>'
     }.freeze
 
-    COMING_SOON_SECTIONS = %w[calendar library blocks messages ai].freeze
+    COMING_SOON_SECTIONS = %w[calendar messages ai].freeze
 
     def backoffice_nav_items
       backoffice_area == :coach ? coach_nav_items : staff_nav_items
@@ -67,7 +67,12 @@ module Backoffice
       [
         nav_item(:home, backoffice_panel_root_path, t("backoffice.panel.nav.home"), controller_name == "dashboard"),
         nav_item(:clients, backoffice_panel_clients_path, t("backoffice.panel.nav.clients"), controller_name == "clients"),
-        *COMING_SOON_SECTIONS.map { |section| coming_soon_item(section) },
+        coming_soon_item("calendar"),
+        nav_item(:library, backoffice_panel_library_exercises_path, t("backoffice.panel.nav.library"),
+                 controller_name == "library_exercises"),
+        nav_item(:blocks, backoffice_panel_blocks_path, t("backoffice.panel.nav.blocks"), controller_name == "blocks"),
+        coming_soon_item("messages"),
+        coming_soon_item("ai"),
         nav_item(:settings, backoffice_panel_settings_path, t("backoffice.panel.nav.settings"),
                  controller_name == "settings")
       ]

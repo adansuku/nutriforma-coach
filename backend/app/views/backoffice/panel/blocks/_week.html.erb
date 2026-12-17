@@ -1,0 +1,42 @@
+<%# Week editor: the picker of saved sessions (tick several days, «Añadir»
+    → one slot per day) above seven day columns (stacked on narrow
+    screens). A slot's day is the column it is in. %>
+<% scope = "backoffice.panel.blocks.editor.week" %>
+<% by_day = @rows.group_by { |slot| slot.day_offset.to_i.clamp(0, Backoffice::Panel::BlocksHelper::DAYS_IN_WEEK - 1) } %>
+<section class="mt-6" aria-labelledby="block-rows-title">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+    <div class="flex items-baseline gap-3">
+      <h2 id="block-rows-title" class="text-[20px] font-extrabold"><%= t("#{scope}.days_title") %></h2>
+      <span class="text-[13px] font-semibold" style="color: var(--color-ink-muted)" data-block-editor-target="count">
+        <%= t("#{scope}.count", count: @rows.size) %>
+      </span>
+    </div>
+    <button type="button" class="chip inline-flex items-center gap-1.5 border-0" data-action="block-editor#openPicker"
+            data-block-editor-target="pickerToggle" aria-controls="block-picker" aria-expanded="true">
+      <%= block_icon(:plus) %> <%= t("#{scope}.add") %>
+    </button>
+  </div>
+
+  <%= render "backoffice/panel/blocks/picker", mode: "training_week", picker_url: picker_url, open: true, classes: "mb-4" %>
+
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7" data-action="keydown->block-editor#rowKeydown">
+    <% block_day_names.each_with_index do |day_name, day| %>
+      <section class="block-day rounded-[20px] p-2.5 flex flex-col gap-2 min-w-0" aria-labelledby="block-day-<%= day %>">
+        <div class="flex items-center justify-between gap-2 px-1">
+          <h3 id="block-day-<%= day %>" class="text-[13px] font-extrabold uppercase tracking-[0.06em] truncate"><%= day_name %></h3>
+          <button type="button" class="block-icon-button" data-action="block-editor#addToDay" data-day="<%= day %>"
+                  aria-label="<%= t("#{scope}.add_to_day", day: day_name) %>" title="<%= t("#{scope}.add_to_day", day: day_name) %>">
+            <%= block_icon(:plus) %>
+          </button>
+        </div>
+        <ol class="flex flex-col gap-2 min-h-[44px]" data-block-editor-target="day" data-day="<%= day %>">
+          <% Array(by_day[day]).each do |slot| %>
+            <%= render "backoffice/panel/blocks/week_slot", slot: BlockSlot.new(child_block: slot.child_block, day_offset: day),
+                  counts: @children_counts %>
+          <% end %>
+        </ol>
+        <p class="block-day-empty text-[12.5px] px-1 pb-1" style="color: var(--color-ink-muted)"><%= t("#{scope}.rest_day") %></p>
+      </section>
+    <% end %>
+  </div>
+</section>

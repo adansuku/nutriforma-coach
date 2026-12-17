@@ -1,0 +1,31 @@
+<%# 403 for a global (Nutriforma) exercise: visible but read-only; the way
+    to change it is an own copy. %>
+<% scope = "backoffice.panel.library.read_only" %>
+<% content_for :title, t("#{scope}.page_title") %>
+<% can_duplicate = library_policy(LibraryItemPolicy::Context.new(organization: current_organization, item: @exercise)).duplicate? %>
+<% meta = library_exercise_meta(@exercise) %>
+
+<%= render "backoffice/panel/library_exercises/back_link" %>
+<section class="panel-card panel-reveal max-w-[640px] mt-2">
+  <div class="flex items-center gap-4">
+    <%= render "backoffice/panel/shared/exercise_thumb", exercise: @exercise, size: 64 %>
+    <div class="min-w-0">
+      <h1 class="text-[24px] md:text-[28px] leading-tight font-extrabold tracking-tight break-words"><%= @exercise.name %></h1>
+      <% if meta.present? %>
+        <p class="text-[13.5px] mt-1" style="color: var(--color-ink-muted)"><%= meta %></p>
+      <% end %>
+    </div>
+  </div>
+  <h2 class="mt-6 text-[17px] font-bold"><%= t("#{scope}.title") %></h2>
+  <p class="mt-1.5 text-[14.5px] leading-relaxed" style="color: var(--color-ink-muted)">
+    <%= can_duplicate ? t("#{scope}.body") : t("#{scope}.body_no_copy") %>
+  </p>
+  <div class="mt-5 flex flex-wrap items-center gap-3">
+    <% if can_duplicate %>
+      <%= button_to t("backoffice.panel.library.list.duplicate"), duplicate_backoffice_panel_library_exercise_path(@exercise),
+            class: "btn-primary border-0" %>
+    <% end %>
+    <%= link_to t("backoffice.panel.library.back"), backoffice_panel_library_exercises_path,
+          class: "text-[14px] font-semibold px-3 py-2 rounded-full hover:underline", style: "color: var(--color-ink-muted)" %>
+  </div>
+</section>
