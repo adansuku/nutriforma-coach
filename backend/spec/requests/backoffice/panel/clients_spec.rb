@@ -137,9 +137,22 @@ RSpec.describe "Coach panel clients", type: :request do
       expect(link).to have_attributes(email: "nueva@club.test", coach: coach, invited_by: coach)
 
       follow_redirect!
-      expect(response.body).to include(link.code, "nutriforma://join/#{link.code}", "/join/#{link.code}",
+      expect(response.body).to include(link.code, "nutriforma://join/#{link.code}",
                                        I18n.t("backoffice.panel.clients.invite.created"),
                                        I18n.t("backoffice.panel.common.invite.for_email", email: "nueva@club.test"))
+      # No APP_WEB_URL configured: code and app link only, never a bare path.
+      expect(page.css("[data-controller=clipboard]").size).to eq(2)
+      expect(response.body).not_to include(I18n.t("backoffice.panel.common.invite.web_link"))
+    end
+
+    it "adds the full web join link when the app's web origin is configured" do
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with("APP_WEB_URL", "").and_return("https://app.nutriforma.test/")
+      link = create(:coach_client, organization: organization, coach: coach, email: "web@club.test")
+      sign_in_coach(coach)
+      get "/admin/panel/clients/#{link.id}"
+
+      expect(response.body).to include("https://app.nutriforma.test/join/#{link.code}")
       expect(page.css("[data-controller=clipboard]").size).to eq(3)
     end
 
@@ -243,7 +256,7 @@ RSpec.describe "Coach panel clients", type: :request do
       get "/admin/panel/clients/#{link.id}"
 
       expect(response.body).to include(I18n.t("backoffice.panel.clients.show.pending_title"), link.code,
-                                       link.invite_url, "/join/#{link.code}", I18n.t("backoffice.panel.clients.show.revoke"))
+                                       link.invite_url, I18n.t("backoffice.panel.clients.show.revoke"))
       expect(page.at_css("form[action='/admin/panel/clients/#{link.id}/archive']")["data-turbo-confirm"])
         .to eq(I18n.t("backoffice.panel.clients.show.revoke_confirm"))
     end

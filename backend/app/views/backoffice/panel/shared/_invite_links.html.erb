@@ -5,8 +5,10 @@
         value: link.code, large: true %>
   <%= render "backoffice/panel/shared/copy_field", label: t("backoffice.panel.common.invite.app_link"),
         value: link.invite_url %>
-  <%= render "backoffice/panel/shared/copy_field", label: t("backoffice.panel.common.invite.web_link"),
-        value: panel_web_join_path(link) %>
+  <% if (web_url = panel_web_join_url(link)) %>
+    <%= render "backoffice/panel/shared/copy_field", label: t("backoffice.panel.common.invite.web_link"),
+          value: web_url %>
+  <% end %>
   <ul class="flex flex-col gap-1 text-[13.5px]" style="color: var(--color-ink-muted)">
     <li><%= link.email ? t("backoffice.panel.common.invite.for_email", email: link.email) : t("backoffice.panel.common.invite.anyone") %></li>
     <li>

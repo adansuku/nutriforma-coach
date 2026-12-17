@@ -14,7 +14,8 @@ module Backoffice
         authorize current_organization, :create?, policy_class: InvitationPolicy
         # Plain values, never mass-assigned: Invitation validates the role
         # against Invitation::ROLES (coach | assistant).
-        attrs = params.require(:invitation)
+        # expect: a malformed form (invitation not a hash) is a 400, not a 500.
+        attrs = params.expect(invitation: %i[email role])
         invitation = InviteMember.new(
           organization: current_organization, invited_by: current_coach,
           email: attrs[:email].to_s, role: attrs[:role].to_s

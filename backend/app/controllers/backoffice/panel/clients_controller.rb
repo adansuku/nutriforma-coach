@@ -32,7 +32,8 @@ module Backoffice
       # exposed in the panel yet.
       def create
         authorize current_organization, :create?, policy_class: CoachClientPolicy
-        @email = params.dig(:client, :email).to_s
+        # expect: a malformed form (client not a hash) is a 400, not a 500.
+        @email = params.expect(client: [ :email ])[:email].to_s
         link = InviteClient.new(organization: current_organization, invited_by: current_coach, email: @email).call
         redirect_to backoffice_panel_client_path(link), status: :see_other,
                                                          notice: t("backoffice.panel.clients.invite.created")

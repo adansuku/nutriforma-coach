@@ -320,8 +320,20 @@ en:
       footer: "Nutriforma panel for coaches, centres and staff."
       # Valid app account without any organization membership (NUTRI-073)
       app_only_account: "Your account is an athlete account: sign in from the Nutriforma app."
+    # Shared shell of the backoffice, also used by the coach panel (NUTRI-073)
+    layout:
+      title: "Nutriforma · Panel"
     rail:
+      home: "Home"
+      recipes: "Recipes"
+      foods: "Foods"
+      exercises: "Exercises"
+      users: "Users"
       organizations: "Organizations"
+      ai_review: "AI review"
+      brand: "Nutriforma"
+      sign_out: "Sign out"
+      search_placeholder: "Search…"
       # Responsive shell (NUTRI-073)
       nav_label: "Main navigation"
       open_menu: "Open menu"
@@ -578,7 +590,24 @@ en:
           removed: "%{name} is no longer on the team."
           invited: "Invitation created for %{email}."
           revoked: "Invitation for %{email} revoked."
+      coming_soon:
+        page_title: "%{section} · Nutriforma"
+        note: "We're working on it: it will show up here as soon as it's ready."
+        back: "Back to home"
+        sections:
+          calendar: "Each client's calendar: see and move their sessions and meals week by week, and apply blocks in one click."
+          library: "Your library of exercises, recipes and foods, next to the Nutriforma catalog, to use in your clients' plans."
+          blocks: "Reusable sessions, weeks and diet days to build plans in minutes."
+          messages: "Conversations with your clients from the panel, without leaving their file."
+          ai: "An assistant that suggests sessions, recipes and images in your brand's style, always with your review."
+      forbidden:
+        page_title: "Not allowed · Nutriforma"
+        title: "You're not allowed to do this"
+        body: "Your role in this organization does not allow this action. If you need it, ask the owner."
+        back: "Back to home"
     shared:
+      cancel: "Cancel"
+      none: "—"
       subscription:
         free: "Free"
         pro: "Pro"

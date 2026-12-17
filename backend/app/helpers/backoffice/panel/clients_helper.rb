@@ -96,9 +96,14 @@ module Backoffice
         number_with_precision(value, precision: 1, strip_insignificant_zeros: true)
       end
 
-      # Web join link of an invitation (the athlete app's /join/<code>).
-      def panel_web_join_path(link)
-        "/join/#{link.code}"
+      # Full web join link of an invitation (the athlete app's /join/<code>),
+      # or nil while the app's web origin is not configured (APP_WEB_URL): a
+      # bare path would not open from a chat message.
+      def panel_web_join_url(link)
+        origin = ENV.fetch("APP_WEB_URL", "").strip.chomp("/")
+        return if origin.empty?
+
+        "#{origin}/join/#{link.code}"
       end
 
       # Points of an inline SVG sparkline for a [{ date:, value: }] series,
