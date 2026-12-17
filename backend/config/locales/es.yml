@@ -3,6 +3,10 @@ es:
     not_authorized: "No tienes permiso para esta acción"
     not_found: "No encontrado"
     coach_managed_plans: "Tu entrenador se encarga de tus planes. Pídele a él los cambios."
+    # Coach library (NUTRI-045)
+    library:
+      in_use: "No se puede borrar: se está usando en un plan o en una receta"
+      global_read_only: "Los elementos del catálogo global son de solo lectura: duplícalo para editarlo"
   activerecord:
     # Attribute names used in user-facing validation messages (full_messages),
     # so a 422 body never leaks the English column name.
@@ -14,8 +18,13 @@ es:
         allergies: "Alergias"
         sport: "Deporte"
       exercise:
+        name: "El nombre"
+        type: "El tipo"
+        level: "El nivel"
         sport: "Deporte"
         metrics: "Métricas"
+        image_url: "La imagen"
+        status: "El estado"
       user:
         role: "Tipo de cuenta"
       organization:
@@ -37,9 +46,18 @@ es:
         assistant_id: "El asistente"
       # Coach library (NUTRI-045)
       food:
+        name: "El nombre"
         allergens: "Alérgenos"
+        status: "El estado"
+      recipe:
+        name: "El nombre"
+        base_servings: "Las raciones"
+        image_url: "La imagen"
+        status: "El estado"
+        foods: "Los alimentos"
       recipe_food:
         food: "El alimento"
+        quantity_g: "La cantidad"
     errors:
       messages:
         invalid_url: "debe ser una URL https válida"
@@ -97,6 +115,11 @@ es:
           attributes:
             food:
               outside_library: "debe ser del catálogo global o de la biblioteca de la organización de la receta"
+        recipe:
+          attributes:
+            foods:
+              invalid_list: "deben ser una lista de objetos con food_id, quantity_g y note"
+              outside_library: "deben estar en la biblioteca de la organización (catálogo global publicado o propios)"
   # Coach platform (NUTRI-043)
   organizations:
     default_name: "Organización de %{name}"

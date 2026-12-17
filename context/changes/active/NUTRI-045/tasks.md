@@ -34,8 +34,8 @@ First lock the "athletes only see the global catalog" behaviour with regression 
 - [x] 1. Migrations (catalog columns + `library_favorites`), models, associations, scopes `global`/`library_for`, `RecipeFood` org validation, `Food` allergens validation — models + model specs.
 - [x] 2. Global-only reads: generators, catalog queries/controllers, `ApplySubstitution` (replacement must be global published → 404), backoffice lists/search/counts, `catalog.rake` — with regression specs (private published item never picked/listed/substitutable).
 - [x] 3. `Nutrition::RecipeMacros` PORO + spec; recompute private recipes when a food's macros change.
-- [ ] 4. `LibraryItemPolicy` (matrix cells, draft-only assistant, publish/delete own for coach, global read-only) + policy spec for every role × action.
-- [ ] 5. `Library::SaveItem`, `Library::DuplicateItem`, favorites; library query with all filters + specs.
-- [ ] 6. Routes, controllers, serializers, i18n (es/en) + request specs (incl. acceptance: org A recipe invisible to org B → 404 and absent in index; generator ignores it).
+- [x] 4. `LibraryItemPolicy` (matrix cells, draft-only assistant, publish/delete own for coach, global read-only) + policy spec for every role × action.
+- [x] 5. `Library::SaveItem`, `Library::DuplicateItem`, favorites; library query with all filters + specs.
+- [x] 6. Routes, controllers, serializers, i18n (es/en) + request specs (incl. acceptance: org A recipe invisible to org B → 404 and absent in index; generator ignores it).
 - [ ] 7. Docs: API contract, DB schema, vision note (Hecho en NUTRI-045).
 - [ ] 8. Gates: RSpec, RuboCop, Brakeman.

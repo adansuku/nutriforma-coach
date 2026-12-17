@@ -93,6 +93,17 @@ Rails.application.routes.draw do
           delete "assistants/:user_id", action: :remove_assistant
         end
       end
+      # Private library of the organization + the global catalog (NUTRI-045)
+      { exercises: "library_exercises", recipes: "library_recipes", foods: "library_foods" }.each do |kind, controller|
+        resources kind, path: "library/#{kind}", as: "library_#{kind}", controller: controller,
+                        only: %i[index show create update destroy] do
+          member do
+            post :duplicate
+            put :favorite, action: :add_favorite
+            delete :favorite, action: :remove_favorite
+          end
+        end
+      end
     end
     get "invitations/:token", to: "invitations#show", as: :invitation
     post "invitations/:token/accept", to: "invitations#accept", as: :accept_invitation
