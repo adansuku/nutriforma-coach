@@ -77,7 +77,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-028 | Objetivo con fecha en la app | mobile | 🟠 media | 📋 pendiente |
 | NUTRI-029 | Avisos dentro de la app | backend+mobile | 🟡 baja-media | 📋 pendiente |
 | NUTRI-030 | Usuario y datos de demo listos para enseñar | backend | 🔴 alta | 📋 pendiente |
-| NUTRI-067 | Selector cerrado de dieta y alergias en la app | mobile | 🔴 alta | 📋 pendiente |
+| NUTRI-067 | Selector cerrado de dieta y alergias en la app | mobile | 🔴 alta | ✅ hecho (PR #39) · [done/](done/NUTRI-067-selector-dieta-alergias-mobile.md) |
 | **3 · Más adelante (aparcados)** | | | | |
 | NUTRI-031 | Despliegue con Kamal (staging) | chore | 🟡 baja | ⏸ aparcado (VPS y credenciales de Kamal) |
 | NUTRI-032 | Demo accesible para clientes (web/instalable + staging) | mobile+infra | 🟠 media | ⏸ aparcado (depende de NUTRI-031) |
@@ -133,7 +133,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > **Revisión 2026-12-16 (decisión del propietario):** el objetivo final es una
 > **herramienta premium para entrenadores** de cualquier deporte (visión en
 > `docs/11-plataforma-entrenador/vision.md`). La factoría (`bin/factory`,
-> orden real en `factory/queue.txt`) ejecuta: ~~022~~ → ~~063 (manual)~~ → ~~023~~ → ~~024~~ → 067 (pendiente) →
+> orden real en `factory/queue.txt`) ejecuta: ~~022~~ → ~~063 (manual)~~ → ~~023~~ → ~~024~~ → ~~067~~ →
 > cimientos del entrenador (~~049~~, ~~043~~, ~~044~~, 045 **← siguiente**) → planificador (046, 047, 048) →
 > panel (050–053) → cliente (054, 061) → comunicación (029, 059, 060) → IA
 > (055–058) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
