@@ -652,6 +652,10 @@ export async function seed() {
   const session = sessions.find((s) => s.exercises?.length > 0) ?? sessions[0];
   if (!session) throw new Error('The demo training plan has no sessions');
   await ensureCompletions(token, training, nutrition, session);
+  // An engine run shows the session guide (NUTRI-107); prefer one still pending.
+  const runs = sessions.filter((s) => s.guide);
+  const runSession = runs.find((s) => !s.completed) ?? runs[0];
+  if (!runSession) throw new Error('The demo training plan has no run session with a guide');
 
   console.log(`Seeding coach organization of ${ACCOUNTS.coach.email}`);
   const { organizationId, coachUserId, assistantUserId, ownerToken, memberInvitationToken, accountInvitationToken } =
@@ -677,6 +681,7 @@ export async function seed() {
     athleteUserId: me.id,
     trainingPlanId: training.id,
     sessionId: session.id,
+    runSessionId: runSession.id,
     nutritionPlanId: nutrition.id,
     organizationId,
     coachUserId,

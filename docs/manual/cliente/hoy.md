@@ -12,10 +12,10 @@ miércoles, el miércoles es su primer día y el martes siguiente, el último.
 En **Hoy** encontrarás, de arriba abajo:
 
 - El saludo con la fecha.
-- **Entreno de hoy**: el tipo de sesión (por ejemplo, «Carrera») y su duración.
-  Cuando ya lo has hecho, aparece **Entreno completado** y el botón cambia a
-  **Ver entreno**. Si hoy no toca entrenar, verás la tarjeta **Hoy toca
-  descanso**.
+- **Entreno de hoy**: el nombre de la sesión (si no tiene, el tipo, por ejemplo
+  «Fuerza» o «Carrera de calidad»), con su duración. Cuando ya lo has hecho,
+  aparece **Entreno completado** y el botón cambia a **Ver entreno**. Si hoy no
+  toca entrenar, verás la tarjeta **Hoy toca descanso**.
 - **Calorías**: las calorías que llevas comidas frente a tu objetivo del día
   (por ejemplo, «1.170 / 2.213», con el texto **Consumidas · kcal**). Salen de las
   comidas que marcas como hechas.
@@ -61,8 +61,8 @@ aparecerán aquí tu entreno y tus comidas.
 ## 2. Haz el entreno del día y márcalo
 
 1. En **Hoy**, pulsa **Empezar entreno**.
-2. Verás la sesión: duración, intensidad, material y la lista de **Ejercicios**, cada
-   uno con sus series, repeticiones y descanso (por ejemplo, «4 × 8-10 · descanso 90 s»).
+2. Si es de fuerza, verás la sesión: duración, intensidad, material y la lista de
+   **Ejercicios**, cada uno con sus series, repeticiones y descanso (por ejemplo, «4 × 8-10 · descanso 90 s»).
 3. El ejercicio que te toca lleva la etiqueta **Ahora**. Cuando lo termines, pulsa el
    botón de abajo, **Siguiente: …**, que lleva el nombre del ejercicio que viene:
    marca como hecho el actual y te lleva al siguiente.
@@ -75,10 +75,30 @@ hechos»).
 
 ![Sesión de entreno con dos ejercicios hechos y el botón Siguiente](../img/cliente-entreno-mobile.png)
 
-### Sesiones sin ejercicios
+### Cómo hacer una sesión de carrera
 
-Si la sesión es continua (por ejemplo, una carrera), no hay lista de ejercicios.
-Al acabar, pulsa **Marcar entreno como hecho**.
+Las carreras de tu plan automático no tienen lista de ejercicios. En su lugar, la
+pantalla te explica qué hacer:
+
+1. En **Hoy**, pulsa **Empezar entreno**.
+2. Arriba verás la **Duración** y la **Intensidad** (por ejemplo, «Exigente · Z4») y,
+   debajo, para qué sirve la sesión.
+3. Mira en **Cómo debes notarlo** el esfuerzo de 1 a 10 y las sensaciones
+   (por ejemplo, si puedes hablar o no).
+4. Sigue los bloques de **Qué hacer** en orden: **Calentamiento**, **Parte principal**
+   y **Vuelta a la calma**, cada uno con sus minutos.
+5. Al acabar, pulsa **Marcar entreno como hecho**.
+
+![Sesión de carrera de calidad con la intensidad y los tres bloques](../img/cliente-carrera-mobile.png)
+
+Las pautas son generales y pueden cambiar. No sustituyen a las de tu entrenador o
+un profesional: si notas dolor o te encuentras mal, para.
+
+### Otras sesiones sin ejercicios
+
+Las sesiones que prepara tu entrenador pueden traer **Notas** con sus indicaciones.
+Si una sesión no tiene ejercicios ni indicaciones, verás «Sesión continua, sin
+ejercicios pautados». Al acabar, pulsa **Marcar entreno como hecho**.
 
 ### Me he equivocado
 
