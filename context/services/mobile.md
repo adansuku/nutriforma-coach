@@ -86,7 +86,7 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 ## Key schemas
 - `User = { id, email, name: string | null, subscription: 'free'|'pro'|'elite', role?: 'athlete'|'coach', coach?: CoachLink | null, created_at? }`
 - `TrainingPlan = PlanCalendar & { id, starts_on, week, status, days: TrainingDay[], sessions: TrainingSession[] }`
-- `TrainingSession = { id, day, type, duration_minutes, exercises: PlannedExercise[] }`
+- `TrainingSession = { id, day, type, duration_minutes, exercises: PlannedExercise[], name?, notes?, guide?: SessionGuide | null }` (NUTRI-107: guide texts come translated from the API)
 - `PlannedExercise = { session_exercise_id, exercise: { id, name, muscle_group }, sets, reps, rpe }`
 - `NutritionPlan = PlanCalendar & { id, week, target_kcal, protein, carbs, fat, days: NutritionDay[], meals[] }`
 - `Checkin` — mirrors `CheckinSerializer::FIELDS`: id, week, date, weight, energy,

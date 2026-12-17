@@ -133,6 +133,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-105 | App: «atrás» vuelve a Hoy, Enter no envía el acceso, título y textos del check-in | mobile | 🟠 media | ✅ hecho (PR #59) · [done/](done/NUTRI-105-app-navegacion-atras-y-login-teclado.md) |
 | NUTRI-106 | App: editar el perfil sin recorrer 13 pasos y poder salir del formulario inicial | mobile | 🟠 media | ✅ hecho (PR #60) · [done/](done/NUTRI-106-app-editar-perfil-por-secciones-y-salida-onboarding.md) |
 | NUTRI-107 | App: la sesión de carrera no dice qué hay que hacer | backend+mobile | 🟠 media | 📋 pendiente |
+| NUTRI-109 | Las carreras ignoran la fatiga, la descarga y las lesiones del check-in | backend | 🟠 media | 📋 pendiente |
 | NUTRI-108 | App: el deportista elige cualquier deporte configurado | backend+mobile | 🔴 alta | ✅ hecho (PR #54) · [done/](done/NUTRI-108-app-elegir-cualquier-deporte.md) |
 
 > **Renumeración 2026-10-25:** los pendientes se renumeraron para que el ID

@@ -52,6 +52,9 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   app zone (`Madrid`). Defines "today" for plan calendars and `starts_on` of
   generated plans — see `plan-calendar-in-backend-tz-header`. Jobs enqueued
   from a request (regeneration) inherit its zone: ActiveJob serializes it
+- NUTRI-107: training plan detail/generate adds `sessions[].guide` (engine
+  `run`/`run_quality` without exercises, else null; computed on read by
+  `Rules::RunSessionGuide`, params in `rules_engine.yml` → `run_sessions`)
 - `GET /v1/training-plans[/:id]` · `POST /v1/training-plans/generate`
   (NUTRI-048: list `current_first` — started plans first, latest start
   first, then upcoming; plan + session `origin`/`source_block_id`, session

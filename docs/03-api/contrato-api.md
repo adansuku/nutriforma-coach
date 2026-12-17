@@ -308,8 +308,8 @@ plan con sus sesiones (`POST /training-plans/generate` y
   "intensity": { "label": "Suave", "zone": "Z2", "rpe_min": 3, "rpe_max": 4,
                  "description": "Puedes hablar con frases completas sin ahogarte." },
   "blocks": [ { "key": "warmup",   "title": "Calentamiento",     "minutes": 10, "description": "…" },
-              { "key": "main",     "title": "Parte principal",   "minutes": 28, "description": "…" },
-              { "key": "cooldown", "title": "Vuelta a la calma", "minutes": 7,  "description": "…" } ]
+              { "key": "main",     "title": "Parte principal",   "minutes": 27, "description": "…" },
+              { "key": "cooldown", "title": "Vuelta a la calma", "minutes": 8,  "description": "…" } ]
 }
 ```
 - Solo llevan guía las sesiones con `origin: "engine"`, `type` `run` o
