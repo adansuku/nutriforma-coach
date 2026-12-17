@@ -58,6 +58,110 @@ RSpec.describe "V1 training plan run guide", type: :request do
     expect(guides).to eq([ nil, nil, nil, nil ])
   end
 
+  describe "access to GET /v1/training-plans/:id" do
+    before { add_session }
+
+    def get_plan(headers = {})
+      get "/v1/training-plans/#{plan.id}", headers: headers
+    end
+
+    it "answers 401 without a token" do
+      get_plan
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.parsed_body).not_to include("sessions")
+    end
+
+    it "answers 404 to another athlete" do
+      get_plan(auth_header_for(create(:user)))
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.parsed_body).not_to include("sessions")
+    end
+
+    it "answers 404 to the client's own coach (coaches work in /admin)" do
+      link = create(:coach_client, :active, client: user)
+
+      get_plan(auth_header_for(link.coach))
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.parsed_body).not_to include("sessions")
+    end
+  end
+
+  # An edit keeps the session's origin "engine" (Calendar::EditSession).
+  describe "an engine run a coach edited" do
+    let(:link) { create(:coach_client, :active, client: user) }
+    let!(:session) { add_session }
+
+    def edit(**changes)
+      Calendar::EditSession.new(organization: link.organization, coach_client: link, session:, **changes).call
+    end
+
+    def shown_session
+      guides
+      response.parsed_body["sessions"].first
+    end
+
+    it "keeps the guide next to the coach's notes and name" do
+      edit(attributes: { name: "Rodaje", notes: "Hoy sin apretar." })
+
+      expect(shown_session).to include("name" => "Rodaje", "notes" => "Hoy sin apretar.", "origin" => "engine")
+      expect(shown_session["guide"]).to include("kind" => "quality")
+    end
+
+    it "drops the guide once the coach prescribes exercises" do
+      edit(exercises: [ { exercise_id: create(:exercise).id, sets: 3, reps: "10" } ])
+
+      expect(shown_session["guide"]).to be_nil
+      expect(shown_session["exercises"].size).to eq(1)
+    end
+
+    it "follows the edited type and duration" do
+      edit(attributes: { type: "run", duration_minutes: 30 })
+
+      expect(shown_session["guide"]).to include("kind" => "easy")
+      expect(shown_session["guide"]["blocks"].sum { |b| b["minutes"] }).to eq(30)
+    end
+  end
+
+  describe "a trail runner's generated plan" do
+    before { profile.update!(sport: "trail", days_per_week: 4, session_minutes: 60) }
+
+    def generate
+      post "/v1/training-plans/generate", headers: auth_header_for(user), as: :json
+      expect(response).to have_http_status(:created)
+      response.parsed_body
+    end
+
+    def expect_guided_runs(sessions, quality_zone:)
+      runs, others = sessions.partition { |s| %w[run run_quality].include?(s["type"]) }
+      expect(runs.map { |s| s["type"] }.uniq).to contain_exactly("run", "run_quality")
+      runs.each do |session|
+        expect(session["guide"]["blocks"].map { |b| b["key"] }).to eq(%w[warmup main cooldown])
+        expect(session["guide"]["blocks"].sum { |b| b["minutes"] }).to eq(60)
+        zone = session["type"] == "run" ? "Z2" : quality_zone
+        expect(session["guide"]["intensity"]["zone"]).to eq(zone)
+      end
+      expect(others.map { |s| s["guide"] }).to all(be_nil)
+    end
+
+    it "guides every run, both when generating and when reading it back" do
+      created = generate
+      expect_guided_runs(created["sessions"], quality_zone: "Z4")
+
+      get "/v1/training-plans/#{created['id']}", headers: auth_header_for(user)
+
+      expect_guided_runs(response.parsed_body["sessions"], quality_zone: "Z4")
+    end
+
+    it "uses the phase assigned from the athlete's goal" do
+      AssignPhases.new(create(:goal, profile:, target_date: 9.months.from_now.to_date)).call
+
+      expect_guided_runs(generate["sessions"], quality_zone: "Z3")
+    end
+  end
+
   it "takes the phase covering each session's date" do
     goal = add_phase("base", starts_on: Date.current, ends_on: Date.current + 2)
     add_phase("build", starts_on: Date.current + 3, ends_on: Date.current + 30, goal:)

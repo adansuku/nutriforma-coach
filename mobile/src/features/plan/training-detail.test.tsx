@@ -201,6 +201,26 @@ describe('Training detail', () => {
       expect(screen.queryByText('Sesión continua, sin ejercicios pautados.')).toBeNull();
       expect(screen.queryByText('Intensidad')).toBeNull();
     });
+    // A coach can add notes and exercises to an engine run; the API then sends no guide.
+    it('shows the notes together with the exercises a coach prescribed', async () => {
+      load({ guide: null, notes: 'Antes de correr.', exercises: session.exercises });
+
+      render(<TrainingDetail />);
+
+      expect(await screen.findByText('Antes de correr.')).toBeOnTheScreen();
+      expect(screen.getByText('Sentadilla')).toBeOnTheScreen();
+      expect(screen.queryByText('Qué hacer')).toBeNull();
+    });
+
+    it('treats blank notes and a blank name as missing', async () => {
+      load({ guide: null, notes: '  ', name: '  ' });
+
+      render(<TrainingDetail />);
+
+      expect(await screen.findByText('Sesión continua, sin ejercicios pautados.')).toBeOnTheScreen();
+      expect(screen.getByText('Carrera de calidad')).toBeOnTheScreen();
+      expect(screen.queryByText('Notas')).toBeNull();
+    });
   });
 
   describe('marking as done (NUTRI-024)', () => {
