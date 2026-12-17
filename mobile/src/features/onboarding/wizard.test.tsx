@@ -1,4 +1,5 @@
 import React from 'react';
+import { Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import * as sportsApi from '@/api/sports';
 import { sportIcon } from '@/features/onboarding/sport-picker';
@@ -106,6 +107,72 @@ describe('OnboardingWizard', () => {
     fireEvent.changeText(screen.getByLabelText('Edad'), '5');
     next();
     expect(screen.getByText('¿Cuántos años tienes?')).toBeOnTheScreen();
+  });
+
+  it('explains why it asks for sex', () => {
+    render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} />);
+
+    expect(screen.getByText('Lo usamos para calcular las calorías que necesitas.')).toBeOnTheScreen();
+  });
+
+  it('keeps the header action on every step', () => {
+    render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} headerAction={<Text>Salir</Text>} />);
+
+    expect(screen.getByText('Salir')).toBeOnTheScreen();
+    answer('Hombre');
+    expect(screen.getByText('Salir')).toBeOnTheScreen();
+  });
+
+  it('keeps the header action down to the last step', () => {
+    render(
+      <OnboardingWizard
+        submitLabel="Crear mi plan"
+        onSubmit={jest.fn()}
+        headerAction={<Text>Salir</Text>}
+        initial={{
+          sex: 'female', age: '34', weight: '62', height: '168', goal: 'health', sport: 'road',
+          level: 'advanced', days_per_week: '3', session_minutes: '60', equipment: 'gym',
+        }}
+      />,
+    );
+
+    while (!screen.queryByText('Crear mi plan')) {
+      expect(screen.getByText('Salir')).toBeOnTheScreen();
+      next();
+    }
+    expect(screen.getByText('Salir')).toBeOnTheScreen();
+  });
+
+  // Each row: the numeric step to stop on, a wrong value, its message, a good value.
+  it.each([
+    ['Edad', '999', 'Escribe tu edad como número entero entre 14 y 100.', '30'],
+    ['Edad', '30,5', 'Escribe tu edad como número entero entre 14 y 100.', '30'],
+    ['Peso (kg)', '20', 'Escribe un peso entre 30 y 300 kg.', '75,5'],
+    ['Altura (cm)', '1,75', 'Escribe una altura entre 120 y 230 cm.', '175'],
+    ['Días por semana', '8', 'Escribe un número entero de días entre 1 y 7.', '4'],
+    ['Minutos por sesión', '5', 'Escribe un número entero de minutos entre 10 y 180.', '45'],
+    ['% de grasa', '80', 'Escribe un porcentaje entre 3 y 60, o déjalo en blanco.', ''],
+  ])('says what %s accepts when given %s', (label, wrong, message, good) => {
+    render(
+      <OnboardingWizard
+        submitLabel="Crear mi plan"
+        onSubmit={jest.fn()}
+        initial={{
+          sex: 'female', age: '34', weight: '62', height: '168', goal: 'health', sport: 'road',
+          level: 'advanced', days_per_week: '3', session_minutes: '60', equipment: 'gym',
+        }}
+      />,
+    );
+    while (!screen.queryByLabelText(label)) next();
+
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.changeText(screen.getByLabelText(label), wrong);
+    expect(screen.getByRole('alert')).toHaveTextContent(message);
+    next();
+    expect(screen.getByLabelText(label)).toBeOnTheScreen();
+
+    fireEvent.changeText(screen.getByLabelText(label), good);
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('accepts a comma decimal in the numeric fields', async () => {

@@ -131,7 +131,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-103 | Contraseña y cuenta propia del entrenador en la web | backend (backoffice) | 🟠 media | 📋 pendiente |
 | NUTRI-104 | Backoffice: pulido de detalles en staff y panel | backend (backoffice) | 🟡 baja | 📋 pendiente |
 | NUTRI-105 | App: «atrás» vuelve a Hoy, Enter no envía el acceso, título y textos del check-in | mobile | 🟠 media | ✅ hecho (PR #59) · [done/](done/NUTRI-105-app-navegacion-atras-y-login-teclado.md) |
-| NUTRI-106 | App: editar el perfil sin recorrer 13 pasos y poder salir del formulario inicial | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-106 | App: editar el perfil sin recorrer 13 pasos y poder salir del formulario inicial | mobile | 🟠 media | ✅ hecho (PR #60) · [done/](done/NUTRI-106-app-editar-perfil-por-secciones-y-salida-onboarding.md) |
 | NUTRI-107 | App: la sesión de carrera no dice qué hay que hacer | backend+mobile | 🟠 media | 📋 pendiente |
 | NUTRI-108 | App: el deportista elige cualquier deporte configurado | backend+mobile | 🔴 alta | ✅ hecho (PR #54) · [done/](done/NUTRI-108-app-elegir-cualquier-deporte.md) |
 
@@ -161,7 +161,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > la puerta de merge de los PR del backend. Pendientes de mantenimiento: NUTRI-070
 > (Ruby 3.4, antes del 2027-03-31) y NUTRI-072 (i18n y maquetación de la app), al final de la cola.
 > El orden de abajo es el histórico del 2026-10-25.
-> Bloque 5 (revisión QA del 2026-12-17): ~~100~~ (PR #53); ~~108~~ (PR #54); ~~102~~ (PR #56); ~~101~~ (PR #58); ~~105~~ (PR #59); quedan 103, 104, 106 y 107.
+> Bloque 5 (revisión QA del 2026-12-17): ~~100~~ (PR #53); ~~108~~ (PR #54); ~~102~~ (PR #56); ~~101~~ (PR #58); ~~105~~ (PR #59); ~~106~~ (PR #60); quedan 103, 104 y 107.
 
 Revisión 2026-10-25 (decisión de producto): **primero el nuevo UX**, después
 las funcionalidades que hacen la demo completa y vendible, y al final lo

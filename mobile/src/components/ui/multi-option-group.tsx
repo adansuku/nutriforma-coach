@@ -10,11 +10,13 @@ type Props = {
   onChange: (values: string[]) => void;
   /** Hide the label when the screen already renders the question. */
   hideLabel?: boolean;
+  /** Sits on a surface card: idle chips take the background token. */
+  onSurface?: boolean;
 };
 
 // Multi-choice chips (same look as OptionGroup). Each chip toggles its value;
 // the order of `values` follows `options`, so payloads stay stable.
-export function MultiOptionGroup({ label, options, values, onChange, hideLabel }: Props) {
+export function MultiOptionGroup({ label, options, values, onChange, hideLabel, onSurface }: Props) {
   const c = useColors();
 
   const toggle = (value: string) => {
@@ -35,9 +37,10 @@ export function MultiOptionGroup({ label, options, values, onChange, hideLabel }
               accessibilityRole="checkbox"
               accessibilityLabel={opt.label}
               accessibilityState={{ checked }}
+              aria-checked={checked}
               style={[
                 styles.chip,
-                { backgroundColor: checked ? c.greenSoftStrong : c.surface },
+                { backgroundColor: checked ? c.greenSoftStrong : onSurface ? c.background : c.surface },
               ]}
             >
               <Text style={[styles.chipText, { color: checked ? c.greenText : c.ink }]}>

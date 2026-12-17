@@ -6,6 +6,7 @@ import { createProfile } from '@/api/profile';
 import { ApiError } from '@/api/client';
 import { generateNutritionPlan, generateTrainingPlan } from '@/api/plans';
 import { useAuth } from '@/auth/context';
+import { TextButton } from '@/components/ui/text-button';
 import { Brand, Type } from '@/constants/theme';
 import { isCoachManaged } from '@/features/coach/invitation';
 import { OnboardingWizard } from '@/features/onboarding/wizard';
@@ -20,12 +21,19 @@ import { useColors } from '@/hooks/use-colors';
 export default function Onboarding() {
   const router = useRouter();
   const c = useColors();
-  const { user, refreshProfile } = useAuth();
+  const { user, refreshProfile, signOut } = useAuth();
   const coachManaged = isCoachManaged(user);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (user?.role === 'coach') return <Redirect href="/coach-web" />;
+
+  // The way out for whoever signed in with the wrong account (NUTRI-106).
+  const leave = async () => {
+    // The token is cleared even when the server call fails.
+    await signOut().catch(() => {});
+    router.replace('/login');
+  };
 
   const onSubmit = async (data: ProfileInput) => {
     setError(null);
@@ -67,6 +75,7 @@ export default function Onboarding() {
         submitLabel={coachManaged ? t('onboarding.submitCoached') : t('onboarding.submit')}
         loading={loading}
         onSubmit={onSubmit}
+        headerAction={<TextButton label={t('profile.signOut')} tone="muted" disabled={loading} onPress={leave} />}
       />
     </View>
   );

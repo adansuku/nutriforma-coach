@@ -7,6 +7,7 @@ import { ApiError } from '@/api/client';
 
 const mockReplace = jest.fn();
 const mockRefreshProfile = jest.fn();
+const mockSignOut = jest.fn();
 let mockUser: Record<string, unknown> | null = null;
 
 jest.mock('expo-router', () => {
@@ -17,18 +18,29 @@ jest.mock('expo-router', () => {
   };
 });
 jest.mock('@/auth/context', () => ({
-  useAuth: () => ({ user: mockUser, refreshProfile: mockRefreshProfile }),
+  useAuth: () => ({ user: mockUser, refreshProfile: mockRefreshProfile, signOut: mockSignOut }),
 }));
 jest.mock('@/api/plans');
 jest.mock('@/api/profile');
 // The wizard has its own tests; here it only needs to submit.
 jest.mock('@/features/onboarding/wizard', () => {
-  const { Pressable, Text } = jest.requireActual('react-native');
+  const { Pressable, Text, View } = jest.requireActual('react-native');
   return {
-    OnboardingWizard: ({ submitLabel, onSubmit }: { submitLabel: string; onSubmit: (d: unknown) => void }) => (
-      <Pressable onPress={() => onSubmit({ age: 30 })}>
-        <Text>{submitLabel}</Text>
-      </Pressable>
+    OnboardingWizard: ({
+      submitLabel,
+      onSubmit,
+      headerAction,
+    }: {
+      submitLabel: string;
+      onSubmit: (d: unknown) => void;
+      headerAction?: React.ReactNode;
+    }) => (
+      <View>
+        {headerAction}
+        <Pressable onPress={() => onSubmit({ age: 30 })}>
+          <Text>{submitLabel}</Text>
+        </Pressable>
+      </View>
     ),
   };
 });
@@ -56,6 +68,29 @@ describe('Onboarding screen', () => {
 
     expect(screen.getByText('redirect:/coach-web')).toBeOnTheScreen();
     expect(screen.queryByText('Crear mi plan')).toBeNull();
+  });
+
+  it.each([
+    ['the server call works', () => mockSignOut.mockResolvedValue(undefined)],
+    ['the server call fails', () => mockSignOut.mockRejectedValue(new Error('network'))],
+  ])('signs out to the login when %s (NUTRI-106)', async (_case, arrange) => {
+    arrange();
+    render(<Onboarding />);
+
+    fireEvent.press(screen.getByRole('button', { name: 'Cerrar sesión' }));
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/login'));
+    expect(mockSignOut).toHaveBeenCalled();
+    expect(mockCreateProfile).not.toHaveBeenCalled();
+  });
+
+  it('cannot sign out while the profile is being saved', async () => {
+    mockCreateProfile.mockReturnValue(new Promise(() => {}));
+    render(<Onboarding />);
+
+    fireEvent.press(screen.getByText('Crear mi plan'));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeDisabled());
   });
 
   it('creates the profile, generates both plans and lands on Plan', async () => {

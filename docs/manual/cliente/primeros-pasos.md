@@ -34,9 +34,18 @@ una pregunta por pantalla; arriba ves en qué paso estás («Paso 1 de 13»).
 
 ![Primer paso del formulario inicial](../img/cliente-onboarding-mobile.png)
 
+Si escribes un número que no vale, debajo verás los valores que se aceptan y
+**Siguiente** no se activa hasta que lo corrijas.
+
+![Edad fuera de rango, con los valores que se aceptan](../img/cliente-onboarding-error-mobile.png)
+
+¿Has entrado con la cuenta equivocada? Pulsa **Cerrar sesión**, arriba a la
+derecha (está en todos los pasos).
+
 Las preguntas, en orden:
 
-- Cómo te defines (hombre o mujer), edad, peso y altura.
+- Cómo te defines (hombre o mujer; se usa para calcular las calorías que
+  necesitas), edad, peso y altura.
 - Qué quieres conseguir: perder grasa, fuerza, rendimiento, salud o readaptación.
 - Qué deporte practicas (ver [Elegir tu deporte](#elegir-tu-deporte)) y tu nivel.
 - Cuántos días puedes entrenar y cuántos minutos dura cada sesión.
@@ -54,8 +63,6 @@ habituales primero.
 2. Toca tu deporte. Se pone en verde.
 3. Pulsa **Siguiente**.
 
-![Paso del deporte con la lista y el buscador](../img/cliente-deporte-mobile.png)
-
 Hoy hay planes específicos de **Trail**, **Running** y **Fuerza**. Si eliges
 otro (por ejemplo, **Boxeo** o **Pádel**), la app te lo avisa abajo:
 
@@ -64,8 +71,6 @@ otro (por ejemplo, **Boxeo** o **Pádel**), la app te lo avisa abajo:
 - **Con entrenador**, te lo prepara tu entrenador. Si tu entrenador tiene activados
   los planes automáticos y pulsas **Generar mi plan**, tendrás tus comidas y el
   aviso **Sin plan de entrenamiento**.
-
-![Boxeo elegido, con el aviso del plan general](../img/cliente-deporte-general-mobile.png)
 
 Si no se cargan los deportes, pulsa **Reintentar**.
 
@@ -84,8 +89,6 @@ marcan opciones.
 
 Tu plan de comidas solo usa recetas que encajan con lo que marques.
 
-![Paso de dieta con «Sin lactosa» marcada](../img/cliente-dieta-mobile.png)
-
 Si la app no puede guardar tus respuestas, verás arriba un aviso en rojo con el
 motivo. Revisa la pregunta y vuelve a pulsar **Crear mi plan**.
 
@@ -102,8 +105,4 @@ La app funciona igual en el navegador; las pantallas se adaptan al ancho.
 
 ![Formulario inicial en el ordenador](../img/cliente-onboarding-desktop.png)
 
-![Paso de dieta en el ordenador](../img/cliente-dieta-desktop.png)
-
-![Paso del deporte en el ordenador](../img/cliente-deporte-desktop.png)
-
-![Boxeo elegido, en el ordenador](../img/cliente-deporte-general-desktop.png)
+![Valor fuera de rango en el ordenador](../img/cliente-onboarding-error-desktop.png)

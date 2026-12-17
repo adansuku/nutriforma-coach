@@ -16,11 +16,16 @@ export const ACCOUNTS = {
 
 const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-// A click is a visible text (exact match) or { label } for an icon-only
-// control, matched by its accessible name (aria-label).
+// A click is a visible text (exact match), { label } for an icon-only control,
+// matched by its accessible name (aria-label), or { fill, value } to type into
+// the input with that accessible name.
 function isClick(c) {
   if (typeof c === 'string') return c !== '';
-  return !!c && typeof c === 'object' && typeof c.label === 'string' && c.label !== '' && Object.keys(c).length === 1;
+  if (!c || typeof c !== 'object') return false;
+  const keys = Object.keys(c);
+  const named = (name) => typeof name === 'string' && name !== '';
+  if ('fill' in c) return named(c.fill) && typeof c.value === 'string' && keys.length === 2;
+  return named(c.label) && keys.length === 1;
 }
 
 // Validates and normalises the raw screen list. Throws one error listing
@@ -52,7 +57,7 @@ export function parseScreens(raw) {
       errors.push(`${where}: waitFor must be a non-empty string`);
     }
     if (s.clicks !== undefined && (!Array.isArray(s.clicks) || !s.clicks.every(isClick))) {
-      errors.push(`${where}: clicks must be a list of non-empty texts or { "label": "..." }`);
+      errors.push(`${where}: clicks must be a list of non-empty texts, { "label": "..." } or { "fill": "...", "value": "..." }`);
     }
     if (s.height !== undefined && (!Number.isInteger(s.height) || s.height < 200 || s.height > 4000)) {
       errors.push(`${where}: height must be an integer between 200 and 4000`);

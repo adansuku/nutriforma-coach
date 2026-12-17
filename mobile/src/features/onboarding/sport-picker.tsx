@@ -31,11 +31,13 @@ type Props = {
   onChange: (key: string) => void;
   /** Sport already stored in the profile; kept selectable if no longer listed. */
   storedValue?: string | null;
+  /** Sits on a surface card: idle tiles and search take the background token. */
+  onSurface?: boolean;
 };
 
-type TileProps = { name: string; icon: IconName; selected: boolean; onPress: () => void };
+type TileProps = { name: string; icon: IconName; selected: boolean; onPress: () => void; onSurface?: boolean };
 
-function SportTile({ name, icon, selected, onPress }: TileProps) {
+function SportTile({ name, icon, selected, onPress, onSurface }: TileProps) {
   const c = useColors();
 
   return (
@@ -47,7 +49,7 @@ function SportTile({ name, icon, selected, onPress }: TileProps) {
       aria-checked={selected}
       style={({ pressed }) => [
         styles.tile,
-        { backgroundColor: selected ? c.greenSoftStrong : c.surface },
+        { backgroundColor: selected ? c.greenSoftStrong : onSurface ? c.background : c.surface },
         pressed && styles.dimmed,
       ]}
     >
@@ -58,7 +60,7 @@ function SportTile({ name, icon, selected, onPress }: TileProps) {
 }
 
 // Single-choice grid of the configured sports (NUTRI-108), in the API's order.
-export function SportPicker({ sports, status, onRetry, value, onChange, storedValue }: Props) {
+export function SportPicker({ sports, status, onRetry, value, onChange, storedValue, onSurface }: Props) {
   const c = useColors();
   const [query, setQuery] = useState('');
 
@@ -91,6 +93,7 @@ export function SportPicker({ sports, status, onRetry, value, onChange, storedVa
           onChangeText={setQuery}
           autoCapitalize="none"
           autoCorrect={false}
+          onSurface={onSurface}
         />
       )}
       <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel={t('onboarding.sportTitle')}>
@@ -100,6 +103,7 @@ export function SportPicker({ sports, status, onRetry, value, onChange, storedVa
             icon="bookmark-outline"
             selected={value === unlisted}
             onPress={() => onChange(unlisted)}
+            onSurface={onSurface}
           />
         )}
         {matches.map((sport) => (
@@ -109,6 +113,7 @@ export function SportPicker({ sports, status, onRetry, value, onChange, storedVa
             icon={sportIcon(sport.icon)}
             selected={value === sport.key}
             onPress={() => onChange(sport.key)}
+            onSurface={onSurface}
           />
         ))}
       </View>

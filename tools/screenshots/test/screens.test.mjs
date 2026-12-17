@@ -54,6 +54,15 @@ test('parseScreens accepts clicks by accessible label for icon-only controls', (
   assert.throws(() => parseScreens([{ name: 'a', app: 'client', path: '/', clicks: [{ text: 'x' }] }]), /clicks/);
 });
 
+test('parseScreens accepts a fill step with its value', () => {
+  const clicks = ['Hombre', { fill: 'Edad', value: '999' }];
+  const [screen] = parseScreens([{ name: 'a', app: 'client', path: '/a', clicks }]);
+  assert.deepEqual(screen.clicks, clicks);
+  for (const bad of [{ fill: '', value: 'x' }, { fill: 'Edad' }, { fill: 'Edad', value: 9 }, { fill: 'Edad', value: '9', label: 'x' }]) {
+    assert.throws(() => parseScreens([{ name: 'a', app: 'client', path: '/', clicks: [bad] }]), /clicks/);
+  }
+});
+
 test('parseScreens signs coaches in to the web /admin, not the client app', () => {
   const [owner, assistant] = parseScreens([
     { name: 'panel', app: 'staff', path: '/admin/panel', account: 'coach' },

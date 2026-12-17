@@ -9,39 +9,63 @@ Arriba aparecen tu nombre, tu email y tu plan de suscripción (por ejemplo, «Gr
 
 ## Cómo cambiar tus datos
 
-Úsalo cuando cambie algo importante: tu objetivo, los días que puedes entrenar, el
-material…
+Úsalo cuando cambie algo: tu peso, tu objetivo, los días que puedes entrenar, una
+alergia…
 
 1. En **Perfil**, pulsa **Editar perfil**.
-2. Se abren las mismas preguntas del formulario inicial, ya rellenas con tus
-   respuestas.
-3. Cambia lo que necesites y avanza con **Siguiente**.
-4. En la última pregunta, pulsa **Guardar cambios**.
-
-Para salir sin guardar, pulsa la flecha de arriba, junto a **Editar perfil**.
+2. Verás una sola pantalla, ya rellena, con cuatro secciones: **Datos
+   personales**, **Objetivo**, **Entrenamiento** y **Dieta y alergias**.
+3. Cambia directamente el dato que quieras.
+4. Pulsa **Guardar**, debajo de esa sección. Verás «Guardado».
 
 ![Editar el perfil](../img/cliente-editar-perfil-mobile.png)
 
+Ten en cuenta:
+
+- **Guardar** y **Descartar** solo aparecen en la sección que has cambiado. Cada
+  sección se guarda por separado.
+- **Descartar** deja la sección como estaba.
+- Si sales con la flecha de arriba sin guardar, los cambios se pierden.
+- Si un número no vale, debajo del campo verás los valores que se aceptan y no
+  podrás guardar hasta corregirlo.
+- Puedes borrar tu **% de grasa** y guardar para dejarlo en blanco.
+
+Encima de **Guardar** la app te avisa de lo que pasará:
+
+- «Si ya tienes un plan, al guardar se vuelve a preparar tu semana en curso con
+  estos datos.»
+- Si tu plan lo prepara tu entrenador: «Tu entrenador verá estos cambios y
+  ajustará tu plan.»
+
+Si no se puede guardar, verás el motivo en rojo en esa sección. Si la pantalla no
+carga, pulsa **Reintentar**.
+
 ### Cambiar tu deporte
 
-En la pregunta **¿Qué deporte practicas?**, toca el nuevo. Se elige igual que la
-primera vez (ver [Elegir tu deporte](primeros-pasos.md#elegir-tu-deporte)). Si
-el que tenías ya no está en la lista, aparece como **Tu deporte actual** y sigue
-marcado.
+1. En **Entrenamiento**, pulsa **Cambiar deporte**.
+2. Busca y toca el nuevo. Se elige igual que la primera vez (ver
+   [Elegir tu deporte](primeros-pasos.md#elegir-tu-deporte)).
+3. Pulsa **Guardar**.
+
+![Deportes desplegados, con el buscador](../img/cliente-deporte-mobile.png)
+
+Si eliges un deporte sin plan específico, la app te lo avisa debajo.
+
+![Boxeo elegido, con el aviso del plan general](../img/cliente-deporte-general-mobile.png)
+
+Si el deporte que tenías ya no está en la lista, aparece como **Tu deporte
+actual**.
 
 ### Cambiar tu dieta o tus alergias
 
-En las dos últimas preguntas, **¿Sigues alguna dieta?** y **¿Tienes alguna
-alergia?**, ya aparecen en verde las opciones que marcaste.
+1. Baja hasta **Dieta y alergias**.
+2. Toca cada opción para marcarla (en verde) o quitarla. Si ya no tienes ninguna,
+   quítalas todas.
+3. Pulsa **Guardar**.
 
-- Toca una opción para marcarla o para quitarla.
-- Si ya no tienes ninguna, quítalas todas y pulsa **Guardar cambios**.
+![Dieta con «Sin lactosa» marcada](../img/cliente-dieta-mobile.png)
 
 ![Alergias con «Frutos secos» marcada](../img/cliente-alergias-mobile.png)
-
-Si ya tienes plan, al guardar se vuelve a preparar la semana en curso con lo que
-hayas marcado (si te lo prepara tu entrenador, es quien lo ajusta). Si no se
-pueden guardar, verás arriba un aviso en rojo con el motivo.
 
 ## Cómo cambiar el horario de comidas
 
@@ -93,6 +117,12 @@ En **Perfil**, pulsa **Cerrar sesión**.
 ![Perfil en el ordenador](../img/cliente-perfil-desktop.png)
 
 ![Editar el perfil en el ordenador](../img/cliente-editar-perfil-desktop.png)
+
+![Deportes en el ordenador](../img/cliente-deporte-desktop.png)
+
+![Boxeo elegido, en el ordenador](../img/cliente-deporte-general-desktop.png)
+
+![Dieta en el ordenador](../img/cliente-dieta-desktop.png)
 
 ![Alergias en el ordenador](../img/cliente-alergias-desktop.png)
 

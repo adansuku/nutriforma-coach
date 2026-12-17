@@ -10,12 +10,14 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `src/app/index.tsx` — entry gate → welcome / coach notice `/coach-web`
   (`role: coach`, no profile needed) / onboarding / app (see gate decision)
 - `src/app/onboarding.tsx` — new-user profile wizard; auto-generates plans then → plan
-  (skipped for coach-managed users, NUTRI-044); a coach account → `/coach-web`
+  (skipped for coach-managed users, NUTRI-044); a coach account → `/coach-web`.
+  «Cerrar sesión» on every step via the wizard's `headerAction` (→ `/login`,
+  NUTRI-106)
 - `src/app/join/[code].tsx` — public deep link (`nutriforma://join/<code>`):
   invitation preview; accept when signed in, register-with-code otherwise
 - `src/app/(app)/` — authed group: `plan` (tab label "Hoy", view + per-row
-  substitution), `checkin`, `progress`, `profile`, `edit-profile` and
-  `injuries`, `coach` («Tu entrenador», NUTRI-044) and `meal-times` («Horario
+  substitution), `checkin`, `progress`, `profile`, `edit-profile` (screen in
+  `features/onboarding/edit-profile-screen.tsx`) and `injuries`, `coach` («Tu entrenador», NUTRI-044) and `meal-times` («Horario
   de comidas», NUTRI-023) (hidden, `href: null`). `_layout.tsx` gates on session +
   profile and uses the custom `TabBar`; it sends coach accounts to `/coach-web`.
 - `src/app/coach-web.tsx` — coach notice (NUTRI-074). The app is athlete-only
@@ -49,9 +51,11 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   preview sends the token and reads `viewer_relation` (NUTRI-105: own/team
   invitation, no accept)
 - `profile.ts` — `getProfile()` (404→null), `createProfile(input)`,
-  `updateProfile(input)`, `updateMealTimes(partial)` → `Profile` (with the full
+  `updateProfile(input: ProfileUpdate)` (partial; `body_fat_pct: null` clears it),
+  `updateMealTimes(partial)` → `Profile` (with the full
   `meal_times`, NUTRI-023). `ProfileInput.diet_prefs`/`allergies` are `string[]`
-  of closed values; the wizard always sends both, empty included (NUTRI-067)
+  of closed values; the wizard always sends both, empty included (NUTRI-067);
+  edit-profile sends only changed fields
 - `plans.ts` — `latestTrainingPlan()`, `generateTrainingPlan()`,
   `latestNutritionPlan()`, `generateNutritionPlan()`. Rows carry
   `completed`/`completed_at`; `NutritionPlan.intake_by_day: DayIntake[]` (NUTRI-024).
@@ -104,7 +108,10 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   `MultiOptionGroup` (NUTRI-067 — same chips, several values,
   `accessibilityRole="checkbox"`), `TabIcon`,
   `CheckButton` (NUTRI-024 — round 48 px "done" check, pop animation unless
-  Reduce Motion)
+  Reduce Motion). NUTRI-106: `Field` takes `error` (shown and announced below);
+  `Field`, `OptionGroup`, `MultiOptionGroup` and `SportPicker` take `onSurface`
+  (inside a surface card); `Button`/`TextButton` take `accessibilityLabel` for
+  repeated visible labels
 - `src/constants/theme.ts` — `Colors` (light + dormant dark map), `Brand`,
   `Type` (body 17 / secondary 15 / label 14), `Radius`, `Spacing`,
   `TouchTarget` 48, `ButtonHeight` 56. Light only in MVP 1 — see decision.
@@ -112,12 +119,20 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   `use-sports.ts` read `GET /sports` (`api/sports.ts`); no fixed sport list in
   the app. Grid, search above 8, hint when `engine_supported` is false.
   Hoy keeps the nutrition plan and shows the reason on a training 422.
+- `src/features/onboarding/fields.ts` (NUTRI-106) — shared by wizard and edit
+  screen: `Draft`, `RANGES`, `isValidNumber`, `rangeError`, `draftFromProfile`,
+  `sameValue`, `changedPayload`. Change ranges only here.
+- `features/onboarding/edit-profile-screen.tsx` (NUTRI-106) — one scroll, four
+  sections (personal data, goal, training, diet), each with Guardar/Descartar
+  only when changed; reloads on every focus, so unsaved drafts are dropped.
+  Coach-managed users get their own notice (`isCoachManaged`).
 - `src/constants/profile-options.ts` — `Option[]` enums incl. `INJURY_AREAS`
   (10 zones, must match `Rules::InjuryZoneMap::ZONES` 1:1). `DIET_PREFS` /
   `ALLERGIES` (NUTRI-067): closed values synced by hand with
   `Profile::DIET_PREFS` / `Profile::ALLERGIES`, labels via i18n
   (`profile.diet.*`, `profile.allergy.*`, `marisco` = «Pescado y marisco»);
-  `translateOptions`, `knownValues` (edit-profile drops unknown stored values)
+  `translateOptions`, `knownValues` (unknown stored values are not shown; they
+  stay stored unless that field is changed)
 - `src/features/hoy/` — `hoy.ts`: reads the backend calendar, never computes
   the day (`planToday`, `planPeriod`, `weekOverview` → current / finished /
   upcoming, `sessionForDay`, `mealsForDay`, `planDays`, `defaultDay`,
@@ -182,7 +197,7 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   zona de `X-Time-Zone` — `plan-calendar-in-backend-tz-header`.
 - Injury zone is a closed selector — `injury-area-closed-selector`.
 - Diet and allergies are closed multi-select chips in the onboarding wizard
-  (also reused by `edit-profile`); a `422` from `/profiles` shows the backend's
+  and in `edit-profile`; a `422` from `/profiles` shows the backend's
   message, any other error the i18n one — `diet-allergies-closed-values`.
 
-## Last update: 2026-12-17 — NUTRI-105 (back navigation, keyboard submit, web titles)
+## Last update: 2026-12-17 — NUTRI-106 (edit profile by sections, onboarding sign-out and range messages)

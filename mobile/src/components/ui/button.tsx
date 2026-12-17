@@ -5,6 +5,8 @@ import { useColors } from '@/hooks/use-colors';
 type Props = {
   label: string;
   onPress: () => void;
+  /** Accessible name when the visible label repeats on screen; start it with `label`. */
+  accessibilityLabel?: string;
   variant?: 'primary' | 'secondary' | 'tertiary';
   loading?: boolean;
   disabled?: boolean;
@@ -21,6 +23,7 @@ export function Button({
   variant = 'primary',
   loading,
   disabled,
+  accessibilityLabel,
   fullWidth,
   accessibilityHint,
 }: Props) {
@@ -36,7 +39,7 @@ export function Button({
       onPress={onPress}
       disabled={disabled || loading}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: Boolean(disabled || loading), busy: Boolean(loading) }}
       style={({ pressed }) => [
