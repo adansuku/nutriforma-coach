@@ -127,7 +127,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | **5 · Revisión QA con Chrome (2026-12-17)** | | | | |
 | NUTRI-100 | Alta de entrenadores y aceptación de invitaciones de miembro en la web | backend (backoffice) | 🔴 alta | ✅ hecho (PR #53) · [done/](done/NUTRI-100-alta-entrenador-y-aceptar-invitacion-miembro-web.md) |
 | NUTRI-101 | Ficha del cliente: asignar asistentes y cambiar de entrenador | backend (backoffice) | 🟠 media | 📋 pendiente |
-| NUTRI-102 | Páginas de error 404 y 500 propias en `/admin` | backend | 🟠 media | 📋 pendiente |
+| NUTRI-102 | Páginas de error 404 y 500 propias en `/admin` | backend | 🟠 media | ✅ hecho (PR #56) · [done/](done/NUTRI-102-paginas-error-404-500-admin.md) |
 | NUTRI-103 | Contraseña y cuenta propia del entrenador en la web | backend (backoffice) | 🟠 media | 📋 pendiente |
 | NUTRI-104 | Backoffice: pulido de detalles en staff y panel | backend (backoffice) | 🟡 baja | 📋 pendiente |
 | NUTRI-105 | App: «atrás» vuelve a Hoy, Enter no envía el acceso, título y textos del check-in | mobile | 🟠 media | 📋 pendiente |
@@ -161,7 +161,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > la puerta de merge de los PR del backend. Pendientes de mantenimiento: NUTRI-070
 > (Ruby 3.4, antes del 2027-03-31) y NUTRI-072 (i18n y maquetación de la app), al final de la cola.
 > El orden de abajo es el histórico del 2026-10-25.
-> Bloque 5 (revisión QA del 2026-12-17): ~~100~~ (PR #53); ~~108~~ (PR #54); quedan 101–107.
+> Bloque 5 (revisión QA del 2026-12-17): ~~100~~ (PR #53); ~~108~~ (PR #54); ~~102~~ (PR #56); quedan 101 y 103–107.
 
 Revisión 2026-10-25 (decisión de producto): **primero el nuevo UX**, después
 las funcionalidades que hacen la demo completa y vendible, y al final lo
