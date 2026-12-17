@@ -26,7 +26,7 @@ Este documento cierra el stack de desarrollo. A partir de aquí, el esquema de B
 | **Almacenamiento de ficheros** | **Active Storage** (fotos de progreso, PDFs) sobre S3 / almacenamiento compatible | Nativo de Rails; `foto_url` y los PDF se resuelven con URLs firmadas. |
 | **PDF** | **Grover** (Puppeteer bajo Ruby, HTML→PDF) o **Prawn** | Grover da fidelidad de diseño reutilizando plantillas HTML; Prawn si se prefiere sin Chromium. Para `GET /planes-*/{id}/pdf`. |
 | **Pagos** | **Stripe** (gema oficial) | Modelo freemium (Free / PRO 19,99 € / ELITE 29,99 €). Ver nota sobre comisiones. |
-| **Admin (web)** | Panel propio **`Backoffice::`** + **Tailwind**, en Rails/ERB | Catálogos, suscripciones, soporte y revisión de contenido IA. Se evaluó Avo y se descartó (ver `context/decisions/backoffice-erb-propio.md`). Es el único frontend en ERB; la app de usuario va en Expo. |
+| **Admin (web)** | Panel propio **`Backoffice::`** + **Tailwind**, en Rails/ERB | Catálogos, suscripciones, soporte y revisión de contenido IA, y el panel del entrenador (`/admin/panel`, NUTRI-073). Se evaluó Avo y se descartó (ver `context/decisions/backoffice-erb-propio.md`). Es el único frontend en ERB; la app Expo es solo del deportista. |
 | **IA (MVP 3)** | **API de Claude** vía gema `anthropic` | Chat de coaching + generación/enriquecimiento de catálogo con revisión humana. |
 | **Contenedores** | **Docker** + `docker-compose` (dev) | Entorno reproducible (app + Postgres + Redis) desde el día 1. Rails 8 genera el `Dockerfile` de producción. |
 | **Tests** | **RSpec** + FactoryBot + SimpleCov + Shoulda | Unitarios, de integración y de regresión. El motor de reglas (POROs) se testea exhaustivamente sin BD. |

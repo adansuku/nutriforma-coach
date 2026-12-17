@@ -6,7 +6,9 @@ cómo les va, los invitas y consultas su ficha. Vive en la **web de Nutriforma**
 
 Está pensado para el ordenador, y también funciona en tablet y móvil para las
 tareas rápidas. La **app** de Nutriforma es para tus clientes: allí marcan sus
-entrenos y comidas y hacen el check-in.
+entrenos y comidas y hacen el check-in. Si entras en la app con tu cuenta, verás
+un aviso con el enlace a este panel (ver
+[Entrar en el panel](panel.md#si-entras-en-la-app-con-tu-cuenta-de-entrenador)).
 
 El panel crece por partes, dentro de la épica
 [Plataforma del entrenador](../../../tasks/epics/mvp4-plataforma-entrenador.md).

@@ -80,13 +80,14 @@ todos, coach los suyos; el assistant recibe 403). Policy `ClientCalendarPolicy`
 sobre el vínculo, que comparte con `CoachClientPolicy` el cálculo de alcance
 (`ClientReach`). Un cliente fuera de alcance es 404 y un vínculo no activo, 422.
 Hecho en NUTRI-050: ya se aplica `view_client_data` a la ficha del cliente
-(`GET …/clients/{id}/overview`: perfil, objetivos, lesiones, check-ins,
-progreso y planes): owner todos, coach los suyos y assistant los asignados en
-solo lectura (`ClientReach` trata su `:read_only` como `:assigned`). Antes se
-acota con `view_clients`, así que un cliente fuera de alcance sigue siendo 404.
-El inicio del panel (`GET …/dashboard`) usa `view_clients`. Un cliente
-archivado no enseña sus datos al entrenador: desvinculado, sus datos vuelven a
-ser solo suyos. API en `03-api/contrato-api.md` §14.
+(perfil, objetivos, lesiones, check-ins, progreso y planes): owner todos, coach
+los suyos y assistant los asignados en solo lectura (`ClientReach` trata su
+`:read_only` como `:assigned`). Antes se acota con `view_clients`, así que un
+cliente fuera de alcance sigue siendo 404. El inicio del panel usa
+`view_clients`. Un cliente archivado no enseña sus datos al entrenador:
+desvinculado, sus datos vuelven a ser solo suyos. Desde NUTRI-074 no hay API
+para esto: la web `/admin/panel` usa los query objects directamente (reglas en
+`03-api/contrato-api.md` §14).
 
 ## Modelo de datos (todo aditivo)
 
@@ -123,8 +124,8 @@ ser solo suyos. API en `03-api/contrato-api.md` §14.
     salta). Check-in y medidas siguen igual. El entrenador escribe sus planes
     desde el calendario del cliente (NUTRI-048).
   Pendiente: el envío de la invitación por email (NUTRI-059). La pantalla de
-  clientes del panel (lista, invitar y ficha) quedó hecha en NUTRI-050 (ver
-  «Dónde vive cada interfaz»).
+  clientes del panel (lista, invitar y ficha) está en la web `/admin/panel`
+  (NUTRI-073, ver «Dónde vive cada interfaz»).
 - **Biblioteca**: `exercises`, `recipes` y `foods` ganan `organization_id` nullable.
   `NULL` es el catálogo global del staff; con valor, es contenido privado de esa
   organización. El generador del atleta en solitario solo usa el global publicado.
@@ -307,16 +308,21 @@ ser solo suyos. API en `03-api/contrato-api.md` §14.
     - **Puntos de corte** como arriba (menú desplegable con Stimulus,
       `aria-expanded`, Esc lo cierra). Se aplican también al staff, sin cambiar el
       escritorio.
-    - **Pendiente:** borrar el panel de la app Expo (`(coach)`, `/panel`) en
-      NUTRI-074. Hasta entonces conviven los dos; el manual ya enseña solo el de
-      `/admin`.
 - **App (Expo): solo del deportista.** Marca entrenos y comidas, hace el check-in,
-  recibe avisos y mensajes, y ve a su entrenador («Tu entrenador»). Un entrenador que
-  abre la app ve un aviso con el enlace al panel web.
+  recibe avisos y mensajes, y ve a su entrenador («Tu entrenador»). No tiene pantallas
+  del entrenador.
+  - **Aviso para entrenadores (NUTRI-074).** Una cuenta de entrenador que entra en la
+    app va siempre a `/coach-web`: «Cuenta de entrenador», «Tu panel de entrenador
+    está en la web», una frase que explica que la app es la de sus deportistas, la
+    dirección del panel (`<servidor>/admin`, se puede seleccionar y copiar), el botón
+    **Abrir el panel web** (lo abre en el navegador) y **Cerrar sesión**. Nunca ve el
+    formulario de perfil ni el plan del deportista.
 - **Historia.** NUTRI-050 construyó un primer panel dentro de la app (grupo de rutas
-  `(coach)`, `/panel`). Se sustituye por el de `/admin` (NUTRI-073) y se borra de la app
-  sin dejar código muerto (NUTRI-074). Sus datos y su lógica (ventanas del inicio,
-  `03-api/contrato-api.md` §14, organización activa = primera membresía) se reutilizan.
+  `(coach)`, `/panel`), con dos endpoints de lectura para él (inicio y ficha del
+  cliente). NUTRI-073 lo sustituyó por el de `/admin` y NUTRI-074 lo borró de la app,
+  junto con esos dos endpoints, sin dejar código muerto. Su lógica (ventanas del
+  inicio, alertas, reglas de la ficha) sigue viva en los query objects que usa la
+  web; ver `03-api/contrato-api.md` §14.
 - **Backoffice de staff**: en el mismo `/admin`, con el menú de staff: catálogo global,
   usuarios, organizaciones, estilos globales y la cola de revisión de la IA.
 
