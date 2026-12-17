@@ -30,7 +30,8 @@ alergia?**, ya aparecen en verde las opciones que marcaste.
 
 ![Alergias con «Frutos secos» marcada](../img/cliente-alergias-mobile.png)
 
-Los cambios se aplican la próxima vez que se genere tu plan de comidas. Si no se
+Si ya tienes plan, al guardar se vuelve a preparar la semana en curso con lo que
+hayas marcado (si te lo prepara tu entrenador, es quien lo ajusta). Si no se
 pueden guardar, verás arriba un aviso en rojo con el motivo.
 
 ## Cómo cambiar el horario de comidas
