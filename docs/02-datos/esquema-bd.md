@@ -41,6 +41,8 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 - `BLOCK` (sesión) N—N `EXERCISE` (a través de `BLOCK_EXERCISE`, con la pauta)
 - `BLOCK` (comida o día de nutrición) N—N `RECIPE` (a través de `BLOCK_RECIPE`, con raciones, tipo de comida y hora; NUTRI-047)
 - `BLOCK` (semana, programa o semana de nutrición) N—N `BLOCK` (a través de `BLOCK_SLOT`: padre → hijo en un `day_offset`). La composición es por referencia y forma un grafo sin ciclos de hasta 4 niveles
+- `TRAINING_PLAN`, `NUTRITION_PLAN`, `SESSION` y `MEAL` N—0..1 `BLOCK` como `source_block` (NUTRI-048: el bloque del que se copiaron; `on_delete: nullify`)
+- `ORGANIZATION` 1—N `CALENDAR_OPERATION` (NUTRI-048): N—1 `USER` como `client`, N—0..1 `USER` como `performed_by`, N—0..1 `BLOCK` y N—0..1 `CALENDAR_OPERATION` como `reapplied_from`. `SESSION` y `MEAL` N—0..1 `CALENDAR_OPERATION` (la operación que las escribió)
 
 ## Entidades
 
@@ -241,8 +243,12 @@ Plan de entrenamiento generado por semana. Se regenera tras el check-in.
 | user_id | uuid | FK → USER |
 | phase_id | uuid | FK → PHASE, **opcional**. `NULL` = modo actual sin fecha (comportamiento sin cambios); no-nulo = el plan semanal es un microciclo de esa fase |
 | starts_on | date | inicio de la semana (día 1 del plan): "hoy" en la zona `X-Time-Zone` de la petición al generar, (los jobs heredan la de la petición que los encola; sin petición, la de la app) (NUTRI-023). La semana es `starts_on..starts_on+6` |
-| week | int | número de semana |
+| week | int | número de semana. En un plan creado por el calendario del entrenador es un ordinal de creación: `max(week) + 1` de los planes del usuario (NUTRI-048) |
 | status | string | active / completed / draft |
+| origin | string | not null, default `engine` (NUTRI-048). Quién escribió el plan: `engine` (motor; todos los planes anteriores), `coach` (calendario del entrenador) o `ai` (reservado) |
+| source_block_id | uuid | FK → BLOCK, null, `on_delete: nullify` (NUTRI-048): el bloque aplicado que creó el plan |
+
+Orden del listado del usuario (NUTRI-048, `PlanListOrder`, igual en `NUTRITION_PLAN`): primero los planes ya empezados (`starts_on <= hoy` o sin `starts_on`), el más reciente primero, y después los próximos, el más cercano primero. Para un usuario con solo planes del motor el orden no cambia (`week desc`).
 
 ### SESSION
 Sesión (día) dentro de un plan de entreno.
@@ -252,8 +258,15 @@ Sesión (día) dentro de un plan de entreno.
 | id | uuid | PK |
 | plan_id | uuid | FK → TRAINING_PLAN |
 | day | int | 1-7 |
-| type | string | strength / run / mixed / rest |
+| type | string | motor: strength / run / run_quality / mixed / rest; una sesión del entrenador admite además los `session_types` de cualquier deporte (`Session::ALL_TYPES`, NUTRI-048) |
 | duration_minutes | int | |
+| name | string | null, máx. 120 (NUTRI-048: el nombre del bloque de sesión) |
+| sport | string | null; `key` de `SPORT` (NUTRI-048) |
+| notes | text | máx. 2000 (NUTRI-048: la descripción del bloque) |
+| position | integer | not null, default 0. Orden dentro del día: un entrenador puede poner varias sesiones en un día (NUTRI-048) |
+| origin | string | not null, default `engine`; como `TRAINING_PLAN.origin` (NUTRI-048) |
+| source_block_id | uuid | FK → BLOCK, null, `on_delete: nullify`: el bloque de sesión copiado (NUTRI-048) |
+| calendar_operation_id | uuid | FK → CALENDAR_OPERATION, null, `on_delete: nullify`: la operación que la escribió (NUTRI-048) |
 
 ### SESSION_EXERCISE
 Tabla intermedia N-N entre sesión y ejercicio, con la prescripción concreta.
@@ -268,6 +281,14 @@ Tabla intermedia N-N entre sesión y ejercicio, con la prescripción concreta.
 | rpe | int | esfuerzo objetivo |
 | rest_seconds | int | |
 | position | int | orden en la sesión |
+| duration_seconds | int | ≥ 0, opcional (NUTRI-048) |
+| distance_m | int | ≥ 0, opcional (NUTRI-048) |
+| rounds | int | ≥ 0, opcional (NUTRI-048) |
+| intensity | string | máx. 60 (NUTRI-048) |
+| notes | text | máx. 1000 (NUTRI-048) |
+| metrics | jsonb | not null, default `{}` (NUTRI-048): métricas del deporte, como `BLOCK_EXERCISE.metrics` |
+
+Las columnas de NUTRI-048 son las mismas de `BLOCK_EXERCISE`: un bloque se copia al plan sin perder nada. El `rpe` de la copia sale de `metrics.rpe` cuando es un número.
 
 ### NUTRITION_PLAN
 Plan nutricional generado por semana, con los objetivos calóricos.
@@ -282,6 +303,10 @@ Plan nutricional generado por semana, con los objetivos calóricos.
 | protein | float | g objetivo |
 | carbs | float | g objetivo |
 | fat | float | g objetivo |
+| origin | string | not null, default `engine`; como `TRAINING_PLAN.origin` (NUTRI-048) |
+| source_block_id | uuid | FK → BLOCK, null, `on_delete: nullify` (NUTRI-048) |
+
+Un plan que crea el calendario del entrenador (NUTRI-048) copia los objetivos del último plan de nutrición del cliente; si no hay, usa los del motor para su perfil; si el perfil no basta, quedan a `null`. Un borrador del motor (`engine-draft`) trae los suyos.
 
 ### MEAL
 Comida concreta dentro de un plan de nutrición, asociada a una receta.
@@ -294,11 +319,18 @@ Comida concreta dentro de un plan de nutrición, asociada a una receta.
 | day | int | 1-7 |
 | type | string | breakfast / lunch / dinner / snack |
 | servings | float | default 1.0; permite escalar (1.5 raciones) para cuadrar kcal |
+| time | string | null; `HH:MM` (NUTRI-048). Hora propia de la comida (la de la fila del bloque); si es nula, manda `PROFILE.meal_times` |
+| notes | text | máx. 1000 (NUTRI-048) |
+| position | integer | not null, default 0. Orden dentro del día (NUTRI-048) |
+| origin | string | not null, default `engine`; como `TRAINING_PLAN.origin` (NUTRI-048) |
+| source_block_id | uuid | FK → BLOCK, null, `on_delete: nullify`: el bloque de comida o día de nutrición copiado (NUTRI-048) |
+| calendar_operation_id | uuid | FK → CALENDAR_OPERATION, null, `on_delete: nullify` (NUTRI-048) |
 
-La fecha y la hora de una comida no se guardan: la fecha sale de
-`NUTRITION_PLAN.starts_on + (day - 1)` y la hora de `PROFILE.meal_times`
-(NUTRI-023, ver `Rules::PlanCalendar`). Igual para `SESSION`: su fecha es
-`TRAINING_PLAN.starts_on + (day - 1)`; un día 1–7 sin sesión es descanso.
+La fecha de una comida no se guarda: sale de
+`NUTRITION_PLAN.starts_on + (day - 1)`; la hora es su `time` o, si es nula,
+la de `PROFILE.meal_times` (NUTRI-023, ver `Rules::PlanCalendar`). Igual para
+`SESSION`: su fecha es `TRAINING_PLAN.starts_on + (day - 1)`; un día 1–7 sin
+sesión es descanso.
 
 ### CHECKIN
 Feedback semanal del usuario. Entrada del motor de ajuste. **6 campos obligatorios + bloque opcional** (ver decisión 2). Los obligatorios se pre-rellenan para bajar la fricción (`weight` desde la última `MEASUREMENT`, `workouts_done` calculado por el sistema).
@@ -448,7 +480,7 @@ Vínculo entrenador ↔ cliente dentro de una organización (NUTRI-044). **La fi
 | expires_at | timestamptz | not null, alta + 7 días (cuenta solo mientras `invited`) |
 | accepted_at | timestamptz | nulo hasta que se acepta |
 | archived_at | timestamptz | nulo salvo en `archived` |
-| engine_plans | boolean | not null, default false. Con `false`, el motor no genera planes para el cliente (409 en `/generate`, el job semanal lo salta) |
+| engine_plans | boolean | not null, default false. Con `false`, el motor no genera planes para el cliente (409 en `/generate`, el job semanal lo salta). Con `true`, el calendario del entrenador es de solo lectura (`422 engine_plans_enabled`) y el motor no sobrescribe planes con `origin` ≠ `engine` (NUTRI-048) |
 | created_at / updated_at | timestamptz | |
 
 Índices: único `[code]`; **único parcial `[client_id] WHERE status = 'active'`** (`index_coach_clients_one_active_per_client`: un solo entrenador activo por cliente); `[client_id]`, `[coach_id]`, `[organization_id, coach_id]`, `[email]`, `[invited_by_id]`.
@@ -566,6 +598,48 @@ Hueco de un bloque compuesto (NUTRI-046; semana de nutrición, NUTRI-047): coloc
 
 Reglas: una semana solo contiene sesiones; un programa, semanas o programas; una semana de nutrición, solo días de nutrición y **como mucho uno por `day_offset`** (el mismo día guardado sí puede repetirse en varios días; se valida en el modelo, sin índice único). El hijo es de la misma organización y nunca el propio padre ni uno de sus antecesores (sin ciclos); el árbol, contando los bloques que ya contienen al padre, tiene como mucho 4 niveles. Los ciclos y la profundidad los comprueba `Blocks::SaveBlock` (necesitan el árbol entero); el PORO `Blocks::Schedule` expande el árbol en sesiones por día.
 
+### CALENDAR_OPERATION
+Registro de las operaciones que un entrenador hace sobre el calendario de un cliente (NUTRI-048): aplicar un bloque, copiar un rango, mover una sesión o comida, reaplicar o escribir un borrador del motor. Sirve para **deshacer** (una pila: la última no deshecha del cliente) y para **reaplicar**. Las ediciones puntuales de una sesión o comida no son operaciones. Decisión en `context/decisions/calendar-operations-log-with-snapshot-undo.md`. API en `03-api/contrato-api.md` §13.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| organization_id | uuid | FK → ORGANIZATION, not null (restrict). Se borra con la organización |
+| client_id | uuid | FK → USER, not null. El cliente; se borra con su cuenta |
+| performed_by_id | uuid | FK → USER, null, `on_delete: nullify`. El entrenador que la hizo |
+| kind | string | not null. `apply` / `copy` / `move` / `reapply` / `engine_draft` |
+| block_id | uuid | FK → BLOCK, null, `on_delete: nullify`. El bloque aplicado (`apply`, `reapply`) |
+| reapplied_from_id | uuid | FK → CALENDAR_OPERATION, null, `on_delete: nullify`. La operación que repite un `reapply` |
+| mode | string | null; `replace` / `append` (`move` no lo usa) |
+| starts_on / ends_on | date | rango de fechas afectado |
+| payload | jsonb | not null, default `{}`. Ver abajo |
+| undone_at | timestamptz | null; cuándo se deshizo |
+| created_at / updated_at | timestamptz | |
+
+Índices: `[client_id, created_at]`, `[organization_id]`, `[performed_by_id]`, `[block_id]`, `[reapplied_from_id]`.
+
+Formato de `payload` (lo escribe `Calendar::Writer`):
+
+```json
+{
+  "created": { "training_plans": ["uuid"], "nutrition_plans": ["uuid"],
+               "sessions": ["uuid"], "meals": ["uuid"] },
+  "removed": { "sessions": [ { "id": "uuid", "training_plan_id": "uuid", "day": 3, "...": "todas las columnas",
+                               "session_exercises": [ { "id": "uuid", "...": "todas las columnas" } ] } ],
+               "meals": [ { "id": "uuid", "nutrition_plan_id": "uuid", "...": "todas las columnas" } ] },
+  "moved":   [ { "type": "session", "id": "uuid", "from_plan_id": "uuid", "from_day": 2, "from_position": 0 } ],
+  "options": { "starts_on": "2027-01-04", "until": null, "weekdays": null, "mode": "replace", "meal_type": null }
+}
+```
+
+- `created`: ids de lo que escribió la operación, planes incluidos.
+- `removed`: **copia completa** de las filas que quitó (modo `replace`), con sus ejercicios. Deshacer las restaura **con sus ids y fechas originales**; una fila cuyo plan o receta ya no existe no se restaura (se informa).
+- `moved`: dónde estaba cada fila que cambió de plan, día o posición (solo `move`).
+- `options`: lo que se pidió (fechas, días de la semana, modo, tipo de comida, alcance…), para que un `reapply` lo repita.
+- El tamaño está acotado: un `apply` cubre como mucho 364 días; un `copy`, 28 días × 12 destinos.
+
+Reglas: una fila que el cliente ya **completó** (`COMPLETION`) nunca se borra, ni al reemplazar ni al deshacer. Deshacer borra lo creado, restaura lo quitado, devuelve lo movido y borra los planes creados que quedan vacíos; después marca `undone_at`. Las operaciones de un cliente se serializan con un bloqueo de fila sobre su `COACH_CLIENT`.
+
 ### ADMIN
 Cuenta de staff interno (superadmin/operador). Separada de `USER` (usuarios finales de la app). Da acceso al panel de administración web (ver §Administración).
 
@@ -593,4 +667,4 @@ Implementación (Rails): un panel propio `Backoffice::` en ERB + Tailwind sobre 
 
 - MVP 2 (Hyrox, CrossFit): los deportes ya existen en `SPORT` (NUTRI-049); MVP 2 añade su metodología al motor y marca `engine_supported`.
 - MVP 3 (IA): el histórico de `CHECKIN`, `ADJUSTMENT`, `SUBSTITUTION` y `COMPLETION` alimenta el motor de aprendizaje (la sustitución es señal de preferencia; el cumplimiento, de adherencia).
-- MVP 4 (panel de entrenador): organizaciones, membresías e invitaciones de miembros (NUTRI-043), el vínculo entrenador↔cliente con sus invitaciones (`COACH_CLIENT`, NUTRI-044), la biblioteca privada por organización con favoritos (NUTRI-045), los bloques de entrenamiento (`BLOCK`, NUTRI-046) y los de dieta (`BLOCK_RECIPE`, NUTRI-047) ya existen. Falta aplicar bloques al plan de un cliente (NUTRI-048) (ver `11-plataforma-entrenador/vision.md`).
+- MVP 4 (panel de entrenador): organizaciones, membresías e invitaciones de miembros (NUTRI-043), el vínculo entrenador↔cliente con sus invitaciones (`COACH_CLIENT`, NUTRI-044), la biblioteca privada por organización con favoritos (NUTRI-045), los bloques de entrenamiento (`BLOCK`, NUTRI-046), los de dieta (`BLOCK_RECIPE`, NUTRI-047) y el calendario del cliente con su registro de operaciones (`CALENDAR_OPERATION`, NUTRI-048) ya existen (ver `11-plataforma-entrenador/vision.md`).

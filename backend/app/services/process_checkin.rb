@@ -105,7 +105,8 @@ class ProcessCheckin
   end
 
   def workouts_planned(_checkin)
-    @user.training_plans.order(:week).last&.sessions&.count || 0
+    # The current plan, as in the plan list: a coach may lay weeks ahead.
+    @user.training_plans.current_first(Time.zone.today).first&.sessions&.count || 0
   end
 
   def persist_adjustment(checkin, adjustment)

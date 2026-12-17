@@ -112,4 +112,34 @@ RSpec.describe Blocks::Schedule do
     expect(described_class.new(nutrition_week).length_days).to eq(7)
     expect(described_class.new(composite("empty", "nutrition_week", [])).length_days).to eq(7)
   end
+
+  # NUTRI-048: the leaves Calendar::ApplyBlock lays on dates.
+  describe "#leaves" do
+    let(:day_a) { described_class::Node.new(id: "day_a", kind: "nutrition_day") }
+    let(:day_b) { described_class::Node.new(id: "day_b", kind: "nutrition_day") }
+
+    it "expands a nutrition week into its days" do
+      schedule = described_class.new(composite("nweek", "nutrition_week", [ [ 3, 0, day_b ], [ 0, 0, day_a ] ]))
+
+      expect(schedule.leaves).to eq([
+        { day_offset: 0, block_id: "day_a", kind: "nutrition_day", position: 0 },
+        { day_offset: 3, block_id: "day_b", kind: "nutrition_day", position: 0 }
+      ])
+      expect(schedule.entries).to eq([])
+    end
+
+    it "makes a meal and a nutrition day their own single leaf" do
+      meal = described_class::Node.new(id: "meal", kind: "meal")
+
+      expect(described_class.new(meal).leaves).to eq([ { day_offset: 0, block_id: "meal", kind: "meal", position: 0 } ])
+      expect(described_class.new(day_a).leaves.map { |leaf| leaf[:kind] }).to eq([ "nutrition_day" ])
+    end
+
+    it "lists the same training sessions as entries, with the generic keys" do
+      schedule = described_class.new(base_week)
+
+      expect(schedule.leaves.map { |leaf| [ leaf[:day_offset], leaf[:block_id], leaf[:kind], leaf[:position] ] })
+        .to eq(schedule.entries.map { |e| [ e[:day_offset], e[:session_block_id], "training_session", e[:position] ] })
+    end
+  end
 end

@@ -9,6 +9,8 @@
 # Controllers scope first (Scope below → 404 for a client out of reach), then
 # authorize (→ 403). The code preview/acceptance are keyed by the code itself.
 class CoachClientPolicy < OrganizationScopedPolicy
+  include ClientReach
+
   # `record` is the Organization for index/create.
   def index?
     can?(:view_clients)
@@ -66,17 +68,6 @@ class CoachClientPolicy < OrganizationScopedPolicy
 
     def assigned_ids
       CoachClientAssistant.where(assistant_id: user.id).select(:coach_client_id)
-    end
-  end
-
-  private
-
-  def in_reach?(action)
-    case Organizations::PermissionMatrix.scope_for(member_role, action)
-    when :all then true
-    when :own then record.coach_id == user.id
-    when :assigned then record.coach_client_assistants.exists?(assistant_id: user.id)
-    else false
     end
   end
 end

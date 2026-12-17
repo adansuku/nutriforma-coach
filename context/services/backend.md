@@ -40,7 +40,8 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   `{ key, name, icon, engine_supported, session_types: [{key,name}],
   metrics: [{key,name}] }`; names/labels from i18n, not the DB
 - `GET /v1/exercises[/:id]` · `GET /v1/recipes[/:id]` — read-only catalogs,
-  **global published only** (NUTRI-045: a private library item is 404 here);
+  **global published only** (NUTRI-045: a private library item is 404 here,
+  unless it sits in the user's own plan — NUTRI-048, `show` only);
   the list payload includes `image_url` (NUTRI-014) so plan cards can show photos.
   Exercises also carry `metrics` (NUTRI-049); `?sport=` accepts any sport
   key, an unknown one returns `[]`.
@@ -52,7 +53,11 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   generated plans — see `plan-calendar-in-backend-tz-header`. Jobs enqueued
   from a request (regeneration) inherit its zone: ActiveJob serializes it
 - `GET /v1/training-plans[/:id]` · `POST /v1/training-plans/generate`
-  (NUTRI-023: list adds `ends_on`; detail adds `today_day`, `period`,
+  (NUTRI-048: list `current_first` — started plans first, latest start
+  first, then upcoming; plan + session `origin`/`source_block_id`, session
+  `name/sport/notes/position`, exercise `duration_seconds/distance_m/
+  intensity/rounds/notes/metrics`, `days[].session_ids` (all, by position).
+  NUTRI-023: list adds `ends_on`; detail adds `today_day`, `period`,
   `days` ×7 with `rest`/`session_id`, and `sessions[].date` —
   `PlanCalendarSerializer` over `Rules::PlanCalendar`.
   NUTRI-024: each session and exercise carries `completed`/`completed_at`.
@@ -64,8 +69,9 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   NUTRI-024: each meal carries `completed`/`completed_at`, plus
   `intake_by_day: [{ day, consumed, target }]`.
   NUTRI-023: same calendar fields (`days` without `rest`), each meal adds
-  `date` and `time` from the owner's `meal_times`; meals ordered by day, then
-  time)
+  `date` and `time` (NUTRI-048: the meal's own `time`, else the owner's
+  `meal_times`); meals ordered by day, time, position. NUTRI-048: list
+  `current_first`, plan `origin/source_block_id`, meal `servings/notes/origin`)
 - `PUT|DELETE /v1/session-exercises/:id/completion` ·
   `PUT|DELETE /v1/sessions/:id/completion` · `PUT|DELETE /v1/meals/:id/completion`
   (NUTRI-024) — idempotent mark/unmark as done; 200 with the resulting state
@@ -160,6 +166,29 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   recipe_row_ids, totals }]`), or `slots` with child summary;
   `items_count` precomputed by `BlocksQuery.items_counts`, nutrition by
   `Blocks::NutritionQuery`, so the serializer never queries)
+- Client calendar (NUTRI-048, contract `docs/03-api/contrato-api.md` §13):
+  `/v1/organizations/:organization_id/clients/:client_id/calendar`
+  (`client_id` = coach link id) — `GET` (`from`/`to`, default current ISO
+  week, ≤ 92 days → `{ from, to, days: [{ date, sessions, meals }],
+  undo_available }`) · `POST apply` (`block_id, starts_on, until?,
+  weekdays?, mode, meal_type?, dry_run?`) · `POST copy` (`from, to` ≤ 28
+  days, `targets` 1–12, `scope` all|training|nutrition) · `POST move` (`type,
+  id, to_date, position?`) · `POST engine-draft` (`starts_on, scope, mode`) ·
+  `POST undo` (200) · `GET operations` (`limit` 20, max 100) · `POST
+  operations/:id/reapply` · `PATCH|DELETE sessions/:id`, `PUT
+  sessions/:id/exercises` · `PATCH|DELETE meals/:id` (point edits, not
+  undoable). Writes → 201 `{ operation, report: { conflicts, warnings,
+  blocked, kept, counts } }`, dry run → 200 `{ dry_run: true, report }`.
+  `Calendar::Error` → 422 `{ error, code, details? }` (`errors.calendar.*`).
+  `ClientCalendarsController` + `ClientCalendarOperations/Sessions/
+  MealsController`, shared `V1::ClientCalendarScope` (org → link via
+  `CoachClientPolicy::Scope` → 404, then `ClientCalendarPolicy`; inactive
+  link → 422 `client_not_active`; any write with `engine_plans` on → 422
+  `engine_plans_enabled`, reads still work). `reapplicable` only on the
+  latest not-undone link of a reapply chain. Generators raise
+  `CoachPlanProtected` on a plan whose `origin` ≠ engine (`/generate` → 409,
+  `RegenerateWeeklyPlansJob` logs and skips; its "current week" is
+  `current_first(today)`, not `max(week)`)
 - `GET /up` — health check
 
 ## Admin panel (`/admin`, session auth, `Backoffice::` namespace)
@@ -243,6 +272,10 @@ All user-visible view/controller strings go through `I18n.t` under the
   NUTRI-047: `from_plan_day` the same over
   `Blocks::NutritionPlansInReachQuery`; `scale` authorizes `create?` with
   status draft for the copy and `update?` on the block for `in_place`.
+- `ClientCalendarPolicy` (NUTRI-048) < `OrganizationScopedPolicy`, record =
+  the `CoachClient` link: `show?` → `view_clients`, `edit?` → `assign_plans`
+  (assistant 403). Reach (`:all`/`:own`/`:assigned`) lives in the `ClientReach`
+  module, shared with `CoachClientPolicy`.
 - Role gate: `Admin#role` is `"superadmin"`/`"operator"` (English in the DB,
   despite Spanish "operador" in prose docs). Only
   `Backoffice::UsersController#subscription` is superadmin-gated today —
@@ -428,6 +461,27 @@ All user-visible view/controller strings go through `I18n.t` under the
   day outside 1..7 → `plan_day_outside_week`, no meals → `empty_plan_day`),
   `Blocks::ExpectedVersion` (optimistic lock check shared by `SaveBlock`
   and `ScaleBlock` → `Blocks::StaleVersion`).
+- Client calendar (NUTRI-048, see
+  `context/decisions/calendar-operations-log-with-snapshot-undo.md`):
+  `PlanOrigin` concern (`origin` engine|coach|ai + `source_block`) on
+  TrainingPlan/NutritionPlan/Session/Meal; `PlanListOrder#current_first`;
+  sessions/meals ordered by `day, position`; `Session::ALL_TYPES` = engine
+  types ∪ `Sport::SESSION_TYPES`. `CalendarOperation` (`KINDS`
+  apply/copy/move/reapply/engine_draft, `payload` created/removed/moved/
+  options, `undone_at`). Pure POROs (`app/domain/calendar/`):
+  `Calendar::WeekGrid` (date → 7-day window: covering plan, else grid
+  anchored on latest plan of the type, else other type, else ISO Monday),
+  `Calendar::Tiling` (repeat every `length_days` up to `until`, weekdays,
+  max 364 days), `SessionDraft`/`MealDraft`. Services (`app/services/
+  calendar/`): `ApplyBlock`, `CopyRange`, `MoveItem`, `EngineDraft` (via
+  `GenerateTrainingPlan#draft` / `GenerateNutritionPlan#draft`, no persist),
+  `UndoOperation` + `Revert`, `ReapplyOperation`, `EditSession`, `EditMeal`,
+  `DeleteItem`; helpers `BlockExpansion` + `BlockCopy` (block → drafts,
+  snapshot), `BlockChecks` (allergen → blocked/422, diet/sport → warnings),
+  `Writer` (only writer of dated rows; replace never removes completed rows),
+  `PlanWindows` (find/create plan, `week` = max + 1, targets from
+  `NutritionTargets`), `Snapshot` (dump/restore with original ids),
+  `ClientLock` (row lock on the link; `dry_run` = savepoint rollback).
 - Queries: `ExercisesQuery`, `RecipesQuery`, `ProgressQuery`,
   `BackofficeSearchQuery`, `DayIntakeQuery` (NUTRI-024 — consumed vs target
   per plan day from the **current** recipe of marked meals × servings),
@@ -440,7 +494,9 @@ All user-visible view/controller strings go through `I18n.t` under the
   `Blocks::NutritionPlansInReachQuery` (NUTRI-047, nutrition plans of those
   same clients), `Blocks::NutritionQuery` (NUTRI-047, batched: weeks' day
   slots + recipe rows + recipes with allergens in three queries whatever the
-  number of blocks → `summaries`, `rows(id)`, `totals(id)`)
+  number of blocks → `summaries`, `rows(id)`, `totals(id)`),
+  `ClientCalendarQuery` (NUTRI-048, a client's dated sessions/meals between
+  two dates + completed ids + `undo_available?`)
 
 ## Dependencies
 - PostgreSQL tables: users, admins, profiles, injuries, goals, phases, sports, exercises,
@@ -448,7 +504,7 @@ All user-visible view/controller strings go through `I18n.t` under the
   nutrition_plans, meals, checkins, adjustments, measurements, substitutions,
   completions, organizations, memberships, invitations, coach_clients,
   coach_client_assistants, library_favorites, blocks, block_exercises,
-  block_recipes, block_slots
+  block_recipes, block_slots, calendar_operations
 - Redis + Sidekiq (background jobs) · Stripe (payments) · Sentry (errors)
 
 ## Catalog seed (`lib/tasks/catalog.rake`)
@@ -487,7 +543,8 @@ All user-visible view/controller strings go through `I18n.t` under the
 - The global catalog has no public CRUD; it is populated from the admin or
   from `lib/tasks/catalog.rake` (seed/demo data). Organizations' private
   items have their own CRUD (coach library, NUTRI-045), and so do their
-  reusable blocks (NUTRI-046).
+  reusable blocks (NUTRI-046). Applying a block to a client (NUTRI-048) is a
+  snapshot: editing the block later changes nothing until an explicit reapply.
 - `CatalogImage` concern (Recipe/Exercise): https-only URL ≤ 500, origin
   required when there is a photo, `placeholder` is computed, never stored;
   removing the URL clears origin and credit. See

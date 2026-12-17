@@ -32,14 +32,19 @@ class GenerateTrainingPlan
   end
 
   def call
+    persist(draft)
+  end
+
+  # The engine's week for the profile (Rules::TrainingPlanDraft), without
+  # persisting anything (NUTRI-048: Calendar::EngineDraft writes it as a
+  # coach operation). Raises UnsupportedSport like #call.
+  def draft
     ensure_supported_sport!
     athlete = BuildAthlete.new(profile, config: @config).call
-    draft = Rules::TrainingPlanBuilder.new(
+    Rules::TrainingPlanBuilder.new(
       athlete, exercise_candidates, excluded_muscle_groups: excluded_muscle_groups,
       volume_delta_pct: @delta_volume_pct, config: @config
     ).call
-
-    persist(draft)
   end
 
   private
@@ -71,9 +76,13 @@ class GenerateTrainingPlan
 
   # `find_or_initialize_by` (not `create!`): a retried job or a duplicate
   # check-in/injury trigger for the same week must not create a second plan.
+  # A plan a coach wrote (NUTRI-048, origin not "engine") is never
+  # overwritten: CoachPlanProtected, before anything is touched.
   def persist(draft)
     ActiveRecord::Base.transaction do
       plan = @user.training_plans.find_or_initialize_by(week: next_week)
+      raise CoachPlanProtected, plan unless plan.origin == "engine"
+
       plan.starts_on ||= Time.zone.today # request zone (X-Time-Zone); jobs inherit the enqueuing request's zone
       plan.status = "active"
       plan.save!

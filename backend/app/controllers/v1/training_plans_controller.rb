@@ -7,9 +7,10 @@ module V1
   class TrainingPlansController < BaseController
     after_action :verify_authorized
 
+    # Started plans first (the current one leads), upcoming after (NUTRI-048).
     def index
       authorize current_user, :index?, policy_class: TrainingPlanPolicy
-      plans = current_user.training_plans.order(week: :desc)
+      plans = current_user.training_plans.current_first(Time.zone.today)
       render json: plans.map { |p| TrainingPlanSerializer.list(p) }, status: :ok
     end
 
@@ -27,6 +28,8 @@ module V1
       render json: TrainingPlanSerializer.detail(plan), status: :created
     rescue GenerateTrainingPlan::UnsupportedSport => e
       render json: { error: e.message }, status: :unprocessable_content
+    rescue CoachPlanProtected => e
+      render_coach_plan_protected(e)
     end
   end
 end

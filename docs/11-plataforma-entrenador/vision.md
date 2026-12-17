@@ -72,6 +72,13 @@ al alcance del usuario en `view_clients`.
 Hecho en NUTRI-047: los bloques de dieta usan las mismas celdas; guardar un día
 de dieta de un cliente exige `view_clients` como una sesión, escalar a una copia
 es crear un borrador (`edit_library`) y escalar el propio bloque es editarlo.
+Hecho en NUTRI-048: el calendario del cliente aplica `view_clients` para leer
+(su calendario y su historial de operaciones: owner todos, coach los suyos,
+assistant los asignados) y `assign_plans` para escribir (aplicar, copiar,
+mover, deshacer, reaplicar, borrador del motor y ediciones puntuales: owner
+todos, coach los suyos; el assistant recibe 403). Policy `ClientCalendarPolicy`
+sobre el vínculo, que comparte con `CoachClientPolicy` el cálculo de alcance
+(`ClientReach`). Un cliente fuera de alcance es 404 y un vínculo no activo, 422.
 
 ## Modelo de datos (todo aditivo)
 
@@ -105,8 +112,8 @@ es crear un borrador (`edit_library`) y escalar el propio bloque es editarlo.
     queda a nulo.
   - Con entrenador activo y `engine_plans = false` (por defecto), el motor no
     genera planes para el cliente (409 en `/generate`, el job semanal lo
-    salta). Check-in y medidas siguen igual. Aplicar planes del entrenador
-    llega con los bloques.
+    salta). Check-in y medidas siguen igual. El entrenador escribe sus planes
+    desde el calendario del cliente (NUTRI-048).
   Pendiente: el envío de la invitación por email (NUTRI-059) y la pantalla de
   clientes del panel (NUTRI-050).
 - **Biblioteca**: `exercises`, `recipes` y `foods` ganan `organization_id` nullable.
@@ -119,9 +126,10 @@ es crear un borrador (`edit_library`) y escalar el propio bloque es editarlo.
   Los macros de las recetas privadas se calculan desde sus alimentos. Todo lo
   que ve el deportista (generadores, catálogo de la app, sustituciones) y el
   backoffice leen solo el global (`context/decisions/library-on-catalog-tables.md`).
-  API en `03-api/contrato-api.md` §11. Pendiente: la pantalla de biblioteca del
-  panel y que los clientes de un entrenador vean su contenido privado (llega
-  al aplicar bloques y planes).
+  API en `03-api/contrato-api.md` §11. Hecho en NUTRI-048: el deportista puede
+  abrir un ejercicio o una receta privados que estén en su propio plan
+  (`GET /exercises/{id}`, `GET /recipes/{id}`); los listados siguen siendo
+  solo del global. Pendiente: la pantalla de biblioteca del panel.
 - **Deportes**: tabla `sports` (clave, nombre i18n, tipos de sesión, métricas). Las
   columnas `sport` actuales siguen siendo strings y se validan contra esa tabla.
   Hecho en NUTRI-049: el motor solo genera entreno para los deportes
@@ -185,10 +193,10 @@ es crear un borrador (`edit_library`) y escalar el propio bloque es editarlo.
   - Desde un día del plan de un cliente, la hora de cada comida es la de su
     horario (sus horas de comida o las de por defecto) y una comida sin
     raciones cuenta como 1.
-  Pendiente: aplicar bloques al plan de un cliente, con el aviso cuando la
-  dieta o las alergias del cliente no encajan con el bloque (NUTRI-048), los
-  editores de bloques del panel (entrenamiento NUTRI-051, dieta NUTRI-052) y
-  favoritos sobre bloques.
+  Aplicar bloques al plan de un cliente, con el aviso de dieta y el bloqueo por
+  alergias, quedó hecho en NUTRI-048 (abajo). Pendiente: los editores de
+  bloques del panel (entrenamiento NUTRI-051, dieta NUTRI-052) y favoritos
+  sobre bloques.
 - **Aplicar un bloque** copia su contenido al plan del cliente en fechas concretas,
   como instantánea con traza (`source_block_id`). Editar el plan del cliente no toca
   la plantilla, y editar la plantilla no cambia los planes ya asignados. Hay una
@@ -196,6 +204,55 @@ es crear un borrador (`edit_library`) y escalar el propio bloque es editarlo.
 - Los planes ganan `origin` (`engine` | `coach` | `ai`) y fecha real (NUTRI-023). Si el
   cliente tiene entrenador, el plan es el del entrenador. Si no, el motor sigue
   generando como en el MVP 1. El entrenador puede pedir al motor un borrador y editarlo.
+  Hecho en NUTRI-048: `origin` y `source_block_id` en `training_plans`,
+  `nutrition_plans`, `sessions` y `meals`; las sesiones ganan nombre, deporte,
+  notas y orden en el día (varias por día), los ejercicios toda la pauta de un
+  bloque y las comidas hora, notas y orden. Nueva tabla `calendar_operations`
+  (registro con instantánea para deshacer; decisión en
+  `context/decisions/calendar-operations-log-with-snapshot-undo.md`). API del
+  calendario en `03-api/contrato-api.md` §13: leer un rango, aplicar un bloque
+  (una vez o repetido hasta una fecha, con días de la semana opcionales),
+  copiar un rango a otras fechas, mover, borrador del motor de una semana,
+  deshacer, historial, reaplicar y ediciones puntuales. Defaults elegidos:
+  - **Motor y calendario no se pisan** (provisional): con `engine_plans: true`
+    el calendario es de solo lectura (`422 engine_plans_enabled`), y el motor
+    nunca sobrescribe un plan con `origin` distinto de `engine` (lo salta).
+  - **Reaplicar** solo el último eslabón: una aplicación ya reaplicada deja de
+    ser reaplicable hasta que se deshace su `reapply`.
+  - **Rejilla de semanas**: una fecha va al plan del cliente (de ese tipo) que
+    la cubre; si no hay, se crea uno en la rejilla de 7 días anclada en su
+    último plan de ese tipo (si no, del otro tipo; si no, el lunes ISO). Plan
+    nuevo con el `origin` de la operación, `status: active` y `week` = la mayor
+    + 1 (ordinal de creación). Objetivos de nutrición: los del último plan de
+    nutrición; si no, los del motor para su perfil; si no, nulos.
+  - **Reemplazar** solo quita lo de las fechas que reciben algo (entreno: las
+    sesiones del día; día o semana de dieta: las comidas del día; bloque
+    `meal`: las comidas del mismo tipo). Copiar y el borrador del motor vacían
+    todo el rango destino del alcance. **Lo completado nunca se borra** (se
+    conserva y se informa). `append` añade detrás.
+  - `dry_run` devuelve los conflictos, avisos y bloqueos sin escribir nada.
+    Alérgeno del cliente → 422; dieta o deporte que no encajan → aviso, y se
+    aplica igual.
+  - Se aplican bloques en **borrador o publicados**: el entrenador que aplica
+    es la revisión humana. Máximo 364 días por aplicación; copiar, hasta 28 días
+    a 1–12 destinos; leer, hasta 92 días.
+  - **Deshacer** es una pila: la última operación no deshecha del cliente.
+    Restaura las filas quitadas con sus ids originales y borra los planes
+    creados que quedan vacíos. Las **ediciones puntuales no son operaciones** y
+    no se deshacen; deshacer una aplicación borra sus filas aunque se editaran
+    después.
+  - **Reaplicar** solo un `apply` no deshecho: cambia sus filas aún vivas y no
+    completadas por el contenido actual del bloque, en las mismas fechas, sin
+    tocar lo que pusieron otras operaciones. Es otra operación deshacible.
+  - **Borrador del motor**: una semana desde una fecha, con los builders del
+    motor (respeta lesiones, dieta y alergias) y `origin: engine`. No hay paso
+    de publicar: lo que escribe el entrenador lo ve el cliente al momento.
+  - **Lado del deportista**: el listado de planes pone primero el actual
+    (empezados primero, el más reciente; luego los próximos), porque la app
+    abre el primero; los días de entreno traen `session_ids` (todas las
+    sesiones del día) además de `session_id`.
+  Pendiente: la pantalla del calendario en el panel (NUTRI-053), avisar al
+  cliente de los cambios (NUTRI-029/059) y `origin: ai` (solo reservado).
 
 ## Dónde vive cada interfaz *(default)*
 

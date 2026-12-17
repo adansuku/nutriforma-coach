@@ -92,6 +92,21 @@ Rails.application.routes.draw do
           put "assistants/:user_id", action: :add_assistant, as: :assistant
           delete "assistants/:user_id", action: :remove_assistant
         end
+        # The client's calendar: apply blocks, copy, move, undo… (NUTRI-048)
+        resource :calendar, only: :show, controller: "client_calendars" do
+          post :apply
+          post :copy
+          post :move
+          post "engine-draft", action: :engine_draft, as: :engine_draft
+          post :undo
+          resources :operations, only: :index, controller: "client_calendar_operations" do
+            post :reapply, on: :member
+          end
+          resources :sessions, only: %i[update destroy], controller: "client_calendar_sessions" do
+            put :exercises, on: :member
+          end
+          resources :meals, only: %i[update destroy], controller: "client_calendar_meals"
+        end
       end
       # Private library of the organization + the global catalog (NUTRI-045)
       { exercises: "library_exercises", recipes: "library_recipes", foods: "library_foods" }.each do |kind, controller|

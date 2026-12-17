@@ -3,6 +3,8 @@ es:
     not_authorized: "No tienes permiso para esta acción"
     not_found: "No encontrado"
     coach_managed_plans: "Tu entrenador se encarga de tus planes. Pídele a él los cambios."
+    # The engine never overwrites a plan a coach wrote (NUTRI-048)
+    coach_plan_protected: "Esa semana la ha planificado tu entrenador: el motor no la sobrescribe."
     # Coach library (NUTRI-045)
     library:
       in_use: "No se puede borrar: se está usando en un plan, una receta o un bloque"
@@ -14,12 +16,62 @@ es:
       too_deep: "El bloque supera el máximo de 4 niveles de bloques anidados"
       # Nutrition blocks (NUTRI-047)
       not_supported: "El calendario solo está disponible para bloques de entrenamiento"
+    # Client calendar (NUTRI-048)
+    calendar:
+      client_not_active: "El cliente no tiene un vínculo activo contigo: no se puede tocar su calendario"
+      engine_plans_enabled: "El motor gestiona los planes de este cliente. Desactiva los planes automáticos para planificar a mano."
+      invalid_dates: "Las fechas no son válidas: usa el formato AAAA-MM-DD"
+      until_before_start: "La fecha final no puede ser anterior a la de inicio"
+      span_too_long: "El rango no puede superar %{max_days} días"
+      invalid_weekdays: "Los días de la semana deben ir del 1 (lunes) al 7 (domingo)"
+      invalid_mode: "El modo debe ser «replace» o «append»"
+      invalid_meal_type: "El tipo de comida no es válido"
+      meal_type_required: "Indica el tipo de comida (desayuno, comida, merienda o cena) para aplicar esta comida"
+      allergen_conflict: "No se puede aplicar: contiene alérgenos que el cliente ha declarado (%{recipes})"
+      nothing_to_apply: "El bloque no tiene nada que aplicar en esas fechas"
+      too_deep: "El bloque supera el máximo de 4 niveles de bloques anidados"
+      nothing_to_undo: "No hay ninguna operación que deshacer"
+      not_reapplicable: "Solo se puede reaplicar una aplicación de bloque que no se haya deshecho y cuyo bloque siga existiendo"
+      invalid_scope: "El alcance debe ser «all», «training» o «nutrition»"
+      invalid_targets: "Indica entre 1 y %{max} fechas de destino"
+      nothing_to_copy: "No hay sesiones ni comidas que copiar en esas fechas"
+      nothing_to_draft: "El motor no ha propuesto nada para esa semana"
+      invalid_item_type: "El tipo debe ser «session» o «meal»"
+      invalid_position: "La posición debe ser un número entero mayor o igual que 0"
+      completed_item: "El cliente ya lo ha completado: no se puede mover ni borrar"
+      same_date: "Ya está en esa fecha: elige otra fecha u otra posición"
+      invalid_sport: "El deporte no existe en el catálogo"
+      invalid_exercises: "Los ejercicios deben ser una lista de objetos"
+      exercise_not_available: "Algún ejercicio no existe o no está en la biblioteca de tu organización"
+      recipe_not_available: "La receta no existe o no está en la biblioteca de tu organización"
+      invalid_servings: "Las raciones deben ser un número mayor que 0"
+      profile_required: "El cliente todavía no ha rellenado su perfil: el motor no puede proponer un plan"
+      unsupported_sport: "El motor todavía no genera planes de entreno para %{sport}"
+      block_required: "Indica el bloque que quieres aplicar"
   activerecord:
     # Attribute names used in user-facing validation messages (full_messages),
     # so a 422 body never leaks the English column name.
     attributes:
       meal:
         recipe_id: "La receta"
+        # Coach calendar (NUTRI-048)
+        time: "La hora"
+        notes: "Las notas"
+        position: "La posición"
+        origin: "El origen"
+      session:
+        name: "El nombre"
+        type: "El tipo de sesión"
+        notes: "Las notas"
+        position: "La posición"
+        origin: "El origen"
+      session_exercise:
+        duration_seconds: "La duración"
+        distance_m: "La distancia"
+        rounds: "Las rondas"
+        intensity: "La intensidad"
+        notes: "Las notas"
+        metrics: "Métricas"
       profile:
         diet_prefs: "Dieta"
         allergies: "Alergias"
@@ -324,6 +376,19 @@ es:
       nutrition_week: "semana de nutrición"
     # Name of a copy scaled to a kcal target (NUTRI-047)
     scaled_name: "%{name} · %{kcal} kcal"
+  # Client calendar reports (NUTRI-048)
+  calendar:
+    warnings:
+      diet_mismatch: "«%{recipe}» no cumple la dieta del cliente"
+      sport_mismatch: "El bloque es de %{sport} y el cliente practica %{client_sport}"
+      unfilled_meal: "Sin receta apta para %{meal_type} el %{date}"
+    meal_types:
+      breakfast: "el desayuno"
+      lunch: "la comida"
+      snack: "la merienda"
+      dinner: "la cena"
+    blocked:
+      allergen_conflict: "«%{recipe}» contiene alérgenos del cliente: %{allergens}"
   training_plans:
     unsupported_sport: "Todavía no generamos planes de entreno automáticos para %{sport}. Tu entrenador puede planificarlo por ti."
   goals:

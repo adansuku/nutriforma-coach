@@ -32,6 +32,8 @@ en:
     not_authorized: "You are not allowed to perform this action"
     not_found: "Not found"
     coach_managed_plans: "Your coach takes care of your plans. Ask them for changes."
+    # The engine never overwrites a plan a coach wrote (NUTRI-048)
+    coach_plan_protected: "Your coach planned that week: the engine doesn't overwrite it."
     # Coach library (NUTRI-045)
     library:
       in_use: "It can't be deleted: it is used in a plan, a recipe or a block"
@@ -43,8 +45,59 @@ en:
       too_deep: "The block exceeds the maximum of 4 levels of nested blocks"
       # Nutrition blocks (NUTRI-047)
       not_supported: "The calendar is only available for training blocks"
+    # Client calendar (NUTRI-048)
+    calendar:
+      client_not_active: "The client has no active link with you: their calendar can't be changed"
+      engine_plans_enabled: "The engine manages this client's plans. Turn off automatic plans to plan by hand."
+      invalid_dates: "The dates are not valid: use the YYYY-MM-DD format"
+      until_before_start: "The end date can't be before the start date"
+      span_too_long: "The range can't be longer than %{max_days} days"
+      invalid_weekdays: "Weekdays go from 1 (Monday) to 7 (Sunday)"
+      invalid_mode: "The mode must be «replace» or «append»"
+      invalid_meal_type: "The meal type is not valid"
+      meal_type_required: "Choose the meal type (breakfast, lunch, snack or dinner) to apply this meal"
+      allergen_conflict: "It can't be applied: it contains allergens the client declared (%{recipes})"
+      nothing_to_apply: "The block has nothing to apply on those dates"
+      too_deep: "The block exceeds the maximum of 4 levels of nested blocks"
+      nothing_to_undo: "There is no operation to undo"
+      not_reapplicable: "Only a block apply that was not undone and whose block still exists can be reapplied"
+      invalid_scope: "The scope must be «all», «training» or «nutrition»"
+      invalid_targets: "Give between 1 and %{max} target dates"
+      nothing_to_copy: "There are no sessions or meals to copy on those dates"
+      nothing_to_draft: "The engine proposed nothing for that week"
+      invalid_item_type: "The type must be «session» or «meal»"
+      invalid_position: "The position must be a whole number, 0 or more"
+      completed_item: "The client already completed it: it can't be moved or deleted"
+      same_date: "It is already on that date: choose another date or position"
+      invalid_sport: "The sport is not in the catalog"
+      invalid_exercises: "Exercises must be a list of objects"
+      exercise_not_available: "Some exercise doesn't exist or is not in your organization's library"
+      recipe_not_available: "The recipe doesn't exist or is not in your organization's library"
+      invalid_servings: "Servings must be a number greater than 0"
+      profile_required: "The client hasn't filled in their profile yet: the engine can't propose a plan"
+      unsupported_sport: "The engine doesn't generate training plans for %{sport} yet"
+      block_required: "Choose the block to apply"
   activerecord:
     attributes:
+      # Coach calendar (NUTRI-048)
+      meal:
+        time: "The time"
+        notes: "The notes"
+        position: "The position"
+        origin: "The origin"
+      session:
+        name: "The name"
+        type: "The session type"
+        notes: "The notes"
+        position: "The position"
+        origin: "The origin"
+      session_exercise:
+        duration_seconds: "The duration"
+        distance_m: "The distance"
+        rounds: "The rounds"
+        intensity: "The intensity"
+        notes: "The notes"
+        metrics: "Metrics"
       exercise:
         name: "The name"
         type: "The type"
@@ -352,6 +405,19 @@ en:
       nutrition_week: "nutrition week"
     # Name of a copy scaled to a kcal target (NUTRI-047)
     scaled_name: "%{name} · %{kcal} kcal"
+  # Client calendar reports (NUTRI-048)
+  calendar:
+    warnings:
+      diet_mismatch: "«%{recipe}» doesn't fit the client's diet"
+      sport_mismatch: "The block is for %{sport} and the client does %{client_sport}"
+      unfilled_meal: "No eligible recipe for %{meal_type} on %{date}"
+    meal_types:
+      breakfast: "breakfast"
+      lunch: "lunch"
+      snack: "snack"
+      dinner: "dinner"
+    blocked:
+      allergen_conflict: "«%{recipe}» contains allergens of the client: %{allergens}"
   training_plans:
     unsupported_sport: "We don't generate automatic training plans for %{sport} yet. Your coach can plan it for you."
   hello: "Hello world"

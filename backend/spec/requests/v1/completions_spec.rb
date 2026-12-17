@@ -253,8 +253,10 @@ RSpec.describe "V1 completions", type: :request do
       training_plan
       get "/v1/training-plans", headers: headers
 
-      # ends_on is the NUTRI-023 calendar field; no completion state here.
-      expect(body.first.keys).to contain_exactly("id", "starts_on", "ends_on", "week", "status")
+      # ends_on is the NUTRI-023 calendar field, origin/source_block_id the
+      # NUTRI-048 trace; no completion state here.
+      expect(body.first.keys).to contain_exactly("id", "starts_on", "ends_on", "week", "status", "origin",
+                                                 "source_block_id")
     end
   end
 end

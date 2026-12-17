@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_160100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -104,6 +104,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_140000) do
     t.index ["created_by_id"], name: "index_blocks_on_created_by_id"
     t.index ["organization_id", "kind"], name: "index_blocks_on_organization_id_and_kind"
     t.index ["tags"], name: "index_blocks_on_tags", using: :gin
+  end
+
+  create_table "calendar_operations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organization_id", null: false
+    t.uuid "client_id", null: false
+    t.uuid "performed_by_id"
+    t.string "kind", null: false
+    t.uuid "block_id"
+    t.uuid "reapplied_from_id"
+    t.string "mode"
+    t.date "starts_on"
+    t.date "ends_on"
+    t.jsonb "payload", default: {}, null: false
+    t.datetime "undone_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["block_id"], name: "index_calendar_operations_on_block_id"
+    t.index ["client_id", "created_at"], name: "index_calendar_operations_on_client_id_and_created_at"
+    t.index ["organization_id"], name: "index_calendar_operations_on_organization_id"
+    t.index ["performed_by_id"], name: "index_calendar_operations_on_performed_by_id"
+    t.index ["reapplied_from_id"], name: "index_calendar_operations_on_reapplied_from_id"
   end
 
   create_table "checkins", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -287,8 +308,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_140000) do
     t.float "servings"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "origin", default: "engine", null: false
+    t.uuid "source_block_id"
+    t.string "time"
+    t.text "notes"
+    t.integer "position", default: 0, null: false
+    t.uuid "calendar_operation_id"
+    t.index ["calendar_operation_id"], name: "index_meals_on_calendar_operation_id"
     t.index ["nutrition_plan_id"], name: "index_meals_on_nutrition_plan_id"
     t.index ["recipe_id"], name: "index_meals_on_recipe_id"
+    t.index ["source_block_id"], name: "index_meals_on_source_block_id"
   end
 
   create_table "measurements", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -324,6 +353,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_140000) do
     t.float "fat"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "origin", default: "engine", null: false
+    t.uuid "source_block_id"
+    t.index ["source_block_id"], name: "index_nutrition_plans_on_source_block_id"
     t.index ["user_id"], name: "index_nutrition_plans_on_user_id"
   end
 
@@ -415,6 +447,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_140000) do
     t.integer "position"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "duration_seconds"
+    t.integer "distance_m"
+    t.integer "rounds"
+    t.string "intensity"
+    t.text "notes"
+    t.jsonb "metrics", default: {}, null: false
     t.index ["exercise_id"], name: "index_session_exercises_on_exercise_id"
     t.index ["session_id"], name: "index_session_exercises_on_session_id"
   end
@@ -426,6 +464,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_140000) do
     t.integer "duration_minutes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "origin", default: "engine", null: false
+    t.uuid "source_block_id"
+    t.string "name"
+    t.string "sport"
+    t.text "notes"
+    t.integer "position", default: 0, null: false
+    t.uuid "calendar_operation_id"
+    t.index ["calendar_operation_id"], name: "index_sessions_on_calendar_operation_id"
+    t.index ["source_block_id"], name: "index_sessions_on_source_block_id"
     t.index ["training_plan_id"], name: "index_sessions_on_training_plan_id"
   end
 
@@ -463,7 +510,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_140000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "phase_id"
+    t.string "origin", default: "engine", null: false
+    t.uuid "source_block_id"
     t.index ["phase_id"], name: "index_training_plans_on_phase_id"
+    t.index ["source_block_id"], name: "index_training_plans_on_source_block_id"
     t.index ["user_id"], name: "index_training_plans_on_user_id"
   end
 
@@ -494,6 +544,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_140000) do
   add_foreign_key "block_slots", "blocks", column: "parent_block_id", on_delete: :cascade
   add_foreign_key "blocks", "organizations"
   add_foreign_key "blocks", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "calendar_operations", "blocks", on_delete: :nullify
+  add_foreign_key "calendar_operations", "calendar_operations", column: "reapplied_from_id", on_delete: :nullify
+  add_foreign_key "calendar_operations", "organizations"
+  add_foreign_key "calendar_operations", "users", column: "client_id"
+  add_foreign_key "calendar_operations", "users", column: "performed_by_id", on_delete: :nullify
   add_foreign_key "checkins", "users"
   add_foreign_key "coach_client_assistants", "coach_clients"
   add_foreign_key "coach_client_assistants", "users", column: "assistant_id"
@@ -512,11 +567,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_140000) do
   add_foreign_key "invitations", "users", column: "accepted_by_id"
   add_foreign_key "invitations", "users", column: "invited_by_id"
   add_foreign_key "library_favorites", "users", on_delete: :cascade
+  add_foreign_key "meals", "blocks", column: "source_block_id", on_delete: :nullify
+  add_foreign_key "meals", "calendar_operations", on_delete: :nullify
   add_foreign_key "meals", "nutrition_plans"
   add_foreign_key "meals", "recipes"
   add_foreign_key "measurements", "users"
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
+  add_foreign_key "nutrition_plans", "blocks", column: "source_block_id", on_delete: :nullify
   add_foreign_key "nutrition_plans", "users"
   add_foreign_key "phases", "goals"
   add_foreign_key "profiles", "users"
@@ -526,8 +584,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_140000) do
   add_foreign_key "recipes", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "session_exercises", "exercises"
   add_foreign_key "session_exercises", "sessions"
+  add_foreign_key "sessions", "blocks", column: "source_block_id", on_delete: :nullify
+  add_foreign_key "sessions", "calendar_operations", on_delete: :nullify
   add_foreign_key "sessions", "training_plans"
   add_foreign_key "substitutions", "users"
+  add_foreign_key "training_plans", "blocks", column: "source_block_id", on_delete: :nullify
   add_foreign_key "training_plans", "phases"
   add_foreign_key "training_plans", "users"
 end
