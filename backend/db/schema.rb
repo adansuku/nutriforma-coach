@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_180100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -275,7 +275,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_170000) do
 
   create_table "invitations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "organization_id", null: false
-    t.uuid "invited_by_id", null: false
+    t.uuid "invited_by_id"
     t.string "email", null: false
     t.string "role", null: false
     t.string "token", null: false
@@ -503,6 +503,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_170000) do
     t.index ["user_id"], name: "index_substitutions_on_user_id"
   end
 
+  create_table "support_events", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "admin_id", null: false
+    t.uuid "organization_id", null: false
+    t.string "action", null: false
+    t.string "resource_type"
+    t.uuid "resource_id"
+    t.string "detail"
+    t.datetime "created_at", null: false
+    t.index ["admin_id"], name: "index_support_events_on_admin_id"
+    t.index ["organization_id", "created_at"], name: "index_support_events_on_organization_id_and_created_at"
+    t.check_constraint "action::text = ANY (ARRAY['enter'::character varying, 'exit'::character varying, 'create'::character varying, 'update'::character varying, 'destroy'::character varying]::text[])", name: "support_events_action_check"
+  end
+
   create_table "training_plans", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.date "starts_on"
@@ -589,6 +602,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_170000) do
   add_foreign_key "sessions", "calendar_operations", on_delete: :nullify
   add_foreign_key "sessions", "training_plans"
   add_foreign_key "substitutions", "users"
+  add_foreign_key "support_events", "admins"
+  add_foreign_key "support_events", "organizations", on_delete: :cascade
   add_foreign_key "training_plans", "blocks", column: "source_block_id", on_delete: :nullify
   add_foreign_key "training_plans", "phases"
   add_foreign_key "training_plans", "users"

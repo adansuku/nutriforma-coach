@@ -17,9 +17,10 @@ module Backoffice
         # expect: a malformed form (invitation not a hash) is a 400, not a 500.
         attrs = params.expect(invitation: %i[email role])
         invitation = InviteMember.new(
-          organization: current_organization, invited_by: current_coach,
+          organization: current_organization, invited_by: panel_author,
           email: attrs[:email].to_s, role: attrs[:role].to_s
         ).call
+        audit_resource(invitation)
         # Only the id travels in the flash; the token is read back from the DB.
         flash[:created_invitation_id] = invitation.id
         redirect_to_settings(t("backoffice.panel.settings.flash.invited", email: invitation.email))
@@ -31,6 +32,7 @@ module Backoffice
       def destroy
         invitation = current_organization.invitations.find(params[:id])
         authorize invitation
+        audit_resource(invitation)
         invitation.revoke!
         respond_with_change(t("backoffice.panel.settings.flash.revoked", email: invitation.email),
                             [ invitations_section_stream, turbo_stream.remove(created_invitation_id(invitation)) ])

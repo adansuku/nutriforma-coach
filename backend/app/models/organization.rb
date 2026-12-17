@@ -9,6 +9,8 @@ class Organization < ApplicationRecord
   has_many :invitations, dependent: :destroy
   has_many :coach_clients, dependent: :destroy
   has_many :calendar_operations, dependent: :delete_all
+  # Staff support mode audit (NUTRI-075); the FK also cascades.
+  has_many :support_events, dependent: :delete_all
   # Private library (NUTRI-045). Never destroyed along with the organization:
   # items may be referenced by plans, so deleting an organization that still
   # owns library items is refused.

@@ -16,7 +16,7 @@ module Backoffice
       def foods
         authorize LibraryItemPolicy::Context.new(organization: current_organization), :index?
         @query = params[:q].to_s.strip
-        @foods = ::Library::FoodsQuery.new(organization: current_organization, user: current_coach)
+        @foods = ::Library::FoodsQuery.new(organization: current_organization, user: panel_actor)
                                       .call(q: @query).limit(LIMIT).to_a
       end
     end

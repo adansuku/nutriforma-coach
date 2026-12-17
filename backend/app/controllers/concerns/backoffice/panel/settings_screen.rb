@@ -38,7 +38,7 @@ module Backoffice
       def manage_members?
         return @manage_members if defined?(@manage_members)
 
-        @manage_members = InvitationPolicy.new(current_coach, current_organization).create?
+        @manage_members = InvitationPolicy.new(panel_actor, current_organization).create?
       end
 
       # Success: a Turbo Stream that patches the screen in place (plus the

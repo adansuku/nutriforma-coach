@@ -77,4 +77,28 @@ RSpec.describe User, type: :model do
       expect(CoachClientAssistant.where(assistant_id: user.id)).to be_empty
     end
   end
+
+  describe "organization roles (NUTRI-075)" do
+    let(:user) { create(:user, :coach) }
+    let(:organization) { create(:organization) }
+    let(:other) { create(:organization) }
+
+    before { create(:membership, :owner, organization: organization, user: user) }
+
+    it "answers the membership role in an organization, nil elsewhere" do
+      expect(user.role_in(organization)).to eq("owner")
+      expect(user.role_in(other)).to be_nil
+      expect(user.role_in(nil)).to be_nil
+    end
+
+    it "lists every [organization_id, role]" do
+      create(:membership, :assistant, organization: other, user: user)
+
+      expect(user.organization_roles).to contain_exactly([ organization.id, "owner" ], [ other.id, "assistant" ])
+    end
+
+    it "is never the staff's support actor" do
+      expect(user).not_to be_support
+    end
+  end
 end

@@ -30,7 +30,10 @@ Rails.application.routes.draw do
     resources :users, only: %i[index show] do
       patch :subscription, on: :member
     end
-    resources :organizations, only: %i[index show]
+    resources :organizations, only: %i[index show] do
+      # Staff opens the organization's coach panel in support mode (NUTRI-075)
+      post :support, on: :member, to: "support_sessions#create"
+    end
     get "ai_review", to: "ai_review#index"
     get "search", to: "search#index"
   end
@@ -47,6 +50,8 @@ Rails.application.routes.draw do
     resources :invitations, only: %i[create destroy]
     # Switch the active organization (users with several memberships)
     resource :organization, only: :update
+    # Staff leaves support mode (NUTRI-075)
+    resource :support, only: :destroy, controller: "support_sessions"
     # Library (NUTRI-051): the organization's exercises plus the global catalog
     get "library", to: redirect("/admin/panel/library/exercises"), as: :library
     # Explicit `only`: in api_only apps `resources` skips new/edit by default.

@@ -29,7 +29,10 @@
         <% end %>
       </span>
     </div>
-    <%= render "backoffice/panel/library_exercises/favorite_button", exercise: exercise, favorite: favorite, filters: @filters %>
+    <%# Favorites are personal: none for staff in support mode (NUTRI-075). %>
+    <% unless support_mode? %>
+      <%= render "backoffice/panel/library_exercises/favorite_button", exercise: exercise, favorite: favorite, filters: @filters %>
+    <% end %>
     <% if editable %>
       <%= link_to edit_backoffice_panel_library_exercise_path(exercise),
             class: "library-icon-button", tabindex: -1, aria: { hidden: true } do %>

@@ -7,7 +7,8 @@ module Library
   #   q          - accent-insensitive substring of the name (unaccent ILIKE)
   #   status     - draft | published
   #   origin     - global | organization
-  #   favorites  - "true": only the user's favorites
+  #   favorites  - "true": only the user's favorites (none for an actor
+  #                without an account, the staff's SupportActor)
   # Subclasses (one per kind) add their own filters in `filter`.
   class ItemsQuery
     include SearchFilters
@@ -52,7 +53,9 @@ module Library
     end
 
     def favorites(scope)
-      scope.where(id: LibraryFavorite.where(user: @user, item_type: model.name).select(:item_id))
+      return scope.none if @user&.id.nil?
+
+      scope.where(id: LibraryFavorite.where(user_id: @user.id, item_type: model.name).select(:item_id))
     end
 
     # Numeric bounds; a value that isn't a number is ignored.

@@ -18,10 +18,10 @@ module Library
     end
 
     # Ids (a Set) of the given items that the user marked as favorite, in
-    # one query.
+    # one query. None without a user (staff support mode, NUTRI-075).
     def ids_for(user, items)
       items = Array(items)
-      return Set.new if items.empty?
+      return Set.new if user.nil? || items.empty?
 
       LibraryFavorite.where(user: user, item_type: items.first.class.name, item_id: items.map(&:id))
                      .pluck(:item_id).to_set

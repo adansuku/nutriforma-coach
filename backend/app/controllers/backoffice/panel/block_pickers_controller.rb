@@ -34,7 +34,7 @@ module Backoffice
         @metrics = BlocksHelper.sport_metrics(@sport)
         filters = { q: @query }
         filters[:sport] = @sport if @sport && ActiveModel::Type::Boolean.new.cast(params[:only_sport])
-        @exercises = ::Library::ExercisesQuery.new(organization: current_organization, user: current_coach)
+        @exercises = ::Library::ExercisesQuery.new(organization: current_organization, user: panel_actor)
                                               .call(filters).limit(LIMIT).to_a
       end
 
@@ -44,7 +44,7 @@ module Backoffice
         @meal_type = Meal::TYPES.include?(params[:meal_type].to_s) ? params[:meal_type].to_s : nil
         filters = { q: @query }
         filters[:meal_type] = @meal_type if @meal_type
-        @recipes = ::Library::RecipesQuery.new(organization: current_organization, user: current_coach)
+        @recipes = ::Library::RecipesQuery.new(organization: current_organization, user: panel_actor)
                                           .call(filters).limit(LIMIT).to_a
       end
 
@@ -53,7 +53,7 @@ module Backoffice
         @query = params[:q].to_s.strip
         @parent_kind = PARENT_KINDS.include?(params[:parent_kind]) ? params[:parent_kind] : PARENT_KINDS.first
         child_kinds = NUTRITION_CHILD_KINDS[@parent_kind] || BlockSlot::CHILD_KINDS.fetch(@parent_kind)
-        scope = BlocksQuery.new(organization: current_organization, user: current_coach).call(q: @query, kind: child_kinds)
+        scope = BlocksQuery.new(organization: current_organization, user: panel_actor).call(q: @query, kind: child_kinds)
         excluded = excluded_ids
         scope = scope.where.not(id: excluded) if excluded.any?
         @blocks = scope.limit(LIMIT).to_a

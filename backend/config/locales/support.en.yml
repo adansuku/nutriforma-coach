@@ -1,0 +1,13 @@
+# Staff support mode in a coach organization's panel (NUTRI-075).
+en:
+  backoffice:
+    support:
+      exited: "You left the %{organization} panel."
+      organization_gone: "The organization you had open in support mode no longer exists."
+      account_role: "Nutriforma staff"
+      invite_client:
+        coach_label: "Coach"
+        coach_hint: "As staff you can't be the coach: the client goes to whoever you pick."
+    organizations:
+      show:
+        invited_by_staff: "Nutriforma staff"

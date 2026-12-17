@@ -35,7 +35,7 @@ module Backoffice
       end
 
       def library_policy(record)
-        LibraryItemPolicy.new(current_coach, record)
+        LibraryItemPolicy.new(panel_actor, record)
       end
 
       # Anything that isn't an object counts as an empty form.

@@ -705,6 +705,7 @@ notificaciones). Las invitaciones de **clientes** son otro flujo (§10).
   "status": "pending" | "accepted" | "revoked" | "expired",
   "token", "expires_at", "invited_by_id", "created_at" }
 ```
+`invited_by_id` es `null` si la invitó el staff de Nutriforma en modo soporte desde el panel web (NUTRI-075).
 
 #### GET /organizations/{organization_id}/invitations
 Invitaciones **pendientes** (ni aceptadas, ni revocadas, ni caducadas). Solo `owner`.

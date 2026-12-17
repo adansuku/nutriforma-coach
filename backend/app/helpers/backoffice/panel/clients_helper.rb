@@ -11,7 +11,7 @@ module Backoffice
       # The «Invitar cliente» actions (Pundit's `policy` would pick
       # OrganizationPolicy for an Organization record).
       def panel_can_invite_clients?
-        CoachClientPolicy.new(current_coach, current_organization).create?
+        CoachClientPolicy.new(panel_actor, current_organization).create?
       end
 
       # Name the coach sees: the client's name, else their email, else the

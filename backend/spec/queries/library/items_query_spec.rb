@@ -48,6 +48,15 @@ RSpec.describe "Library queries" do
       expect(names(described_class, favorites: "false").size).to eq(2)
     end
 
+    it "has no favorites for the staff's support actor (NUTRI-075)" do
+      create(:library_favorite, user: user, item: global)
+      actor = SupportActor.new(admin: create(:admin), organization: organization)
+
+      result = described_class.new(organization: organization, user: actor).call(favorites: "true")
+      expect(result).to be_empty
+      expect(described_class.new(organization: organization, user: actor).call.size).to eq(2)
+    end
+
     it "filters by sport, muscle_group, equipment, level and type" do
       { sport: "boxing", muscle_group: "chest", equipment: "home", level: "beginner", type: "cardio" }.each do |key, value|
         expect(names(described_class, key => value)).to eq([ "Press banca" ]), key.to_s

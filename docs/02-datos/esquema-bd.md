@@ -11,7 +11,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 3. **Entrenamiento** — `TRAINING_PLAN`, `SESSION`, `SESSION_EXERCISE`, `GOAL`, `PHASE`
 4. **Nutrición** — `NUTRITION_PLAN`, `MEAL`
 5. **Seguimiento** — `CHECKIN`, `ADJUSTMENT`, `MEASUREMENT`, `SUBSTITUTION`, `COMPLETION`
-6. **Administración** — `ADMIN` (superadmin/staff interno; ver §Administración)
+6. **Administración** — `ADMIN` (superadmin/staff interno; ver §Administración), `SUPPORT_EVENT` (auditoría del modo soporte, NUTRI-075)
 7. **Plataforma del entrenador** (MVP 4, NUTRI-043/044/045/046/047) — `ORGANIZATION`, `MEMBERSHIP`, `INVITATION`, `COACH_CLIENT`, `COACH_CLIENT_ASSISTANT`, `LIBRARY_FAVORITE` (la biblioteca privada vive en las tablas de catálogo, ver §Biblioteca privada), `BLOCK`, `BLOCK_EXERCISE`, `BLOCK_RECIPE`, `BLOCK_SLOT` (bloques reutilizables)
 
 ## Relaciones
@@ -450,7 +450,7 @@ Invitación para entrar en una organización como `coach` o `assistant` (NUTRI-0
 |---|---|---|
 | id | uuid | PK |
 | organization_id | uuid | FK → ORGANIZATION, not null |
-| invited_by_id | uuid | FK → USER, not null (quien invita, un `owner`) |
+| invited_by_id | uuid | FK → USER, **nullable** desde NUTRI-075 (quien invita, un `owner`; nulo si invitó el staff en modo soporte, que queda en `SUPPORT_EVENT`) |
 | email | string | not null, normalizado a minúsculas |
 | role | string | coach / assistant, not null |
 | token | string | not null, único (`has_secure_token`) |
@@ -473,7 +473,7 @@ Vínculo entrenador ↔ cliente dentro de una organización (NUTRI-044). **La fi
 | organization_id | uuid | FK → ORGANIZATION, not null |
 | coach_id | uuid | FK → USER, not null. Miembro `owner` o `coach` de la organización. Si deja la organización, sus clientes siguen con él hasta que el owner los reasigna |
 | client_id | uuid | FK → USER, nulo mientras `invited`; obligatorio en `active` |
-| invited_by_id | uuid | FK → USER, **nullable**: si se borra la cuenta de quien invitó, el vínculo sigue y queda a nulo (`dependent: :nullify` en el modelo) |
+| invited_by_id | uuid | FK → USER, **nullable**: si se borra la cuenta de quien invitó, el vínculo sigue y queda a nulo (`dependent: :nullify` en el modelo). También nulo si invitó el staff en modo soporte (NUTRI-075) |
 | status | string | invited / active / archived, not null, default invited |
 | email | string | nullable, normalizado a minúsculas. Con email, solo esa cuenta puede aceptar; sin email, cualquiera con el código |
 | code | string | not null, único. 8 caracteres de `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`; se acepta sin distinguir mayúsculas. Enlace `nutriforma://join/<code>` |
@@ -651,6 +651,22 @@ Cuenta de staff interno (superadmin/operador). Separada de `USER` (usuarios fina
 | name | string | |
 | role | string | superadmin / operator. Los entrenadores **no** son `ADMIN`: son `USER` con `role: coach` y membresías (NUTRI-043) |
 | created_at | timestamptz | |
+
+### SUPPORT_EVENT
+Auditoría del **modo soporte** (NUTRI-075): el staff abre el panel de una organización con los permisos de su `owner`, sin membresía ni `USER` falso. Cada entrada, salida y escritura deja una fila. Lo que el staff crea queda **sin autor** (`created_by_id`/`invited_by_id` nulos) y esta tabla guarda quién fue. Las filas no se editan.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| admin_id | uuid | FK → ADMIN, not null (restrict: la auditoría conserva quién lo hizo) |
+| organization_id | uuid | FK → ORGANIZATION, not null, `on_delete: cascade` |
+| action | string | not null, check: enter / exit / create / update / destroy |
+| resource_type | string | nullable, modelo tocado (`Block`, `Exercise`, `CoachClient`…) |
+| resource_id | uuid | nullable, id del registro (el nuevo, en una creación o copia) |
+| detail | string | nullable, acción del panel (`blocks#duplicate`) |
+| created_at | timestamptz | not null (sin `updated_at`) |
+
+Índices: `[organization_id, created_at]` y `[admin_id]`.
 
 ## Administración
 

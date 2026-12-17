@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 # Base for policies of resources that live inside an organization
-# (NUTRI-043). Resolves the current user's membership role in that
-# organization and asks Organizations::PermissionMatrix — the single place
+# (NUTRI-043). Resolves the current user's role in that organization (a
+# User's membership, or the staff's SupportActor in support mode, NUTRI-075)
+# and asks Organizations::PermissionMatrix — the single place
 # where "who can do what" is defined. A non-member has no role, so every
 # check is false; controllers still scope first so a non-member gets 404
 # before reaching the policy (context/decisions/pundit-scope-first-then-authorize.md).
@@ -19,7 +20,7 @@ class OrganizationScopedPolicy < ApplicationPolicy
   def member_role
     return @member_role if defined?(@member_role)
 
-    @member_role = user && organization.memberships.find_by(user_id: user.id)&.role
+    @member_role = user&.role_in(organization)
   end
 
   def member?

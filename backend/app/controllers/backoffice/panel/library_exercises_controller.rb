@@ -25,9 +25,9 @@ module Backoffice
       def index
         authorize context, :index?
         @filters = filter_params
-        @exercises = ::Library::ExercisesQuery.new(organization: current_organization, user: current_coach)
+        @exercises = ::Library::ExercisesQuery.new(organization: current_organization, user: panel_actor)
                                               .call(@filters).to_a
-        @favorite_ids = ::Library::Favorites.ids_for(current_coach, @exercises)
+        @favorite_ids = ::Library::Favorites.ids_for(panel_author, @exercises)
         @library_empty = @exercises.empty? && !Exercise.library_for(current_organization).exists?
         # Searching and filtering only swap the list's Turbo Frame.
         render layout: "turbo_rails/frame" if turbo_frame_request?
@@ -42,8 +42,9 @@ module Backoffice
       def create
         authorize context(nil, status: exercise_params[:status]), :create?
         @can_set_status = library_policy(context(nil, status: "published")).create?
-        exercise = ::Library::SaveItem.create(Exercise, organization: current_organization, user: current_coach,
+        exercise = ::Library::SaveItem.create(Exercise, organization: current_organization, user: panel_author,
                                                         attributes: exercise_params)
+        audit_resource(exercise)
         redirect_to backoffice_panel_library_exercises_path, status: :see_other,
                                                              notice: t("backoffice.panel.library.flash.created", name: exercise.name)
       rescue ActiveRecord::RecordInvalid => e
@@ -58,6 +59,7 @@ module Backoffice
 
       def update
         authorize context(exercise, status: exercise_params[:status]), :update?
+        audit_resource(exercise)
         @can_set_status = can_set_status?(exercise)
         ::Library::SaveItem.update(exercise, attributes: exercise_params)
         redirect_to backoffice_panel_library_exercises_path, status: :see_other,
@@ -68,6 +70,7 @@ module Backoffice
 
       def destroy
         authorize context(exercise), :destroy?
+        audit_resource(exercise)
         if ::Library::DestroyItem.call(exercise)
           redirect_to backoffice_panel_library_exercises_path, status: :see_other,
                                                                notice: t("backoffice.panel.library.flash.destroyed", name: exercise.name)
@@ -79,7 +82,8 @@ module Backoffice
 
       def duplicate
         authorize context(exercise), :duplicate?
-        copy = ::Library::DuplicateItem.call(exercise, organization: current_organization, user: current_coach)
+        copy = ::Library::DuplicateItem.call(exercise, organization: current_organization, user: panel_author)
+        audit_resource(copy)
         redirect_to edit_backoffice_panel_library_exercise_path(copy), status: :see_other,
                                                                         notice: t("backoffice.panel.library.flash.duplicated")
       end
@@ -105,7 +109,7 @@ module Backoffice
       end
 
       def library_policy(record)
-        LibraryItemPolicy.new(current_coach, record)
+        LibraryItemPolicy.new(panel_actor, record)
       end
 
       # The status control is shown only to who may change it either way
@@ -117,9 +121,12 @@ module Backoffice
 
       # The row's star is swapped in place (Turbo Stream); without Turbo, back
       # to the list with the same filters.
+      # Favorites belong to a person: none in support mode (403, no write).
       def toggle_favorite(on)
         authorize context(exercise), :favorite?
-        on ? ::Library::Favorites.add(current_coach, exercise) : ::Library::Favorites.remove(current_coach, exercise)
+        return forbidden if support_mode?
+
+        on ? ::Library::Favorites.add(panel_author, exercise) : ::Library::Favorites.remove(panel_author, exercise)
         @favorite = on
         @filters = filter_params
         respond_to do |format|

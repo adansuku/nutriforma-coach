@@ -53,7 +53,7 @@
           <tr class="border-t" style="border-color: var(--color-border)">
             <td class="py-2.5 font-semibold"><%= invitation.email %></td>
             <td class="py-2.5"><%= render "backoffice/shared/role_badge", role: invitation.role, scope: "organizations" %></td>
-            <td class="py-2.5" style="color: var(--color-ink-muted)"><%= invitation.invited_by.email %></td>
+            <td class="py-2.5" style="color: var(--color-ink-muted)"><%= invitation.invited_by&.email || t("backoffice.organizations.show.invited_by_staff") %></td>
             <td class="py-2.5 tabular-nums" style="color: var(--color-ink-muted)"><%= l(invitation.expires_at, format: :short) %></td>
           </tr>
         <% end %>

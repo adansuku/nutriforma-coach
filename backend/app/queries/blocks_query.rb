@@ -8,7 +8,8 @@
 #   tags        - comma list or array: blocks having all of them
 #   exercise_id - session blocks that prescribe that exercise
 #   recipe_id   - meal / nutrition day blocks that use that recipe
-#   mine        - "true": only blocks created by the user
+#   mine        - "true": only blocks created by the user (none for an
+#                 actor without an account, the staff's SupportActor)
 class BlocksQuery
   include Library::SearchFilters
 
@@ -29,7 +30,7 @@ class BlocksQuery
     scope = contains_all(scope, :tags, filters[:tags]) if filters[:tags].present?
     scope = with_exercise(scope, filters[:exercise_id]) if filters[:exercise_id].present?
     scope = with_recipe(scope, filters[:recipe_id]) if filters[:recipe_id].present?
-    scope = scope.where(created_by_id: @user.id) if ActiveModel::Type::Boolean.new.cast(filters[:mine])
+    scope = mine(scope) if ActiveModel::Type::Boolean.new.cast(filters[:mine])
     scope.order(:name, :id)
   end
 
@@ -49,6 +50,10 @@ class BlocksQuery
 
   def model
     Block
+  end
+
+  def mine(scope)
+    @user&.id.nil? ? scope.none : scope.where(created_by_id: @user.id)
   end
 
   def exact(scope, filters)
