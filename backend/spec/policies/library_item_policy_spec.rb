@@ -137,3 +137,56 @@ RSpec.describe LibraryItemPolicy do
     end
   end
 end
+
+# NUTRI-046: blocks reuse the same cells (Block quacks `global?` false and
+# `published?`); every role × the main actions on a block.
+RSpec.describe LibraryItemPolicy, "with blocks" do
+  let(:organization) { create(:organization) }
+  let(:owner) { member("owner") }
+  let(:coach) { member("coach") }
+  let(:other_coach) { member("coach") }
+  let(:assistant) { member("assistant") }
+  let(:outsider) { create(:user, :coach) }
+
+  let(:coach_draft) { create(:block, organization: organization, created_by: coach) }
+  let(:coach_published) { create(:block, :published, organization: organization, created_by: coach) }
+  let(:foreign_block) { create(:block, organization: create(:organization)) }
+
+  def member(role)
+    create(:membership, organization: organization, role: role).user
+  end
+
+  def allowed?(user, action, item: nil, status: nil)
+    context = LibraryItemPolicy::Context.new(organization: organization, item: item, status: status)
+    described_class.new(user, context).public_send(action)
+  end
+
+  {
+    owner: { show: true, edit_draft: true, edit_published: true, publish: true, destroy: true, duplicate: true },
+    coach: { show: true, edit_draft: true, edit_published: true, publish: true, destroy: true, duplicate: true },
+    other_coach: { show: true, edit_draft: true, edit_published: true, publish: false, destroy: false, duplicate: true },
+    assistant: { show: true, edit_draft: true, edit_published: false, publish: false, destroy: false, duplicate: true },
+    outsider: { show: false, edit_draft: false, edit_published: false, publish: false, destroy: false, duplicate: false }
+  }.each do |role, expected|
+    it "#{role}: #{expected}" do
+      user = public_send(role)
+
+      expect(allowed?(user, :show?, item: coach_draft)).to be(expected[:show])
+      expect(allowed?(user, :update?, item: coach_draft)).to be(expected[:edit_draft])
+      expect(allowed?(user, :update?, item: coach_published)).to be(expected[:edit_published])
+      expect(allowed?(user, :update?, item: coach_draft, status: "published")).to be(expected[:publish])
+      expect(allowed?(user, :destroy?, item: coach_draft)).to be(expected[:destroy])
+      expect(allowed?(user, :duplicate?, item: coach_published)).to be(expected[:duplicate])
+    end
+  end
+
+  it "lets an assistant create a draft block but not a published one" do
+    expect(allowed?(assistant, :create?, status: "draft")).to be(true)
+    expect(allowed?(assistant, :create?, status: "published")).to be(false)
+  end
+
+  it "denies another organization's block even to the owner" do
+    expect(allowed?(owner, :show?, item: foreign_block)).to be(false)
+    expect(allowed?(owner, :duplicate?, item: foreign_block)).to be(false)
+  end
+end

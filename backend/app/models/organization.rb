@@ -14,6 +14,8 @@ class Organization < ApplicationRecord
   has_many :exercises, dependent: :restrict_with_error
   has_many :recipes, dependent: :restrict_with_error
   has_many :foods, dependent: :restrict_with_error
+  # Reusable blocks (NUTRI-046), refused the same way.
+  has_many :blocks, dependent: :restrict_with_error
 
   validates :name, presence: true, length: { maximum: 120 }
 

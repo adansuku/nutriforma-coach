@@ -34,6 +34,17 @@ class Sport < ApplicationRecord
     active.where(engine_supported: true).pluck(:key)
   end
 
+  # Vocabularies allowed for a sport key (NUTRI-046). No sport, or an
+  # unknown one (reported on the referencing record's `sport`), falls back
+  # to the whole closed vocabulary.
+  def self.metrics_for(key)
+    (key.present? && find_by(key: key)&.metrics) || METRICS
+  end
+
+  def self.session_types_for(key)
+    (key.present? && find_by(key: key)&.session_types) || SESSION_TYPES
+  end
+
   def self.name_for(key)
     I18n.t("sports.names.#{key}", default: key.to_s.humanize)
   end

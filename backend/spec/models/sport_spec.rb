@@ -66,4 +66,17 @@ RSpec.describe Sport, type: :model do
       expect(sport.name).to eq("Fencing")
     end
   end
+
+  # NUTRI-046: vocabularies a block (or exercise) may use for its sport.
+  describe ".metrics_for / .session_types_for" do
+    it "returns the sport's own vocabulary" do
+      expect(described_class.metrics_for("boxing")).to eq(described_class.find_by!(key: "boxing").metrics)
+      expect(described_class.session_types_for("strength")).to eq(%w[strength mobility])
+    end
+
+    it "falls back to the closed vocabulary without a sport or with an unknown one" do
+      expect(described_class.metrics_for(nil)).to eq(described_class::METRICS)
+      expect(described_class.session_types_for("quidditch")).to eq(described_class::SESSION_TYPES)
+    end
+  end
 end

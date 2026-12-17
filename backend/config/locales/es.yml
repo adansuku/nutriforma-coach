@@ -5,8 +5,12 @@ es:
     coach_managed_plans: "Tu entrenador se encarga de tus planes. Pídele a él los cambios."
     # Coach library (NUTRI-045)
     library:
-      in_use: "No se puede borrar: se está usando en un plan o en una receta"
+      in_use: "No se puede borrar: se está usando en un plan, una receta o un bloque"
       global_read_only: "Los elementos del catálogo global son de solo lectura: duplícalo para editarlo"
+    # Reusable blocks (NUTRI-046)
+    blocks:
+      in_use: "No se puede borrar: el bloque forma parte de otro bloque"
+      stale_version: "El bloque ha cambiado desde que lo abriste: recárgalo y vuelve a aplicar tus cambios"
   activerecord:
     # Attribute names used in user-facing validation messages (full_messages),
     # so a 422 body never leaks the English column name.
@@ -59,6 +63,38 @@ es:
       recipe_food:
         food: "El alimento"
         quantity_g: "La cantidad"
+      # Reusable blocks (NUTRI-046)
+      block:
+        name: "El nombre"
+        kind: "El tipo de bloque"
+        sport: "Deporte"
+        session_type: "El tipo de sesión"
+        description: "La descripción"
+        tags: "Las etiquetas"
+        status: "El estado"
+        source: "El origen"
+        version: "La versión"
+        exercises: "Los ejercicios"
+        slots: "Los bloques"
+        parent_slots: "bloques que lo contienen"
+      block_exercise:
+        block: "El bloque"
+        exercise: "El ejercicio"
+        position: "La posición"
+        sets: "Las series"
+        reps: "Las repeticiones"
+        duration_seconds: "La duración"
+        distance_m: "La distancia"
+        intensity: "La intensidad"
+        rest_seconds: "El descanso"
+        rounds: "Las rondas"
+        notes: "Las notas"
+        metrics: "Métricas"
+      block_slot:
+        parent_block: "El bloque"
+        child_block: "El bloque incluido"
+        day_offset: "El día"
+        position: "La posición"
     errors:
       messages:
         invalid_url: "debe ser una URL https válida"
@@ -128,6 +164,43 @@ es:
             foods:
               invalid_list: "deben ser una lista de objetos con food_id, quantity_g y note"
               outside_library: "deben estar en la biblioteca de la organización (catálogo global publicado o propios)"
+        # Reusable blocks (NUTRI-046)
+        block:
+          attributes:
+            kind:
+              immutable: "no se puede cambiar: crea un bloque nuevo"
+              not_supported: "todavía no se admite: solo sesión, semana o programa de entrenamiento"
+            version:
+              invalid: "debe ser un número entero"
+            tags:
+              too_many: "no pueden ser más de %{count}"
+              too_long: "no pueden tener más de %{count} caracteres cada una"
+            exercises:
+              invalid_list: "deben ser una lista de objetos con exercise_id"
+              outside_library: "deben estar en la biblioteca de la organización (catálogo global publicado o propios)"
+            slots:
+              invalid_list: "deben ser una lista de objetos con child_block_id y day_offset"
+              outside_organization: "deben ser bloques de esta organización"
+              cycle: "no pueden incluir este mismo bloque ni uno que ya lo contenga"
+              too_deep: "superan el máximo de 4 niveles de bloques anidados"
+        block_exercise:
+          attributes:
+            block:
+              not_a_session: "debe ser una sesión: las semanas y los programas se componen de bloques, no de ejercicios"
+            metrics:
+              invalid: "deben ser un objeto con el valor de cada métrica"
+              invalid_values: "deben ser números positivos o cero (ritmo y zona admiten un texto corto): revisa %{value}"
+        block_slot:
+          attributes:
+            parent_block:
+              not_composite: "debe ser una semana o un programa: una sesión no contiene bloques"
+            child_block:
+              itself: "no puede ser el propio bloque"
+              other_organization: "debe ser de la misma organización"
+              wrong_kind: "no es válido aquí (%{kind}): una semana contiene sesiones y un programa contiene semanas o programas"
+            day_offset:
+              outside_week: "debe estar entre 0 y 6 dentro de una semana"
+              not_week_start: "debe ser múltiplo de 7 dentro de un programa (inicio de semana)"
   # Coach platform (NUTRI-043)
   organizations:
     default_name: "Organización de %{name}"
@@ -207,6 +280,15 @@ es:
       pace: "Ritmo"
       heart_rate_zone: "Zona de pulso"
       power_watts: "Potencia (W)"
+  # Reusable blocks (NUTRI-046)
+  blocks:
+    kinds:
+      training_session: "sesión de entrenamiento"
+      training_week: "semana de entrenamiento"
+      training_program: "programa de entrenamiento"
+      meal: "comida"
+      nutrition_day: "día de nutrición"
+      nutrition_week: "semana de nutrición"
   training_plans:
     unsupported_sport: "Todavía no generamos planes de entreno automáticos para %{sport}. Tu entrenador puede planificarlo por ti."
   goals:

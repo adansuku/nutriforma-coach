@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -39,6 +39,57 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
     t.datetime "reset_password_sent_at"
     t.datetime "remember_created_at"
     t.index ["reset_password_token"], name: "index_admins_on_reset_password_token", unique: true
+  end
+
+  create_table "block_exercises", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "block_id", null: false
+    t.uuid "exercise_id", null: false
+    t.integer "position", default: 0, null: false
+    t.integer "sets"
+    t.string "reps"
+    t.integer "duration_seconds"
+    t.integer "distance_m"
+    t.string "intensity"
+    t.integer "rest_seconds"
+    t.integer "rounds"
+    t.text "notes"
+    t.jsonb "metrics", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["block_id"], name: "index_block_exercises_on_block_id"
+    t.index ["exercise_id"], name: "index_block_exercises_on_exercise_id"
+  end
+
+  create_table "block_slots", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "parent_block_id", null: false
+    t.uuid "child_block_id", null: false
+    t.integer "day_offset", default: 0, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["child_block_id"], name: "index_block_slots_on_child_block_id"
+    t.index ["parent_block_id", "day_offset", "position"], name: "idx_on_parent_block_id_day_offset_position_c8d8798e86"
+  end
+
+  create_table "blocks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organization_id", null: false
+    t.string "kind", null: false
+    t.string "sport"
+    t.string "session_type"
+    t.string "name", null: false
+    t.text "description"
+    t.string "tags", default: [], null: false, array: true
+    t.string "status", default: "draft", null: false
+    t.string "source", default: "manual", null: false
+    t.uuid "created_by_id"
+    t.uuid "copied_from_id"
+    t.uuid "source_session_id"
+    t.integer "version", default: 1, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_blocks_on_created_by_id"
+    t.index ["organization_id", "kind"], name: "index_blocks_on_organization_id_and_kind"
+    t.index ["tags"], name: "index_blocks_on_tags", using: :gin
   end
 
   create_table "checkins", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -421,6 +472,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
   end
 
   add_foreign_key "adjustments", "checkins"
+  add_foreign_key "block_exercises", "blocks", on_delete: :cascade
+  add_foreign_key "block_exercises", "exercises"
+  add_foreign_key "block_slots", "blocks", column: "child_block_id"
+  add_foreign_key "block_slots", "blocks", column: "parent_block_id", on_delete: :cascade
+  add_foreign_key "blocks", "organizations"
+  add_foreign_key "blocks", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "checkins", "users"
   add_foreign_key "coach_client_assistants", "coach_clients"
   add_foreign_key "coach_client_assistants", "users", column: "assistant_id"

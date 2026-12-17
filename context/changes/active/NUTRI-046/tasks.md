@@ -25,9 +25,9 @@ Data first (additive migrations, models, validations), then the pure schedule PO
 - [x] Existing library destroy spec covers the in-use 422 path (session_exercises); extend with block_exercises.
 
 ## Tasks (15–60 min)
-- [ ] 1. Migration + models `Block`, `BlockExercise`, `BlockSlot` with validations (kind, status, source, sport/session_type, metrics per sport, kind-vs-items, slot rules, same org) + model specs — backend-engineer.
-- [ ] 2. `Blocks::Schedule` PORO (expand, length_days, depth cap) + spec — backend-engineer.
-- [ ] 3. Services `Blocks::SaveBlock` (create/update, replace exercises/slots, renumber, cycle check, exercise/child reach, version + stale check), `Blocks::DuplicateBlock`, `Blocks::SaveFromSession` + specs — backend-engineer.
+- [x] 1. Migration + models `Block`, `BlockExercise`, `BlockSlot` with validations (kind, status, source, sport/session_type, metrics per sport, kind-vs-items, slot rules, same org) + model specs — backend-engineer.
+- [x] 2. `Blocks::Schedule` PORO (expand, length_days, depth cap) + spec — backend-engineer.
+- [x] 3. Services `Blocks::SaveBlock` (create/update, replace exercises/slots, renumber, cycle check, exercise/child reach, version + stale check), `Blocks::DuplicateBlock`, `Blocks::SaveFromSession` + specs — backend-engineer.
 - [ ] 4. `BlocksQuery`, `BlockSerializer`, `V1::BlocksController`, routes, i18n es/en + request specs (acceptance criterion, permissions per role, 404/403/409/422) — backend-engineer.
 - [ ] 5. Coverage audit vs acceptance criteria and permission matrix; full gates — test-engineer.
 - [ ] 6. Docs: API contract §12, DB schema, vision note, AUTOPILOT — docs-writer / orchestrator.
