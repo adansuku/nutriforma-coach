@@ -94,7 +94,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-068 | Volver a poner en verde el CI del backend (Ruby, Rails, crass) | backend+infra | 🔴 crítica | ✅ hecho (PR #29) · [done/](done/NUTRI-068-ci-backend-verde.md) |
 | NUTRI-069 | Inicio de sesión del admin con estilo y en español | backend | 🟡 baja | ✅ hecho (PR #45) · [done/](done/NUTRI-069-login-admin-estilo-i18n.md) |
 | NUTRI-070 | Subir el backend a Ruby 3.4 (3.3 sin soporte el 2027-03-31) | backend+infra | 🟠 media | 📋 pendiente |
-| NUTRI-071 | Admin sin valores internos en inglés (perfil, suscripción, etiquetas) | backend | 🟡 baja | 📋 pendiente |
+| NUTRI-071 | Admin sin valores internos en inglés (perfil, suscripción, etiquetas) | backend | 🟡 baja | ✅ hecho (PR #46) · [done/](done/NUTRI-071-backoffice-valores-traducidos.md) |
 | NUTRI-072 | App: textos fuera de i18n y fallos de maquetación | mobile | 🟠 media | 📋 pendiente |
 | **4 · Plataforma del entrenador** ([épica](epics/mvp4-plataforma-entrenador.md)) | | | | |
 | NUTRI-043 | Roles, organizaciones y permisos | backend | 🔴 crítica | ✅ hecho (PR #34) · [done/](done/NUTRI-043-roles-organizaciones-permisos.md) |
@@ -143,7 +143,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > `docs/11-plataforma-entrenador/vision.md`). La factoría (`bin/factory`,
 > orden real en `factory/queue.txt`) ejecuta: ~~022~~ → ~~063 (manual)~~ → ~~023~~ → ~~024~~ → ~~067~~ →
 > cimientos del entrenador (~~049~~, ~~043~~, ~~044~~, ~~045~~) → planificador (~~046~~, ~~047~~, ~~048~~) →
-> panel web en `/admin` (~~069 login~~, 071 textos del admin **← siguiente**, 073, 074 borrar el panel de la app, 051, 052, 053) → cliente (054, 061) → comunicación (029, 059, 060) → IA
+> panel web en `/admin` (~~069 login~~, ~~071 textos del admin~~, 073 **← siguiente**, 074 borrar el panel de la app, 051, 052, 053) → cliente (054, 061) → comunicación (029, 059, 060) → IA
 > (055–058) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
 > despliegue preparado (064) → legal y cuenta (035, 034, 033) → 041, 042, 039, 040.
 > ~~**NUTRI-068**~~ (CI del backend en verde, PR #29) iba delante de todo: desbloquea
