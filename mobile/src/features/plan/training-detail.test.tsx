@@ -159,7 +159,7 @@ describe('Training detail', () => {
       expect(await screen.findByText('Series para ganar ritmo.')).toBeOnTheScreen();
       expect(screen.getByText('Carrera de calidad')).toBeOnTheScreen();
       expect(screen.getByText('Alta · Z4')).toBeOnTheScreen();
-      expect(screen.getByText('Z4 · esfuerzo 7-8 de 10')).toBeOnTheScreen();
+      expect(screen.getByText('Esfuerzo 7-8 de 10')).toBeOnTheScreen();
       expect(screen.getByText('Te cuesta hablar.')).toBeOnTheScreen();
       expect(
         screen.getAllByText(/^(Calentamiento|Parte principal|Vuelta a la calma)$/).map((node) => node.props.children),
@@ -179,7 +179,7 @@ describe('Training detail', () => {
 
       render(<TrainingDetail />);
 
-      expect(await screen.findByText('Z4 · esfuerzo 7 de 10')).toBeOnTheScreen();
+      expect(await screen.findByText('Esfuerzo 7 de 10')).toBeOnTheScreen();
     });
 
     it('uses the session name as the title and shows its notes', async () => {

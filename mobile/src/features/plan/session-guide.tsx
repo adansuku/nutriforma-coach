@@ -6,10 +6,10 @@ import { Radius, Spacing, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { t } from '@/i18n';
 
-function effort({ zone, rpe_min: min, rpe_max: max }: Guide['intensity']): string {
+function effort({ rpe_min: min, rpe_max: max }: Guide['intensity']): string {
   return min === max
-    ? t('training.zoneEffortSingle', { zone, value: min })
-    : t('training.zoneEffort', { zone, min, max });
+    ? t('training.effortSingle', { value: min })
+    : t('training.effortRange', { min, max });
 }
 
 // How to do an engine run session (NUTRI-107): what it is for, how hard it
@@ -21,7 +21,7 @@ export function SessionGuide({ guide }: { guide: Guide }) {
     <Reveal style={styles.container}>
       <Text style={[styles.summary, { color: c.ink }]}>{guide.summary}</Text>
 
-      <Card title={t('training.intensity')}>
+      <Card title={t('training.howItFeels')}>
         <Text style={[styles.strong, { color: c.greenText }]}>{effort(guide.intensity)}</Text>
         <Text style={[styles.description, { color: c.inkMuted }]}>{guide.intensity.description}</Text>
       </Card>
