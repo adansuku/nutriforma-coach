@@ -32,7 +32,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 - `COMPLETION` N—1 `USER` (evento de "marcar como hecho" un ejercicio, una sesión o una comida; sin FK a la fila del plan)
 - `ORGANIZATION` N—N `USER` (a través de `MEMBERSHIP`, con rol `owner` / `coach` / `assistant`; una membresía por usuario y organización)
 - `ORGANIZATION` 1—N `INVITATION`
-- `INVITATION` N—1 `USER` como `invited_by` (quien invita) y N—0..1 `USER` como `accepted_by` (quien la aceptó)
+- `INVITATION` N—0..1 `USER` como `invited_by` (quien invita; nulo si fue el staff en modo soporte, NUTRI-075) y N—0..1 `USER` como `accepted_by` (quien la aceptó)
 - `ORGANIZATION` 1—N `COACH_CLIENT` (NUTRI-044): N—1 `USER` como `coach`, N—0..1 `USER` como `client` (nulo mientras es invitación) y N—0..1 `USER` como `invited_by`. Un `USER` tiene como mucho un `COACH_CLIENT` `active` como cliente
 - `COACH_CLIENT` N—N `USER` como asistentes (a través de `COACH_CLIENT_ASSISTANT`)
 - `ORGANIZATION` 1—N `EXERCISE`, `RECIPE`, `FOOD` (NUTRI-045, opcional: `organization_id` nulo = catálogo global). Cada uno N—0..1 `USER` como `created_by` y apunta opcionalmente a su original con `copied_from_id` (sin FK)
@@ -42,6 +42,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 - `BLOCK` (comida o día de nutrición) N—N `RECIPE` (a través de `BLOCK_RECIPE`, con raciones, tipo de comida y hora; NUTRI-047)
 - `BLOCK` (semana, programa o semana de nutrición) N—N `BLOCK` (a través de `BLOCK_SLOT`: padre → hijo en un `day_offset`). La composición es por referencia y forma un grafo sin ciclos de hasta 4 niveles
 - `TRAINING_PLAN`, `NUTRITION_PLAN`, `SESSION` y `MEAL` N—0..1 `BLOCK` como `source_block` (NUTRI-048: el bloque del que se copiaron; `on_delete: nullify`)
+- `SUPPORT_EVENT` N—1 `ADMIN` y N—1 `ORGANIZATION` (NUTRI-075: auditoría del modo soporte; el recurso tocado va en `resource_type` + `resource_id`, sin FK)
 - `ORGANIZATION` 1—N `CALENDAR_OPERATION` (NUTRI-048): N—1 `USER` como `client`, N—0..1 `USER` como `performed_by`, N—0..1 `BLOCK` y N—0..1 `CALENDAR_OPERATION` como `reapplied_from`. `SESSION` y `MEAL` N—0..1 `CALENDAR_OPERATION` (la operación que las escribió)
 
 ## Entidades
@@ -676,7 +677,8 @@ El backend necesita un **panel de administración web interno desde el MVP 1** �
 - **Suscripciones:** ver/cambiar `USER.subscription`, gestionar altas/bajas, incidencias de pago (Stripe).
 - **Soporte:** consultar perfil, planes, check-ins y `SUBSTITUTION` de un usuario para dar soporte.
 - **Superadmin:** gestión de cuentas `ADMIN`.
-- **Organizaciones** (NUTRI-043, solo lectura): listado en `/admin/organizations` con búsqueda por nombre, número de miembros, email del primer owner y fecha de alta; ficha `/admin/organizations/{id}` con los miembros (nombre con enlace a su ficha de usuario, email y rol) y las invitaciones pendientes (email, rol, quién invitó y caducidad; **nunca el token**). La ficha de usuario muestra su tipo de cuenta (`USER.role`) y una tarjeta con sus organizaciones y su rol en cada una.
+- **Organizaciones** (NUTRI-043): listado en `/admin/organizations` con búsqueda por nombre, número de miembros, email del primer owner y fecha de alta; ficha `/admin/organizations/{id}` con los miembros (nombre con enlace a su ficha de usuario, email y rol) y las invitaciones pendientes (email, rol, quién invitó y caducidad; **nunca el token**). La ficha de usuario muestra su tipo de cuenta (`USER.role`) y una tarjeta con sus organizaciones y su rol en cada una.
+- **Modo soporte** (NUTRI-075): desde el listado o la ficha, «Abrir panel» (`POST /admin/organizations/{id}/support`) abre el panel del entrenador de esa organización (`/admin/panel`) con los permisos de su `owner` (provisional), sin membresía ni `USER` falso; «Salir» (`DELETE /admin/panel/support`) vuelve a la ficha. Cada entrada, salida y escritura queda en `SUPPORT_EVENT` y la ficha enseña las 20 últimas. Lo que crea el staff queda sin autor (solo un `owner` lo publica o lo borra).
 
 Implementación (Rails): un panel propio `Backoffice::` en ERB + Tailwind sobre los modelos, protegido por autenticación de `ADMIN` (se evaluaron ActiveAdmin / Avo / Administrate y se descartaron: el panel es pequeño y el sistema visual es propio). Es CRUD web casi gratuito en Rails. El **panel de entrenador del MVP 4** se construye sobre estas mismas tablas con `USER.role`, `ORGANIZATION` y `MEMBERSHIP` (NUTRI-043), no ampliando `ADMIN`. Vive en el mismo `/admin` (`/admin/panel/…`, NUTRI-073): la página de acceso acepta `ADMIN` y `USER` con membresía, y cada uno ve su menú.
 

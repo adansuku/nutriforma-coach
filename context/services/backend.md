@@ -212,6 +212,10 @@ see organizations' private library items). Organizations
 (`BackofficeOrganizationsQuery`: member count + first owner email in one
 query) and `/admin/organizations/:id` (members, pending invitations, never
 the token); the user page shows the account role and an Organizations card.
+NUTRI-075: list rows and the show page have «Abrir panel» (support mode,
+below); the show page lists the last 20 `SupportEvent`s
+(`SUPPORT_EVENTS_LIMIT`), and an invitation with no inviter reads «Staff de
+Nutriforma».
 NUTRI-046: deleting a recipe/food/exercise goes through
 `Library::DestroyItem`; one still in use (plan, recipe or block — since
 NUTRI-047 also a recipe in a nutrition block) is kept and
@@ -248,7 +252,8 @@ authenticates `/v1`; serialized as id + salt in
 `config/initializers/warden_coach_scope.rb`; remember-me ignored). Athlete
 without membership → `backoffice.auth.app_only_account` (422). Signing in
 with one kind logs the other out; sign out clears both. A coach on staff
-routes → `/admin/panel`; an admin on `/admin/panel` → `/admin`; a coach who
+routes → `/admin/panel`; an admin on `/admin/panel` → `/admin` (unless in
+support mode, NUTRI-075, below); a coach who
 lost every membership is logged out (`backoffice.panel.access.no_memberships`).
 `BaseController`: `pundit_user` = the coach `User`, same policies and
 `Organizations::PermissionMatrix` as the API; `policy_scope(...).find` → 404
@@ -314,6 +319,38 @@ reorder)). Texts under
 `backoffice.panel.*` (library and blocks in their own
 `config/locales/panel_library.*.yml` and `panel_blocks.*.yml`).
 
+Staff support mode (NUTRI-075): an `Admin` opens any organization's coach
+panel with its owner's rights. Enter `POST /admin/organizations/:id/support`
+(`Backoffice::SupportSessionsController`: stores
+`session[:support_organization_id]`, records `enter`, plus `exit` for the
+previous org if it changes; same org again → no event); exit `DELETE
+/admin/panel/support` (`Backoffice::Panel::SupportSessionsController` →
+the org's staff page with `backoffice.support.exited`). Shared key/event
+helpers in the `Backoffice::SupportSession` concern; signing out records
+`exit` (`end_support_session`), signing in (admin or coach) drops the key.
+In the panel, the `Backoffice::Panel::SupportMode` concern (included by
+`Panel::BaseController`): `support_mode?` = no coach + an admin + the org
+still exists (deleted → key cleared, `/admin` with
+`backoffice.support.organization_gone`); `panel_actor` = the coach or a
+`SupportActor` (PORO, `Data.define(:admin, :organization)`, `id` nil,
+`role_in` → `"owner"` for that org only, `SupportActor::ROLE`, provisional)
+→ `pundit_user` and queries; `panel_author` = the coach or **nil** (written as
+`created_by`/`invited_by`, so staff-made items have no author and only an
+owner publishes/deletes them); `current_role` = membership role or `owner`.
+`after_action :audit_support_write`: every non-GET with status < 400 in
+support mode → `SupportEvent` (`create`/`duplicate` → create,
+`destroy`/`unfavorite` → destroy, else update; controllers name the record
+with `audit_resource(record, action:)`, else `params[:id]`); skipped for
+`blocks#nutrition_preview`, the org switcher and exit. Not available in
+support mode: favorites (star and filter hidden, the endpoint 403s), the
+org switcher (hidden; `PATCH /admin/panel/organization` → home, nothing
+changes). Inviting a client: `client[coach_id]` picker (owners/coaches,
+default the oldest owner) → `InviteClient(invited_by: nil, inviter_role:,
+coach_id:)`. Layout: `_support_bar` (sticky, `data-turbo-permanent`, «Salir»)
+on every panel screen, also mobile; `_account` shows the admin as «Staff de
+Nutriforma». Texts in `config/locales/support.*.yml`. See
+`context/decisions/staff-support-mode-actor.md`.
+
 ## Authorization (Pundit, `app/policies/`)
 - `ApplicationPolicy` base (deny-by-default) + one policy per user-owned
   resource: `Profile`, `Injury`, `Goal`, `Phase`, `Checkin`, `Measurement`,
@@ -340,7 +377,9 @@ reorder)). Texts under
   `pundit_user` override (→ `current_admin`) — it inherits `WebController`,
   not `ApplicationController`, so it didn't have Pundit wired at all before.
 - Organization policies (NUTRI-043) inherit `OrganizationScopedPolicy`: it
-  resolves the user's membership role and asks
+  resolves the user's role with `user.role_in(organization)` (NUTRI-075:
+  `User#role_in`/`#organization_roles` read memberships; `SupportActor`
+  answers `owner` for its one organization) and asks
   `Organizations::PermissionMatrix` (`app/domain/organizations/`, PORO,
   9 actions × owner/coach/assistant/athlete, provisional) — permissions are
   changed in the matrix, never in a policy. See
@@ -386,6 +425,16 @@ reorder)). Texts under
   `RegisterUser`, `CreateOrganization`, `InviteMember`, `AcceptInvitation`
   (email must match, user becomes `coach`), `ManageMembership`. Client links
   arrived in NUTRI-044; invitation emails are still pending (NUTRI-059).
+  NUTRI-075: `Invitation#invited_by` is optional (nil when staff invited in
+  support mode). `InviteClient` takes `invited_by: nil` + `inviter_role:`
+  + `coach_id:` for staff.
+- Staff support mode (NUTRI-075): `SupportActor` (`app/models/`, PORO,
+  `Data.define(:admin, :organization)`, never persisted, `id` nil,
+  `support?` true, `role_in`/`organization_roles` like `User`);
+  `SupportEvent` (`support_events`: `admin` (FK restrict), `organization`
+  (FK cascade), `action` enter/exit/create/update/destroy (check
+  constraint), optional `resource_type`/`resource_id`, `detail`
+  `controller#action`, only `created_at`; rows are never updated, `.recent` newest first).
 - `Rules::AdjustmentEngine` — pure PORO, evaluates check-in rules **R1–R11**
   and picks the governing adjustment. Meta-rules: at most one calorie
   adjustment, capped at ±`max_calorie_adjust_pct`; volume never increases
@@ -659,4 +708,4 @@ reorder)). Texts under
 - R11 reads `Injury` (profile-level, structured `area`), not `Checkin.discomfort`
   (unused free-text field) — see `context/decisions/data-define-shared-factory-for-defaults.md`.
 
-## Last update: 2026-12-17 — NUTRI-052 (coach panel: recipe library and nutrition block editors with live totals; API: blocks `target`, recipes `meal_type`)
+## Last update: 2026-12-17 — NUTRI-075 (staff support mode: `SupportActor`, `panel_actor`/`panel_author`, `support_events` audit, `invitations.invited_by_id` nullable)

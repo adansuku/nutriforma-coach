@@ -14,8 +14,9 @@ El menú de la izquierda está siempre visible: buscador, **Inicio**, **Recetas*
 2. [Buscar en el panel](busqueda.md)
 3. [Usuarios: listado, ficha y suscripción](usuarios.md)
 4. [Organizaciones: los negocios de los entrenadores](organizaciones.md)
-5. [Catálogo: recetas, alimentos y ejercicios](catalogo.md)
-6. [Revisar el contenido generado con IA](revision-ia.md)
+5. [Cómo abrir el panel de un entrenador para ayudarle (modo soporte)](modo-soporte.md)
+6. [Catálogo: recetas, alimentos y ejercicios](catalogo.md)
+7. [Revisar el contenido generado con IA](revision-ia.md)
 
 > Este manual de uso no es el manual interno del panel (NUTRI-040), que vive dentro
 > del propio panel.
