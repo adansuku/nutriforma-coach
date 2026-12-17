@@ -104,7 +104,8 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   (`OrganizationClientsController`, `CoachClientPolicy` + Scope by
   `view_clients` reach). Client side: `GET|DELETE /v1/coach`, public `GET
   /v1/client-invitations/:code`, `POST /v1/client-invitations/:code/accept`;
-  register accepts `invitation_code`. User JSON adds `coach`
+  register accepts `invitation_code`. The preview adds `viewer_relation`
+  (`own`/`member`/null) when a valid token is sent (NUTRI-105). User JSON adds `coach`
   (`CoachClientSerializer.for_client`). `User#coach_managed_plans?` (active
   link, `engine_plans` false) → generate endpoints 409 and
   `RegenerateWeeklyPlansJob` skips the user
