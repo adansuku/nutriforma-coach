@@ -28,7 +28,7 @@ module Backoffice
         return kick_out_former_member if current_coach && coach_memberships.empty?
         return if current_coach
 
-        redirect_to(current_admin ? "/admin" : new_admin_session_path)
+        redirect_to(current_admin ? backoffice_dashboard_path : new_admin_session_path)
       end
 
       # The user lost every membership since signing in: the panel is no

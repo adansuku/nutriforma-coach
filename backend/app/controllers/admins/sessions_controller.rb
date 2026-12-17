@@ -37,10 +37,15 @@ module Admins
       redirect_to backoffice_panel_root_path if current_coach
     end
 
-    # Same lookup as Devise (stripped, case-insensitive email).
+    # Same lookup and checks as Devise's database strategy (stripped,
+    # case-insensitive email; valid_for_authentication? keeps future
+    # lockable/confirmable modules in force).
     def authenticated_user
       user = User.find_for_authentication(email: sign_in_params[:email].to_s)
-      user if user&.valid_password?(sign_in_params[:password].to_s)
+      return unless user
+
+      password = sign_in_params[:password].to_s
+      user if user.valid_for_authentication? { user.valid_password?(password) }
     end
 
     # Remember-me is ignored for coach accounts: session cookie only (provisional).
