@@ -8,8 +8,8 @@ export default function AppLayout() {
 
   if (loading) return null;
   if (!user) return <Redirect href="/login" />;
-  // Coach accounts live in the coach panel, not in the athlete tabs (NUTRI-050).
-  if (user.role === 'coach') return <Redirect href="/panel" />;
+  // Coach accounts work in the web /admin, not in the athlete tabs (NUTRI-074).
+  if (user.role === 'coach') return <Redirect href="/coach-web" />;
   // No profile yet → must complete onboarding first.
   if (hasProfile === false) return <Redirect href="/onboarding" />;
 

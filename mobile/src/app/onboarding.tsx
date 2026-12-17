@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { ProfileInput } from '@/api/profile';
@@ -16,6 +16,7 @@ import { useColors } from '@/hooks/use-colors';
 // lands on Plan. Reachable only from the entry gate (no profile yet).
 // A client whose coach prepares the plans (NUTRI-044) skips the generation:
 // the engine would refuse it (409) and the plan screen shows the waiting state.
+// A coach account never fills the athlete profile (NUTRI-074).
 export default function Onboarding() {
   const router = useRouter();
   const c = useColors();
@@ -23,6 +24,8 @@ export default function Onboarding() {
   const coachManaged = isCoachManaged(user);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  if (user?.role === 'coach') return <Redirect href="/coach-web" />;
 
   const onSubmit = async (data: ProfileInput) => {
     setError(null);

@@ -6,7 +6,7 @@ import { useColors } from '@/hooks/use-colors';
 
 // Entry gate:
 //  - no session        → welcome
-//  - coach account     → coach panel (no profile/onboarding needed, NUTRI-050)
+//  - coach account     → web-panel notice (the app is athlete-only, NUTRI-074)
 //  - session, no profile → onboarding
 //  - session + profile (or unknown, fail-open) → the app
 export default function Index() {
@@ -22,7 +22,7 @@ export default function Index() {
   }
 
   if (!user) return <Redirect href="/welcome" />;
-  if (user.role === 'coach') return <Redirect href="/panel" />;
+  if (user.role === 'coach') return <Redirect href="/coach-web" />;
   if (hasProfile === false) return <Redirect href="/onboarding" />;
   return <Redirect href="/(app)/plan" />;
 }

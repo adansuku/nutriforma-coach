@@ -9,7 +9,13 @@ const mockReplace = jest.fn();
 const mockRefreshProfile = jest.fn();
 let mockUser: Record<string, unknown> | null = null;
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ replace: mockReplace }) }));
+jest.mock('expo-router', () => {
+  const { Text } = jest.requireActual('react-native');
+  return {
+    useRouter: () => ({ replace: mockReplace }),
+    Redirect: ({ href }: { href: string }) => <Text>{`redirect:${href}`}</Text>,
+  };
+});
 jest.mock('@/auth/context', () => ({
   useAuth: () => ({ user: mockUser, refreshProfile: mockRefreshProfile }),
 }));
@@ -41,6 +47,15 @@ describe('Onboarding screen', () => {
     mockGenerateTraining.mockResolvedValue({ id: 't1' });
     mockGenerateNutrition.mockResolvedValue({ id: 'n1' });
     mockRefreshProfile.mockResolvedValue(undefined);
+  });
+
+  it('sends a coach account to the web-panel notice, never the athlete form (NUTRI-074)', () => {
+    mockUser = { id: 'u2', email: 'ana@x.com', role: 'coach' };
+
+    render(<Onboarding />);
+
+    expect(screen.getByText('redirect:/coach-web')).toBeOnTheScreen();
+    expect(screen.queryByText('Crear mi plan')).toBeNull();
   });
 
   it('creates the profile, generates both plans and lands on Plan', async () => {

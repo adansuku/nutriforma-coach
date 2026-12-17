@@ -9,6 +9,8 @@ type Props = {
   loading?: boolean;
   disabled?: boolean;
   fullWidth?: boolean;
+  /** Extra context for screen readers when the label alone is not enough. */
+  accessibilityHint?: string;
 };
 
 // Single action button: green primary, ink secondary, surface tertiary.
@@ -20,6 +22,7 @@ export function Button({
   loading,
   disabled,
   fullWidth,
+  accessibilityHint,
 }: Props) {
   const c = useColors();
   const palette = {
@@ -34,6 +37,7 @@ export function Button({
       disabled={disabled || loading}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: Boolean(disabled || loading), busy: Boolean(loading) }}
       style={({ pressed }) => [
         styles.base,

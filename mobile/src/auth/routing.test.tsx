@@ -2,9 +2,9 @@ import React from 'react';
 import { render, screen } from '@testing-library/react-native';
 import Index from '@/app/index';
 import AppLayout from '@/app/(app)/_layout';
-import CoachLayout from '@/app/(coach)/_layout';
 
-// Role routing (NUTRI-050): coaches go to the panel, athletes keep their app.
+// Role routing (NUTRI-074): the app is athlete-only. Coaches go to the
+// web-panel notice; athletes keep their flow exactly as before.
 
 const mockAuth: { user: unknown; hasProfile: boolean | null; loading: boolean } = {
   user: null,
@@ -24,29 +24,12 @@ jest.mock('expo-router', () => {
   };
   return {
     Redirect: ({ href }: { href: string }) => <Text>{`redirect:${href}`}</Text>,
-    Slot: () => <Text>panel-content</Text>,
     Tabs,
-    usePathname: () => '/panel',
-    useRouter: () => ({ navigate: jest.fn(), replace: jest.fn(), push: jest.fn() }),
   };
 });
 
-// Icons load their font asynchronously; they are decoration here.
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
-
-jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
-}));
-
-const athlete = { id: 'u1', email: 'luis@x.com', name: 'Luis', role: 'athlete', subscription: 'free', memberships: [] };
-const coach = {
-  id: 'u2',
-  email: 'ana@x.com',
-  name: 'Ana',
-  role: 'coach',
-  subscription: 'free',
-  memberships: [{ id: 'm1', organization_id: 'o1', organization_name: 'Ana Training', role: 'owner' }],
-};
+const athlete = { id: 'u1', email: 'luis@x.com', name: 'Luis', role: 'athlete', subscription: 'free' };
+const coachAccount = { id: 'u2', email: 'ana@x.com', name: 'Ana', role: 'coach', subscription: 'free' };
 
 function signedAs(user: unknown, hasProfile: boolean | null = true) {
   mockAuth.user = user;
@@ -61,10 +44,16 @@ describe('entry gate', () => {
     expect(screen.getByText('redirect:/welcome')).toBeOnTheScreen();
   });
 
-  it('sends a coach to the panel even without a profile', () => {
-    signedAs(coach, false);
+  it('sends a coach to the web-panel notice even without a profile', () => {
+    signedAs(coachAccount, false);
     render(<Index />);
-    expect(screen.getByText('redirect:/panel')).toBeOnTheScreen();
+    expect(screen.getByText('redirect:/coach-web')).toBeOnTheScreen();
+  });
+
+  it('sends a coach with a profile to the notice too, never to the plan', () => {
+    signedAs(coachAccount, true);
+    render(<Index />);
+    expect(screen.getByText('redirect:/coach-web')).toBeOnTheScreen();
   });
 
   it('keeps athletes without a profile in onboarding', () => {
@@ -90,13 +79,21 @@ describe('entry gate', () => {
     render(<Index />);
     expect(screen.getByText('redirect:/(app)/plan')).toBeOnTheScreen();
   });
+
+  it('waits while the session is loading', () => {
+    mockAuth.user = null;
+    mockAuth.loading = true;
+    render(<Index />);
+    expect(screen.queryByText(/redirect:/)).toBeNull();
+  });
 });
 
 describe('(app) layout', () => {
-  it('redirects coaches to the panel', () => {
-    signedAs(coach, false);
+  it('redirects a coach deep-linking into the athlete app to the notice', () => {
+    signedAs(coachAccount, true);
     render(<AppLayout />);
-    expect(screen.getByText('redirect:/panel')).toBeOnTheScreen();
+    expect(screen.getByText('redirect:/coach-web')).toBeOnTheScreen();
+    expect(screen.queryByText('athlete-tabs')).toBeNull();
   });
 
   it('renders the athlete tabs for an athlete with a profile', () => {
@@ -115,33 +112,5 @@ describe('(app) layout', () => {
     signedAs(null, null);
     render(<AppLayout />);
     expect(screen.getByText('redirect:/login')).toBeOnTheScreen();
-  });
-});
-
-describe('(coach) layout', () => {
-  it('sends guests to login', () => {
-    signedAs(null, null);
-    render(<CoachLayout />);
-    expect(screen.getByText('redirect:/login')).toBeOnTheScreen();
-  });
-
-  it('sends athletes back to their app', () => {
-    signedAs(athlete, true);
-    render(<CoachLayout />);
-    expect(screen.getByText('redirect:/plan')).toBeOnTheScreen();
-  });
-
-  it('renders the panel for a coach', () => {
-    signedAs(coach, false);
-    render(<CoachLayout />);
-    expect(screen.getByText('panel-content')).toBeOnTheScreen();
-    expect(screen.queryByText(/redirect:/)).toBeNull();
-  });
-
-  it('waits while the session is loading', () => {
-    mockAuth.user = null;
-    mockAuth.loading = true;
-    render(<CoachLayout />);
-    expect(screen.queryByText(/redirect:/)).toBeNull();
   });
 });
