@@ -120,11 +120,10 @@ export const es = {
   'onboarding.bodyFatLabel': '% de grasa',
   'onboarding.dietTitle': '¿Sigues alguna dieta?',
   'onboarding.dietLabel': 'Preferencias de dieta',
-  'onboarding.dietPlaceholder': 'vegetariano, sin gluten…',
   'onboarding.allergiesTitle': '¿Tienes alguna alergia?',
   'onboarding.allergiesLabel': 'Alergias',
-  'onboarding.allergiesPlaceholder': 'frutos secos…',
   'onboarding.optionalHelp': 'Puedes dejarlo en blanco.',
+  'onboarding.multiHelp': 'Marca todas las que te apliquen, o sigue si no tienes ninguna.',
   'onboarding.back': 'Atrás',
   'onboarding.next': 'Siguiente',
 
@@ -144,6 +143,20 @@ export const es = {
   'profile.plan.free': 'Gratis',
   'profile.plan.pro': 'Pro',
   'profile.plan.elite': 'Elite',
+  // Closed values of Profile::DIET_PREFS / Profile::ALLERGIES (NUTRI-067).
+  'profile.diet.vegetarian': 'Vegetariana',
+  'profile.diet.vegan': 'Vegana',
+  'profile.diet.gluten_free': 'Sin gluten',
+  'profile.diet.lactose_free': 'Sin lactosa',
+  'profile.allergy.huevo': 'Huevo',
+  'profile.allergy.lactosa': 'Lactosa',
+  'profile.allergy.frutos_secos': 'Frutos secos',
+  // The backend groups fish and shellfish under `marisco`.
+  'profile.allergy.marisco': 'Pescado y marisco',
+  'profile.allergy.gluten': 'Gluten',
+
+  'profile.editSubmit': 'Guardar cambios',
+  'profile.editSaveError': 'No pudimos guardar los cambios. Inténtalo de nuevo.',
 
   'checkin.title': 'Check-in',
   'checkin.question': 'Pregunta {current} de {total}',
@@ -249,6 +262,9 @@ export const es = {
   'hoy.emptyBody': 'Genera tu primer plan de entrenamiento y nutrición a partir de tu perfil.',
   'hoy.emptyCta': 'Generar mi plan',
   'hoy.generateError': 'No pudimos generar el plan. Inténtalo de nuevo.',
+  'hoy.unfilledMealsTitle': 'Faltan algunas comidas',
+  'hoy.unfilledMealsBody':
+    'Algunas comidas se han quedado sin receta compatible con tu dieta y alergias. Revisa tus preferencias o contacta con soporte.',
   'hoy.coachManagedTitle': 'Tu entrenador prepara tu plan',
   'hoy.coachManagedBody': 'En cuanto lo tenga listo, lo verás aquí.',
   'hoy.coachManagedBodyNamed': 'En cuanto {name} lo tenga listo, lo verás aquí.',

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { ProfileInput } from '@/api/profile';
 import { createProfile } from '@/api/profile';
+import { ApiError } from '@/api/client';
 import { generateNutritionPlan, generateTrainingPlan } from '@/api/plans';
 import { useAuth } from '@/auth/context';
 import { Brand, Type } from '@/constants/theme';
@@ -28,22 +29,27 @@ export default function Onboarding() {
     setLoading(true);
     try {
       await createProfile(data);
-    } catch {
-      setError(t('onboarding.saveError'));
+    } catch (e) {
+      // A 422 carries the backend's translated reason (e.g. an unknown diet value).
+      setError(e instanceof ApiError && e.status === 422 ? e.message : t('onboarding.saveError'));
       setLoading(false);
       return;
     }
 
+    let unfilled = false;
     if (!coachManaged) {
       // Auto-generate the first plans so the user lands on a ready plan. The
       // profile is already saved: a failure here (including a 409 from a
       // coach-managed account) lands on Plan, which offers the right state.
-      await Promise.all([generateTrainingPlan(), generateNutritionPlan()]).catch(() => {});
+      const plans = await Promise.all([generateTrainingPlan(), generateNutritionPlan()]).catch(() => null);
+      // `unfilled_meals` only comes in the generate response: hand it to Plan
+      // so the notice shows on the very first plan too.
+      unfilled = (plans?.[1].unfilled_meals?.length ?? 0) > 0;
     }
 
     // The (app) gate redirects back here while hasProfile is still false.
     await refreshProfile();
-    router.replace('/(app)/plan');
+    router.replace(unfilled ? '/(app)/plan?unfilled=1' : '/(app)/plan');
   };
 
   return (

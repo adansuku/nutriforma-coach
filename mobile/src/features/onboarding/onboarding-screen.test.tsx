@@ -54,6 +54,15 @@ describe('Onboarding screen', () => {
     expect(mockRefreshProfile).toHaveBeenCalled();
   });
 
+  it('tells Plan when the first nutrition plan left meals unfilled (NUTRI-067)', async () => {
+    mockGenerateNutrition.mockResolvedValue({ id: 'n1', unfilled_meals: [{ day: 1, type: 'snack' }] });
+
+    render(<Onboarding />);
+    fireEvent.press(screen.getByText('Crear mi plan'));
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(app)/plan?unfilled=1'));
+  });
+
   it('does not generate plans for a coach-managed client (NUTRI-044)', async () => {
     mockUser = { ...mockUser, coach: { ...coach, engine_plans: false } };
 
@@ -86,8 +95,8 @@ describe('Onboarding screen', () => {
     expect(screen.queryByText('No pudimos guardar tu perfil. Revisa los datos e inténtalo de nuevo.')).toBeNull();
   });
 
-  it('shows the error and stays when the profile cannot be saved', async () => {
-    mockCreateProfile.mockRejectedValue(new ApiError(422, 'invalid'));
+  it('shows the generic error and stays when the profile cannot be saved', async () => {
+    mockCreateProfile.mockRejectedValue(new ApiError(500, 'boom'));
 
     render(<Onboarding />);
     fireEvent.press(screen.getByText('Crear mi plan'));
@@ -95,6 +104,18 @@ describe('Onboarding screen', () => {
     expect(
       await screen.findByText('No pudimos guardar tu perfil. Revisa los datos e inténtalo de nuevo.'),
     ).toBeOnTheScreen();
+    expect(mockGenerateTraining).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('shows the backend reason of a 422 and stays (NUTRI-067)', async () => {
+    mockCreateProfile.mockRejectedValue(new ApiError(422, 'Las alergias no son válidas'));
+
+    render(<Onboarding />);
+    fireEvent.press(screen.getByText('Crear mi plan'));
+
+    expect(await screen.findByText('Las alergias no son válidas')).toBeOnTheScreen();
+    expect(screen.queryByText('No pudimos guardar tu perfil. Revisa los datos e inténtalo de nuevo.')).toBeNull();
     expect(mockGenerateTraining).not.toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
   });

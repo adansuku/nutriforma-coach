@@ -19,8 +19,8 @@ export type Profile = {
   days_per_week: number | null;
   session_minutes: number | null;
   equipment: string | null;
-  // Closed values since NUTRI-022 (backend validates them). The wizard still
-  // collects free text until the chip selector lands (NUTRI-067).
+  // Closed values since NUTRI-022 (backend validates them); the wizard picks
+  // them with chips (NUTRI-067, see constants/profile-options).
   diet_prefs: string[];
   allergies: string[];
   // Optional so payloads from before NUTRI-023 still parse.
@@ -40,10 +40,10 @@ export type ProfileInput = {
   session_minutes: number;
   equipment: string;
   body_fat_pct?: number;
-  // Free text for now: the backend only accepts arrays of closed values and
-  // ignores a plain string. NUTRI-067 replaces this with a chip selector.
-  diet_prefs?: string;
-  allergies?: string;
+  // Arrays of closed values (`Profile::DIET_PREFS` / `Profile::ALLERGIES`).
+  // The wizard always sends both, empty included, so editing can clear them.
+  diet_prefs?: string[];
+  allergies?: string[];
 };
 
 // Returns the user's profile, or null if they don't have one yet (404).

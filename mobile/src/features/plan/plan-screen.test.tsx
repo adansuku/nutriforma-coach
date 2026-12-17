@@ -6,9 +6,11 @@ import * as plansApi from '@/api/plans';
 import { ApiError } from '@/api/client';
 
 const mockPush = jest.fn();
+let mockParams: Record<string, string> = {};
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
+  useLocalSearchParams: () => mockParams,
   useFocusEffect: (callback: () => void) => jest.requireActual('react').useEffect(callback, [callback]),
 }));
 let mockUser: Record<string, unknown> = { name: 'Ada' };
@@ -136,6 +138,7 @@ describe('Hoy screen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUser = { name: 'Ada' };
+    mockParams = {};
     mockLatestTrainingPlan.mockResolvedValue(trainingPlan);
     mockLatestNutritionPlan.mockResolvedValue(nutritionPlan);
     mockListCheckins.mockResolvedValue([]);
@@ -256,6 +259,47 @@ describe('Hoy screen', () => {
     await waitFor(() => expect(screen.getAllByText('Entreno de hoy').length).toBeGreaterThan(0));
     expect(mockGenerateTrainingPlan).toHaveBeenCalled();
     expect(mockGenerateNutritionPlan).toHaveBeenCalled();
+  });
+
+  it('warns when some meals were left without a compatible recipe (NUTRI-067)', async () => {
+    mockLatestTrainingPlan.mockResolvedValue(null);
+    mockLatestNutritionPlan.mockResolvedValue(null);
+    mockGenerateTrainingPlan.mockResolvedValue(trainingPlan);
+    mockGenerateNutritionPlan.mockResolvedValue({
+      ...nutritionPlan,
+      unfilled_meals: [{ day: 3, type: 'snack' }],
+    });
+
+    render(<Hoy />);
+    fireEvent.press(await screen.findByText('Generar mi plan'));
+
+    expect(await screen.findByText('Faltan algunas comidas')).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        'Algunas comidas se han quedado sin receta compatible con tu dieta y alergias. Revisa tus preferencias o contacta con soporte.',
+      ),
+    ).toBeOnTheScreen();
+  });
+
+  it('warns on landing from onboarding when its generation left meals unfilled', async () => {
+    mockParams = { unfilled: '1' };
+
+    render(<Hoy />);
+
+    expect(await screen.findByText('Faltan algunas comidas')).toBeOnTheScreen();
+  });
+
+  it('shows no warning when every meal got a recipe', async () => {
+    mockLatestTrainingPlan.mockResolvedValue(null);
+    mockLatestNutritionPlan.mockResolvedValue(null);
+    mockGenerateTrainingPlan.mockResolvedValue(trainingPlan);
+    mockGenerateNutritionPlan.mockResolvedValue({ ...nutritionPlan, unfilled_meals: [] });
+
+    render(<Hoy />);
+    fireEvent.press(await screen.findByText('Generar mi plan'));
+
+    await waitFor(() => expect(screen.getAllByText('Entreno de hoy').length).toBeGreaterThan(0));
+    expect(screen.queryByText('Faltan algunas comidas')).toBeNull();
   });
 
   it('shows the check-in card when the last one is a week old', async () => {

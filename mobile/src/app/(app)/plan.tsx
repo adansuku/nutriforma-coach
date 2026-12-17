@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import * as checkinsApi from '@/api/checkins';
 import { ApiError } from '@/api/client';
 import * as plansApi from '@/api/plans';
@@ -74,6 +74,11 @@ export default function Hoy() {
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Set when the last generation left meal slots without a recipe that fits
+  // the diet/allergies (NUTRI-022 `unfilled_meals`, only in that response).
+  // Onboarding passes `?unfilled=1` when its first generation left some.
+  const { unfilled } = useLocalSearchParams<{ unfilled?: string }>();
+  const [hasUnfilledMeals, setHasUnfilledMeals] = useState(unfilled === '1');
   // Set when the engine refuses to generate (409): the coach owns the plans
   // even if the cached user did not say so yet.
   const [refusedByCoach, setRefusedByCoach] = useState(false);
@@ -106,6 +111,7 @@ export default function Hoy() {
       ]);
       setTraining(trainingPlan);
       setNutrition(nutritionPlan);
+      setHasUnfilledMeals((nutritionPlan.unfilled_meals?.length ?? 0) > 0);
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
         setRefusedByCoach(true);
@@ -149,6 +155,17 @@ export default function Hoy() {
         </Text>
         <Text style={[styles.date, { color: c.inkMuted }]}>{longDate(today)}</Text>
       </View>
+
+      {hasPlan && hasUnfilledMeals && (
+        <Reveal>
+          <Card title={t('hoy.unfilledMealsTitle')}>
+            <View style={styles.notice} accessibilityRole="alert">
+              <Ionicons name="alert-circle-outline" size={22} color={c.greenText} />
+              <Text style={[styles.body, styles.flex, { color: c.inkMuted }]}>{t('hoy.unfilledMealsBody')}</Text>
+            </View>
+          </Card>
+        </Reveal>
+      )}
 
       {!hasPlan && coachManaged ? (
         <Card title={t('hoy.coachManagedTitle')}>

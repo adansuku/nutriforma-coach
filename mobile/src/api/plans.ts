@@ -117,7 +117,12 @@ export type NutritionPlan = PlanCalendar & {
   days?: NutritionDay[];
   // One entry per plan day with meals (NUTRI-024); absent on older payloads.
   intake_by_day?: DayIntake[];
+  // Only in the POST /nutrition-plans/generate response (NUTRI-022): meal
+  // slots the diet/allergy filter left without an eligible recipe.
+  unfilled_meals?: UnfilledMeal[];
 };
+
+export type UnfilledMeal = { day: number; type: string };
 
 /** Row of `GET /training-plans` and `GET /nutrition-plans`. */
 export type PlanListItem = {
