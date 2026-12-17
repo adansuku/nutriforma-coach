@@ -225,14 +225,15 @@ Estructura fija de toda sesión: `calentamiento (5–10') → bloque principal �
 
 El catálogo de deportes (`sports`, ver `docs/02-datos/esquema-bd.md` §SPORT) tiene diez claves, pero el motor del MVP 1 solo sabe planificar tres. Lo marca la columna `engine_supported`:
 
-| Generación automática de entreno | Deportes (`key`) |
+| Reglas propias del motor | Deportes (`key`) |
 |---|---|
 | Sí (`engine_supported: true`) | `trail`, `road` (running), `strength`. También un perfil **sin deporte** |
-| No: planificación manual del entrenador | `boxing`, `padel`, `hyrox`, `crossfit`, `cycling`, `swimming`, `general` |
+| No: plan general de fuerza sin entrenador; planificación manual con entrenador | `boxing`, `padel`, `hyrox`, `crossfit`, `cycling`, `swimming`, `general` |
 
-- **Perfil con deporte no soportado:** el perfil se guarda (es el caso del cliente de un entrenador), pero `POST /training-plans/generate` responde `422 { error }` con un mensaje i18n y no crea nada. No se inventa un plan con la plantilla de otro deporte.
-- **Job semanal** (`RegenerateWeeklyPlansJob`): para esos perfiles regenera la nutrición y **omite el entreno** sin error, para que Sidekiq no reintente algo que nunca puede salir bien.
-- **Ejercicios candidatos:** el motor solo elige ejercicios publicados **sin deporte**, de `general` o de un deporte `engine_supported`. Los ejercicios de boxeo, Hyrox, CrossFit… del catálogo (aunque sean de tipo `strength`) no entran nunca en un plan del MVP 1.
+- **Deporte no soportado sin entrenador activo (NUTRI-108, PROVISIONAL):** se genera un **plan general**, el más cercano que sabe hacer el motor: la plantilla de fuerza (no corredor, §4.3), todas las sesiones de fuerza, con ejercicios sin deporte, `general` o de deportes `engine_supported` y respetando las lesiones. No es un plan específico del deporte. Pendiente de validar por el socio experto (§5).
+- **Deporte no soportado con entrenador activo:** el perfil se guarda, pero `POST /training-plans/generate` responde `422 { error }` con un mensaje i18n y no crea nada: lo planifica el entrenador.
+- **Job semanal** (`RegenerateWeeklyPlansJob`): sin entrenador regenera la nutrición y el plan general; con entrenador (y planes automáticos activos) regenera la nutrición y **omite el entreno** sin error, para que Sidekiq no reintente algo que nunca puede salir bien.
+- **Ejercicios candidatos:** el motor solo elige ejercicios publicados **sin deporte**, de `general` o de un deporte `engine_supported`. Los ejercicios de boxeo, Hyrox, CrossFit… del catálogo (aunque sean de tipo `strength`) no entran nunca en un plan del MVP 1, tampoco en el general.
 - **Calorías:** el MET de los deportes no soportados es el de fuerza (fallback PROVISIONAL, §1.2).
 - La metodología de cada deporte nuevo (plantillas de sesión, progresión) es trabajo del MVP 2 con el socio experto. Cuando un deporte la tenga, se marca `engine_supported` en `config/sports.yml`.
 
@@ -284,3 +285,4 @@ Cada punto tiene un default propuesto arriba; el experto confirma o cambia:
 7. **Plantillas de sesión (§4.3)** — validar tablas días×minutos, RPE por nivel, regla "duro con duro".
 8. **Tablas de equivalencia** — ejercicios por patrón/material/lesión, y recetas por etiqueta (contenido experto puro, no hay paper que lo dé hecho).
 9. **Criterios de derivación (red flags)** — dolor persistente, síntomas de RED-S, pérdida >1,5 %/sem no buscada, digestión crónica baja: cuándo el motor deja de ajustar y recomienda profesional. Relevante también legalmente.
+10. **Plan general para deportes sin reglas (§4.4)** — ¿vale la plantilla de fuerza para un deportista sin entrenador de boxeo, pádel, natación…, o hay deportes en los que es preferible no generar nada?

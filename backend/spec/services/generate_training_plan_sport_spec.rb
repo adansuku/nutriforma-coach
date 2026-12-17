@@ -40,13 +40,82 @@ RSpec.describe GenerateTrainingPlan, "sport scope" do
     end
   end
 
-  context "with a catalog sport the engine doesn't plan" do
-    it "raises UnsupportedSport naming the sport and persists nothing" do
-      profile = create(:profile, sport: "boxing")
+  context "with a catalog sport the engine doesn't plan and an active coach link" do
+    [ false, true ].each do |engine_plans|
+      it "raises UnsupportedSport naming the sport and persists nothing (engine_plans: #{engine_plans})" do
+        profile = create(:profile, sport: "boxing")
+        create(:coach_client, :active, client: profile.user, engine_plans: engine_plans)
 
-      expect { described_class.new(profile.user).call }
-        .to raise_error(described_class::UnsupportedSport, /Boxeo/)
-      expect(profile.user.training_plans).to be_empty
+        expect { described_class.new(profile.user).call }
+          .to raise_error(described_class::UnsupportedSport, /Boxeo/)
+        expect(profile.user.training_plans).to be_empty
+      end
+    end
+  end
+
+  # NUTRI-108: without a coach, the closest generic plan.
+  context "with a catalog sport the engine doesn't plan and no active coach link" do
+    before do
+      strength_exercise("Squat", "strength")
+      strength_exercise("Goblet", "general")
+      strength_exercise("Lunge", nil)
+      strength_exercise("Jab squat", "boxing")
+      strength_exercise("Court lunge", "padel")
+      strength_exercise("Sled push", "hyrox")
+      create(:exercise, name: "Press", sport: "general", level: "intermediate", equipment: "gym",
+                        muscle_group: "chest")
+      create(:exercise, name: "Shadow boxing", type: "technique", sport: "boxing", level: "intermediate",
+                        equipment: "gym")
+    end
+
+    %w[boxing padel].each do |sport|
+      it "gives a #{sport} athlete only strength sessions, without other sports' exercises" do
+        profile = create(:profile, sport: sport, level: "intermediate", equipment: "gym", days_per_week: 3)
+
+        plan = described_class.new(profile.user).call
+
+        expect(plan.sessions.map(&:type)).to eq(%w[strength strength strength])
+        expect(planned_names(plan).uniq).to contain_exactly("Squat", "Goblet", "Lunge", "Press")
+      end
+
+      it "respects the injuries of a #{sport} athlete" do
+        profile = create(:profile, sport: sport, level: "intermediate", equipment: "gym")
+        create(:injury, profile: profile, area: "rodilla") # maps to legs
+
+        expect(planned_names(described_class.new(profile.user).call).uniq).to eq([ "Press" ])
+      end
+    end
+
+    it "also applies while a coach invitation is still pending" do
+      profile = create(:profile, sport: "boxing")
+      create(:coach_client, client: profile.user)
+
+      expect(described_class.new(profile.user).call).to be_persisted
+    end
+
+    it "also applies once the coach link is archived" do
+      profile = create(:profile, sport: "boxing")
+      create(:coach_client, :active, :archived, client: profile.user)
+
+      expect(described_class.new(profile.user).call).to be_persisted
+    end
+  end
+
+  describe ".plannable?" do
+    it "is true for a supported sport with a coach, and for any sport without one" do
+      coached = create(:profile, sport: "trail")
+      create(:coach_client, :active, client: coached.user)
+
+      expect(described_class.plannable?(coached.user)).to be true
+      expect(described_class.plannable?(create(:profile, sport: "padel").user)).to be true
+    end
+
+    it "is false for a coached unsupported sport and without a profile" do
+      coached = create(:profile, sport: "padel")
+      create(:coach_client, :active, client: coached.user, engine_plans: true)
+
+      expect(described_class.plannable?(coached.user)).to be false
+      expect(described_class.plannable?(create(:user))).to be false
     end
   end
 

@@ -35,11 +35,36 @@ Las preguntas, en orden:
 
 - Cómo te defines (hombre o mujer), edad, peso y altura.
 - Qué quieres conseguir: perder grasa, fuerza, rendimiento, salud o readaptación.
-- Qué deporte practicas (trail, asfalto o fuerza) y tu nivel.
+- Qué deporte practicas (ver [Elegir tu deporte](#elegir-tu-deporte)) y tu nivel.
 - Cuántos días puedes entrenar y cuántos minutos dura cada sesión.
 - Dónde entrenas: en casa o en el gimnasio.
 - Opcionales (puedes dejarlas en blanco): tu porcentaje de grasa corporal, si sigues
   alguna dieta y si tienes alergias.
+
+### Elegir tu deporte
+
+En **¿Qué deporte practicas?** verás todos los deportes disponibles, los más
+habituales primero.
+
+1. Si no ves el tuyo a la primera, escríbelo en **Buscar deporte** (da igual si
+   pones tildes o mayúsculas) o desliza la lista.
+2. Toca tu deporte. Se pone en verde.
+3. Pulsa **Siguiente**.
+
+![Paso del deporte con la lista y el buscador](../img/cliente-deporte-mobile.png)
+
+Hoy hay planes específicos de **Trail**, **Running** y **Fuerza**. Si eliges
+otro (por ejemplo, **Boxeo** o **Pádel**), la app te lo avisa abajo:
+
+- **Sin entrenador**, tendrás un plan general de fuerza, no específico de tu
+  deporte.
+- **Con entrenador**, te lo prepara tu entrenador. Si tu entrenador tiene activados
+  los planes automáticos y pulsas **Generar mi plan**, tendrás tus comidas y el
+  aviso **Sin plan de entrenamiento**.
+
+![Boxeo elegido, con el aviso del plan general](../img/cliente-deporte-general-mobile.png)
+
+Si no se cargan los deportes, pulsa **Reintentar**.
 
 ### Tu dieta y tus alergias
 
@@ -75,3 +100,7 @@ La app funciona igual en el navegador; las pantallas se adaptan al ancho.
 ![Formulario inicial en el ordenador](../img/cliente-onboarding-desktop.png)
 
 ![Paso de dieta en el ordenador](../img/cliente-dieta-desktop.png)
+
+![Paso del deporte en el ordenador](../img/cliente-deporte-desktop.png)
+
+![Boxeo elegido, en el ordenador](../img/cliente-deporte-general-desktop.png)

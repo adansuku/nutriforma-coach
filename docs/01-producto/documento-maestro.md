@@ -115,7 +115,7 @@ El sistema nunca entrega un plan que el usuario no pueda ejecutar con su tiempo 
 |---|---|
 | Datos físicos | Edad · sexo · peso · altura · % de grasa (si lo conoce) |
 | Objetivo | Perder grasa · ganar fuerza · rendimiento · salud · readaptación |
-| Deporte y nivel | Trail · asfalto · fuerza (+ nivel: principiante / intermedio / avanzado) |
+| Deporte y nivel | Cualquier deporte configurado; planes específicos para trail · asfalto · fuerza y plan general de fuerza para el resto (+ nivel: principiante / intermedio / avanzado) |
 | Disponibilidad | Días por semana · tiempo por sesión · horarios |
 | Material | Casa (peso corporal/bandas/mancuernas) · gimnasio completo |
 | Salud | Lesiones · molestias · limitaciones |

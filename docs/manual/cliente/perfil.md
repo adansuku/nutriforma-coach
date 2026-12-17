@@ -20,6 +20,13 @@ material…
 
 ![Editar el perfil](../img/cliente-editar-perfil-mobile.png)
 
+### Cambiar tu deporte
+
+En la pregunta **¿Qué deporte practicas?**, toca el nuevo. Se elige igual que la
+primera vez (ver [Elegir tu deporte](primeros-pasos.md#elegir-tu-deporte)). Si
+el que tenías ya no está en la lista, aparece como **Tu deporte actual** y sigue
+marcado.
+
 ### Cambiar tu dieta o tus alergias
 
 En las dos últimas preguntas, **¿Sigues alguna dieta?** y **¿Tienes alguna

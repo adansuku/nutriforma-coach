@@ -83,6 +83,9 @@ export default function Hoy() {
   // even if the cached user did not say so yet.
   const [refusedByCoach, setRefusedByCoach] = useState(false);
   const coachManaged = isCoachManaged(user) || refusedByCoach;
+  // Backend reason (translated) when nutrition was generated but the engine
+  // refused the training plan (422, NUTRI-108).
+  const [trainingRefusal, setTrainingRefusal] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const [trainingPlan, nutritionPlan, checkins] = await Promise.all([
@@ -104,23 +107,33 @@ export default function Hoy() {
   const generate = async () => {
     setGenerating(true);
     setError(null);
-    try {
-      const [trainingPlan, nutritionPlan] = await Promise.all([
-        plansApi.generateTrainingPlan(),
-        plansApi.generateNutritionPlan(),
-      ]);
-      setTraining(trainingPlan);
-      setNutrition(nutritionPlan);
-      setHasUnfilledMeals((nutritionPlan.unfilled_meals?.length ?? 0) > 0);
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 409) {
-        setRefusedByCoach(true);
-      } else {
-        setError(t('hoy.generateError'));
-      }
-    } finally {
-      setGenerating(false);
+    setTrainingRefusal(null);
+    // Settled, not all: one refused plan must not hide the other one.
+    const [trainingResult, nutritionResult] = await Promise.allSettled([
+      plansApi.generateTrainingPlan(),
+      plansApi.generateNutritionPlan(),
+    ]);
+    const failures = [trainingResult, nutritionResult].flatMap((result) =>
+      result.status === 'rejected' ? [result.reason as unknown] : [],
+    );
+    const refusal =
+      trainingResult.status === 'rejected' &&
+      trainingResult.reason instanceof ApiError &&
+      trainingResult.reason.status === 422
+        ? trainingResult.reason.message
+        : null;
+
+    if (failures.some((e) => e instanceof ApiError && e.status === 409)) {
+      setRefusedByCoach(true);
+    } else if (nutritionResult.status === 'fulfilled' && (trainingResult.status === 'fulfilled' || refusal)) {
+      if (trainingResult.status === 'fulfilled') setTraining(trainingResult.value);
+      setTrainingRefusal(refusal);
+      setNutrition(nutritionResult.value);
+      setHasUnfilledMeals((nutritionResult.value.unfilled_meals?.length ?? 0) > 0);
+    } else {
+      setError(t('hoy.generateError'));
     }
+    setGenerating(false);
   };
 
   if (loading) {
@@ -162,6 +175,17 @@ export default function Hoy() {
             <View style={styles.notice} accessibilityRole="alert">
               <Ionicons name="alert-circle-outline" size={22} color={c.greenText} />
               <Text style={[styles.body, styles.flex, { color: c.inkMuted }]}>{t('hoy.unfilledMealsBody')}</Text>
+            </View>
+          </Card>
+        </Reveal>
+      )}
+
+      {!training && trainingRefusal && (
+        <Reveal>
+          <Card title={t('hoy.trainingRefusedTitle')}>
+            <View style={styles.notice} accessibilityRole="alert">
+              <Ionicons name="alert-circle-outline" size={22} color={c.greenText} />
+              <Text style={[styles.body, styles.flex, { color: c.inkMuted }]}>{trainingRefusal}</Text>
             </View>
           </Card>
         </Reveal>

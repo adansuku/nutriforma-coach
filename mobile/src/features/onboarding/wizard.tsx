@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { MultiOptionGroup } from '@/components/ui/multi-option-group';
 import { OptionGroup } from '@/components/ui/option-group';
+import { Reveal } from '@/components/ui/reveal';
 import { StepBar } from '@/components/ui/step-bar';
 import {
   ALLERGIES,
@@ -13,7 +14,6 @@ import {
   GOAL,
   LEVEL,
   SEX,
-  SPORT,
   translateOptions,
   type I18nOption,
   type Option,
@@ -21,6 +21,8 @@ import {
 import { Spacing, Type } from '@/constants/theme';
 import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { SportPicker } from './sport-picker';
+import { useSports } from './use-sports';
 
 // Draft state: strings while editing, converted to ProfileInput on submit.
 // Diet and allergies are arrays of closed values (NUTRI-067).
@@ -76,7 +78,7 @@ const STEPS: Step[] = [
   { key: 'weight', title: 'onboarding.weightTitle', label: 'onboarding.weightLabel', placeholder: '75', numeric: true },
   { key: 'height', title: 'onboarding.heightTitle', label: 'onboarding.heightLabel', placeholder: '175', numeric: true },
   { key: 'goal', title: 'onboarding.goalTitle', options: GOAL },
-  { key: 'sport', title: 'onboarding.sportTitle', options: SPORT },
+  { key: 'sport', title: 'onboarding.sportTitle' },
   { key: 'level', title: 'onboarding.levelTitle', options: LEVEL },
   { key: 'days_per_week', title: 'onboarding.daysTitle', label: 'onboarding.daysLabel', placeholder: '4', numeric: true },
   { key: 'session_minutes', title: 'onboarding.minutesTitle', label: 'onboarding.minutesLabel', placeholder: '45', numeric: true },
@@ -105,7 +107,11 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Pr
   const set = (k: SingleKey) => (v: string) => setD((prev) => ({ ...prev, [k]: v }));
   const setMany = (k: MultiKey) => (v: string[]) => setD((prev) => ({ ...prev, [k]: v }));
 
+  const sports = useSports();
+
   const current = STEPS[step];
+  const needsGeneralPlanHint =
+    current.key === 'sport' && sports.sports.some((s) => s.key === d.sport && !s.engine_supported);
   const isLast = step === STEPS.length - 1;
 
   const stepValid = useMemo(() => {
@@ -153,6 +159,15 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Pr
             onChange={setMany(current.key)}
             hideLabel
           />
+        ) : current.key === 'sport' ? (
+          <SportPicker
+            sports={sports.sports}
+            status={sports.status}
+            onRetry={sports.retry}
+            value={d.sport}
+            onChange={set('sport')}
+            storedValue={initial?.sport}
+          />
         ) : current.options ? (
           <OptionGroup
             label={t(current.title)}
@@ -179,6 +194,15 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Pr
         )}
       </ScrollView>
 
+      {/* Outside the scroll: visible wherever in the grid the sport was picked. */}
+      {needsGeneralPlanHint && (
+        <Reveal style={styles.hint}>
+          <Text accessibilityLiveRegion="polite" style={[styles.help, { color: c.inkMuted }]}>
+            {t('onboarding.sportGeneralPlanHint')}
+          </Text>
+        </Reveal>
+      )}
+
       <View style={styles.footer}>
         {step > 0 && (
           <Button label={t('onboarding.back')} variant="tertiary" onPress={() => setStep(step - 1)} />
@@ -202,5 +226,6 @@ const styles = StyleSheet.create({
   body: { padding: Spacing.three, gap: Spacing.two },
   question: Type.subtitle,
   help: Type.secondary,
+  hint: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two },
   footer: { flexDirection: 'row', gap: Spacing.two, padding: Spacing.three, alignItems: 'center' },
 });

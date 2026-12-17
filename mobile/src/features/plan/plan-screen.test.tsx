@@ -364,6 +364,51 @@ describe('Hoy screen', () => {
     expect(screen.getByLabelText('Entreno de hoy, pendiente')).toBeOnTheScreen();
   });
 
+  describe('training refused by the engine (NUTRI-108)', () => {
+    const reason = 'Aún no generamos planes automáticos de Boxeo. Tu entrenador puede prepararlo.';
+
+    beforeEach(() => {
+      mockLatestTrainingPlan.mockRejectedValue(new ApiError(404, 'not found'));
+      mockLatestNutritionPlan.mockRejectedValue(new ApiError(404, 'not found'));
+      mockGenerateTrainingPlan.mockRejectedValue(new ApiError(422, reason));
+    });
+
+    it('keeps the nutrition plan and shows the backend reason', async () => {
+      mockGenerateNutritionPlan.mockResolvedValue({ ...nutritionPlan, unfilled_meals: [{ day: 1, type: 'snack' }] });
+
+      render(<Hoy />);
+      fireEvent.press(await screen.findByText('Generar mi plan'));
+
+      expect(await screen.findByText(reason)).toBeOnTheScreen();
+      expect(screen.getByText('Comidas de hoy')).toBeOnTheScreen();
+      expect(screen.getByText('Faltan algunas comidas')).toBeOnTheScreen();
+      expect(screen.queryByText('Generar mi plan')).toBeNull();
+      expect(screen.queryByText('No pudimos generar el plan. Inténtalo de nuevo.')).toBeNull();
+    });
+
+    it('shows the generic error when training fails for any other reason', async () => {
+      mockGenerateTrainingPlan.mockRejectedValue(new ApiError(500, 'boom'));
+      mockGenerateNutritionPlan.mockResolvedValue(nutritionPlan);
+
+      render(<Hoy />);
+      fireEvent.press(await screen.findByText('Generar mi plan'));
+
+      expect(await screen.findByText('No pudimos generar el plan. Inténtalo de nuevo.')).toBeOnTheScreen();
+      expect(screen.queryByText('Sin plan de entrenamiento')).toBeNull();
+      expect(screen.queryByText('boom')).toBeNull();
+    });
+
+    it('stays on the generic error when nutrition fails too', async () => {
+      mockGenerateNutritionPlan.mockRejectedValue(new ApiError(500, 'boom'));
+
+      render(<Hoy />);
+      fireEvent.press(await screen.findByText('Generar mi plan'));
+
+      expect(await screen.findByText('No pudimos generar el plan. Inténtalo de nuevo.')).toBeOnTheScreen();
+      expect(screen.queryByText(reason)).toBeNull();
+    });
+  });
+
   describe('coach-managed client (NUTRI-044)', () => {
     const coach = { id: 'cc1', coach_name: 'Marta', organization_name: 'Marta Training', since: null };
 

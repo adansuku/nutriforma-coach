@@ -72,7 +72,7 @@ Datos del formulario inicial. Base de toda la personalización.
 | height | float | cm |
 | body_fat_pct | float | opcional |
 | goal | string | lose_fat / strength / performance / health / rehab |
-| sport | string | `key` activa de `SPORT` (o null). Se aceptan deportes no `engine_supported`; el motor no genera su entreno |
+| sport | string | `key` activa de `SPORT` (o null). Se aceptan deportes no `engine_supported`; sin entrenador activo el motor genera un plan general de fuerza (PROVISIONAL, NUTRI-108), con entrenador no genera su entreno |
 | level | string | beginner / intermediate / advanced |
 | days_per_week | int | días que puede entrenar |
 | session_minutes | int | minutos por sesión |
@@ -160,7 +160,7 @@ validación funcione tras `db:prepare`. Nombres y etiquetas vía i18n
 | icon | string | nombre de glifo Ionicons |
 | session_types | string[] | ⊆ vocabulario cerrado `Sport::SESSION_TYPES` (run, run_quality, long_run, bag_work, match, wod, ride, swim…) |
 | metrics | string[] | ⊆ vocabulario cerrado `Sport::METRICS` (sets, reps, weight_kg, rir, rpe, rounds, work_seconds, rest_seconds, duration_minutes, distance_m, elevation_gain_m, pace, heart_rate_zone, power_watts) |
-| engine_supported | boolean | el motor del MVP 1 genera entreno para este deporte (solo trail, road, strength) |
+| engine_supported | boolean | el motor del MVP 1 tiene reglas propias para este deporte (solo trail, road, strength) |
 | position | integer | orden de presentación |
 | active | boolean | solo los activos se ofrecen y validan valores nuevos |
 

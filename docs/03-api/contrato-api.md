@@ -124,9 +124,9 @@ hora `00:00`–`23:59`. Otra clave (`{ "brunch": "10:00" }`) u otra hora
 
 `sport` (NUTRI-049) debe ser una `key` activa de `GET /sports` (o `null`);
 cualquier otro valor → `422`. Se aceptan deportes que el motor aún no
-planifica (`engine_supported: false`, p. ej. `boxing` para el cliente de un
-entrenador): el perfil se guarda, pero `POST /training-plans/generate`
-responde `422`.
+planifica (`engine_supported: false`, p. ej. `boxing`): el perfil se guarda.
+Sin entrenador activo, `POST /training-plans/generate` genera un plan general
+de fuerza (NUTRI-108); con entrenador activo responde `422`.
 
 ### GET /profiles/me
 Devuelve el perfil del usuario.
@@ -213,8 +213,13 @@ puesto en el calendario, §13); entonces el deportista puede abrir su ficha.
 Catálogo de deportes (NUTRI-049): solo los activos, ordenados por
 `position`. `name` y las etiquetas de `session_types`/`metrics` salen de
 i18n (locale `es`), no de la BD. `engine_supported` indica si el motor del
-MVP 1 genera planes de entreno para ese deporte (hoy `trail`, `road`,
+MVP 1 tiene reglas propias para ese deporte (hoy `trail`, `road`,
 `strength`). `icon` es un nombre de glifo de Ionicons.
+
+La app lo consume en el formulario inicial y en la edición del perfil
+(NUTRI-108): pinta los deportes en el orden recibido, usa un icono genérico si
+no conoce `icon` y, con `engine_supported: false`, avisa de que sin entrenador
+el plan es general de fuerza y con entrenador, se lo prepara su entrenador.
 ```
 200:     [ { "key": "boxing", "name": "Boxeo", "icon": "hand-right-outline",
              "engine_supported": false,
@@ -304,10 +309,19 @@ consulta.
 - Un plan antiguo sin `starts_on` devuelve `ends_on`, `today_day`, `period`
   y las `date` a `null` y `days: []`.
 
-NUTRI-049: si el `sport` del perfil no es `engine_supported` (boxeo,
-pádel…), responde `422 { "error": "Todavía no generamos planes de entreno
-automáticos para Boxeo. …" }` y no crea nada. El motor solo elige ejercicios
-sin deporte, `general` o de un deporte `engine_supported`.
+NUTRI-049 / NUTRI-108: si el `sport` del perfil no es `engine_supported`
+(boxeo, pádel…):
+- **Sin entrenador activo**: `201` con un plan general de fuerza (la plantilla
+  de fuerza, respetando las lesiones). Comportamiento **PROVISIONAL**, ver
+  `05-reglas/motor-reglas.md` §4.4.
+- **Con entrenador activo**: `422 { "error": "Todavía no generamos planes de
+  entreno automáticos para Boxeo. …" }` y no crea nada (si además
+  `engine_plans` es `false`, manda el `409` de abajo). La app conserva el plan
+  de comidas generado y enseña ese mensaje en **Hoy** (al pulsar «Generar mi
+  plan»).
+
+El motor solo elige ejercicios sin deporte, `general` o de un deporte
+`engine_supported`, también en el plan general.
 
 NUTRI-044: si el usuario tiene un entrenador activo que no ha activado los
 planes automáticos (`coach.engine_plans: false`), responde
@@ -519,8 +533,9 @@ generador; no por `meal_times` — NUTRI-023) encolan el mismo job con un
 nueva/eliminada solo afecta al `TRAINING_PLAN` (exclusión de grupo
 muscular); un cambio de perfil puede afectar a ambos planes. Ninguno de
 estos tres endpoints cambia su payload de respuesta por esto.
-Con un deporte no `engine_supported` el job regenera la nutrición y omite
-el entreno, sin error (NUTRI-049).
+Con un deporte no `engine_supported` y entrenador activo, el job regenera la
+nutrición y omite el entreno, sin error (NUTRI-049); sin entrenador regenera
+también el plan general de fuerza (NUTRI-108).
 Con un entrenador activo y `engine_plans: false`, el job no hace nada: ni tras
 el check-in ni por estos cambios (NUTRI-044, §10.4).
 La «semana actual» es el primer plan del orden de la lista (empezados primero,
@@ -1784,7 +1799,7 @@ deshacer ese `reapply` lo vuelve a habilitar).
 | `invalid_exercises` | `exercises` no es una lista de objetos |
 | `exercise_not_available` / `recipe_not_available` | fuera de la biblioteca de la organización |
 | `invalid_servings` | raciones ≤ 0 |
-| `profile_required` / `unsupported_sport` | el motor no puede proponer (sin perfil / deporte no soportado) |
+| `profile_required` / `unsupported_sport` | el motor no puede proponer (sin perfil / deporte no soportado de un cliente con entrenador) |
 
 Los mensajes salen de i18n (`errors.calendar.*`).
 

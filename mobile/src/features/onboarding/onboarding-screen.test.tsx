@@ -78,6 +78,16 @@ describe('Onboarding screen', () => {
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(app)/plan?unfilled=1'));
   });
 
+  it('keeps the unfilled notice when the training plan is refused (NUTRI-108)', async () => {
+    mockGenerateTraining.mockRejectedValue(new ApiError(422, 'Sin plan automático'));
+    mockGenerateNutrition.mockResolvedValue({ id: 'n1', unfilled_meals: [{ day: 1, type: 'snack' }] });
+
+    render(<Onboarding />);
+    fireEvent.press(screen.getByText('Crear mi plan'));
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(app)/plan?unfilled=1'));
+  });
+
   it('does not generate plans for a coach-managed client (NUTRI-044)', async () => {
     mockUser = { ...mockUser, coach: { ...coach, engine_plans: false } };
 

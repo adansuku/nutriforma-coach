@@ -1,6 +1,32 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import * as sportsApi from '@/api/sports';
+import { sportIcon } from '@/features/onboarding/sport-picker';
 import { OnboardingWizard } from '@/features/onboarding/wizard';
+
+jest.mock('@/api/sports');
+
+const mockListSports = sportsApi.listSports as jest.Mock;
+
+const sport = (key: string, name: string, engine_supported = false, icon = 'fitness-outline') => ({
+  key,
+  name,
+  icon,
+  engine_supported,
+  session_types: [],
+  metrics: [],
+});
+
+const SPORTS = [
+  sport('trail', 'Trail', true, 'trail-sign-outline'),
+  sport('boxing', 'Boxeo'),
+  sport('padel', 'Pádel', false, 'not-a-real-glyph'),
+];
+
+const MANY_SPORTS = [
+  ...SPORTS,
+  ...Array.from({ length: 6 }, (_, index) => sport(`extra_${index}`, `Extra ${index}`)),
+];
 
 function next() {
   fireEvent.press(screen.getByText('Siguiente'));
@@ -11,7 +37,42 @@ function answer(label: string) {
   next();
 }
 
+// The sports come from the API, so the tile has to be awaited.
+async function answerSport(name: string) {
+  fireEvent.press(await screen.findByRole('radio', { name }));
+  next();
+}
+
+// Answers everything before the sport question (step 6).
+function reachSportStep() {
+  answer('Hombre');
+  fireEvent.changeText(screen.getByLabelText('Edad'), '30');
+  next();
+  fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '75');
+  next();
+  fireEvent.changeText(screen.getByLabelText('Altura (cm)'), '175');
+  next();
+  answer('Perder grasa');
+}
+
+async function finishFromLevel() {
+  answer('Principiante');
+  fireEvent.changeText(screen.getByLabelText('Días por semana'), '4');
+  next();
+  fireEvent.changeText(screen.getByLabelText('Minutos por sesión'), '45');
+  next();
+  answer('Casa');
+  next();
+  next();
+  fireEvent.press(screen.getByText('Crear mi plan'));
+}
+
 describe('OnboardingWizard', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockListSports.mockResolvedValue(SPORTS);
+  });
+
   it('asks one question per screen and blocks "Siguiente" until answered', () => {
     render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} />);
 
@@ -47,7 +108,7 @@ describe('OnboardingWizard', () => {
     expect(screen.getByText('¿Cuántos años tienes?')).toBeOnTheScreen();
   });
 
-  it('accepts a comma decimal in the numeric fields', () => {
+  it('accepts a comma decimal in the numeric fields', async () => {
     const onSubmit = jest.fn();
     render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} />);
 
@@ -59,7 +120,7 @@ describe('OnboardingWizard', () => {
     fireEvent.changeText(screen.getByLabelText('Altura (cm)'), '175');
     next();
     answer('Perder grasa');
-    answer('Trail');
+    await answerSport('Trail');
     answer('Principiante');
     fireEvent.changeText(screen.getByLabelText('Días por semana'), '4');
     next();
@@ -87,7 +148,7 @@ describe('OnboardingWizard', () => {
     expect(screen.getByLabelText('Edad')).toHaveDisplayValue('34');
   });
 
-  it('submits the profile after the optional questions', () => {
+  it('submits the profile after the optional questions', async () => {
     const onSubmit = jest.fn();
     render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} />);
 
@@ -99,7 +160,7 @@ describe('OnboardingWizard', () => {
     fireEvent.changeText(screen.getByLabelText('Altura (cm)'), '175');
     next();
     answer('Perder grasa');
-    answer('Trail');
+    await answerSport('Trail');
     answer('Principiante');
     fireEvent.changeText(screen.getByLabelText('Días por semana'), '4');
     next();
@@ -130,7 +191,7 @@ describe('OnboardingWizard', () => {
   });
 
   // Fills every required step and stops on the diet step (step 12).
-  function reachDietStep() {
+  async function reachDietStep() {
     answer('Hombre');
     fireEvent.changeText(screen.getByLabelText('Edad'), '30');
     next();
@@ -139,7 +200,7 @@ describe('OnboardingWizard', () => {
     fireEvent.changeText(screen.getByLabelText('Altura (cm)'), '175');
     next();
     answer('Perder grasa');
-    answer('Trail');
+    await answerSport('Trail');
     answer('Principiante');
     fireEvent.changeText(screen.getByLabelText('Días por semana'), '4');
     next();
@@ -149,10 +210,10 @@ describe('OnboardingWizard', () => {
     next();
   }
 
-  it('sends the chosen diet and allergies as arrays of closed values', () => {
+  it('sends the chosen diet and allergies as arrays of closed values', async () => {
     const onSubmit = jest.fn();
     render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} />);
-    reachDietStep();
+    await reachDietStep();
 
     expect(screen.getByText('¿Sigues alguna dieta?')).toBeOnTheScreen();
     fireEvent.press(screen.getByRole('checkbox', { name: 'Vegana' }));
@@ -169,10 +230,10 @@ describe('OnboardingWizard', () => {
     );
   });
 
-  it('removes a value when its chip is pressed again', () => {
+  it('removes a value when its chip is pressed again', async () => {
     const onSubmit = jest.fn();
     render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} />);
-    reachDietStep();
+    await reachDietStep();
 
     fireEvent.press(screen.getByRole('checkbox', { name: 'Vegetariana' }));
     fireEvent.press(screen.getByRole('checkbox', { name: 'Sin lactosa' }));
@@ -214,5 +275,119 @@ describe('OnboardingWizard', () => {
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ diet_prefs: ['vegetarian'], allergies: [] }),
     );
+  });
+
+  describe('sport question (NUTRI-108)', () => {
+    it('falls back to a generic icon for a glyph this build does not ship', () => {
+      expect(sportIcon('trail-sign-outline')).toBe('trail-sign-outline');
+      expect(sportIcon('not-a-real-glyph')).toBe('fitness-outline');
+    });
+
+    it.each([
+      ['Boxeo', 'boxing'],
+      ['Pádel', 'padel'],
+    ])('chooses %s and submits it', async (name, key) => {
+      const onSubmit = jest.fn();
+      render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} />);
+      reachSportStep();
+
+      await answerSport(name);
+      await finishFromLevel();
+
+      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ sport: key }));
+    });
+
+    it('shows any sport the API adds, in its order, with one selected', async () => {
+      mockListSports.mockResolvedValue([sport('curling', 'Curling'), ...SPORTS]);
+      render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} />);
+      reachSportStep();
+
+      fireEvent.press(await screen.findByRole('radio', { name: 'Curling' }));
+
+      expect(screen.getAllByRole('radio').map((tile) => tile.props.accessibilityLabel)).toEqual([
+        'Curling', 'Trail', 'Boxeo', 'Pádel',
+      ]);
+      expect(screen.getByRole('radio', { name: 'Curling' })).toBeSelected();
+      expect(screen.getByRole('radio', { name: 'Trail' })).not.toBeSelected();
+      expect(screen.queryByLabelText('Buscar deporte')).toBeNull();
+    });
+
+    it('has no search box with exactly 8 sports', async () => {
+      mockListSports.mockResolvedValue(MANY_SPORTS.slice(0, 8));
+      render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} />);
+      reachSportStep();
+
+      expect(await screen.findAllByRole('radio')).toHaveLength(8);
+      expect(screen.queryByLabelText('Buscar deporte')).toBeNull();
+    });
+
+    it('preselects the stored sport when editing and submits the new choice', async () => {
+      const onSubmit = jest.fn();
+      render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} initial={{ sport: 'trail' }} />);
+      reachSportStep();
+
+      expect(await screen.findByRole('radio', { name: 'Trail' })).toBeSelected();
+      expect(screen.queryByRole('radio', { name: 'Tu deporte actual' })).toBeNull();
+      await answerSport('Pádel');
+      await finishFromLevel();
+
+      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ sport: 'padel' }));
+    });
+
+    it('searches ignoring accents and case when there are more than 8 sports', async () => {
+      mockListSports.mockResolvedValue(MANY_SPORTS);
+      render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} />);
+      reachSportStep();
+
+      fireEvent.changeText(await screen.findByLabelText('Buscar deporte'), 'PADEL');
+      expect(screen.getByRole('radio', { name: 'Pádel' })).toBeOnTheScreen();
+      expect(screen.queryByRole('radio', { name: 'Boxeo' })).toBeNull();
+
+      fireEvent.changeText(screen.getByLabelText('Buscar deporte'), 'zzz');
+      expect(screen.queryByRole('radio')).toBeNull();
+      expect(screen.getByText('No encontramos ningún deporte con ese nombre.')).toBeOnTheScreen();
+    });
+
+    it('shows loading, then an error that can be retried', async () => {
+      mockListSports.mockRejectedValueOnce(new Error('network'));
+      render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} />);
+      reachSportStep();
+
+      expect(await screen.findByText('No pudimos cargar los deportes.')).toBeOnTheScreen();
+      fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+      expect(screen.getByLabelText('Cargando deportes')).toBeOnTheScreen();
+
+      expect(await screen.findByRole('radio', { name: 'Boxeo' })).toBeOnTheScreen();
+      expect(mockListSports).toHaveBeenCalledTimes(2);
+    });
+
+    it('keeps a stored sport that is no longer listed as the current one', async () => {
+      const onSubmit = jest.fn();
+      render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} initial={{ sport: 'skating' }} />);
+      reachSportStep();
+
+      const current = await screen.findByRole('radio', { name: 'Tu deporte actual' });
+      expect(current).toBeSelected();
+
+      // Picking another one can be undone.
+      fireEvent.press(screen.getByRole('radio', { name: 'Boxeo' }));
+      fireEvent.press(screen.getByRole('radio', { name: 'Tu deporte actual' }));
+      next();
+      await finishFromLevel();
+
+      expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ sport: 'skating' }));
+    });
+
+    it('explains the general plan only for sports the engine does not know', async () => {
+      render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} />);
+      reachSportStep();
+      const hint = /Sin entrenador tendrás un plan general de fuerza/;
+
+      fireEvent.press(await screen.findByRole('radio', { name: 'Trail' }));
+      expect(screen.queryByText(hint)).toBeNull();
+
+      fireEvent.press(screen.getByRole('radio', { name: 'Boxeo' }));
+      expect(screen.getByText(hint)).toBeOnTheScreen();
+    });
   });
 });

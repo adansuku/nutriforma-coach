@@ -22,8 +22,19 @@ RSpec.describe "V1 plans", type: :request do
       expect(user.training_plans.count).to eq(1)
     end
 
-    it "refuses a profile whose sport the engine doesn't plan (422, NUTRI-049)" do
+    it "gives a coach-less athlete a generic plan for a sport the engine doesn't plan (201, NUTRI-108)" do
       user.profile.update!(sport: "boxing")
+
+      post "/v1/training-plans/generate", headers: headers, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body["sessions"].map { |s| s["type"] }.uniq).to eq([ "strength" ])
+      expect(user.training_plans.count).to eq(1)
+    end
+
+    it "refuses a coached athlete whose sport the engine doesn't plan (422, NUTRI-049)" do
+      user.profile.update!(sport: "boxing")
+      create(:coach_client, :active, client: user, engine_plans: true)
 
       post "/v1/training-plans/generate", headers: headers, as: :json
 

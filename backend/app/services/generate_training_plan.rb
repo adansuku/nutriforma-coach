@@ -9,11 +9,15 @@
 # the nutrition side, because the template range is the absolute reference,
 # not the previous week's value. Defaults to 0.0 (no adjustment).
 #
-# NUTRI-049: the MVP 1 engine only knows trail/road/strength. A profile whose
-# sport is in the catalog but not `engine_supported` (boxing, padel…) raises
-# `UnsupportedSport` instead of getting a made-up plan, and candidates are
-# limited to exercises the engine understands, so seeded boxing/Hyrox
-# strength-type exercises never leak into MVP 1 plans.
+# NUTRI-049: the MVP 1 engine only knows trail/road/strength. With an active
+# coach link, a profile whose sport is in the catalog but not
+# `engine_supported` (boxing, padel…) raises `UnsupportedSport`: the coach
+# plans it. Candidates are always limited to exercises the engine understands,
+# so seeded boxing/Hyrox strength-type exercises never leak into its plans.
+#
+# NUTRI-108 (PROVISIONAL default): an athlete with no active coach link whose
+# sport the engine can't plan gets the closest generic plan, i.e. the builder's
+# non-runner template (all strength sessions, injuries respected).
 class GenerateTrainingPlan
   # Exercise sports the engine may pick from, besides engine-supported ones
   # (nil sport is allowed too).
@@ -22,6 +26,12 @@ class GenerateTrainingPlan
   # Whether the engine can plan this profile's sport (no sport counts as yes).
   def self.supports?(profile)
     profile.sport.blank? || Sport.engine_supported?(profile.sport)
+  end
+
+  # Whether this user can get an engine plan: a supported sport, or nobody else
+  # to plan it (NUTRI-108). False without a profile.
+  def self.plannable?(user)
+    user.profile.present? && (supports?(user.profile) || user.active_coach_link.nil?)
   end
 
   def initialize(user, week: nil, delta_volume_pct: 0.0, config: Rules::Config.default)
@@ -39,7 +49,7 @@ class GenerateTrainingPlan
   # persisting anything (NUTRI-048: Calendar::EngineDraft writes it as a
   # coach operation). Raises UnsupportedSport like #call.
   def draft
-    ensure_supported_sport!
+    ensure_plannable!
     athlete = BuildAthlete.new(profile, config: @config).call
     Rules::TrainingPlanBuilder.new(
       athlete, exercise_candidates, excluded_muscle_groups: excluded_muscle_groups,
@@ -53,8 +63,9 @@ class GenerateTrainingPlan
     @user.profile || (raise ActiveRecord::RecordNotFound, "Profile required")
   end
 
-  def ensure_supported_sport!
-    raise UnsupportedSport, profile.sport unless self.class.supports?(profile)
+  def ensure_plannable!
+    sport = profile.sport # raises RecordNotFound without a profile
+    raise UnsupportedSport, sport unless self.class.plannable?(@user)
   end
 
   # Published global exercises (never a private library item, NUTRI-045)

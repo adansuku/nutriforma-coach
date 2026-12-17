@@ -61,8 +61,9 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   `days` ×7 with `rest`/`session_id`, and `sessions[].date` —
   `PlanCalendarSerializer` over `Rules::PlanCalendar`.
   NUTRI-024: each session and exercise carries `completed`/`completed_at`.
-  NUTRI-049: 422 `{ error }` when the profile's sport is not
-  `engine_supported` — `GenerateTrainingPlan::UnsupportedSport`)
+  NUTRI-049/108: 422 `{ error }` when the profile's sport is not
+  `engine_supported` AND the athlete has an active coach link —
+  `GenerateTrainingPlan::UnsupportedSport`; without one, a generic plan)
 - `GET /v1/nutrition-plans[/:id]` · `POST /v1/nutrition-plans/generate`
   (NUTRI-022: response adds `unfilled_meals: [{day, type}]` for slots with
   no eligible recipe; `POST /v1/meals/:id/substitute` → 422 on a forbidden recipe.
@@ -507,12 +508,12 @@ Nutriforma». Texts in `config/locales/support.*.yml`. See
   `Sport.active` only when it changes (a later-deactivated sport doesn't
   block unrelated updates); `#sport_name` for display. `Exercise#metrics`
   (string[]) must be a subset of its sport's metrics; new type `technique`.
-- Engine scope (NUTRI-049): `GenerateTrainingPlan.supports?(profile)` is true
-  for no sport or an `engine_supported` one; otherwise `#call` raises
-  `GenerateTrainingPlan::UnsupportedSport` (i18n message) → 422 in the
-  controller, and `RegenerateWeeklyPlansJob` regenerates nutrition but skips
-  training quietly (no Sidekiq retry). Candidates are published exercises with
-  sport nil, `general` or engine-supported only, so boxing/Hyrox
+- Engine scope (NUTRI-049/108): `GenerateTrainingPlan.supports?(profile)` is
+  true for no sport or an `engine_supported` one; `.plannable?(user)` also
+  when there is no active coach link (generic all-strength plan,
+  PROVISIONAL). Not plannable → `#call` raises `UnsupportedSport` (i18n) →
+  422, and `RegenerateWeeklyPlansJob` skips training quietly. Candidates are
+  published exercises with sport nil, `general` or engine-supported only, so boxing/Hyrox
   strength-type exercises never reach MVP 1 plans. `BuildAthlete#met_key`
   falls back to the strength MET for unsupported sports (PROVISIONAL, expert).
 - Services: `ProcessCheckin` (enqueues the job after its transaction
