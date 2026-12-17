@@ -34,7 +34,9 @@ recibiendo su plan.
 
 ## Accepted cost
 - Cada cliente de la API tiene que enviar la cabecera; sin ella, "hoy" es el
-  de Madrid. Los jobs (sin petición) usan siempre la zona de la app.
+  de Madrid. Los jobs heredan la zona de la petición que los encola
+  (ActiveJob la serializa y ejecuta el job con `Time.use_zone`); los que no
+  nacen de una petición usan la de la app.
 - El mismo plan puede dar un `today_day` distinto según el dispositivo que
   pregunte (dos zonas con días distintos alrededor de medianoche).
 - La respuesta del plan depende del día en que se pide: no se puede cachear

@@ -150,6 +150,14 @@ RSpec.describe "V1::Profiles", type: :request do
         end.to have_enqueued_job(RegenerateWeeklyPlansJob).with(user.id, reason: "profile_changed")
       end
 
+      it "runs the regeneration in the request's X-Time-Zone (ActiveJob keeps it)" do
+        put "/v1/profiles", params: { profile: { goal: "strength" } },
+                            headers: headers.merge("X-Time-Zone" => "America/New_York"), as: :json
+
+        job = ActiveJob::Base.queue_adapter.enqueued_jobs.find { |j| j["job_class"] == "RegenerateWeeklyPlansJob" }
+        expect(job["timezone"]).to eq("America/New_York")
+      end
+
       it "does not regenerate when nothing changed" do
         expect do
           put "/v1/profiles", params: { profile: { goal: "lose_fat" } }, headers: headers, as: :json

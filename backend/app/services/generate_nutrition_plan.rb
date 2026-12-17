@@ -68,7 +68,7 @@ class GenerateNutritionPlan
   def persist(draft)
     ActiveRecord::Base.transaction do
       plan = @user.nutrition_plans.find_or_initialize_by(week: next_week)
-      plan.starts_on ||= Time.zone.today # request zone (X-Time-Zone) or the app zone in jobs
+      plan.starts_on ||= Time.zone.today # request zone (X-Time-Zone); jobs inherit the enqueuing request's zone
       plan.target_kcal = draft.target_kcal
       plan.protein = draft.protein_g
       plan.carbs = draft.carbs_g

@@ -219,7 +219,7 @@ Plan de entrenamiento generado por semana. Se regenera tras el check-in.
 | id | uuid | PK |
 | user_id | uuid | FK → USER |
 | phase_id | uuid | FK → PHASE, **opcional**. `NULL` = modo actual sin fecha (comportamiento sin cambios); no-nulo = el plan semanal es un microciclo de esa fase |
-| starts_on | date | inicio de la semana (día 1 del plan): "hoy" en la zona `X-Time-Zone` de la petición al generar, o la de la app en jobs (NUTRI-023). La semana es `starts_on..starts_on+6` |
+| starts_on | date | inicio de la semana (día 1 del plan): "hoy" en la zona `X-Time-Zone` de la petición al generar, (los jobs heredan la de la petición que los encola; sin petición, la de la app) (NUTRI-023). La semana es `starts_on..starts_on+6` |
 | week | int | número de semana |
 | status | string | active / completed / draft |
 

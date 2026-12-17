@@ -48,7 +48,8 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
 - Every `/v1` request may send `X-Time-Zone: <IANA>` (NUTRI-023):
   `V1::BaseController` wraps the action in `Time.use_zone`; missing/unknown →
   app zone (`Madrid`). Defines "today" for plan calendars and `starts_on` of
-  generated plans — see `plan-calendar-in-backend-tz-header`
+  generated plans — see `plan-calendar-in-backend-tz-header`. Jobs enqueued
+  from a request (regeneration) inherit its zone: ActiveJob serializes it
 - `GET /v1/training-plans[/:id]` · `POST /v1/training-plans/generate`
   (NUTRI-023: list adds `ends_on`; detail adds `today_day`, `period`,
   `days` ×7 with `rest`/`session_id`, and `sessions[].date` —

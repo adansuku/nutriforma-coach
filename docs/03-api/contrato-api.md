@@ -17,7 +17,8 @@ Endpoints que conectan la app (frontend) con el servidor (backend). **Stack cerr
   `Europe/Madrid`) en cualquier petición autenticada. Define "hoy" para el
   calendario de los planes (`today_day`, `period`) y el `starts_on` de un plan
   generado. Ausente o desconocida (`Foo/Bar`) → zona de la app (`Madrid`), nunca
-  un error. Los jobs (sin cabecera) usan la zona de la app.
+  un error. Los jobs encolados desde una petición (regeneración tras check-in o
+  cambio de perfil) heredan su zona; los demás usan la de la app.
 - **Fechas:** `"YYYY-MM-DD"` (ISO 8601).
 
 ---
