@@ -1,0 +1,93 @@
+<%# Dry-run preview of an operation (apply / copy / engine draft) in the
+    calendar dialog: what it creates, what already sits on those dates
+    (replaced, or kept when completed / appending), warnings and blocked
+    allergens (then «Confirmar» is disabled). «Confirmar» posts the same
+    fields with confirm=1 out of the frame (a full visit to the calendar).
+    Locals: report, title, subtitle, mode, url, fields, back_url (nil →
+    «Cancelar» closes the dialog). %>
+<% scope = "backoffice.panel.calendar.preview" %>
+<% counts = report[:counts].to_h %>
+<% blocked = Array(report[:blocked]) %>
+<% warnings = Array(report[:warnings]) %>
+<% conflicts = Array(report[:conflicts]) %>
+<% replace = mode.to_s != "append" %>
+<% recipes = Recipe.where(id: conflicts.flat_map { |entry| entry[:meals].map { |meal| meal[:recipe_id] } }.uniq).pluck(:id, :name).to_h %>
+<%= render "backoffice/panel/client_calendars/dialog_header", title: title, subtitle: subtitle %>
+<div class="calendar-dialog-body" id="calendar-preview">
+  <section aria-labelledby="calendar-preview-counts-title">
+    <h3 id="calendar-preview-counts-title" class="calendar-preview-heading"><%= t("#{scope}.counts_title") %></h3>
+    <ul class="grid grid-cols-3 gap-2" id="calendar-preview-counts">
+      <% %i[sessions meals plans_created].each do |key| %>
+        <li class="calendar-preview-stat">
+          <span class="calendar-preview-number"><%= counts[key].to_i %></span>
+          <span class="calendar-preview-stat-label"><%= t("#{scope}.counts.#{key}", count: counts[key].to_i) %></span>
+        </li>
+      <% end %>
+    </ul>
+    <% removed = %i[sessions_removed meals_removed].filter_map { |key| t("backoffice.panel.calendar.summary.#{key}", count: counts[key]) if counts[key].to_i.positive? } %>
+    <% if removed.any? %>
+      <p class="text-[13px] mt-2 font-semibold" style="color: var(--color-draft-text)" id="calendar-preview-removed"><%= removed.join(t("backoffice.panel.common.separator")) %></p>
+    <% end %>
+  </section>
+
+  <% if blocked.any? %>
+    <section role="alert" class="calendar-preview-blocked" id="calendar-preview-blocked" aria-labelledby="calendar-preview-blocked-title">
+      <h3 id="calendar-preview-blocked-title" class="font-extrabold text-[14.5px]"><%= t("#{scope}.blocked_title") %></h3>
+      <ul class="mt-1 flex flex-col gap-1 text-[13.5px]">
+        <% blocked.each do |entry| %><li><%= entry[:message] %></li><% end %>
+      </ul>
+      <p class="text-[13px] mt-2"><%= t("#{scope}.blocked_hint") %></p>
+    </section>
+  <% end %>
+
+  <% if warnings.any? %>
+    <section class="calendar-preview-warnings" id="calendar-preview-warnings" aria-labelledby="calendar-preview-warnings-title">
+      <h3 id="calendar-preview-warnings-title" class="font-extrabold text-[14px]"><%= t("#{scope}.warnings_title") %></h3>
+      <ul class="mt-1 flex flex-col gap-1 text-[13.5px]">
+        <% warnings.each do |entry| %><li data-code="<%= entry[:code] %>"><%= entry[:message] %></li><% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <section aria-labelledby="calendar-preview-conflicts-title" id="calendar-preview-conflicts">
+    <h3 id="calendar-preview-conflicts-title" class="calendar-preview-heading"><%= t("#{scope}.conflicts_title") %></h3>
+    <% if conflicts.empty? %>
+      <p class="text-[13.5px]" style="color: var(--color-ink-muted)" id="calendar-preview-no-conflicts"><%= t("#{scope}.no_conflicts") %></p>
+    <% else %>
+      <p class="text-[13px] mb-2" style="color: var(--color-ink-muted)"><%= t("#{scope}.conflicts_hint.#{replace ? 'replace' : 'append'}") %></p>
+      <ul class="calendar-preview-conflicts">
+        <% conflicts.each do |entry| %>
+          <li data-date="<%= entry[:date].iso8601 %>">
+            <p class="font-bold text-[13.5px]"><%= panel_calendar_full_date(entry[:date]).upcase_first %></p>
+            <ul class="mt-1 flex flex-col gap-1">
+              <% items = entry[:sessions].map { |item| [ panel_calendar_conflict_session(item), item[:completed] ] } +
+                         entry[:meals].map { |item| [ t("#{scope}.meal_item", type: nutrition_meal_label(item[:type]), recipe: recipes[item[:recipe_id]].to_s), item[:completed] ] } %>
+              <% items.each do |label, completed| %>
+                <% state = if completed then "kept_completed" elsif replace then "replaced" else "stays" end %>
+                <li class="flex flex-wrap items-center justify-between gap-x-2 text-[13px]">
+                  <span class="min-w-0 [overflow-wrap:anywhere]"><%= label %></span>
+                  <span class="calendar-conflict-state calendar-conflict-<%= state %>"><%= t("#{scope}.states.#{state}") %></span>
+                </li>
+              <% end %>
+            </ul>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+</div>
+<footer class="calendar-dialog-footer">
+  <% if back_url %>
+    <%= link_to t("#{scope}.back"), back_url, class: "chip", id: "calendar-preview-back" %>
+  <% else %>
+    <%= link_to t("#{scope}.cancel"), backoffice_panel_client_calendar_path(coach_client, calendar_path_params),
+          class: "chip", data: { action: "calendar-dialog#close", turbo_frame: "_top" } %>
+  <% end %>
+  <%= form_with url: url, id: "calendar-confirm-form", data: { turbo_frame: "_top" } do %>
+    <%= panel_calendar_context_fields %>
+    <%= panel_calendar_hidden_fields(fields) %>
+    <input type="hidden" name="confirm" value="1">
+    <button type="submit" class="btn-primary" id="calendar-confirm" <%= "disabled" if blocked.any? %>
+            <%= "autofocus" if blocked.empty? %>><%= t("#{scope}.confirm") %></button>
+  <% end %>
+</footer>

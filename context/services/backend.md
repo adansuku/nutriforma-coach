@@ -317,14 +317,32 @@ blocks/nutrition_preview` (the editor form → Turbo Stream replacing the
 totals panels from `Blocks::DraftNutrition`; the edit page renders the same
 partials; no writes) and `POST blocks/:id/scale` (meal/day,
 `Blocks::ScaleBlock`, copy → its editor, in place → `version`/409; scale
-failure → alert); and
-`calendar|messages|ai` → `coming_soon#show`. One `backoffice`
+failure → alert); NUTRI-053 client calendar over the NUTRI-048 services
+(no API change): `calendar` (`calendars#index`, chooser of active clients in
+reach) and, nested in `clients/:client_id`, `resource :calendar`
+(`client_calendars#show`, `?view=week|month&date=&filter=all|training|nutrition`,
+`Calendar::ViewRange` + `ClientCalendarGrid` presenter over
+`ClientCalendarQuery`; day kcal vs the covering nutrition plan's `target_kcal`
+via `Nutrition::TargetDeviation`), `apply/new`+`apply`, `copy/new`+`copy`,
+`engine_draft`, `move`, `undo`, `blocks` (side panel), `operations` (+
+`reapply`), `sessions/:id` edit/update/destroy/`save_as_block`,
+`meals/:id` edit/update/destroy, `days/:date/save_as_block`. Concerns
+`Backoffice::Panel::ClientCalendarScope` (scope → 404, `ClientCalendarPolicy`
+show?/edit? → 403, inactive link → client file, `Calendar::Error` → alert),
+`CalendarOperationFlow` (no `confirm` → `dry_run` preview in the
+`calendar_dialog` frame; `confirm=1` → write → 303 with summary + «Deshacer»),
+`CalendarItemEditing`; `performed_by`/author = `panel_author` (nil in
+support mode); and `messages|ai` → `coming_soon#show`. One `backoffice`
 layout for both areas (`backoffice_area` :staff/:coach): ≥1024 px sidebar
 with labels, 768–1023 icons only, <768 top bar + dropdown. Stimulus via
 importmap (`menu`, `auto_submit`, `filter_form`, `clipboard`; NUTRI-051:
 `hotkey` (`/` focuses a search), `block_editor` (rows in the DOM as hidden
 inputs: picker, several days at once, «Repetir ×N», Alt+↑/↓, ⌘/Ctrl+S,
 unsaved-changes guard), `library_metrics`, `library_image_preview`;
+NUTRI-053: `calendar_dialog` (native `<dialog>` around the
+`calendar_dialog` frame), `calendar_dnd` (native HTML5 drag and drop: card →
+day posts `move`, block → day opens the apply dialog), `calendar_drawer`
+(blocks panel as a drawer below 1536 px);
 NUTRI-052: `nutrition_preview` (debounced ~300 ms POST of the editor form;
 `block_editor` disables «Escalar» while dirty), `recipe_ingredients` (food
 picker: `/` opens, Enter adds the first, Esc closes; rows add/remove/

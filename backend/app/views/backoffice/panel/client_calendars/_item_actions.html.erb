@@ -1,0 +1,46 @@
+<%# Controls of a card that is not completed (who may write): «Editar»
+    (a session's page, a meal's dialog), ↑ / ↓ within the day (sessions;
+    meals follow their time) and «Mover a…» a date. The accessible
+    alternative to dragging the card onto a day.
+    Locals: type, record, date, label, position (sessions), last. %>
+<% scope = "backoffice.panel.calendar.item" %>
+<% url = move_backoffice_panel_client_calendar_path(coach_client) %>
+<% base = calendar_path_params.merge(type: type, id: record.id) %>
+<div class="calendar-item-actions">
+  <% if type == "session" %>
+    <%= link_to edit_backoffice_panel_client_calendar_session_path(coach_client, record, calendar_path_params),
+          class: "calendar-item-btn", title: t("#{scope}.edit"), aria: { label: t("#{scope}.edit_named", name: label) },
+          data: { calendar_item_edit: "" } do %>
+      <%= block_icon(:edit, classes: "w-3.5 h-3.5") %>
+    <% end %>
+  <% else %>
+    <%= link_to edit_backoffice_panel_client_calendar_meal_path(coach_client, record, calendar_path_params),
+          class: "calendar-item-btn", title: t("#{scope}.edit"), aria: { label: t("#{scope}.edit_named", name: label) },
+          data: panel_calendar_dialog_target.merge(calendar_item_edit: "") do %>
+      <%= block_icon(:edit, classes: "w-3.5 h-3.5") %>
+    <% end %>
+  <% end %>
+  <% unless position.nil? %>
+    <%= button_to url, params: base.merge(to_date: date.iso8601, position: position - 1), disabled: position.zero?,
+          class: "calendar-item-btn", title: t("#{scope}.move_up"), aria: { label: t("#{scope}.move_up_named", name: label) },
+          form: { class: "contents" } do %>
+      <%= block_icon(:up, classes: "w-3.5 h-3.5") %>
+    <% end %>
+    <%= button_to url, params: base.merge(to_date: date.iso8601, position: position + 1), disabled: last,
+          class: "calendar-item-btn", title: t("#{scope}.move_down"), aria: { label: t("#{scope}.move_down_named", name: label) },
+          form: { class: "contents" } do %>
+      <%= block_icon(:down, classes: "w-3.5 h-3.5") %>
+    <% end %>
+  <% end %>
+  <details class="calendar-item-move">
+    <summary class="calendar-item-btn" title="<%= t("#{scope}.move_to") %>" aria-label="<%= t("#{scope}.move_to_named", name: label) %>">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true"><rect x="3" y="5" width="13" height="15" rx="2"/><path d="M3 10h13M7 3v4M12 3v4M16 15h6M19 12l3 3-3 3"/></svg>
+    </summary>
+    <%= form_with url: url, class: "calendar-item-move-form" do %>
+      <%= panel_calendar_hidden_fields(base) %>
+      <label for="move-<%= record.id %>" class="sr-only"><%= t("#{scope}.move_date_named", name: label) %></label>
+      <input type="date" id="move-<%= record.id %>" name="to_date" value="<%= date.iso8601 %>" required class="block-input block-input-sm !px-2 !py-1.5 !text-[13px]">
+      <button type="submit" class="block-add-button !px-3 !py-1 !text-[12.5px]"><%= t("#{scope}.move_submit") %></button>
+    <% end %>
+  </details>
+</div>

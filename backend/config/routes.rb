@@ -58,7 +58,34 @@ Rails.application.routes.draw do
     root to: "dashboard#show"
     resources :clients, only: %i[index show new create] do
       post :archive, on: :member
+      # The client's calendar (NUTRI-053): week / month view and its
+      # operations over Calendar::* (apply / copy / engine draft go through a
+      # dry-run preview in a dialog before `confirm`).
+      resource :calendar, only: :show, controller: "client_calendars" do
+        get "apply/new", to: "calendar_applies#new", as: :new_apply
+        post :apply, to: "calendar_applies#create"
+        get "copy/new", to: "calendar_copies#new", as: :new_copy
+        post :copy, to: "calendar_copies#create"
+        post :engine_draft, to: "calendar_engine_drafts#create"
+        post :move, to: "calendar_moves#create"
+        post :undo, to: "calendar_operations#undo"
+        # Saved blocks of the side panel (search / kind → Turbo Frame)
+        get :blocks, to: "calendar_blocks#index"
+        resources :operations, only: :index, controller: "calendar_operations" do
+          post :reapply, on: :member
+        end
+        # Point edits (not undoable): the session's page, the meal's dialog,
+        # and «Guardar como bloque» of a session or of a day's meals.
+        resources :sessions, only: %i[edit update destroy], controller: "calendar_sessions" do
+          post :save_as_block, on: :member
+        end
+        resources :meals, only: %i[edit update destroy], controller: "calendar_meals"
+        get "days/:date/save_as_block/new", to: "calendar_days#new", as: :new_day_block
+        post "days/:date/save_as_block", to: "calendar_days#create", as: :day_block
+      end
     end
+    # «Calendario» in the nav: pick a client to open their calendar
+    get "calendar", to: "calendars#index", as: :calendar
     get "settings", to: "settings#show", as: :settings
     resources :memberships, only: %i[update destroy]
     resources :invitations, only: %i[create destroy]
@@ -99,7 +126,7 @@ Rails.application.routes.draw do
     end
     # Sections not built yet: a «Próximamente» page each
     get ":section", to: "coming_soon#show", as: :coming_soon,
-                    constraints: { section: /calendar|messages|ai/ }
+                    constraints: { section: /messages|ai/ }
   end
 
   # API pública de la app (contrato en docs/03-api). Versionada bajo /v1.

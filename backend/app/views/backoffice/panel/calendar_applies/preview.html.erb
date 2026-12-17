@@ -1,0 +1,15 @@
+<%# Dry-run preview of applying a block (in the calendar dialog). %>
+<% scope = "backoffice.panel.calendar.preview" %>
+<% content_for :title, t("#{scope}.titles.apply", block: @block.name) %>
+<% until_on = @form.until_on %>
+<% subtitle = if until_on
+     t("#{scope}.subtitles.apply_until", from: panel_calendar_full_date(@form.starts_on.to_date), until: panel_calendar_full_date(until_on.to_date))
+   else
+     t("#{scope}.subtitles.apply_once", from: panel_calendar_full_date(@form.starts_on.to_date))
+   end %>
+<%= turbo_frame_tag Backoffice::Panel::CalendarOperationFlow::DIALOG_FRAME do %>
+  <%= render "backoffice/panel/client_calendars/preview",
+        report: @report, title: t("#{scope}.titles.apply", block: @block.name), subtitle: subtitle, mode: @form.mode,
+        url: apply_backoffice_panel_client_calendar_path(coach_client), fields: @form.to_params,
+        back_url: new_apply_backoffice_panel_client_calendar_path(coach_client, calendar_path_params.merge(@form.to_params)) %>
+<% end %>

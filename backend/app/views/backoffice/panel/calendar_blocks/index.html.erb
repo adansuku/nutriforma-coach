@@ -1,0 +1,5 @@
+<%# The side panel's list (Turbo Frame `calendar_blocks`): search / kind. %>
+<% content_for :title, t("backoffice.panel.calendar.blocks_panel.title") %>
+<%= turbo_frame_tag "calendar_blocks", class: "clients-frame block" do %>
+  <%= render "backoffice/panel/client_calendars/blocks_list", blocks: @side_blocks, query: @side_query %>
+<% end %>

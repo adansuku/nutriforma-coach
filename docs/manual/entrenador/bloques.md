@@ -16,8 +16,8 @@ Las semanas y los programas **apuntan** a sus sesiones, no las copian: si
 cambias «Fuerza A», cambian todas las semanas y programas que la usan. Así no
 repites nunca un ejercicio.
 
-> Por ahora los bloques se preparan aquí. Aplicarlos al calendario de un
-> cliente llegará con el calendario del panel.
+> Los bloques se preparan aquí y se aplican desde el calendario de cada
+> cliente. Ver [Calendario](calendario.md).
 
 ## La lista de bloques
 

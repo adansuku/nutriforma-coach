@@ -28,13 +28,13 @@ Las secciones que aún no están listas salen en el menú con la etiqueta
 5. [Ajustes de la organización: miembros e invitaciones](ajustes.md)
 6. [Tu biblioteca de ejercicios y recetas: buscar, filtrar y crear los tuyos](biblioteca.md)
 7. [Bloques: entreno y dieta reutilizables (sesiones, semanas, programas, comidas y días)](bloques.md)
+8. [Calendario: planificar a un cliente con tus bloques](calendario.md)
 
 ## Lo que viene
 
 | Capítulo | Qué explicará |
 |---|---|
 | Alimentos propios | Crear tus propios alimentos en la biblioteca para usarlos en tus recetas. |
-| Cómo planificar 4 semanas con bloques | Aplicar bloques al calendario del cliente en un gesto, duplicar semanas y deshacer. |
 | Planificar la dieta | Montar los días de comidas viendo calorías y macros frente al objetivo del cliente. |
 | Generar con IA | Crear ejercicios, recetas, sesiones o programas desde una descripción, siempre como borrador que tú revisas. |
 | Estilo de las imágenes | Elegir el estilo con el que se generan las fotos de recetas y ejercicios. |

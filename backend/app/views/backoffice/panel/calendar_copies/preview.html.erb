@@ -1,0 +1,12 @@
+<%# Dry-run preview of copying a week (in the calendar dialog). %>
+<% scope = "backoffice.panel.calendar.preview" %>
+<% content_for :title, t("#{scope}.titles.copy") %>
+<% short = t("backoffice.panel.calendar.formats.short_date") %>
+<% targets = @form.targets.map { |date| l(Date.iso8601(date), format: short) }.to_sentence %>
+<% subtitle = t("#{scope}.subtitles.copy", from: l(Date.iso8601(@form.from), format: short), to: l(Date.iso8601(@form.to), format: short), targets: targets) %>
+<%= turbo_frame_tag Backoffice::Panel::CalendarOperationFlow::DIALOG_FRAME do %>
+  <%= render "backoffice/panel/client_calendars/preview",
+        report: @report, title: t("#{scope}.titles.copy"), subtitle: subtitle, mode: @form.mode,
+        url: copy_backoffice_panel_client_calendar_path(coach_client), fields: @form.to_params,
+        back_url: new_copy_backoffice_panel_client_calendar_path(coach_client, calendar_path_params.merge(@form.to_params)) %>
+<% end %>

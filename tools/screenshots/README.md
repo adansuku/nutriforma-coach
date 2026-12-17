@@ -99,6 +99,15 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      organización (la ficha enseña los 20 últimos). Es el registro de
      auditoría: el seed no los borra.
 
+   - Calendario del cliente (NUTRI-053): las capturas `entrenador-calendario-*`
+     aplican «Bloque 4 semanas» a Javier Torres desde la web (clicks «Ver vista
+     previa» y «Confirmar»), así que crean planes suyos. Para que **Hoy** siga
+     mostrando «Tu entrenador prepara tu plan», cada ejecución del seed
+     deshace por la API todas las operaciones del calendario de Javier (borra
+     los planes que quedan vacíos). `{thisMonday}` es el lunes de la semana
+     actual. Las que escriben van después de «vacío» y antes de «sesión» y «mes»,
+     que necesitan esos datos: no se puede capturar «sesión» con `--only` sola.
+
    Guarda en `.state.json` los ids que usan las rutas dinámicas.
 5. `capture.mjs` entra con cada cuenta (por la pantalla de login real) y
    captura cada pantalla en escritorio (1440×900) y móvil (390×844, DPR 2), con
@@ -127,7 +136,7 @@ Añade una entrada a `screens.json`:
 |---|---|
 | `name` | kebab-case, único. La imagen se llama `<name>-<viewport>.png` |
 | `app` | `client` (web de Expo) o `staff` (web `/admin`: panel del staff y panel del entrenador, NUTRI-073) |
-| `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}`, `{clientInvitationCode}`, `{coachedClientLinkId}` (vínculo de Javier Torres), `{invitedClientLinkId}` (invitación a Laura Martín), `{memberInvitationToken}` (invitación de miembro sin cuenta), `{accountInvitationToken}` (invitación de miembro con cuenta), `{sessionBlockId}` («Fuerza A»), `{weekBlockId}` («Semana base»), `{programBlockId}` («Bloque 4 semanas»), `{ownRecipeId}` (receta propia), `{globalRecipeId}` (receta de Nutriforma), `{mealBlockId}` («Desayuno de tirada larga»), `{dayBlockId}` («Día de entreno») y `{nutritionWeekBlockId}` («Semana de dieta base») de `.state.json` |
+| `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}`, `{clientInvitationCode}`, `{coachedClientLinkId}` (vínculo de Javier Torres), `{thisMonday}` (lunes de esta semana, `YYYY-MM-DD`), `{invitedClientLinkId}` (invitación a Laura Martín), `{memberInvitationToken}` (invitación de miembro sin cuenta), `{accountInvitationToken}` (invitación de miembro con cuenta), `{sessionBlockId}` («Fuerza A»), `{weekBlockId}` («Semana base»), `{programBlockId}` («Bloque 4 semanas»), `{ownRecipeId}` (receta propia), `{globalRecipeId}` (receta de Nutriforma), `{mealBlockId}` («Desayuno de tirada larga»), `{dayBlockId}` («Día de entreno») y `{nutritionWeekBlockId}` («Semana de dieta base») de `.state.json` |
 | `account` | `client`: `athlete` (por defecto), `newcomer`, `coached` (cliente con entrenador) o `anonymous`. `staff`: `admin` (por defecto), `coach` (Marta Vidal, propietaria: entra al panel del entrenador `/admin/panel`), `assistant` (Diego Santos, asistente de la misma organización) o `anonymous`. Todas entran por el formulario real de `/admin/sign_in` |
 | `viewports` | `["desktop", "mobile"]` por defecto |
 | `clicks` | textos que se pulsan en orden antes de capturar, con coincidencia exacta, para llegar a un paso interior (opcional). Solo cuenta el primero **visible** (en `/admin` el menú sale dos veces: la barra lateral y el menú del móvil, oculto). Ej.: `["Siguiente", "Alta", "Siguiente"]`. Para un botón solo con icono, `{ "label": "Abrir menú" }` lo busca por su nombre accesible (`aria-label`) |

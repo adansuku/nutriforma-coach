@@ -11,7 +11,7 @@ RSpec.describe "Coach panel «Próximamente» pages", type: :request do
     sign_in_coach(coach)
   end
 
-  %w[calendar messages ai].each do |section|
+  %w[messages ai].each do |section|
     it "renders the #{section} page" do
       get "/admin/panel/#{section}"
 
@@ -23,6 +23,15 @@ RSpec.describe "Coach panel «Próximamente» pages", type: :request do
       current = Nokogiri::HTML(response.body).css("a[aria-current='page']").map { |a| a["href"] }.uniq
       expect(current).to eq([ "/admin/panel/#{section}" ])
     end
+  end
+
+  # Built in NUTRI-053: /calendar is the client chooser, not a «Próximamente» page.
+  it "serves /calendar as the calendar's client chooser" do
+    get "/admin/panel/calendar"
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(I18n.t("backoffice.panel.calendar.chooser.subtitle", organization: Organization.last.name))
+    expect(response.body).not_to include(I18n.t("backoffice.panel.nav.coming_soon_label", section: I18n.t("backoffice.panel.nav.calendar")))
   end
 
   # Built in NUTRI-051: the old section URL of the library redirects to it.

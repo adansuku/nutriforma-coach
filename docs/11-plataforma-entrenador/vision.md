@@ -259,8 +259,9 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     desactiva), en copia por defecto o en el propio bloque.
   - «Añadir comida guardada» **copia** las recetas de la comida en la franja
     (no la referencia); en la semana, marcar un día ocupado lo sustituye.
-  Pendiente: favoritos sobre bloques y aplicar bloques desde el calendario del
-  panel (NUTRI-053).
+  Pendiente: favoritos sobre bloques.
+  Hecho en NUTRI-053: aplicar bloques desde el calendario del panel (ver
+  «Dónde vive cada interfaz»).
 - **Aplicar un bloque** copia su contenido al plan del cliente en fechas concretas,
   como instantánea con traza (`source_block_id`). Editar el plan del cliente no toca
   la plantilla, y editar la plantilla no cambia los planes ya asignados. Hay una
@@ -315,8 +316,12 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     (empezados primero, el más reciente; luego los próximos), porque la app
     abre el primero; los días de entreno traen `session_ids` (todas las
     sesiones del día) además de `session_id`.
-  Pendiente: la pantalla del calendario en el panel (NUTRI-053), avisar al
-  cliente de los cambios (NUTRI-029/059) y `origin: ai` (solo reservado).
+  Hecho en NUTRI-053: la pantalla del calendario en el panel `/admin/panel`
+  (semana y mes, panel de bloques, aplicar, copiar, borrador del motor, mover,
+  deshacer, historial y ediciones puntuales), solo interfaz sobre los mismos
+  servicios, sin API ni esquema nuevos.
+  Pendiente: avisar al cliente de los cambios (NUTRI-029/059) y `origin: ai`
+  (solo reservado).
 
 ## Dónde vive cada interfaz *(decisión del propietario, 2026-12-17)*
 
@@ -334,6 +339,22 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
   - **Hotwire** (Turbo Frames/Streams, Stimulus; arrastrar con SortableJS por importmap,
     siempre con alternativa con botones). Sin un segundo framework de JS. Las pantallas
     usan los service y query objects directamente, no la API por HTTP.
+  - **Hecho en NUTRI-053** (calendario del cliente en `/admin/panel/clients/:id/calendar`,
+    valores provisionales en `AUTOPILOT.md`):
+    - Arrastrar con **HTML5 nativo** (Stimulus), no SortableJS: se suelta sobre
+      celdas de día, no en una lista ordenable. Cada arrastre tiene su botón.
+    - **Aplicar, copiar y borrador del motor pasan siempre por una vista previa**
+      (`dry_run`) y solo escriben al confirmar; los alérgenos bloquean «Confirmar».
+    - **`/admin/panel/calendar` es un selector de cliente** (activos a su alcance);
+      el calendario es por cliente.
+    - **Kcal del día** calculadas en el servidor (kcal de la receta × raciones) y
+      comparadas con el `target_kcal` del plan de nutrición que cubre el día, con
+      las bandas provisionales de siempre (±5 % / ±10 %).
+    - Vínculo **invitado o archivado** → vuelve a la ficha con un aviso (la API
+      responde `422 client_not_active`).
+    - Lo **completado** se puede editar pero no borrar ni mover.
+    - **«Guardar como bloque»** crea siempre un borrador.
+    - Con `engine_plans: true` o como asistente, el calendario es de solo lectura.
   - Puntos de corte: desde 1024 px, barra lateral con textos; de 768 a 1023 px, solo
     iconos; por debajo de 768 px, barra superior con menú desplegable.
   - Tickets: NUTRI-073 (acceso, navegación, inicio, clientes y ajustes), 051–053

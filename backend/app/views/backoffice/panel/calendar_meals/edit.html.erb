@@ -1,0 +1,103 @@
+<%# Point edit of a client's meal (NUTRI-053), in the calendar dialog:
+    recipe (the current one, or one found in the organization's library),
+    servings, franja, time and notes. The recipe search is its own GET form
+    (#calendar-meal-search, after the edit form: forms can't nest; its
+    input and button join it through `form=`) and only reloads the Turbo
+    Frame `calendar_meal_recipes`. The results are radios of the edit form.
+    Delete is a form of its own that leaves the dialog. %>
+<% scope = "backoffice.panel.calendar.meal_edit" %>
+<% record = @calendar_record %>
+<% current = record.recipe %>
+<% chosen = @values[:recipe_id].to_s %>
+<% subtitle = [ panel_client_name(coach_client), (panel_calendar_full_date(calendar_item_date) if calendar_item_date) ].compact
+                 .join(t("backoffice.panel.common.separator")) %>
+<% completed = Completion.exists?(user_id: coach_client.client_id, kind: "meal", entity_id: record.id) %>
+<% content_for :title, t("#{scope}.title") %>
+<%= turbo_frame_tag Backoffice::Panel::CalendarOperationFlow::DIALOG_FRAME do %>
+  <%= render "backoffice/panel/client_calendars/dialog_header", title: t("#{scope}.title"), subtitle: subtitle %>
+
+  <%= form_with url: backoffice_panel_client_calendar_meal_path(coach_client, record), method: :patch, id: "calendar-meal-form",
+        class: "calendar-dialog-body calendar-form" do %>
+    <%= panel_calendar_hidden_fields(calendar_return_params) %>
+
+    <fieldset class="calendar-form-field">
+      <legend class="block-label mb-1.5"><%= t("#{scope}.recipe") %></legend>
+      <div class="calendar-options">
+        <%= render "backoffice/panel/calendar_meals/recipe_option", recipe: current, checked: chosen == current.id || @chosen_recipe.nil? %>
+        <% if @chosen_recipe %>
+          <%= render "backoffice/panel/calendar_meals/recipe_option", recipe: @chosen_recipe, checked: true %>
+        <% end %>
+      </div>
+      <div class="mt-2 flex items-center gap-2">
+        <label for="calendar-meal-search-input" class="sr-only"><%= t("#{scope}.search_label") %></label>
+        <input type="search" id="calendar-meal-search-input" name="q" value="<%= @query %>" form="calendar-meal-search"
+               autocomplete="off" placeholder="<%= t("#{scope}.search_placeholder") %>" class="block-input flex-1 min-w-0"
+               aria-describedby="calendar-meal-search-hint" aria-controls="calendar_meal_recipes">
+        <button type="submit" form="calendar-meal-search" class="chip border-0"><%= t("#{scope}.search_submit") %></button>
+      </div>
+      <p id="calendar-meal-search-hint" class="calendar-option-hint mt-1"><%= t("#{scope}.search_hint") %></p>
+      <%= turbo_frame_tag "calendar_meal_recipes", class: "block mt-2", aria: { live: "polite" } do %>
+        <% if @query.present? %>
+          <% if @results.empty? %>
+            <p class="calendar-option-hint" id="calendar-meal-no-results"><%= t("#{scope}.no_results", query: @query) %></p>
+          <% else %>
+            <div class="calendar-options" id="calendar-meal-results">
+              <% @results.each do |recipe| %>
+                <% next if @chosen_recipe && recipe.id == @chosen_recipe.id %>
+                <%= render "backoffice/panel/calendar_meals/recipe_option", recipe: recipe, checked: false %>
+              <% end %>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    </fieldset>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="calendar-form-field">
+        <label for="calendar-meal-servings" class="block-label"><%= t("#{scope}.servings") %></label>
+        <input type="number" id="calendar-meal-servings" name="servings" required min="0.25" step="0.25" inputmode="decimal"
+               value="<%= number_with_precision(@values[:servings], precision: 2, strip_insignificant_zeros: true) %>" class="block-input">
+      </div>
+      <div class="calendar-form-field">
+        <label for="calendar-meal-type" class="block-label"><%= t("#{scope}.type") %></label>
+        <select id="calendar-meal-type" name="type" class="block-input field-select">
+          <option value=""><%= t("#{scope}.no_type") %></option>
+          <% Meal::TYPES.each do |type| %>
+            <option value="<%= type %>" <%= "selected" if @values[:type] == type %>><%= nutrition_meal_label(type) %></option>
+          <% end %>
+        </select>
+      </div>
+      <div class="calendar-form-field">
+        <label for="calendar-meal-time" class="block-label"><%= t("#{scope}.time") %></label>
+        <input type="time" id="calendar-meal-time" name="time" value="<%= @values[:time] %>" class="block-input">
+      </div>
+    </div>
+
+    <div class="calendar-form-field">
+      <label for="calendar-meal-notes" class="block-label"><%= t("#{scope}.notes") %></label>
+      <textarea id="calendar-meal-notes" name="notes" rows="2" maxlength="1000" class="block-input resize-y"><%= @values[:notes] %></textarea>
+    </div>
+
+    <footer class="calendar-dialog-footer">
+      <% unless completed %>
+        <button type="submit" form="calendar-meal-delete" class="btn-danger mr-auto inline-flex items-center gap-1.5">
+          <%= block_icon(:trash, classes: "w-4 h-4") %> <%= t("#{scope}.delete") %>
+        </button>
+      <% end %>
+      <%= link_to t("backoffice.panel.calendar.preview.cancel"), backoffice_panel_client_calendar_path(coach_client, calendar_return_params),
+            class: "chip", data: { action: "calendar-dialog#close", turbo_frame: "_top" } %>
+      <button type="submit" class="btn-primary" data-turbo-submits-with="<%= t("backoffice.panel.blocks.editor.saving") %>"><%= t("#{scope}.submit") %></button>
+    </footer>
+  <% end %>
+
+  <%= form_with url: edit_backoffice_panel_client_calendar_meal_path(coach_client, record), method: :get, id: "calendar-meal-search",
+        class: "hidden", data: { turbo_frame: "calendar_meal_recipes" } do %>
+    <%= panel_calendar_hidden_fields(calendar_return_params) %>
+  <% end %>
+  <% unless completed %>
+    <%= form_with url: backoffice_panel_client_calendar_meal_path(coach_client, record), method: :delete, id: "calendar-meal-delete",
+          class: "hidden", data: { turbo_frame: "_top", turbo_confirm: t("#{scope}.delete_confirm", recipe: current.name) } do %>
+      <%= panel_calendar_hidden_fields(calendar_return_params) %>
+    <% end %>
+  <% end %>
+<% end %>

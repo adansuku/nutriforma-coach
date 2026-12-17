@@ -1,0 +1,18 @@
+<%# The day's kcal (server side) and, with a target, its deviation chip. %>
+<% scope = "backoffice.panel.calendar.kcal" %>
+<footer class="calendar-day-kcal mt-auto pt-2 flex flex-wrap items-center justify-between gap-1.5">
+  <span class="text-[12.5px] font-bold tabular-nums">
+    <%= nutrition_kcal(day.kcal) %>
+    <% unless day.kcal_complete %>
+      <span class="font-semibold" style="color: var(--color-draft-text)" title="<%= t("#{scope}.incomplete_hint") %>"><%= t("#{scope}.incomplete") %></span>
+    <% end %>
+  </span>
+  <% if (entry = day.deviation) %>
+    <span class="nutrition-deviation nutrition-deviation-<%= entry[:level] %> calendar-deviation"
+          title="<%= nutrition_deviation_text(:kcal, entry) %>">
+      <span class="nutrition-level" aria-hidden="true"><span class="nutrition-level-dot"></span></span>
+      <span class="sr-only"><%= t("#{scope}.deviation", level: nutrition_level_label(entry[:level]), detail: nutrition_deviation_text(:kcal, entry)) %></span>
+      <span aria-hidden="true"><%= panel_calendar_percent(entry) || nutrition_level_label(entry[:level]) %></span>
+    </span>
+  <% end %>
+</footer>

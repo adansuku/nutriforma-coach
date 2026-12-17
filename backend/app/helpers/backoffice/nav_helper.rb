@@ -30,7 +30,10 @@ module Backoffice
       open_panel: '<path d="M7 17L17 7M9 7h8v8"/>'
     }.freeze
 
-    COMING_SOON_SECTIONS = %w[calendar messages ai].freeze
+    COMING_SOON_SECTIONS = %w[messages ai].freeze
+    # «Calendario» stays active on the client chooser and on every page of a
+    # client's calendar (NUTRI-053).
+    CALENDAR_CONTROLLER = /\A(client_)?calendar/
     # «Biblioteca» stays active on each of its tabs (exercises, recipes).
     LIBRARY_CONTROLLERS = %w[library_exercises library_recipes].freeze
 
@@ -70,7 +73,8 @@ module Backoffice
       [
         nav_item(:home, backoffice_panel_root_path, t("backoffice.panel.nav.home"), controller_name == "dashboard"),
         nav_item(:clients, backoffice_panel_clients_path, t("backoffice.panel.nav.clients"), controller_name == "clients"),
-        coming_soon_item("calendar"),
+        nav_item(:calendar, backoffice_panel_calendar_path, t("backoffice.panel.nav.calendar"),
+                 CALENDAR_CONTROLLER.match?(controller_name)),
         nav_item(:library, backoffice_panel_library_exercises_path, t("backoffice.panel.nav.library"),
                  LIBRARY_CONTROLLERS.include?(controller_name)),
         nav_item(:blocks, backoffice_panel_blocks_path, t("backoffice.panel.nav.blocks"), controller_name == "blocks"),

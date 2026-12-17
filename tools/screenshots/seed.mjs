@@ -525,6 +525,32 @@ const NUTRITION_WEEK_BLOCK = {
   ],
 };
 
+// Calendar of the coached client (NUTRI-053). The captures `entrenador-calendario*`
+// apply blocks through the web panel (clicks), which creates plans for Javier
+// Torres; «Hoy» of that client must stay empty («Tu entrenador prepara tu
+// plan»). So each run starts by undoing every operation left by the last one
+// (undo also deletes the plans it created that ended up empty). Idempotent.
+async function clearCoachedCalendar(token, orgId, linkId) {
+  for (let i = 0; i < 30; i += 1) {
+    const res = await api('POST', `/organizations/${orgId}/clients/${linkId}/calendar/undo`, { token });
+    if (res.status === 422 && res.json?.code === 'nothing_to_undo') return;
+    expectOk(res, 'undo calendar operation');
+  }
+  throw new Error('Could not clear the calendar of the coached client');
+}
+
+// Monday of the ISO week of a date (local time, like the capture browser).
+function mondayOf(date) {
+  const monday = new Date(date);
+  monday.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+  return monday;
+}
+
+function isoDate(date) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
+}
+
 // Recipe library and nutrition blocks of the demo organization (NUTRI-052),
 // through the public API only (§11, §12). Idempotent like the training ones:
 // looked up by name, created only when missing.
@@ -624,6 +650,9 @@ export async function seed() {
   const { sessionBlockId, weekBlockId, programBlockId } = await ensureCoachBlocks(ownerToken, organizationId);
   const nutritionIds = await ensureCoachNutrition(ownerToken, organizationId);
 
+  console.log('Clearing the demo calendar of the coached client (NUTRI-053)');
+  await clearCoachedCalendar(ownerToken, organizationId, coachedClientLinkId);
+
   const state = {
     athleteUserId: me.id,
     trainingPlanId: training.id,
@@ -640,6 +669,7 @@ export async function seed() {
     sessionBlockId,
     weekBlockId,
     programBlockId,
+    thisMonday: isoDate(mondayOf(new Date())),
     ...nutritionIds,
   };
   await writeFile(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);

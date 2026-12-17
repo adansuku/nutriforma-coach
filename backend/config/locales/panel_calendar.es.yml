@@ -1,0 +1,379 @@
+# Coach panel: a client's calendar (NUTRI-053).
+# Backoffice::Panel::CalendarsController (client chooser),
+# ClientCalendarsController (week / month view) and the operations
+# (Calendar{Applies,Copies,EngineDrafts,Moves,Operations,Blocks}Controller).
+es:
+  backoffice:
+    panel:
+      clients:
+        show:
+          # Entry point on an active client's file
+          calendar: "Calendario"
+      calendar:
+        page_title: "Calendario de %{name} · Nutriforma"
+        eyebrow: "Calendario"
+        back_to_client: "Ficha de %{name}"
+        inactive_client: "Solo los clientes activos tienen calendario."
+        profile_chips: "Dieta y alergias del cliente"
+        allergy_prefix: "Alergia: "
+        no_profile: "Sin perfil todavía"
+        read_only: "Solo lectura"
+        aside_label: "Panel lateral del calendario"
+        today: "Hoy"
+        day_empty: "Nada planificado"
+        sessions_label: "Entrenamiento"
+        meals_label: "Comidas"
+        engine:
+          title: "El motor gestiona los planes de este cliente"
+          body: "Sus semanas se generan automáticamente a partir de su perfil y sus check-ins: aquí puedes consultarlas, pero no modificarlas."
+        empty:
+          title_week: "Semana sin planificar"
+          title_month: "Mes sin planificar"
+          body_all: "Todavía no hay sesiones ni comidas de %{name} en estas fechas."
+          body_training: "Todavía no hay sesiones de %{name} en estas fechas."
+          body_nutrition: "Todavía no hay comidas de %{name} en estas fechas."
+        # Who wrote a session (PlanOrigin)
+        origin:
+          coach: "Entrenador"
+          engine: "Motor"
+          ai: "IA"
+        session:
+          duration: "%{minutes} min"
+          exercises:
+            one: "1 ejercicio"
+            other: "%{count} ejercicios"
+          completed: "Completada por el cliente"
+        meal:
+          servings:
+            one: "%{value} ración"
+            other: "%{value} raciones"
+          completed: "Completada por el cliente"
+        kcal:
+          incomplete: "· incompleto"
+          incomplete_hint: "Alguna receta no tiene kcal: el total se queda corto."
+          deviation: "%{level}: %{detail}"
+        toolbar:
+          label: "Navegación del calendario"
+          today: "Hoy"
+          previous:
+            week: "Semana anterior"
+            month: "Mes anterior"
+          next:
+            week: "Semana siguiente"
+            month: "Mes siguiente"
+          view_label: "Vista"
+          views:
+            week: "Semana"
+            month: "Mes"
+          filter_label: "Mostrar"
+          filters:
+            all: "Todo"
+            training: "Entreno"
+            nutrition: "Dieta"
+          summary:
+            sessions:
+              zero: "Sin sesiones"
+              one: "1 sesión"
+              other: "%{count} sesiones"
+            meals:
+              zero: "Sin comidas"
+              one: "1 comida"
+              other: "%{count} comidas"
+            completed:
+              zero: "Nada completado aún"
+              one: "1 completada"
+              other: "%{count} completadas"
+        month:
+          sessions:
+            one: "1 sesión"
+            other: "%{count} sesiones"
+          meals:
+            one: "1 comida"
+            other: "%{count} comidas"
+          more: "+%{count}"
+        # Operations (T2): header actions, dialog, side panel, previews,
+        # history, item moves and flash summaries
+        actions:
+          apply: "Aplicar bloque"
+          week_menu: "Semana"
+          duplicate_week: "Duplicar semana"
+          duplicate_week_hint: "La copia en la semana siguiente"
+          copy_week: "Copiar semana a…"
+          copy_week_hint: "A las próximas semanas o a otras fechas"
+          engine_draft: "Borrador del motor"
+          engine_draft_hint: "El motor propone esta semana a partir del perfil"
+          undo: "Deshacer"
+          undo_named: "Deshacer: %{operation}"
+          undo_unavailable: "No hay nada que deshacer"
+          history: "Historial"
+          blocks: "Bloques"
+        dialog:
+          loading: "Cargando…"
+          close: "Cerrar"
+        modes:
+          replace: "Sustituir"
+          append: "Añadir detrás"
+        mode_hints:
+          replace: "Quita lo que haya en los días que reciben algo (lo completado se mantiene)"
+          append: "Mantiene lo que hay y añade el bloque detrás"
+        blocks_panel:
+          title: "Bloques guardados"
+          close: "Cerrar bloques"
+          search_label: "Buscar bloques"
+          search_placeholder: "Buscar por nombre"
+          search_submit: "Buscar"
+          kinds_label: "Tipo de bloque"
+          all: "Todos"
+          drag_hint: "Arrastra un bloque a un día o pulsa Aplicar."
+          apply: "Aplicar"
+          apply_named: "Aplicar «%{name}»"
+          draft: "Borrador"
+          empty: "Todavía no hay bloques guardados de este tipo."
+          create: "Crear un bloque"
+          no_results: "Ningún bloque coincide con «%{query}»."
+          limit: "Se muestran los %{count} primeros: afina la búsqueda."
+        apply:
+          title: "Aplicar un bloque"
+          block_label: "Bloque"
+          block_prompt: "Elige un bloque"
+          starts_on: "Empieza el"
+          range_label: "Cuánto"
+          ranges:
+            once: "Solo este día"
+            week: "Toda la semana"
+            until: "Hasta…"
+          range_hints:
+            once: "Una vez desde esa fecha (un bloque de varios días ocupa los suyos)"
+            week: "Se repite hasta el domingo de esa semana"
+            until: "Se repite hasta la fecha que elijas"
+          until_label: "Hasta el"
+          weekdays_label: "Solo estos días"
+          weekdays_hint: "Opcional: sin marcar ninguno, todos los días."
+          mode_label: "Si ya hay algo"
+          meal_type_label: "Tipo de comida"
+          meal_type_blank: "El de cada receta del bloque"
+          no_blocks:
+            title: "Todavía no tienes bloques guardados"
+            body: "Crea sesiones, semanas o programas de entreno y comidas, días o semanas de dieta para aplicarlos aquí de una vez."
+            cta: "Ir a Bloques"
+        copy:
+          title: "Copiar semana"
+          source: "Semana de origen: %{range}"
+          targets_label: "A dónde"
+          next_weeks: "Las próximas"
+          weeks_label: "Número de semanas"
+          weeks_hint: "semanas (máx. %{max})"
+          on_dates: "En estas fechas"
+          on_dates_hint: "Cada fecha es el primer día de una copia"
+          date_label: "Fecha de inicio %{number}"
+          scope_label: "Qué copiar"
+          mode_hints:
+            replace: "Vacía los días de destino antes de copiar (lo completado se mantiene)"
+            append: "Mantiene lo que hay y añade la copia detrás"
+        preview:
+          submit: "Ver vista previa"
+          cancel: "Cancelar"
+          close: "Cerrar"
+          back: "Volver"
+          confirm: "Confirmar"
+          titles:
+            apply: "Vista previa: «%{block}»"
+            copy: "Vista previa de la copia"
+            engine_draft: "Borrador del motor"
+          subtitles:
+            apply_once: "Una vez desde el %{from}"
+            apply_until: "Del %{from} al %{until}"
+            copy: "Del %{from} al %{to} → %{targets}"
+            engine_draft: "Semana del %{from} · %{kind}"
+          counts_title: "Se va a crear"
+          counts:
+            sessions:
+              one: "sesión"
+              other: "sesiones"
+            meals:
+              one: "comida"
+              other: "comidas"
+            plans_created:
+              one: "plan semanal nuevo"
+              other: "planes semanales nuevos"
+          conflicts_title: "Lo que ya hay en esas fechas"
+          conflicts_hint:
+            replace: "Se sustituye por lo nuevo, salvo lo que el cliente ya completó."
+            append: "Se mantiene y lo nuevo se añade detrás."
+          no_conflicts: "Sin conflictos: esas fechas están libres."
+          states:
+            replaced: "Se sustituye"
+            stays: "Se mantiene"
+            kept_completed: "Completado · se mantiene"
+          meal_item: "%{type}: %{recipe}"
+          warnings_title: "Avisos"
+          blocked_title: "No se puede aplicar a este cliente"
+          blocked_hint: "Cambia la receta en el bloque o elige otro bloque: no se puede confirmar."
+        summary:
+          sessions:
+            one: "1 sesión"
+            other: "%{count} sesiones"
+          meals:
+            one: "1 comida"
+            other: "%{count} comidas"
+          plans_created:
+            one: "1 plan semanal nuevo"
+            other: "%{count} planes semanales nuevos"
+          sessions_removed:
+            one: "1 sesión sustituida"
+            other: "%{count} sesiones sustituidas"
+          meals_removed:
+            one: "1 comida sustituida"
+            other: "%{count} comidas sustituidas"
+          kept:
+            one: "se mantiene 1 elemento completado por el cliente"
+            other: "se mantienen %{count} elementos completados por el cliente"
+          nothing: "sin cambios"
+        undo_summary:
+          deleted:
+            one: "1 elemento borrado"
+            other: "%{count} elementos borrados"
+          restored:
+            one: "1 elemento restaurado"
+            other: "%{count} elementos restaurados"
+          moved_back:
+            one: "1 elemento devuelto a su sitio"
+            other: "%{count} elementos devueltos a su sitio"
+          not_restored:
+            one: "1 elemento no se pudo restaurar"
+            other: "%{count} elementos no se pudieron restaurar"
+        flash:
+          applied: "«%{block}» aplicado: %{summary}."
+          copied: "Semana copiada: %{summary}."
+          engine_drafted: "Borrador del motor escrito: %{summary}."
+          reapplied: "«%{block}» reaplicado: %{summary}."
+          moved: "Movido al %{date}."
+          reordered: "Orden del día actualizado."
+          session_saved: "Sesión «%{name}» guardada."
+          session_deleted: "Sesión «%{name}» borrada."
+          meal_saved: "Comida guardada: %{recipe}."
+          meal_deleted: "Comida «%{recipe}» borrada."
+          block_saved: "Bloque «%{name}» guardado como borrador en tu biblioteca."
+          undone: "%{kind} deshecho: %{summary}."
+          undo: "Deshacer"
+        history:
+          title: "Historial"
+          subtitle: "Las últimas %{count} operaciones, la más reciente primero."
+          empty: "Todavía no hay operaciones en este calendario."
+          kinds:
+            apply: "Bloque aplicado"
+            copy: "Copia"
+            move: "Movimiento"
+            reapply: "Bloque reaplicado"
+            engine_draft: "Borrador del motor"
+          with_block: "%{kind} · %{block}"
+          moved:
+            one: "1 elemento movido"
+            other: "%{count} elementos movidos"
+          by: "%{name} · %{time}"
+          support_author: "Soporte de Nutriforma"
+          undone: "Deshecha"
+          reapply: "Reaplicar"
+          reapply_named: "Reaplicar %{operation}"
+          reapply_hint: "Reaplicar vuelve a poner el contenido actual del bloque en las mismas fechas."
+        item:
+          move_up: "Subir"
+          move_up_named: "Subir «%{name}»"
+          move_down: "Bajar"
+          move_down_named: "Bajar «%{name}»"
+          move_to: "Mover a…"
+          move_to_named: "Mover «%{name}» a otra fecha"
+          move_date_named: "Nueva fecha de «%{name}»"
+          move_submit: "Mover"
+          edit: "Editar"
+          edit_named: "Editar «%{name}»"
+        # Engine session types without a sport label (sports.session_types)
+        session_types:
+          mixed: "Mixta"
+          rest: "Descanso"
+        # Point edit of a session (its own page)
+        session_edit:
+          page_title: "Editar «%{name}» · Nutriforma"
+          back: "Calendario de %{name}"
+          eyebrow: "Sesión del calendario"
+          details: "Datos de la sesión"
+          name: "Nombre"
+          duration: "Duración (min)"
+          notes: "Notas para el cliente"
+          notes_placeholder: "Calentamiento, objetivo del día, cómo debe sentirse…"
+          more: "Más acciones"
+          save_block:
+            title: "Guardar como bloque"
+            hint: "Copia la sesión tal como está guardada a tu biblioteca, como borrador, para reutilizarla con otros clientes."
+            name: "Nombre del bloque"
+            submit: "Guardar como bloque"
+          delete:
+            title: "Borrar sesión"
+            hint: "Se quita del calendario del cliente. No se puede deshacer."
+            completed: "El cliente ya la ha completado: forma parte de su historial y no se puede borrar."
+            confirm: "¿Borrar «%{name}» del calendario? No se puede deshacer."
+            submit: "Borrar sesión"
+        # Point edit of a meal (dialog)
+        meal_edit:
+          title: "Editar comida"
+          recipe: "Receta"
+          search_label: "Buscar otra receta"
+          search_placeholder: "Buscar otra receta en la biblioteca"
+          search_submit: "Buscar"
+          search_hint: "Elige una de los resultados para cambiarla. Se avisa si no encaja con la dieta del cliente."
+          no_results: "Ninguna receta coincide con «%{query}»."
+          servings: "Raciones"
+          type: "Franja"
+          no_type: "Sin franja"
+          time: "Hora"
+          notes: "Notas"
+          submit: "Guardar"
+          delete: "Borrar"
+          delete_confirm: "¿Borrar «%{recipe}» del calendario? No se puede deshacer."
+        # «Guardar día como bloque» (dialog)
+        day_block:
+          open: "Guardar día como bloque"
+          open_named: "Guardar las comidas del %{date} como bloque"
+          title: "Guardar día como bloque"
+          hint:
+            one: "Se guarda 1 comida de este día como un día de nutrición en tu biblioteca, como borrador."
+            other: "Se guardan las %{count} comidas de este día como un día de nutrición en tu biblioteca, como borrador."
+          empty: "Este día no tiene comidas que guardar."
+          name: "Nombre del bloque"
+          submit: "Guardar bloque"
+          default_name: "%{client} · %{date}"
+        # strftime patterns, localized by I18n.l (%a, %A, %b, %B)
+        formats:
+          range: "%{from} – %{to}"
+          month: "%B de %Y"
+          short_date: "%-d %b"
+          timestamp: "%-d %b, %H:%M"
+          full_date: "%A, %-d de %B de %Y"
+          week:
+            same_month:
+              from: "%-d"
+              to: "%-d de %B de %Y"
+            same_year:
+              from: "%-d de %B"
+              to: "%-d de %B de %Y"
+            other:
+              from: "%-d de %B de %Y"
+              to: "%-d de %B de %Y"
+        # «Calendario» in the nav: pick a client
+        chooser:
+          page_title: "Calendario · Nutriforma"
+          title: "Calendario"
+          subtitle: "Elige un cliente de %{organization} para ver y planificar su semana."
+          search_label: "Buscar clientes"
+          search_placeholder: "Buscar por nombre o email"
+          search_submit: "Buscar"
+          count:
+            one: "1 cliente activo"
+            other: "%{count} clientes activos"
+          no_results: "Ningún cliente activo coincide con «%{query}»."
+          open: "Abrir calendario"
+          engine_tag: "Planes del motor"
+          empty:
+            title: "Aún no tienes clientes activos"
+            body: "Invita a tu primer cliente: cuando acepte la invitación, podrás planificar aquí sus entrenos y su dieta."
+            body_assigned: "Cuando el equipo te asigne clientes, aparecerán aquí."

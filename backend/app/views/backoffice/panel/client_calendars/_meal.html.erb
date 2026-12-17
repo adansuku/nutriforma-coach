@@ -1,0 +1,25 @@
+<%# A meal card: time, type, recipe, servings and kcal. Same hooks as a
+    session card (dom_id, data-item-*). %>
+<% scope = "backoffice.panel.calendar.meal" %>
+<% meal = item.record %>
+<% recipe = meal.recipe %>
+<%= tag.li id: dom_id(meal), class: ["calendar-item calendar-item-meal", ("calendar-item-done" if item.completed)],
+           data: panel_calendar_item_data("meal", item, date),
+           draggable: (calendar_writable? && !item.completed) || nil do %>
+  <div class="flex items-center gap-1.5">
+    <%= render "backoffice/panel/shared/library_thumb", name: recipe.name, image_url: recipe.image_url, size: 26 %>
+    <p class="min-w-0 flex-1 flex flex-wrap gap-x-1.5 text-[11px] font-bold uppercase tracking-wide leading-tight" style="color: var(--color-ink-muted)">
+      <% if item.time %><time class="tabular-nums"><%= item.time %></time><% end %>
+      <% if meal.type %><span><%= nutrition_meal_label(meal.type) %></span><% end %>
+    </p>
+    <%= render "backoffice/panel/client_calendars/done", completed: item.completed, label: t("#{scope}.completed") %>
+  </div>
+  <p class="mt-1 font-semibold text-[13.5px] leading-snug [overflow-wrap:anywhere]"><%= recipe.name %></p>
+  <p class="text-[12px] leading-snug mt-0.5 tabular-nums" style="color: var(--color-ink-muted)">
+    <%= [panel_calendar_servings(meal.servings), (nutrition_kcal(item.kcal) if item.kcal)].compact.join(t("backoffice.panel.common.separator")) %>
+  </p>
+  <% if calendar_writable? && !item.completed %>
+    <%= render "backoffice/panel/client_calendars/item_actions", type: "meal", record: meal, date: date,
+          label: recipe.name, position: nil, last: nil %>
+  <% end %>
+<% end %>

@@ -1,11 +1,13 @@
 <%# Picker panel of an editor: a search box (no `name`: never submitted with
     the block) that reloads the results Turbo Frame, plus the week's day
     chips or the program's «Repetir ×N». Enter adds the first result, Esc
-    closes it. Results come from BlockPickersController. %>
+    closes it. Results come from BlockPickersController. The exercise
+    picker filters by the local `sport` (default: the block's), so a
+    client session's editor (NUTRI-053) reuses it. %>
 <% scope = "backoffice.panel.blocks.picker" %>
 <% mode = local_assigns[:mode] %>
 <% exercises = mode == "exercises" %>
-<% sport = exercises ? @block.sport.presence : nil %>
+<% sport = exercises ? local_assigns.fetch(:sport) { @block.sport }.presence : nil %>
 <% query = exercises ? { sport: sport, only_sport: (sport ? 1 : nil) } : { parent_kind: mode, exclude_id: @block.id } %>
 <% src = "#{picker_url}?#{query.compact.to_query}" %>
 <aside id="block-picker" class="block-picker panel-card !p-4 md:!p-5 <%= local_assigns[:classes] %>"

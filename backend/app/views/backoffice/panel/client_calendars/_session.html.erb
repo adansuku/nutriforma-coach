@@ -1,0 +1,25 @@
+<%# A session card. Stable hooks for drag and drop / edits: dom_id and the
+    data-item-* attributes (type, id, date, completed). Stacked rows so the
+    name keeps the card's whole width in a narrow day column. %>
+<% scope = "backoffice.panel.calendar.session" %>
+<% session = item.record %>
+<% meta = [panel_sport(session.sport),
+           (t("#{scope}.duration", minutes: session.duration_minutes) if session.duration_minutes),
+           (t("#{scope}.exercises", count: item.exercise_count) if item.exercise_count.positive?)].compact %>
+<%= tag.li id: dom_id(session), class: ["calendar-item calendar-item-session", ("calendar-item-done" if item.completed)],
+           data: panel_calendar_item_data("session", item, date),
+           draggable: (calendar_writable? && !item.completed) || nil do %>
+  <div class="flex items-center gap-1.5">
+    <span class="calendar-item-icon" aria-hidden="true"><%= nav_icon(:exercises, classes: "w-[13px] h-[13px]") %></span>
+    <span class="calendar-origin calendar-origin-<%= session.origin %> min-w-0 truncate"><%= t("backoffice.panel.calendar.origin.#{session.origin}", default: session.origin.to_s) %></span>
+    <%= render "backoffice/panel/client_calendars/done", completed: item.completed, label: t("#{scope}.completed") %>
+  </div>
+  <p class="mt-1 font-semibold text-[13.5px] leading-snug [overflow-wrap:anywhere]"><%= panel_session_label(session) %></p>
+  <% if meta.any? %>
+    <p class="text-[12px] leading-snug mt-0.5" style="color: var(--color-ink-muted)"><%= meta.join(t("backoffice.panel.common.separator")) %></p>
+  <% end %>
+  <% if calendar_writable? && !item.completed %>
+    <%= render "backoffice/panel/client_calendars/item_actions", type: "session", record: session, date: date,
+          label: panel_session_label(session), position: local_assigns[:position], last: local_assigns[:last] %>
+  <% end %>
+<% end %>
