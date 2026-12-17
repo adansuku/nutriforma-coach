@@ -37,9 +37,10 @@ RSpec.describe "Coach panel base", type: :request do
     before do
       stub_const("Backoffice::Panel::ForbiddenProbeController", controller_class)
       # Append a route to the app's routes (the layout needs the real helpers).
+      # Outside /admin, whose catch-all is declared earlier and would win.
       Rails.application.routes.disable_clear_and_finalize = true
       Rails.application.routes.draw do
-        get "admin/panel/forbidden-probe", to: "backoffice/panel/forbidden_probe#show"
+        get "panel-forbidden-probe", to: "backoffice/panel/forbidden_probe#show"
       end
     end
 
@@ -53,7 +54,7 @@ RSpec.describe "Coach panel base", type: :request do
       create(:membership, :assistant, organization: organization, user: user)
       sign_in_coach(user)
 
-      get "/admin/panel/forbidden-probe"
+      get "/panel-forbidden-probe"
 
       expect(response).to have_http_status(:forbidden)
       expect(response.body).to include(I18n.t("backoffice.panel.forbidden.title"), "Club Norte")

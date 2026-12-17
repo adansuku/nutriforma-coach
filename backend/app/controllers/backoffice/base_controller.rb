@@ -6,6 +6,7 @@ module Backoffice
   # Namespaced Backoffice (not Admin) to avoid clashing with the Admin model.
   class BaseController < WebController
     include Pundit::Authorization
+    include Backoffice::NotFoundPage
 
     layout "backoffice"
     before_action :require_admin!

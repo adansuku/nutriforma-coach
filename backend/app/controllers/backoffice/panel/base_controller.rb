@@ -16,6 +16,7 @@ module Backoffice
     class BaseController < WebController
       include Pundit::Authorization
       include SupportMode
+      include Backoffice::NotFoundPage
 
       SESSION_ORGANIZATION_KEY = :panel_organization_id
 

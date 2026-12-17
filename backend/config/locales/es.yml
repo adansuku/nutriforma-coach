@@ -410,6 +410,11 @@ es:
     viability:
       insufficient_time: "El plazo hasta tu fecha objetivo es más corto de lo recomendado para este tipo de prueba: te preparamos para terminarla, no para tu mejor marca. Si quieres buscar tu mejor rendimiento, valora mover la fecha o elegir una prueba intermedia."
   backoffice:
+    not_found:
+      page_title: "Página no encontrada · Nutriforma"
+      title: "No encontramos esta página"
+      body: "Puede que el enlace sea antiguo, que se haya movido o que no tengas acceso."
+      back: "Volver al inicio"
     # Logged-out admin screens: layout of sign in / password reset (NUTRI-069)
     auth:
       brand: "Nutriforma"
