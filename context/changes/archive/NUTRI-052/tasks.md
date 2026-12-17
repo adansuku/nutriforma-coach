@@ -24,4 +24,4 @@ Orchestrator lays the routes. Then two parallel tracks: backend domain (target c
 - [x] T4 Nutrition block editors: list tabs Entreno/Dieta, meal/day/week editors, recipe & saved-block pickers, live preview endpoint, target + deviation, scale action, request specs incl. acceptance criterion (ui-engineer)
 - [x] T5 Test audit + gates (test-engineer)
 - [x] T6 Docs: manual chapters + screenshots, vision, API contract §11/§12, schema doc (docs-writer)
-- [ ] T7 Review + wrap (orchestrator)
+- [x] T7 Review + wrap (orchestrator)
