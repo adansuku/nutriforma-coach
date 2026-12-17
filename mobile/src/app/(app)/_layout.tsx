@@ -15,8 +15,14 @@ export default function AppLayout() {
 
   // The custom tab bar draws the icon + label pair, the active pill and the
   // "Hoy" label; these titles are what navigation/analytics see.
+  // `history`: back (header arrow, Android button and gesture) returns to the
+  // previous screen instead of the first tab (NUTRI-105).
   return (
-    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
+    <Tabs
+      backBehavior="history"
+      tabBar={(props) => <TabBar {...props} />}
+      screenOptions={{ headerShown: false }}
+    >
       <Tabs.Screen name="plan" options={{ title: 'Hoy' }} />
       <Tabs.Screen name="checkin" options={{ title: 'Check-in' }} />
       <Tabs.Screen name="progress" options={{ title: 'Progreso' }} />

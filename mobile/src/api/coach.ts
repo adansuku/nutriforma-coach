@@ -32,7 +32,12 @@ export type InvitationPreview = {
   email: string | null; // set when the invitation is restricted to one email
   status: InvitationStatus;
   expires_at: string | null;
+  // Set when the signed-in viewer cannot accept it: they sent it ('own') or
+  // belong to the inviting organization ('member'). Null when logged out.
+  viewer_relation: ViewerRelation | null;
 };
+
+export type ViewerRelation = 'own' | 'member';
 
 export async function getCoach(): Promise<CoachStatus> {
   const res = await request<Partial<CoachStatus>>('/coach');
@@ -43,9 +48,10 @@ export async function unlinkCoach(): Promise<void> {
   return request<void>('/coach', { method: 'DELETE' });
 }
 
-// Public endpoint: works logged out, so it does not need the JWT.
+// Public endpoint: works logged out. The JWT is sent when there is one so the
+// backend can tell the viewer's own invitation apart (`viewer_relation`).
 export async function previewClientInvitation(code: string): Promise<InvitationPreview> {
-  return request<InvitationPreview>(`/client-invitations/${encodeURIComponent(code)}`, { auth: false });
+  return request<InvitationPreview>(`/client-invitations/${encodeURIComponent(code)}`);
 }
 
 export async function acceptClientInvitation(code: string): Promise<CoachLink> {

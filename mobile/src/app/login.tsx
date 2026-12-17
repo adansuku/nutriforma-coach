@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/auth/context';
 import { Button } from '@/components/ui/button';
@@ -26,7 +26,14 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const emailRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
+  // A ref, not `loading`: two Enter presses can land before the re-render.
+  const inFlight = useRef(false);
+
   const submit = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setError(null);
     setLoading(true);
     try {
@@ -46,6 +53,7 @@ export default function Login() {
     } catch (e) {
       setError(e instanceof ApiError ? e.message : t('login.connectionError'));
     } finally {
+      inFlight.current = false;
       setLoading(false);
     }
   };
@@ -73,10 +81,10 @@ export default function Login() {
             </View>
           ) : null}
           {mode === 'register' && (
-            <Field label={t('login.name')} value={name} onChangeText={setName} autoCapitalize="words" placeholder={t('login.namePlaceholder')} />
+            <Field label={t('login.name')} value={name} onChangeText={setName} autoCapitalize="words" placeholder={t('login.namePlaceholder')} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => emailRef.current?.focus()} />
           )}
-          <Field label={t('login.email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder={t('login.emailPlaceholder')} />
-          <Field label={t('login.password')} value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••••" />
+          <Field label={t('login.email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder={t('login.emailPlaceholder')} ref={emailRef} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} />
+          <Field label={t('login.password')} value={password} onChangeText={setPassword} secureTextEntry ref={passwordRef} returnKeyType="go" onSubmitEditing={submit} />
 
           {error && <Text style={styles.error}>{error}</Text>}
 

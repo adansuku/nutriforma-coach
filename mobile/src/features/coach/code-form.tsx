@@ -60,6 +60,7 @@ export function CodeForm({ userEmail, accept, acceptingCode, errorFor }: Props) 
           organizationName={preview.organization_name}
           email={preview.email}
           status={preview.status}
+          viewerRelation={preview.viewer_relation}
           expiresAt={preview.expires_at}
           userEmail={userEmail}
           onAccept={() => accept(preview.code)}

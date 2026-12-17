@@ -10,6 +10,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { AuthProvider } from '@/auth/context';
+import { PageTitle } from '@/components/page-title';
 
 // Fonts are loaded at runtime (works in Expo Go and on web); the expo-font
 // config plugin would need a prebuild. Keep the splash up until they are
@@ -34,23 +35,26 @@ export default function RootLayout() {
     }
   }, [fontsLoaded, fontError]);
 
-  if (!fontsLoaded && !fontError) {
-    return null;
-  }
-
+  // PageTitle stays outside the font gate: the static web export renders with the
+  // fonts still pending and its HTML must already carry the title.
   return (
-    <AuthProvider>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="welcome" />
-        <Stack.Screen name="login" />
-        <Stack.Screen name="onboarding" />
-        {/* Client invitation deep link (nutriforma://join/<code>, web /join/<code>).
-            Public on purpose: it must work logged out. */}
-        <Stack.Screen name="join/[code]" />
-        <Stack.Screen name="(app)" />
-        {/* Coach accounts (NUTRI-074): the app is athlete-only, this points to the web /admin. */}
-        <Stack.Screen name="coach-web" />
-      </Stack>
-    </AuthProvider>
+    <>
+      <PageTitle />
+      {fontsLoaded || fontError ? (
+        <AuthProvider>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="welcome" />
+            <Stack.Screen name="login" />
+            <Stack.Screen name="onboarding" />
+            {/* Client invitation deep link (nutriforma://join/<code>, web /join/<code>).
+                Public on purpose: it must work logged out. */}
+            <Stack.Screen name="join/[code]" />
+            <Stack.Screen name="(app)" />
+            {/* Coach accounts (NUTRI-074): the app is athlete-only, this points to the web /admin. */}
+            <Stack.Screen name="coach-web" />
+          </Stack>
+        </AuthProvider>
+      ) : null}
+    </>
   );
 }

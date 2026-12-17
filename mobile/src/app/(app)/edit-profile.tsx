@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { ApiError } from '@/api/client';
@@ -9,11 +8,12 @@ import { ALLERGIES, DIET_PREFS, knownValues } from '@/constants/profile-options'
 import { Brand, Type } from '@/constants/theme';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { useGoBack } from '@/hooks/use-go-back';
 
 // Edit the existing profile from the Profile tab. Reuses the onboarding wizard
 // prefilled with current values; saves via PUT.
 export default function EditProfile() {
-  const router = useRouter();
+  const goBack = useGoBack();
   const c = useColors();
   const { refreshProfile } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -29,7 +29,7 @@ export default function EditProfile() {
     try {
       await updateProfile(data);
       await refreshProfile();
-      router.back();
+      goBack();
     } catch (e) {
       // A 422 carries the backend's translated reason (e.g. an unknown diet value).
       setError(e instanceof ApiError && e.status === 422 ? e.message : t('profile.editSaveError'));

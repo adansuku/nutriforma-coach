@@ -144,7 +144,7 @@ export default function NutritionDetail() {
 
   return (
     <View style={[styles.screen, { backgroundColor: c.background }]}>
-      <ScreenHeader title={t('nutrition.title')} />
+      <ScreenHeader title={t('nutrition.title')} fallback="/(app)/plan" />
       {plan === undefined ? (
         <View style={styles.center}>
           <ActivityIndicator color={c.green} />

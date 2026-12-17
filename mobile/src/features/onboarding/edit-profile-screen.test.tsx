@@ -8,7 +8,7 @@ const mockBack = jest.fn();
 const mockRefreshProfile = jest.fn();
 let mockWizardInitial: unknown;
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack }) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack, canGoBack: () => true }) }));
 jest.mock('@/auth/context', () => ({ useAuth: () => ({ refreshProfile: mockRefreshProfile }) }));
 jest.mock('@/api/profile');
 // The wizard has its own tests; here it only records its prefill and submits.

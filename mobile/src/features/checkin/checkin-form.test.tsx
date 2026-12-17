@@ -22,7 +22,7 @@ async function next() {
 async function reachDigestStep() {
   await screen.findByText('¿Cuánto pesas?');
   await next(); // weight
-  fireEvent.press(screen.getByText('Alta'));
+  fireEvent.press(screen.getByText('Casi todo'));
   await next(); // adherence
   fireEvent.press(screen.getByText('3'));
   await next(); // workouts
@@ -30,7 +30,7 @@ async function reachDigestStep() {
   await next(); // energy
   fireEvent.press(screen.getByText('Poca'));
   await next(); // hunger
-  fireEvent.press(screen.getByText('Bueno'));
+  fireEvent.press(screen.getByText('Bien'));
   await next(); // sleep -> digest
   await screen.findByText('¿Cómo ha ido tu digestión?');
 }
@@ -59,7 +59,7 @@ describe('Checkin screen', () => {
     // «Siguiente» is blocked until the question is answered.
     await next();
     expect(screen.getByText('¿Has seguido el plan de comidas?')).toBeTruthy();
-    fireEvent.press(screen.getByText('Alta'));
+    fireEvent.press(screen.getByText('Casi todo'));
     await next();
 
     expect(await screen.findByText('¿Cuántos entrenos has completado?')).toBeTruthy();
@@ -76,7 +76,7 @@ describe('Checkin screen', () => {
     await next();
 
     expect(await screen.findByText('¿Cómo has dormido?')).toBeTruthy();
-    fireEvent.press(screen.getByText('Bueno'));
+    fireEvent.press(screen.getByText('Bien'));
     await next();
 
     await screen.findByText('¿Cómo ha ido tu digestión?');
@@ -103,7 +103,7 @@ describe('Checkin screen', () => {
 
     await screen.findByText('¿Cuánto pesas?');
     await next();
-    fireEvent.press(await screen.findByText('Alta'));
+    fireEvent.press(await screen.findByText('Casi todo'));
     await next();
 
     expect(await screen.findByText('¿Cuántos entrenos has completado?')).toBeTruthy();
@@ -122,7 +122,7 @@ describe('Checkin screen', () => {
 
     await screen.findByText('¿Cuánto pesas?');
     await next();
-    fireEvent.press(await screen.findByText('Alta'));
+    fireEvent.press(await screen.findByText('Casi todo'));
     await next();
 
     expect(await screen.findByRole('button', { name: '9' })).toBeSelected();
@@ -133,7 +133,7 @@ describe('Checkin screen', () => {
 
     await screen.findByText('¿Cuánto pesas?');
     await next();
-    fireEvent.press(await screen.findByText('Alta'));
+    fireEvent.press(await screen.findByText('Casi todo'));
     await next();
 
     expect(await screen.findByText('¿Cuántos entrenos has completado?')).toBeTruthy();
@@ -147,7 +147,7 @@ describe('Checkin screen', () => {
 
     await screen.findByText('¿Cuánto pesas?');
     await next();
-    fireEvent.press(await screen.findByText('Alta'));
+    fireEvent.press(await screen.findByText('Casi todo'));
     await next();
 
     expect(await screen.findByText('¿Cuántos entrenos has completado?')).toBeTruthy();

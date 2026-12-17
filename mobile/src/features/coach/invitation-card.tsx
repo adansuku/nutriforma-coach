@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import type { InvitationStatus } from '@/api/coach';
+import type { InvitationStatus, ViewerRelation } from '@/api/coach';
 import { Button } from '@/components/ui/button';
 import { Radius, Spacing, Type } from '@/constants/theme';
 import { t } from '@/i18n';
@@ -11,6 +11,8 @@ type Props = {
   organizationName: string;
   email?: string | null;
   status?: InvitationStatus;
+  // Own or same-team invitation: explain it and offer no accept action.
+  viewerRelation?: ViewerRelation | null;
   expiresAt?: string | null;
   // Signed-in user's email; enables the email-restriction check.
   userEmail?: string;
@@ -45,6 +47,7 @@ export function InvitationCard({
   organizationName,
   email = null,
   status = 'invited',
+  viewerRelation,
   expiresAt,
   userEmail,
   onAccept,
@@ -56,7 +59,14 @@ export function InvitationCard({
   const c = useColors();
   const closedMessage = invitationStatusMessage(status);
   const wrongAccount = emailMismatch(email, userEmail);
-  const open = closedMessage === null;
+  // It wins over status and email texts, which speak to an invitee.
+  const relationMessage =
+    viewerRelation === 'own'
+      ? t('coach.ownInvitation')
+      : viewerRelation === 'member'
+        ? t('coach.memberInvitation', { organization: organizationName })
+        : null;
+  const open = closedMessage === null && relationMessage === null;
   const expires = open ? formatExpires(expiresAt) : null;
 
   return (
@@ -74,7 +84,7 @@ export function InvitationCard({
       {open ? (
         <Text style={[styles.body, { color: c.ink }]}>{t('coach.invitationBody', { name: coachName })}</Text>
       ) : (
-        <Text style={[styles.strong, { color: c.ink }]}>{closedMessage}</Text>
+        <Text style={[styles.strong, { color: c.ink }]}>{relationMessage ?? closedMessage}</Text>
       )}
 
       {open && email ? (
