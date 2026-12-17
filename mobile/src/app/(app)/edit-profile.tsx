@@ -1,10 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ApiError } from '@/api/client';
 import { getProfile, updateProfile, type Profile, type ProfileInput } from '@/api/profile';
 import { useAuth } from '@/auth/context';
 import { OnboardingWizard } from '@/features/onboarding/wizard';
+import { ALLERGIES, DIET_PREFS, knownValues } from '@/constants/profile-options';
 import { Brand, Type } from '@/constants/theme';
+import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
 // Edit the existing profile from the Profile tab. Reuses the onboarding wizard
@@ -27,8 +30,9 @@ export default function EditProfile() {
       await updateProfile(data);
       await refreshProfile();
       router.back();
-    } catch {
-      setError('No pudimos guardar los cambios. Inténtalo de nuevo.');
+    } catch (e) {
+      // A 422 carries the backend's translated reason (e.g. an unknown diet value).
+      setError(e instanceof ApiError && e.status === 422 ? e.message : t('profile.editSaveError'));
       setSaving(false);
     }
   };
@@ -37,21 +41,22 @@ export default function EditProfile() {
     return <View style={[styles.center, { backgroundColor: c.background }]}><ActivityIndicator color={Brand.green} /></View>;
   }
 
-  // Map the stored profile into the wizard's string draft.
+  // Map the stored profile into the wizard's draft. Stored diet/allergy values
+  // the closed lists do not know are dropped: they cannot show as a chip.
   const initial = profile
     ? {
         age: profile.age?.toString() ?? '', sex: profile.sex, weight: profile.weight?.toString() ?? '',
         height: profile.height?.toString() ?? '', goal: profile.goal, sport: profile.sport, level: profile.level,
         days_per_week: profile.days_per_week?.toString() ?? '', session_minutes: profile.session_minutes?.toString() ?? '',
         equipment: profile.equipment, body_fat_pct: profile.body_fat_pct?.toString() ?? '',
-        diet_prefs: (profile.diet_prefs ?? []).join(', '), allergies: (profile.allergies ?? []).join(', '),
+        diet_prefs: knownValues(profile.diet_prefs, DIET_PREFS), allergies: knownValues(profile.allergies, ALLERGIES),
       }
     : undefined;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       {error && <View style={styles.errorBar}><Text style={styles.errorText}>{error}</Text></View>}
-      <OnboardingWizard initial={initial} submitLabel="Guardar cambios" loading={saving} onSubmit={onSubmit} />
+      <OnboardingWizard initial={initial} submitLabel={t('profile.editSubmit')} loading={saving} onSubmit={onSubmit} />
     </View>
   );
 }

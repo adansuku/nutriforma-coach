@@ -6,8 +6,23 @@ module V1
   # reliable than devise's generated helpers in an API-only app.
   class BaseController < ApplicationController
     before_action :authenticate_user!
+    around_action :use_request_time_zone
+
+    # IANA zone of the device (NUTRI-023), e.g. "Europe/Madrid". Defines
+    # "today" for plan calendars and starts_on of generated plans.
+    TIME_ZONE_HEADER = "X-Time-Zone"
 
     private
+
+    # A missing or unknown zone falls back to the app zone, never an error:
+    # a client with an odd clock must still get its plan.
+    def use_request_time_zone(&)
+      Time.use_zone(request_time_zone, &)
+    end
+
+    def request_time_zone
+      ActiveSupport::TimeZone[request.headers[TIME_ZONE_HEADER].to_s] || Time.zone_default
+    end
 
     def authenticate_user!
       return if current_user

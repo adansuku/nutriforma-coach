@@ -1,5 +1,10 @@
 import { ApiError, request } from './client';
 
+// Meal slots with a time of day (NUTRI-023). Same keys as `Meal::TYPES`.
+export type MealType = 'breakfast' | 'lunch' | 'snack' | 'dinner';
+/** "HH:MM" per meal slot. The backend always returns the four (defaults + overrides). */
+export type MealTimes = Record<MealType, string>;
+
 export type Profile = {
   id: string;
   user_id: string;
@@ -14,10 +19,12 @@ export type Profile = {
   days_per_week: number | null;
   session_minutes: number | null;
   equipment: string | null;
-  // Closed values since NUTRI-022 (backend validates them). The wizard still
-  // collects free text until the chip selector lands (NUTRI-067).
+  // Closed values since NUTRI-022 (backend validates them); the wizard picks
+  // them with chips (NUTRI-067, see constants/profile-options).
   diet_prefs: string[];
   allergies: string[];
+  // Optional so payloads from before NUTRI-023 still parse.
+  meal_times?: MealTimes;
 };
 
 // Fields the onboarding wizard sends. Optionals may be omitted.
@@ -33,10 +40,10 @@ export type ProfileInput = {
   session_minutes: number;
   equipment: string;
   body_fat_pct?: number;
-  // Free text for now: the backend only accepts arrays of closed values and
-  // ignores a plain string. NUTRI-067 replaces this with a chip selector.
-  diet_prefs?: string;
-  allergies?: string;
+  // Arrays of closed values (`Profile::DIET_PREFS` / `Profile::ALLERGIES`).
+  // The wizard always sends both, empty included, so editing can clear them.
+  diet_prefs?: string[];
+  allergies?: string[];
 };
 
 // Returns the user's profile, or null if they don't have one yet (404).
@@ -55,4 +62,11 @@ export async function createProfile(input: ProfileInput): Promise<Profile> {
 
 export async function updateProfile(input: Partial<ProfileInput>): Promise<Profile> {
   return request<Profile>('/profiles', { method: 'PUT', body: { profile: input } });
+}
+
+// Saves only the meal times (partial update allowed). The backend answers 422
+// with a translated `{ error }` on an unknown slot or a time that is not HH:MM,
+// and does not regenerate the plans for this change.
+export async function updateMealTimes(mealTimes: Partial<MealTimes>): Promise<Profile> {
+  return request<Profile>('/profiles', { method: 'PUT', body: { profile: { meal_times: mealTimes } } });
 }

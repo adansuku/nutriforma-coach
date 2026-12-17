@@ -44,6 +44,13 @@ describe('Profile screen', () => {
     expect(mockPush).toHaveBeenCalledWith('/(app)/injuries');
   });
 
+  it('opens the meal times screen from Mis datos (NUTRI-023)', () => {
+    render(<Profile />);
+
+    fireEvent.press(screen.getByRole('button', { name: 'Horario de comidas' }));
+    expect(mockPush).toHaveBeenCalledWith('/(app)/meal-times');
+  });
+
   it('signs out and returns to login', async () => {
     mockSignOut.mockResolvedValue(undefined);
 

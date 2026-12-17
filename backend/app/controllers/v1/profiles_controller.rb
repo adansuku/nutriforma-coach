@@ -20,13 +20,9 @@ module V1
 
     def update
       authorize current_profile
-      current_profile.update!(profile_params)
-      # Regenerates the active week in place (NUTRI-021): a profile edit
-      # (equipment, days_per_week, goal...) should take effect without
-      # waiting for the next check-in. Only when a plan already exists —
-      # create (first-time profile) is a separate, user-initiated "generate
-      # my plan" action, not an edit of an existing one.
-      RegenerateWeeklyPlansJob.perform_later(current_user.id, reason: "profile_changed") if has_plans?
+      # Regenerates the active week only when a generation field changed
+      # (NUTRI-021/NUTRI-023); see UpdateProfile.
+      UpdateProfile.new(current_profile, profile_params).call
       render json: ProfileSerializer.call(current_profile), status: :ok
     end
 
@@ -36,14 +32,11 @@ module V1
       @current_profile ||= current_user.profile || (raise ActiveRecord::RecordNotFound)
     end
 
-    def has_plans?
-      current_user.nutrition_plans.exists? || current_user.training_plans.exists?
-    end
-
     def profile_params
       params.require(:profile).permit(
         :age, :sex, :weight, :height, :body_fat_pct, :goal, :sport, :level,
-        :days_per_week, :session_minutes, :equipment, diet_prefs: [], allergies: []
+        :days_per_week, :session_minutes, :equipment, diet_prefs: [], allergies: [],
+        meal_times: {}
       )
     end
   end

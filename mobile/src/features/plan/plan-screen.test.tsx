@@ -6,9 +6,11 @@ import * as plansApi from '@/api/plans';
 import { ApiError } from '@/api/client';
 
 const mockPush = jest.fn();
+let mockParams: Record<string, string> = {};
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
+  useLocalSearchParams: () => mockParams,
   useFocusEffect: (callback: () => void) => jest.requireActual('react').useEffect(callback, [callback]),
 }));
 let mockUser: Record<string, unknown> = { name: 'Ada' };
@@ -22,56 +24,76 @@ const mockGenerateTrainingPlan = plansApi.generateTrainingPlan as jest.Mock;
 const mockGenerateNutritionPlan = plansApi.generateNutritionPlan as jest.Mock;
 const mockListCheckins = checkinsApi.listCheckins as jest.Mock;
 
-// Relative dates keep the test valid on any run day: six days after the start
-// is plan day 7.
-const today = new Date();
-const sixDaysAgo = new Date(today);
-sixDaysAgo.setDate(today.getDate() - 6);
-
+// Fixed calendar (NUTRI-023): the plan starts on Monday 2026-10-19 and today
+// is Wednesday 2026-10-21, so the backend answers today_day = 3. Only Date is
+// faked; real timers keep the async queries working.
+const WEDNESDAY = new Date(2026, 9, 21, 10, 0);
 const iso = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const dateOfDay = (day: number) => `2026-10-${String(18 + day).padStart(2, '0')}`;
+
+const trainingDays = (sessions: Record<number, string>) =>
+  Array.from({ length: 7 }, (_, index) => ({
+    day: index + 1,
+    date: dateOfDay(index + 1),
+    rest: !sessions[index + 1],
+    session_id: sessions[index + 1] ?? null,
+  }));
+
+const calendar = { starts_on: '2026-10-19', ends_on: '2026-10-25', today_day: 3, period: 'current' };
 
 const trainingPlan = {
   id: 't1',
-  starts_on: iso(sixDaysAgo),
+  ...calendar,
   week: 1,
   status: 'active',
+  days: trainingDays({ 1: 's1', 3: 's2' }),
   sessions: [
-    { id: 's1', day: 1, type: 'strength', duration_minutes: 45, exercises: [] },
-    {
-      id: 's2',
-      day: 7,
-      type: 'run',
-      duration_minutes: 45,
-      exercises: [],
-    },
+    { id: 's1', day: 1, date: dateOfDay(1), type: 'strength', duration_minutes: 45, exercises: [] },
+    { id: 's2', day: 3, date: dateOfDay(3), type: 'run', duration_minutes: 45, exercises: [] },
   ],
 };
 
 const nutritionPlan = {
   id: 'n1',
-  starts_on: iso(sixDaysAgo),
+  ...calendar,
   week: 1,
   target_kcal: 2_340,
   protein: 150,
   carbs: 240,
   fat: 70,
+  days: Array.from({ length: 7 }, (_, index) => ({ day: index + 1, date: dateOfDay(index + 1) })),
+  // Deliberately out of order: the screen sorts by time.
   meals: [
     {
-      id: 'm1',
-      day: 7,
-      type: 'lunch',
-      recipe: { id: 'r1', name: 'Ensalada de pollo', kcal: 850, tags: [], image_url: null },
-    },
-    {
       id: 'm2',
-      day: 7,
+      day: 3,
+      date: dateOfDay(3),
+      time: '21:00',
       type: 'dinner',
       recipe: { id: 'r2', name: 'Salmón con verduras', kcal: 650, tags: [], image_url: 'https://x.test/s.jpg' },
     },
     {
+      id: 'm1',
+      day: 3,
+      date: dateOfDay(3),
+      time: '14:00',
+      type: 'lunch',
+      recipe: { id: 'r1', name: 'Ensalada de pollo', kcal: 850, tags: [], image_url: null },
+    },
+    {
+      id: 'm3',
+      day: 3,
+      date: dateOfDay(3),
+      time: '08:00',
+      type: 'breakfast',
+      recipe: { id: 'r3', name: 'Tostadas con tomate', kcal: 400, tags: [], image_url: null },
+    },
+    {
       id: 'm0',
       day: 1,
+      date: dateOfDay(1),
+      time: '08:00',
       type: 'breakfast',
       recipe: { id: 'r0', name: 'Desayuno del día 1', kcal: 400, tags: [], image_url: null },
     },
@@ -80,33 +102,80 @@ const nutritionPlan = {
 
 const restDayPlan = {
   ...trainingPlan,
-  sessions: [{ id: 's1', day: 1, type: 'strength', duration_minutes: 45, exercises: [] }],
+  days: trainingDays({ 1: 's1' }),
+  sessions: [trainingPlan.sessions[0]],
 };
 
+const outsideWeek = (period: 'finished' | 'upcoming', startsOn = calendar.starts_on) => ({
+  starts_on: startsOn,
+  today_day: null,
+  period,
+});
+
 describe('Hoy screen', () => {
+  beforeAll(() => {
+    jest.useFakeTimers({
+      now: WEDNESDAY,
+      doNotFake: [
+        'nextTick',
+        'setImmediate',
+        'clearImmediate',
+        'setInterval',
+        'clearInterval',
+        'setTimeout',
+        'clearTimeout',
+        'queueMicrotask',
+        'requestAnimationFrame',
+        'cancelAnimationFrame',
+      ],
+    });
+  });
+
+  afterAll(() => {
+    jest.useRealTimers();
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
     mockUser = { name: 'Ada' };
+    mockParams = {};
     mockLatestTrainingPlan.mockResolvedValue(trainingPlan);
     mockLatestNutritionPlan.mockResolvedValue(nutritionPlan);
     mockListCheckins.mockResolvedValue([]);
   });
 
-  it('shows the workout and the meals of the real day', async () => {
+  it('shows the workout and the meals of the real day (Wednesday = day 3)', async () => {
     render(<Hoy />);
 
     expect(await screen.findByText('Hola, Ada')).toBeOnTheScreen();
+    expect(screen.getByText('miércoles 21 de octubre')).toBeOnTheScreen();
     expect(screen.getAllByText('Entreno de hoy').length).toBeGreaterThan(0);
     expect(screen.getByText('Carrera')).toBeOnTheScreen();
     expect(screen.getByText('45 min')).toBeOnTheScreen();
 
-    expect(screen.getByText('Ensalada de pollo')).toBeOnTheScreen();
-    expect(screen.getByText('Salmón con verduras')).toBeOnTheScreen();
+    expect(screen.getAllByText('Ensalada de pollo').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Salmón con verduras').length).toBeGreaterThan(0);
     expect(screen.queryByText('Desayuno del día 1')).toBeNull();
 
-    expect(screen.getByText('1 500 / 2 340')).toBeOnTheScreen();
-    expect(screen.getByText('Comida · Ensalada de pollo')).toBeOnTheScreen();
-    expect(screen.getByText('Cena · Salmón con verduras')).toBeOnTheScreen();
+    expect(screen.getByText('1 900 / 2 340')).toBeOnTheScreen();
+  });
+
+  it('lists the day by meal time with the hour visible', async () => {
+    render(<Hoy />);
+
+    await screen.findByText('Hola, Ada');
+    const steps = ['Desayuno · 8:00', 'Comida · 14:00', 'Cena · 21:00'];
+    for (const label of steps) expect(screen.getAllByText(label).length).toBeGreaterThan(0);
+
+    const labels = screen
+      .getAllByLabelText(/, pendiente$/)
+      .map((node) => node.props.accessibilityLabel as string);
+    expect(labels).toEqual([
+      'Entreno de hoy, pendiente',
+      'Desayuno · 8:00, Tostadas con tomate, pendiente',
+      'Comida · 14:00, Ensalada de pollo, pendiente',
+      'Cena · 21:00, Salmón con verduras, pendiente',
+    ]);
   });
 
   it('opens the workout detail of the session', async () => {
@@ -135,13 +204,45 @@ describe('Hoy screen', () => {
     ).toBeOnTheScreen();
   });
 
-  it('shows the rest day without a workout button', async () => {
+  it('shows an explicit rest day without a workout button', async () => {
     mockLatestTrainingPlan.mockResolvedValue(restDayPlan);
 
     render(<Hoy />);
 
     expect(await screen.findByText('Hoy toca descanso')).toBeOnTheScreen();
+    expect(screen.getByText('Descanso')).toBeOnTheScreen();
     expect(screen.queryByText('Empezar entreno')).toBeNull();
+    // Meals of the day still show on a rest day.
+    expect(screen.getAllByText('Desayuno · 8:00').length).toBeGreaterThan(0);
+  });
+
+  it('shows the finished week as a check-in card and no old days', async () => {
+    mockLatestTrainingPlan.mockResolvedValue({ ...trainingPlan, ...outsideWeek('finished') });
+    mockLatestNutritionPlan.mockResolvedValue({ ...nutritionPlan, ...outsideWeek('finished') });
+
+    render(<Hoy />);
+
+    expect(await screen.findByText('Tu semana ha terminado, haz el check-in')).toBeOnTheScreen();
+    expect(screen.queryByText('Empezar entreno')).toBeNull();
+    expect(screen.queryByText('Hoy toca descanso')).toBeNull();
+    expect(screen.queryByText('Tu día')).toBeNull();
+    expect(screen.queryByText('Ensalada de pollo')).toBeNull();
+    expect(screen.queryByText('Desayuno del día 1')).toBeNull();
+    expect(screen.queryByText('Calorías')).toBeNull();
+
+    fireEvent.press(screen.getByText('Hacer check-in'));
+    expect(mockPush).toHaveBeenCalledWith('/(app)/checkin');
+  });
+
+  it('announces when the plan starts if the week is still to come', async () => {
+    mockLatestTrainingPlan.mockResolvedValue({ ...trainingPlan, ...outsideWeek('upcoming', '2026-10-26') });
+    mockLatestNutritionPlan.mockResolvedValue({ ...nutritionPlan, ...outsideWeek('upcoming', '2026-10-26') });
+
+    render(<Hoy />);
+
+    expect(await screen.findByText('Tu plan empieza el lunes 26 de octubre')).toBeOnTheScreen();
+    expect(screen.queryByText('Empezar entreno')).toBeNull();
+    expect(screen.queryByText('Tu día')).toBeNull();
   });
 
   it('shows the empty state and generates the plan', async () => {
@@ -160,8 +261,49 @@ describe('Hoy screen', () => {
     expect(mockGenerateNutritionPlan).toHaveBeenCalled();
   });
 
+  it('warns when some meals were left without a compatible recipe (NUTRI-067)', async () => {
+    mockLatestTrainingPlan.mockResolvedValue(null);
+    mockLatestNutritionPlan.mockResolvedValue(null);
+    mockGenerateTrainingPlan.mockResolvedValue(trainingPlan);
+    mockGenerateNutritionPlan.mockResolvedValue({
+      ...nutritionPlan,
+      unfilled_meals: [{ day: 3, type: 'snack' }],
+    });
+
+    render(<Hoy />);
+    fireEvent.press(await screen.findByText('Generar mi plan'));
+
+    expect(await screen.findByText('Faltan algunas comidas')).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        'Algunas comidas se han quedado sin receta compatible con tu dieta y alergias. Revisa tus preferencias o contacta con soporte.',
+      ),
+    ).toBeOnTheScreen();
+  });
+
+  it('warns on landing from onboarding when its generation left meals unfilled', async () => {
+    mockParams = { unfilled: '1' };
+
+    render(<Hoy />);
+
+    expect(await screen.findByText('Faltan algunas comidas')).toBeOnTheScreen();
+  });
+
+  it('shows no warning when every meal got a recipe', async () => {
+    mockLatestTrainingPlan.mockResolvedValue(null);
+    mockLatestNutritionPlan.mockResolvedValue(null);
+    mockGenerateTrainingPlan.mockResolvedValue(trainingPlan);
+    mockGenerateNutritionPlan.mockResolvedValue({ ...nutritionPlan, unfilled_meals: [] });
+
+    render(<Hoy />);
+    fireEvent.press(await screen.findByText('Generar mi plan'));
+
+    await waitFor(() => expect(screen.getAllByText('Entreno de hoy').length).toBeGreaterThan(0));
+    expect(screen.queryByText('Faltan algunas comidas')).toBeNull();
+  });
+
   it('shows the check-in card when the last one is a week old', async () => {
-    mockListCheckins.mockResolvedValue([{ id: 'c1', date: iso(new Date(today.getTime() - 7 * 86_400_000)) }]);
+    mockListCheckins.mockResolvedValue([{ id: 'c1', date: '2026-10-14' }]);
 
     render(<Hoy />);
 
@@ -170,7 +312,7 @@ describe('Hoy screen', () => {
   });
 
   it('hides the check-in card when it was done today', async () => {
-    mockListCheckins.mockResolvedValue([{ id: 'c1', date: iso(today) }]);
+    mockListCheckins.mockResolvedValue([{ id: 'c1', date: iso(WEDNESDAY) }]);
 
     render(<Hoy />);
 
@@ -192,7 +334,7 @@ describe('Hoy screen', () => {
       ),
       intake_by_day: [
         {
-          day: 7,
+          day: 3,
           consumed: { kcal: 850, protein: 45, carbs: 80, fat: 25 },
           target: { kcal: 2_340, protein: 150, carbs: 240, fat: 70 },
         },
@@ -210,14 +352,14 @@ describe('Hoy screen', () => {
     expect(screen.getByText('Consumidas · kcal')).toBeOnTheScreen();
 
     expect(screen.getByLabelText('Entreno de hoy, hecho')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Comida · Ensalada de pollo, hecho')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Cena · Salmón con verduras, pendiente')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Comida · 14:00, Ensalada de pollo, hecho')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Cena · 21:00, Salmón con verduras, pendiente')).toBeOnTheScreen();
   });
 
   it('keeps the planned kcal when the payload has no intake yet', async () => {
     render(<Hoy />);
 
-    expect(await screen.findByText('1 500 / 2 340')).toBeOnTheScreen();
+    expect(await screen.findByText('1 900 / 2 340')).toBeOnTheScreen();
     expect(screen.getByText('Planificado · kcal')).toBeOnTheScreen();
     expect(screen.getByLabelText('Entreno de hoy, pendiente')).toBeOnTheScreen();
   });

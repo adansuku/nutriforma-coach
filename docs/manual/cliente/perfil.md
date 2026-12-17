@@ -1,7 +1,7 @@
 # Perfil, cambios en tus datos y lesiones
 
-En la pestaña **Perfil** ves tu cuenta, cambias tus datos, ves a tu entrenador y
-avisas de tus lesiones.
+En la pestaña **Perfil** ves tu cuenta, cambias tus datos y tu horario de
+comidas, ves a tu entrenador y avisas de tus lesiones.
 
 ![Perfil y ajustes](../img/cliente-perfil-mobile.png)
 
@@ -19,6 +19,39 @@ material…
 4. En la última pregunta, pulsa **Guardar cambios**.
 
 ![Editar el perfil](../img/cliente-editar-perfil-mobile.png)
+
+### Cambiar tu dieta o tus alergias
+
+En las dos últimas preguntas, **¿Sigues alguna dieta?** y **¿Tienes alguna
+alergia?**, ya aparecen en verde las opciones que marcaste.
+
+- Toca una opción para marcarla o para quitarla.
+- Si ya no tienes ninguna, quítalas todas y pulsa **Guardar cambios**.
+
+![Alergias con «Frutos secos» marcada](../img/cliente-alergias-mobile.png)
+
+Si ya tienes plan, al guardar se vuelve a preparar la semana en curso con lo que
+hayas marcado (si te lo prepara tu entrenador, es quien lo ajusta). Si no se
+pueden guardar, verás arriba un aviso en rojo con el motivo.
+
+## Cómo cambiar el horario de comidas
+
+Tus comidas aparecen en **Hoy** y en **Comida del día** ordenadas por hora. Si
+comes a otras horas, cámbialas:
+
+1. En **Perfil**, dentro de **Mis datos**, pulsa **Horario de comidas** (debajo de
+   **Editar perfil**).
+2. Verás las cuatro comidas con su hora: **Desayuno** (08:00), **Comida** (14:00),
+   **Merienda** (17:30) y **Cena** (21:00), si no las has cambiado.
+3. Escribe la hora nueva en formato de 24 horas, por ejemplo `20:30`.
+4. Pulsa **Guardar horario**. Verás «Horario guardado. Tus comidas ya siguen este
+   orden».
+
+![Horario de comidas](../img/cliente-horario-comidas-mobile.png)
+
+Cambiar el horario no cambia tu plan: solo el orden y la hora que ves en cada
+comida. Si escribes una hora que no existe (por ejemplo, `25:00`), la app te pide
+que la escribas como `08:00`, entre `00:00` y `23:59`.
 
 ## Tu entrenador
 
@@ -51,5 +84,9 @@ En **Perfil**, pulsa **Cerrar sesión**.
 ![Perfil en el ordenador](../img/cliente-perfil-desktop.png)
 
 ![Editar el perfil en el ordenador](../img/cliente-editar-perfil-desktop.png)
+
+![Alergias en el ordenador](../img/cliente-alergias-desktop.png)
+
+![Horario de comidas en el ordenador](../img/cliente-horario-comidas-desktop.png)
 
 ![Lesiones en el ordenador](../img/cliente-lesiones-desktop.png)

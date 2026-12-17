@@ -2,19 +2,47 @@
 
 # Serializer for a nutrition plan (docs/03-api → /nutrition-plans).
 # completions: { entity_id => Completion } of the plan, loaded in one query.
+# Calendar fields (NUTRI-023): ends_on, today_day, period, days, and each
+# meal's date + time ("HH:MM", from the owner's meal schedule). Meals are
+# ordered by day, then time.
 class NutritionPlanSerializer
+  # Day-less / type-less rows sort last.
+  LAST = 99
+  LATEST_TIME = "99:99"
+
   def self.list(plan)
-    { id: plan.id, starts_on: plan.starts_on, week: plan.week, target_kcal: plan.target_kcal }
+    { id: plan.id, starts_on: plan.starts_on, ends_on: PlanCalendarSerializer.ends_on(plan),
+      week: plan.week, target_kcal: plan.target_kcal }
   end
 
   def self.detail(plan, completions: Completion.for_plan(plan).by_entity)
-    list(plan).merge(
-      protein: plan.protein, carbs: plan.carbs, fat: plan.fat,
-      meals: plan.meals.map do |m|
-        { id: m.id, day: m.day, type: m.type, recipe: RecipeSerializer.list(m.recipe),
-          **CompletionSerializer.state(completions, m.id) }
-      end,
-      intake_by_day: DayIntakeQuery.new(plan, completions: completions).all
-    )
+    calendar = PlanCalendarSerializer.calendar(plan)
+    times = meal_times(plan)
+    list(plan)
+      .merge(protein: plan.protein, carbs: plan.carbs, fat: plan.fat)
+      .merge(PlanCalendarSerializer.detail(calendar))
+      .merge(
+        meals: ordered_meals(plan, times).map { |m| meal(m, calendar, times, completions) },
+        intake_by_day: DayIntakeQuery.new(plan, completions: completions).all
+      )
   end
+
+  # The plan owner's schedule; defaults when the profile is missing.
+  def self.meal_times(plan)
+    plan.user&.profile&.resolved_meal_times || Meal::DEFAULT_TIMES
+  end
+
+  # By day, then time; type and id keep the order stable on a tie.
+  def self.ordered_meals(plan, times)
+    plan.meals.includes(:recipe).sort_by do |m|
+      [ m.day || LAST, times.fetch(m.type, LATEST_TIME), Meal::TYPES.index(m.type) || LAST, m.id ]
+    end
+  end
+
+  def self.meal(meal, calendar, times, completions)
+    { id: meal.id, day: meal.day, date: PlanCalendarSerializer.date(calendar, meal.day),
+      time: times[meal.type], type: meal.type, recipe: RecipeSerializer.list(meal.recipe),
+      **CompletionSerializer.state(completions, meal.id) }
+  end
+  private_class_method :meal_times, :ordered_meals, :meal
 end

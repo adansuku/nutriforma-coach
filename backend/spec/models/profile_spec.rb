@@ -79,3 +79,68 @@ RSpec.describe Profile, "sport (NUTRI-049)", type: :model do
     expect(profile.reload.update(weight: 70)).to be true
   end
 end
+
+RSpec.describe Profile, "meal_times (NUTRI-023)", type: :model do
+  let(:profile) { create(:profile) }
+
+  it "defaults to no overrides" do
+    expect(profile.meal_times).to eq({})
+  end
+
+  it "resolves the full schedule from Meal::DEFAULT_TIMES when there are no overrides" do
+    expect(profile.resolved_meal_times).to eq(Meal::DEFAULT_TIMES)
+  end
+
+  it "applies its overrides on top of the defaults" do
+    profile.update!(meal_times: { "dinner" => "20:30" })
+
+    expect(profile.resolved_meal_times).to eq(
+      "breakfast" => "08:00", "lunch" => "14:00", "snack" => "17:30", "dinner" => "20:30"
+    )
+  end
+
+  it "accepts the boundaries 00:00 and 23:59" do
+    profile.meal_times = { "breakfast" => "00:00", "dinner" => "23:59" }
+
+    expect(profile).to be_valid
+  end
+
+  it "rejects a meal type that does not exist" do
+    profile.meal_times = { "brunch" => "10:00" }
+
+    expect(profile).not_to be_valid
+    expect(profile.errors.details[:meal_times]).to include(a_hash_including(error: :unknown_values, value: "brunch"))
+  end
+
+  [ "25:00", "12:60", "8:00", "08:00:00", "", 800, nil ].each do |time|
+    it "rejects #{time.inspect} as a time" do
+      profile.meal_times = { "dinner" => time }
+
+      expect(profile).not_to be_valid
+      expect(profile.errors.details[:meal_times]).to include(a_hash_including(error: :invalid_time))
+    end
+  end
+
+  it "rejects a non-object value" do
+    profile.meal_times = [ "08:00" ]
+
+    expect(profile).not_to be_valid
+    expect(profile.errors.details[:meal_times]).to include(a_hash_including(error: :invalid))
+  end
+
+  it "does not block unrelated updates when the stored schedule is untouched" do
+    profile.update_column(:meal_times, { "dinner" => "late" })
+
+    expect(profile.reload.update(weight: 80)).to be(true)
+  end
+
+  describe "#merge_meal_times" do
+    it "keeps the other overrides and drops a nil one" do
+      profile.update!(meal_times: { "breakfast" => "07:30", "lunch" => "13:30" })
+
+      profile.merge_meal_times("dinner" => "20:30", lunch: nil)
+
+      expect(profile.meal_times).to eq("breakfast" => "07:30", "dinner" => "20:30")
+    end
+  end
+end

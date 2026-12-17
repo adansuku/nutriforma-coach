@@ -5,23 +5,58 @@ hecho.
 
 ## 1. Mira tu día de un vistazo
 
+**Hoy** enseña siempre el día de tu plan que corresponde a la fecha de hoy. Tu
+plan dura una semana y empieza el día en que se generó: si se generó un
+miércoles, el miércoles es su primer día y el martes siguiente, el último.
+
 En **Hoy** encontrarás, de arriba abajo:
 
 - El saludo con la fecha.
-- **Entreno de hoy**: el tipo de sesión (por ejemplo, «Carrera») y su duración. Si
-  hoy no toca entrenar, verás «Hoy toca descanso». Cuando ya lo has hecho, aparece
-  **Entreno completado** y el botón cambia a **Ver entreno**.
+- **Entreno de hoy**: el tipo de sesión (por ejemplo, «Carrera») y su duración.
+  Cuando ya lo has hecho, aparece **Entreno completado** y el botón cambia a
+  **Ver entreno**. Si hoy no toca entrenar, verás la tarjeta **Hoy toca
+  descanso**.
 - **Calorías**: las calorías que llevas comidas frente a tu objetivo del día
   (por ejemplo, «1.170 / 2.213», con el texto **Consumidas · kcal**). Salen de las
   comidas que marcas como hechas.
-- **Tu día**: la lista del entreno y las comidas del día. Lo que ya has hecho lleva
-  un check verde.
-- **Comidas de hoy**: una tarjeta con foto por cada comida. Las que ya has marcado
-  dicen **Hecha**.
+- **Tu día**: la lista del entreno y las comidas del día, ordenadas por hora y con
+  la hora al lado (por ejemplo, «Desayuno · 8:00» o «Merienda · 17:30»). Lo que ya
+  has hecho lleva un check verde. En un día de descanso, la lista empieza por
+  **Descanso**.
+- **Comidas de hoy**: una tarjeta con foto por cada comida, en el mismo orden. Las
+  que ya has marcado dicen **Hecha**.
 - Cuando toca, un aviso **Tu check-in de la semana** con el botón **Hacer check-in**
   (ver [Cómo hacer el check-in semanal](check-in.md)).
 
-![Pestaña Hoy con el entreno completado y las calorías consumidas](../img/cliente-hoy-mobile.png)
+![Pestaña Hoy con el entreno del día y las comidas ordenadas por hora](../img/cliente-hoy-mobile.png)
+
+Las horas de las comidas salen de tu horario. Para cambiarlas, mira
+[Cómo cambiar el horario de comidas](perfil.md#cómo-cambiar-el-horario-de-comidas).
+
+### Cuando tu semana ha terminado
+
+Si ya ha pasado el último día de tu plan, **Hoy** no repite días de la semana
+anterior. En su lugar verás **Tu semana ha terminado, haz el check-in**:
+
+1. Pulsa **Hacer check-in**.
+2. Responde las preguntas (ver [Cómo hacer el check-in semanal](check-in.md)).
+3. Con tus respuestas se prepara el plan de la semana siguiente.
+
+### Cuando faltan comidas en tu plan
+
+Al crear tu plan (al terminar el formulario inicial o al pulsar **Generar mi
+plan**), puede que algunas comidas no tengan ninguna receta
+que encaje con tu dieta y tus alergias. Entonces verás arriba el aviso **Faltan
+algunas comidas**. Esas comidas no aparecen en tu plan.
+
+- Revisa lo que marcaste en
+  [Cambiar tu dieta o tus alergias](perfil.md#cambiar-tu-dieta-o-tus-alergias).
+- Si todo está bien, escribe a soporte.
+
+### Cuando tu plan aún no ha empezado
+
+Si tu plan empieza otro día, verás **Tu plan empieza el …** con la fecha. Ese día
+aparecerán aquí tu entreno y tus comidas.
 
 ## 2. Haz el entreno del día y márcalo
 
@@ -71,17 +106,33 @@ Si no hay ejercicios parecidos, la app te avisa con «No hay alternativas dispon
 ## 3. Consulta tus comidas y márcalas
 
 1. En **Hoy**, pulsa la tarjeta **Calorías** o cualquier comida de **Comidas de hoy**.
-2. Se abre **Comida del día**. Arriba, el círculo con lo que llevas comido frente a tu
-   objetivo (**Consumidas · kcal**) y las barras de **Proteína**, **Hidratos** y
-   **Grasas**.
-3. Debajo, cada comida (desayuno, comida, cena…) con su receta, calorías, proteína y
-   etiquetas como «Sin gluten» o «Sin lactosa».
-4. Cuando te la comas, pulsa el círculo grande bajo la foto. La comida pasa a
+2. Se abre **Comida del día**. Arriba está el selector de días, con los siete días
+   de tu plan (L, M, X, J, V, S, D y el número del día). El día marcado en verde es
+   el que estás viendo; hoy lleva además un punto debajo. Al entrar, está marcado
+   hoy.
+3. Debajo, el círculo con lo que llevas comido frente a tu objetivo
+   (**Consumidas · kcal**) y las barras de **Proteína**, **Hidratos** y **Grasas**.
+4. Después, cada comida del día, ordenada por hora («Desayuno · 8:00»,
+   «Comida · 14:00», «Merienda · 17:30», «Cena · 21:00»), con su receta,
+   calorías, proteína y etiquetas como «Sin gluten» o «Sin lactosa».
+5. Cuando te la comas, pulsa el círculo grande bajo la foto. La comida pasa a
    **Hecha** y el círculo de arriba suma sus calorías y macros.
 
 Para quitarla, pulsa otra vez el círculo.
 
-![Comida del día con el desayuno hecho y las calorías consumidas](../img/cliente-comidas-mobile.png)
+![Comida del día con el selector en hoy y el desayuno hecho](../img/cliente-comidas-mobile.png)
+
+### Ver las comidas de otro día
+
+1. En **Comida del día**, pulsa otro día en el selector (por ejemplo, **S** para
+   el sábado).
+2. Verás las comidas de ese día y sus calorías y macros. Así puedes preparar la
+   compra o adelantar una comida.
+
+Si un día no tiene comidas, verás «No hay comidas planificadas este día».
+Cada vez que vuelves a **Comida del día**, se abre de nuevo en el día de hoy.
+
+![Comida del día después de elegir el sábado en el selector](../img/cliente-comidas-otro-dia-mobile.png)
 
 ### Cambiar una comida
 
@@ -96,3 +147,5 @@ día se recalculan con la receta nueva.
 ![Sesión de entreno en el ordenador](../img/cliente-entreno-desktop.png)
 
 ![Comidas del día en el ordenador](../img/cliente-comidas-desktop.png)
+
+![Comidas de otro día en el ordenador](../img/cliente-comidas-otro-dia-desktop.png)

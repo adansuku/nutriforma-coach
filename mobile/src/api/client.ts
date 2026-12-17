@@ -17,11 +17,28 @@ type RequestOptions = {
   auth?: boolean; // attach the JWT (default true)
 };
 
-// Core request helper. Adds JSON headers, the bearer token, and captures a
-// refreshed token from the Authorization response header (devise-jwt).
+/**
+ * IANA zone of the device ("Europe/Madrid"), or null when the runtime cannot
+ * tell. The backend uses it to know which plan day is "today" (NUTRI-023) and
+ * falls back to the app zone when the header is missing or invalid.
+ */
+export function deviceTimeZone(): string | null {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return typeof zone === 'string' && zone.length > 0 ? zone : null;
+  } catch {
+    return null;
+  }
+}
+
+// Core request helper. Adds JSON headers, the device time zone, the bearer
+// token, and captures a refreshed token from the Authorization response header
+// (devise-jwt).
 export async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, auth = true } = opts;
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const timeZone = deviceTimeZone();
+  if (timeZone) headers['X-Time-Zone'] = timeZone;
 
   if (auth) {
     const token = await getToken();

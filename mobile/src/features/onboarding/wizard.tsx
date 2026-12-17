@@ -3,24 +3,37 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ProfileInput } from '@/api/profile';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
+import { MultiOptionGroup } from '@/components/ui/multi-option-group';
 import { OptionGroup } from '@/components/ui/option-group';
 import { StepBar } from '@/components/ui/step-bar';
-import { EQUIPMENT, GOAL, LEVEL, SEX, SPORT } from '@/constants/profile-options';
+import {
+  ALLERGIES,
+  DIET_PREFS,
+  EQUIPMENT,
+  GOAL,
+  LEVEL,
+  SEX,
+  SPORT,
+  translateOptions,
+  type I18nOption,
+  type Option,
+} from '@/constants/profile-options';
 import { Spacing, Type } from '@/constants/theme';
 import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
 // Draft state: strings while editing, converted to ProfileInput on submit.
+// Diet and allergies are arrays of closed values (NUTRI-067).
 type Draft = {
   age: string; sex: string | null; weight: string; height: string;
   goal: string | null; sport: string | null; level: string | null;
   days_per_week: string; session_minutes: string; equipment: string | null;
-  body_fat_pct: string; diet_prefs: string; allergies: string;
+  body_fat_pct: string; diet_prefs: string[]; allergies: string[];
 };
 
 const EMPTY: Draft = {
   age: '', sex: null, weight: '', height: '', goal: null, sport: null, level: null,
-  days_per_week: '', session_minutes: '', equipment: null, body_fat_pct: '', diet_prefs: '', allergies: '',
+  days_per_week: '', session_minutes: '', equipment: null, body_fat_pct: '', diet_prefs: [], allergies: [],
 };
 
 type Props = {
@@ -30,18 +43,33 @@ type Props = {
   onSubmit: (data: ProfileInput) => void;
 };
 
-type Step = {
-  key: keyof Draft;
-  title: Key;
-  label?: Key;
-  placeholder?: string;
-  options?: typeof SEX;
-  optional?: boolean;
-  numeric?: boolean;
-};
+type MultiKey = 'diet_prefs' | 'allergies';
+type SingleKey = Exclude<keyof Draft, MultiKey>;
+
+type Step =
+  | {
+      key: SingleKey;
+      title: Key;
+      label?: Key;
+      /** Example value (numbers only, not translated). */
+      placeholder?: string;
+      options?: Option[];
+      optional?: boolean;
+      numeric?: boolean;
+      multi?: undefined;
+    }
+  | {
+      key: MultiKey;
+      title: Key;
+      label: Key;
+      /** Closed multi-choice chips; labels resolved through i18n at render. */
+      multi: I18nOption[];
+      optional: true;
+    };
 
 // One question per screen (canvas §2). Numeric answers stay keyboard-only;
-// closed answers are chips, so the flow stays obvious for every age.
+// closed answers are chips, so the flow stays obvious for every age. Diet and
+// allergies take several chips at once.
 const STEPS: Step[] = [
   { key: 'sex', title: 'onboarding.sexTitle', options: SEX },
   { key: 'age', title: 'onboarding.ageTitle', label: 'onboarding.ageLabel', placeholder: '30', numeric: true },
@@ -54,8 +82,8 @@ const STEPS: Step[] = [
   { key: 'session_minutes', title: 'onboarding.minutesTitle', label: 'onboarding.minutesLabel', placeholder: '45', numeric: true },
   { key: 'equipment', title: 'onboarding.equipmentTitle', options: EQUIPMENT },
   { key: 'body_fat_pct', title: 'onboarding.bodyFatTitle', label: 'onboarding.bodyFatLabel', placeholder: '—', optional: true, numeric: true },
-  { key: 'diet_prefs', title: 'onboarding.dietTitle', label: 'onboarding.dietLabel', placeholder: 'onboarding.dietPlaceholder', optional: true },
-  { key: 'allergies', title: 'onboarding.allergiesTitle', label: 'onboarding.allergiesLabel', placeholder: 'onboarding.allergiesPlaceholder', optional: true },
+  { key: 'diet_prefs', title: 'onboarding.dietTitle', label: 'onboarding.dietLabel', multi: DIET_PREFS, optional: true },
+  { key: 'allergies', title: 'onboarding.allergiesTitle', label: 'onboarding.allergiesLabel', multi: ALLERGIES, optional: true },
 ];
 
 function numeric(value: string): number {
@@ -74,7 +102,8 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Pr
   const [step, setStep] = useState(0);
   const [d, setD] = useState<Draft>({ ...EMPTY, ...initial });
 
-  const set = (k: keyof Draft) => (v: string) => setD((prev) => ({ ...prev, [k]: v }));
+  const set = (k: SingleKey) => (v: string) => setD((prev) => ({ ...prev, [k]: v }));
+  const setMany = (k: MultiKey) => (v: string[]) => setD((prev) => ({ ...prev, [k]: v }));
 
   const current = STEPS[step];
   const isLast = step === STEPS.length - 1;
@@ -98,8 +127,9 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Pr
       days_per_week: numeric(d.days_per_week), session_minutes: numeric(d.session_minutes), equipment: d.equipment!,
     };
     if (d.body_fat_pct) data.body_fat_pct = numeric(d.body_fat_pct);
-    if (d.diet_prefs) data.diet_prefs = d.diet_prefs;
-    if (d.allergies) data.allergies = d.allergies;
+    // Always sent, empty included: editing the profile must be able to clear them.
+    data.diet_prefs = d.diet_prefs;
+    data.allergies = d.allergies;
     onSubmit(data);
   };
 
@@ -115,7 +145,15 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Pr
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <Text style={[styles.question, { color: c.ink }]}>{t(current.title)}</Text>
 
-        {current.options ? (
+        {current.multi ? (
+          <MultiOptionGroup
+            label={t(current.label)}
+            options={translateOptions(current.multi)}
+            values={d[current.key]}
+            onChange={setMany(current.key)}
+            hideLabel
+          />
+        ) : current.options ? (
           <OptionGroup
             label={t(current.title)}
             options={current.options}
@@ -129,13 +167,15 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Pr
             value={d[current.key] as string}
             onChangeText={set(current.key)}
             keyboardType={current.numeric ? 'numeric' : 'default'}
-            placeholder={current.placeholder ? t(current.placeholder as Key) : undefined}
+            placeholder={current.placeholder}
             autoCapitalize={current.numeric ? 'none' : 'sentences'}
           />
         )}
 
         {current.optional && (
-          <Text style={[styles.help, { color: c.inkMuted }]}>{t('onboarding.optionalHelp')}</Text>
+          <Text style={[styles.help, { color: c.inkMuted }]}>
+            {t(current.multi ? 'onboarding.multiHelp' : 'onboarding.optionalHelp')}
+          </Text>
         )}
       </ScrollView>
 

@@ -13,6 +13,13 @@ Endpoints que conectan la app (frontend) con el servidor (backend). **Stack cerr
 - **Errores:** código HTTP estándar + cuerpo `{ "error": "mensaje" }`.
   - `400` datos inválidos · `401` sin autenticar · `403` sin permiso · `404` no encontrado · `409` conflicto · `422` regla de negocio o validación · `500` error de servidor.
   - Todos los mensajes salen de i18n (locale `es`). El `404` es siempre genérico (`"No encontrado"`): no revela el modelo ni el id buscado (NUTRI-043).
+- **Zona horaria (NUTRI-023):** cabecera opcional `X-Time-Zone: <IANA>` (p. ej.
+  `Europe/Madrid`) en cualquier petición autenticada. Define "hoy" para el
+  calendario de los planes (`today_day`, `period`) y el `starts_on` de un plan
+  generado. Ausente o desconocida (`Foo/Bar`) → zona de la app (`Madrid`), nunca
+  un error. Los jobs encolados desde una petición (regeneración tras check-in o
+  cambio de perfil) heredan su zona; los demás usan la de la app.
+- **Fechas:** `"YYYY-MM-DD"` (ISO 8601).
 
 ---
 
@@ -106,7 +113,12 @@ Body:    { "age", "sex", "weight", "height", "body_fat_pct", "goal",
 dieta ∈ `vegetarian`, `vegan`, `gluten_free`, `lactose_free`; alergias ∈
 `huevo`, `lactosa`, `frutos_secos`, `marisco`, `gluten`. Un valor fuera de
 la lista → `422`. Un string suelto (no array) se ignora. Igual en
-`PUT /profiles/me`.
+`PUT /profiles`.
+
+`meal_times` (NUTRI-023, opcional): horario de comidas, objeto
+`{ "<type>": "HH:MM" }` con `type` ∈ `breakfast`, `lunch`, `snack`, `dinner` y
+hora `00:00`–`23:59`. Otra clave (`{ "brunch": "10:00" }`) u otra hora
+(`{ "dinner": "25:00" }`) → `422` con mensaje i18n.
 
 `sport` (NUTRI-049) debe ser una `key` activa de `GET /sports` (o `null`);
 cualquier otro valor → `422`. Se aceptan deportes que el motor aún no
@@ -117,15 +129,26 @@ responde `422`.
 ### GET /profiles/me
 Devuelve el perfil del usuario.
 ```
-200:     { "id", "user_id", ...campos }
+200:     { "id", "user_id", ...campos,
+           "meal_times": { "breakfast": "08:00", "lunch": "14:00",
+                           "snack": "17:30", "dinner": "21:00" } }
 ```
+`meal_times` siempre trae las 4 comidas: el horario por defecto
+(`Meal::DEFAULT_TIMES`, horario español, **provisional**) con los cambios del
+usuario encima.
 
-### PUT /profiles/me
+### PUT /profiles
 Actualiza el perfil (p. ej. cambia días disponibles o material).
 ```
 Body:    { ...campos a modificar }
 200:     { ...profile actualizado }
 ```
+`meal_times` es **parcial** (NUTRI-023): `{ "profile": { "meal_times": { "dinner": "20:30" } } }`
+cambia solo la cena y conserva el resto de cambios guardados; una comida a
+`null` vuelve a su hora por defecto. Solo se regenera la semana activa
+(ver §6 «Regeneración fuera del check-in») si cambió algún campo que usa el
+generador: un cambio solo de `meal_times` (o una petición sin cambios) no
+regenera.
 
 ### Lesiones
 
@@ -242,8 +265,12 @@ Query:   ?tags=vegetarian,gluten_free&kcal_max=600
 Genera el plan de la semana a partir del perfil (llama al motor de reglas).
 ```
 Body:    { "week": 1 }   (opcional; por defecto la siguiente)
-201:     { "id", "starts_on", "week", "status",
-             "sessions": [ { "id", "day", "type", "duration_minutes",
+201:     { "id", "starts_on", "ends_on", "week", "status",
+             "today_day": 3, "period": "current",
+             "days": [ { "day": 1, "date": "2026-12-14", "rest": false, "session_id": "uuid" },
+                       { "day": 2, "date": "2026-12-15", "rest": true, "session_id": null },
+                       ...7 entradas ],
+             "sessions": [ { "id", "day", "date", "type", "duration_minutes",
                "completed", "completed_at",
                "exercises": [ { "session_exercise_id", "exercise": {...},
                                  "sets", "reps", "rpe", "rest_seconds", "position",
@@ -252,6 +279,20 @@ Body:    { "week": 1 }   (opcional; por defecto la siguiente)
 `completed` (bool) y `completed_at` (ISO 8601 o `null`) en sesiones y ejercicios
 salen de los eventos `COMPLETION` del plan (NUTRI-024), cargados en una sola
 consulta.
+
+**Calendario del plan (NUTRI-023)** — lo calcula el backend
+(`Rules::PlanCalendar`); la app no deduce el día:
+- El día `N` del plan es la fecha `starts_on + (N - 1)`; el plan cubre
+  `starts_on..ends_on` (`ends_on = starts_on + 6`).
+- `period`: `upcoming` (hoy < `starts_on`), `current` o `finished`
+  (hoy > `ends_on`). `today_day` es el día del plan que cae hoy (1–7) solo en
+  `current`; en otro caso `null` (un plan caducado no "da la vuelta").
+- `days`: siempre 7 entradas; un día sin sesión es descanso explícito
+  (`rest: true`, `session_id: null`). Cada sesión lleva su `date`.
+- "Hoy" se resuelve en la zona de `X-Time-Zone` (ver Convenciones); la app
+  la envía siempre con la zona del dispositivo.
+- Un plan antiguo sin `starts_on` devuelve `ends_on`, `today_day`, `period`
+  y las `date` a `null` y `days: []`.
 
 NUTRI-049: si el `sport` del perfil no es `engine_supported` (boxeo,
 pádel…), responde `422 { "error": "Todavía no generamos planes de entreno
@@ -266,12 +307,13 @@ y no crea nada. Ver §10.4.
 ### GET /training-plans
 Lista los planes del usuario (historial).
 ```
-200:     [ { "id", "starts_on", "week", "status" } ]
+200:     [ { "id", "starts_on", "ends_on", "week", "status" } ]
 ```
 
 ### GET /training-plans/{id}
 Devuelve un plan completo con sus sesiones y ejercicios (misma forma que
-`generate`, con `completed`/`completed_at` en cada sesión y cada ejercicio).
+`generate`, con `completed`/`completed_at` en cada sesión y cada ejercicio y
+los campos de calendario `today_day`, `period`, `days` y `sessions[].date`).
 ```
 200:     { ...plan con sesiones y ejercicios }
 ```
@@ -301,8 +343,9 @@ elegible, se omite en vez de servir algo prohibido y aparece en
 `unfilled_meals`.
 ```
 Body:    { "week": 1 }   (opcional)
-201:     { "id", "starts_on", "week", "target_kcal", "protein", "carbs", "fat",
-             "meals": [ { "id", "day", "type", "recipe": {...},
+201:     { "id", "starts_on", "ends_on", "week", "target_kcal", "protein", "carbs", "fat",
+             "today_day", "period", "days": [ { "day", "date" } ×7 ],
+             "meals": [ { "id", "day", "date", "time", "type", "recipe": {...},
                           "completed", "completed_at" } ],
              "intake_by_day": [ { "day", "consumed": {...}, "target": {...} } ],
              "unfilled_meals": [ { "day", "type" } ] }
@@ -311,7 +354,7 @@ Body:    { "week": 1 }   (opcional)
 
 ### GET /nutrition-plans
 ```
-200:     [ { "id", "starts_on", "week", "target_kcal" } ]
+200:     [ { "id", "starts_on", "ends_on", "week", "target_kcal" } ]
 ```
 
 ### GET /nutrition-plans/{id}
@@ -320,8 +363,11 @@ Plan completo. Cada comida lleva `completed` (bool) y `completed_at`
 para **cada día con comidas**, ordenado por día (NUTRI-024). Un día sin nada
 marcado devuelve el consumido a cero.
 ```
-200:     { "id", "starts_on", "week", "target_kcal", "protein", "carbs", "fat",
-             "meals": [ { "id", "day", "type", "recipe": {...}, "completed", "completed_at" } ],
+200:     { "id", "starts_on", "ends_on", "week", "target_kcal", "protein", "carbs", "fat",
+             "today_day": 3, "period": "current",
+             "days": [ { "day": 1, "date": "2026-12-14" }, ...7 entradas ],
+             "meals": [ { "id", "day", "date": "2026-12-16", "time": "08:00", "type",
+                          "recipe": {...}, "completed", "completed_at" } ],
              "intake_by_day": [
                { "day": 1,
                  "consumed": { "kcal": 1240, "protein": 73.0, "carbs": 135.0, "fat": 37.5 },
@@ -332,6 +378,10 @@ marcado devuelve el consumido a cero.
   receta **vigente** (si hubo sustitución, sigue a la nueva). `kcal` entero;
   macros redondeados a 1 decimal.
 - `target` = objetivos diarios del plan (`target_kcal`, `protein`, `carbs`, `fat`).
+- Calendario (NUTRI-023): `today_day`, `period` y `days` como en
+  `GET /training-plans/{id}` (sin `rest`). Cada comida lleva su `date` y su
+  `time` (`"HH:MM"`, del `meal_times` del dueño del plan; por defecto si no
+  tiene perfil). `meals` va ordenado por `day` y luego `time`.
 
 ### POST /meals/{id}/substitute
 Sustituye la receta de una comida por otra compatible (respeta alergias y
@@ -422,7 +472,8 @@ Body (opcionales):   { "digest_bloating" (0-3), "digest_transit" (1-7 Bristol),
 
 ### Regeneración fuera del check-in (NUTRI-021)
 `POST /profiles/injuries`, `DELETE /profiles/injuries/:id` y
-`PUT /profiles` (solo si ya existe algún plan) encolan el mismo job con un
+`PUT /profiles` (solo si ya existe algún plan y cambió algún campo que usa el
+generador; no por `meal_times` — NUTRI-023) encolan el mismo job con un
 `reason` distinto: regeneran la **semana activa actual** en el momento
 (sin esperar al próximo check-in), no crean una semana nueva. Una lesión
 nueva/eliminada solo afecta al `TRAINING_PLAN` (exclusión de grupo

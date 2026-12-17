@@ -1,4 +1,4 @@
-import { request, ApiError } from './client';
+import { request, ApiError, deviceTimeZone } from './client';
 import { getToken, saveToken } from './storage';
 
 jest.mock('./storage', () => ({
@@ -37,6 +37,13 @@ describe('request', () => {
     mockGetToken.mockResolvedValue(null);
     fetchMock = jest.fn();
     globalThis.fetch = fetchMock as unknown as typeof fetch;
+  });
+
+  // Only the Intl spy is restored: the global console spy of jest.setup stays.
+  let intlSpy: jest.SpyInstance | undefined;
+  afterEach(() => {
+    intlSpy?.mockRestore();
+    intlSpy = undefined;
   });
 
   it('sends JSON headers and prefixes the path with /v1', async () => {
@@ -110,5 +117,30 @@ describe('request', () => {
     fetchMock.mockResolvedValue(mockResponse({ status: 500, ok: false, json: {} }));
 
     await expect(request('/profiles')).rejects.toMatchObject({ status: 500, message: 'Error de red' });
+  });
+
+  it('sends the device time zone on every request (NUTRI-023)', async () => {
+    intlSpy = jest.spyOn(Intl, 'DateTimeFormat').mockReturnValue({
+      resolvedOptions: () => ({ timeZone: 'Europe/Madrid' }),
+    } as unknown as Intl.DateTimeFormat);
+    fetchMock.mockResolvedValue(mockResponse());
+
+    await request('/training-plans');
+    await request('/auth/login', { method: 'POST', auth: false });
+
+    expect(fetchMock.mock.calls[0][1].headers['X-Time-Zone']).toBe('Europe/Madrid');
+    expect(fetchMock.mock.calls[1][1].headers['X-Time-Zone']).toBe('Europe/Madrid');
+  });
+
+  it('omits the time-zone header when the runtime cannot tell the zone', async () => {
+    intlSpy = jest.spyOn(Intl, 'DateTimeFormat').mockImplementation(() => {
+      throw new Error('no Intl');
+    });
+    fetchMock.mockResolvedValue(mockResponse());
+
+    await request('/training-plans');
+
+    expect(deviceTimeZone()).toBeNull();
+    expect('X-Time-Zone' in fetchMock.mock.calls[0][1].headers).toBe(false);
   });
 });

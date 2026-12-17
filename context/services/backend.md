@@ -15,10 +15,14 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
 - `GET /v1/users/me` → `User` (NUTRI-043: adds `role` and
   `memberships: [{ id, organization_id, organization_name, role }]`)
 - `POST|GET|PATCH /v1/profiles` · `GET /v1/profiles/me` → `Profile`
-  (`PATCH` enqueues `RegenerateWeeklyPlansJob` with `reason:
-  "profile_changed"` when a plan already exists, NUTRI-021 — not `POST`,
-  the first-time profile creation that drives the user-initiated "generate
-  my plan" action)
+  (`PATCH` goes through `UpdateProfile` and enqueues `RegenerateWeeklyPlansJob`
+  with `reason: "profile_changed"` when a plan already exists **and** a
+  generation field changed, NUTRI-021/NUTRI-023 — not `POST`, the first-time
+  profile creation that drives the user-initiated "generate my plan" action).
+  NUTRI-023: `meal_times` — the profile stores only overrides (jsonb), the API
+  returns the full schedule (`Meal::DEFAULT_TIMES`, PROVISIONAL, + overrides);
+  `PATCH` merges partially, a `null` meal drops its override; unknown key or
+  non-HH:MM → 422. A `meal_times`-only edit never regenerates
 - `POST|GET|DELETE /v1/profiles/injuries` → `Injury` (create/destroy enqueue
   `RegenerateWeeklyPlansJob` with `reason: "injury_changed"` when a
   `TrainingPlan` already exists, NUTRI-021 — R11 applies immediately, not
@@ -42,15 +46,26 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   key, an unknown one returns `[]`.
   `GET /v1/recipes` excludes recipes forbidden by the user's profile
   `diet_prefs`/`allergies` (NUTRI-022)
+- Every `/v1` request may send `X-Time-Zone: <IANA>` (NUTRI-023):
+  `V1::BaseController` wraps the action in `Time.use_zone`; missing/unknown →
+  app zone (`Madrid`). Defines "today" for plan calendars and `starts_on` of
+  generated plans — see `plan-calendar-in-backend-tz-header`. Jobs enqueued
+  from a request (regeneration) inherit its zone: ActiveJob serializes it
 - `GET /v1/training-plans[/:id]` · `POST /v1/training-plans/generate`
-  (NUTRI-024: each session and exercise carries `completed`/`completed_at`.
+  (NUTRI-023: list adds `ends_on`; detail adds `today_day`, `period`,
+  `days` ×7 with `rest`/`session_id`, and `sessions[].date` —
+  `PlanCalendarSerializer` over `Rules::PlanCalendar`.
+  NUTRI-024: each session and exercise carries `completed`/`completed_at`.
   NUTRI-049: 422 `{ error }` when the profile's sport is not
   `engine_supported` — `GenerateTrainingPlan::UnsupportedSport`)
 - `GET /v1/nutrition-plans[/:id]` · `POST /v1/nutrition-plans/generate`
   (NUTRI-022: response adds `unfilled_meals: [{day, type}]` for slots with
   no eligible recipe; `POST /v1/meals/:id/substitute` → 422 on a forbidden recipe.
   NUTRI-024: each meal carries `completed`/`completed_at`, plus
-  `intake_by_day: [{ day, consumed, target }]`)
+  `intake_by_day: [{ day, consumed, target }]`.
+  NUTRI-023: same calendar fields (`days` without `rest`), each meal adds
+  `date` and `time` from the owner's `meal_times`; meals ordered by day, then
+  time)
 - `PUT|DELETE /v1/session-exercises/:id/completion` ·
   `PUT|DELETE /v1/sessions/:id/completion` · `PUT|DELETE /v1/meals/:id/completion`
   (NUTRI-024) — idempotent mark/unmark as done; 200 with the resulting state
@@ -217,6 +232,11 @@ All user-visible view/controller strings go through `I18n.t` under the
   Escalates to a "consulta a un profesional" message after
   `injury_persistence_weeks` (default 3, PROVISIONAL) of check-in history
   since the injury was reported.
+- `Rules::PlanCalendar` (NUTRI-023) — pure PORO, the single place that maps
+  plan day ↔ date: day N = `starts_on + (N - 1)`, week `starts_on..+6`,
+  `today_day` (1–7 or nil), `period` (`upcoming`|`current`|`finished`, no
+  `% 7` wrap), `days`, `training_days` (explicit rest). `today` is injected
+  (`Time.zone.today` in the request zone).
 - `Rules::InjuryZoneMap` — PROVISIONAL `Injury#area` (Spanish free text) →
   `Exercise#muscle_group` mapping, pending expert validation. Fail-open: an
   unmapped area excludes nothing (no logging yet).

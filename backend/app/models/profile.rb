@@ -28,12 +28,36 @@ class Profile < ApplicationRecord
   # closed values.
   validate :diet_prefs_must_be_known, if: :will_save_change_to_diet_prefs?
   validate :allergies_must_be_known, if: :will_save_change_to_allergies?
+  validate :meal_times_must_be_valid, if: :will_save_change_to_meal_times?
+
+  # Full meal schedule (NUTRI-023): Meal::DEFAULT_TIMES with this profile's
+  # overrides on top, always the 4 meal types.
+  def resolved_meal_times
+    Meal::DEFAULT_TIMES.merge(meal_times.is_a?(Hash) ? meal_times.slice(*Meal::TYPES) : {})
+  end
+
+  # Partial update of the overrides: merges into the stored ones (sending
+  # one meal keeps the others); a nil value drops that override, back to
+  # the default.
+  def merge_meal_times(overrides)
+    self.meal_times = meal_times.merge(overrides.to_h.transform_keys(&:to_s)).compact
+  end
 
   private
 
   def diet_prefs_must_be_known
     unknown = Array(diet_prefs) - DIET_PREFS
     errors.add(:diet_prefs, :inclusion, value: unknown.join(", ")) if unknown.any?
+  end
+
+  def meal_times_must_be_valid
+    return errors.add(:meal_times, :invalid) unless meal_times.is_a?(Hash)
+
+    unknown = meal_times.keys - Meal::TYPES
+    return errors.add(:meal_times, :unknown_values, value: unknown.join(", ")) if unknown.any?
+
+    invalid = meal_times.reject { |_type, time| time.is_a?(String) && Meal::TIME_FORMAT.match?(time) }
+    errors.add(:meal_times, :invalid_time, value: invalid.values.join(", ")) if invalid.any?
   end
 
   def allergies_must_be_known

@@ -35,8 +35,10 @@ con separación de 16. Márgenes laterales 20.
 1. Cabecera: saludo + fecha (`secondary` `inkMuted`), sin botón de atrás.
 2. **Entreno de hoy**: `PhotoCard` 16:9 con chip de tipo (Fuerza/Carrera/
    Movilidad) y título; debajo, línea «42 min · 6 ejercicios» y `Button`
-   primario «Empezar entreno» → Entreno de hoy. En día de descanso: misma
-   tarjeta sin foto, título «Hoy toca descanso», sin botón. Entreno hecho
+   primario «Empezar entreno» → Entreno de hoy. El día lo da el backend
+   (`today_day`, NUTRI-023). En día de descanso (`days[].rest`): `Card` sin
+   foto, título «Hoy toca descanso», icono de luna y texto breve, sin botón.
+   Entreno hecho
    (NUTRI-024): pastilla `greenSoft` «Entreno completado» con check y el botón
    pasa a «Ver entreno».
 3. **Anillo de calorías**: `ProgressRing` 120 con «1 170 / 2 340» dentro
@@ -45,7 +47,9 @@ con separación de 16. Márgenes laterales 20.
    Comida del día.
 4. **Tu día**: lista vertical de pasos (comidas + entreno) con estado a la
    derecha (hecho = check `green`; pendiente = punto `track`), según
-   `completed` de la API (NUTRI-024). La hora llegará con NUTRI-023.
+   `completed` de la API (NUTRI-024). Ordenada por hora, con la hora en la
+   etiqueta: «Desayuno · 8:00» (`meals[].time`, NUTRI-023). En descanso, un
+   paso «Descanso» con luna en lugar del entreno.
 5. **Comidas de hoy**: carrusel horizontal de `PhotoCard` 160×180 (tipo, kcal,
    nombre, chip de microbiota). Última tarjeta: «Ver todas».
 6. **Check-in**: tarjeta `surface` con título «Tu check-in de la semana» y
@@ -54,6 +58,11 @@ con separación de 16. Márgenes laterales 20.
 7. **Racha**: fila de 7 puntos L–D + «N días». Solo si existe el dato
    (NUTRI-025); si no, el bloque no se pinta.
 8. Estado vacío: `Card` «Aún no tienes plan» + `Button` «Generar mi plan».
+9. Fuera de la semana del plan (NUTRI-023, `period`), en lugar de los bloques
+   2–7: semana terminada → `Card` «Tu semana ha terminado, haz el check-in»
+   (icono de bandera) + `Button` primario «Hacer check-in»; plan que aún no
+   empieza → `Card` «Tu plan empieza el <fecha>» (icono de calendario). Nunca
+   se enseñan días de una semana pasada.
 
 ## 4. Entreno de hoy (`(app)/training/[id]`, NUTRI-015)
 
@@ -79,15 +88,23 @@ con separación de 16. Márgenes laterales 20.
 ## 5. Comida del día (`(app)/nutrition/[id]`, NUTRI-015)
 
 1. `ScreenHeader` «Comida del día».
-2. `ProgressRing` de kcal consumidas frente al objetivo («Consumidas · kcal»)
+2. Selector de 7 días (NUTRI-023), justo bajo la cabecera para elegir el día
+   antes de leer sus cifras: una píldora por día del plan, en orden del plan
+   (empieza en `starts_on`), con la inicial del día de la semana (L M X J V S
+   D) y el número del mes; la elegida en `green`, hoy con un punto. Por
+   defecto, hoy (`today_day`) o el día 1 fuera de la semana. Pulsar: «pop» de
+   180 ms (solo cambio de color con Reduce Motion) y las comidas del día
+   aparecen con un fundido.
+3. `ProgressRing` de kcal consumidas frente al objetivo («Consumidas · kcal»)
    + tres `ProgressBar` con «Proteína», «Hidratos», «Grasas» y gramos
-   consumidos / objetivo (nunca abreviaturas). Los datos vienen de
-   `intake_by_day` / `intake` (NUTRI-024).
-3. Selector L–D en `Chip` (solo con NUTRI-023; hasta entonces, día actual).
+   consumidos / objetivo (nunca abreviaturas), del día elegido. Los datos
+   vienen de `intake_by_day` / `intake` (NUTRI-024).
 4. Tarjetas de comida verticales: foto 16:9, nombre `bodyStrong`, kcal
    `secondary`, chips de microbiota (`recipes.tags`), `Button` terciario
    «Ver receta» y enlace «Cambiar». Bajo la foto, `CheckButton` de 48 para
-   marcar la comida; hecha, la línea de kcal empieza por «Hecha ·».
+   marcar la comida; hecha, la línea de kcal empieza por «Hecha ·». El chip
+   de la foto lleva tipo y hora («Merienda · 17:30»), en orden de hora. Día
+   sin comidas: «No hay comidas planificadas este día.».
 5. «Cambiar» abre hoja inferior: alternativas como `PhotoCard` con kcal, motivo
    en chips opcionales, `Button` «Confirmar cambio» (≤ 3 toques + confirmar).
 
@@ -125,6 +142,12 @@ con separación de 16. Márgenes laterales 20.
    (Gratis/Pro/Elite).
 3. `Button` terciario «Editar perfil», «Lesiones», «Cerrar sesión», separados
    por `border`.
+4. «Horario de comidas» (`(app)/meal-times.tsx`, NUTRI-023): fila bajo
+   «Editar perfil» en «Mis datos». Pantalla con `ScreenHeader`, texto breve,
+   `Card` con cuatro `Field` HH:MM (Desayuno, Comida, Merienda, Cena; por
+   defecto 08:00, 14:00, 17:30 y 21:00, provisionales), error por campo en
+   `danger` y `Button` «Guardar horario»; al guardar, aviso `greenSoft`. No
+   regenera el plan, solo reordena las comidas.
 
 ## 9. Backoffice — Inicio (`/admin`, NUTRI-020)
 

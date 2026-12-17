@@ -193,6 +193,8 @@ Ticket: $id
 Pull request: $pr
 Run directory: $run
 Base branch: $BASE"
+  local attempt=0
+  while :; do
   FACTORY_RUN=1 FACTORY_TICKET="$id" perl -e 'alarm shift; exec @ARGV' "$TIMEOUT" \
     claude -p "$prompt" \
       --permission-mode "$MODE" \
@@ -203,8 +205,20 @@ Base branch: $BASE"
       --output-format json \
       < /dev/null > "$run/$stage.session.json" 2> "$run/$stage.err"
   local rc=$?
-  [ $rc -ne 0 ] && log "$id/$stage session exited with $rc (see $run/$stage.err)"
-  jq -r '.total_cost_usd // 0' "$run/$stage.session.json" 2>/dev/null || echo 0
+  # Usage limit: wait for the reset and rerun the same stage instead of failing the ticket.
+  if grep -qiE "hit your .*limit|usage limit" "$run/$stage.session.json" "$run/$stage.err" 2>/dev/null \
+     && [ "$attempt" -lt 12 ]; then
+    attempt=$((attempt + 1))
+    log "$id/$stage hit the usage limit — waiting 30 min (retry $attempt/12)" >&2
+    sleep 1800
+    continue
+  fi
+  break
+  done
+  [ $rc -ne 0 ] && log "$id/$stage session exited with $rc (see $run/$stage.err)" >&2
+  local cost
+  cost=$(jq -r '.total_cost_usd // 0' "$run/$stage.session.json" 2>/dev/null)
+  echo "${cost:-0}"
 }
 
 # Waits for GitHub checks on the PR. 0 = green (or no checks: paths outside CI filters).
