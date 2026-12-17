@@ -49,6 +49,42 @@ RSpec.describe "Library favorites and deletion" do
       expect(LibraryFavorite.count).to eq(1)
     end
 
+    # NUTRI-046 regression: block_exercises.exercise_id restricts the delete.
+    it "refuses an exercise used in a block, leaving the block row in place" do
+      exercise = create(:exercise, :private_item, organization: organization)
+      block_exercise = create(:block_exercise, block: create(:block, organization: organization), exercise: exercise)
+
+      expect(described_class.call(exercise)).to be(false)
+      expect(Exercise.exists?(exercise.id)).to be(true)
+      expect(BlockExercise.exists?(block_exercise.id)).to be(true)
+    end
+
+    it "refuses an exercise used in a block even when the model check is skipped (FK restrict)" do
+      exercise = create(:exercise, :private_item, organization: organization)
+      create(:block_exercise, block: create(:block, organization: organization), exercise: exercise)
+
+      expect { Exercise.where(id: exercise.id).delete_all }.to raise_error(ActiveRecord::InvalidForeignKey)
+    end
+
+    it "refuses a block used inside another block and deletes an unused one (NUTRI-046)" do
+      week = create(:block, :week, organization: organization)
+      session = create(:block, organization: organization)
+      create(:block_slot, parent_block: week, child_block: session)
+
+      expect(described_class.call(session)).to be(false)
+      expect(Block.exists?(session.id)).to be(true)
+      expect(described_class.call(week)).to be(true)
+      expect(BlockSlot.count).to eq(0)
+      expect(described_class.call(session.reload)).to be(true)
+    end
+
+    it "refuses a block used inside another block even when the model check is skipped (FK restrict)" do
+      session = create(:block, organization: organization)
+      create(:block_slot, parent_block: create(:block, :week, organization: organization), child_block: session)
+
+      expect { Block.where(id: session.id).delete_all }.to raise_error(ActiveRecord::InvalidForeignKey)
+    end
+
     it "refuses a recipe used in a nutrition plan, keeping its ingredients" do
       recipe = create(:recipe, :private_item, organization: organization)
       create(:recipe_food, recipe: recipe, food: create(:food))

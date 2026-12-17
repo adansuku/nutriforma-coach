@@ -7,6 +7,10 @@ class Exercise < ApplicationRecord
   include CatalogImage
   include SportReference
 
+  # Blocks prescribing this exercise (NUTRI-046) prevent its deletion
+  # (Library::DestroyItem → 422 `in_use`); the FK restricts it too.
+  has_many :block_exercises, dependent: :restrict_with_error
+
   # `type` is a domain column (strength/cardio/mobility/technique), not Rails STI.
   self.inheritance_column = nil
 
@@ -24,13 +28,7 @@ class Exercise < ApplicationRecord
   # rounds, not watts). No sport, or an unknown one (already reported on
   # `sport`), falls back to the whole closed vocabulary.
   def metrics_must_fit_sport
-    unknown = Array(metrics) - allowed_metrics
+    unknown = Array(metrics) - Sport.metrics_for(sport)
     errors.add(:metrics, :unknown_values, value: unknown.join(", ")) if unknown.any?
-  end
-
-  def allowed_metrics
-    return Sport::METRICS if sport.blank?
-
-    Sport.find_by(key: sport)&.metrics || Sport::METRICS
   end
 end

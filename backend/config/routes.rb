@@ -104,6 +104,14 @@ Rails.application.routes.draw do
           end
         end
       end
+      # Reusable blocks: sessions, weeks and programs (NUTRI-046)
+      resources :blocks, only: %i[index show create update destroy] do
+        post :from_session, on: :collection
+        member do
+          post :duplicate
+          get :schedule, to: "block_schedules#show"
+        end
+      end
     end
     get "invitations/:token", to: "invitations#show", as: :invitation
     post "invitations/:token/accept", to: "invitations#accept", as: :accept_invitation

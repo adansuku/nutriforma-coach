@@ -109,6 +109,18 @@ RSpec.describe "V1::LibraryExercises", type: :request do
       expect(response.parsed_body["error"]).to eq(I18n.t("errors.library.in_use"))
       expect(SessionExercise.exists?(session_exercise.id)).to be(true)
     end
+
+    # NUTRI-046 regression: an exercise prescribed in a block is in use too.
+    it "refuses an exercise used in a block (422) and keeps the block row" do
+      exercise = create(:exercise, organization: organization, created_by: coach)
+      block_exercise = create(:block_exercise, block: create(:block, organization: organization), exercise: exercise)
+
+      delete "#{path}/#{exercise.id}", headers: auth_header_for(owner)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["error"]).to eq(I18n.t("errors.library.in_use"))
+      expect(BlockExercise.exists?(block_exercise.id)).to be(true)
+    end
   end
 
   describe "favorites" do

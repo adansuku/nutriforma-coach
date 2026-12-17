@@ -33,9 +33,13 @@ module Backoffice
       end
     end
 
+    # An item still used (by a plan, a recipe or a block) is kept: say so.
     def destroy
-      @recipe.destroy
-      redirect_to backoffice_recipes_path, notice: t("backoffice.recipes.destroyed")
+      if ::Library::DestroyItem.call(@recipe)
+        redirect_to backoffice_recipes_path, notice: t("backoffice.recipes.destroyed")
+      else
+        redirect_to backoffice_recipes_path, alert: t("backoffice.recipes.in_use")
+      end
     end
 
     private
