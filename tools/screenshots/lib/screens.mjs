@@ -54,6 +54,9 @@ export function parseScreens(raw) {
     if (s.clicks !== undefined && (!Array.isArray(s.clicks) || !s.clicks.every(isClick))) {
       errors.push(`${where}: clicks must be a list of non-empty texts or { "label": "..." }`);
     }
+    if (s.height !== undefined && (!Number.isInteger(s.height) || s.height < 200 || s.height > 4000)) {
+      errors.push(`${where}: height must be an integer between 200 and 4000`);
+    }
     return {
       name: s.name,
       app: s.app,
@@ -63,6 +66,7 @@ export function parseScreens(raw) {
       waitFor: s.waitFor,
       clicks: s.clicks ?? [],
       fullPage: s.fullPage ?? false,
+      height: s.height ?? null,
       description: s.description ?? '',
     };
   });
@@ -79,6 +83,13 @@ export function fillPath(path, state) {
     }
     return encodeURIComponent(String(value));
   });
+}
+
+// Viewport of a screen: the preset, with the screen's own height if it has
+// one (a tall editor whose sticky bar would float mid-image with fullPage).
+export function viewportFor(screen, viewport) {
+  const preset = VIEWPORTS[viewport];
+  return { width: preset.width, height: screen.height ?? preset.height };
 }
 
 export function imageName(screenName, viewport) {

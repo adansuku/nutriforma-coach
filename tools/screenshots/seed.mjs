@@ -1,7 +1,7 @@
 // Ensures the demo accounts the manual is captured with, through the public
 // API only (no direct DB access). Idempotent: re-running it reuses what
 // exists. Writes the ids the dynamic screens need to .state.json.
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { ACCOUNTS, API_BASE } from './accounts.mjs';
 
@@ -198,7 +198,7 @@ async function ensureClientInvitation(token, orgId, email = null) {
 //     in «Tu entrenador» but never accepts it (her plans stay automatic);
 //   - one more code-only invitation stays open for the /join/<code> capture.
 // Runs the coached client first: the code it registers with is used up.
-async function ensureCoachClients(ownerToken, orgId) {
+async function ensureCoachClients(ownerToken, orgId, previousState) {
   const { coached, athlete } = ACCOUNTS;
   let client = await ensureLogin(coached);
   if (!client) {
@@ -218,9 +218,9 @@ async function ensureCoachClients(ownerToken, orgId) {
   const active = expectOk(await api('GET', `/organizations/${orgId}/clients?status=active`, { token: ownerToken }), 'list clients');
   const link = active.find((l) => l.client?.email === coached.email);
   if (!link) throw new Error(`${coached.email} is not an active client of ${ACCOUNTS.coach.email}`);
-  await ensureCoachedClientData(ownerToken, orgId, client.token, link.id);
+  const injuryCreatedOn = await ensureCoachedClientData(client.token, previousState);
 
-  return { clientInvitationCode: open.code, coachedClientLinkId: link.id, invitedClientLinkId: athleteInvitation.id };
+  return { clientInvitationCode: open.code, coachedClientLinkId: link.id, invitedClientLinkId: athleteInvitation.id, injuryCreatedOn };
 }
 
 // The «Invitar cliente» capture creates a code-only invitation on every run.
@@ -261,13 +261,20 @@ const COACHED_CHECKINS = [
 // public API only. Fresh on every run, because Inicio only lists recent
 // things (provisional windows, docs/03-api §14):
 //   - weigh-ins and an active goal (half marathon in 16 weeks);
-//   - check-ins: a short history, plus one dated yesterday whenever Inicio
-//     has no check-in of this client from the last 7 days;
+//   - check-ins: a short history, plus one dated yesterday whenever none
+//     is dated in the last 7 days (Inicio's «Check-ins por revisar»);
 //   - a knee injury, created again (the tool's own demo row) whenever it is
-//     no longer «new» (older than 7 days), so Inicio shows the alert.
+//     no longer «new» (created 7 or more days ago), so Inicio shows the
+//     alert. The API does not return an injury's creation date, so the seed
+//     remembers the day it created it in .state.json (`injuryCreatedOn`).
+// The coach dashboard API is gone (NUTRI-074), so the windows are checked
+// here with the same provisional defaults as the panel (7 days).
 // No plans: the client app captures (cliente-hoy-entrenador) show the
 // «Tu entrenador prepara tu plan» state, which a plan would replace.
-async function ensureCoachedClientData(ownerToken, orgId, clientToken, linkId) {
+// Returns the day the demo injury was created.
+const RECENT_DAYS = 7;
+
+async function ensureCoachedClientData(clientToken, previousState) {
   const today = isoToday();
   await ensureMeasurements(clientToken, COACHED_WEIGHINS);
 
@@ -289,24 +296,150 @@ async function ensureCoachedClientData(ownerToken, orgId, clientToken, linkId) {
     }
   }
 
-  const dashboardPath = `/organizations/${orgId}/dashboard`;
-  const dashboard = expectOk(await api('GET', dashboardPath, { token: ownerToken }), 'read dashboard');
-  if (!dashboard.pending_checkins.some((c) => c.coach_client_id === linkId)) {
+  const recentFrom = shiftDate(today, -(RECENT_DAYS - 1));
+  if (!checkins.some((c) => c.date >= recentFrom)) {
     console.log('  adding a recent check-in to the coached client');
     week += 1;
     const body = { checkin: { ...COACHED_CHECKINS.at(-1), week, date: shiftDate(today, -1) } };
     expectOk(await api('POST', '/checkins', { token: clientToken, body }), 'create check-in');
   }
 
-  if (!dashboard.alerts.some((a) => a.kind === 'injury' && a.coach_client_id === linkId)) {
-    const injuries = expectOk(await api('GET', '/profiles/injuries', { token: clientToken }), 'list injuries');
-    for (const injury of injuries.filter((i) => i.area === 'rodilla')) {
-      expectOk(await api('DELETE', `/profiles/injuries/${injury.id}`, { token: clientToken }), 'delete old demo injury');
-    }
-    console.log('  adding a new injury to the coached client');
-    const body = { injury: { area: 'rodilla', note: 'Molestia al bajar cuestas' } };
-    expectOk(await api('POST', '/profiles/injuries', { token: clientToken, body }), 'create injury');
+  const injuries = expectOk(await api('GET', '/profiles/injuries', { token: clientToken }), 'list injuries');
+  const demoInjuries = injuries.filter((i) => i.area === 'rodilla');
+  const createdOn = previousState.injuryCreatedOn;
+  if (demoInjuries.length === 1 && createdOn && createdOn >= recentFrom) return createdOn;
+  for (const injury of demoInjuries) {
+    expectOk(await api('DELETE', `/profiles/injuries/${injury.id}`, { token: clientToken }), 'delete old demo injury');
   }
+  console.log('  adding a new injury to the coached client');
+  const body = { injury: { area: 'rodilla', note: 'Molestia al bajar cuestas' } };
+  expectOk(await api('POST', '/profiles/injuries', { token: clientToken, body }), 'create injury');
+  return today;
+}
+
+// Own exercise of the demo organization (NUTRI-051), next to the global
+// catalog in «Biblioteca». No image: the list shows its initials tile. Its
+// name sorts first, so the top of the list (the capture) shows it.
+const OWN_EXERCISE = {
+  name: 'Bajada excéntrica a cajón',
+  type: 'strength',
+  sport: 'trail',
+  muscle_group: 'legs',
+  equipment: 'gym',
+  level: 'intermediate',
+  metrics: ['sets', 'reps', 'rpe'],
+  status: 'published',
+};
+
+// Global exercises the coach marks as favourites (the star in «Biblioteca»).
+const FAVORITE_EXERCISES = ['Carrera continua', 'Trail suave', 'Movilidad de cadera'];
+
+// Saved training sessions of the demo organization (trail). `exercise` is a
+// library exercise name; `own: true` means the own exercise above. The rest
+// of each row is the prescription sent as is (§12). «Movilidad» stays a
+// draft so the lists show the «Borrador» chip; the rest are published.
+const SESSION_BLOCKS = [
+  {
+    name: 'Fuerza A',
+    session_type: 'strength',
+    tags: ['fuerza', 'pierna'],
+    description: 'Fuerza de pierna y core para la montaña. Calienta 10 minutos antes.',
+    exercises: [
+      { exercise: 'Sentadilla con barra (intermedio)', sets: 4, reps: '6', intensity: '75 % 1RM', metrics: { rpe: 8 } },
+      { own: true, sets: 3, reps: '10', metrics: { rpe: 7 }, notes: 'Por pierna. Baja controlando, sin rebote.' },
+      { exercise: 'Remo con barra (intermedio)', sets: 3, reps: '8-10', metrics: { rpe: 7 } },
+      { exercise: 'Plancha (intermedio)', sets: 3, reps: '45 s' },
+    ],
+  },
+  {
+    name: 'Carrera suave',
+    session_type: 'run',
+    tags: ['base'],
+    exercises: [{ exercise: 'Trail suave', duration_seconds: 45 * 60, intensity: 'Conversacional', metrics: { heart_rate_zone: 'Z2' } }],
+  },
+  {
+    name: 'Movilidad',
+    session_type: 'mobility',
+    status: 'draft',
+    tags: ['recuperación'],
+    exercises: [
+      { exercise: 'Movilidad de cadera', duration_seconds: 10 * 60 },
+      { exercise: 'Estiramientos post-entreno', duration_seconds: 15 * 60 },
+    ],
+  },
+  {
+    name: 'Tirada larga',
+    session_type: 'long_run',
+    tags: ['base', 'montaña'],
+    exercises: [
+      {
+        exercise: 'Trail suave',
+        duration_seconds: 90 * 60,
+        distance_m: 15000,
+        metrics: { elevation_gain_m: 600, heart_rate_zone: 'Z2' },
+        notes: 'Camina las subidas más duras. Prueba la nutrición de carrera.',
+      },
+    ],
+  },
+];
+
+// The week places the four sessions (Mon, Tue, Thu, Sat) and the program
+// repeats that week four times (day offsets 0, 7, 14, 21).
+const WEEK_BLOCK = {
+  name: 'Semana base',
+  slots: [
+    ['Fuerza A', 0],
+    ['Carrera suave', 1],
+    ['Movilidad', 3],
+    ['Tirada larga', 5],
+  ],
+};
+const PROGRAM_BLOCK = { name: 'Bloque 4 semanas', week: 'Semana base', repeat: 4 };
+
+// Exercise library and training blocks of the demo organization (NUTRI-051),
+// through the public API only (§11, §12). Idempotent: every item is looked
+// up by name first and only created when missing, so a block the manual
+// shows keeps its id (and its content) across runs.
+async function ensureCoachBlocks(token, orgId) {
+  const libraryPath = `/organizations/${orgId}/library/exercises`;
+  const library = expectOk(await api('GET', libraryPath, { token }), 'list library exercises');
+  const byName = (name) => {
+    const found = library.find((e) => e.name === name);
+    if (!found) throw new Error(`Exercise «${name}» is not in the library of the demo organization`);
+    return found;
+  };
+
+  let own = library.find((e) => e.name === OWN_EXERCISE.name && e.origin === 'organization');
+  if (!own) {
+    console.log(`  creating the own exercise «${OWN_EXERCISE.name}»`);
+    own = expectOk(await api('POST', libraryPath, { token, body: { item: OWN_EXERCISE } }), 'create own exercise');
+  }
+  for (const name of FAVORITE_EXERCISES) {
+    const exercise = byName(name);
+    if (!exercise.favorite) expectOk(await api('PUT', `${libraryPath}/${exercise.id}/favorite`, { token }), 'mark favourite');
+  }
+
+  const blocksPath = `/organizations/${orgId}/blocks`;
+  const existing = expectOk(await api('GET', `${blocksPath}?kind=training_session,training_week,training_program`, { token }), 'list blocks');
+  async function ensureBlock(kind, name, body) {
+    const found = existing.find((b) => b.kind === kind && b.name === name);
+    if (found) return found;
+    console.log(`  creating the block «${name}»`);
+    const block = { kind, name, sport: 'trail', status: 'published', ...body };
+    return expectOk(await api('POST', blocksPath, { token, body: { block } }), `create block ${name}`);
+  }
+
+  const sessions = {};
+  for (const { name, exercises, ...rest } of SESSION_BLOCKS) {
+    const rows = exercises.map(({ exercise, own: isOwn, ...row }) => ({ exercise_id: isOwn ? own.id : byName(exercise).id, ...row }));
+    sessions[name] = await ensureBlock('training_session', name, { ...rest, exercises: rows });
+  }
+  const weekSlots = WEEK_BLOCK.slots.map(([session, day]) => ({ child_block_id: sessions[session].id, day_offset: day }));
+  const week = await ensureBlock('training_week', WEEK_BLOCK.name, { tags: ['base'], slots: weekSlots });
+  const programSlots = Array.from({ length: PROGRAM_BLOCK.repeat }, (_, i) => ({ child_block_id: week.id, day_offset: 7 * i }));
+  const program = await ensureBlock('training_program', PROGRAM_BLOCK.name, { tags: ['base'], slots: programSlots });
+
+  return { sessionBlockId: sessions['Fuerza A'].id, weekBlockId: week.id, programBlockId: program.id };
 }
 
 export async function seed() {
@@ -340,7 +473,15 @@ export async function seed() {
   const { organizationId, coachUserId, ownerToken } = await ensureCoachOrganization();
 
   console.log(`Seeding the clients of ${ACCOUNTS.coach.email}`);
-  const { clientInvitationCode, coachedClientLinkId, invitedClientLinkId } = await ensureCoachClients(ownerToken, organizationId);
+  const previousState = JSON.parse(await readFile(STATE_FILE, 'utf8').catch(() => '{}'));
+  const { clientInvitationCode, coachedClientLinkId, invitedClientLinkId, injuryCreatedOn } = await ensureCoachClients(
+    ownerToken,
+    organizationId,
+    previousState,
+  );
+
+  console.log(`Seeding the library and blocks of ${ACCOUNTS.coach.email}`);
+  const { sessionBlockId, weekBlockId, programBlockId } = await ensureCoachBlocks(ownerToken, organizationId);
 
   const state = {
     athleteUserId: me.id,
@@ -352,6 +493,10 @@ export async function seed() {
     clientInvitationCode,
     coachedClientLinkId,
     invitedClientLinkId,
+    injuryCreatedOn,
+    sessionBlockId,
+    weekBlockId,
+    programBlockId,
   };
   await writeFile(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
   return state;

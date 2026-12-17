@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { ACCOUNTS, API_BASE } from './accounts.mjs';
 import { PRIVATE_EMAIL_RE } from './lib/privacy.mjs';
-import { VIEWPORTS, fillPath, imageName, parseScreens, selectScreens } from './lib/screens.mjs';
+import { VIEWPORTS, fillPath, imageName, parseScreens, selectScreens, viewportFor } from './lib/screens.mjs';
 
 const CLIENT_BASE = process.env.SCREENSHOTS_CLIENT_BASE ?? 'http://localhost:8090';
 const IMG_DIR = fileURLToPath(new URL('../../docs/manual/img/', import.meta.url));
@@ -96,6 +96,8 @@ async function main() {
         const file = imageName(screen.name, viewport);
         try {
           const { page } = await contextFor(browser, cache, screen, viewport);
+          // Contexts are shared between screens: set the size every time.
+          await page.setViewportSize(viewportFor(screen, viewport));
           await page.goto(`${base}${fillPath(screen.path, state)}`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
           await settle(page, screen);
           // The dev DB may hold real accounts: never commit their emails.

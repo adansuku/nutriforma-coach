@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { expectedImages, fillPath, imageName, parseScreens, selectScreens } from '../lib/screens.mjs';
+import { expectedImages, fillPath, imageName, parseScreens, selectScreens, viewportFor } from '../lib/screens.mjs';
 
 test('parseScreens applies defaults per app', () => {
   const [client, staff] = parseScreens([
@@ -90,4 +90,18 @@ test('selectScreens filters by name and rejects unknown names', () => {
   assert.equal(selectScreens(screens).length, 2);
   assert.deepEqual(selectScreens(screens, ['b']).map((s) => s.name), ['b']);
   assert.throws(() => selectScreens(screens, ['c']), /Unknown screen/);
+});
+
+test('a screen can ask for a taller viewport instead of fullPage', () => {
+  const [plain, tall] = parseScreens([
+    { name: 'a', app: 'staff', path: '/admin' },
+    { name: 'b', app: 'staff', path: '/admin/panel/blocks/x/edit', height: 1800 },
+  ]);
+  assert.equal(plain.height, null);
+  assert.deepEqual(viewportFor(plain, 'desktop'), { width: 1440, height: 900 });
+  assert.deepEqual(viewportFor(tall, 'desktop'), { width: 1440, height: 1800 });
+  assert.deepEqual(viewportFor(tall, 'mobile'), { width: 390, height: 1800 });
+  for (const height of [0, 150, 5000, 1200.5, '1200']) {
+    assert.throws(() => parseScreens([{ name: 'a', app: 'staff', path: '/admin', height }]), /height/);
+  }
 });

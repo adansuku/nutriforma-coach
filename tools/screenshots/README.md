@@ -50,15 +50,29 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
    - Panel del entrenador (NUTRI-050): Javier Torres tiene además cuatro
      pesajes semanales, un objetivo activo (media maratón dentro de 16
      semanas), check-ins y una lesión de rodilla. **Inicio** solo enseña lo
-     reciente, así que en cada ejecución, si hace falta, añade un check-in con
-     fecha de ayer y vuelve a crear la lesión (borra la suya de demo y crea
-     otra). No le prepara planes: la captura `cliente-hoy-entrenador` enseña
+     reciente (7 días), así que en cada ejecución, si hace falta, añade un
+     check-in con fecha de ayer y vuelve a crear la lesión (borra la suya de
+     demo y crea otra). La API no da la fecha de una lesión: el seed guarda en
+     `.state.json` (`injuryCreatedOn`) el día en que la creó. Desde NUTRI-074
+     no hay endpoint de Inicio en la API, así que las ventanas se comprueban en
+     el seed. No le prepara planes: la captura `cliente-hoy-entrenador` enseña
      el estado «Tu entrenador prepara tu plan». La captura
      `entrenador-invitar` envía el formulario de `/admin/panel/clients/new` y
      crea una invitación solo con código cada vez; la siguiente ejecución
      revoca (archiva) todas las de solo código de la organización de demo menos
      la que usa `/join/<code>`. Va la última de `screens.json` para que las
      capturas de Inicio y Clientes de la misma ejecución no la enseñen.
+   - Biblioteca y bloques de Marta Vidal (NUTRI-051), con
+     `POST /v1/organizations/:id/library/exercises` y `…/blocks`. Busca cada
+     cosa por nombre antes de crearla, así que no se duplica ni cambia de id:
+     un ejercicio propio, «Bajada excéntrica a cajón» (sin foto: la lista
+     enseña sus iniciales; su nombre va el primero de la lista); tres
+     favoritos del catálogo; las sesiones de trail «Fuerza A», «Carrera
+     suave», «Movilidad» (en borrador, para que se vea la etiqueta) y «Tirada
+     larga»; la semana «Semana base» con las cuatro (lunes, martes, jueves y
+     sábado), y el programa «Bloque 4 semanas», que repite esa semana ×4.
+     Si se cambia su contenido en `seed.mjs`, hay que borrar el bloque en la
+     web para que el seed lo vuelva a crear.
    - Panel del entrenador en `/admin` (NUTRI-073): las capturas `entrenador-*`
      entran como Marta Vidal (o Diego Santos, la vista del asistente) por la
      misma página de acceso que el staff. El selector de organización no se
@@ -93,12 +107,13 @@ Añade una entrada a `screens.json`:
 |---|---|
 | `name` | kebab-case, único. La imagen se llama `<name>-<viewport>.png` |
 | `app` | `client` (web de Expo) o `staff` (web `/admin`: panel del staff y panel del entrenador, NUTRI-073) |
-| `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}`, `{clientInvitationCode}`, `{coachedClientLinkId}` (vínculo de Javier Torres) y `{invitedClientLinkId}` (invitación a Laura Martín) de `.state.json` |
+| `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}`, `{clientInvitationCode}`, `{coachedClientLinkId}` (vínculo de Javier Torres), `{invitedClientLinkId}` (invitación a Laura Martín), `{sessionBlockId}` («Fuerza A»), `{weekBlockId}` («Semana base») y `{programBlockId}` («Bloque 4 semanas») de `.state.json` |
 | `account` | `client`: `athlete` (por defecto), `newcomer`, `coached` (cliente con entrenador) o `anonymous`. `staff`: `admin` (por defecto), `coach` (Marta Vidal, propietaria: entra al panel del entrenador `/admin/panel`), `assistant` (Diego Santos, asistente de la misma organización) o `anonymous`. Todas entran por el formulario real de `/admin/sign_in` |
 | `viewports` | `["desktop", "mobile"]` por defecto |
 | `clicks` | textos que se pulsan en orden antes de capturar, con coincidencia exacta, para llegar a un paso interior (opcional). Ej.: `["Siguiente", "Alta", "Siguiente"]`. Para un botón solo con icono, `{ "label": "Abrir menú" }` lo busca por su nombre accesible (`aria-label`) |
 | `waitFor` | texto que tiene que verse antes de capturar, después de los `clicks` (opcional) |
 | `fullPage` | `true` para capturar toda la página (opcional). No sirve en las pantallas de la app que hacen scroll dentro de su propio contenedor: la captura se queda en el alto de la ventana. En `/admin` sí sirve (la barra lateral se queda en el alto de la ventana) |
+| `height` | alto de la ventana en px, entre 200 y 4000, en vez del de serie (opcional). Para las páginas con una barra fija abajo (los editores de bloques, con **Guardar**): con `fullPage` la barra sale a media imagen; con una ventana alta sale al final |
 
 Después ejecuta `run.sh --only <name>` y enseña la imagen en su capítulo con
 una ruta relativa (`../img/<name>-mobile.png`).
