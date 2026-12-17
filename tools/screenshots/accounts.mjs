@@ -16,6 +16,7 @@ export const ACCOUNTS = {
   // Coach platform (NUTRI-043): a coach who owns an organization, an
   // assistant who joined it through an invitation, and an email with a
   // pending invitation (never registered), for the staff organization pages.
+  // The coach also signs in to the coach panel captures (NUTRI-050).
   coach: {
     email: 'manual.entrenador@nutriforma.dev',
     password: 'manualpass123',

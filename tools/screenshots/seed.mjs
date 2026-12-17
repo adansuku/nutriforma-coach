@@ -85,14 +85,14 @@ async function ensurePlan(token, kind) {
   return expectOk(await api('POST', `/${kind}/generate`, { token, body: {} }), `generate ${kind}`);
 }
 
-async function ensureMeasurements(token) {
+async function ensureMeasurements(token, weighins = WEIGHINS) {
   const list = expectOk(await api('GET', '/measurements', { token }), 'list measurements');
-  if (list.length >= WEIGHINS.length) return;
+  if (list.length >= weighins.length) return;
   console.log('  adding weigh-ins');
   const today = new Date();
-  for (const [i, weight] of WEIGHINS.entries()) {
+  for (const [i, weight] of weighins.entries()) {
     const date = new Date(today);
-    date.setDate(today.getDate() - 7 * (WEIGHINS.length - 1 - i));
+    date.setDate(today.getDate() - 7 * (weighins.length - 1 - i));
     const body = { measurement: { date: date.toISOString().slice(0, 10), weight } };
     expectOk(await api('POST', '/measurements', { token, body }), 'add measurement');
   }
@@ -174,10 +174,11 @@ async function ensureCoachOrganization() {
 }
 
 // Open (invited, not expired) client invitation of the organization for an
-// email, or code-only when email is null.
+// email, or code-only when email is null. The oldest one (the list comes
+// newest first), so the code the captures show stays the same across runs.
 async function openClientInvitation(token, orgId, email) {
   const list = expectOk(await api('GET', `/organizations/${orgId}/clients?status=invited`, { token }), 'list client invitations');
-  return list.find((link) => (link.email ?? null) === email && !link.expired);
+  return list.findLast((link) => (link.email ?? null) === email && !link.expired);
 }
 
 async function ensureClientInvitation(token, orgId, email = null) {
@@ -210,9 +211,102 @@ async function ensureCoachClients(ownerToken, orgId) {
   }
   await ensureProfile(client.token);
 
-  await ensureClientInvitation(ownerToken, orgId, athlete.email);
+  const athleteInvitation = await ensureClientInvitation(ownerToken, orgId, athlete.email);
   const open = await ensureClientInvitation(ownerToken, orgId);
-  return { clientInvitationCode: open.code };
+  await revokeSurplusCodeInvitations(ownerToken, orgId, open.id);
+
+  const active = expectOk(await api('GET', `/organizations/${orgId}/clients?status=active`, { token: ownerToken }), 'list clients');
+  const link = active.find((l) => l.client?.email === coached.email);
+  if (!link) throw new Error(`${coached.email} is not an active client of ${ACCOUNTS.coach.email}`);
+  await ensureCoachedClientData(ownerToken, orgId, client.token, link.id);
+
+  return { clientInvitationCode: open.code, coachedClientLinkId: link.id, invitedClientLinkId: athleteInvitation.id };
+}
+
+// The «Invitar cliente» capture creates a code-only invitation on every run.
+// Revokes (archives) every code-only invitation of the demo organization but
+// the one kept for the /join/<code> capture, so they never pile up in the
+// coach panel. Only touches the demo organization the tool owns.
+async function revokeSurplusCodeInvitations(token, orgId, keepId) {
+  const list = expectOk(await api('GET', `/organizations/${orgId}/clients?status=invited`, { token }), 'list client invitations');
+  const surplus = list.filter((link) => !link.email && link.id !== keepId);
+  for (const link of surplus) {
+    expectOk(await api('POST', `/organizations/${orgId}/clients/${link.id}/archive`, { token }), 'revoke client invitation');
+  }
+  if (surplus.length) console.log(`  revoked ${surplus.length} surplus code-only invitation(s)`);
+}
+
+// Today in the capture zone, and shifted by whole days (YYYY-MM-DD).
+function isoToday() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(new Date());
+}
+
+function shiftDate(iso, days) {
+  const date = new Date(`${iso}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+// Weekly weigh-ins of the coached client (oldest first).
+const COACHED_WEIGHINS = [82.4, 81.9, 81.6, 81.1];
+
+// Check-in answers of the coached client, oldest first.
+const COACHED_CHECKINS = [
+  { weight: 81.9, energy: 3, hunger: 3, sleep: 3, adherence: 3, workouts_done: 2, performance: 3 },
+  { weight: 81.6, energy: 4, hunger: 3, sleep: 4, adherence: 4, workouts_done: 3, performance: 4 },
+  { weight: 81.1, energy: 4, hunger: 2, sleep: 4, adherence: 5, workouts_done: 4, performance: 4 },
+];
+
+// What the coach panel (NUTRI-050) shows of the coached client, through the
+// public API only. Fresh on every run, because Inicio only lists recent
+// things (provisional windows, docs/03-api §14):
+//   - weigh-ins and an active goal (half marathon in 16 weeks);
+//   - check-ins: a short history, plus one dated yesterday whenever Inicio
+//     has no check-in of this client from the last 7 days;
+//   - a knee injury, created again (the tool's own demo row) whenever it is
+//     no longer «new» (older than 7 days), so Inicio shows the alert.
+// No plans: the client app captures (cliente-hoy-entrenador) show the
+// «Tu entrenador prepara tu plan» state, which a plan would replace.
+async function ensureCoachedClientData(ownerToken, orgId, clientToken, linkId) {
+  const today = isoToday();
+  await ensureMeasurements(clientToken, COACHED_WEIGHINS);
+
+  const goals = expectOk(await api('GET', '/profiles/goals', { token: clientToken }), 'list goals');
+  if (!goals.some((g) => g.status === 'active')) {
+    console.log('  adding a goal to the coached client');
+    const body = { goal: { event_type: 'half_marathon', target_date: shiftDate(today, 7 * 16), status: 'active' } };
+    expectOk(await api('POST', '/profiles/goals', { token: clientToken, body }), 'create goal');
+  }
+
+  const checkins = expectOk(await api('GET', '/checkins', { token: clientToken }), 'list check-ins');
+  let week = checkins.reduce((max, c) => Math.max(max, c.week ?? 0), 0);
+  if (checkins.length === 0) {
+    console.log('  adding check-ins to the coached client');
+    for (const [i, answers] of COACHED_CHECKINS.slice(0, -1).entries()) {
+      week += 1;
+      const body = { checkin: { ...answers, week, date: shiftDate(today, -7 * (COACHED_CHECKINS.length - 1 - i) - 1) } };
+      expectOk(await api('POST', '/checkins', { token: clientToken, body }), 'create check-in');
+    }
+  }
+
+  const dashboardPath = `/organizations/${orgId}/dashboard`;
+  const dashboard = expectOk(await api('GET', dashboardPath, { token: ownerToken }), 'read dashboard');
+  if (!dashboard.pending_checkins.some((c) => c.coach_client_id === linkId)) {
+    console.log('  adding a recent check-in to the coached client');
+    week += 1;
+    const body = { checkin: { ...COACHED_CHECKINS.at(-1), week, date: shiftDate(today, -1) } };
+    expectOk(await api('POST', '/checkins', { token: clientToken, body }), 'create check-in');
+  }
+
+  if (!dashboard.alerts.some((a) => a.kind === 'injury' && a.coach_client_id === linkId)) {
+    const injuries = expectOk(await api('GET', '/profiles/injuries', { token: clientToken }), 'list injuries');
+    for (const injury of injuries.filter((i) => i.area === 'rodilla')) {
+      expectOk(await api('DELETE', `/profiles/injuries/${injury.id}`, { token: clientToken }), 'delete old demo injury');
+    }
+    console.log('  adding a new injury to the coached client');
+    const body = { injury: { area: 'rodilla', note: 'Molestia al bajar cuestas' } };
+    expectOk(await api('POST', '/profiles/injuries', { token: clientToken, body }), 'create injury');
+  }
 }
 
 export async function seed() {
@@ -246,7 +340,7 @@ export async function seed() {
   const { organizationId, coachUserId, ownerToken } = await ensureCoachOrganization();
 
   console.log(`Seeding the clients of ${ACCOUNTS.coach.email}`);
-  const { clientInvitationCode } = await ensureCoachClients(ownerToken, organizationId);
+  const { clientInvitationCode, coachedClientLinkId, invitedClientLinkId } = await ensureCoachClients(ownerToken, organizationId);
 
   const state = {
     athleteUserId: me.id,
@@ -256,6 +350,8 @@ export async function seed() {
     organizationId,
     coachUserId,
     clientInvitationCode,
+    coachedClientLinkId,
+    invitedClientLinkId,
   };
   await writeFile(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
   return state;

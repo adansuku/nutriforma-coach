@@ -28,4 +28,4 @@ Fix the API contract of the two read-only endpoints first, then build backend an
 - [x] 4. Mobile: role routing (index gate, `(app)` → coach redirect), `(coach)/_layout` with responsive sidebar/drawer, current-org hook, placeholders + tests — ui-engineer.
 - [x] 5. Mobile: Inicio (dashboard), Clientes (list, filter, search, invite sheet), ficha de cliente, Ajustes (members, invitations) + screen tests — ui-engineer.
 - [x] 6. Coverage audit vs acceptance and permission matrix; full gates backend + mobile — test-engineer.
-- [ ] 7. Docs: API contract §14, vision note, manual chapter for the coach + screens in `screens.json` + regenerate screenshots — docs-writer.
+- [x] 7. Docs: API contract §14, vision note, manual chapter for the coach + screens in `screens.json` + regenerate screenshots — docs-writer.

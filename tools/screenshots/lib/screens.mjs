@@ -8,11 +8,18 @@ export const VIEWPORTS = {
 };
 // Who is signed in when the screen is captured.
 export const ACCOUNTS = {
-  client: ['athlete', 'newcomer', 'coached', 'anonymous'],
+  client: ['athlete', 'newcomer', 'coached', 'coach', 'anonymous'],
   staff: ['admin', 'anonymous'],
 };
 
 const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+// A click is a visible text (exact match) or { label } for an icon-only
+// control, matched by its accessible name (aria-label).
+function isClick(c) {
+  if (typeof c === 'string') return c !== '';
+  return !!c && typeof c === 'object' && typeof c.label === 'string' && c.label !== '' && Object.keys(c).length === 1;
+}
 
 // Validates and normalises the raw screen list. Throws one error listing
 // every problem, so a broken screens.json is fixed in a single pass.
@@ -42,8 +49,8 @@ export function parseScreens(raw) {
     if (s.waitFor !== undefined && (typeof s.waitFor !== 'string' || s.waitFor === '')) {
       errors.push(`${where}: waitFor must be a non-empty string`);
     }
-    if (s.clicks !== undefined && (!Array.isArray(s.clicks) || s.clicks.some((c) => typeof c !== 'string' || c === ''))) {
-      errors.push(`${where}: clicks must be a list of non-empty texts`);
+    if (s.clicks !== undefined && (!Array.isArray(s.clicks) || !s.clicks.every(isClick))) {
+      errors.push(`${where}: clicks must be a list of non-empty texts or { "label": "..." }`);
     }
     return {
       name: s.name,
