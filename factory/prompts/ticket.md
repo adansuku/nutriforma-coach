@@ -21,7 +21,10 @@ tool), giving each one a self-contained brief (ticket, spec path, the exact
 task, files involved, acceptance criteria):
 
 - `backend-engineer`: anything in `backend/`.
-- `ui-engineer`: anything in `mobile/` (athlete app and coach panel).
+- `ui-engineer`: the screens — the coach panel in the web backoffice `/admin`
+  (`backend/app/views/backoffice/`, Tailwind, Hotwire) and the athlete app in
+  `mobile/`. **Coach/organization screens go in `/admin`, never in `mobile/`**
+  (owner decision 2026-12-17); the app is athlete-only.
 - `test-engineer`: after the build, audit coverage against the acceptance
   criteria and the permission matrix, add missing tests, and run the full gates.
 - `deploy-engineer`: Docker, CI, Kamal, env/secrets.

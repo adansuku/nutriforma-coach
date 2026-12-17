@@ -16,6 +16,9 @@ You may use the `test-engineer` subagent to probe coverage. Read the diff (`gh p
 2. **Correctness.** Look for real bugs: wrong logic, missing edge cases,
    N+1 queries, broken authorization (Pundit scopes, cross-user access),
    contract mismatches between the serializers and the mobile types.
+   Coach/organization UI must live in the `/admin` backoffice (desktop-first,
+   usable at 375 px) and never in `mobile/`, which is athlete-only (owner
+   decision 2026-12-17); flag it as a blocker otherwise.
 3. **Tests.** Product code has specs that would fail if the behaviour broke;
    no test was skipped, deleted or weakened.
 4. **Database safety.** Migrations are additive and reversible. A

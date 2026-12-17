@@ -10,6 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Objetivo del producto y manual de usuario
 
 - **Objetivo final (decidido el 2026-12-16):** herramienta premium para entrenadores de cualquier deporte, con planificador de entreno y dieta, bloques reutilizables, IA e imágenes de pago con estilo configurable. Visión y decisiones en `docs/11-plataforma-entrenador/vision.md`.
+- **Dónde vive cada interfaz (decidido el 2026-12-17):** el entrenador, el centro y su equipo gestionan a sus clientes desde la **web `/admin`**: el backoffice ERB + Tailwind + Hotwire, compartido con el staff, con el menú según el rol, escritorio primero y adaptado a móvil. La **app Expo es solo del deportista**: marcar entrenos y comidas, check-in, avisos y mensajes. No se construyen pantallas del entrenador en `mobile/`.
 - **Manual de usuario** (`docs/manual/`, entrenador, cliente y staff, con capturas automáticas de `tools/screenshots/`): lo pidió el propietario y se actualiza con cada ticket que tenga interfaz, sin preguntar: se añaden sus pantallas a `tools/screenshots/screens.json`, se regeneran con `tools/screenshots/run.sh` (las imágenes nunca se editan a mano) y se actualiza su capítulo. No es el manual interno del admin de la sección siguiente.
 
 ## Manuales internos por funcionalidad

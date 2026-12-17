@@ -1,8 +1,13 @@
 # NUTRI-058: Generar imágenes de recetas y ejercicios con el estilo elegido
 
-- **Área:** backend+mobile · **Tipo de rama:** `feature`
-- **Prioridad:** 🟠 alta · **Depende de:** NUTRI-057
+- **Área:** backend (+ backoffice) + mobile (app del cliente) · **Tipo de rama:** `feature`
+- **Prioridad:** 🟠 alta · **Depende de:** NUTRI-057, NUTRI-073
 - **Épica:** [Plataforma del entrenador](epics/mvp4-plataforma-entrenador.md) · visión en `docs/11-plataforma-entrenador/vision.md`
+
+> **Cambio del 2026-12-17 (decisión del propietario):** el panel del entrenador vive en el
+> backoffice web **`/admin`** (ERB + Hotwire, NUTRI-073), no en la app Expo. Todo lo que
+> este ticket diga «en el panel» se construye ahí, con escritorio primero y adaptado a
+> móvil. La app es solo del deportista. Ver `vision.md` § Dónde vive cada interfaz.
 
 ## Problema
 
