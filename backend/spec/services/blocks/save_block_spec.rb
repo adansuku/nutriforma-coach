@@ -145,6 +145,17 @@ RSpec.describe Blocks::SaveBlock do
       expect { create_block(kind: "training_week", slots: [ { day_offset: 0 } ]) }.to invalid_on(:slots, :invalid_list)
     end
 
+    # Regression: day_offset strings were parsed with Kernel#Integer's prefix
+    # rules, so "016" became 14 (octal) and "0x0e" became 14 (hex).
+    it "reads a day_offset string as a plain decimal number" do
+      expect { create_block(kind: "training_program", slots: [ { child_block_id: week.id, day_offset: "016" } ]) }
+        .to raise_error(ActiveRecord::RecordInvalid) { |e| expect(e.record.errors.details[:day_offset]).to include(error: :not_week_start) }
+      expect { create_block(kind: "training_program", slots: [ { child_block_id: week.id, day_offset: "0x0e" } ]) }
+        .to raise_error(ActiveRecord::RecordInvalid)
+      program = create_block(kind: "training_program", slots: [ { child_block_id: week.id, day_offset: "014" } ])
+      expect(program.slots.map(&:day_offset)).to eq([ 14 ])
+    end
+
     it "refuses slots on a session block" do
       expect { create_block(slots: [ { child_block_id: strength.id, day_offset: 0 } ]) }
         .to raise_error(ActiveRecord::RecordInvalid) { |e| expect(e.record.errors.details[:parent_block]).to include(error: :not_composite) }
@@ -230,6 +241,16 @@ RSpec.describe Blocks::SaveBlock do
 
     it "refuses a version that is not an integer" do
       expect { described_class.update(block, attributes: {}, expected_version: "abc") }.to invalid_on(:version, :invalid)
+    end
+
+    # Regression: "010" was read as 8 (octal) and "0x01" as 1 (hex).
+    it "reads the expected version as a plain decimal number" do
+      block.update!(version: 8)
+
+      expect { described_class.update(block, attributes: {}, expected_version: "010") }
+        .to raise_error(Blocks::StaleVersion) { |e| expect(e.current_version).to eq(8) }
+      expect { described_class.update(block, attributes: {}, expected_version: "0x08") }.to invalid_on(:version, :invalid)
+      expect(described_class.update(block, attributes: {}, expected_version: "08").version).to eq(9)
     end
 
     it "refuses a kind change but accepts the same kind" do

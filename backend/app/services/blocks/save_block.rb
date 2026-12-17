@@ -69,7 +69,7 @@ module Blocks
     def check_version
       return if @expected_version.nil? || @expected_version.to_s.empty?
 
-      expected = Integer(@expected_version.to_s, exception: false)
+      expected = Integer(@expected_version.to_s, 10, exception: false)
       fail_with(:version, :invalid) if expected.nil?
       raise StaleVersion, @block.version if expected != @block.version
     end

@@ -35,7 +35,7 @@ module Blocks
     def create_slots(children)
       next_position = Hash.new(0)
       rows.each do |row|
-        day = Integer(row[:day_offset].to_s, exception: false) || row[:day_offset]
+        day = Integer(row[:day_offset].to_s, 10, exception: false) || row[:day_offset]
         BlockSlot.create!(parent_block: @block, child_block: children.fetch(row[:child_block_id]),
                           day_offset: day, position: next_position[day])
         next_position[day] += 1
