@@ -18,37 +18,30 @@ import {
   type I18nOption,
   type Option,
 } from '@/constants/profile-options';
-import { Spacing, Type } from '@/constants/theme';
+import { Spacing, TouchTarget, Type } from '@/constants/theme';
 import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import {
+  EMPTY_DRAFT,
+  isNumericKey,
+  isValidNumber,
+  parseNumber,
+  rangeError,
+  type Draft,
+  type MultiKey,
+  type SingleKey,
+} from './fields';
 import { SportPicker } from './sport-picker';
 import { useSports } from './use-sports';
-
-// Draft state: strings while editing, converted to ProfileInput on submit.
-// Diet and allergies are arrays of closed values (NUTRI-067).
-type Draft = {
-  age: string; sex: string | null; weight: string; height: string;
-  goal: string | null; sport: string | null; level: string | null;
-  days_per_week: string; session_minutes: string; equipment: string | null;
-  body_fat_pct: string; diet_prefs: string[]; allergies: string[];
-};
-
-const EMPTY: Draft = {
-  age: '', sex: null, weight: '', height: '', goal: null, sport: null, level: null,
-  days_per_week: '', session_minutes: '', equipment: null, body_fat_pct: '', diet_prefs: [], allergies: [],
-};
 
 type Props = {
   initial?: Partial<Draft>;
   submitLabel: string;
   loading?: boolean;
   onSubmit: (data: ProfileInput) => void;
-  /** The screen already draws a header above: drop the top breathing space. */
-  compactTop?: boolean;
+  /** Extra action on the progress row, visible on every step. */
+  headerAction?: React.ReactNode;
 };
-
-type MultiKey = 'diet_prefs' | 'allergies';
-type SingleKey = Exclude<keyof Draft, MultiKey>;
 
 type Step =
   | {
@@ -90,21 +83,10 @@ const STEPS: Step[] = [
   { key: 'allergies', title: 'onboarding.allergiesTitle', label: 'onboarding.allergiesLabel', multi: ALLERGIES, optional: true },
 ];
 
-function numeric(value: string): number {
-  return Number(value.replace(',', '.'));
-}
-
-function inRange(value: string, min: number, max: number, integer = false): boolean {
-  if (value === '') return false;
-  const number = numeric(value);
-
-  return Number.isFinite(number) && number >= min && number <= max && (!integer || Number.isInteger(number));
-}
-
-export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, compactTop }: Props) {
+export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, headerAction }: Props) {
   const c = useColors();
   const [step, setStep] = useState(0);
-  const [d, setD] = useState<Draft>({ ...EMPTY, ...initial });
+  const [d, setD] = useState<Draft>({ ...EMPTY_DRAFT, ...initial });
 
   const set = (k: SingleKey) => (v: string) => setD((prev) => ({ ...prev, [k]: v }));
   const setMany = (k: MultiKey) => (v: string[]) => setD((prev) => ({ ...prev, [k]: v }));
@@ -117,24 +99,18 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, comp
   const isLast = step === STEPS.length - 1;
 
   const stepValid = useMemo(() => {
-    switch (current.key) {
-      case 'age': return inRange(d.age, 14, 100, true);
-      case 'weight': return inRange(d.weight, 30, 300);
-      case 'height': return inRange(d.height, 120, 230);
-      case 'days_per_week': return inRange(d.days_per_week, 1, 7, true);
-      case 'session_minutes': return inRange(d.session_minutes, 10, 180, true);
-      case 'body_fat_pct': return d.body_fat_pct === '' || inRange(d.body_fat_pct, 3, 60);
-      default: return current.optional ? true : Boolean(d[current.key]);
-    }
+    if (isNumericKey(current.key)) return isValidNumber(current.key, d[current.key]);
+
+    return current.optional ? true : Boolean(d[current.key]);
   }, [current, d]);
 
   const submit = () => {
     const data: ProfileInput = {
-      age: numeric(d.age), sex: d.sex!, weight: numeric(d.weight), height: numeric(d.height),
+      age: parseNumber(d.age), sex: d.sex!, weight: parseNumber(d.weight), height: parseNumber(d.height),
       goal: d.goal!, sport: d.sport!, level: d.level!,
-      days_per_week: numeric(d.days_per_week), session_minutes: numeric(d.session_minutes), equipment: d.equipment!,
+      days_per_week: parseNumber(d.days_per_week), session_minutes: parseNumber(d.session_minutes), equipment: d.equipment!,
     };
-    if (d.body_fat_pct) data.body_fat_pct = numeric(d.body_fat_pct);
+    if (d.body_fat_pct) data.body_fat_pct = parseNumber(d.body_fat_pct);
     // Always sent, empty included: editing the profile must be able to clear them.
     data.diet_prefs = d.diet_prefs;
     data.allergies = d.allergies;
@@ -143,15 +119,22 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, comp
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <View style={[styles.progressWrap, compactTop && { paddingTop: Spacing.two }]}>
+      <View style={styles.progressWrap}>
         <StepBar steps={STEPS.length} current={step + 1} />
-        <Text style={[styles.stepLabel, { color: c.inkMuted }]}>
-          {t('onboarding.step', { current: step + 1, total: STEPS.length })}
-        </Text>
+        <View style={styles.progressRow}>
+          <Text style={[styles.stepLabel, { color: c.inkMuted }]}>
+            {t('onboarding.step', { current: step + 1, total: STEPS.length })}
+          </Text>
+          {headerAction}
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <Text style={[styles.question, { color: c.ink }]}>{t(current.title)}</Text>
+
+        {current.key === 'sex' && (
+          <Text style={[styles.help, { color: c.inkMuted }]}>{t('onboarding.sexHelp')}</Text>
+        )}
 
         {current.multi ? (
           <MultiOptionGroup
@@ -186,6 +169,7 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, comp
             keyboardType={current.numeric ? 'numeric' : 'default'}
             placeholder={current.placeholder}
             autoCapitalize={current.numeric ? 'none' : 'sentences'}
+            error={isNumericKey(current.key) ? rangeError(current.key, d[current.key]) : null}
           />
         )}
 
@@ -224,6 +208,7 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, comp
 
 const styles = StyleSheet.create({
   progressWrap: { paddingHorizontal: Spacing.three, paddingTop: Spacing.six, gap: Spacing.one },
+  progressRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: TouchTarget },
   stepLabel: Type.secondary,
   body: { padding: Spacing.three, gap: Spacing.two },
   question: Type.subtitle,

@@ -5,13 +5,15 @@ import { useColors } from '@/hooks/use-colors';
 type Props = {
   label: string;
   onPress: () => void;
+  /** Accessible name when the visible label repeats on screen; start it with `label`. */
+  accessibilityLabel?: string;
   tone?: 'green' | 'danger' | 'muted';
   disabled?: boolean;
 };
 
 // Low-emphasis action rendered as text (secondary choices, destructive
 // entry points). Keeps the documented minimum touch target.
-export function TextButton({ label, onPress, tone = 'green', disabled }: Props) {
+export function TextButton({ label, onPress, tone = 'green', disabled, accessibilityLabel }: Props) {
   const c = useColors();
   const color = { green: c.greenText, danger: c.danger, muted: c.inkMuted }[tone];
 
@@ -20,7 +22,7 @@ export function TextButton({ label, onPress, tone = 'green', disabled }: Props) 
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: Boolean(disabled) }}
       hitSlop={4}
       style={({ pressed }) => [styles.base, (pressed || disabled) && styles.dimmed]}

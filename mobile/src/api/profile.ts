@@ -46,6 +46,9 @@ export type ProfileInput = {
   allergies?: string[];
 };
 
+// Partial update (PUT). `null` clears the optional body fat.
+export type ProfileUpdate = Partial<Omit<ProfileInput, 'body_fat_pct'>> & { body_fat_pct?: number | null };
+
 // Returns the user's profile, or null if they don't have one yet (404).
 export async function getProfile(): Promise<Profile | null> {
   try {
@@ -60,7 +63,7 @@ export async function createProfile(input: ProfileInput): Promise<Profile> {
   return request<Profile>('/profiles', { method: 'POST', body: { profile: input } });
 }
 
-export async function updateProfile(input: Partial<ProfileInput>): Promise<Profile> {
+export async function updateProfile(input: ProfileUpdate): Promise<Profile> {
   return request<Profile>('/profiles', { method: 'PUT', body: { profile: input } });
 }
 
