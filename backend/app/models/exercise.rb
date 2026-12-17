@@ -16,6 +16,10 @@ class Exercise < ApplicationRecord
 
   TYPES  = %w[strength cardio mobility technique].freeze
   LEVELS = %w[beginner intermediate advanced].freeze
+  # Known muscle groups, labelled in the backoffice under
+  # `backoffice.values.muscle_group`. Provisional and not validated:
+  # `muscle_group` stays free text, so other values are kept as typed.
+  MUSCLE_GROUPS = %w[legs chest back shoulders arms core full_body].freeze
 
   validates :name, presence: true
   validates :type, inclusion: { in: TYPES }, allow_nil: true

@@ -20,7 +20,8 @@ Las tres secciones funcionan igual:
    - La imagen: **Origen de la imagen** (banco, propia o IA), **URL de la imagen**
      (solo `https`, formato 16:9) y **Crédito**.
    - **Valores nutricionales (por ración)**: calorías, proteína, hidratos, grasa y fibra.
-   - **Etiquetas**, separadas por comas.
+   - **Etiquetas**: marca las que apliquen (por ejemplo, **Vegetariano**,
+     **Fermentado** o **Alta fibra**).
    - **Estado**: **Borrador** o **Publicado**.
 4. Pulsa **Crear receta** (o **Guardar cambios** si estás editando).
 
@@ -55,7 +56,8 @@ Los alimentos son los ingredientes de las recetas, con sus macros por 100 g.
      como combinaciones de saco o golpes de pádel).
    - **Deporte**: elige uno de los diez de la lista, o déjalo vacío si sirve para
      cualquiera.
-   - **Nivel**, **Material** y **Grupo muscular / patrón**.
+   - **Nivel**, **Material** y **Grupo muscular / patrón**: elige cada uno en su
+     desplegable (por ejemplo, **Pierna** o **Cuerpo completo**).
    - **Métricas de prescripción**: marca cómo se pauta el ejercicio. Por ejemplo,
      en boxeo **Asaltos / rondas**, **Trabajo (s)** y **Descanso (s)**; en fuerza
      **Series**, **Repeticiones** y **Peso (kg)**. Puedes no marcar ninguna.

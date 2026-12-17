@@ -46,8 +46,10 @@
       <div class="px-[18px] py-4">
         <h3 class="text-[17px] font-bold tracking-tight"><%= ex.name %></h3>
         <div class="flex gap-2 mt-2.5 flex-wrap text-[11.5px] font-semibold">
-          <% [ex.sport_name, ex.muscle_group, ex.level, ex.equipment].compact.each do |t| %>
-            <span class="px-[9px] py-1 rounded-[10px]" style="background: var(--color-surface); color: var(--color-ink-muted)"><%= t %></span>
+          <% chips = [ex.sport_name, value_label(:muscle_group, ex.muscle_group),
+                      value_label(:level, ex.level), value_label(:equipment, ex.equipment)] %>
+          <% chips.compact_blank.each do |chip| %>
+            <span class="px-[9px] py-1 rounded-[10px]" style="background: var(--color-surface); color: var(--color-ink-muted)"><%= chip %></span>
           <% end %>
         </div>
       </div>

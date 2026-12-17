@@ -37,12 +37,12 @@
     <% if @profile %>
       <dl class="grid grid-cols-2 gap-y-2.5 text-[14px]">
         <% {
-          t("backoffice.users.show.goal") => @profile.goal,
+          t("backoffice.users.show.goal") => value_label(:goal, @profile.goal),
           t("backoffice.users.show.sport") => @profile.sport_name,
-          t("backoffice.users.show.level") => @profile.level,
+          t("backoffice.users.show.level") => value_label(:level, @profile.level),
           t("backoffice.users.show.days_per_week") => @profile.days_per_week,
           t("backoffice.users.show.session_minutes") => @profile.session_minutes,
-          t("backoffice.users.show.equipment") => @profile.equipment
+          t("backoffice.users.show.equipment") => value_label(:equipment, @profile.equipment)
         }.each do |k, v| %>
           <dt style="color: var(--color-ink-muted)"><%= k %></dt>
           <dd class="font-semibold"><%= v.presence || t("backoffice.shared.none") %></dd>

@@ -424,14 +424,53 @@ es:
         published: "Publicado"
         draft: "Borrador"
       subscription:
-        free: "free"
-        pro: "pro"
-        elite: "elite"
+        free: "Gratis"
+        pro: "Pro"
+        elite: "Elite"
       cancel: "Cancelar"
       save: "Guardar cambios"
       preview: "Vista previa"
       no_image: "Sin imagen"
       none: "—"
+    # Labels of closed vocabularies stored as English keys (NUTRI-071).
+    # Read through Backoffice::ValuesHelper#value_label.
+    values:
+      goal:
+        lose_fat: "Perder grasa"
+        strength: "Fuerza"
+        performance: "Rendimiento"
+        health: "Salud"
+        rehab: "Readaptación"
+      level:
+        beginner: "Principiante"
+        intermediate: "Intermedio"
+        advanced: "Avanzado"
+      equipment:
+        home: "Casa"
+        gym: "Gimnasio"
+      muscle_group:
+        legs: "Pierna"
+        chest: "Pecho"
+        back: "Espalda"
+        shoulders: "Hombro"
+        arms: "Brazos"
+        core: "Core"
+        full_body: "Cuerpo completo"
+      recipe_tag:
+        vegetarian: "Vegetariano"
+        vegan: "Vegano"
+        gluten_free: "Sin gluten"
+        lactose_free: "Sin lactosa"
+        fermented: "Fermentado"
+        prebiotic: "Prebiótico"
+        high_fiber: "Alta fibra"
+        plant_diversity: "Variedad vegetal"
+        polyphenols: "Polifenoles"
+      food_source:
+        usda: "USDA"
+        bedca: "BEDCA"
+        "off": "Open Food Facts"
+        own: "Propia"
     dashboard:
       title: "Inicio · Nutriforma"
       greeting: "Hola"
@@ -497,7 +536,7 @@ es:
         fat: "Grasa (g)"
         fiber: "Fibra (g)"
         tags: "Etiquetas (microbiota y dieta)"
-        tags_hint: "Separadas por comas."
+        tags_hint: "Marca las que apliquen."
         status: "Estado"
         status_hint: "Solo las publicadas aparecen en la app."
         status_draft: "Borrador"

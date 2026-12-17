@@ -68,13 +68,17 @@
   </div>
 
   <div class="bg-white rounded-[22px] p-7 mb-6" style="border: 1px solid var(--color-border)">
-    <div class="<%= wrap %> mb-5">
-      <%= f.label :tags, t("backoffice.recipes.form.tags"), class: label %>
-      <%= f.text_field :tags, name: "recipe[tags][]", value: recipe.tags&.join(", "),
-            class: field, style: style_input, placeholder: "prebiotic, high_fiber, vegetarian",
-            oninput: "this.dataset.raw = this.value" %>
-      <span class="text-[12px]" style="color: var(--color-ink-muted)"><%= t("backoffice.recipes.form.tags_hint") %></span>
-    </div>
+    <fieldset class="<%= wrap %> mb-5">
+      <legend class="<%= label %> mb-1.5"><%= t("backoffice.recipes.form.tags") %></legend>
+      <p class="text-[12.5px] mb-1.5" style="color: var(--color-ink-muted)"><%= t("backoffice.recipes.form.tags_hint") %></p>
+      <%# Free-text column: tags saved outside the known vocabulary stay as extra (ticked) options, so saving doesn't drop them. %>
+      <% tag_options = Recipe::TAGS | Array(recipe.tags).compact_blank %>
+      <div class="flex gap-2 flex-wrap">
+        <%= f.collection_check_boxes :tags, tag_options, :itself, ->(tag) { value_label(:recipe_tag, tag) } do |b| %>
+          <%= b.label(class: "chip chip-check") { b.check_box(class: "sr-only") + b.text } %>
+        <% end %>
+      </div>
+    </fieldset>
     <div class="<%= wrap %>">
       <%= f.label :status, t("backoffice.recipes.form.status"), class: label %>
       <%= f.select :status, [[t("backoffice.recipes.form.status_draft"), "draft"],

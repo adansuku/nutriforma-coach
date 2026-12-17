@@ -40,7 +40,7 @@
         <tr class="border-t transition hover:bg-[var(--color-surface)]" style="border-color: var(--color-border)">
           <td class="px-5 py-3.5 font-semibold">
             <%= link_to food.name, edit_backoffice_food_path(food), class: "hover:underline" %>
-            <% if food.source.present? %><span class="ml-2 text-[11px]" style="color: var(--color-ink-muted)"><%= food.source.upcase %></span><% end %>
+            <% if food.source.present? %><span class="ml-2 text-[11px]" style="color: var(--color-ink-muted)"><%= value_label(:food_source, food.source) %></span><% end %>
           </td>
           <td class="px-3 py-3.5 tabular-nums"><%= food.kcal_100g&.round || "—" %></td>
           <td class="px-3 py-3.5 tabular-nums"><%= food.protein_100g&.round || "—" %></td>
