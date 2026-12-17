@@ -1,0 +1,27 @@
+<%# Live totals of a nutrition editor (BlocksController#nutrition_preview):
+    the totals panel, each submitted row's kcal (by its client key), each
+    franja of a day and each weekday of a week. Same partials as the
+    editor page, so the first paint and the preview always agree. %>
+<%= turbo_stream.replace "nutrition-totals", partial: "backoffice/panel/blocks/nutrition_totals",
+                                             locals: { nutrition: @nutrition, kind: @kind } %>
+<% if @kind == "nutrition_week" %>
+  <% days = @nutrition.days.index_by { |entry| entry[:day_offset] } %>
+  <% Backoffice::Panel::BlocksHelper::DAYS_IN_WEEK.times do |day| %>
+    <%= turbo_stream.update nutrition_day_figure_id(day), partial: "backoffice/panel/blocks/nutrition_day_figure",
+                                                          locals: { day: days[day] } %>
+  <% end %>
+<% else %>
+  <% row_totals = @nutrition.row_totals %>
+  <% recipes = @nutrition.rows.to_h { |row| [ row[:key], row[:recipe] ] } %>
+  <% @row_keys.uniq.each do |key| %>
+    <%= turbo_stream.update nutrition_row_figure_id(key), partial: "backoffice/panel/blocks/nutrition_row_figure",
+                                                          locals: { totals: row_totals[key], recipe: recipes[key] } %>
+  <% end %>
+  <% if @kind == "nutrition_day" %>
+    <% meals = @nutrition.meals.index_by { |meal| meal[:meal_type] } %>
+    <% Meal::TYPES.each do |meal_type| %>
+      <%= turbo_stream.update nutrition_meal_figure_id(meal_type), partial: "backoffice/panel/blocks/nutrition_meal_figure",
+                                                                   locals: { meal: meals[meal_type] } %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,5 @@
+<%# Morph (not a plain replace) keeps the same button element, so keyboard
+    focus stays on the star after toggling it. %>
+<%= turbo_stream.replace dom_id(@recipe, :favorite), method: :morph,
+      partial: "backoffice/panel/library_recipes/favorite_button",
+      locals: { recipe: @recipe, favorite: @favorite, filters: @filters, toggled: true } %>

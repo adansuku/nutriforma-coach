@@ -14,9 +14,16 @@ module Blocks
   #   rows(id)  → the BlockRecipe rows of a meal/day, ordered, each with its
   #                recipe (allergens included) already loaded
   #   totals(id) → its Nutrition::BlockTotals
+  #   NutritionQuery.diet(recipes) → { diet_tags:, allergens: } of recipes
+  #                carrying `allergens` (shared with Blocks::DraftNutrition)
   class NutritionQuery
     def self.call(blocks)
       new(blocks).summaries
+    end
+
+    def self.diet(recipes)
+      { diet_tags: Nutrition::BlockDiet.diet_tags(recipes, prefs: Profile::DIET_PREFS),
+        allergens: Nutrition::BlockDiet.allergens(recipes) }
     end
 
     def initialize(blocks)
@@ -43,18 +50,13 @@ module Blocks
     def leaf_summary(block_id)
       recipes = rows(block_id).map(&:recipe)
       { totals: totals(block_id).totals, daily_average: nil, days_count: nil, complete: totals(block_id).complete?,
-        **diet(recipes) }
+        **self.class.diet(recipes) }
     end
 
     def week_summary(week_id)
       day_ids = day_ids_by_week.fetch(week_id, [])
       Nutrition::BlockTotals.week(day_ids.map { |id| totals(id) })
-                            .merge(diet(day_ids.flat_map { |id| rows(id).map(&:recipe) }))
-    end
-
-    def diet(recipes)
-      { diet_tags: Nutrition::BlockDiet.diet_tags(recipes, prefs: Profile::DIET_PREFS),
-        allergens: Nutrition::BlockDiet.allergens(recipes) }
+                            .merge(self.class.diet(day_ids.flat_map { |id| rows(id).map(&:recipe) }))
     end
 
     # One entry per slot: a day used on two days of the week counts twice.
@@ -79,9 +81,8 @@ module Blocks
     end
 
     def totals_input(row)
-      recipe = row.recipe
-      { id: row.id, servings: row.servings, meal_type: row.meal_type, time: row.time,
-        macros: Nutrition::BlockTotals::KEYS.index_with { |key| recipe.public_send(key) } }
+      Nutrition::BlockTotals.row(id: row.id, servings: row.servings, meal_type: row.meal_type, time: row.time,
+                                 recipe: row.recipe)
     end
   end
 end

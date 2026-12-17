@@ -2,15 +2,19 @@
 
 module Backoffice
   module Panel
-    # The block editor's form (NUTRI-051): turns the submitted form into the
-    # arguments of Blocks::SaveBlock and, when saving fails, rebuilds the
-    # submitted rows (unsaved, never trusted) so the editor shows the user's
-    # draft again. Also the shared lookups of the editors and pickers.
+    # The block editor's form (NUTRI-051, nutrition kinds NUTRI-052): turns
+    # the submitted form into the arguments of Blocks::SaveBlock and, when
+    # saving fails, rebuilds the submitted rows (unsaved, never trusted) so
+    # the editor shows the user's draft again. Also the shared lookups of the
+    # editors and pickers.
     #
-    # Rows arrive as `block[exercises][][exercise_id]`, `[sets]`… or
-    # `block[slots][][child_block_id]`, `[day_offset]`; the DOM order is the
-    # order (the service renumbers positions). The form always carries the
-    # whole block, so a missing list means «no rows», not «keep them».
+    # Rows arrive as `block[exercises][][exercise_id]`, `[sets]`…,
+    # `block[recipes][][recipe_id]`, `[servings]`, `[meal_type]`, `[time]`,
+    # `[notes]` (plus the client's row `[key]`, used only by the live
+    # totals) or `block[slots][][child_block_id]`, `[day_offset]`; the DOM
+    # order is the order (the service renumbers positions). The form always
+    # carries the whole block, so a missing list means «no rows», not «keep
+    # them». A nutrition block's `block[target]` goes to the model as sent.
     module BlockEditorForm
       extend ActiveSupport::Concern
 
@@ -18,6 +22,7 @@ module Backoffice
       EXERCISE_COLUMNS = %w[exercise_id sets reps rest_seconds rounds distance_m intensity notes].freeze
       EXERCISE_FIELDS = [ *EXERCISE_COLUMNS.map(&:to_sym), :duration, :duration_unit, { metrics: {} } ].freeze
       SLOT_FIELDS = %i[child_block_id day_offset].freeze
+      RECIPE_FIELDS = %w[recipe_id servings meal_type time notes].freeze
 
       included do
         helper_method :library_policy, :block_length_days
@@ -48,12 +53,38 @@ module Backoffice
           %i[sport session_type description].each do |key|
             permitted[key] = permitted[key].presence if permitted.key?(key)
           end
+          permitted[:target] = submitted_target if block_body.key?(:target)
           permitted
         end
       end
 
+      # The target goes as sent, whatever its shape (as V1::BlocksController):
+      # permitting it would silently drop unknown keys or nested values, and
+      # the model validates it whole (422). Blank inputs are dropped there.
+      def submitted_target
+        target = block_body[:target]
+        target.is_a?(ActionController::Parameters) ? target.to_unsafe_h : target
+      end
+
       def block_items(kind)
-        kind == "training_session" ? { exercises: exercise_rows } : { slots: slot_rows }
+        case kind
+        when "training_session" then { exercises: exercise_rows }
+        when *Block::RECIPE_KINDS then { recipes: recipe_rows }
+        else { slots: slot_rows }
+        end
+      end
+
+      # Blank inputs are dropped (the service defaults servings to 1 and an
+      # empty meal_type/time to none); the row `key` never reaches the service.
+      def recipe_rows
+        @recipe_rows ||= submitted_rows(:recipes) do |row|
+          row.permit(*RECIPE_FIELDS).to_h.transform_values { |value| value.is_a?(String) ? value.strip : value }.compact_blank
+        end
+      end
+
+      # The rows as Blocks::DraftNutrition reads them: with their client key.
+      def preview_recipe_rows
+        submitted_rows(:recipes) { |row| row.permit(*RECIPE_FIELDS, :key).to_h }.grep(Hash)
       end
 
       def exercise_rows
@@ -116,12 +147,30 @@ module Backoffice
         end
       end
 
-      # The submitted slots as unsaved BlockSlot objects; a child that isn't
-      # a training block of the organization is not shown (the editors only
-      # label training kinds; the error message still names it).
-      def draft_slots
+      # The submitted recipe rows of a meal/day as the editor shows them
+      # (key, recipe, servings as typed, meal_type, time, notes); a row whose
+      # recipe isn't in the organization's library is not shown. The key
+      # defaults to the row's index, as Blocks::DraftInput does.
+      def draft_recipe_rows
+        rows = submitted_rows(:recipes) { |row| row.permit(*RECIPE_FIELDS, :key).to_h }
+        ids = rows.grep(Hash).map { |row| row["recipe_id"].to_s.strip.downcase }
+        recipes = Recipe.library_for(current_organization).with_allergens.where(id: ids).index_by(&:id)
+        rows.each_with_index.filter_map do |row, index|
+          next unless row.is_a?(Hash) && (recipe = recipes[row["recipe_id"].to_s.strip.downcase])
+
+          { key: row["key"].presence || index, recipe: recipe, servings: row["servings"],
+            meal_type: row["meal_type"].presence, time: row["time"].presence, notes: row["notes"] }
+        end
+      end
+
+      # The submitted slots as unsaved BlockSlot objects; a child the parent
+      # can't hold (a training block for a training parent, a nutrition day
+      # for a nutrition week) of the organization is not shown (the error
+      # message still names it).
+      def draft_slots(kind = nil)
         rows = slot_rows.grep(Hash)
-        children = Block.where(organization_id: current_organization.id, kind: Block::TRAINING_KINDS)
+        child_kinds = kind == "nutrition_week" ? %w[nutrition_day] : Block::TRAINING_KINDS
+        children = Block.where(organization_id: current_organization.id, kind: child_kinds)
                         .where(id: rows.map { |row| row["child_block_id"].to_s.downcase }).index_by(&:id)
         rows.filter_map do |row|
           child = children[row["child_block_id"].to_s.downcase]

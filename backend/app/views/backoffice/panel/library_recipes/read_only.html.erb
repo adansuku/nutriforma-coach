@@ -1,0 +1,48 @@
+<%# 403 for a global (Nutriforma) recipe: visible but read-only (its macros,
+    ingredients and steps are shown); the way to change it is an own copy. %>
+<% scope = "backoffice.panel.library.recipes.read_only" %>
+<% content_for :title, t("#{scope}.page_title") %>
+<% can_duplicate = library_policy(LibraryItemPolicy::Context.new(organization: current_organization, item: @recipe)).duplicate? %>
+
+<%= render "backoffice/panel/library_recipes/back_link" %>
+<section class="panel-card panel-reveal max-w-[720px] mt-2">
+  <div class="flex items-center gap-4">
+    <%= render "backoffice/panel/shared/library_thumb", name: @recipe.name, image_url: @recipe.image_url, size: 64 %>
+    <div class="min-w-0">
+      <h1 class="text-[24px] md:text-[28px] leading-tight font-extrabold tracking-tight break-words"><%= @recipe.name %></h1>
+      <p class="text-[13.5px] mt-1 tabular-nums" style="color: var(--color-ink-muted)">
+        <%= recipe_macros_line(@recipe) %> <%= t("backoffice.panel.library.recipes.per_serving") %>
+      </p>
+    </div>
+  </div>
+  <h2 class="mt-6 text-[17px] font-bold"><%= t("#{scope}.title") %></h2>
+  <p class="mt-1.5 text-[14.5px] leading-relaxed" style="color: var(--color-ink-muted)">
+    <%= can_duplicate ? t("#{scope}.body") : t("#{scope}.body_no_copy") %>
+  </p>
+  <div class="mt-5 flex flex-wrap items-center gap-3">
+    <% if can_duplicate %>
+      <%= button_to t("backoffice.panel.library.list.duplicate"), duplicate_backoffice_panel_library_recipe_path(@recipe),
+            class: "btn-primary border-0" %>
+    <% end %>
+    <%= link_to t("backoffice.panel.library.recipes.back"), backoffice_panel_library_recipes_path,
+          class: "text-[14px] font-semibold px-3 py-2 rounded-full hover:underline", style: "color: var(--color-ink-muted)" %>
+  </div>
+
+  <% if @ingredient_rows.any? %>
+    <h2 class="mt-7 text-[15px] font-bold"><%= t("#{scope}.ingredients") %></h2>
+    <ul class="mt-2 flex flex-col divide-y" style="border-color: var(--color-border)">
+      <% @ingredient_rows.each do |row| %>
+        <li class="py-2 flex items-baseline justify-between gap-3 text-[14.5px]">
+          <span class="min-w-0 break-words"><%= row.food.name %><% if row.note.present? %> <span style="color: var(--color-ink-muted)">· <%= row.note %></span><% end %></span>
+          <% if row.quantity_g %>
+            <span class="shrink-0 font-semibold tabular-nums"><%= t("backoffice.panel.library.recipes.form.macros.grams_value", value: recipe_number(row.quantity_g)) %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <% if @recipe.instructions.present? %>
+    <h2 class="mt-6 text-[15px] font-bold"><%= t("#{scope}.instructions") %></h2>
+    <div class="mt-1.5 text-[14.5px] leading-relaxed whitespace-pre-line"><%= @recipe.instructions %></div>
+  <% end %>
+</section>

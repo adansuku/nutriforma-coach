@@ -30,6 +30,8 @@ module Backoffice
     }.freeze
 
     COMING_SOON_SECTIONS = %w[calendar messages ai].freeze
+    # «Biblioteca» stays active on each of its tabs (exercises, recipes).
+    LIBRARY_CONTROLLERS = %w[library_exercises library_recipes].freeze
 
     def backoffice_nav_items
       backoffice_area == :coach ? coach_nav_items : staff_nav_items
@@ -69,7 +71,7 @@ module Backoffice
         nav_item(:clients, backoffice_panel_clients_path, t("backoffice.panel.nav.clients"), controller_name == "clients"),
         coming_soon_item("calendar"),
         nav_item(:library, backoffice_panel_library_exercises_path, t("backoffice.panel.nav.library"),
-                 controller_name == "library_exercises"),
+                 LIBRARY_CONTROLLERS.include?(controller_name)),
         nav_item(:blocks, backoffice_panel_blocks_path, t("backoffice.panel.nav.blocks"), controller_name == "blocks"),
         coming_soon_item("messages"),
         coming_soon_item("ai"),

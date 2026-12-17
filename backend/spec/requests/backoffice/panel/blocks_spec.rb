@@ -5,8 +5,8 @@ require "rails_helper"
 # Coach panel training blocks (NUTRI-051): list per kind, the session /
 # week / program editors (one form → Blocks::SaveBlock), 409 on a stale
 # version and 422 with the submitted rows kept, duplicate and delete. Scope
-# first (another organization's block or a nutrition block → 404), then
-# LibraryItemPolicy (→ 403 page).
+# first (another organization's block → 404), then LibraryItemPolicy (→ 403
+# page). Nutrition kinds (NUTRI-052): nutrition_blocks_spec.rb.
 RSpec.describe "Coach panel blocks", type: :request do
   let(:organization) { create(:organization, name: "Club Norte") }
   let(:owner) { member(:owner) }
@@ -174,7 +174,7 @@ RSpec.describe "Coach panel blocks", type: :request do
 
     it "falls back to a session for an unknown kind" do
       sign_in_coach(coach)
-      get "/admin/panel/blocks/new", params: { kind: "meal" }
+      get "/admin/panel/blocks/new", params: { kind: "bogus" }
 
       expect(page.at_css("form#block-editor")["data-block-editor-kind-value"]).to eq("training_session")
     end
@@ -342,10 +342,10 @@ RSpec.describe "Coach panel blocks", type: :request do
       expect(page.at_css("form#block-editor")["data-block-editor-kind-value"]).to eq("training_week")
     end
 
-    it "rejects a non-training kind" do
+    it "rejects an unknown kind" do
       sign_in_coach(coach)
       expect {
-        post "/admin/panel/blocks", params: { block: { kind: "meal", name: "Desayuno" } }
+        post "/admin/panel/blocks", params: { block: { kind: "bogus", name: "Desayuno" } }
       }.not_to change(Block, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
@@ -429,12 +429,12 @@ RSpec.describe "Coach panel blocks", type: :request do
       expect(response).to have_http_status(:forbidden)
     end
 
-    it "is a 404 for a block of another organization or a nutrition block" do
+    it "is a 404 for a block of another organization" do
       sign_in_coach(owner)
       get "/admin/panel/blocks/#{create(:block, name: 'Ajena').id}/edit"
       expect(response).to have_http_status(:not_found)
 
-      get "/admin/panel/blocks/#{create(:block, :meal, organization: organization).id}/edit"
+      get "/admin/panel/blocks/#{create(:block, :meal, name: 'Ajena').id}/edit"
       expect(response).to have_http_status(:not_found)
     end
   end

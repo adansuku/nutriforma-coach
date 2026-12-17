@@ -7,7 +7,7 @@ module V1
   # docs/03-api → Library.
   class LibraryRecipesController < LibraryItemsController
     PERMITTED = [ :name, :base_servings, :instructions, :image_url, :image_credit, :status, { tags: [] } ].freeze
-    FILTERS = [ :tags, :exclude_allergens,
+    FILTERS = [ :tags, :exclude_allergens, :meal_type,
                 *::Library::RecipesQuery::MACROS.flat_map { |macro| [ :"#{macro}_min", :"#{macro}_max" ] } ].freeze
     # Accept flat bodies (the controller name doesn't match a model).
     wrap_parameters :item, include: %i[name base_servings instructions tags image_url image_credit status foods]

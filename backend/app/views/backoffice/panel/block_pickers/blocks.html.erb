@@ -1,8 +1,12 @@
 <%# Saved blocks picker results (Turbo Frame `block_picker_results`): the
-    sessions of a week or the weeks/programs of a program. Each result
-    carries the editor row to insert in a <template>. %>
+    sessions of a week, the weeks/programs of a program, the meals of a
+    nutrition day (the template holds the meal's rows, copied into the
+    franja) or the days of a nutrition week (with their kcal). Each result
+    carries the editor row(s) to insert in a <template>. %>
 <% scope = "backoffice.panel.blocks.picker" %>
 <% week = @parent_kind == "training_week" %>
+<% nutrition = Backoffice::Panel::BlockPickersController::NUTRITION_CHILD_KINDS.key?(@parent_kind) %>
+<% summaries = @nutrition.summaries %>
 <%= turbo_frame_tag "block_picker_results" do %>
   <% if @blocks.empty? %>
     <div class="text-[13.5px] py-3" style="color: var(--color-ink-muted)">
@@ -10,7 +14,8 @@
         <p><%= t("#{scope}.no_results", query: @query) %></p>
       <% else %>
         <p><%= t("#{scope}.empty.#{@parent_kind}") %></p>
-        <% child_kind = week ? "training_session" : "training_week" %>
+        <% child_kind = { "training_week" => "training_session", "training_program" => "training_week" }[@parent_kind] ||
+                        Backoffice::Panel::BlockPickersController::NUTRITION_CHILD_KINDS.fetch(@parent_kind) %>
         <%= link_to t("#{scope}.create_first.#{@parent_kind}"), new_backoffice_panel_block_path(kind: child_kind),
               class: "inline-block mt-1 font-semibold underline", style: "color: var(--color-green-text)", data: { turbo_frame: "_top" } %>
       <% end %>
@@ -26,15 +31,28 @@
           <span class="flex-1 min-w-0">
             <span class="block font-semibold text-[14px] leading-snug break-words"><%= block.name %></span>
             <span class="flex flex-wrap items-center gap-x-1.5 text-[12px]" style="color: var(--color-ink-muted)">
-              <%= [ (block_kind_label(block.kind) unless week), (Sport.name_for(block.sport) if block.sport.present?),
-                    block_items_label(block, @counts[block.id]) ].compact.join(t("backoffice.panel.common.separator")) %>
+              <% if nutrition %>
+                <%= [ nutrition_summary_line(summaries[block.id]), block_items_label(block, @counts[block.id]) ]
+                      .compact.join(t("backoffice.panel.common.separator")) %>
+              <% else %>
+                <%= [ (block_kind_label(block.kind) unless week), (Sport.name_for(block.sport) if block.sport.present?),
+                      block_items_label(block, @counts[block.id]) ].compact.join(t("backoffice.panel.common.separator")) %>
+              <% end %>
               <% unless block.published? %><span class="block-chip-draft"><%= t("#{scope}.draft") %></span><% end %>
             </span>
           </span>
           <button type="button" class="block-add-button" data-action="block-editor#add"
                   aria-label="<%= t("#{scope}.add_named", name: block.name) %>"><%= t("#{scope}.add") %></button>
           <template data-picker-template>
-            <% if week %>
+            <% if @parent_kind == "nutrition_day" %>
+              <% @nutrition.rows(block.id).each do |row| %>
+                <%= render "backoffice/panel/blocks/recipe_row",
+                      row: { key: "new", recipe: row.recipe, servings: row.servings, meal_type: @meal_type || row.meal_type,
+                             time: row.time, notes: row.notes }, totals: nil %>
+              <% end %>
+            <% elsif @parent_kind == "nutrition_week" %>
+              <%= render "backoffice/panel/blocks/nutrition_week_slot", slot: slot, counts: @counts %>
+            <% elsif week %>
               <%= render "backoffice/panel/blocks/week_slot", slot: slot, counts: @counts %>
             <% else %>
               <%= render "backoffice/panel/blocks/program_slot", slot: slot, counts: @counts,

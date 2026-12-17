@@ -1,0 +1,6 @@
+<% scope = "backoffice.panel.library.recipes" %>
+<% content_for :title, t("#{scope}.new.page_title") %>
+
+<%= render "backoffice/panel/library_recipes/back_link" %>
+<%= render "backoffice/panel/shared/page_header", title: t("#{scope}.new.title"), subtitle: t("#{scope}.new.subtitle") %>
+<%= render "backoffice/panel/library_recipes/form", recipe: @recipe, rows: @ingredient_rows %>

@@ -159,6 +159,7 @@ en:
         slots: "Blocks"
         parent_slots: "blocks containing it"
         recipes: "The recipes"
+        target: "The target"
       # Nutrition blocks (NUTRI-047)
       block_recipe:
         block: "The block"
@@ -265,6 +266,13 @@ en:
               nutrition_only: "are only allowed in a meal or a nutrition day"
               no_kcal: "add up to no kcal: there is nothing to scale"
               empty_plan_day: "can't be taken from that day: the plan day has no meals"
+            # Nutrition target of a meal/day/week (NUTRI-052)
+            target:
+              not_supported: "is only allowed on meals, nutrition days and nutrition weeks"
+              invalid: "must be an object with kcal, protein, carbs and fat"
+              unknown_keys: "includes unsupported keys: %{value} (only kcal, protein, carbs and fat)"
+              kcal_out_of_range: "must have whole kcal between %{min} and %{max}"
+              grams_out_of_range: "must have protein, carbs and fat in grams between %{min} and %{max}"
             slots:
               invalid_list: "must be a list of objects with child_block_id and day_offset"
               outside_organization: "must be blocks of this organization"
@@ -642,6 +650,10 @@ en:
         vegan: "Vegan"
         gluten_free: "Gluten free"
         lactose_free: "Lactose free"
+        breakfast: "Breakfast"
+        lunch: "Lunch"
+        dinner: "Dinner"
+        snack: "Snack"
         fermented: "Fermented"
         prebiotic: "Prebiotic"
         high_fiber: "High fiber"

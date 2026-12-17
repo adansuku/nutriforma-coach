@@ -57,11 +57,26 @@ Rails.application.routes.draw do
         delete :favorite, action: :unfavorite
       end
     end
-    # Training blocks and their editors (NUTRI-051)
+    # Recipe library (NUTRI-052) and the food picker of its ingredients form
+    get "library/recipes/picker/foods", to: "recipe_food_pickers#foods", as: :recipe_picker_foods
+    resources :library_recipes, path: "library/recipes", only: %i[index new create edit update destroy] do
+      member do
+        post :duplicate
+        put :favorite
+        delete :favorite, action: :unfavorite
+      end
+    end
+    # Training (NUTRI-051) and nutrition (NUTRI-052) blocks and their editors
     get "blocks/picker/exercises", to: "block_pickers#exercises", as: :block_picker_exercises
+    get "blocks/picker/recipes", to: "block_pickers#recipes", as: :block_picker_recipes
     get "blocks/picker/blocks", to: "block_pickers#blocks", as: :block_picker_blocks
+    # Live totals of a nutrition editor (computed on the server, Turbo Stream)
+    post "blocks/nutrition_preview", to: "blocks#nutrition_preview", as: :block_nutrition_preview
     resources :blocks, only: %i[index new create edit update destroy] do
-      post :duplicate, on: :member
+      member do
+        post :duplicate
+        post :scale
+      end
     end
     # Sections not built yet: a «Próximamente» page each
     get ":section", to: "coming_soon#show", as: :coming_soon,

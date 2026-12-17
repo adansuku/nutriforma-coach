@@ -1,0 +1,56 @@
+<%# One ingredient of the recipe form (a RecipeFood, saved or not). Also
+    rendered inside each food picker result's <template>. The hidden food_id
+    goes first: Rack starts a new row at each repeated key. Inputs are
+    labelled by their wrapping <label> (no ids, so the row can be cloned).
+    Locals: row. %>
+<% scope = "backoffice.panel.library.recipes.form.ingredients" %>
+<% food = row.food %>
+<% prefix = "recipe[foods][]" %>
+<%# A stored 150.0 shows as "150" (a submitted string as typed). %>
+<% quantity = row.quantity_g.is_a?(Numeric) ? format("%g", row.quantity_g) : row.quantity_g %>
+<li class="recipe-ingredient block-row rounded-2xl px-2.5 py-2.5 sm:px-3" data-row data-recipe-ingredients-target="row"
+    data-action="keydown->recipe-ingredients#rowKeydown" data-name="<%= food.name %>">
+  <input type="hidden" name="<%= prefix %>[food_id]" value="<%= food.id %>">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <span class="hidden sm:inline w-5 text-center text-[13px] font-bold tabular-nums shrink-0" style="color: var(--color-ink-muted)" data-row-number aria-hidden="true"></span>
+    <span class="flex-1 min-w-[160px]">
+      <span class="block font-semibold text-[15px] leading-snug break-words"><%= food.name %></span>
+      <% line = recipe_food_line(food) %>
+      <% if line %>
+        <span class="block text-[12.5px] tabular-nums" style="color: var(--color-ink-muted)"><%= line %></span>
+      <% end %>
+      <% if Array(food.allergens).any? %>
+        <span class="flex flex-wrap gap-1 mt-1">
+          <% Array(food.allergens).sort.each do |allergen| %>
+            <span class="library-tag library-tag-allergen"><%= recipe_allergen_label(allergen) %></span>
+          <% end %>
+        </span>
+      <% end %>
+    </span>
+    <span class="order-last w-full sm:order-none sm:w-auto flex items-end gap-2 sm:pl-0">
+      <label class="block-field !w-[104px] shrink-0">
+        <span><%= t("#{scope}.quantity") %></span>
+        <span class="relative block">
+          <input type="number" name="<%= prefix %>[quantity_g]" value="<%= quantity %>" min="0.1" max="10000" step="any"
+                 inputmode="decimal" required aria-label="<%= t("#{scope}.quantity_named", name: food.name) %>"
+                 class="block-input block-input-sm !pr-7">
+          <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[12px] font-bold pointer-events-none" aria-hidden="true"><%= t("#{scope}.grams") %></span>
+        </span>
+      </label>
+      <label class="block-field flex-1 sm:!w-[200px] sm:flex-none min-w-0">
+        <span><%= t("#{scope}.note") %></span>
+        <input type="text" name="<%= prefix %>[note]" value="<%= row.note %>" maxlength="255" autocomplete="off"
+               placeholder="<%= t("#{scope}.note_placeholder") %>" aria-label="<%= t("#{scope}.note_named", name: food.name) %>"
+               class="block-input block-input-sm">
+      </label>
+    </span>
+    <span class="flex items-center gap-0.5 shrink-0">
+      <button type="button" class="block-icon-button" data-action="recipe-ingredients#moveUp"
+              aria-label="<%= t("#{scope}.move_up", name: food.name) %>" title="<%= t("#{scope}.move_up", name: food.name) %>"><%= block_icon(:up) %></button>
+      <button type="button" class="block-icon-button" data-action="recipe-ingredients#moveDown"
+              aria-label="<%= t("#{scope}.move_down", name: food.name) %>" title="<%= t("#{scope}.move_down", name: food.name) %>"><%= block_icon(:down) %></button>
+      <button type="button" class="block-icon-button block-icon-danger" data-action="recipe-ingredients#remove"
+              aria-label="<%= t("#{scope}.remove", name: food.name) %>" title="<%= t("#{scope}.remove", name: food.name) %>"><%= block_icon(:trash) %></button>
+    </span>
+  </div>
+</li>

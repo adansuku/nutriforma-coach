@@ -1,0 +1,70 @@
+<%# Side panel of a nutrition editor: live totals (replaced by the preview
+    inside a polite live region), the block's target (saved with the block)
+    and, on a saved meal/day, «Escalar a objetivo». The scale controls
+    belong to the `block-scale` form outside the editor form (form=…), so
+    they are never saved or previewed with the block. Only this card is
+    sticky (the picker above it scrolls away). %>
+<% scope = "backoffice.panel.blocks.nutrition" %>
+<% leaf = kind != "nutrition_week" %>
+<% can_copy = library_policy(LibraryItemPolicy::Context.new(organization: current_organization, item: nil, status: "draft")).create? %>
+<% can_in_place = @block.persisted? && library_policy(LibraryItemPolicy::Context.new(organization: current_organization, item: @block, status: nil)).update? %>
+<% scalable = leaf && @block.persisted? && (can_copy || can_in_place) %>
+<aside class="panel-card !p-4 md:!p-5 flex flex-col gap-5 xl:sticky xl:top-6" aria-labelledby="nutrition-totals-title">
+  <h2 id="nutrition-totals-title" class="text-[16px] font-bold"><%= t("#{scope}.panel_title") %></h2>
+  <div aria-live="polite" data-nutrition-preview-target="live">
+    <%= render "backoffice/panel/blocks/nutrition_totals", nutrition: @nutrition, kind: kind %>
+  </div>
+
+  <fieldset class="flex flex-col gap-2">
+    <legend class="block-label mb-1"><%= t("#{scope}.target.title.#{kind}") %></legend>
+    <div class="grid grid-cols-2 gap-2">
+      <% Nutrition::BlockTarget::KEYS.each do |key| %>
+        <label class="flex flex-col gap-1 text-[12px] font-bold" style="color: var(--color-ink-muted)">
+          <span><%= t("#{scope}.target.#{key}") %> <span class="font-medium">(<%= key == "kcal" ? t("#{scope}.kcal_unit") : "g" %>)</span></span>
+          <input type="number" name="block[target][<%= key %>]" value="<%= nutrition_target_value(@block, key) %>"
+                 min="<%= key == "kcal" ? Nutrition::BlockTarget::KCAL_RANGE.min : Nutrition::BlockTarget::GRAMS_RANGE.min %>"
+                 max="<%= key == "kcal" ? Nutrition::BlockTarget::KCAL_RANGE.max : Nutrition::BlockTarget::GRAMS_RANGE.max %>"
+                 step="<%= key == "kcal" ? 1 : 0.1 %>" inputmode="<%= key == "kcal" ? "numeric" : "decimal" %>"
+                 class="block-input block-input-sm" data-target-input="<%= key %>">
+        </label>
+      <% end %>
+    </div>
+    <p class="text-[12px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.target.hint.#{kind}") %></p>
+  </fieldset>
+
+  <% if scalable %>
+    <fieldset class="nutrition-scale flex flex-col gap-2 pt-4" style="border-top: 1px solid var(--color-border)">
+      <legend class="block-label"><%= t("#{scope}.scale.title") %></legend>
+      <p class="text-[12.5px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.scale.body") %></p>
+      <label class="flex flex-col gap-1 text-[12px] font-bold" style="color: var(--color-ink-muted)">
+        <span><%= t("#{scope}.scale.target_kcal") %></span>
+        <input type="number" name="target_kcal" form="block-scale" required
+               value="<%= nutrition_target_value(@block, "kcal") || @nutrition.totals&.dig(:kcal).to_i.nonzero? %>"
+               min="<%= Blocks::ScaleBlock::TARGET_RANGE.min %>" max="<%= Blocks::ScaleBlock::TARGET_RANGE.max %>" step="1"
+               inputmode="numeric" class="block-input block-input-sm" id="block-scale-kcal">
+      </label>
+      <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="<%= t("#{scope}.scale.mode") %>">
+        <% if can_copy %>
+          <label class="chip chip-check select-none">
+            <input type="radio" class="sr-only" name="in_place" value="0" form="block-scale" checked>
+            <span><%= t("#{scope}.scale.copy") %></span>
+          </label>
+        <% end %>
+        <% if can_in_place %>
+          <label class="chip chip-check select-none">
+            <input type="radio" class="sr-only" name="in_place" value="1" form="block-scale" <%= "checked" unless can_copy %>>
+            <span><%= t("#{scope}.scale.in_place") %></span>
+          </label>
+        <% end %>
+      </div>
+      <button type="submit" form="block-scale" class="btn-primary border-0 justify-center" data-block-scale-submit
+              aria-describedby="block-scale-hint" data-turbo-submits-with="<%= t("#{scope}.scale.scaling") %>">
+        <%= t("#{scope}.scale.submit") %>
+      </button>
+      <p id="block-scale-hint" class="text-[12px]" style="color: var(--color-ink-muted)">
+        <span data-block-scale-dirty hidden style="color: var(--color-draft-text)"><%= t("#{scope}.scale.dirty") %></span>
+        <span data-block-scale-clean><%= t("#{scope}.scale.hint") %></span>
+      </p>
+    </fieldset>
+  <% end %>
+</aside>

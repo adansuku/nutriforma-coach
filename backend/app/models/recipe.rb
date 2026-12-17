@@ -13,11 +13,15 @@ class Recipe < ApplicationRecord
   has_many :recipe_foods, dependent: :destroy
   has_many :foods, through: :recipe_foods
 
-  # Known tag vocabulary (diet + microbiota), labelled in the backoffice under
-  # `backoffice.values.recipe_tag`. Provisional and not validated: `tags`
-  # stays free text, so a tag outside this list is kept and shown as typed.
-  TAGS = %w[vegetarian vegan gluten_free lactose_free fermented prebiotic high_fiber plant_diversity
-            polyphenols].freeze
+  # Meal-slot tags (NUTRI-052): the franjas a recipe fits. A recipe with none
+  # of them fits any slot (Library::RecipesQuery `meal_type`).
+  MEAL_TAGS = Meal::TYPES
+  # Known tag vocabulary (diet + meal slot + microbiota), labelled in the
+  # backoffice under `backoffice.values.recipe_tag`. Provisional and not
+  # validated: `tags` stays free text, so a tag outside this list is kept and
+  # shown as typed.
+  TAGS = [ *%w[vegetarian vegan gluten_free lactose_free], *MEAL_TAGS,
+           *%w[fermented prebiotic high_fiber plant_diversity polyphenols] ].freeze
 
   validates :name, presence: true
   validates :base_servings, numericality: { greater_than: 0 }

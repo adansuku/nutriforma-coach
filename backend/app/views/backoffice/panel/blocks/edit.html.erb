@@ -1,8 +1,9 @@
-<%# Editor of a training block (NUTRI-051): one form, saved in one go
-    (Blocks::SaveBlock replaces the rows). Used for new and existing blocks
-    and re-rendered with the user's draft on 409 / 422. The rows live in the
-    DOM (hidden inputs); block_editor_controller.js adds, moves and removes
-    them. %>
+<%# Editor of a block (training NUTRI-051, nutrition NUTRI-052): one form,
+    saved in one go (Blocks::SaveBlock replaces the rows). Used for new and
+    existing blocks and re-rendered with the user's draft on 409 / 422. The
+    rows live in the DOM (hidden inputs); block_editor_controller.js adds,
+    moves and removes them, and nutrition_preview_controller.js posts the
+    form for the backend's live totals. %>
 <% scope = "backoffice.panel.blocks" %>
 <% kind = @block.kind %>
 <% persisted = @block.persisted? %>
@@ -10,8 +11,11 @@
 <% content_for :title, t("#{scope}.editor.page_title", name: heading) %>
 <% sport_metrics = Backoffice::Panel::BlocksHelper.sport_metrics(@block.sport) %>
 <% item_policy = persisted ? library_policy(LibraryItemPolicy::Context.new(organization: current_organization, item: @block, status: nil)) : nil %>
+<% nutrition = @block.nutrition? %>
 <% picker_url = kind == "training_session" ? backoffice_panel_block_picker_exercises_path : backoffice_panel_block_picker_blocks_path %>
-<% count_scope = { "training_session" => "session", "training_week" => "week", "training_program" => "program" }.fetch(kind) %>
+<% count_key = { "training_session" => "editor.session.count", "training_week" => "editor.week.count",
+                 "training_program" => "editor.program.count", "meal" => "nutrition.count",
+                 "nutrition_day" => "nutrition.count", "nutrition_week" => "nutrition.week.count" }.fetch(kind) %>
 
 <%= link_to backoffice_panel_blocks_path(kind: kind), class: "panel-back inline-flex items-center gap-1.5 text-[13.5px] font-semibold mb-3",
       style: "color: var(--color-ink-muted)" do %>
@@ -65,12 +69,25 @@
   <% end %>
 </header>
 
+<% if persisted && @block.recipe_leaf? %>
+  <%# «Escalar a objetivo»: its controls live in the side panel (form=…). %>
+  <%= form_with url: scale_backoffice_panel_block_path(@block), method: :post, id: "block-scale", class: "hidden" do %>
+    <%= hidden_field_tag :version, @version, id: nil %>
+  <% end %>
+<% end %>
+
 <%= form_with url: (persisted ? backoffice_panel_block_path(@block) : backoffice_panel_blocks_path),
       method: (persisted ? :patch : :post), scope: :block, id: "block-editor", class: "block-editor",
-      data: { controller: "block-editor",
+      data: { controller: (nutrition ? "block-editor nutrition-preview" : "block-editor"),
               action: "input->block-editor#markDirty change->block-editor#markDirty " \
-                      "turbo:submit-start->block-editor#submitting keydown@window->block-editor#shortcut",
+                      "turbo:submit-start->block-editor#submitting keydown@window->block-editor#shortcut" +
+                      (nutrition ? " input->nutrition-preview#schedule change->nutrition-preview#schedule " \
+                                   "block-editor:changed->nutrition-preview#schedule" : ""),
+              nutrition_preview_url_value: (backoffice_panel_block_nutrition_preview_path if nutrition),
+              nutrition_preview_kind_value: (kind if nutrition),
               block_editor_kind_value: kind,
+              block_editor_recipes_url_value: (backoffice_panel_block_picker_recipes_path if nutrition),
+              block_editor_blocks_url_value: (backoffice_panel_block_picker_blocks_path if nutrition),
               block_editor_dirty_value: (@errors.present? || @stale_version.present?),
               block_editor_picker_url_value: picker_url,
               block_editor_exclude_id_value: @block.id.to_s,
@@ -82,8 +99,13 @@
                 leave: t("#{scope}.editor.leave_confirm"),
                 added: t("#{scope}.picker.added", name: "%{name}"),
                 noDay: t("#{scope}.editor.week.no_day"),
-                countOne: t("#{scope}.editor.#{count_scope}.count.one", count: "%{count}"),
-                countOther: t("#{scope}.editor.#{count_scope}.count.other", count: "%{count}"),
+                countOne: t("#{scope}.#{count_key}.one", count: "%{count}"),
+                countOther: t("#{scope}.#{count_key}.other", count: "%{count}"),
+                addedTo: t("#{scope}.nutrition.added_to", name: "%{name}", meal: "%{meal}"),
+                replaced: t("#{scope}.nutrition.week.replaced", name: "%{name}", day: "%{day}"),
+                dayNames: block_day_names,
+                mealNames: Meal::TYPES.index_with { |meal_type| nutrition_meal_label(meal_type) },
+                pickerTitles: { recipes: t("#{scope}.picker.title.recipes"), meals: t("#{scope}.picker.title.nutrition_day") },
                 week: t("#{scope}.editor.program.week_label", number: "%{number}"),
                 weeks: t("#{scope}.editor.program.weeks_label", from: "%{from}", to: "%{to}"),
                 sportOnly: t("#{scope}.picker.sport_only", sport: "%{sport}")
@@ -98,6 +120,10 @@
   <%= render "backoffice/panel/blocks/details", kind: kind, sport_metrics: sport_metrics %>
 
   <% case kind %>
+  <% when "meal", "nutrition_day" %>
+    <%= render "backoffice/panel/blocks/nutrition_leaf", kind: kind %>
+  <% when "nutrition_week" %>
+    <%= render "backoffice/panel/blocks/nutrition_week" %>
   <% when "training_session" %>
     <%= render "backoffice/panel/blocks/session", sport_metrics: sport_metrics, picker_url: picker_url %>
   <% when "training_week" %>

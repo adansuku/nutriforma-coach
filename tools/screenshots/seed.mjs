@@ -442,6 +442,135 @@ async function ensureCoachBlocks(token, orgId) {
   return { sessionBlockId: sessions['Fuerza A'].id, weekBlockId: week.id, programBlockId: program.id };
 }
 
+// Own recipe of the demo organization (NUTRI-052), built from global foods
+// (`food` is a food name of the library, `quantity_g` grams for the whole
+// recipe). Its macros are computed by the backend. Tagged as a breakfast
+// (franja) so the list shows the chip; it has no photo, so the list shows
+// its initials tile.
+const OWN_RECIPE = {
+  name: 'Avena nocturna con kéfir y arándanos',
+  base_servings: 1,
+  instructions: 'Mezcla la avena, la chía y el kéfir la noche antes. Por la mañana, añade los arándanos y la miel.',
+  tags: ['vegetarian', 'breakfast', 'fermented'],
+  status: 'published',
+  foods: [
+    { food: 'Avena (copos)', quantity_g: 60 },
+    { food: 'Kéfir', quantity_g: 200 },
+    { food: 'Arándanos', quantity_g: 80, note: 'frescos o congelados' },
+    { food: 'Semillas de chía', quantity_g: 10 },
+    { food: 'Miel', quantity_g: 10 },
+  ],
+};
+
+// Global recipe the read-only capture opens (no «Editar», «Duplicar para
+// editar» instead).
+const GLOBAL_RECIPE = 'Pollo con arroz y brócoli';
+
+// Saved nutrition blocks of the demo organization (NUTRI-052). `recipe` is a
+// library recipe name; `own: true` means the own recipe above. Rows are sent
+// as is (§12). Global recipes carry no franja tag, so they fit every franja.
+const MEAL_BLOCK = {
+  name: 'Desayuno de tirada larga',
+  tags: ['trail'],
+  description: 'Antes de una tirada larga: hidratos fáciles y algo de proteína.',
+  recipes: [
+    { own: true, servings: 1, meal_type: 'breakfast' },
+    { recipe: 'Tostada de aguacate y huevo', servings: 0.5, meal_type: 'breakfast', notes: 'Media tostada si entrenas en menos de 2 horas.' },
+  ],
+};
+// The day misses its target a little (kcal ~8 % below: «Cerca»; protein
+// further: «Lejos»), so the capture shows the deviation chips.
+const DAY_BLOCKS = [
+  {
+    name: 'Día de entreno',
+    tags: ['trail'],
+    target: { kcal: 2000, protein: 140 },
+    recipes: [
+      { own: true, servings: 1, meal_type: 'breakfast', time: '08:00' },
+      { recipe: 'Pollo con arroz y brócoli', servings: 1.5, meal_type: 'lunch', time: '14:00' },
+      { recipe: 'Merluza con patata y verduras', servings: 1, meal_type: 'dinner', time: '21:00' },
+      { recipe: 'Yogur con frutos rojos y almendras', servings: 1, meal_type: 'snack', time: '17:30' },
+    ],
+  },
+  {
+    name: 'Día de descanso',
+    tags: ['recuperación'],
+    target: { kcal: 1700 },
+    recipes: [
+      { recipe: 'Tostada de miso y aguacate', servings: 1, meal_type: 'breakfast', time: '09:00' },
+      { recipe: 'Lentejas estofadas con verduras', servings: 1, meal_type: 'lunch', time: '14:00' },
+      { recipe: 'Tortilla de espinacas', servings: 1.5, meal_type: 'dinner', time: '21:00' },
+    ],
+  },
+];
+// The week: «Día de entreno» Monday to Friday, «Día de descanso» at the
+// weekend (day offsets 0-6).
+const NUTRITION_WEEK_BLOCK = {
+  name: 'Semana de dieta base',
+  tags: ['base'],
+  target: { kcal: 1900 },
+  slots: [
+    ['Día de entreno', [0, 1, 2, 3, 4]],
+    ['Día de descanso', [5, 6]],
+  ],
+};
+
+// Recipe library and nutrition blocks of the demo organization (NUTRI-052),
+// through the public API only (§11, §12). Idempotent like the training ones:
+// looked up by name, created only when missing.
+async function ensureCoachNutrition(token, orgId) {
+  const recipesPath = `/organizations/${orgId}/library/recipes`;
+  const recipes = expectOk(await api('GET', recipesPath, { token }), 'list library recipes');
+  const recipeByName = (name) => {
+    const found = recipes.find((r) => r.name === name);
+    if (!found) throw new Error(`Recipe «${name}» is not in the library of the demo organization`);
+    return found;
+  };
+
+  let own = recipes.find((r) => r.name === OWN_RECIPE.name && r.origin === 'organization');
+  if (!own) {
+    const foods = expectOk(await api('GET', `/organizations/${orgId}/library/foods`, { token }), 'list library foods');
+    const rows = OWN_RECIPE.foods.map(({ food, ...row }) => {
+      const found = foods.find((f) => f.name === food);
+      if (!found) throw new Error(`Food «${food}» is not in the library of the demo organization`);
+      return { food_id: found.id, ...row };
+    });
+    console.log(`  creating the own recipe «${OWN_RECIPE.name}»`);
+    own = expectOk(await api('POST', recipesPath, { token, body: { item: { ...OWN_RECIPE, foods: rows } } }), 'create own recipe');
+  }
+  const globalRecipe = recipeByName(GLOBAL_RECIPE);
+  const recipeRows = (rows) =>
+    rows.map(({ recipe, own: isOwn, ...row }) => ({ recipe_id: isOwn ? own.id : recipeByName(recipe).id, ...row }));
+
+  const blocksPath = `/organizations/${orgId}/blocks`;
+  const existing = expectOk(await api('GET', `${blocksPath}?kind=meal,nutrition_day,nutrition_week`, { token }), 'list blocks');
+  async function ensureBlock(kind, name, body) {
+    const found = existing.find((b) => b.kind === kind && b.name === name);
+    if (found) return found;
+    console.log(`  creating the block «${name}»`);
+    const block = { kind, name, status: 'published', ...body };
+    return expectOk(await api('POST', blocksPath, { token, body: { block } }), `create block ${name}`);
+  }
+
+  const { name: mealName, recipes: mealRows, ...mealRest } = MEAL_BLOCK;
+  const meal = await ensureBlock('meal', mealName, { ...mealRest, recipes: recipeRows(mealRows) });
+  const days = {};
+  for (const { name, recipes: rows, ...rest } of DAY_BLOCKS) {
+    days[name] = await ensureBlock('nutrition_day', name, { ...rest, recipes: recipeRows(rows) });
+  }
+  const { name: weekName, slots, ...weekRest } = NUTRITION_WEEK_BLOCK;
+  const weekSlots = slots.flatMap(([day, offsets]) => offsets.map((d) => ({ child_block_id: days[day].id, day_offset: d })));
+  const week = await ensureBlock('nutrition_week', weekName, { ...weekRest, slots: weekSlots });
+
+  return {
+    ownRecipeId: own.id,
+    globalRecipeId: globalRecipe.id,
+    mealBlockId: meal.id,
+    dayBlockId: days['Día de entreno'].id,
+    nutritionWeekBlockId: week.id,
+  };
+}
+
 export async function seed() {
   const up = await fetch(`${API_BASE}/up`).catch(() => null);
   if (!up || up.status !== 200) {
@@ -482,6 +611,7 @@ export async function seed() {
 
   console.log(`Seeding the library and blocks of ${ACCOUNTS.coach.email}`);
   const { sessionBlockId, weekBlockId, programBlockId } = await ensureCoachBlocks(ownerToken, organizationId);
+  const nutritionIds = await ensureCoachNutrition(ownerToken, organizationId);
 
   const state = {
     athleteUserId: me.id,
@@ -497,6 +627,7 @@ export async function seed() {
     sessionBlockId,
     weekBlockId,
     programBlockId,
+    ...nutritionIds,
   };
   await writeFile(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
   return state;

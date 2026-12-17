@@ -80,11 +80,11 @@ RSpec.describe "V1::Blocks", type: :request do
                                    exercises: [ { exercise_id: lunge.id, sets: 3, reps: "10", metrics: { rir: 2 } },
                                                 { exercise_id: squat.id, sets: 5, reps: "5" } ])
 
-      expect(body.keys).to match_array(%w[id kind name description sport session_type tags status source organization_id
-                                          created_by_id copied_from_id source_session_id version items_count
-                                          nutrition created_at updated_at length_days exercises])
+      expect(body.keys).to match_array(%w[id kind name description sport session_type tags status target source
+                                          organization_id created_by_id copied_from_id source_session_id version
+                                          items_count nutrition created_at updated_at length_days exercises])
       expect(body).to include("kind" => "training_session", "status" => "draft", "source" => "manual", "version" => 1,
-                              "nutrition" => nil,
+                              "nutrition" => nil, "target" => nil,
                               "organization_id" => organization.id, "created_by_id" => coach.id, "items_count" => 2,
                               "length_days" => 1, "tags" => %w[pierna])
       expect(body["exercises"].map { |row| [ row["position"], row.dig("exercise", "name") ] })

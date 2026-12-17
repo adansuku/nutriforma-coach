@@ -6,7 +6,8 @@ module Blocks
   # runs in one transaction; on any error nothing is saved.
   #
   #   - attributes: name, description, sport, session_type (training kinds
-  #     only), tags, status; `kind` only on create (any of Block::KINDS).
+  #     only), tags, status, target (nutrition kinds only, NUTRI-052; nil
+  #     clears it); `kind` only on create (any of Block::KINDS).
   #     Sending a different `kind` on update is a `kind` error.
   #   - exercises / recipes / slots: nil keeps the block's rows; an Array
   #     (even empty) replaces them, in array order
@@ -23,7 +24,7 @@ module Blocks
   #     exercises, recipes or child blocks out of reach are 422 too, never 404.
   #   Blocks::StaleVersion → 409.
   class SaveBlock
-    ATTRIBUTES = %i[name description sport session_type tags status].freeze
+    ATTRIBUTES = %i[name description sport session_type tags status target].freeze
 
     def self.create(organization:, user:, attributes:, exercises: nil, recipes: nil, slots: nil, source: "manual",
                     source_session_id: nil)

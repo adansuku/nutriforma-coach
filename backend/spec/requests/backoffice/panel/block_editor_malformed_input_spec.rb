@@ -20,6 +20,60 @@ RSpec.describe "Coach panel editors with malformed input", type: :request do
     page.css("#block-errors li").map { |li| li.text.squish }
   end
 
+  describe "nutrition editors (NUTRI-052)" do
+    let(:recipe) { create(:recipe) }
+
+    before { sign_in_coach(coach) }
+
+    it "is a 422 when the recipe rows are a string, an object or a list of strings" do
+      [ "oats", { "0" => { recipe_id: recipe.id } }, %w[a b] ].each do |recipes|
+        expect do
+          post "/admin/panel/blocks", params: { block: { kind: "nutrition_day", name: "Rara", recipes: recipes } }
+        end.not_to change(Block, :count)
+        expect(response).to have_http_status(:unprocessable_content), "for #{recipes.inspect}"
+        expect(page.at_css("form#block-editor")).to be_present
+      end
+    end
+
+    it "is a 422 for a target that is a string, a list or has unknown keys" do
+      [ "2000", %w[2000], { kcal: "2000", sugar: "10" }, { kcal: { x: "1" } } ].each do |target|
+        expect do
+          post "/admin/panel/blocks", params: { block: { kind: "meal", name: "Rara", target: target } }
+        end.not_to change(Block, :count)
+        expect(response).to have_http_status(:unprocessable_content), "for #{target.inspect}"
+      end
+    end
+
+    it "is a 422 for odd servings, franjas and times, never a 500" do
+      rows = [ { recipe_id: recipe.id, servings: "Infinity", meal_type: "brunch", time: "25:99" },
+               { recipe_id: "not-a-uuid", servings: "1" }, { recipe_id: recipe.id, servings: "51" } ]
+      expect do
+        post "/admin/panel/blocks", params: { block: { kind: "nutrition_day", name: "Rara", recipes: rows } }
+      end.not_to change(Block, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "previews malformed rows, slots and targets without failing" do
+      [ { recipes: "x" }, { recipes: [ "x", { recipe_id: [ "a" ], servings: { a: 1 }, key: [ "k" ] } ] },
+        { slots: { "0" => "x" } }, { target: "abc" }, { target: { kcal: "1e400" } } ].each do |body|
+        post "/admin/panel/blocks/nutrition_preview", params: { block: body.merge(kind: "nutrition_day") }, as: :turbo_stream
+        expect(response).to have_http_status(:ok), "for #{body.inspect}"
+      end
+      post "/admin/panel/blocks/nutrition_preview", params: { block: "meal" }, as: :turbo_stream
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "scales with odd parameters as a 422" do
+      day = create(:block, :nutrition_day, organization: organization, created_by: coach)
+      create(:block_recipe, block: day, recipe: recipe)
+      [ { target_kcal: "abc" }, { target_kcal: [ "1" ] }, { target_kcal: "2000", in_place: "1", version: "x" } ].each do |params|
+        post "/admin/panel/blocks/#{day.id}/scale", params: params
+        expect(response.status).to be_between(400, 499), "for #{params.inspect}"
+      end
+    end
+  end
+
   describe "POST /admin/panel/blocks" do
     before { sign_in_coach(coach) }
 

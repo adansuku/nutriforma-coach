@@ -1031,10 +1031,18 @@ Recetas:        &tags=vegetarian,gluten_free      (tiene todas)
                 &exclude_allergens=gluten,lactosa (ningún alimento con alguno de ellos)
                 &kcal_min=300&kcal_max=600        (por ración, inclusivos; también
                                                    protein_, carbs_, fat_ _min/_max)
+                &meal_type=breakfast              (franja, NUTRI-052: breakfast | lunch |
+                                                   dinner | snack; ver abajo)
 Alimentos:      &tags=...&exclude_allergens=...
-200:     [ { ...item } ]           (un status u origin desconocido devuelve [])
+200:     [ { ...item } ]           (un status, origin o meal_type desconocido devuelve [])
 404:     no soy miembro
 ```
+- **Franja de una receta** (`meal_type`, NUTRI-052): las etiquetas
+  `breakfast`, `lunch`, `dinner` y `snack` (`Recipe::MEAL_TAGS`, los mismos
+  valores que `meal_type` en las comidas) dicen en qué franjas encaja una
+  receta. El filtro devuelve las recetas con esa etiqueta **o sin ninguna
+  etiqueta de franja** (una receta sin etiquetar encaja en cualquier
+  franja). Se combina con el resto de filtros (p. ej. `tags=vegan`).
 
 #### GET /organizations/{organization_id}/library/{kind}/{id}
 Cualquier miembro. Una receta incluye sus `foods`.
@@ -1223,6 +1231,9 @@ bloque y en el calendario:
   "copied_from_id": "uuid" | null,        (original de un duplicado o de una copia escalada)
   "source_session_id": "uuid" | null,     (sesión del plan de origen, si viene de from_session)
   "version": 3,
+  "target": { "kcal": 2400, "protein": 150.0 } | null,
+                                          (objetivo nutricional, NUTRI-052; solo tipos de dieta,
+                                           null sin objetivo y en los de entrenamiento)
   "items_count": 2,                       (ejercicios de una sesión; recetas de una comida o un día;
                                            huecos de una semana o programa)
   "nutrition": { ... } | null,            (resumen nutricional; null en los tipos de entrenamiento)
@@ -1333,6 +1344,7 @@ Body:   { "kind": "training_session",          (obligatorio; no se puede cambiar
           "session_type": "strength",          (opcional; solo tipos de entrenamiento)
           "tags": [ "pierna" ],                (máx. 20, de hasta 40 caracteres)
           "status": "draft",
+          "target": { "kcal": 2400 } | null,   (opcional; solo tipos de dieta, NUTRI-052)
           "exercises": [ ... ],                (solo sesiones)
           "recipes": [ ... ],                  (solo comidas y días de nutrición)
           "slots": [ ... ] }                   (solo semanas y programas)
@@ -1341,6 +1353,28 @@ Body:   { "kind": "training_session",          (obligatorio; no se puede cambiar
 404:    no soy miembro
 422:    validación (ver reglas abajo)
 ```
+
+**Objetivo nutricional** (`target`, NUTRI-052). Las kcal y gramos de macros
+que se buscan con una comida, un día o una semana de nutrición (en una
+semana, por día: se compara con `nutrition.daily_average`). Lo usa el panel
+del entrenador para mostrar la desviación y como objetivo por defecto al
+escalar:
+```
+"target": { "kcal": 2400,        (entero de 100 a 10 000)
+            "protein": 150,      (gramos de 0 a 1 000, se guardan con un decimal)
+            "carbs": 250.5,
+            "fat": 70 }
+```
+- Todas las claves son opcionales; las vacías (`null`, `""`) se descartan y
+  un objeto sin ninguna equivale a `null` (sin objetivo). Se aceptan números
+  en texto (`"2400"`).
+- En `PATCH`, si el body no trae `target` se conserva; `null` o `{}` lo
+  quitan.
+- `422`: una clave desconocida (`"incluye claves no admitidas: sugar (solo
+  kcal, protein, carbs y fat)"`), kcal no entero o fuera de rango, gramos no
+  numéricos o fuera de rango, un valor que no es un objeto, o un `target` en
+  un bloque de entrenamiento (`"solo se admite en comidas, días y semanas de
+  nutrición"`).
 
 **Ejercicios de una sesión** (`exercises`). Una fila por ejercicio; el
 **orden del array es el orden** de la sesión (`position` se renumera
@@ -1489,7 +1523,8 @@ la biblioteca siguen existiendo.
 #### POST /organizations/{organization_id}/blocks/{id}/duplicate
 Copia un bloque de la organización como **borrador**: mismo nombre, tipo,
 deporte, tipo de sesión, descripción y etiquetas; `created_by_id` = yo,
-`copied_from_id` = el original, `source: manual`, `version: 1`. La copia es
+`copied_from_id` = el original, `source: manual`, `version: 1` (y el mismo
+`target`, NUTRI-052). La copia es
 **superficial**: copia los ejercicios de una sesión y las recetas de una
 comida o un día (con sus raciones, tipo de comida, hora y notas), pero los
 huecos de una semana o un programa siguen apuntando a **los mismos bloques
@@ -1588,6 +1623,13 @@ Body:   { "target_kcal": 2000,              (obligatorio, entero de 100 a 10 000
   las kcal y el total final queda dentro de **±2 %** del objetivo.
 - Las semanas no se escalan: sus días son bloques compartidos que pueden
   estar en otras semanas.
+- **Objetivo** (`target`, NUTRI-052): el bloque resultante (la copia o el
+  propio bloque) queda con `target.kcal` = `target_kcal`. Si el objetivo
+  anterior tenía `kcal`, sus objetivos de macros se escalan por el mismo
+  factor (objetivo nuevo ÷ kcal del objetivo anterior, con un decimal); si no
+  tenía `kcal`, los objetivos de macros se quitan. Un bloque sin objetivo
+  pasa a tener `{ "kcal": target_kcal }`. Si un macro escalado pasa de
+  1 000 g → `422` del objetivo.
 
 #### GET /organizations/{organization_id}/blocks/{id}/schedule
 Calendario expandido: todas las sesiones que programa el bloque, día a día,

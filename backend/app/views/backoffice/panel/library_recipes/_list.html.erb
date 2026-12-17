@@ -1,0 +1,38 @@
+<%# The recipe library list, inside the Turbo Frame `library_list` (NUTRI-052). %>
+<% scope = "backoffice.panel.library" %>
+<% rscope = "#{scope}.recipes" %>
+<% if @library_empty %>
+  <section class="panel-card panel-reveal max-w-[640px]">
+    <h2 class="text-[18px] font-bold"><%= t("#{rscope}.empty.title") %></h2>
+    <p class="text-[14.5px] mt-1.5 leading-relaxed" style="color: var(--color-ink-muted)">
+      <%= library_can_create? ? t("#{rscope}.empty.body") : t("#{rscope}.empty.body_read_only") %>
+    </p>
+    <% if library_can_create? %>
+      <%= link_to t("#{rscope}.new_button"), new_backoffice_panel_library_recipe_path, class: "btn-primary mt-4" %>
+    <% end %>
+  </section>
+<% else %>
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-2.5">
+    <p role="status" class="text-[13px] font-semibold" style="color: var(--color-ink-muted)">
+      <%= t("#{rscope}.list.count", count: @recipes.size) %>
+    </p>
+    <% if @filters.except(:q).any? && @recipes.any? %>
+      <%= link_to t("#{scope}.filters.clear"), backoffice_panel_library_recipes_path(@filters.slice(:q)),
+            class: "text-[13px] font-semibold underline underline-offset-2", style: "color: var(--color-green-text)" %>
+    <% end %>
+  </div>
+  <% if @recipes.empty? %>
+    <div class="panel-card text-[14.5px]" style="color: var(--color-ink-muted)">
+      <p><%= @filters[:q].present? ? t("#{rscope}.list.no_results_query", query: @filters[:q]) : t("#{rscope}.list.no_results") %></p>
+      <%= link_to t("#{scope}.filters.clear"), backoffice_panel_library_recipes_path,
+            class: "inline-block mt-2 font-semibold underline underline-offset-2", style: "color: var(--color-green-text)" %>
+    </div>
+  <% else %>
+    <ul class="panel-card !p-2 flex flex-col" aria-label="<%= t("#{rscope}.list.label") %>">
+      <% @recipes.each_with_index do |recipe, index| %>
+        <%= render "backoffice/panel/library_recipes/row", recipe: recipe, index: index,
+              favorite: @favorite_ids.include?(recipe.id) %>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

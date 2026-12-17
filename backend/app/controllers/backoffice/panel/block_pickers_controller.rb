@@ -7,16 +7,23 @@ module Backoffice
     #   GET /admin/panel/blocks/picker/exercises?q=&sport=
     #       the organization's exercise library (published global + own, the
     #       same reach Blocks::SaveBlock accepts), optionally of one sport;
+    #   GET /admin/panel/blocks/picker/recipes?q=&meal_type=   (NUTRI-052)
+    #       the organization's recipe library (Library::RecipesQuery: the
+    #       reach Blocks::SaveBlock accepts), optionally fitting a franja;
     #   GET /admin/panel/blocks/picker/blocks?parent_kind=&q=&exclude_id=
-    #       the blocks a week (sessions) or a program (weeks and programs)
-    #       can contain, without the block being edited and the blocks that
-    #       contain it (they would make a cycle).
-    # Every result carries a <template> with the editor row to insert.
+    #       the blocks a training week (sessions) or a program (weeks and
+    #       programs) can contain, without the block being edited and the
+    #       blocks that contain it (they would make a cycle); for a
+    #       nutrition_day the saved meals (whose rows are copied) and for a
+    #       nutrition_week the saved days (NUTRI-052).
+    # Every result carries a <template> with the editor row(s) to insert.
     class BlockPickersController < BaseController
       include BlockEditorForm
 
       LIMIT = 30
-      PARENT_KINDS = %w[training_week training_program].freeze
+      PARENT_KINDS = %w[training_week training_program nutrition_day nutrition_week].freeze
+      # Saved blocks a nutrition editor picks: a day copies a meal's rows.
+      NUTRITION_CHILD_KINDS = { "nutrition_day" => "meal", "nutrition_week" => "nutrition_day" }.freeze
 
       layout false
 
@@ -31,16 +38,28 @@ module Backoffice
                                               .call(filters).limit(LIMIT).to_a
       end
 
+      def recipes
+        authorize context, :index?
+        @query = params[:q].to_s.strip
+        @meal_type = Meal::TYPES.include?(params[:meal_type].to_s) ? params[:meal_type].to_s : nil
+        filters = { q: @query }
+        filters[:meal_type] = @meal_type if @meal_type
+        @recipes = ::Library::RecipesQuery.new(organization: current_organization, user: current_coach)
+                                          .call(filters).limit(LIMIT).to_a
+      end
+
       def blocks
         authorize context, :index?
         @query = params[:q].to_s.strip
         @parent_kind = PARENT_KINDS.include?(params[:parent_kind]) ? params[:parent_kind] : PARENT_KINDS.first
-        scope = BlocksQuery.new(organization: current_organization, user: current_coach)
-                           .call(q: @query, kind: BlockSlot::CHILD_KINDS.fetch(@parent_kind))
+        child_kinds = NUTRITION_CHILD_KINDS[@parent_kind] || BlockSlot::CHILD_KINDS.fetch(@parent_kind)
+        scope = BlocksQuery.new(organization: current_organization, user: current_coach).call(q: @query, kind: child_kinds)
         excluded = excluded_ids
         scope = scope.where.not(id: excluded) if excluded.any?
         @blocks = scope.limit(LIMIT).to_a
         @counts = BlocksQuery.items_counts(@blocks)
+        @nutrition = Blocks::NutritionQuery.new(@blocks)
+        @meal_type = Meal::TYPES.include?(params[:meal_type].to_s) ? params[:meal_type].to_s : nil
       end
 
       private

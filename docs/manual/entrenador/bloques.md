@@ -1,7 +1,9 @@
-# Bloques: sesiones, semanas y programas reutilizables
+# Bloques: entreno y dieta reutilizables
 
-Un **bloque** es una plantilla de entrenamiento que montas una vez y reutilizas
-siempre que quieras. Hay tres tipos:
+Un **bloque** es una plantilla que montas una vez y reutilizas siempre que
+quieras. Hay bloques de **entreno** y de **dieta** (estos, en
+[Dieta: comidas, días y semanas](#dieta-comidas-días-y-semanas)). Los de
+entreno son de tres tipos:
 
 - **Sesión**: una lista de ejercicios con su pauta (series, repeticiones,
   tiempo, distancia…). Por ejemplo, «Fuerza A».
@@ -14,19 +16,24 @@ Las semanas y los programas **apuntan** a sus sesiones, no las copian: si
 cambias «Fuerza A», cambian todas las semanas y programas que la usan. Así no
 repites nunca un ejercicio.
 
-> Por ahora los bloques son de entrenamiento y se preparan aquí. Aplicarlos al
-> calendario de un cliente llegará con el calendario del panel.
+> Por ahora los bloques se preparan aquí. Aplicarlos al calendario de un
+> cliente llegará con el calendario del panel.
 
 ## La lista de bloques
 
 1. Pulsa **Bloques** en el menú.
-2. Elige el tipo arriba: **Sesiones**, **Semanas** o **Programas**.
+2. Elige el tipo arriba: en **Entreno**, **Sesiones**, **Semanas** o
+   **Programas**; en **Dieta**, **Comidas**, **Días** o **Semanas**.
 3. Para buscar uno, escribe parte de su nombre en **Buscar por nombre** (o pulsa
    **/** para ir al buscador).
 
 Cada fila enseña el nombre, el deporte, cuántos ejercicios, sesiones o semanas
 tiene, y la etiqueta **Borrador** si aún no está publicado. A la derecha tienes
 tres botones: **editar** (el lápiz), **duplicar** y **eliminar** (la papelera).
+
+En los de dieta, cada fila enseña además las **kcal** y los macros (en una
+semana, la **media por día**), y las etiquetas de dieta y los alérgenos de sus
+recetas.
 
 ![Lista de bloques: sesiones guardadas](../img/entrenador-bloques-desktop.png)
 
@@ -111,6 +118,125 @@ dure.
 
 ![Editor del programa «Bloque 4 semanas»](../img/entrenador-bloque-programa-desktop.png)
 
+## Dieta: comidas, días y semanas
+
+Los bloques de dieta se montan con las recetas de tu
+[biblioteca](biblioteca.md#tus-recetas). Hay tres tipos:
+
+- **Comida**: unas recetas con sus raciones. Por ejemplo, «Desayuno de tirada
+  larga».
+- **Día**: las comidas de un día tipo, por franjas (desayuno, comida, cena y
+  merienda). Por ejemplo, «Día de entreno».
+- **Semana**: días guardados colocados de lunes a domingo. Por ejemplo,
+  «Semana de dieta base».
+
+Las kcal y los macros los **calcula Nutriforma** cada vez que cambias algo:
+no tienes que sumar nada.
+
+![Lista de bloques de dieta: días tipo con sus kcal y macros](../img/entrenador-bloques-dieta-desktop.png)
+
+### Cómo montar un día de dieta por franjas
+
+1. En **Bloques** → **Dieta** → **Días**, pulsa **Nuevo día** y escribe el
+   **Nombre** (por ejemplo, «Día de entreno»).
+2. En **Franjas del día** tienes cuatro: **Desayuno**, **Comida**, **Cena** y
+   **Merienda**. Pon la **Hora** de cada una si quieres.
+3. En una franja, pulsa **Añadir receta**. Se abre la **Biblioteca de
+   recetas** ya filtrada por esa franja (salen también las recetas sin
+   franja). Busca y pulsa **Añadir**; **Enter** añade la primera.
+4. Ajusta las **raciones** de cada receta con **−** y **+** (de 0,25 en
+   0,25) o escribe el número. A la derecha ves las kcal de esa fila.
+5. ¿Ya tienes una comida guardada? Pulsa **Añadir comida guardada** en la
+   franja y elige la comida: sus recetas se **copian** en esa franja. Si luego
+   cambias la comida guardada, este día no cambia.
+6. Pulsa **Guardar** (o **⌘ S** / **Ctrl + S**).
+
+Una franja puede quedarse vacía («Sin recetas en esta franja.»).
+
+![Editor del día «Día de entreno»: franjas, totales, objetivo y desviación](../img/entrenador-bloque-dia-desktop.png)
+
+### Los totales, el objetivo y la desviación
+
+En el panel **Totales** (a la derecha; debajo de las franjas en el móvil)
+ves:
+
+- El **Total del día** en kcal, y los gramos de **Proteína**, **Hidratos**,
+  **Grasa** y **Fibra**. Cada franja enseña también su propio total.
+- Una **barra de colores** con el reparto de las kcal entre proteína,
+  hidratos y grasa.
+- **Incompleto**, si alguna receta no tiene kcal: el total real es mayor.
+
+Se actualizan solos un momento después de cada cambio.
+
+En **Objetivo del día** escribe las **Kcal** y, si quieres, los gramos de
+proteína, hidratos o grasa que buscas (por ejemplo, 2 000 kcal y 140 g de
+proteína). El objetivo se guarda con el día. Encima verás, para cada valor,
+cuánto te desvías:
+
+| Aviso | Qué significa |
+|---|---|
+| **En objetivo** (verde) | A un 5 % o menos del objetivo. |
+| **Cerca** (ámbar) | Entre un 5 % y un 10 %. |
+| **Lejos** (rojo) | A más de un 10 %. |
+
+Por ejemplo, «Kcal: 1.840 de 2.000 kcal · −8 %» sale como **Cerca**. Estos
+márgenes son provisionales: los revisaremos con el equipo de nutrición.
+
+![Totales de un día en el móvil, con la desviación del objetivo](../img/entrenador-bloque-dia-totales-mobile.png)
+
+### Escalar a un objetivo de kcal
+
+Si el día está bien pero te sobran o faltan kcal, no cambies receta a
+receta:
+
+1. Guarda primero los cambios. Con cambios sin guardar el botón está
+   desactivado («Guarda los cambios antes de escalar.»).
+2. En **Escalar a objetivo**, escribe las **Kcal objetivo** (de entrada, las
+   de tu objetivo; si no tiene, las que suma ahora).
+3. Elige **En una copia** (lo normal: se crea una copia en borrador y se
+   abre, y el original no cambia) o **Este bloque** (cambia este mismo).
+4. Pulsa **Escalar**. Nutriforma ajusta las raciones de todas las recetas
+   para llegar a esas kcal, y el objetivo de la copia pasa a ser ese.
+
+Funciona igual en las comidas. Las semanas no se escalan: escala sus días.
+
+### Cómo montar una comida
+
+1. En **Bloques** → **Dieta** → **Comidas**, pulsa **Nueva comida** y escribe
+   el nombre.
+2. Si quieres, elige la **Franja** (por ejemplo, Desayuno): se aplica a todas
+   las recetas de la comida.
+3. Pulsa **Añadir receta**, ajusta las raciones y, si hace falta, escribe
+   **Notas** en cada receta (sustituciones, preparación…).
+4. Pulsa **Guardar**.
+
+Tiene el mismo panel de **Totales**, **Objetivo de la comida** y **Escalar a
+objetivo** que un día.
+
+![Editor de la comida «Desayuno de tirada larga»](../img/entrenador-bloque-comida-desktop.png)
+
+### Cómo montar una semana de dieta
+
+1. En **Bloques** → **Dieta** → **Semanas**, pulsa **Nueva semana de dieta**
+   y escribe el nombre.
+2. En **Días guardados**, marca en **Añadir en** los días: por ejemplo de
+   **L** a **V**.
+3. Pulsa **Añadir** en el día tipo («Día de entreno»). Se coloca en cada día
+   marcado.
+4. Repite con otro día tipo para el fin de semana: marca **S** y **D** y
+   pulsa **Añadir** en «Día de descanso».
+5. Pulsa **Guardar**.
+
+Cada día de la semana lleva **un solo** día tipo: si marcas uno que ya tiene,
+se sustituye y la web te lo dice. Como en las semanas de entreno, la semana
+**apunta** a sus días: si cambias «Día de entreno», cambia en todas las
+semanas que lo usan.
+
+En **Totales** ves la **Media diaria** de la semana y el total de la semana.
+El **Objetivo diario** se compara con esa media.
+
+![Editor de la semana «Semana de dieta base»](../img/entrenador-bloque-dieta-semana-desktop.png)
+
 ## Guardar sin perder nada
 
 - Mientras tengas cambios sin guardar, abajo verás **Cambios sin guardar**.
@@ -144,4 +270,5 @@ Si intentas algo que tu rol no permite, verás «No tienes permiso para esto».
 | **Alt + ↑ / ↓** | Subir o bajar la fila en la que estás. |
 | **⌘ S** / **Ctrl + S** | Guardar el bloque. |
 
-Los ejercicios de tus sesiones salen de tu [biblioteca](biblioteca.md).
+Los ejercicios de tus sesiones y las recetas de tus comidas y días salen de
+tu [biblioteca](biblioteca.md).

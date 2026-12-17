@@ -141,8 +141,9 @@ RSpec.describe "Coach panel exercise library", type: :request do
       expect(response).to have_http_status(:ok)
       expect(page.css("turbo-frame#library_list")).to be_present
       expect(list_names).to eq([ "Press militar" ])
-      # The frame layout: no app shell around it.
-      expect(page.css("nav")).to be_empty
+      # The frame layout: no app shell (sidebar) around it; only the
+      # page's own library tabs.
+      expect(page.css("a[href='/admin/panel/clients']")).to be_empty
     end
 
     it "shows a no-results message with the query and a way to clear the filters" do

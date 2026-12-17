@@ -28,6 +28,19 @@ RSpec.describe "Coach panel library and blocks permission boundaries", type: :re
       expect([ Block.exists?(block.id), Exercise.exists?(exercise.id) ]).to eq([ true, true ])
     end
 
+    it "includes recipes: editable, never deleted nor published by the assistant (NUTRI-052)" do
+      recipe = create(:recipe, :private_item, :draft, organization: organization, created_by: assistant, name: "Mi receta")
+      sign_in_coach(assistant)
+
+      get "/admin/panel/library/recipes/#{recipe.id}/edit"
+      expect(response).to have_http_status(:ok)
+      delete "/admin/panel/library/recipes/#{recipe.id}"
+      expect(response).to have_http_status(:forbidden)
+      patch "/admin/panel/library/recipes/#{recipe.id}", params: { recipe: { status: "published" } }
+      expect(response).to have_http_status(:forbidden)
+      expect(recipe.reload).to have_attributes(status: "draft", name: "Mi receta")
+    end
+
     it "may not be published by the assistant who made them" do
       block = create(:block, organization: organization, created_by: assistant, name: "Mi borrador")
       sign_in_coach(assistant)
@@ -65,6 +78,20 @@ RSpec.describe "Coach panel library and blocks permission boundaries", type: :re
     end
   end
 
+  describe "the owner on recipes (NUTRI-052)" do
+    it "publishes another coach's recipe and sees the status control on its form" do
+      recipe = create(:recipe, :private_item, :draft, organization: organization, created_by: coach, name: "Hummus")
+      sign_in_coach(owner)
+
+      get "/admin/panel/library/recipes/#{recipe.id}/edit"
+      expect(Nokogiri::HTML(response.body).at_css("[name='recipe[status]']")).to be_present
+
+      patch "/admin/panel/library/recipes/#{recipe.id}", params: { recipe: { status: "published" } }
+      expect(response).to redirect_to("/admin/panel/library/recipes")
+      expect(recipe.reload.status).to eq("published")
+    end
+  end
+
   describe "a user in two organizations" do
     let(:other_organization) { create(:organization) }
     let(:user) do
@@ -87,6 +114,19 @@ RSpec.describe "Coach panel library and blocks permission boundaries", type: :re
       expect(response.body).to include("Del club")
       expect(response.body).not_to include("Del otro club")
       expect(Block.where(id: [ own.id, elsewhere.id ]).count).to eq(2)
+    end
+
+    it "can't reach the other organization's recipes or foods (NUTRI-052)" do
+      elsewhere = create(:recipe, :private_item, organization: other_organization, created_by: user, name: "Receta del otro club")
+      create(:food, :private_item, organization: other_organization, name: "Alimento del otro club")
+      sign_in_coach(user)
+
+      get "/admin/panel/library/recipes/#{elsewhere.id}/edit"
+      expect(response).to have_http_status(:not_found)
+      get "/admin/panel/library/recipes"
+      expect(response.body).not_to include("Receta del otro club")
+      get "/admin/panel/library/recipes/picker/foods"
+      expect(response.body).not_to include("Alimento del otro club")
     end
   end
 end

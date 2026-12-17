@@ -36,8 +36,8 @@ menú. La app es solo para el cliente.
 - [Inicio: lo que necesita tu atención esta semana](entrenador/inicio.md)
 - [Tus clientes: invitar, buscar y ver su ficha](entrenador/clientes.md)
 - [Ajustes de la organización: miembros e invitaciones](entrenador/ajustes.md)
-- [Tu biblioteca de ejercicios: buscar, filtrar y crear los tuyos](entrenador/biblioteca.md)
-- [Bloques: sesiones, semanas y programas reutilizables](entrenador/bloques.md)
+- [Tu biblioteca de ejercicios y recetas: buscar, filtrar y crear los tuyos](entrenador/biblioteca.md)
+- [Bloques: entreno y dieta reutilizables (sesiones, semanas, programas, comidas y días)](entrenador/bloques.md)
 
 ### Staff
 

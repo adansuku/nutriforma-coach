@@ -1,0 +1,84 @@
+<%# Meal / nutrition day editor (NUTRI-052): recipe rows (a day groups them
+    in the four franjas of Meal::TYPES, each with its time) beside the
+    sticky side panel (picker when open, live totals, target, scale). %>
+<% scope = "backoffice.panel.blocks.nutrition" %>
+<% day = kind == "nutrition_day" %>
+<% row_totals = @nutrition.row_totals %>
+<% meals = @nutrition.meals.index_by { |meal| meal[:meal_type] } %>
+<section class="mt-6 xl:grid xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-6 xl:items-start" aria-labelledby="block-rows-title">
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <div class="flex items-baseline gap-3">
+        <h2 id="block-rows-title" class="text-[20px] font-extrabold"><%= t("#{scope}.rows_title.#{kind}") %></h2>
+        <span class="text-[13px] font-semibold" style="color: var(--color-ink-muted)" data-block-editor-target="count">
+          <%= t("#{scope}.count", count: @rows.size) %>
+        </span>
+      </div>
+      <% unless day %>
+        <button type="button" class="chip inline-flex items-center gap-1.5 border-0" data-action="block-editor#openPicker"
+                data-block-editor-target="pickerToggle" aria-controls="block-picker" aria-expanded="<%= @rows.empty? %>">
+          <%= block_icon(:plus) %> <%= t("#{scope}.add_recipe") %>
+        </button>
+      <% end %>
+    </div>
+
+    <% if day %>
+      <% by_meal = @rows.group_by { |row| Meal::TYPES.include?(row[:meal_type]) ? row[:meal_type] : Meal::TYPES.first } %>
+      <div class="flex flex-col gap-4" data-action="keydown->block-editor#rowKeydown">
+        <% Meal::TYPES.each do |meal_type| %>
+          <% rows = Array(by_meal[meal_type]) %>
+          <% label = nutrition_meal_label(meal_type) %>
+          <section class="nutrition-franja rounded-[22px] p-3 sm:p-4" aria-labelledby="franja-<%= meal_type %>" data-franja="<%= meal_type %>">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
+              <h3 id="franja-<%= meal_type %>" class="text-[16px] font-extrabold"><%= label %></h3>
+              <label class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold" style="color: var(--color-ink-muted)">
+                <span><%= t("#{scope}.time") %></span>
+                <input type="time" value="<%= rows.filter_map { |row| row[:time] }.first || meals.dig(meal_type, :time) %>"
+                       class="block-input block-input-sm !w-[7.5rem]" data-franja-time="<%= meal_type %>"
+                       aria-label="<%= t("#{scope}.time_named", meal: label) %>"
+                       data-action="change->block-editor#franjaTimeChanged">
+              </label>
+              <span class="flex-1"></span>
+              <span class="text-[13px] font-bold tabular-nums" id="<%= nutrition_meal_figure_id(meal_type) %>">
+                <%= render "backoffice/panel/blocks/nutrition_meal_figure", meal: meals[meal_type] %>
+              </span>
+            </div>
+            <ol class="flex flex-col gap-2.5" data-block-editor-target="franja" data-meal-type="<%= meal_type %>">
+              <% rows.each do |row| %>
+                <%= render "backoffice/panel/blocks/recipe_row", row: row, totals: row_totals[row[:key]] %>
+              <% end %>
+            </ol>
+            <p class="nutrition-franja-empty text-[13px] py-1" style="color: var(--color-ink-muted)"><%= t("#{scope}.franja_empty") %></p>
+            <div class="flex flex-wrap gap-2 mt-2.5">
+              <button type="button" class="chip inline-flex items-center gap-1.5 border-0" data-action="block-editor#openFranjaPicker"
+                      data-meal-type="<%= meal_type %>" data-source="recipes" aria-controls="block-picker"
+                      aria-label="<%= t("#{scope}.add_recipe_to", meal: label) %>">
+                <%= block_icon(:plus) %> <%= t("#{scope}.add_recipe") %>
+              </button>
+              <button type="button" class="chip inline-flex items-center gap-1.5 border-0" data-action="block-editor#openFranjaPicker"
+                      data-meal-type="<%= meal_type %>" data-source="meals" aria-controls="block-picker"
+                      aria-label="<%= t("#{scope}.add_meal_to", meal: label) %>">
+                <%= block_icon(:copy) %> <%= t("#{scope}.add_meal") %>
+              </button>
+            </div>
+          </section>
+        <% end %>
+      </div>
+    <% else %>
+      <ol class="flex flex-col gap-3" data-block-editor-target="list" data-action="keydown->block-editor#rowKeydown">
+        <% @rows.each do |row| %>
+          <%= render "backoffice/panel/blocks/recipe_row", row: row, totals: row_totals[row[:key]] %>
+        <% end %>
+      </ol>
+      <div class="panel-card block-empty text-center !py-8" data-block-editor-target="empty" <%= "hidden" if @rows.any? %>>
+        <p class="font-bold text-[16px]"><%= t("#{scope}.empty_title") %></p>
+        <p class="text-[14px] mt-1 max-w-[440px] mx-auto leading-relaxed" style="color: var(--color-ink-muted)"><%= t("#{scope}.empty_body") %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="mt-4 xl:mt-0 xl:self-stretch flex flex-col gap-4">
+    <%= render "backoffice/panel/blocks/nutrition_picker", kind: kind, open: !day && @rows.empty? %>
+    <%= render "backoffice/panel/blocks/nutrition_sidebar", kind: kind %>
+  </div>
+</section>

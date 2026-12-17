@@ -12,6 +12,7 @@
     <% end %>
   <% end %>
 </div>
+<%= render "backoffice/panel/shared/library_tabs", current: :exercises %>
 
 <% unless @library_empty %>
   <%# GET filters: the form targets the list's Turbo Frame (and pushes the URL);

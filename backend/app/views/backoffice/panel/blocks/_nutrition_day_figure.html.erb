@@ -1,0 +1,7 @@
+<%# A weekday's kcal in the week editor (backend), «—» without a day. %>
+<% if day %>
+  <span data-figure="kcal"><%= nutrition_kcal(day[:totals][:kcal]) %></span>
+  <% unless day[:complete] %><span class="sr-only"> (<%= t("backoffice.panel.blocks.nutrition.incomplete") %>)</span><span aria-hidden="true" style="color: var(--color-draft-text)">*</span><% end %>
+<% else %>
+  <span data-figure="kcal" style="color: var(--color-ink-muted)">—</span>
+<% end %>
