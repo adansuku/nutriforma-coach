@@ -32,5 +32,5 @@ Data first (additive migrations, `calendar_operations`), then pure POROs (week g
 - [x] 3. `Calendar::Writer` (find/create plan window, snapshot copy of session/exercises/meals, replace/append, completed kept, payload) + `Calendar::ApplyBlock` (dry-run, conflicts, allergen block, diet/sport warnings, span limit, active link) + undo + reapply; service specs incl. the 8-week acceptance — backend-engineer.
 - [x] 4. Copy range, move item, point edits (session, exercises, meal, delete), engine draft (generators expose drafts); service specs — backend-engineer.
 - [x] 5. API: policy (`assign_plans`/`view_clients`), controller + routes (`calendar`, `apply`, `copy`, `move`, `undo`, `operations`, `reapply`, `engine-draft`, edits), serializers, i18n es/en, athlete plan list order + new fields + private items in own plan; request specs — backend-engineer.
-- [ ] 6. Coverage audit vs acceptance criteria and permission matrix; full gates — test-engineer.
-- [ ] 7. Docs: API contract §13, DB schema, vision note, decision, context/services/backend.md — docs-writer.
+- [x] 6. Coverage audit vs acceptance criteria and permission matrix; full gates — test-engineer.
+- [x] 7. Docs: API contract §13, DB schema, vision note, decision, context/services/backend.md — docs-writer.

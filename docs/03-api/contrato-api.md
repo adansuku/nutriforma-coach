@@ -203,7 +203,9 @@ GET /profiles/goals/{goal_id}/phases/{id}            200: { phase }
 
 Estos endpoints sirven **solo el catálogo global publicado** (NUTRI-045): un
 ejercicio o una receta privados de la biblioteca de una organización (§11)
-nunca aparecen en los listados y su `GET /{id}` responde `404`.
+nunca aparecen en los listados y su `GET /{id}` responde `404`, **salvo**
+que esté en un plan del propio usuario (NUTRI-048: su entrenador se lo ha
+puesto en el calendario, §13); entonces el deportista puede abrir su ficha.
 
 ### GET /sports
 Catálogo de deportes (NUTRI-049): solo los activos, ordenados por
@@ -235,6 +237,7 @@ siempre un subconjunto de las `metrics` de su deporte.
 ### GET /exercises/{id}
 ```
 200:     { ...exercise }
+404:     no es global publicado ni está en una sesión de un plan del usuario
 ```
 
 ### GET /recipes
@@ -253,6 +256,7 @@ Query:   ?tags=vegetarian,gluten_free&kcal_max=600
 ```
 200:     { ...recipe, "base_servings",
              "foods": [ { "food": {...}, "quantity_g", "note" } ] }
+404:     no es global publicada ni está en una comida de un plan del usuario
 ```
 
 > El catálogo global se gestiona desde el **panel de administración web interno** (Rails), no hay CRUD público de él en esta API. Los entrenadores tienen su propia biblioteca privada con CRUD bajo `/organizations/{organization_id}/library/...` (NUTRI-045, §11).
@@ -265,15 +269,19 @@ Query:   ?tags=vegetarian,gluten_free&kcal_max=600
 Genera el plan de la semana a partir del perfil (llama al motor de reglas).
 ```
 Body:    { "week": 1 }   (opcional; por defecto la siguiente)
-201:     { "id", "starts_on", "ends_on", "week", "status",
+201:     { "id", "starts_on", "ends_on", "week", "status", "origin": "engine", "source_block_id": null,
              "today_day": 3, "period": "current",
-             "days": [ { "day": 1, "date": "2026-12-14", "rest": false, "session_id": "uuid" },
-                       { "day": 2, "date": "2026-12-15", "rest": true, "session_id": null },
+             "days": [ { "day": 1, "date": "2026-12-14", "rest": false, "session_id": "uuid",
+                         "session_ids": [ "uuid" ] },
+                       { "day": 2, "date": "2026-12-15", "rest": true, "session_id": null, "session_ids": [] },
                        ...7 entradas ],
              "sessions": [ { "id", "day", "date", "type", "duration_minutes",
+               "name", "sport", "notes", "position", "origin",
                "completed", "completed_at",
                "exercises": [ { "session_exercise_id", "exercise": {...},
                                  "sets", "reps", "rpe", "rest_seconds", "position",
+                                 "duration_seconds", "distance_m", "intensity", "rounds",
+                                 "notes", "metrics": {},
                                  "completed", "completed_at" } ] } ] }
 ```
 `completed` (bool) y `completed_at` (ISO 8601 o `null`) en sesiones y ejercicios
@@ -304,11 +312,32 @@ planes automáticos (`coach.engine_plans: false`), responde
 `409 { "error": "Tu entrenador se encarga de tus planes. Pídele a él los cambios." }`
 y no crea nada. Ver §10.4.
 
+**Planes del entrenador (NUTRI-048)** — un plan puede venir del motor o
+del calendario del entrenador (§13); la forma es la misma, con campos nuevos:
+- `origin` (`engine` | `coach` | `ai`, este último reservado) y
+  `source_block_id` en el plan y `origin` en cada sesión: quién lo escribió y
+  de qué bloque salió. Los planes del motor llevan `engine` y `null`.
+- Un día puede tener **varias sesiones**: `days[].session_ids` las lista
+  todas por `position`; `session_id` sigue siendo la primera (compatible).
+- La sesión lleva `name`, `sport`, `notes` y `position` (en las del motor,
+  `null` salvo `position: 0`); cada ejercicio, toda la pauta de un bloque
+  (`duration_seconds`, `distance_m`, `intensity`, `rounds`, `notes`,
+  `metrics`).
+- `type` admite, además de los tipos del motor, los `session_types` de
+  cualquier deporte (`GET /sports`).
+- Un ejercicio de la biblioteca privada del entrenador se puede abrir con
+  `GET /exercises/{id}` (§3).
+
 ### GET /training-plans
 Lista los planes del usuario (historial).
 ```
-200:     [ { "id", "starts_on", "ends_on", "week", "status" } ]
+200:     [ { "id", "starts_on", "ends_on", "week", "status", "origin", "source_block_id" } ]
 ```
+Orden (NUTRI-048): primero los planes **ya empezados** (`starts_on <= hoy`
+en la zona `X-Time-Zone`, o sin `starts_on`), el más reciente primero; después
+los **próximos**, el más cercano primero. Así `list[0]` es el plan actual
+aunque el entrenador haya planificado semanas por delante. Para un usuario con
+solo planes del motor el orden es el de antes (`week` descendente).
 
 ### GET /training-plans/{id}
 Devuelve un plan completo con sus sesiones y ejercicios (misma forma que
@@ -345,8 +374,8 @@ elegible, se omite en vez de servir algo prohibido y aparece en
 Body:    { "week": 1 }   (opcional)
 201:     { "id", "starts_on", "ends_on", "week", "target_kcal", "protein", "carbs", "fat",
              "today_day", "period", "days": [ { "day", "date" } ×7 ],
-             "meals": [ { "id", "day", "date", "time", "type", "recipe": {...},
-                          "completed", "completed_at" } ],
+             "meals": [ { "id", "day", "date", "time", "type", "servings", "notes", "origin",
+                          "recipe": {...}, "completed", "completed_at" } ],
              "intake_by_day": [ { "day", "consumed": {...}, "target": {...} } ],
              "unfilled_meals": [ { "day", "type" } ] }
 409:     el entrenador del usuario prepara sus planes (NUTRI-044, ver §10.4)
@@ -354,8 +383,11 @@ Body:    { "week": 1 }   (opcional)
 
 ### GET /nutrition-plans
 ```
-200:     [ { "id", "starts_on", "ends_on", "week", "target_kcal" } ]
+200:     [ { "id", "starts_on", "ends_on", "week", "target_kcal", "origin", "source_block_id" } ]
 ```
+Mismo orden que `GET /training-plans` (NUTRI-048): el plan actual primero.
+Un plan del entrenador (`origin: coach`) puede tener los objetivos a `null`
+si el cliente no tiene plan previo ni perfil completo (ver §13).
 
 ### GET /nutrition-plans/{id}
 Plan completo. Cada comida lleva `completed` (bool) y `completed_at`
@@ -367,6 +399,7 @@ marcado devuelve el consumido a cero.
              "today_day": 3, "period": "current",
              "days": [ { "day": 1, "date": "2026-12-14" }, ...7 entradas ],
              "meals": [ { "id", "day", "date": "2026-12-16", "time": "08:00", "type",
+                          "servings": 1.0, "notes": null, "origin": "engine",
                           "recipe": {...}, "completed", "completed_at" } ],
              "intake_by_day": [
                { "day": 1,
@@ -380,8 +413,13 @@ marcado devuelve el consumido a cero.
 - `target` = objetivos diarios del plan (`target_kcal`, `protein`, `carbs`, `fat`).
 - Calendario (NUTRI-023): `today_day`, `period` y `days` como en
   `GET /training-plans/{id}` (sin `rest`). Cada comida lleva su `date` y su
-  `time` (`"HH:MM"`, del `meal_times` del dueño del plan; por defecto si no
-  tiene perfil). `meals` va ordenado por `day` y luego `time`.
+  `time` (`"HH:MM"`: la hora propia de la comida si el entrenador la fijó,
+  NUTRI-048; si no, la del `meal_times` del dueño del plan; por defecto si no
+  tiene perfil). `meals` va ordenado por `day`, luego `time` y luego
+  `position`.
+- NUTRI-048: cada comida lleva `servings`, `notes` y `origin` (ver
+  "Planes del entrenador" en §4). Una receta privada del entrenador se puede
+  abrir con `GET /recipes/{id}` (§3).
 
 ### POST /meals/{id}/substitute
 Sustituye la receta de una comida por otra compatible (respeta alergias y
@@ -890,7 +928,8 @@ y `POST /nutrition-plans/generate` responden `409` y el job semanal
 (`RegenerateWeeklyPlansJob`) lo salta. Sus planes anteriores se conservan. Si
 el entrenador activa `engine_plans`, todo vuelve a funcionar como para un
 deportista sin entrenador. El check-in, las medidas y el progreso no cambian.
-Aplicar planes hechos por el entrenador llegará con los tickets de bloques.
+El entrenador escribe los planes del cliente desde su calendario (§13,
+NUTRI-048); el deportista los lee con los mismos endpoints de §4 y §5.
 
 ---
 
@@ -1097,8 +1136,8 @@ sus días), las apunta. Si se edita una sesión, cambian todas las semanas y
 programas que la usan. Así, un programa de 4 semanas hecho con 3 sesiones
 guardadas no repite ningún ejercicio. Los bloques son **siempre privados de
 la organización** (todavía no hay bloques globales del staff) y no los ve
-ningún deportista. Aplicarlos al calendario de un cliente llegará en
-NUTRI-048.
+ningún deportista. Se aplican al calendario de un cliente como copia
+(§13, NUTRI-048).
 
 Los **totales de kcal y macros** de los bloques de dieta los calcula el
 backend al leer, a partir de los macros por ración de cada receta (nunca se
@@ -1558,6 +1597,304 @@ entrenamiento"`).
 - Ejemplo: 3 sesiones en los días 0, 2 y 4 de una semana, y esa semana en
   los días 0, 7, 14 y 21 de un programa → 12 sesiones en los días 0, 2, 4,
   7, 9, 11, 14, 16, 18, 21, 23 y 25; `length_days: 28`.
+
+---
+
+## 13. Calendario del cliente: aplicar bloques, copiar, mover y deshacer (NUTRI-048)
+
+El entrenador planifica en **fechas reales** del cliente. Las sesiones y
+comidas que escribe van a los planes semanales normales del cliente (§4 y
+§5), con `origin: "coach"` y el bloque del que salen (`source_block_id`): el
+deportista los lee con los mismos endpoints de siempre. Aplicar un bloque es
+una **copia**: editar el bloque después no cambia el plan (para eso está
+**reaplicar**). Cada operación (aplicar, copiar, mover, reaplicar, borrador
+del motor) queda registrada (`CALENDAR_OPERATION`) y la última se puede
+**deshacer**. Las ediciones puntuales (cambiar una sesión o una comida,
+borrarla) no son operaciones y no se deshacen.
+
+`{client_id}` es el `id` del vínculo `COACH_CLIENT` (el de §10.1), no el del
+usuario.
+
+```
+GET    /organizations/{organization_id}/clients/{client_id}/calendar                 leer un rango de fechas
+POST   /organizations/{organization_id}/clients/{client_id}/calendar/apply           aplicar un bloque
+POST   /organizations/{organization_id}/clients/{client_id}/calendar/copy            copiar un rango a otras fechas
+POST   /organizations/{organization_id}/clients/{client_id}/calendar/move            mover una sesión o comida
+POST   /organizations/{organization_id}/clients/{client_id}/calendar/engine-draft    borrador del motor (una semana)
+POST   /organizations/{organization_id}/clients/{client_id}/calendar/undo            deshacer la última operación
+GET    /organizations/{organization_id}/clients/{client_id}/calendar/operations      historial de operaciones
+POST   /organizations/{organization_id}/clients/{client_id}/calendar/operations/{id}/reapply   reaplicar
+PATCH  /organizations/{organization_id}/clients/{client_id}/calendar/sessions/{id}   editar una sesión
+PUT    /organizations/{organization_id}/clients/{client_id}/calendar/sessions/{id}/exercises   cambiar sus ejercicios
+DELETE /organizations/{organization_id}/clients/{client_id}/calendar/sessions/{id}   borrar una sesión
+PATCH  /organizations/{organization_id}/clients/{client_id}/calendar/meals/{id}      editar una comida
+DELETE /organizations/{organization_id}/clients/{client_id}/calendar/meals/{id}      borrar una comida
+```
+
+**Reglas comunes:**
+
+- **Permisos** (matriz de §9): leer (`GET` del calendario y del historial)
+  pide `view_clients` (owner todos, coach los suyos, assistant los
+  asignados); escribir (todo lo demás) pide `assign_plans` (owner todos,
+  coach los suyos; un assistant nunca escribe → `403`). Organización ajena o
+  cliente fuera de alcance → `404`; sin token → `401`.
+- El vínculo debe estar **activo**: una invitación pendiente o un cliente
+  archivado → `422` `client_not_active` (también al leer).
+- **Errores** `422` con `{ "error": "mensaje", "code": "...", "details": {...} }`
+  (`details` solo cuando hay algo que mostrar). Un fallo de validación de una
+  columna sigue siendo `422 { "error" }` como en el resto de la API.
+- Fechas `YYYY-MM-DD`. Una fecha cae en el plan del cliente (de ese tipo)
+  cuya semana la cubre; si no hay, se crea uno en la **rejilla de 7 días**
+  anclada en el último plan de ese tipo (si no, en el del otro tipo; si no,
+  el lunes ISO de la fecha). Plan nuevo: `origin` de la operación, `week` =
+  la mayor del cliente + 1, entreno `status: active`; los objetivos de
+  nutrición se copian del último plan de nutrición, o salen del motor para
+  su perfil, o quedan a `null`.
+- **Lo completado no se toca**: una sesión o comida que el cliente marcó como
+  hecha nunca se borra al reemplazar ni al deshacer; se informa en `kept`.
+- Las operaciones de un mismo cliente se hacen de una en una (bloqueo sobre
+  el vínculo).
+
+**Informe (`report`)** de aplicar, copiar, borrador del motor y reaplicar:
+
+```
+{ "conflicts": [ { "date": "2027-01-04",
+                   "sessions": [ { "id", "type", "name", "origin", "completed" } ],
+                   "meals":    [ { "id", "type", "recipe_id", "origin", "completed" } ] } ],
+  "warnings":  [ { "code": "diet_mismatch", "recipe_id", "recipe_name", "diet_prefs": ["vegan"], "message" },
+                 { "code": "sport_mismatch", "sport", "client_sport", "message" },
+                 { "code": "unfilled_meal", "date", "meal_type", "message" } ],
+  "blocked":   [ { "code": "allergen_conflict", "recipe_id", "recipe_name", "allergens": ["gluten"], "message" } ],
+  "kept":      [ { "type": "session", "id", "date" } ],
+  "counts":    { "sessions", "meals", "plans_created", "sessions_removed", "meals_removed" } }
+```
+
+- `conflicts`: lo que ya había en las fechas que se escriben, leído antes de
+  escribir (solo fechas con algo). `reapply` no lo devuelve.
+- `warnings` no paran nada. `blocked` solo aparece con `dry_run`; sin él, un
+  alérgeno es `422`.
+- `"dry_run": true` hace todo y lo deshace: no escribe nada y responde
+  `200 { "dry_run": true, "report": {...} }`. Sirve para enseñar los
+  conflictos antes de confirmar.
+- Sin `dry_run`: `201 { "operation": {...}, "report": {...} }`.
+
+**Operación (`operation`)**, igual en las respuestas y en el historial:
+
+```
+{ "id", "kind": "apply", "mode": "replace", "block_id", "reapplied_from_id", "performed_by_id",
+  "starts_on", "ends_on", "undone_at", "created_at", "undone": false, "reapplicable": true,
+  "options": { ...lo que se pidió },
+  "counts": { "sessions", "meals", "plans_created", "sessions_removed", "meals_removed", "moved" } }
+```
+
+`kind` ∈ `apply` | `copy` | `move` | `reapply` | `engine_draft`.
+`reapplicable` es `true` en un `apply` o `reapply` no deshecho.
+
+**Códigos de error (`code`):**
+
+| code | Cuándo |
+|---|---|
+| `client_not_active` | el vínculo no está activo |
+| `invalid_dates` | una fecha no es `YYYY-MM-DD` |
+| `until_before_start` | la fecha final es anterior a la inicial |
+| `span_too_long` | rango demasiado largo (calendario 92 días, aplicar 364, copiar 28) |
+| `invalid_weekdays` | `weekdays` fuera de 1–7 |
+| `invalid_mode` | `mode` no es `replace` ni `append` |
+| `invalid_meal_type` / `meal_type_required` | tipo de comida no válido / un bloque `meal` sin tipo en la fila ni en la petición |
+| `allergen_conflict` | una receta tiene alérgenos del cliente (`details.blocked`) |
+| `nothing_to_apply` / `nothing_to_copy` / `nothing_to_draft` | no hay nada que escribir |
+| `too_deep` | el bloque supera 4 niveles |
+| `block_required` | falta `block_id` |
+| `nothing_to_undo` | no hay operación que deshacer |
+| `not_reapplicable` | no es un `apply`/`reapply`, está deshecha o su bloque ya no existe |
+| `invalid_scope` | `scope` no es `all`, `training` ni `nutrition` |
+| `invalid_targets` | `targets` no tiene entre 1 y 12 fechas |
+| `invalid_item_type` / `invalid_position` | `type` no es `session`/`meal` / `position` no es un entero ≥ 0 |
+| `completed_item` | se intenta mover o borrar algo completado |
+| `same_date` | mover a la misma fecha sin cambiar la posición |
+| `invalid_sport` | deporte que no existe en el catálogo |
+| `invalid_exercises` | `exercises` no es una lista de objetos |
+| `exercise_not_available` / `recipe_not_available` | fuera de la biblioteca de la organización |
+| `invalid_servings` | raciones ≤ 0 |
+| `profile_required` / `unsupported_sport` | el motor no puede proponer (sin perfil / deporte no soportado) |
+
+Los mensajes salen de i18n (`errors.calendar.*`).
+
+#### GET /organizations/{organization_id}/clients/{client_id}/calendar
+Las sesiones y comidas del cliente entre dos fechas, de todos sus planes.
+```
+Query:  ?from=2027-01-04&to=2027-01-10   (por defecto, la semana ISO actual; máx. 92 días)
+200:    { "from": "2027-01-04", "to": "2027-01-10", "undo_available": true,
+          "days": [ { "date": "2027-01-04",
+                      "sessions": [ { "id", "training_plan_id", "day", "position", "type", "name", "sport",
+                                      "notes", "duration_minutes", "origin", "source_block_id",
+                                      "calendar_operation_id", "date", "completed",
+                                      "exercises": [ { "session_exercise_id", "exercise": {...}, "sets", "reps",
+                                                       "rpe", "rest_seconds", "position", "duration_seconds",
+                                                       "distance_m", "intensity", "rounds", "notes",
+                                                       "metrics" } ] } ],
+                      "meals": [ { "id", "nutrition_plan_id", "day", "position", "type", "servings", "notes",
+                                   "origin", "source_block_id", "calendar_operation_id", "date", "time",
+                                   "completed", "recipe": {...} } ] },
+                    ...un elemento por fecha, también las vacías ] }
+```
+- Las sesiones van por `position`; las comidas por hora (`time` propia o la
+  del horario del cliente), luego `position`.
+- `undo_available`: hay alguna operación sin deshacer.
+
+#### POST /organizations/{organization_id}/clients/{client_id}/calendar/apply
+Aplica un bloque de cualquier tipo (sesión, semana, programa, comida, día o
+semana de nutrición) desde `starts_on`. El bloque puede estar en `draft` o
+`published` (el entrenador que lo aplica es la revisión humana).
+```
+Body:   { "block_id": "uuid",
+          "starts_on": "2027-01-04",
+          "until": "2027-02-28",        (opcional, inclusive: repite el bloque cada length_days hasta esa fecha)
+          "weekdays": [1, 3, 5],        (opcional, ISO 1 = lunes … 7 = domingo: solo esos días)
+          "mode": "replace",            (opcional: replace | append)
+          "meal_type": "lunch",         (opcional: tipo de las filas de un bloque meal)
+          "dry_run": false }
+201:    { "operation": { "kind": "apply", ... }, "report": {...} }
+200:    con dry_run
+404:    el bloque no es de la organización
+422:    allergen_conflict, nothing_to_apply, meal_type_required, span_too_long (> 364 días)…
+```
+- Sin `until` el bloque se pone **una vez**. Con `until` se repite cada
+  `length_days` del bloque mientras la repetición empiece antes o en
+  `until`; lo que cae después se corta.
+- `replace` (por defecto) quita lo que había **solo en las fechas que
+  reciben algo**: entreno → las sesiones de esa fecha; día o semana de
+  nutrición → las comidas de esa fecha; bloque `meal` → solo las comidas del
+  mismo tipo. `append` añade detrás de lo que hay.
+- Cada sesión copia el nombre, tipo, deporte, notas y ejercicios con toda su
+  pauta del bloque de sesión (`source_block_id` = ese bloque); cada comida,
+  receta, raciones, tipo, hora y notas.
+- Alérgenos de una receta ∩ alergias del cliente → `422 allergen_conflict`.
+  Una receta que no cumple la dieta, o un bloque de otro deporte →
+  `warnings`, y se aplica igual.
+- Ejemplo: un programa de 8 semanas aplicado el 2027-01-04 crea 8 planes de
+  entreno con sus sesiones fechadas en una sola llamada; `undo` los borra.
+
+#### POST /organizations/{organization_id}/clients/{client_id}/calendar/copy
+Copia un rango de fechas a otra u otras fechas ("duplicar semana" =
+`targets: [from + 7]`). Lo de `from + n` va a `target + n`.
+```
+Body:   { "from": "2027-01-04", "to": "2027-01-10",       (máx. 28 días)
+          "targets": ["2027-01-11", "2027-01-18"],        (1–12 fechas de inicio)
+          "scope": "all",                                 (all | training | nutrition)
+          "mode": "replace", "dry_run": false }
+201:    { "operation": { "kind": "copy", ... }, "report": {...} }
+```
+- `replace` vacía **todo el rango destino** del alcance (menos lo
+  completado), para que sea un espejo del origen; `append` añade.
+- Las copias conservan el `origin` y el `source_block_id` de la fila
+  original. Origen y destino pueden solaparse.
+
+#### POST /organizations/{organization_id}/clients/{client_id}/calendar/move
+Mueve una sesión o comida a otra fecha (puede cambiar de plan) o la reordena
+dentro del día.
+```
+Body:   { "type": "session", "id": "uuid", "to_date": "2027-01-06",
+          "position": 0 }                 (opcional: sin ella va al final del día)
+201:    { "operation": { "kind": "move", ... },
+          "report": { "moved": { "type", "id", "from_date", "to_date", "position" },
+                      "counts": { "plans_created" } } }
+422:    completed_item, same_date, invalid_position…
+```
+
+#### POST /organizations/{organization_id}/clients/{client_id}/calendar/engine-draft
+El motor de reglas propone **una semana** desde `starts_on` y se escribe como
+operación (`origin: "engine"`), editable y deshacible. Respeta lesiones,
+dieta y alergias como un plan generado. No hay paso de "publicar": lo que se
+escribe lo ve el cliente.
+```
+Body:   { "starts_on": "2027-01-04", "scope": "all", "mode": "replace", "dry_run": false }
+201:    { "operation": { "kind": "engine_draft", ... }, "report": {...} }
+422:    profile_required, unsupported_sport, nothing_to_draft
+```
+`replace` vacía los 7 días del alcance (menos lo completado). Un hueco de
+comida sin receta apta sale en `warnings` (`unfilled_meal`).
+
+#### POST /organizations/{organization_id}/clients/{client_id}/calendar/undo
+Deshace la **última operación no deshecha** del cliente. Es una pila: llamar
+otra vez deshace la anterior.
+```
+Body:   {}
+200:    { "operation": { ..., "undone": true },
+          "report": { "deleted": { "sessions", "meals", "training_plans", "nutrition_plans" },
+                      "restored": { "sessions", "meals" }, "moved_back": 0,
+                      "kept": [ { "type", "id" } ], "not_restored": [ { "type", "id" } ] } }
+422:    nothing_to_undo
+```
+Borra lo que creó la operación (menos lo completado: `kept`), restaura lo que
+quitó **con sus ids originales** (si su plan o receta ya no existe:
+`not_restored`), devuelve lo movido a su sitio y borra los planes que creó y
+quedaron vacíos. Si una fila creada se editó después, se borra igual.
+
+#### GET /organizations/{organization_id}/clients/{client_id}/calendar/operations
+Historial de operaciones, la más reciente primero.
+```
+Query:  ?limit=20   (por defecto 20, máx. 100)
+200:    [ { ...operation } ]
+```
+
+#### POST /organizations/{organization_id}/clients/{client_id}/calendar/operations/{id}/reapply
+Vuelve a aplicar un `apply` (o `reapply`) con el **contenido actual** del
+bloque, en las mismas fechas y opciones. Es la forma explícita de llevar al
+plan los cambios de un bloque.
+```
+Body:   {}
+201:    { "operation": { "kind": "reapply", "reapplied_from_id": "uuid", ... },
+          "report": { "warnings", "blocked": [], "kept", "counts" } }
+404:    la operación no es de este cliente
+422:    not_reapplicable, allergen_conflict, nothing_to_apply
+```
+Quita las filas de la operación original que siguen existiendo y no están
+completadas, y pone las del bloque actual, salvo en una fecha (o fecha y
+tipo de comida) donde el cliente ya completó algo de esa operación. Lo que
+otras operaciones o ediciones pusieron en esas fechas no se toca. Se puede
+deshacer.
+
+#### PATCH /organizations/{organization_id}/clients/{client_id}/calendar/sessions/{id}
+Edición puntual de una sesión del cliente. No toca el bloque y la sesión
+conserva su `origin` y `source_block_id`. No se deshace con `undo`.
+```
+Body:   { "name", "type", "duration_minutes", "notes", "sport",      (todos opcionales)
+          "exercises": [ { "exercise_id", "sets", "reps", "rpe", "rest_seconds", "duration_seconds",
+                           "distance_m", "intensity", "rounds", "notes", "metrics": {} } ] }   (opcional)
+200:    { ...sesión como en GET calendar }
+404:    la sesión no es del cliente
+422:    invalid_sport, invalid_exercises, exercise_not_available, validación de columnas
+```
+`exercises`, si viene, **sustituye la lista entera** en ese orden. Cada
+ejercicio debe estar en la biblioteca de la organización (global publicado o
+propio). `type` admite los tipos del motor y los `session_types` de
+cualquier deporte.
+
+#### PUT /organizations/{organization_id}/clients/{client_id}/calendar/sessions/{id}/exercises
+Igual que `PATCH` con solo `exercises`.
+```
+Body:   { "exercises": [ ... ] }
+200:    { ...sesión }
+```
+
+#### DELETE /organizations/{organization_id}/clients/{client_id}/calendar/sessions/{id}
+#### DELETE /organizations/{organization_id}/clients/{client_id}/calendar/meals/{id}
+```
+204:    borrada (no se deshace con undo)
+422:    completed_item
+```
+
+#### PATCH /organizations/{organization_id}/clients/{client_id}/calendar/meals/{id}
+Edición puntual de una comida. Mismas reglas que la de una sesión.
+```
+Body:   { "recipe_id", "servings", "type", "time": "13:30", "notes" }   (todos opcionales)
+200:    { ...comida como en GET calendar, "warnings": [ ... ] }
+422:    recipe_not_available, invalid_servings, allergen_conflict, validación de columnas
+```
+La receta nueva debe estar en la biblioteca de la organización. Si tiene
+alérgenos del cliente → `422 allergen_conflict`; si no cumple su dieta, se
+guarda con `warnings` (`diet_mismatch`).
 
 ---
 
