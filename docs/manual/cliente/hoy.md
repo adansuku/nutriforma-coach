@@ -119,6 +119,7 @@ Para quitarla, pulsa otra vez el círculo.
    compra o adelantar una comida.
 
 Si un día no tiene comidas, verás «No hay comidas planificadas este día».
+Cada vez que vuelves a **Comida del día**, se abre de nuevo en el día de hoy.
 
 ![Comida del día después de elegir el sábado en el selector](../img/cliente-comidas-otro-dia-mobile.png)
 

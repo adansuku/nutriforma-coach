@@ -36,7 +36,7 @@ import { useColors } from '@/hooks/use-colors';
 // the right (done = green check, pending = track dot), per canvas §3.4.
 function DayStep({ label, detail, done }: { label: string; detail?: string; done: boolean }) {
   const c = useColors();
-  const spoken = detail ? `${label}, ${detail}` : label;
+  const spoken = detail ? t('hoy.stepLabel', { label, detail }) : label;
 
   return (
     <View

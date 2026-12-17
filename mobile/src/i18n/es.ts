@@ -19,6 +19,7 @@ export const es = {
   'hoy.caloriesValue': '{value} / {target}',
   'hoy.caloriesPlanned': 'Planificado',
   'hoy.caloriesConsumed': 'Consumidas',
+  'hoy.stepLabel': '{label}, {detail}',
   'hoy.stepDone': '{label}, hecho',
   'hoy.stepPending': '{label}, pendiente',
   'hoy.workoutDone': 'Entreno completado',

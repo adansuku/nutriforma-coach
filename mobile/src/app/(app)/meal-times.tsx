@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { ApiError } from '@/api/client';
 import { getProfile, updateMealTimes } from '@/api/profile';
 import type { MealType } from '@/api/profile';
@@ -10,6 +11,7 @@ import { ScreenHeader } from '@/components/ui/screen-header';
 import { Radius, Spacing, Type } from '@/constants/theme';
 import { mealLabel } from '@/features/hoy/hoy';
 import {
+  changedMealTimes,
   draftFrom,
   MEAL_TIME_SLOTS,
   validateMealTimes,
@@ -19,12 +21,16 @@ import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
 // «Horario de comidas» (NUTRI-023), reachable from Perfil. Four HH:MM fields
-// prefilled from `profile.meal_times`; saving sends only `meal_times`. Hoy and
-// Comida del día refetch on focus, so they re-sort by the new times.
+// prefilled from `profile.meal_times` (the full schedule: defaults plus the
+// athlete's overrides); saving sends only the slots that changed, so untouched
+// defaults never become overrides. Hoy and Comida del día refetch on focus,
+// so they re-sort by the new times.
 export default function MealTimesScreen() {
   const c = useColors();
 
   const [draft, setDraft] = useState<MealTimesDraft>(draftFrom(undefined));
+  // Schedule as last loaded or saved: the baseline for "what changed".
+  const [loaded, setLoaded] = useState<MealTimesDraft>(draftFrom(undefined));
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [invalid, setInvalid] = useState<MealType[]>([]);
@@ -36,7 +42,9 @@ export default function MealTimesScreen() {
     setLoadError(false);
     try {
       const profile = await getProfile();
-      setDraft(draftFrom(profile?.meal_times));
+      const schedule = draftFrom(profile?.meal_times);
+      setDraft(schedule);
+      setLoaded(schedule);
     } catch {
       setLoadError(true);
     } finally {
@@ -44,8 +52,16 @@ export default function MealTimesScreen() {
     }
   }, []);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { load(); }, [load]);
+  // Reload on every focus (the screen stays mounted in the Tabs): coming back
+  // shows the stored schedule, not a stale draft or an old «saved» notice.
+  useFocusEffect(
+    useCallback(() => {
+      setInvalid([]);
+      setError(null);
+      setSaved(false);
+      load();
+    }, [load]),
+  );
 
   const change = (slot: MealType, value: string) => {
     setDraft((current) => ({ ...current, [slot]: value }));
@@ -63,10 +79,19 @@ export default function MealTimesScreen() {
       return;
     }
     setInvalid([]);
+    const changes = changedMealTimes(loaded, result.values);
+    if (Object.keys(changes).length === 0) {
+      // Nothing to store: show the normalised values and confirm as usual.
+      setDraft(result.values);
+      setSaved(true);
+      return;
+    }
     setSaving(true);
     try {
-      const profile = await updateMealTimes(result.values);
-      setDraft(draftFrom(profile.meal_times ?? result.values));
+      const profile = await updateMealTimes(changes);
+      const schedule = draftFrom(profile.meal_times ?? result.values);
+      setDraft(schedule);
+      setLoaded(schedule);
       setSaved(true);
     } catch (e) {
       // 422 carries the backend's translated message; anything else is generic.

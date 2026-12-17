@@ -1,14 +1,23 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import NutritionDetail from '@/app/(app)/nutrition/[id]';
 import * as completionsApi from '@/api/completions';
 import * as plansApi from '@/api/plans';
 import * as recipesApi from '@/api/recipes';
 import * as substitutionsApi from '@/api/substitutions';
 
+// The route stays mounted in the `(app)` Tabs: focus runs the effect on
+// mount, and `mockFocusAgain` replays the latest focus callback the way
+// expo-router does when the user comes back to the already-mounted screen.
+let mockFocusCallback: (() => void) | null = null;
+const mockFocusAgain = () => act(async () => { mockFocusCallback?.(); });
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ id: 'n1' }),
   useRouter: () => ({ back: jest.fn() }),
+  useFocusEffect: (callback: () => void) => {
+    mockFocusCallback = callback;
+    jest.requireActual('react').useEffect(callback, [callback]);
+  },
 }));
 jest.mock('@/api/plans');
 jest.mock('@/api/recipes');
@@ -141,6 +150,28 @@ describe('Nutrition detail', () => {
 
     fireEvent.press(screen.getByRole('button', { name: 'sábado 24 de octubre' }));
     expect(screen.getByText('No hay comidas planificadas este día.')).toBeOnTheScreen();
+  });
+
+  it('reopens on today and refetches the plan when the screen regains focus', async () => {
+    render(<NutritionDetail />);
+
+    fireEvent.press(await screen.findByRole('button', { name: 'sábado 24 de octubre' }));
+    expect(screen.getByRole('button', { name: 'sábado 24 de octubre' })).toBeSelected();
+    expect(mockGetNutritionPlan).toHaveBeenCalledTimes(1);
+
+    // Back on Hoy the meal schedule changed; then «Calorías de hoy» again.
+    mockGetNutritionPlan.mockResolvedValue({
+      ...plan,
+      meals: plan.meals.map((meal) => (meal.id === 'm1' ? { ...meal, time: '13:30' } : meal)),
+    });
+    await mockFocusAgain();
+
+    expect(await screen.findByText('Comida · 13:30')).toBeOnTheScreen();
+    expect(mockGetNutritionPlan).toHaveBeenCalledTimes(2);
+    expect(mockGetNutritionPlan).toHaveBeenLastCalledWith('n1');
+    expect(screen.getByRole('button', { name: 'miércoles 21 de octubre, hoy' })).toBeSelected();
+    expect(screen.getByRole('button', { name: 'sábado 24 de octubre' })).not.toBeSelected();
+    expect(screen.getByText('1 750 / 2 340')).toBeOnTheScreen();
   });
 
   it('starts on day 1 when the week is over', async () => {

@@ -47,3 +47,17 @@ export function validateMealTimes(draft: MealTimesDraft): MealTimesValidation {
 
   return { ok: true, values: values as MealTimes };
 }
+
+/**
+ * Only the slots whose time differs from the loaded schedule. The backend
+ * merges `meal_times` as overrides, so resending an untouched default would
+ * freeze it and later changes to the defaults would not reach this athlete.
+ */
+export function changedMealTimes(loaded: MealTimesDraft, values: MealTimes): Partial<MealTimes> {
+  const changed: Partial<MealTimes> = {};
+  for (const slot of MEAL_TIME_SLOTS) {
+    if (normalizeMealTime(loaded[slot]) !== values[slot]) changed[slot] = values[slot];
+  }
+
+  return changed;
+}

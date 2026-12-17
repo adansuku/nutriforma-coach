@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import * as completionsApi from '@/api/completions';
 import * as plansApi from '@/api/plans';
 import * as recipesApi from '@/api/recipes';
@@ -49,7 +49,8 @@ export default function NutritionDetail() {
   const [failedMealId, setFailedMealId] = useState<string | null>(null);
   const { busy: inFlight, start, finish } = useInFlight();
   // Plan day picked in the selector; until the user picks one, today's (or
-  // day 1 outside the plan week), as the backend reports it.
+  // day 1 outside the plan week), as the backend reports it. Cleared on every
+  // focus, so the detail always reopens on today.
   const [pickedDay, setPickedDay] = useState<number | null>(null);
 
   const load = useCallback(async () => {
@@ -57,8 +58,15 @@ export default function NutritionDetail() {
     setPlan(data);
   }, [id]);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { load(); }, [load]);
+  // This route lives in the `(app)` Tabs and stays mounted after the first
+  // visit: on every focus drop the picked day and refetch, so a new plan, a
+  // new meal schedule or a day change (midnight) shows up without remounting.
+  useFocusEffect(
+    useCallback(() => {
+      setPickedDay(null);
+      load();
+    }, [load]),
+  );
 
   const day = pickedDay ?? defaultDay(plan ?? null);
   const meals = mealsForDay(plan ?? null, day);

@@ -1,10 +1,20 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import MealTimesScreen from '@/app/(app)/meal-times';
 import { ApiError } from '@/api/client';
 import * as profileApi from '@/api/profile';
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
+// Focus runs the effect on mount; `mockFocusAgain` replays it as expo-router
+// does when the user comes back to the already-mounted screen.
+let mockFocusCallback: (() => void) | null = null;
+const mockFocusAgain = () => act(async () => { mockFocusCallback?.(); });
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ back: jest.fn() }),
+  useFocusEffect: (callback: () => void) => {
+    mockFocusCallback = callback;
+    jest.requireActual('react').useEffect(callback, [callback]);
+  },
+}));
 jest.mock('@/api/profile');
 
 const mockGetProfile = profileApi.getProfile as jest.Mock;
@@ -28,7 +38,7 @@ describe('Meal times screen (NUTRI-023)', () => {
     expect(screen.getByLabelText('Cena')).toHaveDisplayValue('21:00');
   });
 
-  it('saves only the meal times, normalised', async () => {
+  it('saves only the changed slots, normalised', async () => {
     mockUpdateMealTimes.mockResolvedValue({ id: 'p1', meal_times: { ...mealTimes, dinner: '20:30', breakfast: '07:30' } });
     render(<MealTimesScreen />);
 
@@ -37,12 +47,7 @@ describe('Meal times screen (NUTRI-023)', () => {
     fireEvent.press(screen.getByText('Guardar horario'));
 
     await waitFor(() =>
-      expect(mockUpdateMealTimes).toHaveBeenCalledWith({
-        breakfast: '07:30',
-        lunch: '14:00',
-        snack: '17:30',
-        dinner: '20:30',
-      }),
+      expect(mockUpdateMealTimes).toHaveBeenCalledWith({ breakfast: '07:30', dinner: '20:30' }),
     );
     expect(await screen.findByText('Horario guardado. Tus comidas ya siguen este orden.')).toBeOnTheScreen();
     expect(screen.getByLabelText('Desayuno')).toHaveDisplayValue('07:30');
@@ -79,14 +84,58 @@ describe('Meal times screen (NUTRI-023)', () => {
     fireEvent.changeText(await screen.findByLabelText('Merienda'), ' 18.00 ');
     fireEvent.press(screen.getByText('Guardar horario'));
 
-    await waitFor(() => expect(mockUpdateMealTimes).toHaveBeenCalledWith({ ...mealTimes, snack: '18:00' }));
+    await waitFor(() => expect(mockUpdateMealTimes).toHaveBeenCalledWith({ snack: '18:00' }));
+  });
+
+  it('does not store untouched defaults: saving without changes skips the API', async () => {
+    render(<MealTimesScreen />);
+
+    fireEvent.changeText(await screen.findByLabelText('Desayuno'), '8:00');
+    fireEvent.press(screen.getByText('Guardar horario'));
+
+    expect(await screen.findByText('Horario guardado. Tus comidas ya siguen este orden.')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Desayuno')).toHaveDisplayValue('08:00');
+    expect(mockUpdateMealTimes).not.toHaveBeenCalled();
+  });
+
+  it('compares the next save against the schedule just saved', async () => {
+    mockUpdateMealTimes
+      .mockResolvedValueOnce({ id: 'p1', meal_times: { ...mealTimes, dinner: '20:30' } })
+      .mockResolvedValueOnce({ id: 'p1', meal_times: { ...mealTimes, dinner: '20:30', lunch: '13:30' } });
+    render(<MealTimesScreen />);
+
+    fireEvent.changeText(await screen.findByLabelText('Cena'), '20:30');
+    fireEvent.press(screen.getByText('Guardar horario'));
+    await screen.findByText('Horario guardado. Tus comidas ya siguen este orden.');
+
+    fireEvent.changeText(screen.getByLabelText('Comida'), '13:30');
+    fireEvent.press(screen.getByText('Guardar horario'));
+
+    await waitFor(() => expect(mockUpdateMealTimes).toHaveBeenCalledTimes(2));
+    expect(mockUpdateMealTimes).toHaveBeenLastCalledWith({ lunch: '13:30' });
+  });
+
+  it('reloads the profile and drops the stale notice when the screen regains focus', async () => {
+    render(<MealTimesScreen />);
+
+    fireEvent.changeText(await screen.findByLabelText('Cena'), '20:00');
+    fireEvent.press(screen.getByText('Guardar horario'));
+    expect(await screen.findByText('Horario guardado. Tus comidas ya siguen este orden.')).toBeOnTheScreen();
+
+    mockGetProfile.mockResolvedValue({ id: 'p1', meal_times: { ...mealTimes, dinner: '22:00' } });
+    await mockFocusAgain();
+
+    await waitFor(() => expect(screen.getByLabelText('Cena')).toHaveDisplayValue('22:00'));
+    expect(mockGetProfile).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText('Horario guardado. Tus comidas ya siguen este orden.')).toBeNull();
   });
 
   it('shows the API message on a 422', async () => {
     mockUpdateMealTimes.mockRejectedValue(new ApiError(422, 'La hora de la cena no es válida'));
     render(<MealTimesScreen />);
 
-    fireEvent.press(await screen.findByText('Guardar horario'));
+    fireEvent.changeText(await screen.findByLabelText('Cena'), '20:30');
+    fireEvent.press(screen.getByText('Guardar horario'));
 
     expect(await screen.findByText('La hora de la cena no es válida')).toBeOnTheScreen();
     expect(screen.queryByText('Horario guardado. Tus comidas ya siguen este orden.')).toBeNull();
@@ -96,7 +145,8 @@ describe('Meal times screen (NUTRI-023)', () => {
     mockUpdateMealTimes.mockRejectedValue(new Error('offline'));
     render(<MealTimesScreen />);
 
-    fireEvent.press(await screen.findByText('Guardar horario'));
+    fireEvent.changeText(await screen.findByLabelText('Cena'), '20:30');
+    fireEvent.press(screen.getByText('Guardar horario'));
 
     expect(await screen.findByText('No pudimos guardar el horario. Inténtalo de nuevo.')).toBeOnTheScreen();
   });
