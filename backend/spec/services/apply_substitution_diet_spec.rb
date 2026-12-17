@@ -72,4 +72,40 @@ RSpec.describe ApplySubstitution do
       expect(se.reload.exercise_id).to eq(replacement.id)
     end
   end
+
+  # NUTRI-045 (regression): only published global items can replace a row.
+  describe "replacement scope" do
+    let(:organization) { create(:organization) }
+
+    it "raises RecordNotFound for a private published recipe" do
+      plan = create(:nutrition_plan, user: user)
+      meal = create(:meal, nutrition_plan: plan, recipe: create(:recipe))
+      private_recipe = create(:recipe, organization: organization)
+
+      expect do
+        described_class.new(user, kind: "meal", record: meal, new_id: private_recipe.id).call
+      end.to raise_error(ActiveRecord::RecordNotFound)
+      expect(user.substitutions.count).to eq(0)
+    end
+
+    it "raises RecordNotFound for a private published exercise" do
+      session = create(:session, training_plan: create(:training_plan, user: user))
+      se = create(:session_exercise, session: session, exercise: create(:exercise))
+      private_exercise = create(:exercise, organization: organization)
+
+      expect do
+        described_class.new(user, kind: "exercise", record: se, new_id: private_exercise.id).call
+      end.to raise_error(ActiveRecord::RecordNotFound)
+      expect(se.reload.exercise_id).not_to eq(private_exercise.id)
+    end
+
+    it "raises RecordNotFound for a draft global exercise" do
+      session = create(:session, training_plan: create(:training_plan, user: user))
+      se = create(:session_exercise, session: session, exercise: create(:exercise))
+
+      expect do
+        described_class.new(user, kind: "exercise", record: se, new_id: create(:exercise, :draft).id).call
+      end.to raise_error(ActiveRecord::RecordNotFound)
+    end
+  end
 end

@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
-# Filters published exercises by optional query params.
+# Filters published global exercises by optional query params (never a
+# private library item, NUTRI-045).
 # See docs/03-api/contrato-api.md → GET /exercises.
 class ExercisesQuery
-  def initialize(relation = Exercise.published)
+  def initialize(relation = Exercise.global.published)
     @relation = relation
   end
 

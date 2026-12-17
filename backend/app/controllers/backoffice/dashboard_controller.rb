@@ -1,15 +1,16 @@
 # frozen_string_literal: true
 
 module Backoffice
-  # Admin home: a quick overview of the catalog and users.
+  # Admin home: a quick overview of the global catalog (organizations'
+  # private libraries are not staff content, NUTRI-045) and users.
   class DashboardController < BaseController
     def index
       @stats = {
-        recipes: Recipe.count,
-        recipes_published: Recipe.published.count,
-        exercises: Exercise.count,
-        exercises_published: Exercise.published.count,
-        foods: Food.count,
+        recipes: Recipe.global.count,
+        recipes_published: Recipe.global.published.count,
+        exercises: Exercise.global.count,
+        exercises_published: Exercise.global.published.count,
+        foods: Food.global.count,
         users: User.count,
         pending_ai: pending_ai_count
       }

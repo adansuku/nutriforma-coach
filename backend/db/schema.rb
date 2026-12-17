@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_140100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_150100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -131,6 +131,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140100) do
     t.string "image_origin"
     t.string "image_credit"
     t.string "metrics", default: [], null: false, array: true
+    t.uuid "organization_id"
+    t.uuid "created_by_id"
+    t.uuid "copied_from_id"
+    t.index ["created_by_id"], name: "index_exercises_on_created_by_id"
+    t.index ["organization_id"], name: "index_exercises_on_organization_id"
     t.index ["sport", "equipment", "level"], name: "index_exercises_on_sport_and_equipment_and_level"
     t.index ["status"], name: "index_exercises_on_status"
   end
@@ -151,6 +156,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140100) do
     t.jsonb "ai_origin"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "organization_id"
+    t.uuid "created_by_id"
+    t.uuid "copied_from_id"
+    t.index ["created_by_id"], name: "index_foods_on_created_by_id"
+    t.index ["organization_id"], name: "index_foods_on_organization_id"
     t.index ["status"], name: "index_foods_on_status"
   end
 
@@ -192,6 +202,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140100) do
     t.index ["invited_by_id"], name: "index_invitations_on_invited_by_id"
     t.index ["organization_id", "email"], name: "index_invitations_on_organization_id_and_email"
     t.index ["token"], name: "index_invitations_on_token", unique: true
+  end
+
+  create_table "library_favorites", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "item_type", null: false
+    t.uuid "item_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["item_type", "item_id"], name: "index_library_favorites_on_item_type_and_item_id"
+    t.index ["user_id", "item_type", "item_id"], name: "index_library_favorites_uniqueness", unique: true
   end
 
   create_table "meals", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -310,6 +330,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140100) do
     t.datetime "updated_at", null: false
     t.string "image_origin"
     t.string "image_credit"
+    t.uuid "organization_id"
+    t.uuid "created_by_id"
+    t.uuid "copied_from_id"
+    t.index ["created_by_id"], name: "index_recipes_on_created_by_id"
+    t.index ["organization_id"], name: "index_recipes_on_organization_id"
     t.index ["status"], name: "index_recipes_on_status"
     t.index ["tags"], name: "index_recipes_on_tags", using: :gin
   end
@@ -403,11 +428,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140100) do
   add_foreign_key "coach_clients", "users", column: "coach_id"
   add_foreign_key "coach_clients", "users", column: "invited_by_id"
   add_foreign_key "completions", "users"
+  add_foreign_key "exercises", "organizations"
+  add_foreign_key "exercises", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "foods", "organizations"
+  add_foreign_key "foods", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "goals", "profiles"
   add_foreign_key "injuries", "profiles"
   add_foreign_key "invitations", "organizations"
   add_foreign_key "invitations", "users", column: "accepted_by_id"
   add_foreign_key "invitations", "users", column: "invited_by_id"
+  add_foreign_key "library_favorites", "users", on_delete: :cascade
   add_foreign_key "meals", "nutrition_plans"
   add_foreign_key "meals", "recipes"
   add_foreign_key "measurements", "users"
@@ -418,6 +448,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140100) do
   add_foreign_key "profiles", "users"
   add_foreign_key "recipe_foods", "foods"
   add_foreign_key "recipe_foods", "recipes"
+  add_foreign_key "recipes", "organizations"
+  add_foreign_key "recipes", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "session_exercises", "exercises"
   add_foreign_key "session_exercises", "sessions"
   add_foreign_key "sessions", "training_plans"

@@ -29,6 +29,8 @@ RSpec.describe User, type: :model do
     end
   end
 
+  it { is_expected.to have_many(:library_favorites).dependent(:destroy) }
+
   describe "coach links (NUTRI-044)" do
     it { is_expected.to have_many(:coached_clients).class_name("CoachClient").dependent(:destroy) }
     it { is_expected.to have_many(:coach_links).class_name("CoachClient").dependent(:destroy) }

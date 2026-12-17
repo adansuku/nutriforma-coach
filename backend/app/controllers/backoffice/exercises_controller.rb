@@ -41,15 +41,15 @@ module Backoffice
     private
 
     def set_exercise
-      @exercise = Exercise.find(params[:id])
+      @exercise = Exercise.global.find(params[:id])
     end
 
     def filtered_exercises
       case @filter
-      when "published" then Exercise.published
-      when "draft" then Exercise.draft
-      when *Sport.keys then Exercise.where(sport: @filter)
-      else Exercise.all
+      when "published" then Exercise.global.published
+      when "draft" then Exercise.global.draft
+      when *Sport.keys then Exercise.global.where(sport: @filter)
+      else Exercise.global
       end
     end
 

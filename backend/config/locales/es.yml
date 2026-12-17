@@ -35,6 +35,11 @@ es:
         engine_plans: "Los planes automáticos"
       coach_client_assistant:
         assistant_id: "El asistente"
+      # Coach library (NUTRI-045)
+      food:
+        allergens: "Alérgenos"
+      recipe_food:
+        food: "El alimento"
     errors:
       messages:
         invalid_url: "debe ser una URL https válida"
@@ -87,6 +92,11 @@ es:
           attributes:
             assistant_id:
               taken: "ya está asignado a este cliente"
+        # Coach library (NUTRI-045)
+        recipe_food:
+          attributes:
+            food:
+              outside_library: "debe ser del catálogo global o de la biblioteca de la organización de la receta"
   # Coach platform (NUTRI-043)
   organizations:
     default_name: "Organización de %{name}"

@@ -41,15 +41,15 @@ module Backoffice
     private
 
     def set_recipe
-      @recipe = Recipe.find(params[:id])
+      @recipe = Recipe.global.find(params[:id])
     end
 
     def filtered_recipes
       case @filter
-      when "published" then Recipe.published
-      when "draft" then Recipe.draft
-      when "fermented", "high_fiber", "prebiotic" then Recipe.where("tags @> ARRAY[?]::varchar[]", [ @filter ])
-      else Recipe.all
+      when "published" then Recipe.global.published
+      when "draft" then Recipe.global.draft
+      when "fermented", "high_fiber", "prebiotic" then Recipe.global.where("tags @> ARRAY[?]::varchar[]", [ @filter ])
+      else Recipe.global
       end
     end
 

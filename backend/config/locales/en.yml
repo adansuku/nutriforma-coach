@@ -53,6 +53,11 @@ en:
         engine_plans: "Automatic plans"
       coach_client_assistant:
         assistant_id: "The assistant"
+      # Coach library (NUTRI-045)
+      food:
+        allergens: "Allergens"
+      recipe_food:
+        food: "The food"
     errors:
       messages:
         unknown_values: "includes values that are not allowed: %{value}"
@@ -96,6 +101,11 @@ en:
           attributes:
             assistant_id:
               taken: "is already assigned to this client"
+        # Coach library (NUTRI-045)
+        recipe_food:
+          attributes:
+            food:
+              outside_library: "must come from the global catalog or the recipe's organization library"
   # Coach platform (NUTRI-043)
   organizations:
     default_name: "%{name}'s organization"

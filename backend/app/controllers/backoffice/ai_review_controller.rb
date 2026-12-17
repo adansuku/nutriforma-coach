@@ -5,8 +5,8 @@ module Backoffice
   # Placeholder for now — lists AI-origin drafts once generation lands.
   class AiReviewController < BaseController
     def index
-      @recipes = Recipe.where.not(ai_origin: nil).draft
-      @exercises = Exercise.where.not(ai_origin: nil).draft
+      @recipes = Recipe.global.where.not(ai_origin: nil).draft
+      @exercises = Exercise.global.where.not(ai_origin: nil).draft
     end
   end
 end

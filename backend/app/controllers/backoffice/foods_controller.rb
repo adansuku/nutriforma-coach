@@ -27,6 +27,8 @@ module Backoffice
 
     def update
       if @food.update(food_params)
+        # NUTRI-045: private library recipes may use this global food.
+        Library::RecomputeRecipeMacros.for_food(@food) if @food.saved_change_to_macros?
         redirect_to backoffice_foods_path, notice: t("backoffice.foods.updated")
       else
         render :edit, status: :unprocessable_content
@@ -41,14 +43,14 @@ module Backoffice
     private
 
     def set_food
-      @food = Food.find(params[:id])
+      @food = Food.global.find(params[:id])
     end
 
     def filtered_foods
       case @filter
-      when "published" then Food.published
-      when "draft" then Food.draft
-      else Food.all
+      when "published" then Food.global.published
+      when "draft" then Food.global.draft
+      else Food.global
       end
     end
 

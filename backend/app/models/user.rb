@@ -17,6 +17,9 @@ class User < ApplicationRecord
   has_many :measurements, dependent: :destroy
   has_many :substitutions, dependent: :destroy
   has_many :completions, dependent: :destroy
+  # Library favorites (NUTRI-045), per user. Items the user created keep
+  # existing with `created_by_id` nulled by the FK.
+  has_many :library_favorites, dependent: :destroy
 
   # Coach platform (NUTRI-043): organizations the user belongs to, and the
   # member invitations they sent or accepted.

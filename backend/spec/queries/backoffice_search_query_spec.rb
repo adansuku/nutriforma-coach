@@ -49,6 +49,20 @@ RSpec.describe BackofficeSearchQuery do
     expect(result[:users]).to contain_exactly(by_name, by_email)
   end
 
+  # NUTRI-045 (regression): private library items are not staff content.
+  it "never returns an organization's private items, even published" do
+    organization = create(:organization)
+    create(:recipe, name: "Lentejas privadas", organization: organization)
+    create(:exercise, name: "Sentadilla privada", organization: organization)
+    create(:food, name: "Lenteja privada", organization: organization)
+
+    result = query.call("priva")
+
+    expect(result[:recipes]).to be_empty
+    expect(result[:exercises]).to be_empty
+    expect(result[:foods]).to be_empty
+  end
+
   it "returns empty results for a blank term without querying" do
     create(:recipe, name: "Lentejas")
 

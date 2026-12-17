@@ -11,5 +11,11 @@ FactoryBot.define do
     trait :draft do
       status { "draft" }
     end
+
+    # NUTRI-045: private library item of an organization (global by default).
+    # Pass `organization:` to pick which one.
+    trait :private_item do
+      organization
+    end
   end
 end
