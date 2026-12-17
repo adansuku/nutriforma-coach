@@ -59,7 +59,7 @@ main() {
   exclude="$(git rev-parse --git-common-dir)/info/exclude"
   grep -qxF '.factory/' "$exclude" 2>/dev/null || echo '.factory/' >> "$exclude"
 
-  git fetch -q origin "$BASE" || die "cannot fetch origin/$BASE"
+  net git fetch -q origin "$BASE" || die "cannot fetch origin/$BASE"
   refresh_config
 
   if [ "$DRY" = 1 ]; then dry_run; exit 0; fi
@@ -76,7 +76,7 @@ main() {
     if [ "$MAX" -gt 0 ] && [ "$done_count" -ge "$MAX" ]; then log "--max $MAX reached"; break; fi
     if [ "$fail_streak" -ge 2 ]; then log "2 failures in a row — stopping"; break; fi
 
-    git fetch -q origin "$BASE"
+    net git fetch -q origin "$BASE"
     refresh_config
     is_done "$id" && continue
     if grep -q "^$id	" "$STATE/parked"; then log "$id parked earlier — skipping (edit $STATE/parked to retry)"; continue; fi
@@ -163,6 +163,24 @@ dry_run() {
   return 0
 }
 
+# net <cmd...> — retries a network command with backoff, so a GitHub or
+# network hiccup does not fail a ticket that is otherwise done.
+net() {
+  local n=0
+  until "$@"; do
+    n=$((n + 1))
+    [ "$n" -ge 6 ] && return 1
+    log "network command failed (try $n/5), retrying in $((n * 60))s: $*"
+    sleep $((n * 60))
+  done
+}
+
+# merge_pr <pr> — idempotent: a merge that went through before a timeout counts.
+merge_pr() {
+  [ "$(gh pr view "$1" --json state -q .state 2>/dev/null)" = MERGED ] && return 0
+  gh pr merge "$1" --merge --delete-branch >/dev/null
+}
+
 # Puts the working tree where the ticket must start. Returns 1 if unsafe.
 prepare_tree() {
   local id=$1 branch current
@@ -178,7 +196,7 @@ prepare_tree() {
   if [ -n "$branch" ]; then
     git checkout -q "$branch"
   else
-    git checkout -q "$BASE" && git pull -q --ff-only origin "$BASE"
+    git checkout -q "$BASE" && net git pull -q --ff-only origin "$BASE"
   fi
 }
 
@@ -223,13 +241,17 @@ Base branch: $BASE"
 
 # Waits for GitHub checks on the PR. 0 = green (or no checks: paths outside CI filters).
 wait_ci() {
-  local pr=$1 n tries=0
+  local pr=$1 n tries=0 outage=0
   sleep 45                                     # let the push register its runs
   while :; do
     n=$(gh pr checks "$pr" --json name -q 'length' 2>/dev/null || echo 0)
     [ "${n:-0}" -gt 0 ] && break
-    tries=$((tries + 1))
-    if [ $tries -ge 6 ]; then log "PR #$pr triggered no CI checks (paths outside the workflows)"; return 0; fi
+    # Only count tries while GitHub answers: during an outage "no checks" means
+    # nothing. Runs can take minutes to register, so wait ~5 min before
+    # concluding the PR is outside the workflows' path filters.
+    if gh api rate_limit >/dev/null 2>&1; then tries=$((tries + 1)); else outage=$((outage + 1)); fi
+    if [ $tries -ge 15 ]; then log "PR #$pr triggered no CI checks (paths outside the workflows)"; return 0; fi
+    if [ $outage -ge 90 ]; then log "GitHub unreachable for 30 min while waiting for CI on PR #$pr"; return 1; fi
     sleep 20
   done
   gh pr checks "$pr" --watch --interval 30 >/dev/null 2>&1
@@ -304,10 +326,10 @@ run_ticket() {
     fail_ticket "$id" "$pr" $(( (SECONDS - start) / 60 )) "$cost" "uncommitted changes left after sessions"; return 1
   fi
   gh pr ready "$pr" >/dev/null 2>&1 || true      # a retried ticket may still be a draft
-  if ! gh pr merge "$pr" --merge --delete-branch >/dev/null 2>"$run/merge.err"; then
+  if ! net merge_pr "$pr" 2>"$run/merge.err"; then
     fail_ticket "$id" "$pr" $(( (SECONDS - start) / 60 )) "$cost" "merge refused: $(head -1 "$run/merge.err")"; return 1
   fi
-  git checkout -q "$BASE" && git pull -q --ff-only origin "$BASE"
+  git checkout -q "$BASE" && net git pull -q --ff-only origin "$BASE"
   if ! is_done "$id"; then
     log "WARNING: $id merged but tasks/README.md row is not marked ✅"
   fi
