@@ -121,6 +121,28 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   `image_url` forces `image_origin: own`. `LibraryItemSerializer` adds
   `status organization_id created_by_id copied_from_id origin favorite
   updated_at` (+ recipe `allergens`, detail `foods`)
+- Coach blocks (NUTRI-046, contract `docs/03-api/contrato-api.md` §12):
+  `/v1/organizations/:organization_id/blocks` — `GET` index (200, org blocks
+  ordered by name, id; filters `q` (unaccent), `kind` (comma list),
+  `sport/session_type/status/source` exact, `tags` (all), `exercise_id`,
+  `mine=true`) · `GET :id` 200 · `POST` 201 · `PATCH|PUT :id` 200 (optional
+  `version` → 409 `{ error, current_version }` when stale; `kind` change →
+  422) · `DELETE :id` 204 (422 `errors.blocks.in_use` when a slot uses it) ·
+  `POST :id/duplicate` 201 · `POST from_session` 201 (`session_id`, `name`,
+  optional `description/tags/status/sport`) · `GET :id/schedule` 200 (`{
+  block_id, length_days, days: [{ day_offset, sessions: [{ position, block
+  }] }] }`, 422 `errors.blocks.too_deep`). `BlocksController` +
+  `BlockSchedulesController`, shared `V1::OrganizationBlocks` concern (org
+  from `current_user.organizations` → 404, block scoped to the org → 404,
+  `LibraryItemPolicy::Context`). `wrap_parameters :block` (flat or `{ block:
+  {} }`). `exercises: [{ exercise_id, sets, reps, duration_seconds,
+  distance_m, intensity, rest_seconds, rounds, notes, metrics }]` /
+  `slots: [{ child_block_id, day_offset }]` replace rows (absent keeps,
+  `[]` clears, malformed → 422); referenced exercises/children out of reach
+  → 422, never 404. Only the training kinds are accepted (nutrition kinds →
+  422 `not_supported`). `BlockSerializer.summary/detail/schedule` (detail
+  adds `length_days` + `exercises` or `slots` with child summary;
+  `items_count` precomputed by `BlocksQuery.items_counts`)
 - `GET /up` — health check
 
 ## Admin panel (`/admin`, session auth, `Backoffice::` namespace)
@@ -134,7 +156,10 @@ see organizations' private library items). Organizations
 (NUTRI-043, read-only): `GET /admin/organizations[?q=]`
 (`BackofficeOrganizationsQuery`: member count + first owner email in one
 query) and `/admin/organizations/:id` (members, pending invitations, never
-the token); the user page shows the account role and an Organizations card. Recipe/exercise
+the token); the user page shows the account role and an Organizations card.
+NUTRI-046: deleting a recipe/food/exercise goes through
+`Library::DestroyItem`; one still in use (plan, recipe or block) is kept and
+the list shows an alert (`backoffice.<kind>.in_use`) instead of failing. Recipe/exercise
 forms carry `image_url` + `image_origin` + `image_credit` and a 16:9 preview
 (placeholder SVG when empty). Exercises (NUTRI-049): the sport select and
 the sport filter chips are built from `Sport.active.ordered` (10 sports, no
@@ -194,6 +219,9 @@ All user-visible view/controller strings go through `I18n.t` under the
   `created_by_id` NULL → owner only), assistant never. Duplicate:
   `edit_library` + visible. Controller looks the item up in
   `Model.library_for(org)` first (404), then authorizes (403).
+  NUTRI-046: blocks reuse it as is (`Block#global?` is always false,
+  `#published?`); `from_session` authorizes `create?` after finding the
+  session in `Blocks::SessionsInReachQuery` (404 when out of reach).
 - Role gate: `Admin#role` is `"superadmin"`/`"operator"` (English in the DB,
   despite Spanish "operador" in prose docs). Only
   `Backoffice::UsersController#subscription` is superadmin-gated today —
@@ -314,18 +342,53 @@ All user-visible view/controller strings go through `I18n.t` under the
   keep hand-entered macros. `RecipeFood` validates the food is global or of
   the recipe's org. `LibraryFavorite` (polymorphic `item`, `item_type` ∈
   Exercise|Recipe|Food, unique per user+item).
+- Blocks (NUTRI-046, see `context/decisions/blocks-single-table-with-slots.md`):
+  `Block` (one table, `KINDS` training_session/week/program + nutrition
+  kinds reserved for NUTRI-047, `TRAINING_KINDS`, `COMPOSITE_KINDS`;
+  `organization_id` NOT NULL; `status` draft|published; `source`
+  manual|plan|ai; `version` counter; `kind` immutable; `SportReference`;
+  `session_type` ⊆ `Sport.session_types_for(sport)`; `parent_slots`
+  `restrict_with_error`). `BlockExercise` (session only; generic
+  prescription columns + `metrics` jsonb with keys ⊆
+  `Sport.metrics_for(block.sport)`, numeric ≥ 0, `pace`/`heart_rate_zone`
+  text ≤ 20; `exercise_id` FK restrict, so `Exercise has_many
+  :block_exercises, restrict_with_error`). `BlockSlot` (`CHILD_KINDS`: week
+  ← session on day 0..6, program ← week/program on multiples of 7; same org,
+  not itself). Services: `Blocks::SaveBlock` (create/update in one
+  transaction; update reloads with lock, checks `expected_version` →
+  `Blocks::StaleVersion` (409), bumps `version`; revalidates kept exercises
+  when `sport` changes), `Blocks::ReplaceExercises` (array order →
+  `position` 0..n-1, exercises in `Exercise.library_for(org)`),
+  `Blocks::ReplaceSlots` (renumbers `position` per `day_offset`; rejects
+  other-org children, cycles via `Blocks::AncestryQuery`, depth + ancestor
+  levels > 4), `Blocks::DuplicateBlock` (shallow draft copy, `copied_from_id`,
+  slots point to the same children), `Blocks::SaveFromSession` (plan session
+  → `source: plan` session block; sport = param or client profile sport;
+  `session_type` = session `type` if in the sport vocabulary; `rpe` →
+  `metrics.rpe` when allowed). Pure PORO `Blocks::Schedule`
+  (`app/domain/blocks/`, Node/Slot `Data` values): `entries` [{ day_offset,
+  session_block_id, position }], `length_days` (session 1, week 7, program =
+  max child offset + length rounded up to weeks), `depth`, `MAX_DEPTH` 4 →
+  `TooDeep`; the tree comes from `Blocks::TreeQuery` (one query per level).
+  `Sport.metrics_for` (also used by `Exercise` now) / `Sport.session_types_for`
+  (no or unknown sport → closed vocabulary).
 - Queries: `ExercisesQuery`, `RecipesQuery`, `ProgressQuery`,
   `BackofficeSearchQuery`, `DayIntakeQuery` (NUTRI-024 — consumed vs target
   per plan day from the **current** recipe of marked meals × servings),
   `Library::ItemsQuery` + `Library::ExercisesQuery/RecipesQuery/FoodsQuery`
-  (NUTRI-045, org library filters)
+  (NUTRI-045, org library filters), `Library::SearchFilters` (shared
+  `by_name` unaccent / `list` / `contains_all` helpers), `BlocksQuery`
+  (NUTRI-046, org block filters + `items_counts`), `Blocks::TreeQuery`,
+  `Blocks::AncestryQuery`, `Blocks::SessionsInReachQuery` (plan sessions of
+  the org's clients in the user's `view_clients` reach, link not `invited`)
 
 ## Dependencies
 - PostgreSQL tables: users, admins, profiles, injuries, goals, phases, sports, exercises,
   foods, recipes, recipe_foods, training_plans, sessions, session_exercises,
   nutrition_plans, meals, checkins, adjustments, measurements, substitutions,
   completions, organizations, memberships, invitations, coach_clients,
-  coach_client_assistants, library_favorites
+  coach_client_assistants, library_favorites, blocks, block_exercises,
+  block_slots
 - Redis + Sidekiq (background jobs) · Stripe (payments) · Sentry (errors)
 
 ## Catalog seed (`lib/tasks/catalog.rake`)
@@ -363,7 +426,8 @@ All user-visible view/controller strings go through `I18n.t` under the
   preference signal feeds the MVP 3 AI and must never be dropped.
 - The global catalog has no public CRUD; it is populated from the admin or
   from `lib/tasks/catalog.rake` (seed/demo data). Organizations' private
-  items have their own CRUD (coach library, NUTRI-045).
+  items have their own CRUD (coach library, NUTRI-045), and so do their
+  reusable blocks (NUTRI-046).
 - `CatalogImage` concern (Recipe/Exercise): https-only URL ≤ 500, origin
   required when there is a photo, `placeholder` is computed, never stored;
   removing the URL clears origin and credit. See

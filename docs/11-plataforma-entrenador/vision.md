@@ -65,6 +65,10 @@ assistant solo crea y edita borradores, que siguen siendo borradores) y
 `publish_library` (cambiar el estado y borrar: owner todo, coach lo que creó;
 un elemento sin creador, solo el owner). Por ahora sobre ejercicios, recetas y
 alimentos; los bloques las usarán cuando existan.
+Hecho en NUTRI-046: los bloques de entrenamiento ya aplican `edit_library` y
+`publish_library` con las mismas reglas que la biblioteca (misma policy). Guardar
+como bloque una sesión del plan de un cliente exige además que ese cliente esté
+al alcance del usuario en `view_clients`.
 
 ## Modelo de datos (todo aditivo)
 
@@ -128,6 +132,30 @@ alimentos; los bloques las usarán cuando existan.
   - Los bloques compuestos referencian otros bloques mediante
     `block_slots(parent, child, day_offset, position)`. Una semana tiene sesiones por
     día y un programa tiene semanas.
+  Hecho en NUTRI-046: `blocks`, `block_exercises` y `block_slots` para los tres
+  tipos de entrenamiento (sesión, semana y programa), con API en
+  `03-api/contrato-api.md` §12 (listado con filtros, CRUD, duplicar, guardar una
+  sesión de un cliente y calendario expandido con el PORO `Blocks::Schedule`).
+  Un programa de 4 semanas se monta con 3 sesiones guardadas sin repetir ningún
+  ejercicio (`context/decisions/blocks-single-table-with-slots.md`). Defaults
+  elegidos:
+  - `organization_id` NOT NULL: todavía no hay bloques globales del staff
+    (permitir nulo más adelante es aditivo).
+  - Composición **por referencia**: editar una sesión cambia las semanas y
+    programas que la usan, y un bloque en uso no se puede borrar. Duplicar es
+    **superficial**: copia los ejercicios, pero los huecos siguen apuntando a los
+    mismos hijos. Semana: sesiones en los días 0–6; programa: semanas o
+    programas en múltiplos de 7; sin ciclos y como mucho 4 niveles.
+  - `source` (`manual` | `plan` | `ai`) indica el origen; `plan` es una sesión
+    guardada desde el plan de un cliente, que debe estar al alcance del usuario
+    en `view_clients` (cualquier vínculo salvo una invitación pendiente).
+  - `version` sube en cada edición y sirve de bloqueo optimista opcional (409
+    si se edita una versión vieja).
+  - Las métricas propias del deporte van en `block_exercises.metrics` y se
+    validan contra la tabla `sports`.
+  Pendiente: bloques de nutrición y `block_recipes` (NUTRI-047), aplicar bloques
+  al plan de un cliente (NUTRI-048), el editor de bloques del panel (NUTRI-051) y
+  favoritos sobre bloques.
 - **Aplicar un bloque** copia su contenido al plan del cliente en fechas concretas,
   como instantánea con traza (`source_block_id`). Editar el plan del cliente no toca
   la plantilla, y editar la plantilla no cambia los planes ya asignados. Hay una

@@ -29,5 +29,5 @@ Data first (additive migrations, models, validations), then the pure schedule PO
 - [x] 2. `Blocks::Schedule` PORO (expand, length_days, depth cap) + spec — backend-engineer.
 - [x] 3. Services `Blocks::SaveBlock` (create/update, replace exercises/slots, renumber, cycle check, exercise/child reach, version + stale check), `Blocks::DuplicateBlock`, `Blocks::SaveFromSession` + specs — backend-engineer.
 - [x] 4. `BlocksQuery`, `BlockSerializer`, `V1::BlocksController`, routes, i18n es/en + request specs (acceptance criterion, permissions per role, 404/403/409/422) — backend-engineer.
-- [ ] 5. Coverage audit vs acceptance criteria and permission matrix; full gates — test-engineer.
-- [ ] 6. Docs: API contract §12, DB schema, vision note, AUTOPILOT — docs-writer / orchestrator.
+- [x] 5. Coverage audit vs acceptance criteria and permission matrix; full gates — test-engineer.
+- [x] 6. Docs: API contract §12, DB schema, vision note, AUTOPILOT — docs-writer / orchestrator.

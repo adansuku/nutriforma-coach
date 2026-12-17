@@ -575,8 +575,8 @@ Reglas comunes a todos los endpoints de esta sección:
 | Invitar clientes (`invite_clients`) | sí | sí | no |
 | Planes automáticos, archivar y asistentes de un cliente (`assign_plans`) | todos | los suyos | no |
 | Pasar un cliente a otro entrenador (`reassign_clients`) | sí | no | no |
-| Crear y editar en la biblioteca (`edit_library`, §11) | sí | sí | solo borradores |
-| Publicar y borrar en la biblioteca (`publish_library`, §11) | todo | lo que creó | no |
+| Crear y editar en la biblioteca y los bloques (`edit_library`, §11, §12) | sí | sí | solo borradores |
+| Publicar y borrar en la biblioteca y los bloques (`publish_library`, §11, §12) | todo | lo que creó | no |
 
 El resto de celdas de la matriz (planes, IA, datos de clientes) ya están
 definidas, pero solo se aplicarán cuando existan sus endpoints.
@@ -1039,8 +1039,9 @@ Necesita `publish_library` (owner: todo; coach: lo que creó).
 204:     sin body
 403:     elemento global (solo lectura), o sin permiso
 404:     no soy miembro, o el elemento no está en la biblioteca de la organización
-422:     se está usando ("No se puede borrar: se está usando en un plan o en una receta"):
-         un ejercicio en una sesión, una receta en una comida o un alimento en una receta
+422:     se está usando ("No se puede borrar: se está usando en un plan, una receta o un bloque"):
+         un ejercicio en una sesión de un plan o en un bloque (§12), una receta en una
+         comida o un alimento en una receta
 ```
 
 #### POST /organizations/{organization_id}/library/{kind}/{id}/duplicate
@@ -1068,6 +1069,308 @@ organización). Ambos son idempotentes. Cualquier miembro.
 200:     { ...item }                 (con "favorite": true o false)
 404:     no soy miembro, o el elemento no está en la biblioteca de la organización
 ```
+
+---
+
+## 12. Bloques del entrenador: sesión, semana y programa (NUTRI-046)
+
+Un **bloque** es una plantilla reutilizable de la organización. Hay tres tipos
+(`kind`):
+
+- `training_session` — **sesión**: una lista ordenada de ejercicios con su
+  pauta.
+- `training_week` — **semana**: sesiones guardadas colocadas en los días
+  0–6.
+- `training_program` — **programa**: semanas (o programas) colocados en
+  desfases de semana completa (0, 7, 14…).
+
+La composición es **por referencia**: una semana no copia sus sesiones, las
+apunta. Si se edita una sesión, cambian todas las semanas y programas que la
+usan. Así, un programa de 4 semanas hecho con 3 sesiones guardadas no repite
+ningún ejercicio. Los bloques son **siempre privados de la organización**
+(todavía no hay bloques globales del staff) y no los ve ningún deportista.
+Aplicarlos al calendario de un cliente llegará en NUTRI-048.
+
+```
+GET    /organizations/{organization_id}/blocks                    listado
+GET    /organizations/{organization_id}/blocks/{id}               detalle
+POST   /organizations/{organization_id}/blocks                    crear
+PATCH  /organizations/{organization_id}/blocks/{id}               editar (también PUT)
+DELETE /organizations/{organization_id}/blocks/{id}               borrar
+POST   /organizations/{organization_id}/blocks/{id}/duplicate     duplicar
+POST   /organizations/{organization_id}/blocks/from_session       guardar una sesión de un cliente
+GET    /organizations/{organization_id}/blocks/{id}/schedule      calendario expandido
+```
+
+**Reglas comunes:**
+
+- Reglas de §9: no miembro → `404`; miembro sin permiso → `403`
+  (`"No tienes permiso para esta acción"`); sin token → `401`.
+- Un bloque de otra organización o un id desconocido en la URL → `404`.
+  En cambio, un ejercicio o un bloque **referenciado en el body** que no
+  está al alcance (otra organización, fuera de la biblioteca) → `422`.
+- Bodies planos (`{ "name": ... }`) o anidados (`{ "block": { ... } }`).
+- `status` ∈ `draft` | `published`. Un bloque nuevo es `draft` salvo que se
+  pida otro estado.
+- `source` ∈ `manual` | `plan` | `ai` (solo lectura): `manual` al crearlo o
+  duplicarlo, `plan` si viene de una sesión de un cliente (`from_session`).
+  `ai` queda reservado para la IA.
+- Por ahora la API solo acepta los tres tipos de entrenamiento. Los tipos de
+  nutrición (`meal`, `nutrition_day`, `nutrition_week`) ya existen en la
+  columna pero llegan en NUTRI-047: pedirlos → `422` (`"todavía no se admite:
+  solo sesión, semana o programa de entrenamiento"`).
+- Sin paginación ni favoritos (pendientes).
+
+**Permisos** (las mismas celdas que la biblioteca, §11: `edit_library` y
+`publish_library`):
+
+| Acción | `owner` | `coach` | `assistant` |
+|---|---|---|---|
+| Listar, ver, ver el calendario | sí | sí | sí |
+| Crear (también `from_session`) | sí | sí | solo en `draft` |
+| Editar | sí | sí | solo borradores, que siguen en `draft` |
+| Cambiar `status` (publicar / despublicar) | todo | lo que creó | no |
+| Borrar | todo | lo que creó | no |
+| Duplicar | sí | sí | sí (la copia es `draft`) |
+
+- Un `coach` puede crear directamente en `published` (lo crea él).
+- Un bloque sin creador (`created_by_id: null`) solo lo publica o borra el
+  `owner`.
+- Pedir un `status` igual al actual no cuenta como cambio de estado.
+
+**Bloque (JSON).** El resumen se usa en el listado, en los hijos de un
+bloque y en el calendario:
+```
+{ "id": "uuid",
+  "kind": "training_session" | "training_week" | "training_program",
+  "name": "Fuerza A",
+  "description": "texto" | null,
+  "sport": "strength" | null,             (key de §3 GET /sports)
+  "session_type": "strength" | null,      (solo tiene sentido en sesiones)
+  "tags": [ "pierna" ],
+  "status": "draft" | "published",
+  "source": "manual" | "plan" | "ai",
+  "organization_id": "uuid",
+  "created_by_id": "uuid" | null,
+  "copied_from_id": "uuid" | null,        (original de un duplicado)
+  "source_session_id": "uuid" | null,     (sesión del plan de origen, si source = plan)
+  "version": 3,
+  "items_count": 2,                       (ejercicios de una sesión; huecos de una semana o programa)
+  "created_at": "...", "updated_at": "..." }
+```
+El **detalle** (`GET :id` y las respuestas de crear, editar, duplicar y
+`from_session`) añade `length_days` y, según el tipo, `exercises` o `slots`:
+```
+Sesión:    "length_days": 1,
+           "exercises": [ { "id", "position": 0, "sets": 5, "reps": "5",
+                            "duration_seconds": null, "distance_m": null,
+                            "intensity": null, "rest_seconds": 120, "rounds": null,
+                            "notes": null, "metrics": { "rpe": 8 },
+                            "exercise": { "id", "name", "type", "muscle_group",
+                                          "sport", "image_url" } } ]
+Semana o   "length_days": 28,
+programa:  "slots": [ { "id", "day_offset": 0, "position": 0,
+                        "child": { ...resumen del bloque hijo } } ]
+```
+- `length_days`: una sesión dura 1 día, una semana 7 y un programa lo que
+  ocupan sus hijos (desfase más duración de cada uno) redondeado a semanas
+  completas; un programa vacío, 0.
+- `exercises` va ordenado por `position`; `slots`, por `day_offset` y
+  `position`.
+
+#### GET /organizations/{organization_id}/blocks
+Bloques de la organización ordenados por nombre. Cualquier miembro. Todos
+los filtros son opcionales; un valor desconocido devuelve `[]`.
+```
+Query:  ?q=pierna                      (contiene, sin distinguir acentos ni mayúsculas)
+        &kind=training_week,training_program   (uno o varios)
+        &sport=trail&session_type=run_quality&status=draft&source=plan
+                                       (coincidencia exacta)
+        &tags=pierna,base              (tiene todas)
+        &exercise_id=uuid              (sesiones que pautan ese ejercicio)
+        &mine=true                     (solo los que creé yo)
+200:    [ { ...resumen } ]
+404:    no soy miembro
+```
+
+#### GET /organizations/{organization_id}/blocks/{id}
+Cualquier miembro.
+```
+200:    { ...detalle }
+404:    no soy miembro, o el bloque no es de esta organización
+```
+
+#### POST /organizations/{organization_id}/blocks
+Crea un bloque de la organización con `created_by_id` = yo.
+```
+Body:   { "kind": "training_session",          (obligatorio; no se puede cambiar después)
+          "name": "Pierna",                    (obligatorio, máx. 120)
+          "description": "...",                (máx. 2000)
+          "sport": "strength",                 (key activa de §3, opcional)
+          "session_type": "strength",          (opcional)
+          "tags": [ "pierna" ],                (máx. 20, de hasta 40 caracteres)
+          "status": "draft",
+          "exercises": [ ... ],                (solo sesiones)
+          "slots": [ ... ] }                   (solo semanas y programas)
+201:    { ...detalle }
+403:    sin permiso (assistant que pide status published)
+404:    no soy miembro
+422:    validación (ver reglas abajo)
+```
+
+**Ejercicios de una sesión** (`exercises`). Una fila por ejercicio; el
+**orden del array es el orden** de la sesión (`position` se renumera
+0, 1, 2…):
+```
+{ "exercise_id": "uuid",          (obligatorio; de la biblioteca de la organización, §11)
+  "sets": 4,                      (enteros ≥ 0, opcionales: sets, duration_seconds,
+  "duration_seconds": 2400,        distance_m, rest_seconds, rounds)
+  "distance_m": 15000,
+  "rest_seconds": 90,
+  "rounds": 3,
+  "reps": "8-10",                 (texto, máx. 30)
+  "intensity": "70 % 1RM",        (texto, máx. 60)
+  "notes": "...",                 (máx. 1000)
+  "metrics": { "rir": 2 } }       (métricas propias del deporte, ver abajo)
+```
+- El ejercicio debe estar en la biblioteca de la organización (global
+  publicado o propio); si no, `422`.
+- **Métricas por deporte.** Las columnas de la pauta (`sets`, `reps`,
+  `duration_seconds`, `distance_m`, `intensity`, `rest_seconds`, `rounds`,
+  `notes`) valen para cualquier deporte. Las claves de `metrics` deben ser
+  métricas del deporte del bloque (`metrics` de §3 `GET /sports`); un bloque
+  sin deporte admite todo el vocabulario (`sets`, `reps`, `weight_kg`, `rir`,
+  `rpe`, `rounds`, `work_seconds`, `rest_seconds`, `duration_minutes`,
+  `distance_m`, `elevation_gain_m`, `pace`, `heart_rate_zone`,
+  `power_watts`). Los valores son números ≥ 0; `pace` y `heart_rate_zone`
+  admiten también un texto corto (máx. 20: `"4:30/km"`, `"Z2"`). Ejemplo:
+  `metrics: { "rounds": 3 }` en un bloque de `trail` → `422`.
+- `session_type` debe ser uno de los `session_types` del deporte (sin
+  deporte, cualquiera del vocabulario cerrado).
+
+**Huecos de una semana o un programa** (`slots`). Cada uno coloca un bloque
+hijo en un día relativo al inicio del padre; dentro del mismo día, el orden
+del array es el orden (`position` se renumera 0, 1… por día):
+```
+{ "child_block_id": "uuid", "day_offset": 2 }
+```
+Reglas de composición (`422` si no se cumplen):
+- **Semana** ← solo sesiones (`training_session`), `day_offset` de 0 a 6.
+- **Programa** ← semanas (`training_week`) o programas (`training_program`),
+  `day_offset` ≥ 0 y múltiplo de 7 (cada hijo empieza al inicio de una semana
+  del programa).
+- Una sesión no tiene `slots` y una semana o un programa no tiene
+  `exercises`.
+- El hijo debe ser un bloque de la misma organización.
+- **Sin ciclos:** un bloque no puede contenerse a sí mismo ni contener uno
+  que ya lo contiene (`"no pueden incluir este mismo bloque ni uno que ya lo
+  contenga"`).
+- **Profundidad máxima: 4 niveles** contando los bloques que ya lo contienen
+  (p. ej. programa → programa → semana → sesión).
+
+Ejemplo, un programa de 4 semanas que repite la misma semana:
+```
+{ "kind": "training_program", "name": "Bloque 4 semanas",
+  "slots": [ { "child_block_id": "<semana>", "day_offset": 0 },
+             { "child_block_id": "<semana>", "day_offset": 7 },
+             { "child_block_id": "<semana>", "day_offset": 14 },
+             { "child_block_id": "<semana>", "day_offset": 21 } ] }
+201:    { ..., "kind": "training_program", "items_count": 4, "length_days": 28,
+          "slots": [ { "day_offset": 0, "position": 0, "child": { "name": "Semana base", ... } }, ... ] }
+```
+
+#### PATCH /organizations/{organization_id}/blocks/{id}
+Mismo body que `POST` (sin `kind`); solo cambia lo que se envía.
+`exercises` y `slots` **sustituyen** todas las filas: si faltan, se
+conservan; `[]` las vacía; un valor mal formado (`null`, un objeto suelto,
+entradas sin `exercise_id` / `child_block_id`) → `422`.
+```
+Body:   { "name": "Pierna v2", "version": 3, "exercises": [ ... ] }
+200:    { ...detalle }                  ("version" sube en 1)
+403:    sin permiso (assistant sobre un bloque publicado o que pide publicar;
+        coach que cambia el status de algo que no creó)
+404:    no soy miembro, o el bloque no es de esta organización
+409:    { "error": "El bloque ha cambiado desde que lo abriste: recárgalo y vuelve
+                    a aplicar tus cambios",
+          "current_version": 4 }
+422:    validación; también cambiar el kind ("no se puede cambiar: crea un bloque nuevo")
+        o una version que no es un número entero
+```
+- **Versión.** Cada edición correcta suma 1 a `version`. Enviar `version`
+  es opcional: si se envía y no coincide con la guardada → `409` con
+  `current_version`, y no se guarda nada (bloqueo optimista para que dos
+  personas no se pisen). Sin `version`, la edición se aplica siempre.
+- Si cambia el `sport` sin enviar `exercises`, se revisan las métricas de
+  los ejercicios que ya tiene: si alguna no vale en el deporte nuevo → `422`.
+- Todo va en una transacción: con cualquier error no se guarda nada.
+
+#### DELETE /organizations/{organization_id}/blocks/{id}
+Necesita `publish_library` (owner: todo; coach: lo que creó). Borra también
+sus ejercicios y sus huecos; los bloques hijos siguen existiendo.
+```
+204:    sin body
+403:    sin permiso
+404:    no soy miembro, o el bloque no es de esta organización
+422:    lo usa otro bloque ("No se puede borrar: el bloque forma parte de otro bloque")
+```
+
+#### POST /organizations/{organization_id}/blocks/{id}/duplicate
+Copia un bloque de la organización como **borrador**: mismo nombre, tipo,
+deporte, tipo de sesión, descripción y etiquetas; `created_by_id` = yo,
+`copied_from_id` = el original, `source: manual`, `version: 1`. La copia es
+**superficial**: copia los ejercicios de una sesión, pero los huecos de una
+semana o un programa siguen apuntando a **los mismos bloques hijos** (no se
+copian). Necesita `edit_library` (incluido `assistant`). Sin body.
+```
+201:    { ...detalle }                  (status draft)
+403:    sin permiso
+404:    no soy miembro, o el bloque no es de esta organización
+```
+
+#### POST /organizations/{organization_id}/blocks/from_session
+Guarda como bloque `training_session` una sesión del plan de un cliente,
+para reutilizarla sin teclear sus ejercicios.
+```
+Body:   { "session_id": "uuid",                 (obligatorio)
+          "name": "Fuerza A",                   (obligatorio)
+          "description", "tags", "status",      (opcionales)
+          "sport": "strength" }                 (opcional)
+201:    { ...detalle }                          (source "plan", source_session_id)
+403:    sin permiso (assistant que pide status published)
+404:    no soy miembro, o la sesión no existe o no es de un cliente a mi alcance
+422:    validación (p. ej. un ejercicio de la sesión ya no está en la biblioteca)
+```
+- **Alcance:** la sesión debe ser de un cliente de esta organización que yo
+  puedo ver (`view_clients`: owner todos, coach los suyos, assistant los
+  asignados), con el vínculo `active` o `archived` (el histórico de un
+  cliente archivado cuenta; una invitación pendiente no).
+- `sport`: el enviado o, si falta, el deporte del perfil del cliente.
+- `session_type`: el `type` de la sesión si existe en el vocabulario del
+  deporte (una sesión `rest` o `mixed` queda sin tipo). `kind` y
+  `session_type` del body se ignoran.
+- Cada ejercicio de la sesión, en su orden, con `sets`, `reps` y
+  `rest_seconds`; su `rpe` pasa a `metrics.rpe` si el deporte admite `rpe`.
+
+#### GET /organizations/{organization_id}/blocks/{id}/schedule
+Calendario expandido: todas las sesiones que programa el bloque, día a día,
+recorriendo semanas y programas anidados. Los días sin sesiones no
+aparecen. Cualquier miembro.
+```
+200:    { "block_id": "uuid", "length_days": 28,
+          "days": [ { "day_offset": 0,
+                      "sessions": [ { "position": 0, "block": { ...resumen de la sesión } } ] },
+                    { "day_offset": 2, "sessions": [ ... ] }, ... ] }
+404:    no soy miembro, o el bloque no es de esta organización
+422:    el árbol supera los 4 niveles ("El bloque supera el máximo de 4 niveles de
+        bloques anidados"); al guardar ya se impide, así que no debería ocurrir
+```
+- `day_offset` es absoluto desde el inicio del bloque raíz (una sesión en el
+  día 2 de la semana colocada en el día 7 sale en el día 9).
+- `position` numera las sesiones de un mismo día (0, 1…), en el orden de los
+  huecos.
+- Ejemplo: 3 sesiones en los días 0, 2 y 4 de una semana, y esa semana en
+  los días 0, 7, 14 y 21 de un programa → 12 sesiones en los días 0, 2, 4,
+  7, 9, 11, 14, 16, 18, 21, 23 y 25; `length_days: 28`.
 
 ---
 
