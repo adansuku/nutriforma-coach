@@ -79,6 +79,13 @@ en:
       block_required: "Choose the block to apply"
   activerecord:
     attributes:
+      # Admin sign-in and password screens (NUTRI-069)
+      admin:
+        email: "Email"
+        password: "Password"
+        password_confirmation: "Password confirmation"
+        remember_me: "Remember me"
+        reset_password_token: "The password reset link"
       # Coach calendar (NUTRI-048)
       meal:
         time: "The time"
@@ -307,6 +314,10 @@ en:
       revoked: "Revoked"
       expired: "Expired"
   backoffice:
+    # Logged-out admin screens: layout of sign in / password reset (NUTRI-069)
+    auth:
+      brand: "Nutriforma"
+      footer: "Nutriforma panel for coaches, centres and staff."
     rail:
       organizations: "Organizations"
     # Catalog deletion refused because the item is in use

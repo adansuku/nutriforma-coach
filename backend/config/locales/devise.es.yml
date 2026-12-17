@@ -1,5 +1,12 @@
+# Spanish Devise messages (default locale). Keys mirror devise.en.yml; the
+# admin screen texts (sessions/passwords/shared/mailer views) are our own
+# keys, rendered by the scoped views in app/views/admins/ (NUTRI-069).
 es:
   devise:
+    confirmations:
+      confirmed: "Tu email se ha confirmado correctamente."
+      send_instructions: "En unos minutos recibirás un email con instrucciones para confirmar tu dirección."
+      send_paranoid_instructions: "Si tu email está registrado, en unos minutos recibirás instrucciones para confirmar tu dirección."
     failure:
       already_authenticated: "Ya has iniciado sesión."
       inactive: "Tu cuenta aún no ha sido activada."
@@ -10,22 +17,89 @@ es:
       timeout: "Tu sesión ha expirado. Inicia sesión de nuevo para continuar."
       unauthenticated: "Necesitas iniciar sesión antes de continuar."
       unconfirmed: "Debes confirmar tu cuenta antes de continuar."
+    mailer:
+      confirmation_instructions:
+        subject: "Instrucciones de confirmación"
+      reset_password_instructions:
+        subject: "Instrucciones para restablecer la contraseña"
+        # Body of the reset e-mail (app/views/admins/mailer)
+        greeting: "Hola, %{email}:"
+        instruction: "Alguien ha pedido un enlace para cambiar tu contraseña del panel de Nutriforma. Puedes hacerlo con el botón de abajo."
+        action: "Cambiar mi contraseña"
+        ignore: "Si no lo has pedido tú, ignora este email."
+        unchanged: "Tu contraseña no cambiará hasta que abras el enlace y crees una nueva."
+      unlock_instructions:
+        subject: "Instrucciones de desbloqueo"
+      email_changed:
+        subject: "Email cambiado"
+      password_change:
+        subject: "Contraseña cambiada"
+    omniauth_callbacks:
+      failure: "No se ha podido autenticarte con %{kind} porque «%{reason}»."
+      success: "Has iniciado sesión con tu cuenta de %{kind}."
+    passwords:
+      no_token: "Solo puedes acceder a esta página desde el email para restablecer la contraseña. Si vienes de ese email, comprueba que has usado la dirección completa."
+      send_instructions: "Recibirás un email con instrucciones para restablecer tu contraseña."
+      send_paranoid_instructions: "Si tu email está registrado, en unos minutos recibirás un enlace para restablecer tu contraseña."
+      updated: "Tu contraseña se ha cambiado correctamente. Ya has iniciado sesión."
+      updated_not_active: "Tu contraseña se ha cambiado correctamente."
+      # Forgot-password screen
+      new:
+        page_title: "Recuperar contraseña · Nutriforma"
+        title: "¿Has olvidado tu contraseña?"
+        subtitle: "Escribe tu email y te enviaremos un enlace para crear una nueva."
+        submit: "Enviar instrucciones"
+      # Reset-password screen (link from the e-mail)
+      edit:
+        page_title: "Nueva contraseña · Nutriforma"
+        title: "Crea una contraseña nueva"
+        subtitle: "Elige una contraseña que no uses en otros sitios."
+        new_password: "Nueva contraseña"
+        confirm_new_password: "Repite la nueva contraseña"
+        minimum_length:
+          one: "Mínimo %{count} carácter."
+          other: "Mínimo %{count} caracteres."
+        submit: "Cambiar mi contraseña"
     registrations:
-      signed_up: "Bienvenido. Te has registrado correctamente."
       destroyed: "Tu cuenta ha sido eliminada correctamente."
+      signed_up: "Bienvenido. Te has registrado correctamente."
+      signed_up_but_inactive: "Te has registrado correctamente, pero no podemos iniciar tu sesión porque tu cuenta aún no está activada."
+      signed_up_but_locked: "Te has registrado correctamente, pero no podemos iniciar tu sesión porque tu cuenta está bloqueada."
+      signed_up_but_unconfirmed: "Te hemos enviado un email con un enlace de confirmación. Ábrelo para activar tu cuenta."
+      update_needs_confirmation: "Tu cuenta se ha actualizado, pero tenemos que verificar tu nuevo email. Revisa tu correo y abre el enlace de confirmación."
       updated: "Tu cuenta se ha actualizado correctamente."
+      updated_but_not_signed_in: "Tu cuenta se ha actualizado, pero como has cambiado la contraseña tienes que volver a iniciar sesión."
     sessions:
       signed_in: "Sesión iniciada correctamente."
       signed_out: "Sesión cerrada correctamente."
       already_signed_out: "Sesión cerrada correctamente."
-    passwords:
-      updated: "Tu contraseña se ha cambiado correctamente."
-      send_instructions: "Recibirás un email con instrucciones para restablecer tu contraseña."
-    mailer:
-      reset_password_instructions:
-        subject: "Instrucciones para restablecer la contraseña"
+      # Sign-in screen
+      new:
+        page_title: "Iniciar sesión · Nutriforma"
+        title: "Iniciar sesión"
+        subtitle: "Entra en el panel de Nutriforma."
+        submit: "Iniciar sesión"
+    unlocks:
+      send_instructions: "En unos minutos recibirás un email con instrucciones para desbloquear tu cuenta."
+      send_paranoid_instructions: "Si tu cuenta existe, en unos minutos recibirás un email con instrucciones para desbloquearla."
+      unlocked: "Tu cuenta se ha desbloqueado. Inicia sesión para continuar."
+    # Texts shared by the admin auth screens
+    shared:
+      email_placeholder: "tu@email.com"
+      links:
+        sign_in: "Volver a iniciar sesión"
+        forgot_your_password: "¿Has olvidado tu contraseña?"
+      error_messages:
+        title:
+          one: "Revisa este error:"
+          other: "Revisa estos %{count} errores:"
   errors:
     messages:
       already_confirmed: "ya fue confirmada, intenta iniciar sesión."
+      confirmation_period_expired: "debe confirmarse en %{period}, solicita una nueva."
       expired: "ha expirado, solicita una nueva."
       not_found: "no encontrado."
+      not_locked: "no estaba bloqueada."
+      not_saved:
+        one: "1 error impidió guardar %{resource}:"
+        other: "%{count} errores impidieron guardar %{resource}:"

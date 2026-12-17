@@ -87,4 +87,22 @@ body {
   /* Checkbox rendered as a chip: the input is sr-only, the chip shows its state. */
   .chip-check:has(input:checked) { background: var(--color-ink); color: var(--color-on-ink); }
   .chip-check:has(input:focus-visible) { outline: 2px solid var(--color-green); outline-offset: 2px; }
+
+  .btn-primary:focus-visible { outline: 2px solid var(--color-green-text); outline-offset: 3px; }
+  .btn-primary:active { transform: translateY(1px); }
+
+  /* Logged-out screens (sign in, password reset): the card rises in gently. */
+  .auth-enter { animation: auth-enter 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .auth-enter-late { animation: auth-enter 420ms 90ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+}
+
+@keyframes auth-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-enter,
+  .auth-enter-late { animation: none; }
+  .btn-primary:active { transform: none; }
 }

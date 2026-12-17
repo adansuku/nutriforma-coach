@@ -6,6 +6,8 @@
 class WebController < ActionController::Base
   protect_from_forgery with: :exception
 
+  layout :layout_by_resource
+
   # After an admin signs in, land on the custom admin panel.
   def after_sign_in_path_for(resource)
     return "/admin" if resource.is_a?(Admin)
@@ -18,5 +20,17 @@ class WebController < ActionController::Base
     return new_admin_session_path if resource_or_scope == :admin
 
     super
+  end
+
+  private
+
+  # Logged-out admin screens (sign in, forgot/reset password) use the
+  # backoffice look without the rail (NUTRI-069). Users' Devise controllers
+  # under /v1/auth also inherit from here but only render JSON, so they keep
+  # Rails' default lookup.
+  def layout_by_resource
+    return "backoffice_auth" if devise_controller? && resource_name == :admin
+
+    nil
   end
 end

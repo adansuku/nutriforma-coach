@@ -21,6 +21,12 @@ en:
         subject: "Confirmation instructions"
       reset_password_instructions:
         subject: "Reset password instructions"
+        # Body of the reset e-mail (app/views/admins/mailer, NUTRI-069)
+        greeting: "Hello %{email},"
+        instruction: "Someone has requested a link to change your Nutriforma panel password. You can do it with the button below."
+        action: "Change my password"
+        ignore: "If you didn't request this, please ignore this e-mail."
+        unchanged: "Your password won't change until you open the link and create a new one."
       unlock_instructions:
         subject: "Unlock instructions"
       email_changed:
@@ -36,6 +42,23 @@ en:
       send_paranoid_instructions: "If your email address exists in our database, you will receive a password recovery link at your email address in a few minutes."
       updated: "Your password has been changed successfully. You are now signed in."
       updated_not_active: "Your password has been changed successfully."
+      # Forgot-password screen
+      new:
+        page_title: "Recover password · Nutriforma"
+        title: "Forgot your password?"
+        subtitle: "Enter your e-mail and we'll send you a link to create a new one."
+        submit: "Send instructions"
+      # Reset-password screen (link from the e-mail)
+      edit:
+        page_title: "New password · Nutriforma"
+        title: "Create a new password"
+        subtitle: "Pick a password you don't use anywhere else."
+        new_password: "New password"
+        confirm_new_password: "Repeat the new password"
+        minimum_length:
+          one: "%{count} character minimum."
+          other: "%{count} characters minimum."
+        submit: "Change my password"
     registrations:
       destroyed: "Bye! Your account has been successfully cancelled. We hope to see you again soon."
       signed_up: "Welcome! You have signed up successfully."
@@ -49,10 +72,26 @@ en:
       signed_in: "Signed in successfully."
       signed_out: "Signed out successfully."
       already_signed_out: "Signed out successfully."
+      # Sign-in screen
+      new:
+        page_title: "Sign in · Nutriforma"
+        title: "Sign in"
+        subtitle: "Access the Nutriforma panel."
+        submit: "Sign in"
     unlocks:
       send_instructions: "You will receive an email with instructions for how to unlock your account in a few minutes."
       send_paranoid_instructions: "If your account exists, you will receive an email with instructions for how to unlock it in a few minutes."
       unlocked: "Your account has been unlocked successfully. Please sign in to continue."
+    # Texts shared by the admin auth screens (NUTRI-069)
+    shared:
+      email_placeholder: "you@email.com"
+      links:
+        sign_in: "Back to sign in"
+        forgot_your_password: "Forgot your password?"
+      error_messages:
+        title:
+          one: "Please fix this error:"
+          other: "Please fix these %{count} errors:"
   errors:
     messages:
       already_confirmed: "was already confirmed, please try signing in"

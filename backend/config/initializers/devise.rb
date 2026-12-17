@@ -11,7 +11,10 @@
 Devise.setup do |config|
   # :html stays navigational so the Avo admin (session-based) redirects
   # properly. The JSON API (JWT) is unaffected since it uses the :json format.
-  config.navigational_formats = [ "*/*", :html ]
+  # :turbo_stream because the admin sign-in form is submitted by Turbo
+  # (NUTRI-069): without it a wrong password answers a bare 401 instead of
+  # re-rendering the form with the error.
+  config.navigational_formats = [ "*/*", :html, :turbo_stream ]
 
   # The secret key used by Devise. Devise uses this key to generate
   # random tokens. Changing this key will render invalid all existing
@@ -253,7 +256,9 @@ Devise.setup do |config|
   # Turn scoped views on. Before rendering "sessions/new", it will first check for
   # "users/sessions/new". It's turned off by default because it's slower if you
   # are using only default views.
-  # config.scoped_views = false
+  # On: the admin screens and reset e-mail live in app/views/admins/ (styled
+  # like the backoffice and translated, NUTRI-069). Users' /v1/auth is JSON.
+  config.scoped_views = true
 
   # Configure the default scope given to Warden. By default it's the first
   # devise role declared in your routes (usually :user).

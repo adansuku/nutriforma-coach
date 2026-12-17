@@ -3,16 +3,26 @@
 ## 1. Entrar
 
 1. Abre `/admin` en el navegador (en desarrollo, `http://localhost:5002/admin`).
-2. Escribe tu **Email** y tu contraseña (**Password**).
-3. Marca **Remember me** si quieres que el navegador recuerde la sesión.
-4. Pulsa **Log in**.
+2. Escribe tu **Email** y tu **Contraseña**.
+3. Marca **Recordarme** si quieres que el navegador recuerde la sesión.
+4. Pulsa **Iniciar sesión**.
 
-Si no recuerdas la contraseña, usa **Forgot your password?**.
+Si el email o la contraseña no son correctos, verás el aviso «Email o contraseña
+no válidos.». Revísalos y vuelve a probar.
 
 ![Acceso al panel interno](../img/staff-acceso-desktop.png)
 
-> Por ahora esta pantalla sale en inglés y sin el estilo de Nutriforma. Se
-> corregirá en NUTRI-069.
+### Si no recuerdas la contraseña
+
+1. En la pantalla de acceso, pulsa **¿Has olvidado tu contraseña?**.
+2. Escribe tu **Email** y pulsa **Enviar instrucciones**.
+3. Abre el email «Instrucciones para restablecer la contraseña» y pulsa
+   **Cambiar mi contraseña**. El enlace caduca a las 6 horas.
+4. Escribe la **Nueva contraseña** (mínimo 6 caracteres), repítela en **Repite
+   la nueva contraseña** y pulsa **Cambiar mi contraseña**. Entras directamente
+   en el panel.
+
+![Pedir una contraseña nueva](../img/staff-recuperar-contrasena-desktop.png)
 
 ## 2. La pantalla de inicio
 
