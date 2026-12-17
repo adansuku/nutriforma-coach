@@ -65,12 +65,39 @@ export type PlannedExercise = CompletionState & {
   rest_seconds: number | null;
 };
 
+export type GuideBlock = {
+  key: 'warmup' | 'main' | 'cooldown';
+  title: string;
+  minutes: number;
+  description: string;
+};
+
+/** How to do an engine run session (NUTRI-107); texts arrive translated. */
+export type SessionGuide = {
+  kind: 'easy' | 'quality';
+  /** Values still pending the expert's validation. */
+  provisional: boolean;
+  summary: string;
+  intensity: {
+    label: string;
+    zone: string;
+    rpe_min: number;
+    rpe_max: number;
+    description: string;
+  };
+  blocks: GuideBlock[];
+};
+
 export type TrainingSession = CompletionState & {
   id: string;
   day: number;
   date?: string;
   type: string;
   duration_minutes: number | null;
+  name?: string | null;
+  notes?: string | null;
+  /** Null or absent for sessions with exercises and on older payloads. */
+  guide?: SessionGuide | null;
   exercises: PlannedExercise[];
 };
 

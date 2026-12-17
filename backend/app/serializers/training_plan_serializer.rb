@@ -8,6 +8,7 @@
 # several sessions (`session_ids`, by position; `session_id` is the first);
 # a session carries its name, sport, notes, position and origin, and each
 # exercise every prescription column.
+# NUTRI-107: `guide` explains an engine run (see RunSessionGuideSerializer).
 class TrainingPlanSerializer
   EXERCISE_FIELDS = %i[sets reps rpe rest_seconds position duration_seconds distance_m intensity rounds notes
                        metrics].freeze
@@ -20,9 +21,10 @@ class TrainingPlanSerializer
   def self.detail(plan, completions: Completion.for_plan(plan).by_entity)
     calendar = PlanCalendarSerializer.calendar(plan)
     sessions = plan.sessions.includes(session_exercises: :exercise).to_a
+    guides = RunSessionGuideSerializer.new(plan)
     list(plan)
       .merge(PlanCalendarSerializer.detail(calendar, days: training_days(calendar, sessions)))
-      .merge(sessions: sessions.map { |s| session(s, calendar, completions) })
+      .merge(sessions: sessions.map { |s| session(s, calendar, completions, guides) })
   end
 
   # The calendar's days with session_id (first of the day) and session_ids.
@@ -35,12 +37,13 @@ class TrainingPlanSerializer
     end
   end
 
-  def self.session(session, calendar, completions)
+  def self.session(session, calendar, completions, guides)
     {
       id: session.id, day: session.day, date: PlanCalendarSerializer.date(calendar, session.day),
       type: session.type, duration_minutes: session.duration_minutes,
       name: session.name, sport: session.sport, notes: session.notes, position: session.position,
       origin: session.origin,
+      guide: guides.call(session, date: calendar&.date_for(session.day)),
       **CompletionSerializer.state(completions, session.id),
       exercises: session.session_exercises.map { |se| exercise(se, completions) }
     }

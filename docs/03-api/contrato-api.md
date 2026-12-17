@@ -284,6 +284,7 @@ Body:    { "week": 1 }   (opcional; por defecto la siguiente)
                        ...7 entradas ],
              "sessions": [ { "id", "day", "date", "type", "duration_minutes",
                "name", "sport", "notes", "position", "origin",
+               "guide": null,   (objeto en las carreras del motor, ver abajo)
                "completed", "completed_at",
                "exercises": [ { "session_exercise_id", "exercise": {...},
                                  "sets", "reps", "rpe", "rest_seconds", "position",
@@ -294,6 +295,32 @@ Body:    { "week": 1 }   (opcional; por defecto la siguiente)
 `completed` (bool) y `completed_at` (ISO 8601 o `null`) en sesiones y ejercicios
 salen de los eventos `COMPLETION` del plan (NUTRI-024), cargados en una sola
 consulta.
+
+**Guía de la sesión de carrera (NUTRI-107)** — `sessions[].guide` explica qué
+hacer en una carrera del motor. La llevan todas las respuestas que devuelven el
+plan con sus sesiones (`POST /training-plans/generate` y
+`GET /training-plans/{id}`).
+```
+"guide": {
+  "kind": "easy",            (easy: run | quality: run_quality)
+  "provisional": true,       (valores sin validar por el experto)
+  "summary": "Carrera suave: corres despacio y sin parar…",
+  "intensity": { "label": "Suave", "zone": "Z2", "rpe_min": 3, "rpe_max": 4,
+                 "description": "Puedes hablar con frases completas sin ahogarte." },
+  "blocks": [ { "key": "warmup",   "title": "Calentamiento",     "minutes": 10, "description": "…" },
+              { "key": "main",     "title": "Parte principal",   "minutes": 27, "description": "…" },
+              { "key": "cooldown", "title": "Vuelta a la calma", "minutes": 8,  "description": "…" } ]
+}
+```
+- Solo llevan guía las sesiones con `origin: "engine"`, `type` `run` o
+  `run_quality`, sin ejercicios y con `duration_minutes` de al menos 10. En el
+  resto (fuerza, sesiones del entrenador, sin duración) es `null`.
+- Los `minutes` de los tres bloques suman `duration_minutes`.
+- Se calcula al leer (`Rules::RunSessionGuide`, no se guarda), así que vale
+  también para planes ya generados. Usa el nivel del perfil (sin nivel,
+  principiante) y la fase del objetivo activo que cubre la fecha de la sesión
+  (sin fecha, la de hoy). Valores en `05-reglas/motor-reglas.md` §4.1.1.
+- Los textos llegan traducidos (i18n); el cliente no los compone.
 
 **Calendario del plan (NUTRI-023)** — lo calcula el backend
 (`Rules::PlanCalendar`); la app no deduce el día:

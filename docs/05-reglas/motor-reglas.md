@@ -189,6 +189,43 @@ check-in. Ver `context/decisions/incremental-weekly-adjustment.md`.
 
 > Fuentes: [80/20 revisión 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11679080/) · [tirada larga BJSM 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110/) · [fuerza y economía de carrera 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11052887/) · [entreno concurrente 2025](https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2025.1692399/full).
 
+#### 4.1.1 Qué hacer en una sesión de carrera (NUTRI-107) — PROVISIONAL
+
+> **PROVISIONAL: ningún valor de este apartado está validado por el socio experto** (§5, punto 11). Viven en `config/rules_engine.yml` → `run_sessions`.
+
+El motor guarda de una carrera solo el tipo (`run`, `run_quality`) y los minutos. `Rules::RunSessionGuide` convierte eso, al leer el plan, en calentamiento, parte principal, vuelta a la calma e intensidad. No guarda nada ni cambia el plan. Solo se aplica a sesiones del motor, sin ejercicios y de **10 minutos o más**.
+
+**Reparto de los minutos**
+
+| Bloque | Parte de la sesión | Mínimo y máximo |
+|---|---|---|
+| Calentamiento | 33 % | 5–10 min |
+| Vuelta a la calma | 17 % | 5–10 min |
+| Parte principal | el resto | — |
+
+Calentamiento y vuelta a la calma no pasan juntos del 50 % de la sesión; si pasan, se reducen en proporción.
+
+**Formato e intensidad** (RPE: esfuerzo percibido de 1 a 10)
+
+| Sesión | Fase del objetivo | Formato | Zona | RPE |
+|---|---|---|---|---|
+| `run` | cualquiera | continua | Z2 | 3–4 |
+| `run_quality` | `base` | tempo | Z3 | 5–6 |
+| `run_quality` | `build`, `peak`, `taper` o sin fase | series | Z4 | 7–8 |
+
+**Por nivel** (sin nivel en el perfil: principiante)
+
+| Nivel | Tempo continuo máximo | Series (trabajo / recuperación) | Series máximas |
+|---|---|---|---|
+| Principiante | 20 min | 2 / 2 min | 6 |
+| Intermedio | 30 min | 4 / 2 min | 5 |
+| Avanzado | 40 min | 5 / 2 min | 6 |
+
+- Los minutos de la parte principal que sobran (tras el tempo máximo o las series) se corren suaves.
+- Las series son las que caben (trabajo + recuperación), hasta el máximo del nivel.
+- Si no caben al menos 2, se usan series de 1 min con 1 min de recuperación.
+- En `taper` se hace el 60 % de las series que cabrían (mínimo 2, sin pasar de las que caben).
+
 ### 4.2 Fuerza (por nivel — base ACSM)
 
 | Nivel | Frecuencia | Series/ejercicio | Reps/carga | RPE (RIR) |
@@ -286,3 +323,4 @@ Cada punto tiene un default propuesto arriba; el experto confirma o cambia:
 8. **Tablas de equivalencia** — ejercicios por patrón/material/lesión, y recetas por etiqueta (contenido experto puro, no hay paper que lo dé hecho).
 9. **Criterios de derivación (red flags)** — dolor persistente, síntomas de RED-S, pérdida >1,5 %/sem no buscada, digestión crónica baja: cuándo el motor deja de ajustar y recomienda profesional. Relevante también legalmente.
 10. **Plan general para deportes sin reglas (§4.4)** — ¿vale la plantilla de fuerza para un deportista sin entrenador de boxeo, pádel, natación…, o hay deportes en los que es preferible no generar nada?
+11. **Sesiones de carrera (§4.1.1)** — ¿reparto de calentamiento y vuelta a la calma (33 % y 17 %, 5–10 min)? ¿Zonas y RPE por formato (Z2 3–4, Z3 5–6, Z4 7–8)? ¿Tempo en base y series en el resto, también sin fase y para principiantes? ¿Series, recuperaciones y tempo máximo por nivel? ¿Recorte al 60 % en `taper`? ¿Mínimo de 10 min para dar guía? ¿Deben suavizarse las carreras con fatiga (R7), descarga (R8) o lesión (R11)? Hoy la guía no tiene en cuenta los check-ins (NUTRI-109).

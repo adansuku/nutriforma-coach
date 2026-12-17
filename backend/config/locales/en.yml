@@ -779,6 +779,43 @@ en:
       pace: "Pace"
       heart_rate_zone: "Heart rate zone"
       power_watts: "Power (W)"
+  # Engine run sessions explained to the athlete (NUTRI-107)
+  run_guide:
+    minutes:
+      one: "1 minute"
+      other: "%{count} minutes"
+    reps:
+      one: "1 repetition"
+      other: "%{count} repetitions"
+    summary:
+      continuous: "Easy run: you run slowly without stopping to build endurance without tiring yourself out. If you run out of breath, slow down or walk for a bit."
+      tempo: "Quality run: today you run faster than on an easy run, at a demanding but steady pace you can hold. It helps you sustain high paces for longer."
+      intervals: "Quality run: you do intervals, that is, fast stretches alternated with easy ones to recover. It helps you get faster."
+    intensity:
+      continuous:
+        label: "Easy"
+        description: "You can speak in full sentences without gasping."
+      tempo:
+        label: "Moderate"
+        description: "You can say short sentences, but not hold a conversation."
+      intervals:
+        label: "Hard"
+        description: "In the fast stretches you can only manage single words. Recoveries are very easy."
+    blocks:
+      warmup:
+        title: "Warmup"
+        description: "Walk and then jog very gently, picking up the pace little by little."
+      main:
+        title: "Main set"
+        continuous: "Run continuously and comfortably in zone %{zone}, with no changes of pace."
+        tempo: "Run %{duration} without stopping at a demanding but steady pace (zone %{zone})."
+        intervals: "Do %{reps} of %{work} at a fast pace (zone %{zone}), with %{recovery} of easy jogging to recover after each one."
+        remainder:
+          one: "Run the remaining minute easy."
+          other: "Run the remaining %{count} minutes easy."
+      cooldown:
+        title: "Cooldown"
+        description: "Jog slower and slower until you are walking and let your heart rate come down."
   # Reusable blocks (NUTRI-046)
   blocks:
     kinds:

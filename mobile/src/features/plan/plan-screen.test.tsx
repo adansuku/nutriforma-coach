@@ -150,7 +150,8 @@ describe('Hoy screen', () => {
     expect(await screen.findByText('Hola, Ada')).toBeOnTheScreen();
     expect(screen.getByText('miércoles 21 de octubre')).toBeOnTheScreen();
     expect(screen.getAllByText('Entreno de hoy').length).toBeGreaterThan(0);
-    expect(screen.getByText('Carrera')).toBeOnTheScreen();
+    // Card title and «Tu día» detail.
+    expect(screen.getAllByText('Carrera')).toHaveLength(2);
     expect(screen.getByText('45 min')).toBeOnTheScreen();
 
     expect(screen.getAllByText('Ensalada de pollo').length).toBeGreaterThan(0);
@@ -158,6 +159,21 @@ describe('Hoy screen', () => {
     expect(screen.queryByText('Desayuno del día 1')).toBeNull();
 
     expect(screen.getByText('1 900 / 2 340')).toBeOnTheScreen();
+  });
+
+  it('titles the workout with the session name (NUTRI-107)', async () => {
+    mockLatestTrainingPlan.mockResolvedValue({
+      ...trainingPlan,
+      sessions: trainingPlan.sessions.map((item) =>
+        item.id === 's2' ? { ...item, name: 'Rodaje largo' } : item,
+      ),
+    });
+
+    render(<Hoy />);
+
+    expect(await screen.findByLabelText('Entreno de hoy, Rodaje largo, pendiente')).toBeOnTheScreen();
+    expect(screen.getAllByText('Rodaje largo')).toHaveLength(2);
+    expect(screen.queryByText('Carrera')).toBeNull();
   });
 
   it('lists the day by meal time with the hour visible', async () => {
@@ -171,7 +187,7 @@ describe('Hoy screen', () => {
       .getAllByLabelText(/, pendiente$/)
       .map((node) => node.props.accessibilityLabel as string);
     expect(labels).toEqual([
-      'Entreno de hoy, pendiente',
+      'Entreno de hoy, Carrera, pendiente',
       'Desayuno · 8:00, Tostadas con tomate, pendiente',
       'Comida · 14:00, Ensalada de pollo, pendiente',
       'Cena · 21:00, Salmón con verduras, pendiente',
@@ -351,7 +367,7 @@ describe('Hoy screen', () => {
     expect(screen.getByLabelText('850 de 2 340 kcal consumidas')).toBeOnTheScreen();
     expect(screen.getByText('Consumidas · kcal')).toBeOnTheScreen();
 
-    expect(screen.getByLabelText('Entreno de hoy, hecho')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Entreno de hoy, Carrera, hecho')).toBeOnTheScreen();
     expect(screen.getByLabelText('Comida · 14:00, Ensalada de pollo, hecho')).toBeOnTheScreen();
     expect(screen.getByLabelText('Cena · 21:00, Salmón con verduras, pendiente')).toBeOnTheScreen();
   });
@@ -361,7 +377,7 @@ describe('Hoy screen', () => {
 
     expect(await screen.findByText('1 900 / 2 340')).toBeOnTheScreen();
     expect(screen.getByText('Planificado · kcal')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Entreno de hoy, pendiente')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Entreno de hoy, Carrera, pendiente')).toBeOnTheScreen();
   });
 
   describe('training refused by the engine (NUTRI-108)', () => {
