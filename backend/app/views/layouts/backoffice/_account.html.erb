@@ -1,0 +1,22 @@
+<%# The signed-in coach: name and role in the active organization. %>
+<% role = t("organizations.roles.#{current_membership.role}")
+   who = t("backoffice.panel.nav.signed_in_as", name: current_coach.name, role: role) %>
+<% if variant == :menu %>
+  <div class="flex items-center gap-3 px-3 py-2">
+    <span class="w-9 h-9 rounded-full grid place-items-center text-[12.5px] font-extrabold shrink-0"
+          style="background: var(--color-green-soft); color: var(--color-green-text)" aria-hidden="true"><%= nav_initials(current_coach.name) %></span>
+    <span class="min-w-0">
+      <span class="block font-semibold text-[14.5px] truncate"><%= current_coach.name %></span>
+      <span class="block text-[12.5px]" style="color: var(--color-ink-muted)"><%= role %></span>
+    </span>
+  </div>
+<% else %>
+  <div class="flex items-center justify-center lg:justify-start gap-2.5 px-1 lg:px-3 py-2 min-w-0" title="<%= who %>">
+    <span class="w-9 h-9 rounded-full grid place-items-center text-[12.5px] font-extrabold shrink-0"
+          style="background: var(--color-green-soft); color: var(--color-green-text)" role="img" aria-label="<%= who %>"><%= nav_initials(current_coach.name) %></span>
+    <span class="hidden lg:block min-w-0">
+      <span class="block font-semibold text-[14px] truncate"><%= current_coach.name %></span>
+      <span class="block text-[12.5px]" style="color: var(--color-ink-muted)"><%= role %></span>
+    </span>
+  </div>
+<% end %>

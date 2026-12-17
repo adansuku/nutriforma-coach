@@ -1,0 +1,12 @@
+<%# Switch the active organization: the select submits on change (Stimulus
+    auto-submit); the button is only shown when JavaScript is off. %>
+<%= form_with url: backoffice_panel_organization_path, method: :patch,
+      class: "flex items-center gap-2", data: { controller: "auto-submit", turbo_action: "replace" } do %>
+  <label for="<%= field_id %>" class="sr-only"><%= t("backoffice.panel.nav.switch_organization") %></label>
+  <select id="<%= field_id %>" name="organization_id" data-action="auto-submit#submit"
+          class="w-full min-w-0 px-3 py-2 rounded-xl text-[14px] font-semibold outline-none cursor-pointer focus:ring-2 focus:ring-[var(--color-green)]"
+          style="background: var(--color-surface); color: var(--color-ink)">
+    <%= options_for_select(coach_memberships.map { |m| [ m.organization.name, m.organization_id ] }, current_organization.id) %>
+  </select>
+  <button type="submit" data-auto-submit-target="button" class="chip shrink-0"><%= t("backoffice.panel.nav.switch_submit") %></button>
+<% end %>

@@ -1,0 +1,6 @@
+<%# PLACEHOLDER (NUTRI-073 task 1-3): replaced by the settings screen (task 6). %>
+<% content_for :title, t("backoffice.panel.settings.page_title") %>
+
+<%= render "backoffice/shared/flash" %>
+<%= render "backoffice/panel/shared/page_header", title: t("backoffice.panel.settings.title"),
+      subtitle: t("backoffice.panel.settings.subtitle", organization: current_organization.name) %>

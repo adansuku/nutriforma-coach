@@ -16,8 +16,9 @@ Rails.application.routes.draw do
       registrations: "v1/auth/registrations"
     }
 
-  # Custom admin panel (session auth for staff accounts), under /admin.
-  devise_for :admins, path: "admin", skip: [ :registrations ]
+  # Custom admin panel, under /admin. One login for staff (Admin) and
+  # organization members (coach panel, NUTRI-073): see Admins::SessionsController.
+  devise_for :admins, path: "admin", skip: [ :registrations ], controllers: { sessions: "admins/sessions" }
   # URL stays /admin; the controller namespace is Backoffice to avoid clashing
   # with the Admin model. Auth is enforced in Backoffice::BaseController
   # (authenticate_admin!), so no route-level `authenticate` wrapper needed.
@@ -32,6 +33,23 @@ Rails.application.routes.draw do
     resources :organizations, only: %i[index show]
     get "ai_review", to: "ai_review#index"
     get "search", to: "search#index"
+  end
+
+  # Coach panel inside the backoffice (NUTRI-073): organization members signed
+  # in through the Warden scope :coach. Auth in Backoffice::Panel::BaseController.
+  namespace :panel, path: "admin/panel", module: "backoffice/panel", as: "backoffice_panel" do
+    root to: "dashboard#show"
+    resources :clients, only: %i[index show new create] do
+      post :archive, on: :member
+    end
+    get "settings", to: "settings#show", as: :settings
+    resources :memberships, only: %i[update destroy]
+    resources :invitations, only: %i[create destroy]
+    # Switch the active organization (users with several memberships)
+    resource :organization, only: :update
+    # Sections not built yet: a «Próximamente» page each
+    get ":section", to: "coming_soon#show", as: :coming_soon,
+                    constraints: { section: /calendar|library|blocks|messages|ai/ }
   end
 
   # API pública de la app (contrato en docs/03-api). Versionada bajo /v1.

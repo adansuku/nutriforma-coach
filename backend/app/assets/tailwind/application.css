@@ -94,6 +94,18 @@ body {
   /* Logged-out screens (sign in, password reset): the card rises in gently. */
   .auth-enter { animation: auth-enter 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .auth-enter-late { animation: auth-enter 420ms 90ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+  /* Backoffice shell (NUTRI-073): nav items ease between idle/hover/active,
+     menus drop in, the menu button swaps its icon. */
+  .nav-link { transition: background-color 180ms ease, color 180ms ease, transform 180ms ease; }
+  .nav-link:active { transform: scale(0.97); }
+  .nav-link:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+  .nav-link[aria-current="page"] svg { animation: nav-pop 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .menu-panel:not([hidden]) { animation: menu-reveal 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .menu-button .menu-icon-close { display: none; }
+  .menu-button[aria-expanded="true"] .menu-icon-open { display: none; }
+  .menu-button[aria-expanded="true"] .menu-icon-close { display: block; }
+  .menu-button:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
 }
 
 @keyframes auth-enter {
@@ -101,8 +113,22 @@ body {
   to { opacity: 1; transform: none; }
 }
 
+@keyframes menu-reveal {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes nav-pop {
+  from { transform: scale(0.82); }
+  to { transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-enter,
-  .auth-enter-late { animation: none; }
-  .btn-primary:active { transform: none; }
+  .auth-enter-late,
+  .menu-panel:not([hidden]),
+  .nav-link[aria-current="page"] svg { animation: none; }
+  .nav-link { transition: none; }
+  .btn-primary:active,
+  .nav-link:active { transform: none; }
 }

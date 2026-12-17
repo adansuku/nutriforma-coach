@@ -11,12 +11,20 @@ module Backoffice
     before_action :require_admin!
     rescue_from Pundit::NotAuthorizedError, with: :forbidden
 
-    helper_method :current_admin, :pending_ai_count
+    helper_method :current_admin, :pending_ai_count, :backoffice_area
 
     private
 
+    # A coach never sees staff screens: their place is the coach panel.
     def require_admin!
-      redirect_to new_admin_session_path unless current_admin
+      return if current_admin
+
+      redirect_to current_coach ? backoffice_panel_root_path : new_admin_session_path
+    end
+
+    # Which side of the shared backoffice layout is rendering (nav, menu).
+    def backoffice_area
+      :staff
     end
 
     def current_admin

@@ -318,8 +318,34 @@ en:
     auth:
       brand: "Nutriforma"
       footer: "Nutriforma panel for coaches, centres and staff."
+      # Valid app account without any organization membership (NUTRI-073)
+      app_only_account: "Your account is an athlete account: sign in from the Nutriforma app."
     rail:
       organizations: "Organizations"
+      # Responsive shell (NUTRI-073)
+      nav_label: "Main navigation"
+      open_menu: "Open menu"
+      close_menu: "Close menu"
+    # Coach panel inside the backoffice (NUTRI-073)
+    panel:
+      access:
+        no_memberships: "You are no longer part of any team. If you are an athlete, sign in from the Nutriforma app."
+      nav:
+        home: "Home"
+        clients: "Clients"
+        calendar: "Calendar"
+        library: "Library"
+        blocks: "Blocks"
+        messages: "Messages"
+        ai: "AI"
+        settings: "Settings"
+        coming_soon_tag: "Coming soon"
+        coming_soon_label: "%{section} (coming soon)"
+        organization: "Organization"
+        switch_organization: "Switch organization"
+        switch_organization_named: "Organization: %{organization}. Switch organization"
+        switch_submit: "Switch"
+        signed_in_as: "%{name} · %{role}"
     shared:
       subscription:
         free: "Free"

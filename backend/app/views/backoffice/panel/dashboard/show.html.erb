@@ -1,0 +1,6 @@
+<%# PLACEHOLDER (NUTRI-073 task 1-3): replaced by the coach home screen (task 4). %>
+<% content_for :title, t("backoffice.panel.dashboard.page_title") %>
+
+<%= render "backoffice/shared/flash" %>
+<%= render "backoffice/panel/shared/page_header", title: t("backoffice.panel.dashboard.title"),
+      subtitle: t("backoffice.panel.dashboard.subtitle", organization: current_organization.name) %>

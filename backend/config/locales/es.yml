@@ -406,6 +406,8 @@ es:
     auth:
       brand: "Nutriforma"
       footer: "Panel de Nutriforma para entrenadores, centros y equipo."
+      # Valid app account without any organization membership (NUTRI-073)
+      app_only_account: "Tu cuenta es de deportista: entra desde la app de Nutriforma."
     layout:
       title: "Nutriforma · Panel"
     rail:
@@ -419,6 +421,57 @@ es:
       brand: "Nutriforma"
       sign_out: "Cerrar sesión"
       search_placeholder: "Buscar…"
+      # Responsive shell (NUTRI-073)
+      nav_label: "Navegación principal"
+      open_menu: "Abrir menú"
+      close_menu: "Cerrar menú"
+    # Coach panel inside the backoffice (NUTRI-073)
+    panel:
+      access:
+        no_memberships: "Ya no formas parte de ningún equipo. Si eres deportista, entra desde la app de Nutriforma."
+      nav:
+        home: "Inicio"
+        clients: "Clientes"
+        calendar: "Calendario"
+        library: "Biblioteca"
+        blocks: "Bloques"
+        messages: "Mensajes"
+        ai: "IA"
+        settings: "Ajustes"
+        coming_soon_tag: "Próximamente"
+        coming_soon_label: "%{section} (próximamente)"
+        organization: "Organización"
+        switch_organization: "Cambiar de organización"
+        switch_organization_named: "Organización: %{organization}. Cambiar de organización"
+        switch_submit: "Cambiar"
+        signed_in_as: "%{name} · %{role}"
+      dashboard:
+        page_title: "Inicio · Nutriforma"
+        title: "Inicio"
+        subtitle: "Cómo van los clientes de %{organization}."
+      clients:
+        page_title: "Clientes · Nutriforma"
+        title: "Clientes"
+        subtitle: "Los clientes de %{organization}."
+      settings:
+        page_title: "Ajustes · Nutriforma"
+        title: "Ajustes"
+        subtitle: "El equipo de %{organization}."
+      coming_soon:
+        page_title: "%{section} · Nutriforma"
+        note: "Estamos preparándolo: aparecerá aquí en cuanto esté listo."
+        back: "Volver al inicio"
+        sections:
+          calendar: "El calendario de cada cliente: verás y moverás sus sesiones y comidas semana a semana, y aplicarás bloques con un clic."
+          library: "Tu biblioteca de ejercicios, recetas y alimentos, junto al catálogo de Nutriforma, para usarlos en los planes de tus clientes."
+          blocks: "Sesiones, semanas y días de dieta reutilizables para montar planes en minutos."
+          messages: "Conversaciones con tus clientes desde el panel, sin salir de su ficha."
+          ai: "Un asistente que te propone sesiones, recetas e imágenes con el estilo de tu marca, siempre con tu revisión."
+      forbidden:
+        page_title: "Sin permiso · Nutriforma"
+        title: "No tienes permiso para esto"
+        body: "Tu rol en esta organización no permite esta acción. Si la necesitas, pídesela al propietario."
+        back: "Volver al inicio"
     shared:
       status:
         published: "Publicado"

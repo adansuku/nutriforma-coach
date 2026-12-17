@@ -1,0 +1,45 @@
+<%# The coach's active organization (NUTRI-073), with the switcher when they
+    belong to more than one. variant :rail → inline from 1024 px, an avatar
+    with a popover between 768 and 1023 px; variant :menu → mobile menu. %>
+<% several = coach_memberships.size > 1
+   org_name = current_organization.name %>
+<% if variant == :menu %>
+  <div class="px-3 pb-3 mb-2 border-b" style="border-color: var(--color-border)">
+    <div class="text-[12px] font-bold uppercase tracking-wide mb-1.5" style="color: var(--color-ink-muted)"><%= t("backoffice.panel.nav.organization") %></div>
+    <% if several %>
+      <%= render "layouts/backoffice/org_switcher", field_id: "panel-organization-menu" %>
+    <% else %>
+      <div class="font-semibold text-[15px] truncate"><%= org_name %></div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="hidden lg:block px-3 mb-3 min-w-0">
+    <div class="text-[12px] font-bold uppercase tracking-wide mb-1.5" style="color: var(--color-ink-muted)"><%= t("backoffice.panel.nav.organization") %></div>
+    <% if several %>
+      <%= render "layouts/backoffice/org_switcher", field_id: "panel-organization-rail" %>
+    <% else %>
+      <div class="font-semibold text-[14.5px] truncate" title="<%= org_name %>"><%= org_name %></div>
+    <% end %>
+  </div>
+
+  <%= tag.div class: "lg:hidden relative mb-1", data: (several ? { controller: "menu" } : {}) do %>
+    <% if several %>
+      <button type="button" data-menu-target="button" data-action="menu#toggle"
+              aria-expanded="false" aria-controls="panel-organization-popover"
+              title="<%= t("backoffice.panel.nav.switch_organization_named", organization: org_name) %>"
+              aria-label="<%= t("backoffice.panel.nav.switch_organization_named", organization: org_name) %>"
+              class="nav-link w-11 h-11 rounded-[13px] grid place-items-center text-[13px] font-extrabold cursor-pointer border-0"
+              style="background: var(--color-surface); color: var(--color-ink)"><%= nav_initials(org_name) %></button>
+      <div id="panel-organization-popover" data-menu-target="panel" hidden
+           class="menu-panel absolute left-full top-0 ml-2 z-40 w-64 p-4 rounded-2xl shadow-[0_12px_32px_-12px_rgba(18,26,22,0.25)]"
+           style="background: var(--color-background); border: 1px solid var(--color-border)">
+        <div class="text-[12px] font-bold uppercase tracking-wide mb-1.5" style="color: var(--color-ink-muted)"><%= t("backoffice.panel.nav.organization") %></div>
+        <%= render "layouts/backoffice/org_switcher", field_id: "panel-organization-popover-select" %>
+      </div>
+    <% else %>
+      <span title="<%= org_name %>" aria-label="<%= org_name %>" role="img"
+            class="w-11 h-11 rounded-[13px] grid place-items-center text-[13px] font-extrabold"
+            style="background: var(--color-surface); color: var(--color-ink)"><%= nav_initials(org_name) %></span>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,27 @@
+<%# One nav entry. variant :rail → label from 1024 px, icon only below (title +
+    aria-label carry the name); variant :menu → mobile menu, always labelled. %>
+<% rail = variant == :rail
+   name = item[:coming_soon] ? t("backoffice.panel.nav.coming_soon_label", section: item[:label]) : item[:label]
+   active_style = "background: var(--color-green-soft); color: var(--color-green-text)"
+   idle_style = "color: var(--color-ink-muted)" %>
+<%= link_to item[:path],
+      class: ["nav-link relative flex items-center gap-2.5 px-3 py-2.5 rounded-full font-semibold text-[14.5px] whitespace-nowrap",
+              ("justify-center lg:justify-start" if rail),
+              ("hover:bg-[var(--color-surface)]" unless item[:active])],
+      title: (name if rail), "aria-label": (name if rail),
+      "aria-current": (item[:active] ? "page" : nil),
+      style: item[:active] ? active_style : idle_style do %>
+  <%= nav_icon(item[:key]) %>
+  <span class="<%= 'hidden lg:inline' if rail %>"><%= item[:label] %></span>
+  <% if item[:coming_soon] %>
+    <span class="<%= rail ? 'hidden lg:inline-block' : 'inline-block' %> ml-auto shrink-0 text-[10.5px] font-semibold leading-none px-1.5 py-[4px] rounded-full"
+          style="background: var(--color-surface); color: var(--color-ink-muted)"><%= t("backoffice.panel.nav.coming_soon_tag") %></span>
+  <% end %>
+  <% if item[:badge].positive? %>
+    <span class="<%= rail ? 'hidden lg:grid' : 'grid' %> ml-auto min-w-5 h-5 px-1.5 rounded-full place-items-center text-[12px] font-bold tabular-nums"
+          style="background: var(--color-draft-bg); color: var(--color-draft-text)"><%= item[:badge] %></span>
+    <% if rail %>
+      <span class="lg:hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full" style="background: var(--color-draft-text)" aria-hidden="true"></span>
+    <% end %>
+  <% end %>
+<% end %>
