@@ -93,6 +93,19 @@ RSpec.describe "Library queries" do
       expect(names(described_class, fat_min: 12, fat_max: 12)).to eq(%w[Granola])
       expect(names(described_class, kcal_min: "abc").size).to eq(3)
     end
+
+    # NUTRI-052: franja filter; an untagged recipe fits any slot.
+    it "filters by meal type: tagged with it or with no meal tag at all; an unknown one matches nothing" do
+      create(:recipe, name: "Porridge", tags: %w[breakfast vegan], organization: organization)
+      create(:recipe, name: "Stew", tags: %w[lunch dinner])
+      create(:recipe, name: "Untagged", tags: nil)
+
+      expect(names(described_class, meal_type: "breakfast")).to eq(%w[Granola Porridge Rice Tortilla Untagged])
+      expect(names(described_class, meal_type: "dinner")).to eq(%w[Granola Rice Stew Tortilla Untagged])
+      expect(names(described_class, meal_type: "dinner", tags: "vegetarian")).to eq(%w[Granola Tortilla])
+      expect(names(described_class, meal_type: "brunch")).to be_empty
+      expect(names(described_class, meal_type: "").size).to eq(6)
+    end
   end
 
   describe Library::FoodsQuery do

@@ -10,6 +10,9 @@ module Blocks
   #     original is untouched.
   #   - in_place: locks the block, checks `expected_version`, updates the
   #     servings of its rows and increments `version`.
+  #   Either way the result's `target` (NUTRI-052) gets kcal = target_kcal
+  #   and its macro targets scaled by the same ratio
+  #   (Nutrition::BlockTarget.scale).
   #
   # Errors (ActiveRecord::RecordInvalid on the block → 422): a week or a
   # training block (`kind` not_supported: a week's days are shared), a
@@ -43,7 +46,7 @@ module Blocks
 
     def scaled_copy
       copy = DuplicateBlock.call(@block, user: @user, recipe_servings: scaled_servings)
-      copy.update!(name: scaled_name)
+      copy.update!(name: scaled_name, target: scaled_target)
       copy
     end
 
@@ -52,7 +55,7 @@ module Blocks
       ExpectedVersion.check!(@block, @expected_version)
       servings = scaled_servings
       @block.block_recipes.reset.each { |row| row.update!(servings: servings.fetch(row.id)) }
-      @block.update!(version: @block.version + 1)
+      @block.update!(version: @block.version + 1, target: scaled_target)
       @block
     end
 
@@ -65,6 +68,10 @@ module Blocks
       rows.map(&:id).zip(values).to_h
     rescue Nutrition::ScaleServings::NoKcal
       fail_with(:recipes, :no_kcal)
+    end
+
+    def scaled_target
+      Nutrition::BlockTarget.scale(@block.target, @target)
     end
 
     # Keeps the kcal suffix whole within the name's 120 characters.

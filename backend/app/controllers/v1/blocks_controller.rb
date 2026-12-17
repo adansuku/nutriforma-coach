@@ -24,8 +24,8 @@ module V1
     RECIPE_FIELDS = %i[recipe_id servings meal_type time notes].freeze
     SLOT_FIELDS = %i[child_block_id day_offset].freeze
     # Accept flat bodies as well as `{ "block": { ... } }`.
-    wrap_parameters :block, include: %i[kind name description sport session_type tags status exercises recipes slots
-                                        version session_id nutrition_plan_id day target_kcal in_place]
+    wrap_parameters :block, include: %i[kind name description sport session_type tags status target exercises recipes
+                                        slots version session_id nutrition_plan_id day target_kcal in_place]
 
     rescue_from Blocks::StaleVersion, with: :stale_version
 
@@ -46,14 +46,15 @@ module V1
 
     def create
       authorize context(nil, status: block_params[:status])
-      render_block(Blocks::SaveBlock.create(organization: organization, user: current_user, attributes: block_params,
-                                            **items),
+      render_block(Blocks::SaveBlock.create(organization: organization, user: current_user,
+                                            attributes: block_attributes, **items),
                    status: :created)
     end
 
     def update
       authorize context(block, status: block_params[:status])
-      render_block(Blocks::SaveBlock.update(block, attributes: block_params, expected_version: body[:version], **items))
+      render_block(Blocks::SaveBlock.update(block, attributes: block_attributes, expected_version: body[:version],
+                                                   **items))
     end
 
     def destroy
@@ -123,6 +124,17 @@ module V1
 
     def block_params
       @block_params ||= body.permit(*PERMITTED)
+    end
+
+    # `target` (NUTRI-052) goes as sent, whatever its shape: permitting it
+    # would silently drop unknown keys, nested values or a null (which
+    # clears it), and the model validates it whole (422).
+    def block_attributes
+      attributes = block_params.to_h
+      return attributes unless body.key?(:target)
+
+      target = body[:target]
+      attributes.merge(target: target.is_a?(ActionController::Parameters) ? target.to_unsafe_h : target)
     end
 
     # Anything that isn't an object counts as an empty body.

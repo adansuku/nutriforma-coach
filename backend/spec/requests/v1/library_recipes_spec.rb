@@ -275,5 +275,19 @@ RSpec.describe "V1::LibraryRecipes", type: :request do
       get path, params: { favorites: "true" }, headers: auth_header_for(owner)
       expect(response.parsed_body).to be_empty
     end
+
+    # NUTRI-052: franja filter.
+    it "filters by meal type, keeping recipes without any meal tag" do
+      create(:recipe, name: "Porridge", tags: %w[breakfast])
+      create(:recipe, name: "Stew", tags: %w[lunch], organization: organization)
+      create(:recipe, name: "Salad", tags: %w[vegan])
+
+      get path, params: { meal_type: "lunch" }, headers: auth_header_for(coach)
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.map { |r| r["name"] }).to eq(%w[Salad Stew])
+
+      get path, params: { meal_type: "elevenses" }, headers: auth_header_for(coach)
+      expect(response.parsed_body).to be_empty
+    end
   end
 end

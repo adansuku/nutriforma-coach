@@ -196,7 +196,7 @@ Catálogo de recetas. **Se compone de `FOOD`s** (ver decisión 1). El generador 
 | fat | float | g, caché |
 | fiber_g | float | g/ración — habilita métricas de microbiota |
 | plant_species | jsonb/array | vegetales distintos que aporta (contador de diversidad) |
-| tags | string[] | vegetarian / gluten_free / lactose_free / fermented / high_fiber / prebiotic / polyphenols / plant_diversity / … (derivadas de alimentos + curación) |
+| tags | string[] | vegetarian / gluten_free / lactose_free / fermented / high_fiber / prebiotic / polyphenols / plant_diversity / … (derivadas de alimentos + curación). Franja (NUTRI-052): `breakfast` / `lunch` / `dinner` / `snack` (`Recipe::MEAL_TAGS`); una receta sin ninguna encaja en cualquier franja |
 | image_url | string | imagen del plato (generada por IA con plantilla de marca; ver §Imágenes) |
 | status | string | draft / published (el generador solo usa `published`) |
 | ai_origin | jsonb | null si es manual; metadatos si la generó/enriqueció IA |
@@ -531,6 +531,7 @@ Bloque reutilizable de una organización: una plantilla de sesión, semana o pro
 | copied_from_id | uuid | null, **sin FK**: el original de un duplicado puede borrarse |
 | source_session_id | uuid | null, **sin FK**: la sesión del plan de origen puede borrarse o regenerarse |
 | version | integer | not null, default 1. Sube en 1 con cada edición; la API lo usa como bloqueo optimista opcional (409) |
+| target | jsonb | null (NUTRI-052). Objetivo nutricional de una comida, un día o una semana de nutrición: `{ "kcal": 2400, "protein": 150.0, "carbs": 250.0, "fat": 70.0 }`, cada clave opcional (kcal entero de 100 a 10 000; gramos de 0 a 1 000 con un decimal). En una semana es por día. Solo en los tipos de dieta (en uno de entrenamiento es un error); se normaliza y valida en el modelo (`Nutrition::BlockTarget`). Escalar el bloque fija `kcal` al objetivo y escala los macros |
 | created_at / updated_at | timestamptz | |
 
 Índices: `[organization_id, kind]`, GIN `[tags]`, `[created_by_id]`.

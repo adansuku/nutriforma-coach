@@ -16,6 +16,9 @@ module Nutrition
   #   week(days) → a week from its days' BlockTotals: summed totals, the
   #                daily average over the days present (nil with none),
   #                days_count and complete
+  #   row(...)   → the input row of a recipe responding to the KEYS: the one
+  #                mapping shared by saved rows (Blocks::NutritionQuery) and
+  #                editor drafts (Blocks::DraftNutrition, NUTRI-052)
   class BlockTotals
     KEYS = %i[kcal protein carbs fat fiber_g].freeze
     ZERO = KEYS.index_with { 0.0 }.freeze
@@ -26,6 +29,11 @@ module Nutrition
 
     def self.add(sums)
       sums.reduce(ZERO) { |total, part| total.merge(part) { |_key, a, b| a + b } }
+    end
+
+    def self.row(id:, servings:, meal_type:, time:, recipe:)
+      { id: id, servings: servings, meal_type: meal_type, time: time,
+        macros: KEYS.index_with { |key| recipe.public_send(key) } }
     end
 
     def self.week(days)

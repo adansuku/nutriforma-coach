@@ -7,7 +7,8 @@
 #     blocks (BlockSlot).
 # Writes go through Blocks::SaveBlock; authorization reuses
 # LibraryItemPolicy, which is why a block answers `global?` (never) and
-# `published?`. See docs/02-datos/esquema-bd.md → BLOCK.
+# `published?`. A nutrition block may carry a `target` (NUTRI-052).
+# See docs/02-datos/esquema-bd.md → BLOCK.
 class Block < ApplicationRecord
   include SportReference
 
@@ -38,6 +39,8 @@ class Block < ApplicationRecord
                    foreign_key: :parent_block_id, inverse_of: :parent_block, dependent: :destroy
 
   normalizes :tags, with: ->(tags) { Array(tags).map { |tag| tag.to_s.strip }.compact_blank.uniq }, apply_to_nil: true
+  # Nutrition target of a meal/day/week (NUTRI-052): see Nutrition::BlockTarget.
+  normalizes :target, with: ->(target) { Nutrition::BlockTarget.normalize(target) }
 
   validates :name, presence: true, length: { maximum: MAX_NAME_LENGTH }
   validates :description, length: { maximum: 2000 }
@@ -52,6 +55,7 @@ class Block < ApplicationRecord
            if: lambda {
              session_type.present? && !nutrition? && (will_save_change_to_session_type? || will_save_change_to_sport?)
            }
+  validate :target_must_be_valid, unless: -> { target.nil? }
 
   # i18n display name of a kind ("semana de entrenamiento").
   def self.kind_name(kind)
@@ -96,6 +100,12 @@ class Block < ApplicationRecord
   def tags_within_limits
     errors.add(:tags, :too_many, count: MAX_TAGS) if tags.size > MAX_TAGS
     errors.add(:tags, :too_long, count: MAX_TAG_LENGTH) if tags.any? { |tag| tag.length > MAX_TAG_LENGTH }
+  end
+
+  def target_must_be_valid
+    return errors.add(:target, :not_supported) unless nutrition?
+
+    Nutrition::BlockTarget.errors(target).each { |error, options| errors.add(:target, error, **options) }
   end
 
   def session_type_only_for_training

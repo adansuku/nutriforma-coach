@@ -52,4 +52,31 @@ RSpec.describe Block, type: :model do
       expect { Recipe.where(id: recipe.id).delete_all }.to raise_error(ActiveRecord::InvalidForeignKey)
     end
   end
+
+  # NUTRI-052
+  describe "target" do
+    it "normalizes the target of a nutrition block and stores it" do
+      block = create(:block, :nutrition_day, organization: organization, target: { kcal: "2400", protein: "150", fat: "" })
+
+      expect(block.reload.target).to eq("kcal" => 2400, "protein" => 150.0)
+      block.update!(target: { kcal: "" })
+      expect(block.reload.target).to be_nil
+    end
+
+    it "validates the target with localized messages" do
+      block = build(:block, :meal, organization: organization, target: { kcal: 50, sugar: 1 })
+
+      expect(block).not_to be_valid
+      expect(block.errors.details[:target].pluck(:error)).to eq(%i[unknown_keys kcal_out_of_range])
+      expect(block.errors.full_messages.join).not_to match(/translation missing/i)
+    end
+
+    it "is not supported on training blocks" do
+      block = build(:block, organization: organization, target: { kcal: 2000 })
+
+      expect(block).not_to be_valid
+      expect(block.errors.details[:target]).to eq([ { error: :not_supported } ])
+      expect(build(:block, organization: organization, target: nil)).to be_valid
+    end
+  end
 end

@@ -2,13 +2,13 @@
 
 # A block of an organization (NUTRI-046/047). `summary` for lists and nested
 # children, with `nutrition` (Blocks::NutritionQuery summary; null for the
-# training kinds); `detail` adds the length in days and the session's
+# training kinds) and `target` (NUTRI-052; null without one); `detail` adds the length in days and the session's
 # exercises, the meal/day's recipes and meals, or the composite's slots;
 # `schedule` is the expanded calendar of Blocks::Schedule. Counts, nutrition
 # and recipe rows come precomputed, so nothing here queries.
 # See docs/03-api/contrato-api.md §12.
 class BlockSerializer
-  SUMMARY_FIELDS = %i[id kind name description sport session_type tags status source organization_id
+  SUMMARY_FIELDS = %i[id kind name description sport session_type tags status target source organization_id
                       created_by_id copied_from_id source_session_id version].freeze
   EXERCISE_ROW_FIELDS = %i[id position sets reps duration_seconds distance_m intensity rest_seconds rounds notes
                            metrics].freeze
