@@ -5,9 +5,40 @@ es:
       exited: "Has salido del panel de %{organization}."
       organization_gone: "La organización que tenías abierta en modo soporte ya no existe."
       account_role: "Staff de Nutriforma"
+      # The bar on top of every panel screen while in support mode
+      bar:
+        label: "Modo soporte"
+        viewing_html: "Estás viendo el panel de %{organization} como staff"
+        viewing_short_html: "Staff · %{organization}"
+        exit: "Salir"
+        exit_label: "Salir del panel de %{organization}"
       invite_client:
         coach_label: "Entrenador"
         coach_hint: "Como staff no puedes ser el entrenador: el cliente queda con quien elijas."
     organizations:
+      table:
+        actions: "Acciones"
       show:
         invited_by_staff: "Staff de Nutriforma"
+      # Opening the panel and the staff activity on the organization's page
+      support:
+        open_panel: "Abrir panel"
+        open_panel_named: "Abrir el panel de %{organization}"
+        open_panel_hint: "Entras con los permisos de su propietario. Todo lo que hagas queda registrado."
+        activity_title: "Actividad del staff"
+        activity_subtitle: "Hasta %{count} movimientos recientes en modo soporte"
+        activity_empty: "Nadie del staff ha abierto todavía este panel."
+        actions:
+          enter: "Entra"
+          exit: "Sale"
+          create: "Crea"
+          update: "Edita"
+          destroy: "Borra"
+        resources:
+          block: "Bloque"
+          exercise: "Ejercicio"
+          recipe: "Receta"
+          coach_client: "Cliente"
+          membership: "Miembro"
+          invitation: "Invitación"
+          organization: "Organización"

@@ -194,6 +194,62 @@ RSpec.describe "Staff support mode in the coach panel", type: :request do
     end
   end
 
+  describe "support bar" do
+    def support_bar
+      page.at_css("#support-bar[role=region]")
+    end
+
+    it "sits on top of every panel screen with the organization and the exit button" do
+      enter_support
+
+      [
+        "/admin/panel", "/admin/panel/clients", "/admin/panel/clients/new", "/admin/panel/clients/#{link.id}",
+        "/admin/panel/settings", "/admin/panel/library/exercises", "/admin/panel/library/exercises/new",
+        "/admin/panel/library/recipes", "/admin/panel/library/recipes/#{recipe.id}/edit", "/admin/panel/blocks",
+        "/admin/panel/blocks/new", "/admin/panel/blocks/#{block.id}/edit", "/admin/panel/calendar"
+      ].each do |path|
+        get path
+
+        expect(support_bar).to be_present, "expected the support bar on GET #{path}"
+        expect(page.at_css("body")["class"]).to include("support-mode")
+        expect(support_bar.css("strong").map(&:text)).to all(eq("Estudio Vidal"))
+        exit_form = support_bar.at_css("form[action='/admin/panel/support']")
+        expect(exit_form.at_css("input[name=_method][value=delete]")).to be_present
+        expect(exit_form.at_css("button").text).to include(I18n.t("backoffice.support.bar.exit"))
+      end
+    end
+
+    it "says whose panel it is" do
+      enter_support
+
+      get "/admin/panel"
+
+      expect(support_bar["aria-label"]).to eq(I18n.t("backoffice.support.bar.label"))
+      expect(support_bar.text.squish).to include("Estás viendo el panel de Estudio Vidal como staff")
+    end
+
+    it "is not there for a coach" do
+      sign_in_coach(coach)
+
+      get "/admin/panel"
+
+      expect(response).to have_http_status(:ok)
+      expect(support_bar).to be_nil
+      expect(page.at_css("body")["class"].to_s).not_to include("support-mode")
+    end
+
+    it "is not there on staff screens, even with support mode open" do
+      enter_support
+
+      [ "/admin", "/admin/organizations", "/admin/organizations/#{organization.id}" ].each do |path|
+        get path
+
+        expect(response).to have_http_status(:ok)
+        expect(support_bar).to be_nil, "expected no support bar on GET #{path}"
+      end
+    end
+  end
+
   describe "owner powers, each write audited" do
     before { enter_support }
 

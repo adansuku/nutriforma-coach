@@ -1,7 +1,7 @@
 <%# Below 768 px: top bar with the brand and a menu button; the menu panel
     drops down under it (Stimulus `menu`: aria-expanded, Escape and
     navigation close it). %>
-<div class="md:hidden sticky top-0 z-30" data-controller="menu">
+<div class="md:hidden sticky shell-sticky-top z-30" data-controller="menu">
   <div class="flex items-center justify-between gap-3 px-4 h-14 border-b"
        style="background: var(--color-background); border-color: var(--color-border)">
     <%= link_to (backoffice_area == :coach ? backoffice_panel_root_path : backoffice_dashboard_path),
@@ -23,7 +23,7 @@
   </div>
 
   <nav id="backoffice-menu" data-menu-target="panel" hidden aria-label="<%= t("backoffice.rail.nav_label") %>"
-       class="menu-panel absolute inset-x-0 top-14 max-h-[calc(100dvh-3.5rem)] overflow-y-auto px-3 py-4 border-b flex flex-col gap-1
+       class="menu-panel shell-menu-panel absolute inset-x-0 top-14 overflow-y-auto px-3 py-4 border-b flex flex-col gap-1
               shadow-[0_16px_32px_-16px_rgba(18,26,22,0.25)]"
        style="background: var(--color-background); border-color: var(--color-border)">
     <% if backoffice_area == :staff %>

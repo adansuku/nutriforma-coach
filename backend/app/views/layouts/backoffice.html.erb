@@ -9,7 +9,11 @@
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
-  <body data-backoffice-area="<%= backoffice_area %>">
+  <%# Staff support mode (NUTRI-075) only exists in the coach panel; staff
+      screens share this layout without it. %>
+  <% support = respond_to?(:support_mode?) && support_mode? %>
+  <body data-backoffice-area="<%= backoffice_area %>" class="<%= "support-mode" if support %>">
+    <%= render "layouts/backoffice/support_bar" if support %>
     <%# One shell for staff and coaches (NUTRI-073); the nav depends on backoffice_area.
         ≥1024 px sidebar with labels · 768–1023 px icons only · <768 px top bar + menu. %>
     <div class="md:grid md:grid-cols-[76px_minmax(0,1fr)] lg:grid-cols-[232px_minmax(0,1fr)] min-h-screen">
