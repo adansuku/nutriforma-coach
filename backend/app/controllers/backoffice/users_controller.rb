@@ -11,6 +11,7 @@ module Backoffice
 
     def show
       @profile = @user.profile
+      @coach_link = @user.active_coach_link
       @recent_checkins = @user.checkins.order(week: :desc).limit(5)
       @memberships = @user.memberships.includes(:organization).order(:created_at)
     end

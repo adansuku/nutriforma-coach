@@ -11,13 +11,13 @@
     style="border-color: var(--color-border)">
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
     <div class="flex items-center gap-3 min-w-0 flex-1">
-      <span class="w-10 h-10 rounded-full grid place-items-center text-[15px] font-bold shrink-0"
-            style="background: var(--color-surface); color: var(--color-ink)" aria-hidden="true"><%= name.first.upcase %></span>
+      <span class="w-10 h-10 rounded-full grid place-items-center text-[13.5px] font-extrabold shrink-0"
+            style="background: var(--color-surface); color: var(--color-ink)" aria-hidden="true"><%= nav_initials(user.name.presence || user.email) %></span>
       <div class="min-w-0">
         <p class="text-[15px] font-semibold [overflow-wrap:anywhere]"><%= me ? t("backoffice.panel.settings.member_you", name: name) : name %></p>
         <p class="text-[13.5px] [overflow-wrap:anywhere]" style="color: var(--color-ink-muted)"><%= user.email %></p>
         <p class="text-[12.5px] mt-0.5" style="color: var(--color-ink-muted)">
-          <%= t("backoffice.panel.settings.joined", date: l(membership.created_at.to_date, format: :long)) %>
+          <%= t("backoffice.panel.settings.joined", date: backoffice_date(membership.created_at)) %>
         </p>
       </div>
     </div>

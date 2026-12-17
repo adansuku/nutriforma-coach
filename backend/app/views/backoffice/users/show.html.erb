@@ -1,17 +1,45 @@
-<% content_for :title, "#{@user.name} · Nutriforma" %>
+<% content_for :title, @user.name.presence || t("backoffice.users.unnamed") %>
 
 <%= render "backoffice/shared/flash" %>
 
 <header class="mb-7">
   <%= link_to t("backoffice.users.back"), backoffice_users_path, class: "text-[13px] font-semibold", style: "color: var(--color-ink-muted)" %>
-  <div class="flex items-center gap-3 mt-2">
-    <h1 class="text-[36px] font-extrabold tracking-tight"><%= @user.name.presence || t("backoffice.users.unnamed") %></h1>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2">
+    <h1 class="basis-full sm:basis-auto min-w-0 text-[30px] sm:text-[36px] font-extrabold tracking-tight [overflow-wrap:anywhere]"><%= @user.name.presence || t("backoffice.users.unnamed") %></h1>
     <%= render "backoffice/shared/subscription_badge", subscription: @user.subscription %>
     <span class="sr-only"><%= t("backoffice.users.show.account_role") %>:</span>
     <%= render "backoffice/shared/role_badge", role: @user.role, scope: "users" %>
   </div>
-  <p class="text-[14px] mt-1" style="color: var(--color-ink-muted)"><%= @user.email %></p>
+  <p class="text-[14px] mt-1 [overflow-wrap:anywhere]" style="color: var(--color-ink-muted)"><%= @user.email %></p>
 </header>
+
+<!-- Coach link: the client relationship (NUTRI-044), what support needs first -->
+<section class="bg-white rounded-[22px] p-6 mb-5 max-w-4xl" style="border: 1px solid var(--color-border)"
+         aria-labelledby="coach-link-title">
+  <h2 id="coach-link-title" class="text-[15px] font-bold mb-4"><%= t("backoffice.users.show.coach.title") %></h2>
+  <% if @coach_link %>
+    <dl class="grid sm:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)] gap-4 text-[14px] [overflow-wrap:anywhere]">
+      <div>
+        <dt style="color: var(--color-ink-muted)"><%= t("backoffice.users.show.coach.organization") %></dt>
+        <dd class="font-semibold mt-0.5"><%= link_to @coach_link.organization.name, backoffice_organization_path(@coach_link.organization), class: "underline underline-offset-2" %></dd>
+      </div>
+      <div>
+        <dt style="color: var(--color-ink-muted)"><%= t("backoffice.users.show.coach.coach") %></dt>
+        <dd class="font-semibold mt-0.5"><%= link_to @coach_link.coach.name.presence || @coach_link.coach.email, backoffice_user_path(@coach_link.coach), class: "hover:underline" %></dd>
+      </div>
+      <div>
+        <dt style="color: var(--color-ink-muted)"><%= t("backoffice.users.show.coach.status") %></dt>
+        <dd class="font-semibold mt-0.5"><%= t("backoffice.panel.common.status.#{@coach_link.status}") %></dd>
+      </div>
+      <div>
+        <dt style="color: var(--color-ink-muted)"><%= t("backoffice.users.show.coach.since") %></dt>
+        <dd class="font-semibold mt-0.5"><%= backoffice_date(@coach_link.accepted_at || @coach_link.created_at) %></dd>
+      </div>
+    </dl>
+  <% else %>
+    <p style="color: var(--color-ink-muted)"><%= t("backoffice.users.show.coach.empty") %></p>
+  <% end %>
+</section>
 
 <div class="grid md:grid-cols-2 gap-5 max-w-4xl">
   <!-- Subscription control -->
@@ -75,26 +103,26 @@
 <div class="bg-white rounded-[22px] p-6 mt-5 max-w-4xl" style="border: 1px solid var(--color-border)">
   <h2 class="text-[15px] font-bold mb-4"><%= t("backoffice.users.show.recent_checkins_title") %></h2>
   <% if @recent_checkins.any? %>
-    <table class="w-full text-[14px]">
+    <div class="overflow-x-auto"><table class="w-full text-[14px] whitespace-nowrap">
       <thead><tr style="color: var(--color-ink-muted)" class="text-left text-[12px] font-bold uppercase">
-        <th class="py-2"><%= t("backoffice.users.show.week") %></th>
-        <th class="py-2"><%= t("backoffice.users.show.weight") %></th>
-        <th class="py-2"><%= t("backoffice.users.show.energy") %></th>
-        <th class="py-2"><%= t("backoffice.users.show.hunger") %></th>
-        <th class="py-2"><%= t("backoffice.users.show.adherence") %></th>
+        <th class="py-2 pr-4 last:pr-0"><%= t("backoffice.users.show.week") %></th>
+        <th class="py-2 pr-4 last:pr-0"><%= t("backoffice.users.show.weight") %></th>
+        <th class="py-2 pr-4 last:pr-0"><%= t("backoffice.users.show.energy") %></th>
+        <th class="py-2 pr-4 last:pr-0"><%= t("backoffice.users.show.hunger") %></th>
+        <th class="py-2 pr-4 last:pr-0"><%= t("backoffice.users.show.adherence") %></th>
       </tr></thead>
       <tbody>
         <% @recent_checkins.each do |c| %>
           <tr class="border-t" style="border-color: var(--color-border)">
-            <td class="py-2.5 font-semibold"><%= t("backoffice.users.show.week_number", week: c.week) %></td>
-            <td class="py-2.5 tabular-nums"><%= c.weight %> kg</td>
-            <td class="py-2.5 tabular-nums"><%= c.energy %>/5</td>
-            <td class="py-2.5 tabular-nums"><%= c.hunger %>/5</td>
-            <td class="py-2.5 tabular-nums"><%= c.adherence %>/5</td>
+            <td class="py-2.5 pr-4 last:pr-0 font-semibold"><%= t("backoffice.users.show.week_number", week: c.week) %></td>
+            <td class="py-2.5 pr-4 last:pr-0 tabular-nums"><%= backoffice_weight(c.weight) %></td>
+            <td class="py-2.5 pr-4 last:pr-0 tabular-nums"><%= c.energy %>/5</td>
+            <td class="py-2.5 pr-4 last:pr-0 tabular-nums"><%= c.hunger %>/5</td>
+            <td class="py-2.5 pr-4 last:pr-0 tabular-nums"><%= c.adherence %>/5</td>
           </tr>
         <% end %>
       </tbody>
-    </table>
+    </table></div>
   <% else %>
     <p style="color: var(--color-ink-muted)"><%= t("backoffice.users.show.checkins_empty") %></p>
   <% end %>

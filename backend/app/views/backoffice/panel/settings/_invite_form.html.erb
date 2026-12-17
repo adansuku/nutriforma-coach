@@ -1,6 +1,8 @@
 <%# Invite a member as coach or assistant, owner only (locals: invitation —
     a new one or the one the service refused, with its errors — and created,
-    the invitation just made, whose link is highlighted to be shared). %>
+    the invitation just made, whose link is highlighted to be shared). A
+    refused invite reloads the page: `autofocus` (no JavaScript) and
+    reveal-error (Turbo) scroll to the message and focus it. %>
 <% field = "w-full px-4 py-3 rounded-2xl text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)]"
    input_style = "background: var(--color-surface); color: var(--color-ink)"
    error = invitation.errors.full_messages.to_sentence.presence %>
@@ -38,7 +40,7 @@
       </div>
     </fieldset>
     <% if error %>
-      <p id="invite-error" role="alert" class="px-3 py-2 rounded-xl text-[13.5px] font-semibold"
+      <p id="invite-error" role="alert" tabindex="-1" autofocus data-controller="reveal-error" class="outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-draft-text)] px-3 py-2 rounded-xl text-[13.5px] font-semibold"
          style="background: var(--color-draft-bg); color: var(--color-draft-text)"><%= error %></p>
     <% end %>
     <%= f.submit t("backoffice.panel.settings.invite_submit"), class: "btn-primary" %>

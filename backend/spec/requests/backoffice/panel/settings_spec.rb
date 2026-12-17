@@ -83,4 +83,29 @@ RSpec.describe "Coach panel settings", type: :request do
       end
     end
   end
+
+  # NUTRI-104: same two initials as the rest of the panel, and a refused
+  # invite whose message is brought into view.
+  describe "polish" do
+    before { sign_in_coach(owner) }
+
+    it "draws member and organization avatars with two initials" do
+      get "/admin/panel/settings"
+
+      expect(page.at_css("##{ActionView::RecordIdentifier.dom_id(owner_membership)} span[aria-hidden]").text).to eq("OD")
+      expect(page.at_css("[aria-labelledby=settings-organization-title] span[aria-hidden]").text).to eq("CN")
+    end
+
+    it "focuses the error when the invited email is already a member" do
+      post "/admin/panel/invitations", params: { invitation: { email: owner.email, role: "coach" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      error = page.at_css("#invite-error")
+      expect(error.text).to be_present
+      expect(error["role"]).to eq("alert")
+      expect(error["tabindex"]).to eq("-1")
+      expect(error.key?("autofocus")).to be(true)
+      expect(error["data-controller"]).to eq("reveal-error")
+    end
+  end
 end

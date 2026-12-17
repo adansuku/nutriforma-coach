@@ -1,4 +1,4 @@
-<% content_for :title, "#{@organization.name} · Nutriforma" %>
+<% content_for :title, @organization.name %>
 
 <%= render "backoffice/shared/flash" %>
 
@@ -8,7 +8,7 @@
     <div class="min-w-0">
       <h1 class="text-[36px] font-extrabold tracking-tight break-words"><%= @organization.name %></h1>
       <p class="text-[14px] mt-1" style="color: var(--color-ink-muted)">
-        <%= t("backoffice.organizations.show.created_at", date: l(@organization.created_at.to_date, format: :long)) %>
+        <%= t("backoffice.organizations.show.created_at", date: backoffice_date(@organization.created_at)) %>
       </p>
     </div>
     <%# Support mode (NUTRI-075): the organization's coach panel with its owner's rights. %>
@@ -29,20 +29,20 @@
 <div class="bg-white rounded-[22px] p-6 max-w-4xl" style="border: 1px solid var(--color-border)">
   <h2 class="text-[15px] font-bold mb-4"><%= t("backoffice.organizations.show.members_title") %></h2>
   <% if @memberships.any? %>
-    <div class="overflow-x-auto"><table class="w-full text-[14px]">
+    <div class="overflow-x-auto"><table class="w-full text-[14px] whitespace-nowrap">
       <thead><tr style="color: var(--color-ink-muted)" class="text-left text-[12px] font-bold uppercase">
-        <th class="py-2"><%= t("backoffice.organizations.show.name") %></th>
-        <th class="py-2"><%= t("backoffice.organizations.show.email") %></th>
-        <th class="py-2"><%= t("backoffice.organizations.show.role") %></th>
+        <th class="py-2 pr-4 last:pr-0"><%= t("backoffice.organizations.show.name") %></th>
+        <th class="py-2 pr-4 last:pr-0"><%= t("backoffice.organizations.show.email") %></th>
+        <th class="py-2 pr-4 last:pr-0"><%= t("backoffice.organizations.show.role") %></th>
       </tr></thead>
       <tbody>
         <% @memberships.each do |membership| %>
           <tr class="border-t" style="border-color: var(--color-border)">
-            <td class="py-2.5 font-semibold">
+            <td class="py-2.5 pr-4 last:pr-0 font-semibold">
               <%= link_to membership.user.name.presence || t("backoffice.users.unnamed"), backoffice_user_path(membership.user), class: "hover:underline" %>
             </td>
-            <td class="py-2.5" style="color: var(--color-ink-muted)"><%= membership.user.email %></td>
-            <td class="py-2.5"><%= render "backoffice/shared/role_badge", role: membership.role, scope: "organizations" %></td>
+            <td class="py-2.5 pr-4 last:pr-0" style="color: var(--color-ink-muted)"><%= membership.user.email %></td>
+            <td class="py-2.5 pr-4 last:pr-0"><%= render "backoffice/shared/role_badge", role: membership.role, scope: "organizations" %></td>
           </tr>
         <% end %>
       </tbody>
@@ -56,20 +56,20 @@
 <div class="bg-white rounded-[22px] p-6 mt-5 max-w-4xl" style="border: 1px solid var(--color-border)">
   <h2 class="text-[15px] font-bold mb-4"><%= t("backoffice.organizations.show.invitations_title") %></h2>
   <% if @invitations.any? %>
-    <div class="overflow-x-auto"><table class="w-full text-[14px]">
+    <div class="overflow-x-auto"><table class="w-full text-[14px] whitespace-nowrap">
       <thead><tr style="color: var(--color-ink-muted)" class="text-left text-[12px] font-bold uppercase">
-        <th class="py-2"><%= t("backoffice.organizations.show.email") %></th>
-        <th class="py-2"><%= t("backoffice.organizations.show.role") %></th>
-        <th class="py-2"><%= t("backoffice.organizations.show.invited_by") %></th>
-        <th class="py-2"><%= t("backoffice.organizations.show.expires_at") %></th>
+        <th class="py-2 pr-4 last:pr-0"><%= t("backoffice.organizations.show.email") %></th>
+        <th class="py-2 pr-4 last:pr-0"><%= t("backoffice.organizations.show.role") %></th>
+        <th class="py-2 pr-4 last:pr-0"><%= t("backoffice.organizations.show.invited_by") %></th>
+        <th class="py-2 pr-4 last:pr-0"><%= t("backoffice.organizations.show.expires_at") %></th>
       </tr></thead>
       <tbody>
         <% @invitations.each do |invitation| %>
           <tr class="border-t" style="border-color: var(--color-border)">
-            <td class="py-2.5 font-semibold"><%= invitation.email %></td>
-            <td class="py-2.5"><%= render "backoffice/shared/role_badge", role: invitation.role, scope: "organizations" %></td>
-            <td class="py-2.5" style="color: var(--color-ink-muted)"><%= invitation.invited_by&.email || t("backoffice.organizations.show.invited_by_staff") %></td>
-            <td class="py-2.5 tabular-nums" style="color: var(--color-ink-muted)"><%= l(invitation.expires_at, format: :short) %></td>
+            <td class="py-2.5 pr-4 last:pr-0 font-semibold"><%= invitation.email %></td>
+            <td class="py-2.5 pr-4 last:pr-0"><%= render "backoffice/shared/role_badge", role: invitation.role, scope: "organizations" %></td>
+            <td class="py-2.5 pr-4 last:pr-0" style="color: var(--color-ink-muted)"><%= invitation.invited_by&.email || t("backoffice.organizations.show.invited_by_staff") %></td>
+            <td class="py-2.5 pr-4 last:pr-0 tabular-nums" style="color: var(--color-ink-muted)"><%= backoffice_date(invitation.expires_at) %></td>
           </tr>
         <% end %>
       </tbody>

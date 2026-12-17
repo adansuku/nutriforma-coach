@@ -459,7 +459,8 @@ es:
       # Valid app account without any organization membership (NUTRI-073)
       app_only_account: "Tu cuenta es de deportista: entra desde la app de Nutriforma."
     layout:
-      title: "Nutriforma · Panel"
+      title: "Panel · Nutriforma"
+      brand_suffix: " · Nutriforma"
     rail:
       home: "Inicio"
       recipes: "Recetas"
@@ -568,7 +569,9 @@ es:
           submit: "Crear invitación"
           submitting: "Creando…"
           error_title: "No pudimos crear la invitación:"
-          created: "Invitación creada. Todavía no enviamos emails: comparte el código o uno de los enlaces con tu cliente."
+          created:
+            one: "Invitación creada. Todavía no enviamos emails: comparte el código o el enlace con tu cliente."
+            other: "Invitación creada. Todavía no enviamos emails: comparte el código o uno de los enlaces con tu cliente."
         show:
           page_title: "%{name} · Nutriforma"
           back: "Volver a clientes"
@@ -627,10 +630,14 @@ es:
             range: "del %{from} al %{to}"
             kcal: "%{kcal} kcal al día"
           pending_title: "Invitación pendiente"
-          pending_body: "Comparte el código o uno de los enlaces. Cuando la acepte verás aquí su perfil y su progreso."
+          pending_body:
+            one: "Comparte el código o el enlace. Cuando la acepte verás aquí su perfil y su progreso."
+            other: "Comparte el código o uno de los enlaces. Cuando la acepte verás aquí su perfil y su progreso."
           pending_expired: "Esta invitación ha caducado. Revócala y crea una nueva desde Clientes."
           revoke: "Revocar invitación"
-          revoke_confirm: "¿Revocar esta invitación? El código y los enlaces dejarán de funcionar."
+          revoke_confirm:
+            one: "¿Revocar esta invitación? El código y el enlace dejarán de funcionar."
+            other: "¿Revocar esta invitación? El código y los enlaces dejarán de funcionar."
           revoked: "Invitación revocada: el código ya no funciona."
           archive: "Archivar cliente"
           archive_hint: "Archivar termina la relación con este cliente. Su historial se conserva."
@@ -777,6 +784,7 @@ es:
       save: "Guardar cambios"
       preview: "Vista previa"
       no_image: "Sin imagen"
+      kg: "%{value} kg"
       none: "—"
     # Labels of closed vocabularies stored as English keys (NUTRI-071).
     # Read through Backoffice::ValuesHelper#value_label.
@@ -1030,6 +1038,13 @@ es:
         hunger: "Hambre"
         adherence: "Adherencia"
         account_role: "Tipo de cuenta"
+        coach:
+          title: "Entrenador"
+          organization: "Organización"
+          coach: "Entrenador"
+          status: "Estado"
+          since: "Desde"
+          empty: "No es cliente activo de ningún entrenador."
         organizations_title: "Organizaciones"
         organizations_empty: "No pertenece a ninguna organización."
     organizations:

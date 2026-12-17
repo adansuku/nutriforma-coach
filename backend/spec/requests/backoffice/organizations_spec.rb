@@ -16,6 +16,15 @@ RSpec.describe "Backoffice organizations", type: :request do
   context "when signed in as staff" do
     before { sign_in create(:admin, role: "operator"), scope: :admin }
 
+    it "writes the invitation expiry as a long Spanish date (NUTRI-104)" do
+      create(:invitation, organization: organization, expires_at: Time.zone.local(2026, 12, 24, 0, 5))
+
+      get "/admin/organizations/#{organization.id}"
+
+      expect(response.body).to include("24 de diciembre de 2026")
+      expect(response.body).not_to include("24 de dic 00:05")
+    end
+
     describe "GET /admin/organizations" do
       it "lists organizations with member count and owner email" do
         create(:organization, name: "Estudio Sur")

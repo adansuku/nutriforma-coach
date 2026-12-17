@@ -14,7 +14,7 @@
               <p class="text-[15px] font-semibold [overflow-wrap:anywhere]"><%= invitation.email %></p>
               <p class="mt-1 flex flex-wrap items-center gap-2 text-[13px]" style="color: var(--color-ink-muted)">
                 <%= render "backoffice/shared/role_badge", role: invitation.role, scope: "organizations" %>
-                <span class="tabular-nums"><%= t("backoffice.panel.settings.invitation_expires", date: l(invitation.expires_at.to_date, format: :long)) %></span>
+                <span class="tabular-nums"><%= t("backoffice.panel.settings.invitation_expires", date: backoffice_date(invitation.expires_at)) %></span>
               </p>
             </div>
             <%= button_to t("backoffice.panel.settings.revoke"), backoffice_panel_invitation_path(invitation), method: :delete,

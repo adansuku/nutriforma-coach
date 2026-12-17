@@ -9,11 +9,11 @@
       <%= t("backoffice.organizations.subtitle") %>
     </p>
   </div>
-  <%= form_with url: backoffice_organizations_path, method: :get, class: "flex gap-2 items-center" do %>
+  <%= form_with url: backoffice_organizations_path, method: :get, class: "flex gap-2 items-center w-full sm:w-auto" do %>
     <label for="organizations-search" class="sr-only"><%= t("backoffice.organizations.search_label") %></label>
     <input id="organizations-search" type="search" name="q" value="<%= @term %>"
            placeholder="<%= t("backoffice.organizations.search_placeholder") %>"
-           class="w-64 px-4 py-2.5 rounded-full text-[14px] outline-none focus:ring-2 focus:ring-[var(--color-green)]"
+           class="flex-1 min-w-0 sm:flex-none sm:w-64 px-4 py-2.5 rounded-full text-[14px] outline-none focus:ring-2 focus:ring-[var(--color-green)]"
            style="background: var(--color-surface); color: var(--color-ink)">
     <button type="submit" class="btn-primary border-0"><%= t("backoffice.organizations.search_submit") %></button>
   <% end %>
@@ -39,7 +39,7 @@
             </td>
             <td class="px-3 py-3.5 tabular-nums"><%= organization.members_count %></td>
             <td class="px-3 py-3.5" style="color: var(--color-ink-muted)"><%= organization.owner_email.presence || t("backoffice.shared.none") %></td>
-            <td class="px-3 py-3.5 tabular-nums" style="color: var(--color-ink-muted)"><%= l(organization.created_at.to_date, format: :long) %></td>
+            <td class="px-3 py-3.5 tabular-nums" style="color: var(--color-ink-muted)"><%= backoffice_date(organization.created_at) %></td>
             <%# Support mode shortcut (NUTRI-075): its own cell, never inside the row's link. %>
             <td class="px-5 py-2.5 text-right">
               <%= button_to support_backoffice_organization_path(organization), method: :post, class: "support-row-open",
