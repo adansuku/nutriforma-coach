@@ -47,6 +47,11 @@ module Backend
     config.middleware.insert_before ActionDispatch::Executor, ActionDispatch::Cookies
     config.middleware.insert_after ActionDispatch::Cookies, ActionDispatch::Session::CookieStore, key: "_nutriforma_admin"
     config.middleware.insert_after ActionDispatch::Session::CookieStore, ActionDispatch::Flash
+    # HTML forms can only send GET/POST: Rails forms send PATCH/PUT/DELETE as a
+    # hidden `_method` field (sign out, reset password, catalog edits). api_only
+    # drops this middleware, so add it back. It only reads form-encoded POST
+    # bodies, so JSON API requests are unaffected.
+    config.middleware.insert_after ActionDispatch::Flash, Rack::MethodOverride
 
     # Background jobs vía Sidekiq (ver config/initializers/sidekiq.rb).
     config.active_job.queue_adapter = :sidekiq

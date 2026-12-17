@@ -1,0 +1,33 @@
+<% content_for :title, t("devise.passwords.edit.page_title") %>
+<% field = "w-full px-4 py-3 rounded-xl text-[15px] outline-none transition focus:ring-2 focus:ring-[var(--color-green)]"
+   input_style = "background: var(--color-surface); color: var(--color-ink)"
+   label = "text-[13px] font-semibold" %>
+
+<h1 class="text-[28px] leading-tight font-extrabold tracking-tight"><%= t("devise.passwords.edit.title") %></h1>
+<p class="mt-1.5 text-[15px]" style="color: var(--color-ink-muted)"><%= t("devise.passwords.edit.subtitle") %></p>
+
+<%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put, class: "mt-6 flex flex-col gap-4" }) do |f| %>
+  <%= render "admins/shared/error_messages", resource: resource %>
+  <%= f.hidden_field :reset_password_token %>
+
+  <div class="flex flex-col gap-1.5">
+    <%= f.label :password, t("devise.passwords.edit.new_password"), class: label %>
+    <%= f.password_field :password, autofocus: true, autocomplete: "new-password", required: true,
+          minlength: @minimum_password_length, class: field, style: input_style,
+          "aria-describedby": (@minimum_password_length ? "password-hint" : nil) %>
+    <% if @minimum_password_length %>
+      <span id="password-hint" class="text-[12.5px]" style="color: var(--color-ink-muted)">
+        <%= t("devise.passwords.edit.minimum_length", count: @minimum_password_length) %>
+      </span>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-1.5">
+    <%= f.label :password_confirmation, t("devise.passwords.edit.confirm_new_password"), class: label %>
+    <%= f.password_field :password_confirmation, autocomplete: "new-password", required: true, class: field, style: input_style %>
+  </div>
+
+  <%= f.submit t("devise.passwords.edit.submit"), class: "btn-primary w-full justify-center mt-1" %>
+<% end %>
+
+<%= render "admins/shared/links" %>

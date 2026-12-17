@@ -52,6 +52,13 @@ es:
     # Attribute names used in user-facing validation messages (full_messages),
     # so a 422 body never leaks the English column name.
     attributes:
+      # Admin sign-in and password screens (NUTRI-069)
+      admin:
+        email: "Email"
+        password: "Contraseña"
+        password_confirmation: "Confirmación de contraseña"
+        remember_me: "Recordarme"
+        reset_password_token: "El enlace para restablecer la contraseña"
       meal:
         recipe_id: "La receta"
         # Coach calendar (NUTRI-048)
@@ -395,6 +402,10 @@ es:
     viability:
       insufficient_time: "El plazo hasta tu fecha objetivo es más corto de lo recomendado para este tipo de prueba: te preparamos para terminarla, no para tu mejor marca. Si quieres buscar tu mejor rendimiento, valora mover la fecha o elegir una prueba intermedia."
   backoffice:
+    # Logged-out admin screens: layout of sign in / password reset (NUTRI-069)
+    auth:
+      brand: "Nutriforma"
+      footer: "Panel de Nutriforma para entrenadores, centros y equipo."
     layout:
       title: "Nutriforma · Panel"
     rail:

@@ -1,0 +1,20 @@
+<% content_for :title, t("devise.passwords.new.page_title") %>
+<% field = "w-full px-4 py-3 rounded-xl text-[15px] outline-none transition focus:ring-2 focus:ring-[var(--color-green)]"
+   input_style = "background: var(--color-surface); color: var(--color-ink)" %>
+
+<h1 class="text-[28px] leading-tight font-extrabold tracking-tight"><%= t("devise.passwords.new.title") %></h1>
+<p class="mt-1.5 text-[15px]" style="color: var(--color-ink-muted)"><%= t("devise.passwords.new.subtitle") %></p>
+
+<%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post, class: "mt-6 flex flex-col gap-4" }) do |f| %>
+  <%= render "admins/shared/error_messages", resource: resource %>
+
+  <div class="flex flex-col gap-1.5">
+    <%= f.label :email, class: "text-[13px] font-semibold" %>
+    <%= f.email_field :email, autofocus: true, autocomplete: "email", required: true, spellcheck: false,
+          placeholder: t("devise.shared.email_placeholder"), class: field, style: input_style %>
+  </div>
+
+  <%= f.submit t("devise.passwords.new.submit"), class: "btn-primary w-full justify-center mt-1" %>
+<% end %>
+
+<%= render "admins/shared/links" %>
