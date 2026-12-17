@@ -90,3 +90,37 @@ training:
     beginner:     { sets: [1, 3], rpe: [6, 7] }
     intermediate: { sets: [3, 4], rpe: [7, 8] }
     advanced:     { sets: [3, 5], rpe: [7, 9] }
+
+# Run session guide (NUTRI-107): what the athlete does in an engine run.
+# PROVISIONAL, pending validation by the expert (motor-reglas.md §4 and §5).
+# All durations are minutes; rpe is perceived effort from 1 to 10.
+run_sessions:
+  min_duration_minutes: 10      # shorter sessions get no guide
+  # Warmup / cooldown as a share of the session, within [min, max].
+  warmup:   { share: 0.33, min: 5, max: 10 }
+  cooldown: { share: 0.17, min: 5, max: 10 }
+  max_easing_share: 0.5         # warmup + cooldown never take more than this
+  intensity:
+    continuous: { zone: 2, rpe: [3, 4] }   # easy run
+    tempo:      { zone: 3, rpe: [5, 6] }
+    intervals:  { zone: 4, rpe: [7, 8] }
+  # Format of a quality run by goal phase ("default": no phase).
+  quality_format_by_phase:
+    base: tempo
+    build: intervals
+    peak: intervals
+    taper: intervals
+    default: intervals
+  # Longest continuous tempo; the rest of the main block is easy running.
+  tempo_max_minutes_by_level:
+    beginner: 20
+    intermediate: 30
+    advanced: 40
+  intervals:
+    by_level:
+      beginner:     { work: 2, recovery: 2, max_reps: 6 }
+      intermediate: { work: 4, recovery: 2, max_reps: 5 }
+      advanced:     { work: 5, recovery: 2, max_reps: 6 }
+    min_reps: 2
+    short: { work: 1, recovery: 1 }   # when min_reps of the level do not fit
+    taper_reps_factor: 0.6            # fewer repetitions while tapering

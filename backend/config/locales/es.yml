@@ -380,6 +380,43 @@ es:
       pace: "Ritmo"
       heart_rate_zone: "Zona de pulso"
       power_watts: "Potencia (W)"
+  # Engine run sessions explained to the athlete (NUTRI-107)
+  run_guide:
+    minutes:
+      one: "1 minuto"
+      other: "%{count} minutos"
+    reps:
+      one: "1 serie"
+      other: "%{count} series"
+    summary:
+      continuous: "Carrera suave: corres despacio y sin parar para ganar resistencia sin cansarte en exceso. Si te falta el aire, baja el ritmo o camina un poco."
+      tempo: "Carrera de calidad: hoy corres más rápido que en una carrera suave, a un ritmo exigente pero constante que puedas mantener. Sirve para aguantar ritmos altos durante más tiempo."
+      intervals: "Carrera de calidad: haces series, es decir, tramos rápidos alternados con tramos suaves para recuperar. Sirve para mejorar tu velocidad."
+    intensity:
+      continuous:
+        label: "Suave"
+        description: "Puedes hablar con frases completas sin ahogarte."
+      tempo:
+        label: "Moderada"
+        description: "Puedes decir frases cortas, pero no mantener una conversación."
+      intervals:
+        label: "Exigente"
+        description: "En los tramos rápidos solo te salen palabras sueltas. Las recuperaciones, muy suaves."
+    blocks:
+      warmup:
+        title: "Calentamiento"
+        description: "Camina y después trota muy suave, subiendo el ritmo poco a poco."
+      main:
+        title: "Parte principal"
+        continuous: "Corre de forma continua y cómoda en zona %{zone}, sin cambios de ritmo."
+        tempo: "Corre %{duration} sin parar a un ritmo exigente pero constante (zona %{zone})."
+        intervals: "Haz %{reps} de %{work} a ritmo rápido (zona %{zone}), con %{recovery} de trote suave para recuperar después de cada una."
+        remainder:
+          one: "Completa el minuto que queda corriendo suave."
+          other: "Completa los %{count} minutos que quedan corriendo suave."
+      cooldown:
+        title: "Vuelta a la calma"
+        description: "Trota cada vez más despacio hasta caminar y deja que bajen las pulsaciones."
   # Reusable blocks (NUTRI-046)
   blocks:
     kinds:
