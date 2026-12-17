@@ -178,6 +178,10 @@ GET /profiles/goals/{goal_id}/phases/{id}            200: { phase }
 
 ## 3. Catálogos (biblioteca)
 
+Estos endpoints sirven **solo el catálogo global publicado** (NUTRI-045): un
+ejercicio o una receta privados de la biblioteca de una organización (§11)
+nunca aparecen en los listados y su `GET /{id}` responde `404`.
+
 ### GET /sports
 Catálogo de deportes (NUTRI-049): solo los activos, ordenados por
 `position`. `name` y las etiquetas de `session_types`/`metrics` salen de
@@ -228,7 +232,7 @@ Query:   ?tags=vegetarian,gluten_free&kcal_max=600
              "foods": [ { "food": {...}, "quantity_g", "note" } ] }
 ```
 
-> En el MVP 1 los catálogos se gestionan desde el **panel de administración web interno** (Rails), no hay CRUD público en esta API. Los alimentos y las recetas se crean/editan allí. El CRUD público (para el panel de entrenador) llega en MVP 4.
+> El catálogo global se gestiona desde el **panel de administración web interno** (Rails), no hay CRUD público de él en esta API. Los entrenadores tienen su propia biblioteca privada con CRUD bajo `/organizations/{organization_id}/library/...` (NUTRI-045, §11).
 
 ---
 
@@ -278,7 +282,12 @@ Sustituye un ejercicio por otro equivalente (respeta material/nivel/lesiones). S
 Body:    { "exercise_id": "..." (opcional; si falta, el sistema propone uno),
            "reason": "..." (opcional: disliked / no_equipment / injury / no_time / other) }
 200:     { ...session_exercise actualizado, "substitution_id": "..." }
+404:     el ejercicio de reemplazo no es del catálogo global publicado
+         (borrador, ejercicio privado de una biblioteca o id desconocido)
 ```
+NUTRI-045 (cambio de contrato): antes se aceptaba cualquier `exercise_id`
+existente, también un borrador; ahora solo uno global y `published`, para que
+un deportista nunca meta en su plan contenido privado de un entrenador.
 
 ---
 
@@ -334,7 +343,12 @@ evento `SUBSTITUTION`.
 Body:    { "recipe_id": "..." (opcional; si falta, el sistema propone una),
            "reason": "..." (opcional: disliked / missing_ingredients / other) }
 200:     { ...meal actualizada, "substitution_id": "..." }
+404:     la receta de reemplazo no es del catálogo global publicado
+         (borrador, receta privada de una biblioteca o id desconocido)
+422:     la receta viola diet_prefs/allergies del perfil
 ```
+NUTRI-045 (cambio de contrato): antes se aceptaba cualquier `recipe_id`
+existente, también un borrador; ahora solo una global y `published`.
 
 ---
 
@@ -510,9 +524,11 @@ Reglas comunes a todos los endpoints de esta sección:
 | Invitar clientes (`invite_clients`) | sí | sí | no |
 | Planes automáticos, archivar y asistentes de un cliente (`assign_plans`) | todos | los suyos | no |
 | Pasar un cliente a otro entrenador (`reassign_clients`) | sí | no | no |
+| Crear y editar en la biblioteca (`edit_library`, §11) | sí | sí | solo borradores |
+| Publicar y borrar en la biblioteca (`publish_library`, §11) | todo | lo que creó | no |
 
-El resto de celdas de la matriz (biblioteca, planes, IA, datos de clientes)
-ya están definidas, pero solo se aplicarán cuando existan sus endpoints.
+El resto de celdas de la matriz (planes, IA, datos de clientes) ya están
+definidas, pero solo se aplicarán cuando existan sus endpoints.
 
 ### 9.1 Organizaciones
 
@@ -824,6 +840,178 @@ y `POST /nutrition-plans/generate` responden `409` y el job semanal
 el entrenador activa `engine_plans`, todo vuelve a funcionar como para un
 deportista sin entrenador. El check-in, las medidas y el progreso no cambian.
 Aplicar planes hechos por el entrenador llegará con los tickets de bloques.
+
+---
+
+## 11. Biblioteca del entrenador: ejercicios, recetas y alimentos (NUTRI-045)
+
+Cada organización tiene una **biblioteca privada** de ejercicios, recetas y
+alimentos junto al catálogo global. La biblioteca de una organización muestra
+el **catálogo global publicado** más **todo lo suyo** (borradores incluidos).
+Lo privado no lo ve ninguna otra organización ni ningún deportista: los
+generadores, `GET /exercises`, `GET /recipes` y las sustituciones solo leen
+el catálogo global (§3, §4, §5).
+
+Los tres tipos comparten la misma forma de endpoints. `{kind}` es
+`exercises`, `recipes` o `foods`:
+
+```
+GET    /organizations/{organization_id}/library/{kind}                 listado
+GET    /organizations/{organization_id}/library/{kind}/{id}            detalle
+POST   /organizations/{organization_id}/library/{kind}                 crear
+PATCH  /organizations/{organization_id}/library/{kind}/{id}            editar (también PUT)
+DELETE /organizations/{organization_id}/library/{kind}/{id}            borrar
+POST   /organizations/{organization_id}/library/{kind}/{id}/duplicate  duplicar
+PUT    /organizations/{organization_id}/library/{kind}/{id}/favorite   marcar favorito
+DELETE /organizations/{organization_id}/library/{kind}/{id}/favorite   quitar favorito
+```
+
+**Reglas comunes:**
+
+- Reglas de §9: no miembro → `404`; miembro sin permiso → `403`
+  (`"No tienes permiso para esta acción"`); sin token → `401`.
+- Un elemento fuera de la biblioteca de la organización (privado de otra
+  organización, borrador global o id desconocido) → `404`.
+- Un elemento **global** es visible pero de solo lectura: `PATCH`/`DELETE`
+  sobre él → `403` (`"Los elementos del catálogo global son de solo lectura:
+  duplícalo para editarlo"`). Para cambiarlo, se duplica.
+- Bodies planos (`{ "name": ... }`) o anidados (`{ "item": { ... } }`).
+- `status` ∈ `draft` | `published`. Un elemento nuevo es `draft` salvo que
+  se pida otro estado.
+- Si se envía `image_url`, se guarda `image_origin: "own"` (foto propia del
+  entrenador).
+
+**Permisos** (celdas `edit_library` y `publish_library` de la matriz, §9):
+
+| Acción | `owner` | `coach` | `assistant` |
+|---|---|---|---|
+| Listar, ver, marcar favoritos | sí | sí | sí |
+| Crear | sí | sí | solo en `draft` |
+| Editar | sí | sí | solo borradores, que siguen en `draft` |
+| Cambiar `status` (publicar / despublicar) | todo | lo que creó | no |
+| Borrar | todo | lo que creó | no |
+| Duplicar | sí | sí | sí (la copia es `draft`) |
+
+- Un `coach` puede crear directamente en `published` (lo crea él).
+- Un elemento sin creador (`created_by_id: null`, p. ej. porque se borró la
+  cuenta) solo lo publica o borra el `owner`.
+- Pedir un `status` igual al actual no cuenta como cambio de estado.
+
+**Elemento (JSON).** Campos de su catálogo más los de la biblioteca:
+```
+Ejercicio: { "id", "name", "type", "muscle_group", "equipment", "sport", "level",
+             "metrics", "video_url", "image_url", "image_origin", "image_credit", ...comunes }
+Receta:    { "id", "name", "base_servings", "instructions", "kcal", "protein", "carbs",
+             "fat", "fiber_g", "tags", "image_url", "image_origin", "image_credit",
+             "allergens", ...comunes }
+             (detalle: además "foods": [ { "food": {...}, "quantity_g", "note" } ])
+Alimento:  { "id", "name", "kcal_100g", "protein_100g", "carbs_100g", "fat_100g",
+             "fiber_100g", "allergens", "tags", "household_unit", ...comunes }
+Comunes:   "status": "draft" | "published",
+           "origin": "global" | "organization",
+           "organization_id": "uuid" | null,      (null en los globales)
+           "created_by_id": "uuid" | null,
+           "copied_from_id": "uuid" | null,        (origen de un duplicado)
+           "favorite": true | false,               (de quien hace la petición)
+           "updated_at"
+```
+`allergens` de una receta es la unión de los alérgenos de sus alimentos.
+
+#### GET /organizations/{organization_id}/library/{kind}
+Catálogo global publicado + elementos de la organización, ordenados por
+nombre. Cualquier miembro. Todos los filtros son opcionales.
+```
+Query comunes:  ?q=avena              (contiene, sin distinguir acentos ni mayúsculas)
+                &status=draft         (draft | published)
+                &origin=organization  (global | organization)
+                &favorites=true       (solo mis favoritos)
+Ejercicios:     &sport=trail&muscle_group=pierna&equipment=home&level=beginner&type=strength
+                (coincidencia exacta)
+Recetas:        &tags=vegetarian,gluten_free      (tiene todas)
+                &exclude_allergens=gluten,lactosa (ningún alimento con alguno de ellos)
+                &kcal_min=300&kcal_max=600        (por ración, inclusivos; también
+                                                   protein_, carbs_, fat_ _min/_max)
+Alimentos:      &tags=...&exclude_allergens=...
+200:     [ { ...item } ]           (un status u origin desconocido devuelve [])
+404:     no soy miembro
+```
+
+#### GET /organizations/{organization_id}/library/{kind}/{id}
+Cualquier miembro. Una receta incluye sus `foods`.
+```
+200:     { ...item }
+404:     no soy miembro, o el elemento no está en la biblioteca de la organización
+```
+
+#### POST /organizations/{organization_id}/library/{kind}
+Crea un elemento privado de la organización, con `created_by_id` = yo.
+```
+Body ejercicio: { "name", "type", "muscle_group", "equipment", "sport", "level",
+                  "metrics": [...], "video_url", "image_url", "image_credit", "status" }
+Body receta:    { "name", "base_servings", "instructions", "tags": [...],
+                  "image_url", "image_credit", "status",
+                  "foods": [ { "food_id": "uuid", "quantity_g": 80, "note": "en copos" } ] }
+Body alimento:  { "name", "kcal_100g", "protein_100g", "carbs_100g", "fat_100g",
+                  "fiber_100g", "allergens": [...], "tags": [...], "household_unit", "status" }
+201:     { ...item }
+403:     sin permiso (assistant que pide status published)
+404:     no soy miembro
+422:     validación (p. ej. nombre vacío, base_servings no positivo, alérgeno desconocido,
+         alimento fuera de la biblioteca o lista foods mal formada)
+```
+- **Recetas.** Los macros por ración (`kcal`, `protein`, `carbs`, `fat`,
+  `fiber_g`) **siempre se calculan** a partir de los alimentos: Σ(valor por
+  100 g × `quantity_g` / 100) / `base_servings`; `kcal` entero, gramos con un
+  decimal. Si el cliente los envía, se ignoran. Cada `food_id` debe estar en
+  la biblioteca de la organización (global publicado o propio) → si no, `422`.
+- **Alimentos.** `source` siempre es `own`. `allergens` solo admite los
+  valores cerrados del perfil: `huevo`, `lactosa`, `frutos_secos`,
+  `marisco`, `gluten`. Si cambian sus valores por 100 g, se recalculan los
+  macros de las recetas privadas que lo usan.
+
+#### PATCH /organizations/{organization_id}/library/{kind}/{id}
+Mismo body que `POST`; solo cambia lo que se envía. En recetas, `foods`
+**sustituye** todos los ingredientes: si falta, se conservan; `[]` los vacía;
+un valor mal formado (`null`, un objeto suelto, entradas sin `food_id`) →
+`422`. Los macros se recalculan siempre.
+```
+200:     { ...item }
+403:     elemento global (solo lectura), o sin permiso (assistant sobre un elemento
+         publicado o que pide publicar; coach que cambia el status de algo que no creó)
+404:     no soy miembro, o el elemento no está en la biblioteca de la organización
+422:     validación
+```
+
+#### DELETE /organizations/{organization_id}/library/{kind}/{id}
+Necesita `publish_library` (owner: todo; coach: lo que creó).
+```
+204:     sin body
+403:     elemento global (solo lectura), o sin permiso
+404:     no soy miembro, o el elemento no está en la biblioteca de la organización
+422:     se está usando ("No se puede borrar: se está usando en un plan o en una receta"):
+         un ejercicio en una sesión, una receta en una comida o un alimento en una receta
+```
+
+#### POST /organizations/{organization_id}/library/{kind}/{id}/duplicate
+Copia un elemento visible (global publicado o de la organización) como
+**borrador privado** de la organización: `created_by_id` = yo,
+`copied_from_id` = el original, mismo nombre. Una receta copia también sus
+ingredientes (los alimentos globales se siguen referenciando, no se copian) y
+recalcula sus macros. Necesita `edit_library` (incluido `assistant`).
+```
+201:     { ...item }                 (status draft, origin organization)
+403:     sin permiso
+404:     no soy miembro, o el elemento no está en la biblioteca de la organización
+```
+
+#### PUT /organizations/{organization_id}/library/{kind}/{id}/favorite
+#### DELETE /organizations/{organization_id}/library/{kind}/{id}/favorite
+Marca o quita un favorito. Los favoritos son **por usuario** (no por
+organización). Ambos son idempotentes. Cualquier miembro.
+```
+200:     { ...item }                 (con "favorite": true o false)
+404:     no soy miembro, o el elemento no está en la biblioteca de la organización
+```
 
 ---
 

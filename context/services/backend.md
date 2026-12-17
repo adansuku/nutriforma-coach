@@ -35,7 +35,8 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
 - `GET /v1/sports` (NUTRI-049) → active sports ordered by `position`:
   `{ key, name, icon, engine_supported, session_types: [{key,name}],
   metrics: [{key,name}] }`; names/labels from i18n, not the DB
-- `GET /v1/exercises[/:id]` · `GET /v1/recipes[/:id]` — read-only catalogs;
+- `GET /v1/exercises[/:id]` · `GET /v1/recipes[/:id]` — read-only catalogs,
+  **global published only** (NUTRI-045: a private library item is 404 here);
   the list payload includes `image_url` (NUTRI-014) so plan cards can show photos.
   Exercises also carry `metrics` (NUTRI-049); `?sport=` accepts any sport
   key, an unknown one returns `[]`.
@@ -56,6 +57,8 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   (exercise → also `session`; meal → also `intake` of its day); foreign or
   missing row → 404
 - `POST /v1/session-exercises/:id/substitute` · `POST /v1/meals/:id/substitute`
+  (NUTRI-045: the replacement must be `global.published`; a draft, a private
+  library item or an unknown id → 404 — contract change, drafts used to pass)
 - `GET /v1/substitutions` · `GET /v1/adjustments`
 - `GET /v1/checkins` · `POST /v1/checkins` (NUTRI-021: enqueues
   `RegenerateWeeklyPlansJob` after the Adjustment is persisted — see Key
@@ -83,6 +86,26 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   (`CoachClientSerializer.for_client`). `User#coach_managed_plans?` (active
   link, `engine_plans` false) → generate endpoints 409 and
   `RegenerateWeeklyPlansJob` skips the user
+- Coach library (NUTRI-045, contract `docs/03-api/contrato-api.md` §11):
+  `/v1/organizations/:organization_id/library/{exercises|recipes|foods}` —
+  `GET` index (200, `library_for(org)` ordered by name; filters `q`
+  (unaccent), `status`, `origin=global|organization`, `favorites=true`;
+  exercises `sport/muscle_group/equipment/level/type`; recipes `tags` (all),
+  `exclude_allergens`, `kcal|protein|carbs|fat_min/_max` inclusive; foods
+  `tags`, `exclude_allergens`; unknown status/origin → `[]`) · `GET :id` 200 ·
+  `POST` 201 · `PATCH|PUT :id` 200 · `DELETE :id` 204 (422
+  `errors.library.in_use` when a plan/recipe references it) · `POST
+  :id/duplicate` 201 · `PUT|DELETE :id/favorite` 200. One base
+  `LibraryItemsController` + `LibraryExercises/Recipes/FoodsController`
+  (`PERMITTED`, `FILTERS`, `wrap_parameters :item`: flat or `{ item: {} }`
+  bodies). Non-member / other org's item / global draft → 404; global item on
+  PATCH/DELETE → 403 `errors.library.global_read_only`. Recipe `foods: [{
+  food_id, quantity_g, note }]` replaces ingredients (absent keeps, `[]`
+  clears, malformed or outside the org library → 422); macros always
+  computed. Foods force `source: own`, allergens ⊆ `Profile::ALLERGIES`;
+  `image_url` forces `image_origin: own`. `LibraryItemSerializer` adds
+  `status organization_id created_by_id copied_from_id origin favorite
+  updated_at` (+ recipe `allergens`, detail `foods`)
 - `GET /up` — health check
 
 ## Admin panel (`/admin`, session auth, `Backoffice::` namespace)
@@ -90,7 +113,9 @@ Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscrip
 — superadmin only, see Authorization) · `ai_review` · `search` (NUTRI-020,
 `GET /admin/search?q=`, `BackofficeSearchQuery` in `app/queries/` —
 accent-insensitive `ILIKE` via the `unaccent` extension, grouped results:
-published recipes/exercises, all foods, users by name/email). Organizations
+published recipes/exercises, all foods, users by name/email). NUTRI-045:
+catalog lists, search and dashboard counts read `global` only (staff never
+see organizations' private library items). Organizations
 (NUTRI-043, read-only): `GET /admin/organizations[?q=]`
 (`BackofficeOrganizationsQuery`: member count + first owner email in one
 query) and `/admin/organizations/:id` (members, pending invitations, never
@@ -143,6 +168,17 @@ All user-visible view/controller strings go through `I18n.t` under the
   `current_user.organizations`/`memberships` first (404), then authorize (403).
   The generic 404 body is localized (`errors.not_found`), never the raw
   exception message.
+- `LibraryItemPolicy` (NUTRI-045) < `OrganizationScopedPolicy`; the record
+  is a `LibraryItemPolicy::Context(organization, item, status)` (`status` =
+  the one the body asks for). Read/favorite: any member (item visible: global
+  published or of this org). Create: `edit_library`, plus `publish_library`
+  unless the requested status is draft/absent. Update: never on global;
+  `edit_library` (assistant `:draft` → only items in `draft`) and, if the
+  status changes, `publish_library`. Destroy: `publish_library`. Publish
+  reach: owner `:all`, coach `:own` (`created_by_id == user.id`;
+  `created_by_id` NULL → owner only), assistant never. Duplicate:
+  `edit_library` + visible. Controller looks the item up in
+  `Model.library_for(org)` first (404), then authorizes (403).
 - Role gate: `Admin#role` is `"superadmin"`/`"operator"` (English in the DB,
   despite Spanish "operador" in prose docs). Only
   `Backoffice::UsersController#subscription` is superadmin-gated today —
@@ -236,15 +272,40 @@ All user-visible view/controller strings go through `I18n.t` under the
   entity_id)`, `entity_id`/`plan_id` without FK so it survives the in-place
   plan regeneration; unmark deletes the row. See
   `context/decisions/completion-events-table.md`.
+- Library (NUTRI-045, private coach library on the catalog tables, see
+  `context/decisions/library-on-catalog-tables.md`): `Catalogable` adds
+  `belongs_to :organization/:created_by` (optional), `has_many
+  :library_favorites`, scopes `global` (`organization_id IS NULL`) and
+  `library_for(org)` (global published ∪ everything of `org`), `#global?`.
+  **Every athlete-facing read goes through `global`**: both generators,
+  `ExercisesQuery`/`RecipesQuery` defaults, `/v1` catalog `show`,
+  `ApplySubstitution`, backoffice lists/search/dashboard counts and
+  `catalog.rake` lookups — regression specs `library_isolation_*`. Services
+  `Library::SaveItem` (create/update; recipe ingredients via
+  `Library::ReplaceIngredients`, food macro change → recompute),
+  `Library::DuplicateItem` (draft copy in the org, `created_by` = user,
+  `copied_from_id` = source, drops `ai_origin`, recipes copy `recipe_foods`
+  and recompute), `Library::DestroyItem` (false when FKs/restrict refuse →
+  422), `Library::Favorites` (per user, idempotent),
+  `Library::RecomputeRecipeMacros` (private recipes only; `for_food` redoes
+  every private recipe using a food). Pure PORO `Nutrition::RecipeMacros`
+  (`app/domain/nutrition/`): per serving Σ(food `*_100g` × `quantity_g`/100)
+  / `base_servings`, nil = 0, kcal integer, grams 1 decimal; global recipes
+  keep hand-entered macros. `RecipeFood` validates the food is global or of
+  the recipe's org. `LibraryFavorite` (polymorphic `item`, `item_type` ∈
+  Exercise|Recipe|Food, unique per user+item).
 - Queries: `ExercisesQuery`, `RecipesQuery`, `ProgressQuery`,
   `BackofficeSearchQuery`, `DayIntakeQuery` (NUTRI-024 — consumed vs target
-  per plan day from the **current** recipe of marked meals × servings)
+  per plan day from the **current** recipe of marked meals × servings),
+  `Library::ItemsQuery` + `Library::ExercisesQuery/RecipesQuery/FoodsQuery`
+  (NUTRI-045, org library filters)
 
 ## Dependencies
 - PostgreSQL tables: users, admins, profiles, injuries, goals, phases, sports, exercises,
   foods, recipes, recipe_foods, training_plans, sessions, session_exercises,
   nutrition_plans, meals, checkins, adjustments, measurements, substitutions,
-  completions, organizations, memberships, invitations
+  completions, organizations, memberships, invitations, coach_clients,
+  coach_client_assistants, library_favorites
 - Redis + Sidekiq (background jobs) · Stripe (payments) · Sentry (errors)
 
 ## Catalog seed (`lib/tasks/catalog.rake`)
@@ -253,7 +314,9 @@ All user-visible view/controller strings go through `I18n.t` under the
   `sports`) — idempotent (`find_or_initialize_by`; sports via
   `SportCatalog.sync!`), hand-curated data, `status: "published"`. Invoked
   unconditionally from `db/seeds.rb` (not dev-only) so any environment
-  running `db:seed` gets a catalog the plan generators can use. 10 sports,
+  running `db:seed` gets a catalog the plan generators can use. Lookups are
+  scoped to `global` (NUTRI-045), so a private item with the same name is
+  never overwritten. 10 sports,
   ~55 foods, ~64 exercises (36 strength, 6 per level×equipment combo, plus
   NUTRI-049's 18 samples: 3 each for boxing, padel, hyrox, crossfit,
   cycling, swimming, with `metrics`), ~28 recipes (kcal 90-610). Recipes and
@@ -278,8 +341,9 @@ All user-visible view/controller strings go through `I18n.t` under the
   expert partner (checklist §5 of `docs/05-reglas/motor-reglas.md`).
 - Substitutions overwrite the plan row **and** log a `Substitution` event — that
   preference signal feeds the MVP 3 AI and must never be dropped.
-- Catalogs have no public CRUD; they are populated from the admin or from
-  `lib/tasks/catalog.rake` (seed/demo data).
+- The global catalog has no public CRUD; it is populated from the admin or
+  from `lib/tasks/catalog.rake` (seed/demo data). Organizations' private
+  items have their own CRUD (coach library, NUTRI-045).
 - `CatalogImage` concern (Recipe/Exercise): https-only URL ≤ 500, origin
   required when there is a photo, `placeholder` is computed, never stored;
   removing the URL clears origin and credit. See
