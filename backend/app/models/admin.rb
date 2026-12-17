@@ -8,6 +8,9 @@ class Admin < ApplicationRecord
 
   ROLES = %w[superadmin operator].freeze # future: trainer (MVP 4)
 
+  # Support mode audit trail (NUTRI-075): an admin with events is kept.
+  has_many :support_events, dependent: :restrict_with_error
+
   validates :role, inclusion: { in: ROLES }
 
   def superadmin?

@@ -8,7 +8,7 @@
 # User row exist for it. `id` is nil, so nothing is ever "theirs" (favorites,
 # "mine" filters, own clients) and anything written gets a null author.
 SupportActor = Data.define(:admin, :organization) do
-  # Provisional (AUTOPILOT.md): staff support has the owner's rights.
+  # Provisional (context/decisions/staff-support-mode-actor.md): staff support has the owner's rights.
   const_set(:ROLE, "owner")
 
   def id
