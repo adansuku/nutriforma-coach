@@ -157,7 +157,7 @@ async function ensureInvitation(token, orgId, email, role) {
 //   - another one stays pending for the newcomer, who has an account and
 //     never accepts it (the «write your password» invitation page).
 async function ensureCoachOrganization() {
-  const { coach, assistant, invitee, newcomer } = ACCOUNTS;
+  const { coach, assistant, coachMember, invitee, newcomer } = ACCOUNTS;
   const owner = await ensureLogin(coach, { role: 'coach', organization_name: coach.organizationName });
   const membership = (owner.user.memberships ?? []).find((m) => m.role === 'owner');
   if (!membership) throw new Error(`${coach.email} owns no organization (an old account without role coach?)`);
@@ -172,11 +172,24 @@ async function ensureCoachOrganization() {
       console.log(`  ${assistant.email} accepted the invitation`);
     }
   }
+  // A second coach (NUTRI-101): the coach select needs two owner/coach members.
+  if (!members.some((m) => m.user.email === coachMember.email)) {
+    const invitation = await ensureInvitation(owner.token, orgId, coachMember.email, 'coach');
+    const joined = await ensureLogin(coachMember, { invitation_token: invitation.token });
+    if (!joined.created) {
+      expectOk(await api('POST', `/invitations/${invitation.token}/accept`, { token: joined.token }), 'accept invitation');
+      console.log(`  ${coachMember.email} accepted the invitation`);
+    }
+  }
+  const assistantUserId = members.find((m) => m.user.email === assistant.email)?.user.id
+    ?? expectOk(await api('GET', `/organizations/${orgId}/memberships`, { token: owner.token }), 'list members')
+      .find((m) => m.user.email === assistant.email).user.id;
   const newAccount = await ensureInvitation(owner.token, orgId, invitee.email, 'coach');
   const existingAccount = await ensureInvitation(owner.token, orgId, newcomer.email, 'assistant');
   return {
     organizationId: orgId,
     coachUserId: owner.user.id,
+    assistantUserId,
     ownerToken: owner.token,
     memberInvitationToken: newAccount.token,
     accountInvitationToken: existingAccount.token,
@@ -208,7 +221,7 @@ async function ensureClientInvitation(token, orgId, email = null) {
 //     in «Tu entrenador» but never accepts it (her plans stay automatic);
 //   - one more code-only invitation stays open for the /join/<code> capture.
 // Runs the coached client first: the code it registers with is used up.
-async function ensureCoachClients(ownerToken, orgId, previousState) {
+async function ensureCoachClients(ownerToken, orgId, assistantUserId, previousState) {
   const { coached, athlete } = ACCOUNTS;
   let client = await ensureLogin(coached);
   if (!client) {
@@ -228,6 +241,12 @@ async function ensureCoachClients(ownerToken, orgId, previousState) {
   const active = expectOk(await api('GET', `/organizations/${orgId}/clients?status=active`, { token: ownerToken }), 'list clients');
   const link = active.find((l) => l.client?.email === coached.email);
   if (!link) throw new Error(`${coached.email} is not an active client of ${ACCOUNTS.coach.email}`);
+  // NUTRI-101: the assistant gets the coached client assigned (idempotent PUT),
+  // so Diego's Inicio and client file show data and Marta's «Equipo» lists him.
+  expectOk(
+    await api('PUT', `/organizations/${orgId}/clients/${link.id}/assistants/${assistantUserId}`, { token: ownerToken }),
+    'assign the assistant',
+  );
   const injuryCreatedOn = await ensureCoachedClientData(client.token, previousState);
 
   return { clientInvitationCode: open.code, coachedClientLinkId: link.id, invitedClientLinkId: athleteInvitation.id, injuryCreatedOn };
@@ -635,7 +654,7 @@ export async function seed() {
   await ensureCompletions(token, training, nutrition, session);
 
   console.log(`Seeding coach organization of ${ACCOUNTS.coach.email}`);
-  const { organizationId, coachUserId, ownerToken, memberInvitationToken, accountInvitationToken } =
+  const { organizationId, coachUserId, assistantUserId, ownerToken, memberInvitationToken, accountInvitationToken } =
     await ensureCoachOrganization();
 
   console.log(`Seeding the clients of ${ACCOUNTS.coach.email}`);
@@ -643,6 +662,7 @@ export async function seed() {
   const { clientInvitationCode, coachedClientLinkId, invitedClientLinkId, injuryCreatedOn } = await ensureCoachClients(
     ownerToken,
     organizationId,
+    assistantUserId,
     previousState,
   );
 

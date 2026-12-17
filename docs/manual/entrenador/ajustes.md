@@ -15,7 +15,7 @@ En **Ajustes** ves el nombre de la organización, tu rol y sus miembros. Solo el
 |---|---|
 | **Propietario** | Gestiona la organización: invita y quita miembros y cambia sus roles. Ve todos los clientes. |
 | **Entrenador** | Trabaja con sus clientes y los invita. |
-| **Asistente** | Ayuda al entrenador: consulta los clientes que le asignan, sin cambiar nada. |
+| **Asistente** | Ayuda al entrenador: consulta los clientes que le asignan, sin cambiar nada. Se asigna desde la ficha del cliente ([Equipo](clientes.md#equipo-del-cliente-entrenador-y-asistentes)). |
 
 ## Si no eres el propietario
 

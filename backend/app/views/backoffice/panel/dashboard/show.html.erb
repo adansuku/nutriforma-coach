@@ -7,12 +7,13 @@
       title: first_name ? t("#{scope}.greeting_named", name: first_name) : t("#{scope}.greeting"),
       subtitle: t("#{scope}.subtitle", organization: current_organization.name) %>
 
-<%# Counts: each card opens the clients list with that status. %>
-<div class="grid grid-cols-2 gap-3 md:gap-4 mb-6 max-w-[720px]">
-  <% [
-    { key: :active_clients, status: "active" },
-    { key: :invited_clients, status: "invited" }
-  ].each_with_index do |card, index| %>
+<%# Counts: each card opens the clients list with that status. Who can't
+    invite (assistant) has no invitations to follow: only the active card. %>
+<% can_invite = panel_can_invite_clients? %>
+<% cards = [ { key: :active_clients, status: "active" } ]
+   cards << { key: :invited_clients, status: "invited" } if can_invite %>
+<div class="grid gap-3 md:gap-4 mb-6 <%= can_invite ? "grid-cols-2 max-w-[720px]" : "grid-cols-1 max-w-[352px]" %>">
+  <% cards.each_with_index do |card, index| %>
     <% label = t("#{scope}.counts.#{card[:key]}") %>
     <%= link_to backoffice_panel_clients_path(status: [card[:status]]),
           class: "panel-stat panel-reveal block rounded-[20px] p-4 md:p-5", style: "--reveal-delay: #{index * 60}ms",
@@ -31,19 +32,19 @@
   <% end %>
 </div>
 
+<%# Empty: who can invite gets «Invitar cliente»; an assistant only waits to
+    be assigned (no button to another empty screen). %>
 <% if @counts[:active_clients].zero? && @counts[:invited_clients].zero? %>
-  <section class="panel-card panel-reveal mb-6 max-w-[720px]" style="--reveal-delay: 120ms">
+  <section id="dashboard-empty" class="panel-card panel-reveal mb-6 max-w-[720px]" style="--reveal-delay: 120ms">
     <h2 class="text-[18px] font-bold"><%= t("#{scope}.empty.title") %></h2>
     <p class="text-[14.5px] mt-1.5 leading-relaxed" style="color: var(--color-ink-muted)">
-      <%= panel_can_invite_clients? ? t("#{scope}.empty.body") : t("#{scope}.empty.body_assigned") %>
+      <%= can_invite ? t("#{scope}.empty.body") : t("#{scope}.empty.body_assigned") %>
     </p>
-    <div class="mt-4">
-      <% if panel_can_invite_clients? %>
+    <% if can_invite %>
+      <div class="mt-4">
         <%= link_to t("backoffice.panel.clients.invite_button"), new_backoffice_panel_client_path, class: "btn-primary" %>
-      <% else %>
-        <%= link_to t("#{scope}.empty.cta"), backoffice_panel_clients_path, class: "btn-primary" %>
-      <% end %>
-    </div>
+      </div>
+    <% end %>
   </section>
 <% end %>
 

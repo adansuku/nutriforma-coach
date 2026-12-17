@@ -380,6 +380,13 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
       la sesión `:coach`. En Ajustes, el propietario copia el enlace de cada
       invitación pendiente. El nombre y el de la organización son obligatorios en
       la web *(provisional)*.
+    - **Equipo del cliente (NUTRI-101).** En la ficha de un cliente activo, el
+      bloque «Equipo» muestra el entrenador responsable y los asistentes. El
+      propietario cambia el entrenador (solo con dos o más entrenadores en la
+      organización) y puede elegirlo al invitar a un cliente; el propietario y el
+      entrenador del cliente asignan y quitan asistentes; el asistente solo lee.
+      Mismos endpoints y permisos que la API; sin cambios de contrato ni de
+      esquema. El asistente no ve las invitaciones pendientes en Inicio.
     - **Organización activa:** la elegida en la sesión si sigue siendo suya, si no
       la membresía más antigua. Con varias membresías, un selector en el menú
       (`PATCH /admin/panel/organization`).

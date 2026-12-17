@@ -116,6 +116,16 @@ RSpec.describe "Coach panel clients", type: :request do
     expect(page.css("input[name=q]")).to be_empty
   end
 
+  it "shows an assistant without clients the assigned empty state, with no button" do
+    sign_in_coach(assistant)
+    get "/admin/panel/clients"
+
+    list = page.at_css("turbo-frame#clients_list")
+    expect(list.text).to include(I18n.t("backoffice.panel.dashboard.empty.body_assigned"))
+    expect(list.css("a")).to be_empty
+    expect(page.css("a[href='/admin/panel/clients/new']")).to be_empty
+  end
+
   describe "inviting a client" do
     it "shows the form to an owner or coach" do
       sign_in_coach(coach)
@@ -186,6 +196,69 @@ RSpec.describe "Coach panel clients", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(I18n.t("activerecord.errors.models.coach_client.attributes.base.already_member"))
+    end
+
+    # NUTRI-101: the owner may invite on behalf of another coach (as the API).
+    describe "on behalf of another coach" do
+      def coach_select
+        page.at_css("form[action='/admin/panel/clients'] select[name='client[coach_id]']")
+      end
+
+      it "offers the owner the organization's coaches, themselves by default, when there is more than one" do
+        coach
+        sign_in_coach(owner)
+        get "/admin/panel/clients/new"
+
+        expect(coach_select.css("option").pluck("value")).to contain_exactly(owner.id, coach.id)
+        expect(coach_select.at_css("option[selected]")["value"]).to eq(owner.id)
+        expect(response.body).to include(I18n.t("backoffice.panel.clients.invite.coach_hint"))
+      end
+
+      it "shows no select to an owner who is the only coach" do
+        sign_in_coach(owner)
+        get "/admin/panel/clients/new"
+
+        expect(coach_select).to be_nil
+      end
+
+      it "shows no select to a coach who isn't the owner" do
+        owner
+        sign_in_coach(coach)
+        get "/admin/panel/clients/new"
+
+        expect(coach_select).to be_nil
+      end
+
+      it "lets the owner invite for another coach, as the inviter" do
+        sign_in_coach(owner)
+        post "/admin/panel/clients", params: { client: { email: "para.carlos@club.test", coach_id: coach.id } }
+
+        link = organization.coach_clients.find_by!(email: "para.carlos@club.test")
+        expect(response).to redirect_to("/admin/panel/clients/#{link.id}")
+        expect(link).to have_attributes(coach: coach, invited_by: owner, status: "invited")
+      end
+
+      it "is 403 for a coach forcing another coach, creating nothing; their own id is fine" do
+        owner
+        sign_in_coach(coach)
+
+        expect { post "/admin/panel/clients", params: { client: { email: "x@club.test", coach_id: owner.id } } }
+          .not_to change(CoachClient, :count)
+        expect(response).to have_http_status(:forbidden)
+
+        post "/admin/panel/clients", params: { client: { email: "y@club.test", coach_id: coach.id } }
+        expect(organization.coach_clients.find_by!(email: "y@club.test").coach).to eq(coach)
+      end
+
+      it "shows an invalid coach inline with 422, keeping the select" do
+        coach
+        sign_in_coach(owner)
+        post "/admin/panel/clients", params: { client: { email: "z@club.test", coach_id: assistant.id } }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include(I18n.t("activerecord.errors.models.coach_client.attributes.base.invalid_coach"))
+        expect(coach_select).to be_present
+      end
     end
 
     it "is 403 for an assistant, on the form and on submit, creating nothing" do

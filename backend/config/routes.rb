@@ -58,6 +58,10 @@ Rails.application.routes.draw do
     root to: "dashboard#show"
     resources :clients, only: %i[index show new create] do
       post :archive, on: :member
+      # «Equipo» of the client's file (NUTRI-101): change the coach (owner)
+      # and add / remove assistants (:id is the assistant's user id).
+      resource :coach, only: :update, controller: "client_coaches"
+      resources :assistants, only: %i[create destroy], controller: "client_assistants"
       # The client's calendar (NUTRI-053): week / month view and its
       # operations over Calendar::* (apply / copy / engine draft go through a
       # dry-run preview in a dialog before `confirm`).

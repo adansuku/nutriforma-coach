@@ -32,15 +32,17 @@
         <p id="invite-email-hint" class="text-[13px] leading-relaxed" style="color: var(--color-ink-muted)"><%= t("#{scope}.email_hint") %></p>
       </div>
 
-      <%# Staff in support mode (NUTRI-075) can't be the coach: pick one. %>
-      <% if support_mode? && @support_coaches.present? %>
+      <%# The client's coach: staff in support mode (NUTRI-075) can't be the
+          coach and pick one; an owner may invite for another coach (NUTRI-101). %>
+      <% if @invite_coaches.present? %>
+        <% coach_scope = support_mode? ? "backoffice.support.invite_client" : scope %>
         <div class="flex flex-col gap-1.5">
-          <%= f.label :coach_id, t("backoffice.support.invite_client.coach_label"), class: "text-[13.5px] font-bold" %>
-          <%= f.select :coach_id, options_for_select(@support_coaches.map { |coach| [ coach.name.presence || coach.email, coach.id ] }, @coach_id),
+          <%= f.label :coach_id, t("#{coach_scope}.coach_label"), class: "text-[13.5px] font-bold" %>
+          <%= f.select :coach_id, options_for_select(@invite_coaches.map { |coach| [ coach.name.presence || coach.email, coach.id ] }, @coach_id),
                 {}, aria: { describedby: "invite-coach-hint" },
                 class: "w-full px-4 py-3 rounded-xl text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)]",
                 style: "background: var(--color-surface)" %>
-          <p id="invite-coach-hint" class="text-[13px] leading-relaxed" style="color: var(--color-ink-muted)"><%= t("backoffice.support.invite_client.coach_hint") %></p>
+          <p id="invite-coach-hint" class="text-[13px] leading-relaxed" style="color: var(--color-ink-muted)"><%= t("#{coach_scope}.coach_hint") %></p>
         </div>
       <% end %>
 

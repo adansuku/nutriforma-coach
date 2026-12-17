@@ -45,6 +45,7 @@
   </div>
 <% else %>
   <%= render "backoffice/panel/clients/overview", name: name %>
+  <%= render "backoffice/panel/clients/team" %>
   <% if can_manage %>
     <div class="mt-8 pt-6 border-t flex flex-col sm:flex-row sm:items-center gap-3 justify-between" style="border-color: var(--color-border)">
       <p class="text-[13.5px] max-w-[520px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.archive_hint") %></p>

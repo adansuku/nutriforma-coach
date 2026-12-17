@@ -284,7 +284,14 @@ to the ficha with code and links) / `show` (`ClientOverviewQuery`, authorized
 with `CoachClientPolicy#overview?` = `view_client_data`: profile, active goals,
 injuries, last 8 check-ins, 12-week `ProgressQuery`, plans via
 `current_first(today)`; only an active link shows data; invited →
-code, links, revoke) / `archive` (`ManageCoachClient`), `settings`
+code, links, revoke) / `archive` (`ManageCoachClient`); NUTRI-101 «Equipo»
+of an active client's file (`#client-team`, `ClientFile` concern `load_team`):
+`client_coaches#update` (PATCH, `reassign?` = owner, select only with ≥2
+owner/coach members) and `client_assistants#create/destroy` (`manage_assistants?`
+= owner all, coach own; `:id` is the assistant's user id) over `ManageCoachClient`,
+the assistant reads only; `new`/`create` let the owner pick the coach
+(`coach_id`, same ≥2 rule); the assistant's Inicio has no pending-invitations
+card nor «Ir a clientes» (no API/schema change), `settings`
 (`memberships` update/destroy via `ManageMembership`, `invitations`
 create via `InviteMember` / destroy = `revoke!`; owner only, others read-only),
 `library_exercises` (NUTRI-051, `/admin/panel/library/exercises`, `library`
@@ -739,4 +746,4 @@ Nutriforma». Texts in `config/locales/support.*.yml`. See
 - R11 reads `Injury` (profile-level, structured `area`), not `Checkin.discomfort`
   (unused free-text field) — see `context/decisions/data-define-shared-factory-for-defaults.md`.
 
-## Last update: 2026-12-17 — NUTRI-100 (web coach sign-up and member-invitation acceptance)
+## Last update: 2026-12-17 — NUTRI-101 (client file team: coach and assistants from /admin/panel)

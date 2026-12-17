@@ -64,6 +64,15 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      revoca (archiva) todas las de solo código de la organización de demo menos
      la que usa `/join/<code>`. Va la última de `screens.json` para que las
      capturas de Inicio y Clientes de la misma ejecución no la enseñen.
+   - Equipo del cliente (NUTRI-101): el seed invita a `manual.coach@nutriforma.dev`
+     (Sergio Navarro) como segundo entrenador de la organización, para que la
+     propietaria vea el selector de entrenador en la ficha y en «Invitar
+     cliente», y asigna a Diego Santos a Javier Torres con
+     `PUT /v1/organizations/:id/clients/:id/assistants/:user_id` (idempotente).
+     Así el Inicio y la ficha de Diego (`entrenador-inicio-asistente`,
+     `entrenador-ficha-asistente`) enseñan datos, y `entrenador-ficha-equipo`
+     lista a Diego como asistente (sin formulario de añadir: ya están todos
+     asignados). No hay captura del estado vacío del asistente.
    - Biblioteca y bloques de Marta Vidal (NUTRI-051), con
      `POST /v1/organizations/:id/library/exercises` y `…/blocks`. Busca cada
      cosa por nombre antes de crearla, así que no se duplica ni cambia de id:
