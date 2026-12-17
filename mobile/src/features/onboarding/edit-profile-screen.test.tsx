@@ -5,10 +5,12 @@ import * as profileApi from '@/api/profile';
 import { ApiError } from '@/api/client';
 
 const mockBack = jest.fn();
+const mockReplace = jest.fn();
+let mockCanGoBack = true;
 const mockRefreshProfile = jest.fn();
 let mockWizardInitial: unknown;
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack, canGoBack: () => true }) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack, replace: mockReplace, canGoBack: () => mockCanGoBack }) }));
 jest.mock('@/auth/context', () => ({ useAuth: () => ({ refreshProfile: mockRefreshProfile }) }));
 jest.mock('@/api/profile');
 // The wizard has its own tests; here it only records its prefill and submits.
@@ -59,6 +61,7 @@ const profile = {
 describe('Edit profile screen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockCanGoBack = true;
     mockWizardInitial = undefined;
     mockGetProfile.mockResolvedValue(profile);
     mockUpdateProfile.mockResolvedValue(profile);
@@ -104,6 +107,16 @@ describe('Edit profile screen', () => {
     expect(mockRefreshProfile).toHaveBeenCalled();
   });
 
+  it('returns to Perfil after saving when opened directly (NUTRI-105)', async () => {
+    mockCanGoBack = false;
+
+    render(<EditProfile />);
+    fireEvent.press(await screen.findByText('Guardar cambios'));
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(app)/profile'));
+    expect(mockBack).not.toHaveBeenCalled();
+  });
+
   it('shows the backend reason of a 422 and stays', async () => {
     mockUpdateProfile.mockRejectedValue(new ApiError(422, 'Las alergias no son válidas'));
 
@@ -123,5 +136,16 @@ describe('Edit profile screen', () => {
 
     expect(await screen.findByText('No pudimos guardar los cambios. Inténtalo de nuevo.')).toBeOnTheScreen();
     expect(mockBack).not.toHaveBeenCalled();
+  });
+
+  it('has a header whose back arrow leaves without saving (NUTRI-105)', async () => {
+    mockGetProfile.mockResolvedValue(profile);
+
+    render(<EditProfile />);
+
+    expect(await screen.findByRole('header', { name: 'Editar perfil' })).toBeOnTheScreen();
+    fireEvent.press(screen.getByRole('button', { name: 'Atrás' }));
+    expect(mockBack).toHaveBeenCalled();
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
   });
 });

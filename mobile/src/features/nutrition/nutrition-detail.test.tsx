@@ -11,9 +11,10 @@ import * as substitutionsApi from '@/api/substitutions';
 // expo-router does when the user comes back to the already-mounted screen.
 let mockFocusCallback: (() => void) | null = null;
 const mockFocusAgain = () => act(async () => { mockFocusCallback?.(); });
+const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ id: 'n1' }),
-  useRouter: () => ({ back: jest.fn() }),
+  useRouter: () => ({ back: jest.fn(), replace: mockReplace, canGoBack: () => false }),
   useFocusEffect: (callback: () => void) => {
     mockFocusCallback = callback;
     jest.requireActual('react').useEffect(callback, [callback]);
@@ -102,6 +103,17 @@ const plan = {
 };
 
 describe('Nutrition detail', () => {
+  it('goes back to Hoy when opened directly, with no history (NUTRI-105)', async () => {
+    render(<NutritionDetail />);
+
+    fireEvent.press(screen.getByRole('button', { name: 'Atrás' }));
+
+    expect(mockReplace).toHaveBeenCalledWith('/(app)/plan');
+    // Let the pending loads settle.
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
+    await act(async () => {});
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetNutritionPlan.mockResolvedValue(plan);
