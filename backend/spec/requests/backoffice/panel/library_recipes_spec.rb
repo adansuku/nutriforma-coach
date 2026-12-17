@@ -539,6 +539,19 @@ RSpec.describe "Coach panel recipe library", type: :request do
       expect(recipe.reload.status).to eq("draft")
     end
 
+    it "is 403 for a coach forcing the status of another coach's recipe, but lets them edit its content" do
+      recipe = own_recipe(creator: other_coach, name: "Gazpacho", status: "draft")
+      sign_in_coach(coach)
+
+      patch "#{base}/#{recipe.id}", params: { recipe: { name: "Gazpacho andaluz", status: "published" } }
+      expect(response).to have_http_status(:forbidden)
+      expect(recipe.reload).to have_attributes(name: "Gazpacho", status: "draft")
+
+      patch "#{base}/#{recipe.id}", params: { recipe: { name: "Gazpacho andaluz" } }
+      expect(response).to redirect_to(base)
+      expect(recipe.reload).to have_attributes(name: "Gazpacho andaluz", status: "draft")
+    end
+
     it "lets an assistant edit a draft's content and ingredients" do
       recipe = own_recipe(name: "Hummus", status: "draft")
       sign_in_coach(assistant)
@@ -599,6 +612,14 @@ RSpec.describe "Coach panel recipe library", type: :request do
         expect { delete "#{base}/#{recipe.id}" }.not_to change(Recipe, :count)
         expect(response).to have_http_status(:forbidden)
       end
+    end
+
+    it "lets the owner delete another coach's recipe" do
+      recipe = own_recipe(creator: coach, name: "Gazpacho")
+      sign_in_coach(owner)
+
+      expect { delete "#{base}/#{recipe.id}" }.to change(Recipe, :count).by(-1)
+      expect(response).to redirect_to(base)
     end
 
     it "is 404 for another organization's recipe" do

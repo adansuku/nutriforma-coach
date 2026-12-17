@@ -193,7 +193,7 @@ RSpec.describe "Coach panel nutrition blocks", type: :request do
       expect(page.at_css("input[data-franja-time=lunch]")["value"]).to eq("14:30")
       expect(page.at_css("input[name='block[target][kcal]']")["value"]).to eq("1000")
       deviation = page.at_css(".nutrition-deviation-warn")
-      expect(deviation.text.squish).to include("930 de 1.000 kcal", "-7 %", I18n.t("backoffice.panel.blocks.nutrition.deviation.levels.warn"))
+      expect(deviation.text.squish).to include("930 de 1.000 kcal", "\u22127 %", I18n.t("backoffice.panel.blocks.nutrition.deviation.levels.warn"))
       expect(JSON.parse(totals_panel["data-deviation"])["kcal"]).to include("level" => "warn", "diff" => -70)
       expect(page.at_css("form#block-scale input[name=version]")["value"]).to eq(day.version.to_s)
     end
@@ -212,6 +212,18 @@ RSpec.describe "Coach panel nutrition blocks", type: :request do
       get "/admin/panel/blocks/#{create(:block, :nutrition_day).id}/edit"
 
       expect(response).to have_http_status(:not_found)
+    end
+
+    it "shows a saved meal's totals and per-row kcal equal to the API's" do
+      meal = nutrition_block(:meal, "Comida", rows: [ [ chicken, 1.25, nil ], [ oats, 0.5, nil ] ])
+      sign_in_coach(coach)
+      get "/admin/panel/blocks/#{meal.id}/edit"
+
+      expect(response).to have_http_status(:ok)
+      expect(totals_of).to eq(api_totals(meal))
+      expect(totals_of["kcal"]).to eq(965)
+      first_row = meal.block_recipes.order(:position).first
+      expect(page.at_css("#nutrition-row-#{first_row.id}").text).to include("775 kcal")
     end
   end
 
@@ -390,6 +402,29 @@ RSpec.describe "Coach panel nutrition blocks", type: :request do
       expect(stream("nutrition-day-5").text).to include("—")
     end
 
+    it "answers a day's deviation per target key with its level, ignoring a global draft recipe" do
+      global_draft = create(:recipe, :draft, name: "Borrador global", kcal: 999, protein: 50, carbs: 50, fat: 50)
+      sign_in_coach(coach)
+      post "/admin/panel/blocks/nutrition_preview", params: { block: day_form(
+        target: { kcal: "1000", protein: "55", carbs: "", fat: "30" },
+        recipes: [ { key: "a", recipe_id: oats.id, servings: "1", meal_type: "breakfast" },
+                   { key: "b", recipe_id: chicken.id, servings: "1", meal_type: "lunch" },
+                   { key: "c", recipe_id: global_draft.id, servings: "1", meal_type: "dinner" } ]
+      ) }, as: :turbo_stream
+
+      expect(response).to have_http_status(:ok)
+      panel = stream("nutrition-totals")
+      expect(totals_of(panel)).to include("kcal" => 1000, "protein" => 59.5, "fat" => 24.0)
+      deviation = JSON.parse(panel.at_css("#nutrition-totals")["data-deviation"])
+      expect(deviation.keys).to eq(%w[kcal protein fat])
+      expect(deviation.transform_values { |entry| entry["level"] }).to eq("kcal" => "ok", "protein" => "warn", "fat" => "off")
+      expect(deviation["fat"]).to include("diff" => -6.0, "percent" => -20.0)
+      expect(%w[ok warn off].map { |level| panel.css(".nutrition-deviation-#{level}").size }).to eq([ 1, 1, 1 ])
+      expect(stream("nutrition-row-c").text.strip).to eq("—")
+      expect(stream("nutrition-meal-dinner").text).to include("—")
+      expect(response.body).not_to include("Borrador global")
+    end
+
     it "is a 422 for a kind that isn't a nutrition one" do
       sign_in_coach(coach)
       post "/admin/panel/blocks/nutrition_preview", params: { block: { kind: "training_session" } }, as: :turbo_stream
@@ -461,6 +496,54 @@ RSpec.describe "Coach panel nutrition blocks", type: :request do
 
       post "/admin/panel/blocks/#{create(:block, :nutrition_day).id}/scale", params: { target_kcal: "2000" }
       expect(response).to have_http_status(:not_found)
+    end
+
+    it "gives an assistant's copy of a published day to the assistant as a draft, which they may scale in place" do
+      sign_in_coach(assistant)
+      # The published day's editor is closed to them (update? → 403): the copy is the only way.
+      get "/admin/panel/blocks/#{day.id}/edit"
+      expect(response).to have_http_status(:forbidden)
+
+      post "/admin/panel/blocks/#{day.id}/scale", params: { target_kcal: "2000" }
+      copy = Block.order(:created_at).last
+      expect(copy).to have_attributes(status: "draft", created_by_id: assistant.id, copied_from_id: day.id)
+
+      get "/admin/panel/blocks/#{copy.id}/edit"
+      expect(page.css("input[name=in_place][form=block-scale]").pluck("value")).to eq(%w[0 1])
+      post "/admin/panel/blocks/#{copy.id}/scale", params: { target_kcal: "1000", in_place: "1", version: copy.version }
+      expect(response).to redirect_to("/admin/panel/blocks/#{copy.id}/edit")
+      expect(copy.reload).to have_attributes(status: "draft", target: { "kcal" => 1000 }, version: 2)
+    end
+
+    it "is a 422 with the service's message for a day without kcal or a training block, changing nothing" do
+      empty = nutrition_block(:nutrition_day, "Sin kcal", rows: [ [ create(:recipe, kcal: nil), 1, "lunch" ] ])
+      session = create(:block, organization: organization, created_by: coach, name: "Sesión")
+      sign_in_coach(coach)
+
+      expect { post "/admin/panel/blocks/#{empty.id}/scale", params: { target_kcal: "2000" } }.not_to change(Block, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(I18n.t("activerecord.errors.models.block.attributes.recipes.no_kcal"))
+
+      expect { post "/admin/panel/blocks/#{session.id}/scale", params: { target_kcal: "2000" } }.not_to change(Block, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(page.at_css("form#block-editor")["data-block-editor-kind-value"]).to eq("training_session")
+    end
+  end
+
+  describe "DELETE /admin/panel/blocks/:id" do
+    it "keeps a day used in a week and explains why; deletes it once free" do
+      day = nutrition_block(:nutrition_day, "Día en uso", rows: [ [ oats, 1, "breakfast" ] ])
+      week = create(:block, :nutrition_week, organization: organization, created_by: coach)
+      create(:block_slot, parent_block: week, child_block: day, day_offset: 0)
+      sign_in_coach(coach)
+
+      expect { delete "/admin/panel/blocks/#{day.id}" }.not_to change(Block, :count)
+      expect(response).to redirect_to("/admin/panel/blocks?kind=nutrition_day")
+      expect(flash[:alert]).to eq(I18n.t("backoffice.panel.blocks.flash.in_use", name: "Día en uso"))
+
+      week.slots.destroy_all
+      expect { delete "/admin/panel/blocks/#{day.id}" }.to change(Block, :count).by(-1)
+      expect(BlockRecipe.where(block_id: day.id)).to be_empty
     end
   end
 end

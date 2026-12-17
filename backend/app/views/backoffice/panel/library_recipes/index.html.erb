@@ -39,13 +39,13 @@
     <fieldset class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 min-w-0">
       <legend class="sr-only"><%= t("#{scope}.filters.legend") %></legend>
       <% [
-           [:meal_type, recipe_meal_type_options, t("#{rscope}.filters.meal_type"), t("#{rscope}.filters.any_meal_type")],
            [:origin, library_origin_options, t("#{scope}.filters.origin"), t("#{scope}.filters.any_origin")],
+           [:meal_type, recipe_meal_type_options, t("#{rscope}.filters.meal_type"), t("#{rscope}.filters.any_meal_type")],
            [:status, library_status_options, t("#{scope}.filters.status"), t("#{scope}.filters.any_status")]
          ].each do |key, options, label, blank| %>
         <label for="library-filter-<%= key %>" class="sr-only"><%= label %></label>
         <%= select_tag key, options_for_select(options, @filters[key]), include_blank: blank,
-              id: "library-filter-#{key}", class: "library-select min-w-0", data: { action: "change->filter-form#submit" } %>
+              id: "library-filter-#{key}", class: "library-select min-w-0 #{'col-span-2 sm:col-span-1' if key == :origin}", data: { action: "change->filter-form#submit" } %>
       <% end %>
       <label class="chip chip-check select-none inline-flex items-center gap-1.5 justify-center">
         <input type="checkbox" name="favorites" value="true" class="sr-only"

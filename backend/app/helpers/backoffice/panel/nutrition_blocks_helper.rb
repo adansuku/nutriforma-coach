@@ -74,8 +74,9 @@ module Backoffice
         text = t("#{SCOPE}.deviation.values.#{key}", actual: actual, target: goal)
         return text if entry[:percent].nil?
 
-        percent = number_with_precision(entry[:percent], precision: 1, strip_insignificant_zeros: true)
-        sign = entry[:percent].positive? ? "+" : ""
+        percent = number_with_precision(entry[:percent].abs, precision: 1, strip_insignificant_zeros: true)
+        # A true minus sign (U+2212), not a hyphen, for negative deviations.
+        sign = { 1 => "+", -1 => "\u2212" }.fetch(entry[:percent] <=> 0, "")
         "#{text}#{t('backoffice.panel.common.separator')}#{sign}#{percent} %"
       end
 

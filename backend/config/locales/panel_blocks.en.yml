@@ -6,7 +6,7 @@ en:
       blocks:
         page_title: "Blocks · Nutriforma"
         title: "Blocks"
-        subtitle: "Reusable sessions, weeks and programs of %{organization}."
+        subtitle: "Reusable training and diet blocks of %{organization}."
         tabs_label: "Block type"
         tab_groups:
           training: "Training"

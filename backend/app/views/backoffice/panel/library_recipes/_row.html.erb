@@ -8,6 +8,7 @@
 <% duplicable = !editable && library_policy(ctx).duplicate? %>
 <% allergens = Array(recipe.allergens).sort %>
 <% diet_tags = Profile::DIET_PREFS & Array(recipe.tags) %>
+<% meal_tags = Recipe::MEAL_TAGS & Array(recipe.tags) %>
 <li id="<%= dom_id(recipe) %>" class="panel-reveal" style="--reveal-delay: <%= [index, 10].min * 25 %>ms">
   <div class="panel-row flex items-center gap-3 px-2 sm:px-3 py-2.5 rounded-2xl">
     <%= render "backoffice/panel/shared/library_thumb", name: recipe.name, image_url: recipe.image_url, size: 52 %>
@@ -32,6 +33,9 @@
         <% end %>
         <% diet_tags.each do |tag| %>
           <span class="library-tag library-tag-diet"><%= recipe_tag_label(tag) %></span>
+        <% end %>
+        <% meal_tags.each do |tag| %>
+          <span class="library-tag" style="background: var(--color-surface); color: var(--color-ink-muted)"><%= recipe_tag_label(tag) %></span>
         <% end %>
         <% if allergens.any? %>
           <span class="sr-only"><%= t("#{rscope}.list.allergens") %>:</span>
