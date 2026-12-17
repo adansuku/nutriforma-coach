@@ -112,8 +112,15 @@ export default function EditProfileScreen() {
     setSaving(section);
     setFeedback(null);
     const sent = draft;
+    const visit = loadId.current;
     try {
       const profile = await updateProfile(changedPayload(sent, changedKeys(section)));
+      // Left and came back meanwhile: the reload may have read the profile
+      // before this write, so read it again instead of merging.
+      if (visit !== loadId.current) {
+        await Promise.all([load(), refreshProfile()]);
+        return;
+      }
       const fresh = draftFromProfile(profile);
       // Keep what is still unsaved: other sections' drafts, and anything
       // edited while this request was in flight.

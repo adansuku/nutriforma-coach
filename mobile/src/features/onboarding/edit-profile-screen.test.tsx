@@ -271,4 +271,126 @@ describe('Edit profile screen (NUTRI-106)', () => {
 
     await waitFor(() => expect(screen.getByLabelText('Edad')).toHaveDisplayValue('34'));
   });
+
+  it('sends only the changed training fields, parsed', async () => {
+    await open();
+
+    type('Días por semana', '5');
+    type('Minutos por sesión', '45');
+    fireEvent.press(screen.getByRole('radio', { name: 'Casa' }));
+    await press('Guardar Entrenamiento');
+
+    expect(mockUpdateProfile).toHaveBeenCalledWith({ days_per_week: 5, session_minutes: 45, equipment: 'home' });
+  });
+
+  it('sends a comma decimal body fat and rejects a decimal where an integer is needed', async () => {
+    await open();
+
+    type('Días por semana', '3,5');
+    expect(screen.getByRole('alert')).toHaveTextContent('Escribe un número entero de días entre 1 y 7.');
+    expect(button('Guardar Entrenamiento')).toBeDisabled();
+
+    type('% de grasa', '18,5');
+    await press('Guardar Datos personales');
+    expect(mockUpdateProfile).toHaveBeenCalledWith({ body_fat_pct: 18.5 });
+  });
+
+  it('does not let an invalid section block saving another one', async () => {
+    await open();
+
+    type('Edad', '999');
+    fireEvent.press(chip('Huevo'));
+
+    expect(button('Guardar Dieta y alergias')).not.toBeDisabled();
+  });
+
+  it('drops legacy diet values only from the list that changed', async () => {
+    await open();
+
+    fireEvent.press(chip('Vegana'));
+    await press('Guardar Dieta y alergias');
+
+    // `pescetarian` goes with the rewritten list; the untouched allergies
+    // (with `kiwi`) are not sent, so they stay stored.
+    expect(mockUpdateProfile).toHaveBeenCalledWith({ diet_prefs: [] });
+  });
+
+  it('has nothing to save when a chip is toggled back', async () => {
+    await open();
+
+    fireEvent.press(chip('Gluten'));
+    fireEvent.press(chip('Gluten'));
+
+    expect(queryButton('Guardar Dieta y alergias')).toBeNull();
+  });
+
+  it('shows the plan notice to a coached client with engine plans', async () => {
+    mockUser = { id: 'u1', coach: { id: 'cc1', engine_plans: true } };
+    await open();
+
+    fireEvent.press(chip('Huevo'));
+
+    expect(screen.getByText(PLAN_NOTICE)).toBeOnTheScreen();
+  });
+
+  // Holds the PUT open so the athlete can act while it is in flight.
+  const holdSave = () => {
+    let resolve!: (value: unknown) => void;
+    mockUpdateProfile.mockReturnValue(new Promise((done) => { resolve = done; }));
+
+    return (value: unknown) => act(async () => { resolve(value); });
+  };
+
+  it('keeps what is edited while the save is in flight', async () => {
+    const finish = holdSave();
+    await open();
+
+    type('Edad', '35');
+    await press('Guardar Datos personales');
+    type('Peso (kg)', '70'); // same section, not sent
+    type('Edad', '34'); // sent field, back to the old value
+    fireEvent.press(chip('Huevo')); // another section
+    await finish({ ...profile, age: 35 });
+
+    expect(screen.getByLabelText('Peso (kg)')).toHaveDisplayValue('70');
+    expect(screen.getByLabelText('Edad')).toHaveDisplayValue('34');
+    expect(chip('Huevo')).toBeChecked();
+    expect(button('Guardar Datos personales')).toBeOnTheScreen();
+  });
+
+  // Regression: the reload of a new visit can answer before the pending PUT.
+  it('shows the saved values when the athlete leaves and returns during a save', async () => {
+    const finish = holdSave();
+    await open();
+
+    type('Edad', '35');
+    await press('Guardar Datos personales');
+    await focusAgain(); // still the old profile
+    mockGetProfile.mockResolvedValue({ ...profile, age: 35 });
+    await finish({ ...profile, age: 35 });
+
+    expect(await screen.findByLabelText('Edad')).toHaveDisplayValue('35');
+    expect(queryButton('Guardar Datos personales')).toBeNull();
+  });
+
+  it('forgets the confirmation and folds the sports on a new visit', async () => {
+    await open();
+    fireEvent.press(chip('Huevo'));
+    await press('Guardar Dieta y alergias');
+    await press('Cambiar deporte');
+
+    await focusAgain();
+
+    await screen.findByLabelText('Edad');
+    expect(screen.queryByText('Guardado')).toBeNull();
+    expect(button('Cambiar deporte')).toBeOnTheScreen();
+  });
+
+  it('offers to retry when there is no profile to edit', async () => {
+    mockGetProfile.mockResolvedValue(null);
+    render(<EditProfile />);
+
+    expect(await screen.findByText(/No pudimos cargar tu perfil/)).toBeOnTheScreen();
+    expect(button('Reintentar')).toBeOnTheScreen();
+  });
 });

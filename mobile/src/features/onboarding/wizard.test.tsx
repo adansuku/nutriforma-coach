@@ -123,6 +123,26 @@ describe('OnboardingWizard', () => {
     expect(screen.getByText('Salir')).toBeOnTheScreen();
   });
 
+  it('keeps the header action down to the last step', () => {
+    render(
+      <OnboardingWizard
+        submitLabel="Crear mi plan"
+        onSubmit={jest.fn()}
+        headerAction={<Text>Salir</Text>}
+        initial={{
+          sex: 'female', age: '34', weight: '62', height: '168', goal: 'health', sport: 'road',
+          level: 'advanced', days_per_week: '3', session_minutes: '60', equipment: 'gym',
+        }}
+      />,
+    );
+
+    while (!screen.queryByText('Crear mi plan')) {
+      expect(screen.getByText('Salir')).toBeOnTheScreen();
+      next();
+    }
+    expect(screen.getByText('Salir')).toBeOnTheScreen();
+  });
+
   // Each row: the numeric step to stop on, a wrong value, its message, a good value.
   it.each([
     ['Edad', '999', 'Escribe tu edad como número entero entre 14 y 100.', '30'],
