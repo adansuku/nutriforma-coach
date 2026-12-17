@@ -19,8 +19,9 @@ RSpec.describe "Generator drafts" do
       expect(draft.sessions.flat_map(&:exercises)).not_to be_empty
     end
 
-    it "#draft raises UnsupportedSport like #call" do
+    it "#draft raises UnsupportedSport like #call for a coached athlete" do
       profile.update!(sport: "boxing")
+      create(:coach_client, :active, client: user, engine_plans: true)
 
       expect { described_class.new(user).draft }.to raise_error(GenerateTrainingPlan::UnsupportedSport)
     end

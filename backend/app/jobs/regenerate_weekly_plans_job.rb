@@ -18,9 +18,11 @@
 #   only affects the training plan (muscle-group exclusion); a profile
 #   change can affect both.
 #
-# NUTRI-049: a profile whose sport the engine can't plan (boxing, padel…)
-# gets its nutrition regenerated but no training plan — skipped quietly, not
-# raised, so Sidekiq doesn't retry an event that can never succeed.
+# NUTRI-049: a coached client whose sport the engine can't plan (boxing,
+# padel…) gets its nutrition regenerated but no training plan — skipped
+# quietly, not raised, so Sidekiq doesn't retry an event that can never
+# succeed. Without an active coach link they get the generic training plan
+# (NUTRI-108, see GenerateTrainingPlan.plannable?).
 #
 # NUTRI-044: a client whose coach plans for them (active link with
 # `engine_plans` off) is skipped entirely — the coach's plans are never
@@ -77,7 +79,7 @@ class RegenerateWeeklyPlansJob < ApplicationJob
   end
 
   def generate_training(user, **options)
-    return unless GenerateTrainingPlan.supports?(user.profile)
+    return unless GenerateTrainingPlan.plannable?(user)
 
     skip_coach_plans(user) { GenerateTrainingPlan.new(user, **options).call }
   end

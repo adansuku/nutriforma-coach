@@ -25,6 +25,14 @@ RSpec.describe "V1::Sports", type: :request do
       expect(response.parsed_body.find { |s| s["key"] == "trail" }["engine_supported"]).to be true
     end
 
+    it "lists a newly added active sport without code changes (NUTRI-108)" do
+      Sport.create!(key: "judo", position: 11)
+
+      get "/v1/sports", headers: headers
+
+      expect(response.parsed_body.last).to include("key" => "judo", "name" => "Judo", "engine_supported" => false)
+    end
+
     it "omits inactive sports" do
       Sport.find_by!(key: "swimming").update!(active: false)
 

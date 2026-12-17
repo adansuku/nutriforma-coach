@@ -28,12 +28,24 @@ RSpec.describe "V1::Profiles", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
     end
 
-    it "accepts a catalog sport the engine doesn't plan, like boxing (NUTRI-049)" do
-      params[:profile][:sport] = "boxing"
+    %w[boxing padel].each do |sport|
+      it "accepts a catalog sport the engine doesn't plan, like #{sport} (NUTRI-049)" do
+        params[:profile][:sport] = sport
+        post "/v1/profiles", params: params, headers: headers, as: :json
+
+        expect(response).to have_http_status(:created)
+        expect(response.parsed_body["sport"]).to eq(sport)
+        expect(user.reload.profile.sport).to eq(sport)
+      end
+    end
+
+    it "accepts a newly added active sport (NUTRI-108)" do
+      Sport.create!(key: "judo", position: 11)
+      params[:profile][:sport] = "judo"
       post "/v1/profiles", params: params, headers: headers, as: :json
 
       expect(response).to have_http_status(:created)
-      expect(response.parsed_body["sport"]).to eq("boxing")
+      expect(response.parsed_body["sport"]).to eq("judo")
     end
 
     it "rejects a sport that is not in the catalog (422)" do
@@ -68,6 +80,16 @@ RSpec.describe "V1::Profiles", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body["goal"]).to eq("strength")
+    end
+
+    %w[boxing padel].each do |sport|
+      it "saves #{sport} as the profile's sport (NUTRI-108)" do
+        create(:profile, user: user)
+        put "/v1/profiles", params: { profile: { sport: sport } }, headers: headers, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(user.profile.reload.sport).to eq(sport)
+      end
     end
 
     it "enqueues a plan regeneration when a plan already exists (NUTRI-021)" do
