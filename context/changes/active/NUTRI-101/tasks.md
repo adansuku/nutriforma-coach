@@ -21,8 +21,8 @@ Dos controladores pequeños anidados en el cliente sobre `ManageCoachClient` + b
 - What can break: la ficha y la invitación del panel.
 
 ## Tasks
-- [ ] 1. Rutas + controladores coach/assistants + bloque Equipo + specs — ui-engineer
-- [ ] 2. Invitar en nombre de otro entrenador + specs — ui-engineer
-- [ ] 3. Estados vacíos del asistente (Inicio y Clientes) + specs — ui-engineer
-- [ ] 4. Auditoría de tests vs criterios y matriz de permisos; gates completos — test-engineer
-- [ ] 5. Manual (capítulo de la ficha del cliente) + capturas — docs-writer
+- [x] 1. Rutas + controladores coach/assistants + bloque Equipo + specs — ui-engineer
+- [x] 2. Invitar en nombre de otro entrenador + specs — ui-engineer
+- [x] 3. Estados vacíos del asistente (Inicio y Clientes) + specs — ui-engineer
+- [x] 4. Auditoría de tests vs criterios y matriz de permisos; gates completos — test-engineer
+- [x] 5. Manual (capítulo de la ficha del cliente) + capturas — docs-writer
