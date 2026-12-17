@@ -22,6 +22,33 @@ export type DayIntake = {
   target: Macros;
 };
 
+// Where the plan week stands against the request's "today" (NUTRI-023). The
+// backend computes it from `starts_on` and the X-Time-Zone header.
+export type PlanPeriod = 'upcoming' | 'current' | 'finished';
+
+// Calendar fields shared by both plan details (NUTRI-023). Optional so older
+// payloads still parse; the screens read them and never compute the day.
+export type PlanCalendar = {
+  ends_on?: string;
+  /** Plan day (1–7) that is today; null outside the plan week. */
+  today_day?: number | null;
+  period?: PlanPeriod;
+};
+
+/** One of the seven days of a training plan; `rest` marks an explicit rest day. */
+export type TrainingDay = {
+  day: number;
+  date: string;
+  rest: boolean;
+  session_id: string | null;
+};
+
+/** One of the seven days of a nutrition plan. */
+export type NutritionDay = {
+  day: number;
+  date: string;
+};
+
 export type PlannedExercise = CompletionState & {
   session_exercise_id: string;
   exercise: {
@@ -41,22 +68,28 @@ export type PlannedExercise = CompletionState & {
 export type TrainingSession = CompletionState & {
   id: string;
   day: number;
+  date?: string;
   type: string;
   duration_minutes: number | null;
   exercises: PlannedExercise[];
 };
 
-export type TrainingPlan = {
+export type TrainingPlan = PlanCalendar & {
   id: string;
   starts_on: string;
   week: number;
   status: string;
   sessions: TrainingSession[];
+  /** Always seven entries when present (NUTRI-023). */
+  days?: TrainingDay[];
 };
 
 export type PlannedMeal = CompletionState & {
   id: string;
   day: number;
+  date?: string;
+  /** "HH:MM" from the profile meal times (NUTRI-023). */
+  time?: string;
   type: string;
   recipe: {
     id: string;
@@ -70,7 +103,7 @@ export type PlannedMeal = CompletionState & {
   };
 };
 
-export type NutritionPlan = {
+export type NutritionPlan = PlanCalendar & {
   id: string;
   starts_on: string;
   week: number;
@@ -78,13 +111,23 @@ export type NutritionPlan = {
   protein: number;
   carbs: number;
   fat: number;
+  // Ordered by day, then time, by the backend.
   meals: PlannedMeal[];
+  /** Always seven entries when present (NUTRI-023). */
+  days?: NutritionDay[];
   // One entry per plan day with meals (NUTRI-024); absent on older payloads.
   intake_by_day?: DayIntake[];
 };
 
+/** Row of `GET /training-plans` and `GET /nutrition-plans`. */
+export type PlanListItem = {
+  id: string;
+  starts_on?: string;
+  ends_on?: string;
+};
+
 export async function latestTrainingPlan(): Promise<TrainingPlan | null> {
-  const list = await request<{ id: string }[]>('/training-plans');
+  const list = await request<PlanListItem[]>('/training-plans');
   if (list.length === 0) return null;
   return request<TrainingPlan>(`/training-plans/${list[0].id}`);
 }
@@ -98,7 +141,7 @@ export async function generateTrainingPlan(): Promise<TrainingPlan> {
 }
 
 export async function latestNutritionPlan(): Promise<NutritionPlan | null> {
-  const list = await request<{ id: string }[]>('/nutrition-plans');
+  const list = await request<PlanListItem[]>('/nutrition-plans');
   if (list.length === 0) return null;
   return request<NutritionPlan>(`/nutrition-plans/${list[0].id}`);
 }

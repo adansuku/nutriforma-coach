@@ -7,7 +7,9 @@ class ProfileSerializer
     days_per_week session_minutes equipment diet_prefs allergies
   ].freeze
 
+  # meal_times: the full schedule (defaults + the profile's overrides).
   def self.call(profile)
     FIELDS.index_with { |field| profile.public_send(field) }
+          .merge(meal_times: profile.resolved_meal_times)
   end
 end

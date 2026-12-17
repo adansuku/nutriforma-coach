@@ -1,15 +1,22 @@
 import type { NutritionPlan, TrainingPlan } from '@/api/plans';
 import {
+  defaultDay,
   formatNumber,
+  formatTime,
   intakeForDay,
   longDate,
+  mealHeading,
   mealLabel,
-  mealsForToday,
+  mealsForDay,
   needsCheckin,
-  planDayIndex,
+  parseIsoDate,
+  planDays,
   plannedKcal,
-  sessionForToday,
+  planToday,
+  sessionForDay,
   sessionLabel,
+  weekdayInitial,
+  weekOverview,
   workoutMeta,
 } from './hoy';
 
@@ -70,51 +77,163 @@ const nutritionPlan: NutritionPlan = {
 
 const sunday = new Date(2026, 9, 25); // 2026-10-25
 
-describe('planDayIndex', () => {
-  it('starts at day 1 on starts_on', () => {
-    expect(planDayIndex('2026-10-19', new Date(2026, 9, 19))).toBe(1);
+// Days as the backend sends them (NUTRI-023): plan starts on Monday
+// 2026-10-19; day 3 is Wednesday 21; only days 1 and 7 have a session.
+const trainingDays = Array.from({ length: 7 }, (_, index) => ({
+  day: index + 1,
+  date: `2026-10-${19 + index}`,
+  rest: index !== 0 && index !== 6,
+  session_id: index === 0 ? 's1' : index === 6 ? 's2' : null,
+}));
+
+describe('planToday', () => {
+  it('reads today_day from the backend', () => {
+    expect(planToday({ ...trainingPlan, today_day: 3, period: 'current' })).toBe(3);
   });
 
-  it('wraps to day 7 on the seventh day', () => {
-    expect(planDayIndex('2026-10-19', sunday)).toBe(7);
+  it('is null outside the plan week', () => {
+    expect(planToday({ ...trainingPlan, today_day: null, period: 'finished' })).toBeNull();
+    expect(planToday(null)).toBeNull();
   });
 
-  it('starts a new week after seven days', () => {
-    expect(planDayIndex('2026-10-19', new Date(2026, 9, 26))).toBe(1);
-  });
-
-  it('clamps dates before the start to day 1', () => {
-    expect(planDayIndex('2026-10-19', new Date(2026, 9, 10))).toBe(1);
-  });
-});
-
-describe('sessionForToday', () => {
-  it('picks the session of the real day, not the first one', () => {
-    expect(sessionForToday(trainingPlan, sunday)?.id).toBe('s2');
-  });
-
-  it('returns null on a rest day', () => {
-    expect(sessionForToday(trainingPlan, new Date(2026, 9, 21))).toBeNull();
-  });
-
-  it('returns null without a plan', () => {
-    expect(sessionForToday(null, sunday)).toBeNull();
+  it('reads an older payload without today_day as day 1', () => {
+    expect(planToday(trainingPlan)).toBe(1);
   });
 });
 
-describe('mealsForToday', () => {
-  it('filters by day and sorts by meal slot', () => {
-    expect(mealsForToday(nutritionPlan, 7).map((meal) => meal.id)).toEqual(['m2', 'm3']);
+describe('weekOverview', () => {
+  const current = { ...trainingPlan, today_day: 3, period: 'current' as const };
+  const finished = { ...nutritionPlan, today_day: null, period: 'finished' as const };
+  const upcoming = { ...nutritionPlan, starts_on: '2026-10-26', today_day: null, period: 'upcoming' as const };
+
+  it('is current when any plan is in its week', () => {
+    expect(weekOverview([current, finished])).toEqual({ period: 'current' });
   });
 
-  it('returns an empty list without a plan', () => {
-    expect(mealsForToday(null, 3)).toEqual([]);
+  it('is finished only when every plan is past', () => {
+    expect(weekOverview([{ ...trainingPlan, today_day: null, period: 'finished' }, finished])).toEqual({
+      period: 'finished',
+    });
+  });
+
+  it('is upcoming with the earliest start when a plan is still to come', () => {
+    expect(
+      weekOverview([{ ...trainingPlan, starts_on: '2026-10-28', today_day: null, period: 'upcoming' }, upcoming]),
+    ).toEqual({ period: 'upcoming', startsOn: '2026-10-26' });
+  });
+
+  it('counts older payloads as the current week', () => {
+    expect(weekOverview([trainingPlan, null])).toEqual({ period: 'current' });
+  });
+});
+
+describe('sessionForDay', () => {
+  const plan: TrainingPlan = { ...trainingPlan, days: trainingDays, today_day: 3, period: 'current' };
+
+  it('picks the session the backend assigns to the day', () => {
+    expect(sessionForDay(plan, 7)?.id).toBe('s2');
+    expect(sessionForDay(plan, 1)?.id).toBe('s1');
+  });
+
+  it('returns null on an explicit rest day (Wednesday, day 3)', () => {
+    expect(sessionForDay(plan, 3)).toBeNull();
+  });
+
+  it('falls back to the session number without days', () => {
+    expect(sessionForDay(trainingPlan, 7)?.id).toBe('s2');
+    expect(sessionForDay(trainingPlan, 2)).toBeNull();
+  });
+
+  it('returns null without a plan or outside the week', () => {
+    expect(sessionForDay(null, 1)).toBeNull();
+    expect(sessionForDay(plan, null)).toBeNull();
+  });
+});
+
+describe('mealsForDay', () => {
+  it('filters by day and sorts by slot when there is no time', () => {
+    expect(mealsForDay(nutritionPlan, 7).map((meal) => meal.id)).toEqual(['m2', 'm3']);
+  });
+
+  it('sorts by time of day when the backend sends it', () => {
+    const timed: NutritionPlan = {
+      ...nutritionPlan,
+      meals: [
+        { ...meals[0], id: 'late-dinner', type: 'dinner', time: '21:00' },
+        { ...meals[0], id: 'snack', type: 'snack', time: '17:30' },
+        { ...meals[0], id: 'breakfast', type: 'breakfast', time: '08:00' },
+      ],
+    };
+
+    expect(mealsForDay(timed, 7).map((meal) => meal.id)).toEqual(['breakfast', 'snack', 'late-dinner']);
+  });
+
+  it('returns an empty list without a plan or outside the week', () => {
+    expect(mealsForDay(null, 3)).toEqual([]);
+    expect(mealsForDay(nutritionPlan, null)).toEqual([]);
+  });
+});
+
+describe('meal times', () => {
+  it('drops the leading zero of the hour', () => {
+    expect(formatTime('08:00')).toBe('8:00');
+    expect(formatTime('17:30')).toBe('17:30');
+    expect(formatTime('00:15')).toBe('0:15');
+  });
+
+  it('labels a meal with its time', () => {
+    expect(mealHeading({ type: 'breakfast', time: '08:00' })).toBe('Desayuno · 8:00');
+    expect(mealHeading({ type: 'dinner', time: '21:00' })).toBe('Cena · 21:00');
+    expect(mealHeading({ type: 'lunch' })).toBe('Comida');
+  });
+});
+
+describe('selector days', () => {
+  it('uses the backend days in plan order', () => {
+    const plan: NutritionPlan = {
+      ...nutritionPlan,
+      days: [...trainingDays].reverse().map(({ day, date }) => ({ day, date })),
+    };
+
+    expect(planDays(plan).map((item) => item.day)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it('derives the dates from starts_on on older payloads', () => {
+    const days = planDays({ ...nutritionPlan, starts_on: '2026-12-28' });
+
+    expect(days[0]).toEqual({ day: 1, date: '2026-12-28' });
+    expect(days[6]).toEqual({ day: 7, date: '2027-01-03' });
+  });
+
+  // Regression (NUTRI-023 T1): a legacy plan without starts_on comes back with
+  // `days: []`; there are no dates to derive, so no days instead of a crash.
+  it('has no days for a legacy plan without starts_on', () => {
+    const legacy = { ...nutritionPlan, starts_on: null as unknown as string, days: [], today_day: null };
+
+    expect(planDays(legacy)).toEqual([]);
+  });
+
+  it('labels each date with its weekday initial', () => {
+    expect(['2026-10-19', '2026-10-20', '2026-10-21', '2026-10-22', '2026-10-23', '2026-10-24', '2026-10-25'].map(weekdayInitial))
+      .toEqual(['L', 'M', 'X', 'J', 'V', 'S', 'D']);
+  });
+
+  it('defaults to today, or day 1 outside the week', () => {
+    expect(defaultDay({ ...nutritionPlan, today_day: 3, period: 'current' })).toBe(3);
+    expect(defaultDay({ ...nutritionPlan, today_day: null, period: 'finished' })).toBe(1);
+    expect(defaultDay(null)).toBe(1);
+  });
+
+  it('parses an ISO date as a local calendar day', () => {
+    const date = parseIsoDate('2026-12-16');
+
+    expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([2026, 11, 16]);
   });
 });
 
 describe('plannedKcal', () => {
   it('sums the day plan', () => {
-    expect(plannedKcal(mealsForToday(nutritionPlan, 7))).toBe(1_500);
+    expect(plannedKcal(mealsForDay(nutritionPlan, 7))).toBe(1_500);
   });
 });
 
@@ -147,7 +266,7 @@ describe('labels and date', () => {
 
   it('translates meal and session types', () => {
     expect(mealLabel('breakfast')).toBe('Desayuno');
-    expect(mealLabel('snack')).toBe('Tentempié');
+    expect(mealLabel('snack')).toBe('Merienda');
     expect(sessionLabel('strength')).toBe('Fuerza');
     expect(sessionLabel('run')).toBe('Carrera');
     expect(sessionLabel('run_quality')).toBe('Carrera de calidad');

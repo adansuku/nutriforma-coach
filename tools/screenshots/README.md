@@ -22,10 +22,14 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
 4. `seed.mjs` crea por la API pública, sin tocar la BD a mano, las cuentas de
    demo del manual. Si ya existen, las reutiliza:
    - `manual.cliente@nutriforma.dev` (Laura Martín): perfil de trail, planes de
-     entreno y comida, cuatro pesajes semanales. Además marca como hecho parte
+     entreno y comida, cuatro pesajes semanales. Si el último plan ya no es de
+     esta semana (`period` distinto de `current`, NUTRI-023), genera uno nuevo
+     para que **Hoy** enseñe el día y no el aviso de semana terminada. Todas
+     las peticiones llevan `X-Time-Zone: Europe/Madrid`, la misma zona del
+     navegador de las capturas. Además marca como hecho parte
      del plan con los endpoints de `completion` (idempotentes): los primeros
      ejercicios de la sesión capturada, otra sesión entera (el check-in sale
-     con «Has marcado 1») y las dos primeras comidas de hoy.
+     con «Has marcado 1») y las dos primeras comidas de hoy (`today_day` del plan).
    - `manual.nuevo@nutriforma.dev` (Pablo Ruiz): sin perfil, para capturar el
      formulario inicial.
    - Plataforma del entrenador (NUTRI-043): `manual.entrenador@nutriforma.dev`
@@ -65,7 +69,7 @@ oficiales (NUTRI-030 y NUTRI-065), se usarán esos.
 Añade una entrada a `screens.json`:
 
 ```json
-{ "name": "cliente-hoy", "app": "client", "path": "/plan", "waitFor": "Comidas de hoy", "description": "Pestaña Hoy" }
+{ "name": "cliente-hoy", "app": "client", "path": "/plan", "waitFor": "Desayuno · 8:00", "description": "Pestaña Hoy" }
 ```
 
 | Campo | Valores |

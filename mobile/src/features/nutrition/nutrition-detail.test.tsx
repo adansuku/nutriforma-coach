@@ -1,14 +1,23 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import NutritionDetail from '@/app/(app)/nutrition/[id]';
 import * as completionsApi from '@/api/completions';
 import * as plansApi from '@/api/plans';
 import * as recipesApi from '@/api/recipes';
 import * as substitutionsApi from '@/api/substitutions';
 
+// The route stays mounted in the `(app)` Tabs: focus runs the effect on
+// mount, and `mockFocusAgain` replays the latest focus callback the way
+// expo-router does when the user comes back to the already-mounted screen.
+let mockFocusCallback: (() => void) | null = null;
+const mockFocusAgain = () => act(async () => { mockFocusCallback?.(); });
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ id: 'n1' }),
   useRouter: () => ({ back: jest.fn() }),
+  useFocusEffect: (callback: () => void) => {
+    mockFocusCallback = callback;
+    jest.requireActual('react').useEffect(callback, [callback]);
+  },
 }));
 jest.mock('@/api/plans');
 jest.mock('@/api/recipes');
@@ -21,15 +30,17 @@ const mockSubstitute = substitutionsApi.substituteMeal as jest.Mock;
 const mockCompleteMeal = completionsApi.completeMeal as jest.Mock;
 const mockUncompleteMeal = completionsApi.uncompleteMeal as jest.Mock;
 
-const today = new Date();
-const sixDaysAgo = new Date(today);
-sixDaysAgo.setDate(today.getDate() - 6);
-const iso = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+// Fixed calendar (NUTRI-023): plan from Monday 2026-10-19; the backend says
+// today is day 3 (Wednesday 21). Day 5 (Friday) has its own meal.
+const dateOfDay = (day: number) => `2026-10-${String(18 + day).padStart(2, '0')}`;
 
 const plan = {
   id: 'n1',
-  starts_on: iso(sixDaysAgo),
+  starts_on: '2026-10-19',
+  ends_on: '2026-10-25',
+  today_day: 3,
+  period: 'current',
+  days: Array.from({ length: 7 }, (_, index) => ({ day: index + 1, date: dateOfDay(index + 1) })),
   week: 1,
   target_kcal: 2_340,
   protein: 150,
@@ -38,7 +49,9 @@ const plan = {
   meals: [
     {
       id: 'm1',
-      day: 7,
+      day: 3,
+      date: dateOfDay(3),
+      time: '14:00',
       type: 'lunch',
       recipe: {
         id: 'r1',
@@ -53,7 +66,9 @@ const plan = {
     },
     {
       id: 'm2',
-      day: 7,
+      day: 3,
+      date: dateOfDay(3),
+      time: '21:00',
       type: 'dinner',
       recipe: {
         id: 'r2',
@@ -64,6 +79,23 @@ const plan = {
         fat: 30,
         tags: [],
         image_url: 'https://x.test/s.jpg',
+      },
+    },
+    {
+      id: 'm5',
+      day: 5,
+      date: dateOfDay(5),
+      time: '08:00',
+      type: 'breakfast',
+      recipe: {
+        id: 'r5',
+        name: 'Gachas de avena',
+        kcal: 450,
+        protein: 20,
+        carbs: 70,
+        fat: 10,
+        tags: [],
+        image_url: null,
       },
     },
   ],
@@ -90,6 +122,82 @@ describe('Nutrition detail', () => {
     expect(screen.getByText('Fermentado')).toBeOnTheScreen();
   });
 
+  it('opens on today with a seven-day selector labelled by weekday', async () => {
+    render(<NutritionDetail />);
+
+    await screen.findByText('Comida del día');
+    for (const initial of ['L', 'M', 'X', 'J', 'V', 'S', 'D']) expect(screen.getByText(initial)).toBeOnTheScreen();
+
+    const today = screen.getByRole('button', { name: 'miércoles 21 de octubre, hoy' });
+    expect(today).toBeSelected();
+    expect(screen.getByRole('button', { name: 'viernes 23 de octubre' })).not.toBeSelected();
+    expect(screen.getByText('Comida · 14:00')).toBeOnTheScreen();
+    expect(screen.getByText('Cena · 21:00')).toBeOnTheScreen();
+    expect(screen.queryByText('Gachas de avena')).toBeNull();
+  });
+
+  it('shows the meals and kcal of the day picked in the selector', async () => {
+    render(<NutritionDetail />);
+
+    fireEvent.press(await screen.findByRole('button', { name: 'viernes 23 de octubre' }));
+
+    expect(screen.getByRole('button', { name: 'viernes 23 de octubre' })).toBeSelected();
+    expect(screen.getByRole('button', { name: 'miércoles 21 de octubre, hoy' })).not.toBeSelected();
+    expect(screen.getByText('Gachas de avena')).toBeOnTheScreen();
+    expect(screen.getByText('Desayuno · 8:00')).toBeOnTheScreen();
+    expect(screen.queryByText('Ensalada de pollo')).toBeNull();
+    expect(screen.getByText('450 / 2 340')).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByRole('button', { name: 'sábado 24 de octubre' }));
+    expect(screen.getByText('No hay comidas planificadas este día.')).toBeOnTheScreen();
+  });
+
+  it('reopens on today and refetches the plan when the screen regains focus', async () => {
+    render(<NutritionDetail />);
+
+    fireEvent.press(await screen.findByRole('button', { name: 'sábado 24 de octubre' }));
+    expect(screen.getByRole('button', { name: 'sábado 24 de octubre' })).toBeSelected();
+    expect(mockGetNutritionPlan).toHaveBeenCalledTimes(1);
+
+    // Back on Hoy the meal schedule changed; then «Calorías de hoy» again.
+    mockGetNutritionPlan.mockResolvedValue({
+      ...plan,
+      meals: plan.meals.map((meal) => (meal.id === 'm1' ? { ...meal, time: '13:30' } : meal)),
+    });
+    await mockFocusAgain();
+
+    expect(await screen.findByText('Comida · 13:30')).toBeOnTheScreen();
+    expect(mockGetNutritionPlan).toHaveBeenCalledTimes(2);
+    expect(mockGetNutritionPlan).toHaveBeenLastCalledWith('n1');
+    expect(screen.getByRole('button', { name: 'miércoles 21 de octubre, hoy' })).toBeSelected();
+    expect(screen.getByRole('button', { name: 'sábado 24 de octubre' })).not.toBeSelected();
+    expect(screen.getByText('1 750 / 2 340')).toBeOnTheScreen();
+  });
+
+  it('starts on day 1 when the week is over', async () => {
+    mockGetNutritionPlan.mockResolvedValue({ ...plan, today_day: null, period: 'finished' });
+    render(<NutritionDetail />);
+
+    expect(await screen.findByRole('button', { name: 'lunes 19 de octubre' })).toBeSelected();
+    expect(screen.getByText('No hay comidas planificadas este día.')).toBeOnTheScreen();
+  });
+
+  it('still renders a legacy plan without starts_on, on day 1 (NUTRI-023)', async () => {
+    mockGetNutritionPlan.mockResolvedValue({
+      ...plan,
+      starts_on: null,
+      ends_on: null,
+      today_day: null,
+      period: null,
+      days: [],
+      meals: plan.meals.map((meal) => ({ ...meal, day: 1, date: null })),
+    });
+    render(<NutritionDetail />);
+
+    expect(await screen.findByText('Ensalada de pollo')).toBeOnTheScreen();
+    expect(screen.getByText('Gachas de avena')).toBeOnTheScreen();
+  });
+
   it('changes a meal and reloads the plan', async () => {
     render(<NutritionDetail />);
 
@@ -109,7 +217,7 @@ describe('Nutrition detail', () => {
       ...plan,
       intake_by_day: [
         { day: 1, consumed: { kcal: 400, protein: 20, carbs: 50, fat: 10 }, target },
-        { day: 7, consumed: zero, target },
+        { day: 3, consumed: zero, target },
       ],
     };
     const kcalOf = (value: string) => `${value} de 2 340 kcal consumidas`;
@@ -124,20 +232,30 @@ describe('Nutrition detail', () => {
       expect(screen.getByText(/Proteína · 0 \/ 150/)).toBeOnTheScreen();
     });
 
+    it('paints the intake of the day picked in the selector', async () => {
+      mockGetNutritionPlan.mockResolvedValue(withIntake);
+      render(<NutritionDetail />);
+
+      fireEvent.press(await screen.findByRole('button', { name: 'lunes 19 de octubre' }));
+
+      expect(screen.getByLabelText(kcalOf('400'))).toBeOnTheScreen();
+      expect(screen.getByText(/Proteína · 20 \/ 150/)).toBeOnTheScreen();
+    });
+
     it('toggles a meal and updates the header with the API intake', async () => {
       mockGetNutritionPlan.mockResolvedValue(withIntake);
       mockCompleteMeal.mockResolvedValue({
         meal_id: 'm1',
         completed: true,
         completed_at: '2026-12-16T10:00:00Z',
-        intake: { day: 7, consumed: { kcal: 850, protein: 45, carbs: 80, fat: 25 }, target },
+        intake: { day: 3, consumed: { kcal: 850, protein: 45, carbs: 80, fat: 25 }, target },
       });
       render(<NutritionDetail />);
 
-      const check = await screen.findByRole('checkbox', { name: 'Comida: Ensalada de pollo' });
+      const check = await screen.findByRole('checkbox', { name: 'Comida · 14:00: Ensalada de pollo' });
       fireEvent.press(check);
 
-      expect(screen.getByRole('checkbox', { name: 'Comida: Ensalada de pollo' })).toBeChecked();
+      expect(screen.getByRole('checkbox', { name: 'Comida · 14:00: Ensalada de pollo' })).toBeChecked();
       await waitFor(() => expect(mockCompleteMeal).toHaveBeenCalledWith('m1'));
       expect(await screen.findByText('850 / 2 340')).toBeOnTheScreen();
       expect(screen.getByLabelText(kcalOf('850'))).toBeOnTheScreen();
@@ -147,18 +265,18 @@ describe('Nutrition detail', () => {
     it('unmarks a meal that was saved as done', async () => {
       mockGetNutritionPlan.mockResolvedValue({
         ...withIntake,
-        meals: [{ ...plan.meals[0], completed: true, completed_at: '2026-12-16T10:00:00Z' }, plan.meals[1]],
-        intake_by_day: [{ day: 7, consumed: { kcal: 850, protein: 45, carbs: 80, fat: 25 }, target }],
+        meals: [{ ...plan.meals[0], completed: true, completed_at: '2026-12-16T10:00:00Z' }, ...plan.meals.slice(1)],
+        intake_by_day: [{ day: 3, consumed: { kcal: 850, protein: 45, carbs: 80, fat: 25 }, target }],
       });
       mockUncompleteMeal.mockResolvedValue({
         meal_id: 'm1',
         completed: false,
         completed_at: null,
-        intake: { day: 7, consumed: zero, target },
+        intake: { day: 3, consumed: zero, target },
       });
       render(<NutritionDetail />);
 
-      const check = await screen.findByRole('checkbox', { name: 'Comida: Ensalada de pollo' });
+      const check = await screen.findByRole('checkbox', { name: 'Comida · 14:00: Ensalada de pollo' });
       expect(check).toBeChecked();
       expect(screen.getByText('850 / 2 340')).toBeOnTheScreen();
 
@@ -166,7 +284,7 @@ describe('Nutrition detail', () => {
 
       await waitFor(() => expect(mockUncompleteMeal).toHaveBeenCalledWith('m1'));
       expect(await screen.findByText('0 / 2 340')).toBeOnTheScreen();
-      expect(screen.getByRole('checkbox', { name: 'Comida: Ensalada de pollo' })).not.toBeChecked();
+      expect(screen.getByRole('checkbox', { name: 'Comida · 14:00: Ensalada de pollo' })).not.toBeChecked();
     });
 
     it('rolls back the check and keeps the header when the API fails', async () => {
@@ -174,12 +292,12 @@ describe('Nutrition detail', () => {
       mockCompleteMeal.mockRejectedValue(new Error('offline'));
       render(<NutritionDetail />);
 
-      fireEvent.press(await screen.findByRole('checkbox', { name: 'Cena: Salmón con verduras' }));
+      fireEvent.press(await screen.findByRole('checkbox', { name: 'Cena · 21:00: Salmón con verduras' }));
 
       expect(
         await screen.findByText('No pudimos guardar el cambio. Revisa tu conexión e inténtalo de nuevo.'),
       ).toBeOnTheScreen();
-      expect(screen.getByRole('checkbox', { name: 'Cena: Salmón con verduras' })).not.toBeChecked();
+      expect(screen.getByRole('checkbox', { name: 'Cena · 21:00: Salmón con verduras' })).not.toBeChecked();
       expect(screen.getByText('0 / 2 340')).toBeOnTheScreen();
     });
   });

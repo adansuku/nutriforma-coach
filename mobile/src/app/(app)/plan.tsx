@@ -11,17 +11,20 @@ import { Card } from '@/components/ui/card';
 import { PhotoCard } from '@/components/ui/photo-card';
 import { ProgressRing } from '@/components/ui/progress-ring';
 import { Radius, Spacing, Type } from '@/constants/theme';
+import { Reveal } from '@/components/ui/reveal';
 import {
   formatNumber,
   intakeForDay,
   longDate,
-  mealLabel,
-  mealsForToday,
+  mealHeading,
+  mealsForDay,
   needsCheckin,
-  planDayIndex,
+  parseIsoDate,
   plannedKcal,
-  sessionForToday,
+  planToday,
+  sessionForDay,
   sessionLabel,
+  weekOverview,
   workoutMeta,
 } from '@/features/hoy/hoy';
 import { isCoachManaged } from '@/features/coach/invitation';
@@ -29,18 +32,26 @@ import { isDone } from '@/features/plan/completion';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
-// One step of «Tu día»: label on the left, state on the right (done = green
-// check, pending = track dot), per canvas §3.4.
-function DayStep({ label, done }: { label: string; done: boolean }) {
+// One step of «Tu día»: label (and the recipe below it) on the left, state on
+// the right (done = green check, pending = track dot), per canvas §3.4.
+function DayStep({ label, detail, done }: { label: string; detail?: string; done: boolean }) {
   const c = useColors();
+  const spoken = detail ? t('hoy.stepLabel', { label, detail }) : label;
 
   return (
     <View
       style={styles.step}
       accessible
-      accessibilityLabel={done ? t('hoy.stepDone', { label }) : t('hoy.stepPending', { label })}
+      accessibilityLabel={done ? t('hoy.stepDone', { label: spoken }) : t('hoy.stepPending', { label: spoken })}
     >
-      <Text style={[styles.stepLabel, { color: done ? c.inkMuted : c.ink }]}>{label}</Text>
+      <View style={styles.flex}>
+        <Text style={[styles.stepLabel, { color: done ? c.inkMuted : c.ink }]}>{label}</Text>
+        {detail ? (
+          <Text style={[styles.meta, { color: c.inkMuted }]} numberOfLines={1}>
+            {detail}
+          </Text>
+        ) : null}
+      </View>
       {done ? (
         <Ionicons name="checkmark-circle" size={24} color={c.green} testID="step-done" />
       ) : (
@@ -115,11 +126,16 @@ export default function Hoy() {
   }
 
   const today = new Date();
-  const session = sessionForToday(training, today);
-  const nutritionDay = nutrition ? planDayIndex(nutrition.starts_on, today) : 1;
-  const meals = nutrition ? mealsForToday(nutrition, nutritionDay) : [];
+  // The backend says which plan day is today (NUTRI-023); null = outside the
+  // plan week, so nothing of an old week is ever shown.
+  const overview = weekOverview([training, nutrition]);
+  const trainingDay = planToday(training);
+  const nutritionDay = planToday(nutrition);
+  const session = sessionForDay(training, trainingDay);
+  const isRestDay = trainingDay !== null && !session;
+  const meals = mealsForDay(nutrition, nutritionDay);
   // Consumed kcal come from the backend; older payloads show the planned sum.
-  const intake = intakeForDay(nutrition, nutritionDay);
+  const intake = nutritionDay === null ? null : intakeForDay(nutrition, nutritionDay);
   const kcal = intake ? intake.consumed.kcal : plannedKcal(meals);
   const targetKcal = intake ? intake.target.kcal : (nutrition?.target_kcal ?? 0);
   const workoutDone = isDone(session);
@@ -156,6 +172,25 @@ export default function Hoy() {
           />
           {error && <Text style={[styles.error, { color: c.danger }]}>{error}</Text>}
         </Card>
+      ) : overview.period === 'finished' ? (
+        <Reveal>
+          <Card title={t('hoy.weekFinishedTitle')}>
+            <View style={styles.notice}>
+              <Ionicons name="flag-outline" size={22} color={c.greenText} />
+              <Text style={[styles.body, styles.flex, { color: c.inkMuted }]}>{t('hoy.weekFinishedBody')}</Text>
+            </View>
+            <Button label={t('hoy.checkinCta')} onPress={() => router.push('/(app)/checkin')} fullWidth />
+          </Card>
+        </Reveal>
+      ) : overview.period === 'upcoming' ? (
+        <Reveal>
+          <Card title={t('hoy.upcomingTitle', { date: longDate(parseIsoDate(overview.startsOn)) })}>
+            <View style={styles.notice}>
+              <Ionicons name="calendar-outline" size={22} color={c.greenText} />
+              <Text style={[styles.body, styles.flex, { color: c.inkMuted }]}>{t('hoy.upcomingBody')}</Text>
+            </View>
+          </Card>
+        </Reveal>
       ) : (
         <>
           {session ? (
@@ -187,13 +222,16 @@ export default function Hoy() {
                 fullWidth
               />
             </View>
-          ) : (
+          ) : isRestDay ? (
             <Card title={t('hoy.restTitle')}>
-              <Text style={[styles.body, { color: c.inkMuted }]}>{t('hoy.restBody')}</Text>
+              <View style={styles.notice}>
+                <Ionicons name="moon-outline" size={22} color={c.greenText} />
+                <Text style={[styles.body, styles.flex, { color: c.inkMuted }]}>{t('hoy.restBody')}</Text>
+              </View>
             </Card>
-          )}
+          ) : null}
 
-          {nutrition && (
+          {nutrition && nutritionDay !== null && (
             <Card
               title={t('hoy.caloriesTitle')}
               onPress={() => router.push({ pathname: '/(app)/nutrition/[id]', params: { id: nutrition!.id } })}
@@ -219,19 +257,23 @@ export default function Hoy() {
             </Card>
           )}
 
-          <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: c.ink }]}>{t('hoy.dayTitle')}</Text>
-            <View style={[styles.dayList, { backgroundColor: c.surface }]}>
-              {session && <DayStep label={t('hoy.workoutTitle')} done={workoutDone} />}
-              {meals.map((meal) => (
-                <DayStep
-                  key={meal.id}
-                  label={`${mealLabel(meal.type)} · ${meal.recipe.name}`}
-                  done={isDone(meal)}
-                />
-              ))}
+          {(session || isRestDay || meals.length > 0) && (
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: c.ink }]}>{t('hoy.dayTitle')}</Text>
+              <View style={[styles.dayList, { backgroundColor: c.surface }]}>
+                {session && <DayStep label={t('hoy.workoutTitle')} done={workoutDone} />}
+                {isRestDay && (
+                  <View style={styles.step} accessible accessibilityLabel={t('hoy.restStep')}>
+                    <Text style={[styles.stepLabel, { color: c.ink }]}>{t('hoy.restStep')}</Text>
+                    <Ionicons name="moon-outline" size={22} color={c.inkMuted} />
+                  </View>
+                )}
+                {meals.map((meal) => (
+                  <DayStep key={meal.id} label={mealHeading(meal)} detail={meal.recipe.name} done={isDone(meal)} />
+                ))}
+              </View>
             </View>
-          </View>
+          )}
 
           {meals.length > 0 && (
             <View style={styles.section}>
@@ -246,7 +288,7 @@ export default function Hoy() {
                     <PhotoCard
                       imageUrl={meal.recipe.image_url}
                       title={meal.recipe.name}
-                      chipLabel={mealLabel(meal.type)}
+                      chipLabel={mealHeading(meal)}
                       height={180}
                       onPress={() =>
                         router.push({ pathname: '/(app)/nutrition/[id]', params: { id: nutrition!.id } })
@@ -289,6 +331,7 @@ const styles = StyleSheet.create({
   body: Type.body,
   error: Type.secondaryStrong,
   coachManaged: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
+  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
   flex: { flex: 1 },
   calories: { alignItems: 'center', gap: Spacing.one },
   section: { gap: Spacing.two },

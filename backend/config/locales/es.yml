@@ -13,6 +13,7 @@ es:
         diet_prefs: "Dieta"
         allergies: "Alergias"
         sport: "Deporte"
+        meal_times: "El horario de comidas"
       exercise:
         sport: "Deporte"
         metrics: "Métricas"
@@ -44,6 +45,13 @@ es:
           attributes:
             target_date:
               not_future: "debe ser una fecha futura"
+        # Meal schedule (NUTRI-023)
+        profile:
+          attributes:
+            meal_times:
+              invalid: "no es válido"
+              unknown_values: "incluye comidas no admitidas: %{value}"
+              invalid_time: "debe usar horas en formato HH:MM, entre 00:00 y 23:59 (revisa: %{value})"
         meal:
           attributes:
             recipe_id:

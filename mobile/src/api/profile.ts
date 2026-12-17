@@ -1,5 +1,10 @@
 import { ApiError, request } from './client';
 
+// Meal slots with a time of day (NUTRI-023). Same keys as `Meal::TYPES`.
+export type MealType = 'breakfast' | 'lunch' | 'snack' | 'dinner';
+/** "HH:MM" per meal slot. The backend always returns the four (defaults + overrides). */
+export type MealTimes = Record<MealType, string>;
+
 export type Profile = {
   id: string;
   user_id: string;
@@ -18,6 +23,8 @@ export type Profile = {
   // collects free text until the chip selector lands (NUTRI-067).
   diet_prefs: string[];
   allergies: string[];
+  // Optional so payloads from before NUTRI-023 still parse.
+  meal_times?: MealTimes;
 };
 
 // Fields the onboarding wizard sends. Optionals may be omitted.
@@ -55,4 +62,11 @@ export async function createProfile(input: ProfileInput): Promise<Profile> {
 
 export async function updateProfile(input: Partial<ProfileInput>): Promise<Profile> {
   return request<Profile>('/profiles', { method: 'PUT', body: { profile: input } });
+}
+
+// Saves only the meal times (partial update allowed). The backend answers 422
+// with a translated `{ error }` on an unknown slot or a time that is not HH:MM,
+// and does not regenerate the plans for this change.
+export async function updateMealTimes(mealTimes: Partial<MealTimes>): Promise<Profile> {
+  return request<Profile>('/profiles', { method: 'PUT', body: { profile: { meal_times: mealTimes } } });
 }
