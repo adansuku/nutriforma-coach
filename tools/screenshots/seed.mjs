@@ -525,9 +525,6 @@ const NUTRITION_WEEK_BLOCK = {
   ],
 };
 
-// Recipe library and nutrition blocks of the demo organization (NUTRI-052),
-// through the public API only (§11, §12). Idempotent like the training ones:
-// looked up by name, created only when missing.
 // Calendar of the coached client (NUTRI-053). The captures `entrenador-calendario*`
 // apply blocks through the web panel (clicks), which creates plans for Javier
 // Torres; «Hoy» of that client must stay empty («Tu entrenador prepara tu
@@ -554,6 +551,9 @@ function isoDate(date) {
   return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
 }
 
+// Recipe library and nutrition blocks of the demo organization (NUTRI-052),
+// through the public API only (§11, §12). Idempotent like the training ones:
+// looked up by name, created only when missing.
 async function ensureCoachNutrition(token, orgId) {
   const recipesPath = `/organizations/${orgId}/library/recipes`;
   const recipes = expectOk(await api('GET', recipesPath, { token }), 'list library recipes');
