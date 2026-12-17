@@ -56,4 +56,21 @@ RSpec.describe "Coach panel lists query count", type: :request do
 
     expect(many).to eq(few)
   end
+
+  it "lists the nutrition days with the same queries for 2 or 8 blocks (batched totals)" do
+    recipes = create_list(:recipe, 2)
+    days_with = lambda do |count|
+      create_list(:block, count, :nutrition_day, organization: organization, created_by: coach).each do |day|
+        recipes.each_with_index { |recipe, index| create(:block_recipe, block: day, recipe: recipe, position: index) }
+      end
+    end
+    days_with.call(2)
+    get "/admin/panel/blocks", params: { kind: "nutrition_day" }
+    few = queries_of { get "/admin/panel/blocks", params: { kind: "nutrition_day" } }
+
+    days_with.call(6)
+    many = queries_of { get "/admin/panel/blocks", params: { kind: "nutrition_day" } }
+
+    expect(many).to eq(few)
+  end
 end

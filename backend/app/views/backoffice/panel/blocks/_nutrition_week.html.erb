@@ -1,0 +1,55 @@
+<%# Nutrition week editor (NUTRI-052): the picker of saved days (tick
+    several weekdays, «Añadir» → one slot per day; an occupied day is
+    replaced) and seven day columns with each day's kcal from the backend,
+    beside the side panel (week daily average vs target). %>
+<% scope = "backoffice.panel.blocks.nutrition" %>
+<% by_day = @rows.group_by { |slot| slot.day_offset.to_i.clamp(0, Backoffice::Panel::BlocksHelper::DAYS_IN_WEEK - 1) } %>
+<% days = @nutrition.days.index_by { |entry| entry[:day_offset] } %>
+<section class="mt-6 xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-6 xl:items-start" aria-labelledby="block-rows-title">
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <div class="flex items-baseline gap-3">
+        <h2 id="block-rows-title" class="text-[20px] font-extrabold"><%= t("backoffice.panel.blocks.editor.week.days_title") %></h2>
+        <span class="text-[13px] font-semibold" style="color: var(--color-ink-muted)" data-block-editor-target="count">
+          <%= t("#{scope}.week.count", count: @rows.size) %>
+        </span>
+      </div>
+      <button type="button" class="chip inline-flex items-center gap-1.5 border-0" data-action="block-editor#openPicker"
+              data-block-editor-target="pickerToggle" aria-controls="block-picker" aria-expanded="true">
+        <%= block_icon(:plus) %> <%= t("#{scope}.week.add") %>
+      </button>
+    </div>
+
+    <%= render "backoffice/panel/blocks/nutrition_picker", kind: "nutrition_week", open: true, classes: "mb-4" %>
+
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7" data-action="keydown->block-editor#rowKeydown">
+      <% block_day_names.each_with_index do |day_name, day| %>
+        <section class="block-day rounded-[20px] p-2.5 flex flex-col gap-2 min-w-0" aria-labelledby="block-day-<%= day %>">
+          <div class="flex items-start justify-between gap-2 px-1">
+            <div class="min-w-0">
+              <h3 id="block-day-<%= day %>" class="text-[13px] font-extrabold uppercase tracking-[0.06em] truncate"><%= day_name %></h3>
+              <p class="text-[12.5px] font-bold tabular-nums" id="<%= nutrition_day_figure_id(day) %>">
+                <%= render "backoffice/panel/blocks/nutrition_day_figure", day: days[day] %>
+              </p>
+            </div>
+            <button type="button" class="block-icon-button" data-action="block-editor#addToDay" data-day="<%= day %>"
+                    aria-label="<%= t("#{scope}.week.add_to_day", day: day_name) %>" title="<%= t("#{scope}.week.add_to_day", day: day_name) %>">
+              <%= block_icon(:plus) %>
+            </button>
+          </div>
+          <ol class="flex flex-col gap-2 min-h-[44px]" data-block-editor-target="day" data-day="<%= day %>">
+            <% Array(by_day[day]).each do |slot| %>
+              <%= render "backoffice/panel/blocks/nutrition_week_slot", slot: BlockSlot.new(child_block: slot.child_block, day_offset: day),
+                    counts: @children_counts %>
+            <% end %>
+          </ol>
+          <p class="block-day-empty text-[12.5px] px-1 pb-1" style="color: var(--color-ink-muted)"><%= t("#{scope}.week.free_day") %></p>
+        </section>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="mt-4 xl:mt-0 xl:self-stretch">
+    <%= render "backoffice/panel/blocks/nutrition_sidebar", kind: "nutrition_week" %>
+  </div>
+</section>

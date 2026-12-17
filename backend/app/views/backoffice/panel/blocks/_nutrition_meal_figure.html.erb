@@ -1,0 +1,7 @@
+<%# A franja's totals in the day editor (backend), «—» when it is empty. %>
+<% if meal %>
+  <span data-figure="kcal"><%= nutrition_kcal(meal[:totals][:kcal]) %></span>
+  <span class="sr-only">, </span><span class="font-semibold" style="color: var(--color-ink-muted)" data-figure="macros"><%= nutrition_macros_line(meal[:totals]) %></span>
+<% else %>
+  <span data-figure="kcal" style="color: var(--color-ink-muted)">—</span>
+<% end %>

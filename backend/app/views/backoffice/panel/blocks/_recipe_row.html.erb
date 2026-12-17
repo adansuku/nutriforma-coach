@@ -1,0 +1,53 @@
+<%# A recipe of a meal or nutrition day (saved, submitted or a picker
+    template). Locals: row ({ key:, recipe:, servings:, meal_type:, time:,
+    notes: }), totals (the row's totals from the backend, or nil). Every
+    row emits the same inputs in the same order so Rails groups them into
+    one hash: key, recipe_id, servings, meal_type, time, notes. The key only
+    labels the row's live figure (block_editor_controller.js gives new rows
+    a fresh one); meal_type and time are set from the franja it is in. %>
+<% scope = "backoffice.panel.blocks.nutrition" %>
+<% recipe = row[:recipe] %>
+<% prefix = "block[recipes][]" %>
+<% servings_id = "servings-#{nutrition_dom_key(row[:key])}" %>
+<li class="block-row panel-card !p-3 sm:!p-3.5 nutrition-row" data-row data-block-editor-target="row" data-recipe-row>
+  <input type="hidden" name="<%= prefix %>[key]" value="<%= row[:key] %>" data-row-key>
+  <input type="hidden" name="<%= prefix %>[recipe_id]" value="<%= recipe.id %>">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <%= render "backoffice/panel/shared/library_thumb", name: recipe.name, image_url: recipe.image_url, size: 44 %>
+    <div class="flex-1 min-w-[10rem]">
+      <p class="font-semibold text-[15px] leading-snug break-words"><%= recipe.name %></p>
+      <p class="text-[12.5px] tabular-nums" style="color: var(--color-ink-muted)">
+        <%= recipe_macros_line(recipe) %><span class="sr-only"> <%= t("backoffice.panel.library.recipes.per_serving") %></span>
+      </p>
+    </div>
+    <div class="flex items-center gap-1" role="group" aria-label="<%= t("#{scope}.servings_named", name: recipe.name) %>">
+      <button type="button" class="block-icon-button" data-action="block-editor#stepServings" data-step="-1"
+              aria-label="<%= t("#{scope}.servings_less", name: recipe.name) %>" title="<%= t("#{scope}.servings_less", name: recipe.name) %>">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="w-4 h-4" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
+      <label class="sr-only" for="<%= servings_id %>"><%= t("#{scope}.servings_named", name: recipe.name) %></label>
+      <input type="number" id="<%= servings_id %>" name="<%= prefix %>[servings]" value="<%= nutrition_servings_value(row[:servings]) %>"
+             min="0.25" max="<%= BlockRecipe::MAX_SERVINGS %>" step="0.25" inputmode="decimal" required
+             class="block-input block-input-sm !w-[4.5rem] text-center" data-servings-input>
+      <button type="button" class="block-icon-button" data-action="block-editor#stepServings" data-step="1"
+              aria-label="<%= t("#{scope}.servings_more", name: recipe.name) %>" title="<%= t("#{scope}.servings_more", name: recipe.name) %>">
+        <%= block_icon(:plus) %>
+      </button>
+      <span class="text-[12px] font-semibold ml-0.5" style="color: var(--color-ink-muted)" aria-hidden="true"><%= t("#{scope}.servings_unit") %></span>
+    </div>
+    <span class="nutrition-row-kcal text-[14px] font-bold tabular-nums min-w-[5.5rem] text-right" data-row-figure
+          id="<%= nutrition_row_figure_id(row[:key]) %>">
+      <%= render "backoffice/panel/blocks/nutrition_row_figure", totals: totals, recipe: recipe %>
+    </span>
+    <%= render "backoffice/panel/blocks/row_actions", name: recipe.name, duplicate: false %>
+  </div>
+  <input type="hidden" name="<%= prefix %>[meal_type]" value="<%= row[:meal_type] %>" data-row-meal-type>
+  <input type="hidden" name="<%= prefix %>[time]" value="<%= row[:time] %>" data-row-time>
+  <details class="block-notes mt-2 sm:pl-14" <%= "open" if row[:notes].present? %>>
+    <summary class="inline-flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer select-none rounded-md" style="color: var(--color-ink-muted)">
+      <%= block_icon(:notes, classes: "w-3.5 h-3.5") %> <%= t("#{scope}.notes") %>
+    </summary>
+    <textarea name="<%= prefix %>[notes]" rows="2" maxlength="1000" aria-label="<%= t("#{scope}.notes") %> · <%= recipe.name %>"
+              placeholder="<%= t("#{scope}.notes_placeholder") %>" class="block-input mt-2 resize-y text-[14px]"><%= row[:notes] %></textarea>
+  </details>
+</li>

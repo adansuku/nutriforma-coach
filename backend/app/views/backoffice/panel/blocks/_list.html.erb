@@ -27,7 +27,8 @@
       <% @blocks.each_with_index do |block, index| %>
         <% policy = library_policy(LibraryItemPolicy::Context.new(organization: current_organization, item: block, status: nil)) %>
         <% can_update = policy.update? %>
-        <% meta = [block_sport_label(block.sport), block_items_label(block, @counts[block.id])] %>
+        <% summary = @nutrition[block.id] %>
+        <% meta = summary ? [block_items_label(block, @counts[block.id])] : [block_sport_label(block.sport), block_items_label(block, @counts[block.id])] %>
         <% if block.kind == "training_program" && (length = block_length_days(block)).to_i.positive? %>
           <% meta << t("#{scope}.list.length_weeks", count: Backoffice::Panel::BlocksHelper.weeks_of(length)) %>
         <% end %>
@@ -48,9 +49,28 @@
                 <span class="block-chip-draft"><%= t("#{scope}.list.draft") %></span>
               <% end %>
             </span>
+            <% if summary %>
+              <span class="block text-[13px] mt-0.5 font-semibold tabular-nums break-words" data-nutrition-summary>
+                <%= nutrition_summary_line(summary) %>
+                <% unless summary[:complete] %><span class="block-chip-draft ml-1"><%= t("#{scope}.nutrition.incomplete") %></span><% end %>
+              </span>
+            <% end %>
             <span class="block text-[13px] mt-0.5 break-words" style="color: var(--color-ink-muted)">
               <%= meta.join(t("backoffice.panel.common.separator")) %>
             </span>
+            <% if summary && (summary[:diet_tags].any? || summary[:allergens].any?) %>
+              <span class="flex flex-wrap gap-1.5 mt-1">
+                <% summary[:diet_tags].each do |tag| %>
+                  <span class="library-tag library-tag-diet"><%= recipe_tag_label(tag) %></span>
+                <% end %>
+                <% if summary[:allergens].any? %>
+                  <span class="sr-only"><%= t("backoffice.panel.library.recipes.list.allergens") %>:</span>
+                  <% summary[:allergens].each do |allergen| %>
+                    <span class="library-tag library-tag-allergen"><%= recipe_allergen_label(allergen) %></span>
+                  <% end %>
+                <% end %>
+              </span>
+            <% end %>
           </span>
           <span class="flex items-center gap-1 shrink-0">
             <% if can_update %>

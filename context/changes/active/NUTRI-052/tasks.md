@@ -21,7 +21,7 @@ Orchestrator lays the routes. Then two parallel tracks: backend domain (target c
 - [x] T1 Routes for recipes library, food picker, recipe picker, nutrition preview and scale (orchestrator)
 - [x] T2 Backend domain: `blocks.target` (+ API, serializer, ScaleBlock), `Recipe::MEAL_TAGS` + `meal_type` filter (+ API), `Blocks::DraftNutrition` with deviation, specs (backend-engineer)
 - [x] T3 Recipe library UI: list/filters/photos, own recipe form with ingredients + food picker, duplicate/delete/favourite, library tabs, request specs (ui-engineer) — parallel with T2
-- [ ] T4 Nutrition block editors: list tabs Entreno/Dieta, meal/day/week editors, recipe & saved-block pickers, live preview endpoint, target + deviation, scale action, request specs incl. acceptance criterion (ui-engineer)
+- [x] T4 Nutrition block editors: list tabs Entreno/Dieta, meal/day/week editors, recipe & saved-block pickers, live preview endpoint, target + deviation, scale action, request specs incl. acceptance criterion (ui-engineer)
 - [ ] T5 Test audit + gates (test-engineer)
 - [ ] T6 Docs: manual chapters + screenshots, vision, API contract §11/§12, schema doc (docs-writer)
 - [ ] T7 Review + wrap (orchestrator)

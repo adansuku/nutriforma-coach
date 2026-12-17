@@ -1,27 +1,38 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Block editor (NUTRI-051): sessions, weeks and programs. The DOM is the
-// source of truth: every row carries its hidden inputs, the DOM order is the
-// saved order and the whole form is saved in one request (Blocks::SaveBlock
-// replaces the rows). This controller only moves DOM around:
+// Block editor (NUTRI-051): sessions, weeks and programs; meals, nutrition
+// days and nutrition weeks (NUTRI-052). The DOM is the source of truth:
+// every row carries its hidden inputs, the DOM order is the saved order and
+// the whole form is saved in one request (Blocks::SaveBlock replaces the
+// rows). This controller only moves DOM around (the nutrition totals come
+// from the backend: nutrition_preview_controller.js):
 //   - adds rows from the picker results (each result has a <template> with
 //     the server-rendered row), several days at once in a week and N times
 //     in a program;
 //   - removes, duplicates and moves rows (buttons, Alt+↑/↓ on the row);
 //   - shows each exercise's fields by the block's sport;
 //   - recomputes a program's week offsets and labels;
+//   - nutrition: recipe rows get a fresh key (it labels their live kcal), a
+//     day's rows take the franja (meal_type) and time of the section they
+//     are in, a meal's rows the meal's franja; a saved meal's rows are
+//     copied into a franja; a nutrition week holds one day per weekday
+//     (adding to an occupied day replaces it); servings steppers;
+//   - «Escalar» is disabled while there are unsaved changes;
 //   - Cmd/Ctrl+S saves, "/" opens the picker search, Esc closes it;
 //   - warns before leaving with unsaved changes.
 export default class extends Controller {
   static targets = [
     "list", "day", "row", "empty", "count", "picker", "pickerToggle", "search", "frame", "announcer",
-    "dayCheck", "repeat", "sport", "sessionType", "sportOnly", "sportOnlyLabel", "dirtyFlag"
+    "dayCheck", "repeat", "sport", "sessionType", "sportOnly", "sportOnlyLabel", "dirtyFlag",
+    "franja", "franjaSelect", "source", "pickerTitle", "mealFranja"
   ]
 
   static values = {
     kind: String,
     dirty: Boolean,
     pickerUrl: String,
+    recipesUrl: String,
+    blocksUrl: String,
     excludeId: String,
     sportMetrics: Object,
     sessionTypes: Object,
@@ -40,6 +51,8 @@ export default class extends Controller {
     }
     window.addEventListener("beforeunload", this.onBeforeUnload)
     document.addEventListener("turbo:before-visit", this.onBeforeVisit)
+    this.keySequence = 0
+    if (this.kindValue === "nutrition_day") this.franjaTargets.forEach((list) => this.syncFranja(list))
     this.refresh()
   }
 
@@ -59,6 +72,15 @@ export default class extends Controller {
 
   dirtyValueChanged() {
     if (this.hasDirtyFlagTarget) this.dirtyFlagTarget.hidden = !this.dirtyValue
+    this.syncScale()
+  }
+
+  // Scaling works on the saved block: not while the editor has changes.
+  // Its controls sit outside this form's logic (form="block-scale").
+  syncScale() {
+    document.querySelectorAll("[data-block-scale-submit]").forEach((button) => { button.disabled = this.dirtyValue })
+    document.querySelectorAll("[data-block-scale-dirty]").forEach((hint) => { hint.hidden = !this.dirtyValue })
+    document.querySelectorAll("[data-block-scale-clean]").forEach((hint) => { hint.hidden = this.dirtyValue })
   }
 
   submitting() {
@@ -96,8 +118,50 @@ export default class extends Controller {
     if (!this.hasPickerTarget) return
     this.pickerTarget.hidden = false
     this.syncPickerToggle(true)
-    this.searchTarget.focus()
+    // A lazy frame inside a hidden panel never loads by itself.
+    if (this.hasFrameTarget && this.frameTarget.getAttribute("loading") === "lazy") {
+      this.frameTarget.setAttribute("loading", "eager")
+    }
+    this.pickerTarget.scrollIntoView({ block: "nearest", behavior: this.reducedMotion() ? "auto" : "smooth" })
+    this.searchTarget.focus({ preventScroll: true })
     this.searchTarget.select()
+  }
+
+  // A day franja's «Añadir receta» / «Añadir comida guardada»: the picker
+  // with that source, adding into (and filtering by) that franja.
+  openFranjaPicker(event) {
+    const { mealType, source } = event.currentTarget.dataset
+    if (this.hasFranjaSelectTarget) this.franjaSelectTarget.value = mealType
+    this.setSource(source)
+    this.loadResults()
+    this.openPicker()
+  }
+
+  sourceChanged(event) {
+    this.setSource(event.currentTarget.dataset.source)
+    this.loadResults()
+    this.searchTarget.focus()
+  }
+
+  setSource(source) {
+    this.sourceTargets.forEach((button) => {
+      const on = button.dataset.source === source
+      button.classList.toggle("chip-on", on)
+      button.setAttribute("aria-pressed", String(on))
+    })
+    if (this.hasPickerTitleTarget) {
+      const titles = this.messagesValue.pickerTitles || {}
+      this.pickerTitleTarget.textContent = titles[source] || this.pickerTitleTarget.textContent
+    }
+  }
+
+  currentSource() {
+    const pressed = this.sourceTargets.find((button) => button.getAttribute("aria-pressed") === "true")
+    return pressed ? pressed.dataset.source : "recipes"
+  }
+
+  reducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches
   }
 
   closePicker(event) {
@@ -121,10 +185,14 @@ export default class extends Controller {
     clearTimeout(this.searchTimer)
     this.searchTimer = null
     if (!this.hasFrameTarget) return
-    const url = new URL(this.pickerUrlValue, window.location.origin)
+    const url = new URL(this.pickerUrlFor(), window.location.origin)
     const query = this.searchTarget.value.trim()
     if (query) url.searchParams.set("q", query)
-    if (this.kindValue === "training_session") {
+    if (this.isRecipeLeaf()) {
+      const franja = this.hasFranjaSelectTarget ? this.franjaSelectTarget.value : ""
+      if (franja) url.searchParams.set("meal_type", franja)
+      if (this.currentSource() === "meals") url.searchParams.set("parent_kind", "nutrition_day")
+    } else if (this.kindValue === "training_session") {
       const sport = this.currentSport()
       if (sport) url.searchParams.set("sport", sport)
       if (sport && this.sportOnlyInput()?.checked) url.searchParams.set("only_sport", "1")
@@ -133,6 +201,16 @@ export default class extends Controller {
       if (this.excludeIdValue) url.searchParams.set("exclude_id", this.excludeIdValue)
     }
     this.frameTarget.src = url.pathname + url.search
+  }
+
+  pickerUrlFor() {
+    if (this.kindValue === "nutrition_week") return this.blocksUrlValue
+    if (this.isRecipeLeaf()) return this.currentSource() === "meals" ? this.blocksUrlValue : this.recipesUrlValue
+    return this.pickerUrlValue
+  }
+
+  isRecipeLeaf() {
+    return this.kindValue === "meal" || this.kindValue === "nutrition_day"
   }
 
   // Enter in the search: add the first result (after any pending search),
@@ -159,20 +237,38 @@ export default class extends Controller {
     const name = result.dataset.name
     if (!template) return
 
-    if (this.kindValue === "training_week") {
+    if (this.isRecipeLeaf()) {
+      this.addRecipeRows(template, name)
+      return
+    }
+
+    if (this.kindValue === "training_week" || this.kindValue === "nutrition_week") {
       const days = this.dayCheckTargets.filter((input) => input.checked).map((input) => Number(input.value))
       if (days.length === 0) {
         this.announce(this.messagesValue.noDay)
         this.dayCheckTargets[0]?.focus()
         return
       }
+      const replaced = []
       days.forEach((day) => {
         const row = this.cloneRow(template)
         row.querySelector("[data-day-offset]").value = String(day)
-        this.dayList(day).append(row)
-        this.highlight(row)
+        const list = this.dayList(day)
+        // A nutrition week holds one day per weekday: the new one replaces it.
+        if (this.kindValue === "nutrition_week" && list.querySelector("[data-row]")) {
+          list.querySelectorAll("[data-row]").forEach((old) => old.remove())
+          replaced.push(day)
+        }
+        list.append(row)
+        this.highlight(row, replaced.includes(day) ? "block-row-replaced" : "block-row-new")
       })
       this.dayCheckTargets.forEach((input) => { input.checked = false })
+      if (replaced.length > 0) {
+        const dayNames = this.messagesValue.dayNames || []
+        this.changed()
+        this.announce(this.format(this.messagesValue.replaced, { name, day: replaced.map((day) => dayNames[day]).join(", ") }))
+        return
+      }
     } else {
       const times = this.kindValue === "training_program" ? this.repeatTimes() : 1
       for (let i = 0; i < times; i++) {
@@ -204,6 +300,97 @@ export default class extends Controller {
     return row
   }
 
+  // Meal / day: every row of the template (a recipe, or a saved meal's
+  // rows) with a fresh key, into the meal list or the picker's franja.
+  addRecipeRows(template, name) {
+    const day = this.kindValue === "nutrition_day"
+    const franja = this.hasFranjaSelectTarget ? this.franjaSelectTarget.value : ""
+    const list = day ? this.franjaList(franja) : this.listTarget
+    if (!list) return
+    const rows = Array.from(template.content.children).map((element) => element.cloneNode(true))
+    rows.forEach((row) => {
+      this.assignKey(row)
+      list.append(row)
+      this.highlight(row)
+    })
+    if (day) this.syncFranja(list)
+    else this.applyMealFranja(rows)
+    this.changed()
+    const meal = day ? (this.messagesValue.mealNames || {})[franja] : null
+    this.announce(meal ? this.format(this.messagesValue.addedTo, { name, meal }) : this.format(this.messagesValue.added, { name }))
+  }
+
+  // A row's key labels its live kcal (nutrition-row-<key>) and its servings input.
+  assignKey(row) {
+    this.keySequence += 1
+    const key = `n${Date.now().toString(36)}${this.keySequence}`
+    const keyInput = row.querySelector("[data-row-key]")
+    if (keyInput) keyInput.value = key
+    const figure = row.querySelector("[data-row-figure]")
+    if (figure) figure.id = `nutrition-row-${key}`
+    const servings = row.querySelector("[data-servings-input]")
+    if (servings) {
+      const label = row.querySelector(`label[for="${servings.id}"]`)
+      servings.id = `servings-${key}`
+      if (label) label.htmlFor = servings.id
+    }
+  }
+
+  franjaList(mealType) {
+    return this.franjaTargets.find((list) => list.dataset.mealType === mealType) || this.franjaTargets[0]
+  }
+
+  // A day franja's rows take its meal_type and its time.
+  syncFranja(list) {
+    const mealType = list.dataset.mealType
+    const timeInput = this.element.querySelector(`[data-franja-time="${mealType}"]`)
+    list.querySelectorAll("[data-row]").forEach((row) => {
+      const mealInput = row.querySelector("[data-row-meal-type]")
+      if (mealInput) mealInput.value = mealType
+      const timeField = row.querySelector("[data-row-time]")
+      if (timeField && timeInput) timeField.value = timeInput.value
+    })
+  }
+
+  franjaTimeChanged(event) {
+    const list = this.franjaList(event.currentTarget.dataset.franjaTime)
+    if (list) this.syncFranja(list)
+    this.changed()
+  }
+
+  // Meal: the meal's franja goes to every row (blank: none).
+  mealFranjaChanged() {
+    this.applyMealFranja(this.rowTargets)
+    if (this.hasFranjaSelectTarget) {
+      this.franjaSelectTarget.value = this.mealFranjaTarget.value
+      this.loadResults()
+    }
+    this.changed()
+  }
+
+  applyMealFranja(rows) {
+    if (!this.hasMealFranjaTarget) return
+    rows.forEach((row) => {
+      const input = row.querySelector("[data-row-meal-type]")
+      if (input) input.value = this.mealFranjaTarget.value
+    })
+  }
+
+  // The − / + of a recipe row: ±0.25 within the input's bounds.
+  stepServings(event) {
+    const row = event.currentTarget.closest("[data-row]")
+    const input = row?.querySelector("[data-servings-input]")
+    if (!input) return
+    const step = Number.parseFloat(input.step) || 0.25
+    const min = Number.parseFloat(input.min) || step
+    const max = Number.parseFloat(input.max) || Infinity
+    const current = Number.parseFloat(input.value)
+    const base = Number.isFinite(current) ? current : 1
+    const next = Math.min(Math.max(Math.round((base + step * Number(event.currentTarget.dataset.step)) / step) * step, min), max)
+    input.value = String(next)
+    input.dispatchEvent(new Event("input", { bubbles: true }))
+  }
+
   dayList(day) {
     return this.dayTargets.find((list) => list.dataset.day === String(day))
   }
@@ -214,9 +401,12 @@ export default class extends Controller {
     const row = event.currentTarget.closest("[data-row]")
     if (!row) return
     const next = this.siblingRow(row, 1) || this.siblingRow(row, -1)
+    const list = row.parentElement
     row.remove()
+    if (this.kindValue === "nutrition_day" && list) this.syncFranja(list)
     this.changed()
     const focusTarget = next?.querySelector("[data-action~='block-editor#remove']") ||
+      list?.closest("[data-franja]")?.querySelector("[data-action~='block-editor#openFranjaPicker']") ||
       (this.hasPickerToggleTarget ? this.pickerToggleTarget : null)
     focusTarget?.focus()
   }
@@ -351,6 +541,7 @@ export default class extends Controller {
   changed() {
     this.dirtyValue = true
     this.refresh()
+    this.dispatch("changed")
   }
 
   refresh() {
@@ -384,7 +575,7 @@ export default class extends Controller {
   }
 
   highlight(row, className = "block-row-new") {
-    row.classList.remove("block-row-new", "block-row-moved")
+    row.classList.remove("block-row-new", "block-row-moved", "block-row-replaced")
     // Restart the animation when the same row moves twice in a row.
     void row.offsetWidth
     row.classList.add(className)

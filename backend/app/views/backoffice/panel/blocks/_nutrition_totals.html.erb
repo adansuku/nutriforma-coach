@@ -1,0 +1,78 @@
+<%# Totals of a nutrition block being edited (NUTRI-052), from
+    Blocks::DraftNutrition: the editor page renders it and the live preview
+    (BlocksController#nutrition_preview) replaces it, so both always show
+    the backend's numbers. A week shows its daily average and its total.
+    Locals: nutrition, kind. Figures carry data-figure so the editor can
+    highlight the ones that changed; data-totals holds the raw numbers
+    (what the API returns) for tests and screenshots. %>
+<% scope = "backoffice.panel.blocks.nutrition" %>
+<% week = kind == "nutrition_week" %>
+<% totals = week ? nutrition.daily_average : nutrition.totals %>
+<% totals ||= Nutrition::BlockTotals.round(Nutrition::BlockTotals::ZERO) %>
+<% split = nutrition_macro_split(totals) %>
+<% deviation = nutrition.deviation %>
+<div id="nutrition-totals" class="flex flex-col gap-3" data-totals="<%= nutrition.totals.to_json %>"
+     data-daily-average="<%= nutrition.daily_average.to_json %>" data-complete="<%= nutrition.complete? %>"
+     data-deviation="<%= deviation.to_json %>">
+  <div class="flex items-end justify-between gap-3">
+    <div>
+      <p class="block-label" style="color: var(--color-ink-muted)"><%= t("#{scope}.totals.#{kind}") %></p>
+      <p class="text-[32px] leading-none font-extrabold tabular-nums mt-1" data-figure="total-kcal">
+        <%= number_with_delimiter(totals[:kcal].to_i) %><span class="text-[15px] font-bold ml-1" style="color: var(--color-ink-muted)"><%= t("#{scope}.kcal_unit") %></span>
+      </p>
+    </div>
+    <% unless nutrition.complete? %>
+      <span class="block-chip-draft" title="<%= t("#{scope}.incomplete_hint") %>"><%= t("#{scope}.incomplete") %></span>
+    <% end %>
+  </div>
+  <% unless nutrition.complete? %>
+    <p class="text-[12.5px] -mt-1" style="color: var(--color-draft-text)"><%= t("#{scope}.incomplete_hint") %></p>
+  <% end %>
+
+  <dl class="grid grid-cols-4 gap-2 text-center">
+    <% %i[protein carbs fat fiber_g].each do |macro| %>
+      <div class="rounded-xl py-2" style="background: var(--color-surface)">
+        <dt class="text-[11.5px] font-bold" style="color: var(--color-ink-muted)"><%= t("#{scope}.macro.#{macro}") %></dt>
+        <dd class="text-[15px] font-extrabold tabular-nums" data-figure="<%= macro %>"><%= nutrition_grams(totals[macro]) %> g</dd>
+      </div>
+    <% end %>
+  </dl>
+
+  <% if split %>
+    <div>
+      <div class="nutrition-macro-bar flex h-2.5 rounded-full overflow-hidden" role="img"
+           aria-label="<%= t("#{scope}.macro_bar_label", protein: split[:protein], carbs: split[:carbs], fat: split[:fat]) %>">
+        <% Backoffice::Panel::NutritionBlocksHelper::MACROS.each do |macro| %>
+          <span class="nutrition-macro-<%= macro %>" style="width: <%= split[macro] %>%"></span>
+        <% end %>
+      </div>
+      <ul class="flex flex-wrap gap-x-3 gap-y-1 mt-1.5 text-[12px] font-semibold" style="color: var(--color-ink-muted)" aria-hidden="true">
+        <% Backoffice::Panel::NutritionBlocksHelper::MACROS.each do |macro| %>
+          <li class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full nutrition-macro-<%= macro %>"></span><%= t("#{scope}.macro.#{macro}") %> <span class="tabular-nums" data-figure="split-<%= macro %>"><%= split[macro] %> %</span></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% if week %>
+    <p class="text-[13px] tabular-nums" style="color: var(--color-ink-muted)" data-figure="week-total">
+      <%= t("#{scope}.week_total", kcal: number_with_delimiter(nutrition.totals&.dig(:kcal).to_i),
+                                   count: nutrition.summary[:days_count].to_i) %>
+    </p>
+  <% end %>
+
+  <% if deviation.any? %>
+    <ul class="flex flex-col gap-1.5" aria-label="<%= t("#{scope}.deviation.title") %>">
+      <% deviation.each do |key, entry| %>
+        <li class="nutrition-deviation nutrition-deviation-<%= entry[:level] %> flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13px]">
+          <span class="font-semibold min-w-0"><%= t("#{scope}.target.#{key}") %>:
+            <span class="tabular-nums font-medium" data-figure="deviation-<%= key %>"><%= nutrition_deviation_text(key, entry) %></span>
+          </span>
+          <span class="nutrition-level shrink-0 inline-flex items-center gap-1 font-bold text-[12px]">
+            <span class="nutrition-level-dot" aria-hidden="true"></span><%= nutrition_level_label(entry[:level]) %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

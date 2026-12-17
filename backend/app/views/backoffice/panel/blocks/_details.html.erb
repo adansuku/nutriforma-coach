@@ -1,5 +1,7 @@
-<%# Common fields of a block: name, (session) sport and session type, status
-    when the role may change it, tags and description. %>
+<%# Common fields of a block: name, (session) sport and session type,
+    (meal) the franja of the whole meal, status when the role may change
+    it, tags and description. The meal franja has no `name`: the editor
+    copies it into every row's meal_type. %>
 <% scope = "backoffice.panel.blocks.editor" %>
 <% session = kind == "training_session" %>
 <% allowed_types = Sport.session_types_for(@block.sport) %>
@@ -46,6 +48,21 @@
              placeholder="<%= t("#{scope}.tags_placeholder") %>" aria-describedby="block-tags-hint" class="block-input">
       <span id="block-tags-hint" class="text-[12.5px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.tags_hint") %></span>
     </label>
+
+    <% if kind == "meal" %>
+      <% meal_types = @rows.map { |row| row[:meal_type] }.uniq %>
+      <label class="flex flex-col gap-1.5">
+        <span class="block-label"><%= t("backoffice.panel.blocks.nutrition.meal_franja") %></span>
+        <select class="block-input" data-block-editor-target="mealFranja" data-action="change->block-editor#mealFranjaChanged"
+                aria-describedby="block-franja-hint">
+          <option value=""><%= t("backoffice.panel.blocks.nutrition.no_franja") %></option>
+          <% Meal::TYPES.each do |meal_type| %>
+            <option value="<%= meal_type %>" <%= "selected" if meal_types == [ meal_type ] %>><%= nutrition_meal_label(meal_type) %></option>
+          <% end %>
+        </select>
+        <span id="block-franja-hint" class="text-[12.5px]" style="color: var(--color-ink-muted)"><%= t("backoffice.panel.blocks.nutrition.meal_franja_hint") %></span>
+      </label>
+    <% end %>
 
     <% if @can_set_status %>
       <label class="flex flex-col gap-1.5">

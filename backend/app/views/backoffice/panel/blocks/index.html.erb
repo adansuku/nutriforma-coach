@@ -13,10 +13,15 @@
   <% end %>
 </div>
 
-<nav aria-label="<%= t("#{scope}.tabs_label") %>" class="flex flex-wrap gap-2 mb-4">
-  <% Block::TRAINING_KINDS.each do |kind| %>
-    <%= link_to t("#{scope}.tabs.#{kind}"), backoffice_panel_blocks_path(kind: kind),
-          class: "chip #{'chip-on' if kind == @kind}", aria: { current: (kind == @kind ? "page" : nil) } %>
+<nav aria-label="<%= t("#{scope}.tabs_label") %>" class="flex flex-wrap items-center gap-x-6 gap-y-3 mb-4">
+  <% { training: Block::TRAINING_KINDS, nutrition: Block::NUTRITION_KINDS }.each do |group, kinds| %>
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-labelledby="blocks-tabs-<%= group %>">
+      <span id="blocks-tabs-<%= group %>" class="text-[12px] font-extrabold uppercase tracking-[0.08em] mr-1" style="color: var(--color-ink-muted)"><%= t("#{scope}.tab_groups.#{group}") %></span>
+      <% kinds.each do |kind| %>
+        <%= link_to t("#{scope}.tabs.#{kind}"), backoffice_panel_blocks_path(kind: kind),
+              class: "chip #{'chip-on' if kind == @kind}", aria: { current: (kind == @kind ? "page" : nil) } %>
+      <% end %>
+    </div>
   <% end %>
 </nav>
 
