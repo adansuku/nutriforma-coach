@@ -492,6 +492,20 @@ RSpec.describe "Coach panel recipe library", type: :request do
       expect(recipe).to have_attributes(status: "published", tags: [], kcal: 202, protein: 8.6)
     end
 
+    it "is 422 with an ingredients error for a quantity that isn't positive, and keeps the stored ingredients" do
+      recipe = own_recipe(name: "Porridge")
+      create(:recipe_food, recipe: recipe, food: oats, quantity_g: 100)
+      sign_in_coach(coach)
+
+      patch "#{base}/#{recipe.id}", params: { recipe: { name: "Porridge",
+                                                        foods: [ "", { food_id: milk.id, quantity_g: "-5" } ] } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(page.at_css("#recipe-foods-error").text).to include(t("recipes.form.ingredients.invalid_quantity"))
+      expect(ingredient_ids).to eq([ milk.id ])
+      expect(recipe.reload.recipe_foods.map(&:food_id)).to eq([ oats.id ])
+    end
+
     it "clears the ingredients when the list comes empty" do
       recipe = own_recipe(name: "Porridge")
       create(:recipe_food, recipe: recipe, food: oats, quantity_g: 100)

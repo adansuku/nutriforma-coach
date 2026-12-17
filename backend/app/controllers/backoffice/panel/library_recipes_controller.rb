@@ -69,7 +69,7 @@ module Backoffice
         redirect_to backoffice_panel_library_recipes_path, status: :see_other,
                                                            notice: t("backoffice.panel.library.flash.updated", name: recipe.name)
       rescue ActiveRecord::RecordInvalid => e
-        invalid_recipe(e)
+        @recipe = invalid_recipe(e)
         @ingredient_rows = submitted_rows
         render :edit, status: :unprocessable_content
       end

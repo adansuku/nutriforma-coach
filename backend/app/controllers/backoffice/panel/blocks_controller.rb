@@ -84,6 +84,7 @@ module Backoffice
       # (`update?`, with the version the editor was loaded at).
       def scale
         in_place = ActiveModel::Type::Boolean.new.cast(params[:in_place]) == true
+        block # scope first: another organization's block is 404 before any 403
         authorize(in_place ? context(block) : context(nil, status: "draft"), in_place ? :update? : :create?)
         result = Blocks::ScaleBlock.call(block, user: current_coach, target_kcal: params[:target_kcal],
                                                 in_place: in_place, expected_version: params[:version])
