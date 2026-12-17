@@ -249,11 +249,12 @@ RSpec.describe "V1 completions", type: :request do
       expect(body["intake_by_day"].first["target"]["kcal"]).to eq(2350)
     end
 
-    it "leaves the list endpoints unchanged" do
+    it "keeps completion state out of the list endpoints" do
       training_plan
       get "/v1/training-plans", headers: headers
 
-      expect(body.first.keys).to contain_exactly("id", "starts_on", "week", "status")
+      # ends_on is the NUTRI-023 calendar field; no completion state here.
+      expect(body.first.keys).to contain_exactly("id", "starts_on", "ends_on", "week", "status")
     end
   end
 end

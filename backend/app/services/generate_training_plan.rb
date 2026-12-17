@@ -73,7 +73,7 @@ class GenerateTrainingPlan
   def persist(draft)
     ActiveRecord::Base.transaction do
       plan = @user.training_plans.find_or_initialize_by(week: next_week)
-      plan.starts_on ||= Date.current
+      plan.starts_on ||= Time.zone.today # request zone (X-Time-Zone) or the app zone in jobs
       plan.status = "active"
       plan.save!
       plan.sessions.destroy_all

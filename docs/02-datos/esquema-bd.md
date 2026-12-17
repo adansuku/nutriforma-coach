@@ -70,6 +70,7 @@ Datos del formulario inicial. Base de toda la personalización.
 | equipment | string | home / gym |
 | diet_prefs | string[] | valores cerrados: vegetarian, vegan, gluten_free, lactose_free (NUTRI-022) |
 | allergies | string[] | valores cerrados: huevo, lactosa, frutos_secos, marisco, gluten (NUTRI-022) |
+| meal_times | jsonb | default `{}`, not null. Solo los cambios del usuario al horario de comidas: `{ "dinner": "20:30" }`. Claves ∈ `MEAL.type`, horas `HH:MM` 00:00–23:59. La API devuelve el horario completo (`Meal::DEFAULT_TIMES` provisional — breakfast 08:00, lunch 14:00, snack 17:30, dinner 21:00 — más estos cambios) (NUTRI-023) |
 
 ### INJURY
 Lesiones o limitaciones del usuario. Condicionan la selección de ejercicios.
@@ -218,7 +219,7 @@ Plan de entrenamiento generado por semana. Se regenera tras el check-in.
 | id | uuid | PK |
 | user_id | uuid | FK → USER |
 | phase_id | uuid | FK → PHASE, **opcional**. `NULL` = modo actual sin fecha (comportamiento sin cambios); no-nulo = el plan semanal es un microciclo de esa fase |
-| starts_on | date | inicio de la semana |
+| starts_on | date | inicio de la semana (día 1 del plan): "hoy" en la zona `X-Time-Zone` de la petición al generar, o la de la app en jobs (NUTRI-023). La semana es `starts_on..starts_on+6` |
 | week | int | número de semana |
 | status | string | active / completed / draft |
 
@@ -272,6 +273,11 @@ Comida concreta dentro de un plan de nutrición, asociada a una receta.
 | day | int | 1-7 |
 | type | string | breakfast / lunch / dinner / snack |
 | servings | float | default 1.0; permite escalar (1.5 raciones) para cuadrar kcal |
+
+La fecha y la hora de una comida no se guardan: la fecha sale de
+`NUTRITION_PLAN.starts_on + (day - 1)` y la hora de `PROFILE.meal_times`
+(NUTRI-023, ver `Rules::PlanCalendar`). Igual para `SESSION`: su fecha es
+`TRAINING_PLAN.starts_on + (day - 1)`; un día 1–7 sin sesión es descanso.
 
 ### CHECKIN
 Feedback semanal del usuario. Entrada del motor de ajuste. **6 campos obligatorios + bloque opcional** (ver decisión 2). Los obligatorios se pre-rellenan para bajar la fricción (`weight` desde la última `MEASUREMENT`, `workouts_done` calculado por el sistema).

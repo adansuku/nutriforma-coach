@@ -108,6 +108,78 @@ RSpec.describe "V1::Profiles", type: :request do
       end
     end
 
+    context "with meal_times (NUTRI-023)" do
+      before do
+        create(:profile, user: user, goal: "lose_fat", meal_times: { "breakfast" => "07:30" })
+        create(:nutrition_plan, user: user, week: 1)
+      end
+
+      it "returns the full schedule (defaults + overrides) on GET" do
+        get "/v1/profiles/me", headers: headers
+
+        expect(response.parsed_body["meal_times"]).to eq(
+          "breakfast" => "07:30", "lunch" => "14:00", "snack" => "17:30", "dinner" => "21:00"
+        )
+      end
+
+      it "merges a partial update into the stored overrides" do
+        put "/v1/profiles", params: { profile: { meal_times: { dinner: "20:30" } } }, headers: headers, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body["meal_times"]).to include("breakfast" => "07:30", "dinner" => "20:30")
+        expect(user.profile.reload.meal_times).to eq("breakfast" => "07:30", "dinner" => "20:30")
+      end
+
+      it "drops an override sent as null, back to the default" do
+        put "/v1/profiles", params: { profile: { meal_times: { breakfast: nil } } }, headers: headers, as: :json
+
+        expect(response.parsed_body["meal_times"]["breakfast"]).to eq("08:00")
+        expect(user.profile.reload.meal_times).to eq({})
+      end
+
+      it "does not regenerate the plans for a meal_times-only update" do
+        expect do
+          put "/v1/profiles", params: { profile: { meal_times: { dinner: "20:30" } } }, headers: headers, as: :json
+        end.not_to have_enqueued_job(RegenerateWeeklyPlansJob)
+      end
+
+      it "regenerates when a generation field changes alongside meal_times" do
+        expect do
+          put "/v1/profiles", params: { profile: { goal: "strength", meal_times: { dinner: "20:30" } } },
+                              headers: headers, as: :json
+        end.to have_enqueued_job(RegenerateWeeklyPlansJob).with(user.id, reason: "profile_changed")
+      end
+
+      it "does not regenerate when nothing changed" do
+        expect do
+          put "/v1/profiles", params: { profile: { goal: "lose_fat" } }, headers: headers, as: :json
+        end.not_to have_enqueued_job(RegenerateWeeklyPlansJob)
+      end
+
+      it "rejects an unknown meal with a localized 422" do
+        put "/v1/profiles", params: { profile: { meal_times: { brunch: "10:00" } } }, headers: headers, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["error"]).to eq("El horario de comidas incluye comidas no admitidas: brunch")
+        expect(user.profile.reload.meal_times).to eq("breakfast" => "07:30")
+      end
+
+      it "rejects an out-of-range time with a localized 422" do
+        put "/v1/profiles", params: { profile: { meal_times: { dinner: "25:00" } } }, headers: headers, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["error"]).to start_with("El horario de comidas debe usar horas en formato HH:MM")
+        expect(response.parsed_body["error"]).to include("25:00")
+      end
+
+      it "does not enqueue a regeneration when the update is rejected" do
+        expect do
+          put "/v1/profiles", params: { profile: { goal: "strength", meal_times: { dinner: "9pm" } } },
+                              headers: headers, as: :json
+        end.not_to have_enqueued_job(RegenerateWeeklyPlansJob)
+      end
+    end
+
     it "does not enqueue anything when there is no plan yet" do
       create(:profile, user: user, goal: "lose_fat")
 
