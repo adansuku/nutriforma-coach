@@ -224,3 +224,26 @@ describe('«Tu entrenador» screen', () => {
     expect(await screen.findByText('Aún no tienes entrenador')).toBeOnTheScreen();
   });
 });
+
+describe('«Tu entrenador»: codes the viewer cannot accept (NUTRI-105)', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockGetCoach.mockResolvedValue(unlinked);
+  });
+
+  it.each([
+    ['own', /Este es tu propio código de invitación/],
+    ['member', /Formas parte del equipo de Ana Training/],
+  ])('%s code: explains it and offers no accept button', async (viewerRelation, message) => {
+    mockPreview.mockResolvedValue({ ...preview, viewer_relation: viewerRelation });
+
+    render(<Coach />);
+    await screen.findByText('Aún no tienes entrenador');
+    typeCode('K7PX9QAM');
+
+    expect(await screen.findByText(message)).toBeOnTheScreen();
+    expect(screen.queryByText('Aceptar invitación')).toBeNull();
+    fireEvent.press(screen.getByText('Usar otro código'));
+    expect(screen.getByLabelText('Código de invitación')).toBeOnTheScreen();
+  });
+});

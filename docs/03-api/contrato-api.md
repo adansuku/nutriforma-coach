@@ -911,10 +911,15 @@ planes siguen siendo míos.
 ```
 
 #### GET /client-invitations/{code}
-**Público.** Vista previa para quien tiene el código o el enlace.
+**Público.** Vista previa para quien tiene el código o el enlace. El token es
+opcional: si llega uno válido, `viewer_relation` indica que quien mira no puede
+aceptar la invitación (NUTRI-105): `"own"` (es el entrenador que invita) o
+`"member"` (otro miembro de la organización). Es `null` para cualquier otro
+usuario, sin token o con un token inválido, caducado o revocado (nunca `401`).
 ```
 200:     { "coach_name", "organization_name", "email": "..." | null,
-           "status": "invited" | "active" | "archived" | "expired", "expires_at" }
+           "status": "invited" | "active" | "archived" | "expired", "expires_at",
+           "viewer_relation": "own" | "member" | null }
 404:     código desconocido
 ```
 

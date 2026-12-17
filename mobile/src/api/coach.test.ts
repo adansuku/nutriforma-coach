@@ -70,13 +70,15 @@ describe('coach api', () => {
     expect(init.method).toBe('DELETE');
   });
 
-  it('previewClientInvitation GETs the public preview without the token', async () => {
+  it('previewClientInvitation GETs the public preview without a token when logged out', async () => {
+    mockGetToken.mockResolvedValue(null);
     const preview = {
       coach_name: 'Ana',
       organization_name: 'Ana Training',
       email: null,
       status: 'invited',
       expires_at: '2026-12-23T10:00:00Z',
+      viewer_relation: null,
     };
     fetchMock.mockResolvedValue(mockResponse(preview));
 
@@ -85,8 +87,17 @@ describe('coach api', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toMatch(/\/v1\/client-invitations\/K7PX9QAM$/);
     expect(init.headers.Authorization).toBeUndefined();
-    expect(mockGetToken).not.toHaveBeenCalled();
     expect(result).toEqual(preview);
+  });
+
+  it('previewClientInvitation sends the JWT when there is a session', async () => {
+    mockGetToken.mockResolvedValue('jwt-token');
+    fetchMock.mockResolvedValue(mockResponse({ viewer_relation: 'own' }));
+
+    const result = await previewClientInvitation('K7PX9QAM');
+
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe('Bearer jwt-token');
+    expect(result.viewer_relation).toBe('own');
   });
 
   it('previewClientInvitation surfaces a 404 as ApiError', async () => {

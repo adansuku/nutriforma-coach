@@ -43,6 +43,8 @@ type Props = {
   submitLabel: string;
   loading?: boolean;
   onSubmit: (data: ProfileInput) => void;
+  /** The screen already draws a header above: drop the top breathing space. */
+  compactTop?: boolean;
 };
 
 type MultiKey = 'diet_prefs' | 'allergies';
@@ -99,7 +101,7 @@ function inRange(value: string, min: number, max: number, integer = false): bool
   return Number.isFinite(number) && number >= min && number <= max && (!integer || Number.isInteger(number));
 }
 
-export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Props) {
+export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, compactTop }: Props) {
   const c = useColors();
   const [step, setStep] = useState(0);
   const [d, setD] = useState<Draft>({ ...EMPTY, ...initial });
@@ -141,7 +143,7 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit }: Pr
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <View style={styles.progressWrap}>
+      <View style={[styles.progressWrap, compactTop && { paddingTop: Spacing.two }]}>
         <StepBar steps={STEPS.length} current={step + 1} />
         <Text style={[styles.stepLabel, { color: c.inkMuted }]}>
           {t('onboarding.step', { current: step + 1, total: STEPS.length })}

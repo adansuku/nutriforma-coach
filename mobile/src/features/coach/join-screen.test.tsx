@@ -111,6 +111,32 @@ describe('join/[code] route', () => {
     expect(mockReplace).toHaveBeenCalledWith('/(app)/coach');
   });
 
+  it('own invitation (coach account): explains it, offers no accept and can leave', async () => {
+    mockAuth = { ...mockAuth, user: { email: 'ana@x.com', role: 'coach' }, hasProfile: false };
+    mockPreview.mockResolvedValue({ ...preview, viewer_relation: 'own' });
+
+    render(<Join />);
+
+    expect(await screen.findByText(/Este es tu propio código de invitación/)).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Invitación de tu equipo' })).toBeOnTheScreen();
+    expect(screen.queryByText('Aceptar invitación')).toBeNull();
+    fireEvent.press(screen.getByText('Ir al inicio'));
+    expect(mockReplace).toHaveBeenCalledWith('/');
+  });
+
+  it('team invitation: tells a member they cannot accept it, even with a coach', async () => {
+    mockAuth = { ...mockAuth, user: { email: 'eva@x.com', coach: link }, hasProfile: true };
+    mockPreview.mockResolvedValue({ ...preview, viewer_relation: 'member', status: 'expired' });
+
+    render(<Join />);
+
+    expect(
+      await screen.findByText('Formas parte del equipo de Ana Training, así que no puedes aceptar esta invitación.'),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText('Aceptar invitación')).toBeNull();
+    expect(screen.queryByText(/ha caducado/)).toBeNull();
+  });
+
   it('shows "not found" for an unknown code', async () => {
     mockPreview.mockRejectedValue(new ApiError(404, 'Not found'));
 

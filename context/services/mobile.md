@@ -26,6 +26,13 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   (→ `/welcome`). Guest → `/login`, athlete → `/`. i18n `coachweb.*`. No coach
   screens are built in the app (the NUTRI-050 `(coach)` panel was deleted).
 
+- Back (NUTRI-105): tabs use `backBehavior="history"`; `hooks/use-go-back.ts`
+  falls back to Perfil (or the `ScreenHeader` `fallback`) with no history — see
+  `app-back-via-tab-history`.
+- Web (NUTRI-105): `app/+html.tsx` (`lang="es"`), `components/page-title.tsx`
+  (one title per route; add new routes to `PAGE_TITLE_KEYS`, a test enforces
+  it), `app/+not-found.tsx`.
+
 ## Public exports — `src/api/`
 - `client.ts` — `request<T>(path, { method, body, auth })`, re-exports `API_BASE`,
   `class ApiError extends Error { status }`. Prefixes `/v1`, sets JSON headers,
@@ -38,7 +45,9 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   `me()`, `logout()` → `User` (`role`, `coach: CoachLink | null`, NUTRI-044).
   The API's `memberships` is not mapped: the app only reads `role`.
 - `coach.ts` — `getCoach()`, `unlinkCoach()`, `previewClientInvitation(code)`,
-  `acceptClientInvitation(code)` (NUTRI-044); UI in `src/features/coach/`
+  `acceptClientInvitation(code)` (NUTRI-044); UI in `src/features/coach/`. The
+  preview sends the token and reads `viewer_relation` (NUTRI-105: own/team
+  invitation, no accept)
 - `profile.ts` — `getProfile()` (404→null), `createProfile(input)`,
   `updateProfile(input)`, `updateMealTimes(partial)` → `Profile` (with the full
   `meal_times`, NUTRI-023). `ProfileInput.diet_prefs`/`allergies` are `string[]`
@@ -176,4 +185,4 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   (also reused by `edit-profile`); a `422` from `/profiles` shows the backend's
   message, any other error the i18n one — `diet-allergies-closed-values`.
 
-## Last update: 2026-12-17 — NUTRI-074 (coach panel removed from the app, `/coach-web` notice)
+## Last update: 2026-12-17 — NUTRI-105 (back navigation, keyboard submit, web titles)

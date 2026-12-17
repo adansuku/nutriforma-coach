@@ -18,6 +18,8 @@ material…
 3. Cambia lo que necesites y avanza con **Siguiente**.
 4. En la última pregunta, pulsa **Guardar cambios**.
 
+Para salir sin guardar, pulsa la flecha de arriba, junto a **Editar perfil**.
+
 ![Editar el perfil](../img/cliente-editar-perfil-mobile.png)
 
 ### Cambiar tu deporte

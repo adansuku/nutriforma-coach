@@ -3,6 +3,8 @@
 require "rails_helper"
 
 RSpec.describe "V1::ClientInvitations", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:organization) { create(:organization, name: "Ana Training") }
   let(:coach) { create(:membership, organization: organization, role: "coach", user: create(:user, :coach, name: "Ana")).user }
   let(:link) { create(:coach_client, organization: organization, coach: coach, email: "luis@test.com") }
@@ -14,8 +16,52 @@ RSpec.describe "V1::ClientInvitations", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body).to eq(
         "coach_name" => "Ana", "organization_name" => "Ana Training", "email" => "luis@test.com",
-        "status" => "invited", "expires_at" => link.expires_at.iso8601
+        "status" => "invited", "expires_at" => link.expires_at.iso8601, "viewer_relation" => nil
       )
+    end
+
+    describe "viewer_relation (NUTRI-105)" do
+      def preview(headers)
+        get "/v1/client-invitations/#{link.code}", headers: headers
+
+        expect(response).to have_http_status(:ok)
+        response.parsed_body.fetch("viewer_relation")
+      end
+
+      it "is own for the inviting coach" do
+        expect(preview(auth_header_for(coach))).to eq("own")
+      end
+
+      %w[owner coach assistant].each do |role|
+        it "is member for another #{role} of the organization" do
+          member = create(:membership, organization: organization, role: role).user
+
+          expect(preview(auth_header_for(member))).to eq("member")
+        end
+      end
+
+      it "is null for a user outside the organization, member of another one" do
+        outsider = create(:membership, role: "owner").user
+
+        expect(preview(auth_header_for(outsider))).to be_nil
+      end
+
+      it "is null with an invalid token" do
+        expect(preview({ "Authorization" => "Bearer not-a-token" })).to be_nil
+      end
+
+      it "is null with an expired token" do
+        headers = auth_header_for(coach)
+
+        travel_to(1.year.from_now) { expect(preview(headers)).to be_nil }
+      end
+
+      it "is null with a revoked token" do
+        headers = auth_header_for(coach)
+        coach.update!(jti: SecureRandom.uuid)
+
+        expect(preview(headers)).to be_nil
+      end
     end
 
     it "shows expired, active and archived statuses" do
@@ -53,6 +99,16 @@ RSpec.describe "V1::ClientInvitations", type: :request do
                      "engine_plans" => false, "since" => link.reload.accepted_at.iso8601 }
       )
       expect(link).to have_attributes(status: "active", client_id: user.id)
+    end
+
+    # Regression NUTRI-105: the own code must never link a coach to themself.
+    [ "luis@test.com", nil ].each do |email|
+      it "returns 422 to the inviting coach (invitation email: #{email.inspect})" do
+        link.update!(email: email)
+
+        expect { accept(as: coach) }.not_to(change { link.reload.attributes })
+        expect(response).to have_http_status(:unprocessable_content)
+      end
     end
 
     it "requires authentication" do

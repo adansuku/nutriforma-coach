@@ -6,9 +6,10 @@ import * as exercisesApi from '@/api/exercises';
 import * as plansApi from '@/api/plans';
 import * as substitutionsApi from '@/api/substitutions';
 
+const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ id: 't1', sessionId: 's1' }),
-  useRouter: () => ({ back: jest.fn() }),
+  useRouter: () => ({ back: jest.fn(), replace: mockReplace, canGoBack: () => false }),
 }));
 jest.mock('@/api/plans');
 jest.mock('@/api/exercises');
@@ -63,6 +64,17 @@ const session = {
 const plan = { id: 't1', starts_on: '2026-10-19', week: 1, status: 'active', sessions: [session] };
 
 describe('Training detail', () => {
+  it('goes back to Hoy when opened directly, with no history (NUTRI-105)', async () => {
+    render(<TrainingDetail />);
+
+    fireEvent.press(screen.getByRole('button', { name: 'Atrás' }));
+
+    expect(mockReplace).toHaveBeenCalledWith('/(app)/plan');
+    // Let the pending loads settle.
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
+    await act(async () => {});
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetTrainingPlan.mockResolvedValue(plan);

@@ -17,14 +17,15 @@ avanzar y **Atrás** para corregir.
 
 1. **¿Cuánto pesas?** Ajusta el peso con **−** y **+**. Debajo ves lo que pesabas la
    semana pasada.
-2. **¿Has seguido el plan de comidas?** De «Muy baja» a «Total».
+2. **¿Has seguido el plan de comidas?** «Nada», «Poco», «A medias», «Casi todo» o
+   «Del todo».
 3. **¿Cuántos entrenos has completado?** La app te recuerda cuántos tenías planificados
    y ya trae marcado el número de entrenos que has marcado como hechos en la app
    («Has marcado 1 en la app. Corrígelo si no cuadra»). Si hiciste alguno sin
    marcarlo, elige el número correcto.
-4. **¿Cómo ha sido tu energía?**
-5. **¿Has pasado hambre?**
-6. **¿Cómo has dormido?**
+4. **¿Cómo ha sido tu energía?** De «Muy baja» a «Muy alta».
+5. **¿Has pasado hambre?** De «Ninguna» a «Mucha».
+6. **¿Cómo has dormido?** De «Muy mal» a «Muy bien».
 
 ![Pregunta de entrenos con el número ya marcado desde la app](../img/cliente-checkin-entrenos-mobile.png)
 

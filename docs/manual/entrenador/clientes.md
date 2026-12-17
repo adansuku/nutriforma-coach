@@ -54,6 +54,9 @@ Lo que conviene saber:
 
 - Nutriforma **aún no envía emails**: tú le pasas el código o el enlace.
 - Tu cliente acepta la invitación desde **la app**, no desde esta web.
+- Ni tú ni tu equipo podéis aceptarla. Si la abres en la app con tu cuenta, verás
+  «Este es tu propio código de invitación. Compártelo con tu deportista para que
+  lo acepte.» (tus compañeros ven que forman parte del equipo).
 - La invitación **caduca a los 7 días**.
 - Si invitas otra vez al mismo email, la invitación anterior deja de valer.
 - Mientras sea tu cliente, la app **no le genera planes automáticos**: los

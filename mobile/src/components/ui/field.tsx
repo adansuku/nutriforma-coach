@@ -2,15 +2,16 @@ import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-na
 import { Radius, Spacing, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 
-type Props = TextInputProps & { label: string };
+type Props = TextInputProps & { label: string; ref?: React.Ref<TextInput> };
 
 // Labelled text input on the surface token.
-export function Field({ label, ...inputProps }: Props) {
+export function Field({ label, ref, ...inputProps }: Props) {
   const c = useColors();
   return (
     <View style={styles.wrap}>
       <Text style={[styles.label, { color: c.ink }]}>{label}</Text>
       <TextInput
+        ref={ref}
         accessibilityLabel={label}
         placeholderTextColor={c.inkMuted}
         style={[styles.input, { backgroundColor: c.surface, color: c.ink }]}

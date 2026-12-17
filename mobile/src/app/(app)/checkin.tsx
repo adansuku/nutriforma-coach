@@ -190,7 +190,7 @@ export default function Checkin() {
 
   return (
     <View style={[styles.screen, { backgroundColor: c.background }]}>
-      <ScreenHeader title={t('checkin.title')} />
+      <ScreenHeader title={t('checkin.title')} fallback="/(app)/plan" />
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         {step < DIGEST_STEP ? (
           <>
@@ -392,7 +392,7 @@ function Result({ outcome, nutritionPlan }: { outcome: Outcome; nutritionPlan: p
 
   return (
     <View style={[styles.screen, { backgroundColor: c.background }]}>
-      <ScreenHeader title={t('checkin.resultTitle')} />
+      <ScreenHeader title={t('checkin.resultTitle')} fallback="/(app)/plan" />
       <ScrollView contentContainerStyle={styles.container}>
         <Text style={[styles.eyebrow, { color: c.greenText }]}>
           {t('checkin.weekDone', { week: outcome.checkin.week })}

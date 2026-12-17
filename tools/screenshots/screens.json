@@ -11,7 +11,7 @@
   { "name": "cliente-comidas", "app": "client", "path": "/nutrition/{nutritionPlanId}", "waitFor": "Desayuno · 8:00", "description": "Comida del día: selector de días en hoy, comidas marcadas y kcal consumidas" },
   { "name": "cliente-comidas-otro-dia", "app": "client", "path": "/nutrition/{nutritionPlanId}", "clicks": ["S"], "waitFor": "Cena · 21:00", "description": "Comida del día tras elegir otro día (el sábado) en el selector" },
   { "name": "cliente-checkin", "app": "client", "path": "/checkin", "waitFor": "¿Cuánto pesas?", "description": "Check-in semanal" },
-  { "name": "cliente-checkin-entrenos", "app": "client", "path": "/checkin", "clicks": ["Siguiente", "Alta", "Siguiente"], "waitFor": "Has marcado", "description": "Check-in, pregunta de entrenos pre-rellenada con lo marcado en la app" },
+  { "name": "cliente-checkin-entrenos", "app": "client", "path": "/checkin", "clicks": ["Siguiente", "Casi todo", "Siguiente"], "waitFor": "Has marcado", "description": "Check-in, pregunta de entrenos pre-rellenada con lo marcado en la app" },
   { "name": "cliente-progreso", "app": "client", "path": "/progress", "waitFor": "Progreso", "description": "Evolución de peso y objetivo" },
   { "name": "cliente-perfil", "app": "client", "path": "/profile", "waitFor": "Perfil", "description": "Perfil y ajustes" },
   { "name": "cliente-horario-comidas", "app": "client", "path": "/meal-times", "waitFor": "Guardar horario", "description": "Horario de comidas: las cuatro horas del día" },

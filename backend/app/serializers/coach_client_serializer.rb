@@ -51,13 +51,15 @@ class CoachClientSerializer
     }
   end
 
-  def self.preview(link)
+  # `viewer` is nil on anonymous requests (NUTRI-105).
+  def self.preview(link, viewer: nil)
     {
       coach_name: link.coach.name,
       organization_name: link.organization.name,
       email: link.email,
       status: link.display_status,
-      expires_at: link.expires_at.iso8601
+      expires_at: link.expires_at.iso8601,
+      viewer_relation: link.viewer_relation(viewer)
     }
   end
 

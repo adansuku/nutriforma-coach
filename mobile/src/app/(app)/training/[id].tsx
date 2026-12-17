@@ -218,7 +218,7 @@ export default function TrainingDetail() {
 
   return (
     <View style={[styles.screen, { backgroundColor: c.background }]}>
-      <ScreenHeader title={t('training.title')} />
+      <ScreenHeader title={t('training.title')} fallback="/(app)/plan" />
       {plan === undefined ? (
         <View style={styles.center}>
           <ActivityIndicator color={c.green} />

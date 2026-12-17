@@ -1,21 +1,24 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { type Href } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Spacing, TouchTarget, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
+import { useGoBack } from '@/hooks/use-go-back';
 
 type Props = {
   title: string;
   onBack?: () => void;
+  /** Where back leads when there is no history (web reload, deep link). */
+  fallback?: Href;
   right?: React.ReactNode;
 };
 
 // Screen header with a back affordance and the title. The back button keeps
 // the documented minimum touch target even though the icon is small.
-export function ScreenHeader({ title, onBack, right }: Props) {
-  const router = useRouter();
+export function ScreenHeader({ title, onBack, fallback, right }: Props) {
   const c = useColors();
-  const goBack = onBack ?? (() => router.back());
+  const defaultBack = useGoBack(fallback);
+  const goBack = onBack ?? defaultBack;
 
   return (
     <View style={styles.wrap}>

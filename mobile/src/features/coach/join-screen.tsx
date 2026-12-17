@@ -92,6 +92,7 @@ export function JoinScreen({ code }: { code: string }) {
       organizationName: preview.organization_name,
       email: preview.email,
       status: preview.status,
+      viewerRelation: preview.viewer_relation,
       expiresAt: preview.expires_at,
     };
 
@@ -117,6 +118,16 @@ export function JoinScreen({ code }: { code: string }) {
           ) : (
             <TextButton label={t('join.goHome')} tone="muted" onPress={goHome} />
           )}
+        </Reveal>
+      );
+    }
+
+    // The sender (or a teammate) opened the link: nothing to accept.
+    if (preview.viewer_relation) {
+      return (
+        <Reveal style={styles.stack}>
+          <InvitationCard {...card} />
+          <Button label={t('join.goHome')} onPress={goHome} fullWidth />
         </Reveal>
       );
     }
@@ -156,7 +167,7 @@ export function JoinScreen({ code }: { code: string }) {
           <Text style={[styles.markText, { color: c.onGreen }]}>N</Text>
         </View>
         <Text style={[styles.title, { color: c.ink }]} accessibilityRole="header">
-          {t('join.title')}
+          {t(user && preview?.viewer_relation ? 'join.teamTitle' : 'join.title')}
         </Text>
       </View>
       {renderBody()}
