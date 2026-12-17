@@ -125,7 +125,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-065 | Datos de demo del entrenador | backend | 🟠 media-alta | 📋 pendiente |
 | NUTRI-066 | Tests end-to-end de los flujos del entrenador y del cliente | tests | 🟠 media | 📋 pendiente |
 | **5 · Revisión QA con Chrome (2026-12-17)** | | | | |
-| NUTRI-100 | Alta de entrenadores y aceptación de invitaciones de miembro en la web | backend (backoffice) | 🔴 alta | 📋 pendiente |
+| NUTRI-100 | Alta de entrenadores y aceptación de invitaciones de miembro en la web | backend (backoffice) | 🔴 alta | ✅ hecho (PR #53) · [done/](done/NUTRI-100-alta-entrenador-y-aceptar-invitacion-miembro-web.md) |
 | NUTRI-101 | Ficha del cliente: asignar asistentes y cambiar de entrenador | backend (backoffice) | 🟠 media | 📋 pendiente |
 | NUTRI-102 | Páginas de error 404 y 500 propias en `/admin` | backend | 🟠 media | 📋 pendiente |
 | NUTRI-103 | Contraseña y cuenta propia del entrenador en la web | backend (backoffice) | 🟠 media | 📋 pendiente |
@@ -161,6 +161,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > la puerta de merge de los PR del backend. Pendientes de mantenimiento: NUTRI-070
 > (Ruby 3.4, antes del 2027-03-31) y NUTRI-072 (i18n y maquetación de la app), al final de la cola.
 > El orden de abajo es el histórico del 2026-10-25.
+> Bloque 5 (revisión QA del 2026-12-17): ~~100~~ (PR #53); quedan 101–108.
 
 Revisión 2026-10-25 (decisión de producto): **primero el nuevo UX**, después
 las funcionalidades que hacen la demo completa y vendible, y al final lo
