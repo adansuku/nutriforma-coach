@@ -6,6 +6,8 @@
 #   invite_clients   → invite
 #   assign_plans     → engine_plans, archive, assistants (owner all, coach own)
 #   reassign_clients → change the coach, or invite on behalf of another coach
+#   view_client_data → the client's file: profile, check-ins, progress
+#                      (NUTRI-050; owner all, coach own, assistant assigned)
 # Controllers scope first (Scope below → 404 for a client out of reach), then
 # authorize (→ 403). The code preview/acceptance are keyed by the code itself.
 class CoachClientPolicy < OrganizationScopedPolicy
@@ -37,6 +39,10 @@ class CoachClientPolicy < OrganizationScopedPolicy
 
   def reassign?
     in_reach?(:reassign_clients)
+  end
+
+  def overview?
+    in_reach?(:view_client_data)
   end
 
   def preview?

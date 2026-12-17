@@ -7,6 +7,7 @@
 # - `for_client`: the client's "my coach" object, shared by /users/me,
 #   /auth/*, GET /coach and the acceptance response.
 # - `pending_invitation` / `preview`: what the invitee sees of an invitation.
+# - `client_name`: the client's display name in the coach panel.
 class CoachClientSerializer
   def self.call(link)
     open = link.invited?
@@ -58,6 +59,12 @@ class CoachClientSerializer
       status: link.display_status,
       expires_at: link.expires_at.iso8601
     }
+  end
+
+  # Name the coach sees (NUTRI-050): the client's name, else their email,
+  # else the invitation email, else nil.
+  def self.client_name(link)
+    link.client&.name.presence || link.client&.email || link.email
   end
 
   def self.person(user)

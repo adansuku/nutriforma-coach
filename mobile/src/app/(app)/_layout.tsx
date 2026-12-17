@@ -2,12 +2,14 @@ import { Redirect, Tabs } from 'expo-router';
 import { useAuth } from '@/auth/context';
 import { TabBar } from '@/components/ui/tab-bar';
 
-// Protected app tabs. Redirects to login if there is no session.
+// Protected athlete tabs. Redirects to login if there is no session.
 export default function AppLayout() {
   const { user, hasProfile, loading } = useAuth();
 
   if (loading) return null;
   if (!user) return <Redirect href="/login" />;
+  // Coach accounts live in the coach panel, not in the athlete tabs (NUTRI-050).
+  if (user.role === 'coach') return <Redirect href="/panel" />;
   // No profile yet → must complete onboarding first.
   if (hasProfile === false) return <Redirect href="/onboarding" />;
 

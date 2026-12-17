@@ -65,8 +65,10 @@ async function settle(page, screen) {
   await page.waitForLoadState('networkidle', { timeout: TIMEOUT }).catch(() => {});
   // Screens behind a few taps (a later step of a form): click each visible
   // text in order, exact match, and let the UI react before the next one.
-  for (const text of screen.clicks) {
-    await page.getByText(text, { exact: true }).first().click({ timeout: TIMEOUT });
+  // A { label } click targets an icon-only control by its accessible name.
+  for (const click of screen.clicks) {
+    const target = typeof click === 'string' ? page.getByText(click, { exact: true }) : page.getByLabel(click.label, { exact: true });
+    await target.first().click({ timeout: TIMEOUT });
     await page.waitForTimeout(300);
   }
   if (screen.waitFor) {

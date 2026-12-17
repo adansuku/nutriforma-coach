@@ -47,6 +47,18 @@ test('parseScreens keeps clicks in order and rejects empty ones', () => {
   assert.throws(() => parseScreens([{ name: 'a', app: 'client', path: '/', clicks: [''] }]), /clicks/);
 });
 
+test('parseScreens accepts clicks by accessible label for icon-only controls', () => {
+  const [screen] = parseScreens([{ name: 'a', app: 'client', path: '/a', clicks: [{ label: 'Abrir menú' }, 'Clientes'] }]);
+  assert.deepEqual(screen.clicks, [{ label: 'Abrir menú' }, 'Clientes']);
+  assert.throws(() => parseScreens([{ name: 'a', app: 'client', path: '/', clicks: [{ label: '' }] }]), /clicks/);
+  assert.throws(() => parseScreens([{ name: 'a', app: 'client', path: '/', clicks: [{ text: 'x' }] }]), /clicks/);
+});
+
+test('parseScreens accepts the coach account in the client app', () => {
+  const [screen] = parseScreens([{ name: 'panel', app: 'client', path: '/panel', account: 'coach' }]);
+  assert.equal(screen.account, 'coach');
+});
+
 test('fillPath replaces placeholders from the seed state', () => {
   assert.equal(
     fillPath('/training/{trainingPlanId}?sessionId={sessionId}', { trainingPlanId: 'abc', sessionId: 'a b' }),

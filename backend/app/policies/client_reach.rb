@@ -3,7 +3,10 @@
 # Whether the current user reaches a coach link (CoachClient) for a cell of
 # Organizations::PermissionMatrix (NUTRI-044/048): :all → every client of the
 # organization, :own → the coach's own clients, :assigned → the clients the
-# user assists. Included by policies whose record is a CoachClient.
+# user assists, :read_only (NUTRI-050, assistant on view_client_data) → the
+# same clients as :assigned: the cell only says the user never writes, and
+# read checks are the only ones that use it. Included by policies whose
+# record is a CoachClient.
 module ClientReach
   private
 
@@ -11,7 +14,7 @@ module ClientReach
     case Organizations::PermissionMatrix.scope_for(member_role, action)
     when :all then true
     when :own then record.coach_id == user.id
-    when :assigned then record.coach_client_assistants.exists?(assistant_id: user.id)
+    when :assigned, :read_only then record.coach_client_assistants.exists?(assistant_id: user.id)
     else false
     end
   end

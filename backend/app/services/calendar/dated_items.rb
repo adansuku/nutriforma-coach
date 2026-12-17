@@ -26,7 +26,13 @@ module Calendar
     # The client's sessions / meals dated from..to (each with `on_date`), by
     # position. Also used by the coach's calendar read (ClientCalendarQuery).
     def self.sessions_between(client, from, to)
-      Session.joins(:training_plan).where(training_plans: { user_id: client.id })
+      sessions_of(client.id, from, to)
+    end
+
+    # The same for one or several client user ids (the coach's dashboard,
+    # NUTRI-050).
+    def self.sessions_of(user_ids, from, to)
+      Session.joins(:training_plan).where(training_plans: { user_id: user_ids })
              .where("#{DATE_SQL[:session]} BETWEEN ? AND ?", from, to)
              .select("sessions.*, #{DATE_SQL[:session]} AS on_date").order(:position, :created_at)
     end

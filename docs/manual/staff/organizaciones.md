@@ -12,8 +12,8 @@ Cada miembro tiene un **rol**:
 | **Asistente** | Ayuda al entrenador: ve los clientes que le asignan y prepara borradores. |
 
 Desde el panel **solo consultas** las organizaciones, para dar soporte. Los
-entrenadores gestionarán sus miembros e invitaciones desde su propio panel, aún en
-construcción.
+entrenadores gestionan sus miembros e invitaciones desde su propio panel, en
+**Ajustes** (ver [Ajustes de la organización](../entrenador/ajustes.md)).
 
 ## 1. Encontrar una organización
 
@@ -58,5 +58,6 @@ La ficha de una organización muestra:
   persona ya es miembro, no se puede invitar otra vez.
 - **Una organización sin propietario.** No puede pasar: siempre queda al menos un
   propietario. El último no se puede quitar ni cambiar de rol.
-- **Invitar a clientes.** Todavía no existe: de momento solo se invita a
-  entrenadores y asistentes.
+- **Invitaciones de clientes.** No salen en esta ficha, que solo enseña las de
+  miembros. Las crea el propietario o un entrenador desde **Clientes**, en su
+  panel (ver [Tus clientes](../entrenador/clientes.md)).

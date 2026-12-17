@@ -45,7 +45,18 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      acepta un código nuevo. Además quedan abiertas una invitación de cliente
      para el email de Laura Martín (la ve en «Tu entrenador», nunca la acepta:
      sus planes siguen siendo automáticos) y otra solo con código, para la
-     captura de `/join/<code>`. Las caducadas (7 días) se sustituyen.
+     captura de `/join/<code>` (la más antigua que siga abierta, para que no
+     cambie en cada ejecución). Las caducadas (7 días) se sustituyen.
+   - Panel del entrenador (NUTRI-050): Javier Torres tiene además cuatro
+     pesajes semanales, un objetivo activo (media maratón dentro de 16
+     semanas), check-ins y una lesión de rodilla. **Inicio** solo enseña lo
+     reciente, así que en cada ejecución, si hace falta, añade un check-in con
+     fecha de ayer y vuelve a crear la lesión (borra la suya de demo y crea
+     otra). No le prepara planes: la captura `cliente-hoy-entrenador` enseña
+     el estado «Tu entrenador prepara tu plan». La captura
+     `entrenador-invitar` crea una invitación solo con código cada vez; la
+     siguiente ejecución revoca (archiva) todas las de solo código de la
+     organización de demo menos la que usa `/join/<code>`.
    - Staff: `admin@nutriforma.dev` del seed de desarrollo.
 
    Guarda en `.state.json` los ids que usan las rutas dinámicas.
@@ -76,12 +87,12 @@ Añade una entrada a `screens.json`:
 |---|---|
 | `name` | kebab-case, único. La imagen se llama `<name>-<viewport>.png` |
 | `app` | `client` (web de Expo) o `staff` (panel `/admin`) |
-| `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}` y `{clientInvitationCode}` de `.state.json` |
-| `account` | `client`: `athlete` (por defecto), `newcomer`, `coached` (cliente con entrenador) o `anonymous`. `staff`: `admin` (por defecto) o `anonymous` |
+| `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}`, `{clientInvitationCode}`, `{coachedClientLinkId}` (vínculo de Javier Torres) y `{invitedClientLinkId}` (invitación a Laura Martín) de `.state.json` |
+| `account` | `client`: `athlete` (por defecto), `newcomer`, `coached` (cliente con entrenador), `coach` (Marta Vidal, entra al panel `/panel`) o `anonymous`. `staff`: `admin` (por defecto) o `anonymous` |
 | `viewports` | `["desktop", "mobile"]` por defecto |
-| `clicks` | textos que se pulsan en orden antes de capturar, con coincidencia exacta, para llegar a un paso interior (opcional). Ej.: `["Siguiente", "Alta", "Siguiente"]` |
+| `clicks` | textos que se pulsan en orden antes de capturar, con coincidencia exacta, para llegar a un paso interior (opcional). Ej.: `["Siguiente", "Alta", "Siguiente"]`. Para un botón solo con icono, `{ "label": "Abrir menú" }` lo busca por su nombre accesible (`aria-label`) |
 | `waitFor` | texto que tiene que verse antes de capturar, después de los `clicks` (opcional) |
-| `fullPage` | `true` para capturar toda la página (opcional) |
+| `fullPage` | `true` para capturar toda la página (opcional). No sirve en las pantallas de la app que hacen scroll dentro de su propio contenedor (como las del panel del entrenador): la captura se queda en el alto de la ventana |
 
 Después ejecuta `run.sh --only <name>` y enseña la imagen en su capítulo con
 una ruta relativa (`../img/<name>-mobile.png`).
