@@ -17,9 +17,9 @@ Orchestrator lays the shared scaffolding (routes, nav, monogram thumb partial, `
 - Can break: coach nav, coming-soon route constraint (calendar/messages/ai stay).
 
 ## Tasks
-- [ ] T1 Scaffolding: routes, nav, thumb partial, hotkey controller (orchestrator)
-- [ ] T2 Library: controller, views, filters, own exercise form, duplicate/delete/favourite, request specs (ui-engineer)
-- [ ] T3 Blocks: list, session/week/program editors, pickers, save/409/422, duplicate/delete, request specs incl. acceptance criterion (ui-engineer)
-- [ ] T4 Test audit + gates (test-engineer)
-- [ ] T5 Docs: manual chapters + screenshots, vision, contract note, context/services/backend.md (docs-writer)
-- [ ] T6 Review + wrap (orchestrator)
+- [x] T1 Scaffolding: routes, nav, thumb partial, hotkey controller (orchestrator)
+- [x] T2 Library: controller, views, filters, own exercise form, duplicate/delete/favourite, request specs (ui-engineer)
+- [x] T3 Blocks: list, session/week/program editors, pickers, save/409/422, duplicate/delete, request specs incl. acceptance criterion (ui-engineer)
+- [x] T4 Test audit + gates (test-engineer)
+- [x] T5 Docs: manual chapters + screenshots, vision, contract note, context/services/backend.md (docs-writer)
+- [x] T6 Review + wrap (orchestrator)

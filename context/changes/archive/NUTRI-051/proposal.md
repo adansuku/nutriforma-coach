@@ -44,7 +44,7 @@ Owner decision 2026-12-17: coach screens live in `/admin` (ERB + Tailwind + Hotw
 
 ## Architectural impact
 - Affected services: backend (backoffice), tools/screenshots, docs.
-- Referenced decisions: backoffice-erb-propio, coach-panel-route-group-under-panel, pundit-scope-first-then-authorize, permission-matrix-single-poro, blocks-single-table-with-slots, library-on-catalog-tables.
+- Referenced decisions: backoffice-erb-propio, pundit-scope-first-then-authorize, permission-matrix-single-poro, blocks-single-table-with-slots, library-on-catalog-tables.
 - Requires a new decision?: no.
 
 ## Verification without automated tests
