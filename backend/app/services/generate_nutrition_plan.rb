@@ -56,11 +56,12 @@ class GenerateNutritionPlan
     @previous_plan ||= @user.nutrition_plans.where(week: ...next_week).order(:week).last
   end
 
-  # Published recipes eligible for the profile's diet/allergies, as plain
-  # candidates for the builder.
+  # Published global recipes (never a private library item, NUTRI-045)
+  # eligible for the profile's diet/allergies, as plain candidates for the
+  # builder.
   def recipe_candidates
     filter = Rules::RecipeFilter.new(diet_prefs: profile.diet_prefs, allergies: profile.allergies)
-    Recipe.published.with_allergens.select { |r| filter.eligible?(r) }
+    Recipe.global.published.with_allergens.select { |r| filter.eligible?(r) }
   end
 
   # `find_or_initialize_by` (not `create!`): a retried job or a duplicate

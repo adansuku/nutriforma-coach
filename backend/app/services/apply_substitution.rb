@@ -4,6 +4,11 @@
 # the simple truth the frontend renders) AND records a Substitution event (the
 # preference signal for the MVP 3 AI). See docs/07-decisiones (decision 3).
 #
+# NUTRI-045: the replacement must be a published item of the global catalog;
+# anything else (draft, private library item, unknown id) raises
+# ActiveRecord::RecordNotFound (→ 404), so an athlete can never pull a
+# coach's private content into their plan.
+#
 # NUTRI-022 (meal only): rejects a replacement recipe that violates the
 # user's diet/allergies — a safety net on top of GET /recipes already
 # excluding forbidden options, in case a client sends a recipe_id it
@@ -21,36 +26,44 @@ class ApplySubstitution
   end
 
   def call
+    replacement = find_replacement!
     ActiveRecord::Base.transaction do
-      reject_forbidden_meal!
+      reject_forbidden_meal!(replacement)
       original_id = current_target_id
-      overwrite!
+      overwrite!(replacement)
       @user.substitutions.create!(
         type: @kind, entity_id: @record.id, original_id: original_id,
-        new_id: @new_id, reason: @reason, source: "user"
+        new_id: replacement.id, reason: @reason, source: "user"
       )
     end
   end
 
   private
 
+  def exercise?
+    @kind == "exercise"
+  end
+
+  def find_replacement!
+    exercise? ? Exercise.global.published.find(@new_id) : Recipe.global.published.with_allergens.find(@new_id)
+  end
+
   def current_target_id
-    @kind == "exercise" ? @record.exercise_id : @record.recipe_id
+    exercise? ? @record.exercise_id : @record.recipe_id
   end
 
-  def overwrite!
-    column = @kind == "exercise" ? :exercise_id : :recipe_id
-    @record.update!(column => @new_id)
+  def overwrite!(replacement)
+    column = exercise? ? :exercise_id : :recipe_id
+    @record.update!(column => replacement.id)
   end
 
-  def reject_forbidden_meal!
+  def reject_forbidden_meal!(recipe)
     return unless @kind == "meal"
 
     profile = @user.profile
     return unless profile
 
     filter = Rules::RecipeFilter.new(diet_prefs: profile.diet_prefs, allergies: profile.allergies)
-    recipe = Recipe.with_allergens.find(@new_id)
     return if filter.eligible?(recipe)
 
     @record.errors.add(:recipe_id, :forbidden_by_diet_or_allergy)

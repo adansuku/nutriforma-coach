@@ -146,16 +146,18 @@ namespace :catalog do
     ].freeze
 
     foods.each do |name, kcal, protein, carbs, fat, fiber|
-      food = Food.find_or_initialize_by(name: name)
+      food = Food.global.find_or_initialize_by(name: name)
       food.assign_attributes(
         kcal_100g: kcal, protein_100g: protein, carbs_100g: carbs,
         fat_100g: fat, fiber_100g: fiber, source: "own", status: "published",
         allergens: ALLERGENS_BY_FOOD.fetch(name, [])
       )
       food.save!
+      # NUTRI-045: private library recipes may use this global food.
+      Library::RecomputeRecipeMacros.for_food(food) if food.saved_change_to_macros?
     end
 
-    puts "catalog:foods — #{Food.published.count} published foods"
+    puts "catalog:foods — #{Food.global.published.count} published foods"
   end
 
   desc "Sync the sports catalog from config/sports.yml (NUTRI-049) — idempotent"
@@ -262,14 +264,14 @@ namespace :catalog do
     ]
 
     (strength_exercises + cardio_mobility_exercises + sport_exercises).each do |attrs|
-      exercise = Exercise.find_or_initialize_by(name: attrs[:name])
+      exercise = Exercise.global.find_or_initialize_by(name: attrs[:name])
       exercise.assign_attributes(attrs.merge(status: "published"))
       CatalogImagePool.assign(exercise, CatalogImagePool.for_exercise(attrs))
       exercise.save!
     end
 
-    puts "catalog:exercises — #{Exercise.published.count} published " \
-         "(#{Exercise.published.where(type: 'strength').count} strength)"
+    puts "catalog:exercises — #{Exercise.global.published.count} published " \
+         "(#{Exercise.global.published.where(type: 'strength').count} strength)"
   end
 
   desc "Seed base recipes (wide kcal range + ingredients from catalog:foods)"
@@ -338,7 +340,7 @@ namespace :catalog do
     ].freeze
 
     recipes.each do |name, kcal, protein, carbs, fat, fiber_g, tags, ingredients|
-      recipe = Recipe.find_or_initialize_by(name: name)
+      recipe = Recipe.global.find_or_initialize_by(name: name)
       recipe.assign_attributes(
         base_servings: 1, kcal: kcal, protein: protein, carbs: carbs, fat: fat,
         fiber_g: fiber_g, tags: tags, status: "published"
@@ -347,15 +349,15 @@ namespace :catalog do
       recipe.save!
 
       ingredients.each do |food_name, quantity_g|
-        food = Food.find_by!(name: food_name)
+        food = Food.global.find_by!(name: food_name)
         rf = RecipeFood.find_or_initialize_by(recipe: recipe, food: food)
         rf.quantity_g = quantity_g
         rf.save!
       end
     end
 
-    puts "catalog:recipes — #{Recipe.published.count} published " \
-         "(kcal range #{Recipe.published.minimum(:kcal)}-#{Recipe.published.maximum(:kcal)}), " \
+    puts "catalog:recipes — #{Recipe.global.published.count} published " \
+         "(kcal range #{Recipe.global.published.minimum(:kcal)}-#{Recipe.global.published.maximum(:kcal)}), " \
          "#{RecipeFood.count} recipe_foods"
   end
 

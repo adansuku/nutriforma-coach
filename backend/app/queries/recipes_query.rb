@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
-# Filters published recipes by optional query params.
+# Filters published global recipes by optional query params (never a
+# private library item, NUTRI-045).
 # See docs/03-api/contrato-api.md → GET /recipes.
 class RecipesQuery
-  def initialize(relation = Recipe.published)
+  def initialize(relation = Recipe.global.published)
     @relation = relation
   end
 

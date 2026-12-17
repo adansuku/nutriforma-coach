@@ -10,6 +10,9 @@ RSpec.describe Organization, type: :model do
   it { is_expected.to have_many(:memberships).dependent(:destroy) }
   it { is_expected.to have_many(:users).through(:memberships) }
   it { is_expected.to have_many(:invitations).dependent(:destroy) }
+  it { is_expected.to have_many(:exercises).dependent(:restrict_with_error) }
+  it { is_expected.to have_many(:recipes).dependent(:restrict_with_error) }
+  it { is_expected.to have_many(:foods).dependent(:restrict_with_error) }
   it { is_expected.to validate_presence_of(:name) }
   it { is_expected.to validate_length_of(:name).is_at_most(120) }
 

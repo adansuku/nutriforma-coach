@@ -52,10 +52,11 @@ class GenerateTrainingPlan
     raise UnsupportedSport, profile.sport unless self.class.supports?(profile)
   end
 
-  # Published exercises the engine understands, as plain candidates for the
-  # builder: no sport, "general", or an engine-supported sport.
+  # Published global exercises (never a private library item, NUTRI-045)
+  # the engine understands, as plain candidates for the builder: no sport,
+  # "general", or an engine-supported sport.
   def exercise_candidates
-    Exercise.published
+    Exercise.global.published
             .where(sport: [ nil, GENERIC_SPORT, *Sport.engine_supported_keys ])
             .select(:id, :type, :sport, :level, :equipment, :muscle_group)
   end

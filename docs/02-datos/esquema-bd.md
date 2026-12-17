@@ -12,7 +12,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 4. **Nutrición** — `NUTRITION_PLAN`, `MEAL`
 5. **Seguimiento** — `CHECKIN`, `ADJUSTMENT`, `MEASUREMENT`, `SUBSTITUTION`, `COMPLETION`
 6. **Administración** — `ADMIN` (superadmin/staff interno; ver §Administración)
-7. **Plataforma del entrenador** (MVP 4, NUTRI-043/044) — `ORGANIZATION`, `MEMBERSHIP`, `INVITATION`, `COACH_CLIENT`, `COACH_CLIENT_ASSISTANT`
+7. **Plataforma del entrenador** (MVP 4, NUTRI-043/044/045) — `ORGANIZATION`, `MEMBERSHIP`, `INVITATION`, `COACH_CLIENT`, `COACH_CLIENT_ASSISTANT`, `LIBRARY_FAVORITE` (la biblioteca privada vive en las tablas de catálogo, ver §Biblioteca privada)
 
 ## Relaciones
 
@@ -35,6 +35,8 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 - `INVITATION` N—1 `USER` como `invited_by` (quien invita) y N—0..1 `USER` como `accepted_by` (quien la aceptó)
 - `ORGANIZATION` 1—N `COACH_CLIENT` (NUTRI-044): N—1 `USER` como `coach`, N—0..1 `USER` como `client` (nulo mientras es invitación) y N—0..1 `USER` como `invited_by`. Un `USER` tiene como mucho un `COACH_CLIENT` `active` como cliente
 - `COACH_CLIENT` N—N `USER` como asistentes (a través de `COACH_CLIENT_ASSISTANT`)
+- `ORGANIZATION` 1—N `EXERCISE`, `RECIPE`, `FOOD` (NUTRI-045, opcional: `organization_id` nulo = catálogo global). Cada uno N—0..1 `USER` como `created_by` y apunta opcionalmente a su original con `copied_from_id` (sin FK)
+- `USER` 1—N `LIBRARY_FAVORITE` → `EXERCISE` / `RECIPE` / `FOOD` (polimórfica: `item_type` + `item_id`, sin FK)
 
 ## Entidades
 
@@ -121,7 +123,20 @@ fase son valores provisionales pendientes de validar por el experto.
 | intensity_note | string | parámetro de intensidad (texto libre por ahora) |
 | carb_band | string | banda de carbohidratos objetivo de la fase |
 
-> **Trazabilidad IA (catálogos):** `EXERCISE`, `RECIPE` y `FOOD` incluyen `status` (draft / published) y `ai_origin` (bool + metadatos). El generador del usuario **solo lee contenido `published`**. El contenido creado o enriquecido por IA (MVP 3) entra como `draft` con `ai_origin = true` y requiere aprobación humana desde el admin para pasar a `published`. Ver `04-stack/` §IA generativa de catálogo.
+> **Trazabilidad IA (catálogos):** `EXERCISE`, `RECIPE` y `FOOD` incluyen `status` (draft / published) y `ai_origin` (bool + metadatos). El generador del usuario **solo lee contenido global `published`** (NUTRI-045: nunca la biblioteca privada de una organización). El contenido creado o enriquecido por IA (MVP 3) entra como `draft` con `ai_origin = true` y requiere aprobación humana desde el admin para pasar a `published`. Ver `04-stack/` §IA generativa de catálogo.
+
+> **Biblioteca privada (NUTRI-045):** la biblioteca de cada organización vive en las **mismas tablas** `EXERCISE`, `RECIPE` y `FOOD`, con tres columnas comunes:
+>
+> | Campo | Tipo | Notas |
+> |---|---|---|
+> | organization_id | uuid | FK → ORGANIZATION, null, con índice. **Nulo = catálogo global**; con valor, elemento privado de esa organización. Todas las filas anteriores quedan globales |
+> | created_by_id | uuid | FK → USER, null, con índice, `on_delete: nullify`. Quién lo creó (decide quién puede publicarlo o borrarlo) |
+> | copied_from_id | uuid | null, **sin FK** a propósito: el original de un duplicado puede borrarse después |
+>
+> - Scopes de `Catalogable`: `global` (`organization_id IS NULL`) y `library_for(org)` = global `published` ∪ todo lo de `org` (borradores incluidos).
+> - **Toda lectura de cara al deportista va por `global`**: generadores, `GET /exercises`, `GET /recipes`, sustituciones, listados/búsqueda/contadores del backoffice y `lib/tasks/catalog.rake`. Lo protegen specs de regresión. Decisión en `context/decisions/library-on-catalog-tables.md`.
+> - **Macros de las recetas privadas:** se calculan siempre desde sus ingredientes con el PORO `Nutrition::RecipeMacros`: por ración = Σ(valor del alimento por 100 g × `quantity_g` / 100) / `base_servings` (valores nulos cuentan 0; `kcal` entero, gramos con un decimal). Se recalculan al guardar la receta y cuando cambian los valores por 100 g de uno de sus alimentos. Las recetas **globales** conservan sus macros introducidos a mano.
+> - Los alimentos privados tienen `source: own` y sus `allergens` solo admiten los valores cerrados de `Profile::ALLERGIES` (`huevo`, `lactosa`, `frutos_secos`, `marisco`, `gluten`).
 
 ### SPORT
 Catálogo de deportes (NUTRI-049), fuente de verdad de `PROFILE.sport` y
@@ -169,7 +184,7 @@ Catálogo de recetas. **Se compone de `FOOD`s** (ver decisión 1). El generador 
 | name | string | |
 | base_servings | int | para cuántas raciones están las cantidades de ingredientes |
 | instructions | text | opcional |
-| kcal | int | **caché** por ración (calculado desde ingredientes; desnormalizado a propósito) |
+| kcal | int | **caché** por ración (calculado desde ingredientes; desnormalizado a propósito). Globales: a mano; privadas: calculado por `Nutrition::RecipeMacros` (NUTRI-045) |
 | protein | float | g, caché |
 | carbs | float | g, caché |
 | fat | float | g, caché |
@@ -210,6 +225,8 @@ Tabla intermedia N-N entre receta y alimento, con la cantidad de cada ingredient
 | food_id | uuid | FK → FOOD |
 | quantity_g | float | gramos del alimento en la receta |
 | note | string | "opcional", "al gusto" |
+
+Regla (NUTRI-045): el alimento debe ser global o de la misma organización que la receta; una receta global solo usa alimentos globales. Nunca un alimento privado de otra organización. Un alimento en uso por alguna receta no se puede borrar.
 
 ### TRAINING_PLAN
 Plan de entrenamiento generado por semana. Se regenera tras el check-in.
@@ -446,6 +463,19 @@ Asistentes asignados a un cliente (NUTRI-044). Un `assistant` solo ve los client
 
 Índices: único `[coach_client_id, assistant_id]` y `[assistant_id]`. Si el asistente sale de la organización, se borran sus asignaciones en ella.
 
+### LIBRARY_FAVORITE
+Favoritos de la biblioteca (NUTRI-045). Son **por usuario**, no por organización, y solo se marcan sobre elementos visibles en la biblioteca de la organización (`library_for`).
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| user_id | uuid | FK → USER, not null, `on_delete: cascade` |
+| item_type | string | not null: `Exercise` / `Recipe` / `Food` |
+| item_id | uuid | not null, sin FK (polimórfica). Al borrar el elemento se borran sus favoritos |
+| created_at / updated_at | timestamptz | |
+
+Índices: único `[user_id, item_type, item_id]` y `[item_type, item_id]`.
+
 ### ADMIN
 Cuenta de staff interno (superadmin/operador). Separada de `USER` (usuarios finales de la app). Da acceso al panel de administración web (ver §Administración).
 
@@ -473,4 +503,4 @@ Implementación (Rails): un panel propio `Backoffice::` en ERB + Tailwind sobre 
 
 - MVP 2 (Hyrox, CrossFit): los deportes ya existen en `SPORT` (NUTRI-049); MVP 2 añade su metodología al motor y marca `engine_supported`.
 - MVP 3 (IA): el histórico de `CHECKIN`, `ADJUSTMENT`, `SUBSTITUTION` y `COMPLETION` alimenta el motor de aprendizaje (la sustitución es señal de preferencia; el cumplimiento, de adherencia).
-- MVP 4 (panel de entrenador): organizaciones, membresías e invitaciones de miembros (NUTRI-043) y el vínculo entrenador↔cliente con sus invitaciones (`COACH_CLIENT`, NUTRI-044) ya existen. Faltan la biblioteca por organización y los bloques (ver `11-plataforma-entrenador/vision.md`).
+- MVP 4 (panel de entrenador): organizaciones, membresías e invitaciones de miembros (NUTRI-043), el vínculo entrenador↔cliente con sus invitaciones (`COACH_CLIENT`, NUTRI-044) y la biblioteca privada por organización con favoritos (NUTRI-045) ya existen. Faltan los bloques (ver `11-plataforma-entrenador/vision.md`).

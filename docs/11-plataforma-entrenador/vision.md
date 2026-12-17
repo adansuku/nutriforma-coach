@@ -60,6 +60,11 @@ entrenador de un cliente o invitar en nombre de otro entrenador). Ya se aplican
 `view_clients` (owner todos, coach los suyos, assistant los asignados),
 `invite_clients` y `assign_plans` (planes automáticos, archivar y asistentes de
 un cliente).
+Hecho en NUTRI-045: ya se aplican `edit_library` (owner y coach crean y editan;
+assistant solo crea y edita borradores, que siguen siendo borradores) y
+`publish_library` (cambiar el estado y borrar: owner todo, coach lo que creó;
+un elemento sin creador, solo el owner). Por ahora sobre ejercicios, recetas y
+alimentos; los bloques las usarán cuando existan.
 
 ## Modelo de datos (todo aditivo)
 
@@ -100,6 +105,16 @@ un cliente).
 - **Biblioteca**: `exercises`, `recipes` y `foods` ganan `organization_id` nullable.
   `NULL` es el catálogo global del staff; con valor, es contenido privado de esa
   organización. El generador del atleta en solitario solo usa el global publicado.
+  Hecho en NUTRI-045: `organization_id`, `created_by_id` y `copied_from_id` en
+  las tres tablas, y `library_favorites` (favoritos por usuario). La biblioteca
+  de una organización muestra el global publicado más todo lo suyo; lo global
+  es de solo lectura y se **duplica** para editarlo (la copia nace en borrador).
+  Los macros de las recetas privadas se calculan desde sus alimentos. Todo lo
+  que ve el deportista (generadores, catálogo de la app, sustituciones) y el
+  backoffice leen solo el global (`context/decisions/library-on-catalog-tables.md`).
+  API en `03-api/contrato-api.md` §11. Pendiente: la pantalla de biblioteca del
+  panel y que los clientes de un entrenador vean su contenido privado (llega
+  al aplicar bloques y planes).
 - **Deportes**: tabla `sports` (clave, nombre i18n, tipos de sesión, métricas). Las
   columnas `sport` actuales siguen siendo strings y se validan contra esa tabla.
   Hecho en NUTRI-049: el motor solo genera entreno para los deportes
