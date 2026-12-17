@@ -37,5 +37,5 @@ First lock the "athletes only see the global catalog" behaviour with regression 
 - [x] 4. `LibraryItemPolicy` (matrix cells, draft-only assistant, publish/delete own for coach, global read-only) + policy spec for every role × action.
 - [x] 5. `Library::SaveItem`, `Library::DuplicateItem`, favorites; library query with all filters + specs.
 - [x] 6. Routes, controllers, serializers, i18n (es/en) + request specs (incl. acceptance: org A recipe invisible to org B → 404 and absent in index; generator ignores it).
-- [ ] 7. Docs: API contract, DB schema, vision note (Hecho en NUTRI-045).
-- [ ] 8. Gates: RSpec, RuboCop, Brakeman.
+- [x] 7. Docs: API contract, DB schema, vision note (Hecho en NUTRI-045).
+- [x] 8. Gates: RSpec, RuboCop, Brakeman.

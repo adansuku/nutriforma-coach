@@ -997,11 +997,16 @@ Copia un elemento visible (global publicado o de la organización) como
 **borrador privado** de la organización: `created_by_id` = yo,
 `copied_from_id` = el original, mismo nombre. Una receta copia también sus
 ingredientes (los alimentos globales se siguen referenciando, no se copian) y
-recalcula sus macros. Necesita `edit_library` (incluido `assistant`).
+recalcula sus macros desde sus alimentos, así que pueden diferir de los macros
+introducidos a mano en la receta global. Un alimento copiado conserva su
+`source` (p. ej. `usda`); pasa a `own` si se edita después. Necesita
+`edit_library` (incluido `assistant`).
 ```
 201:     { ...item }                 (status draft, origin organization)
 403:     sin permiso
 404:     no soy miembro, o el elemento no está en la biblioteca de la organización
+422:     el alimento global tiene alérgenos en texto libre fuera de los valores
+         cerrados (Profile::ALLERGIES): la copia privada no se crea (provisional)
 ```
 
 #### PUT /organizations/{organization_id}/library/{kind}/{id}/favorite

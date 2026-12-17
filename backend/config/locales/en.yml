@@ -38,6 +38,12 @@ en:
       global_read_only: "Global catalog items are read-only: duplicate it to edit it"
   activerecord:
     attributes:
+      exercise:
+        name: "The name"
+        type: "The type"
+        level: "The level"
+        image_url: "The image"
+        status: "The status"
       user:
         role: "Account type"
       organization:
@@ -59,9 +65,14 @@ en:
         assistant_id: "The assistant"
       # Coach library (NUTRI-045)
       food:
+        name: "The name"
         allergens: "Allergens"
+        status: "The status"
       recipe:
+        name: "The name"
         base_servings: "Servings"
+        image_url: "The image"
+        status: "The status"
         foods: "Foods"
       recipe_food:
         food: "The food"

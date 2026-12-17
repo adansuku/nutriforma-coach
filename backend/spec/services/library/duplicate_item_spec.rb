@@ -43,4 +43,15 @@ RSpec.describe Library::DuplicateItem do
     expect(copy).to have_attributes(name: "Kefir", allergens: %w[lactosa], copied_from_id: source.id,
                                     organization: organization, status: "draft")
   end
+
+  # PROVISIONAL (NUTRI-045): a global food may keep free-text allergens from
+  # the backoffice, but a private food only takes the closed values. The copy
+  # is refused rather than silently dropping allergen information.
+  it "refuses to copy a global food whose allergens are outside the closed values" do
+    source = create(:food, name: "Tofu", allergens: %w[soja])
+
+    expect { described_class.call(source, organization: organization, user: user) }
+      .to raise_error(ActiveRecord::RecordInvalid)
+    expect(Food.where(copied_from_id: source.id)).to be_empty
+  end
 end

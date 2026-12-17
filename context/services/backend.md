@@ -192,8 +192,8 @@ All user-visible view/controller strings go through `I18n.t` under the
   (`coach`|`assistant`, `has_secure_token`, 7-day TTL, status computed:
   pending/accepted/revoked/expired, one pending per org+email). Services:
   `RegisterUser`, `CreateOrganization`, `InviteMember`, `AcceptInvitation`
-  (email must match, user becomes `coach`), `ManageMembership`. Not yet:
-  `coach_clients`, client invitations, invitation emails.
+  (email must match, user becomes `coach`), `ManageMembership`. Client links
+  arrived in NUTRI-044; invitation emails are still pending (NUTRI-059).
 - `Rules::AdjustmentEngine` — pure PORO, evaluates check-in rules **R1–R11**
   and picks the governing adjustment. Meta-rules: at most one calorie
   adjustment, capped at ±`max_calorie_adjust_pct`; volume never increases
