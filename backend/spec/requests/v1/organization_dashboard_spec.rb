@@ -171,6 +171,7 @@ RSpec.describe "V1 organization dashboard", type: :request do
       first = create(:session, training_plan: plan, day: 1, name: "Tempo", type: "run")
       last = create(:session, training_plan: plan, day: 7)
       done = create(:session, training_plan: plan, day: 3)
+      create(:session, training_plan: plan, day: 4, type: "rest")
       create(:completion, user: client, kind: "session", entity_id: done.id, plan_id: plan.id)
       create(:session, training_plan: create(:training_plan, user: client, starts_on: today - 8, week: 2), day: 1)
       create(:session, training_plan: create(:training_plan, user: client, starts_on: today, week: 3), day: 1)

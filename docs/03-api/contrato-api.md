@@ -1951,7 +1951,8 @@ Reglas *(defaults provisionales, `AUTOPILOT.md`)*:
 - `pending_checkins`: check-ins de clientes **activos** con fecha entre hoy-6
   y hoy (7 días). Aún no existe el estado «revisado»: llega con NUTRI-061.
 - `skipped_sessions`: sesiones de clientes **activos** con fecha entre hoy-7
-  y hoy-1 que no están marcadas como hechas. Aún no hay «omitida» explícita:
+  y hoy-1 que no están marcadas como hechas (los días de descanso, `type: rest`,
+  no cuentan). Aún no hay «omitida» explícita:
   llega con NUTRI-054.
 - `alerts`:
   - `no_checkin`: cliente activo que aceptó hace **14 días o más** y no tiene

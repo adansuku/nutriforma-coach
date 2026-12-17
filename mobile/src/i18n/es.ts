@@ -473,6 +473,7 @@ export const es = {
   'panel.client.planNone': 'Sin plan',
   'panel.client.planOrigin.engine': 'Automático',
   'panel.client.planOrigin.coach': 'Del entrenador',
+  'panel.client.planOrigin.ai': 'Generado con IA',
   'panel.client.planRange': 'Del {from} al {to}',
   'panel.client.planKcal': '{kcal} kcal al día',
   'panel.client.noProfile': 'Aún no ha completado su perfil.',

@@ -31,6 +31,7 @@ import { Avatar, CenteredSpinner, ConfirmAction, LoadError, NoOrganization, Noti
 const ORIGIN_KEYS: Record<string, Key> = {
   engine: 'panel.client.planOrigin.engine',
   coach: 'panel.client.planOrigin.coach',
+  ai: 'panel.client.planOrigin.ai',
 };
 
 /** Client file: everything the coach needs to know about one client. */

@@ -37,9 +37,11 @@ class CoachDashboardQuery
            .order(date: :desc, created_at: :desc).limit(LIMIT).to_a
   end
 
-  # Sessions carry `on_date` and `client_id` (the plan owner).
+  # Sessions carry `on_date` and `client_id` (the plan owner). Rest days are
+  # never "skipped".
   def skipped_sessions
     Calendar::DatedItems.sessions_of(active_links.keys, today - RECENT_DAYS, today - 1)
+                        .where.not(type: "rest")
                         .where.not(id: Completion.where(user_id: active_links.keys, kind: "session").select(:entity_id))
                         .select("training_plans.user_id AS client_id")
                         .reorder(Arel.sql("on_date DESC"), :position, :created_at).limit(LIMIT).to_a

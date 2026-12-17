@@ -4,8 +4,8 @@
 Fix the API contract of the two read-only endpoints first, then build backend and mobile in parallel (mobile against the contract with mocked API in tests), then audit coverage and run gates, then docs + manual screenshots.
 
 ## Files to touch
-- `backend/config/routes.rb`, `backend/config/locales/{es,en}.yml`, `backend/app/policies/coach_client_policy.rb` (or a new policy for overview).
-- `mobile/src/app/index.tsx`, `mobile/src/app/(app)/_layout.tsx`, `mobile/src/api/auth.ts`, `mobile/src/i18n/es.ts`.
+- `backend/config/routes.rb`, `backend/app/policies/coach_client_policy.rb`, `backend/app/policies/client_reach.rb` (no new i18n keys were needed: only existing 401/404 errors).
+- `mobile/src/app/index.tsx`, `mobile/src/app/(app)/_layout.tsx`, `mobile/src/app/_layout.tsx`, `mobile/src/i18n/es.ts`.
 - `docs/03-api/contrato-api.md` (new §14), `docs/11-plataforma-entrenador/vision.md`, `tools/screenshots/screens.json`, `docs/manual/entrenador/`, `context/services/{backend,mobile}.md` (wrap).
 
 ## New files
