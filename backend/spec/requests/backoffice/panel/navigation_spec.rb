@@ -29,7 +29,7 @@ RSpec.describe "Backoffice navigation by role", type: :request do
     it "shows the coach nav: every section, with «Próximamente» on the unbuilt ones" do
       expect(nav_hrefs).to include(
         "/admin/panel", "/admin/panel/clients", "/admin/panel/settings",
-        "/admin/panel/calendar", "/admin/panel/library", "/admin/panel/blocks",
+        "/admin/panel/calendar", "/admin/panel/library/exercises", "/admin/panel/blocks",
         "/admin/panel/messages", "/admin/panel/ai"
       )
       coach_sections.each { |key| expect(response.body).to include(I18n.t("backoffice.panel.nav.#{key}")) }

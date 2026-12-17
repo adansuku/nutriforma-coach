@@ -11,7 +11,7 @@ RSpec.describe "Coach panel «Próximamente» pages", type: :request do
     sign_in_coach(coach)
   end
 
-  %w[calendar library blocks messages ai].each do |section|
+  %w[calendar messages ai].each do |section|
     it "renders the #{section} page" do
       get "/admin/panel/#{section}"
 
@@ -23,6 +23,13 @@ RSpec.describe "Coach panel «Próximamente» pages", type: :request do
       current = Nokogiri::HTML(response.body).css("a[aria-current='page']").map { |a| a["href"] }.uniq
       expect(current).to eq([ "/admin/panel/#{section}" ])
     end
+  end
+
+  # Built in NUTRI-051: the old section URL of the library redirects to it.
+  it "sends /library to the exercise library instead of a «Próximamente» page" do
+    get "/admin/panel/library"
+
+    expect(response).to redirect_to("/admin/panel/library/exercises")
   end
 
   it "answers 404 for an unknown section" do

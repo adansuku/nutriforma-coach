@@ -1,0 +1,21 @@
+<%# A week or sub-program placed in a program (a BlockSlot, saved or not).
+    Also rendered inside each picker result's <template>. The editor
+    recomputes day_offset and the «Semana N» label from the order: each
+    item starts where the previous ones end (data-length-days rounded up to
+    whole weeks). %>
+<% child = slot.child_block %>
+<% prefix = "block[slots][]" %>
+<li class="block-row panel-card !p-3 md:!p-4 flex items-center gap-3" data-row data-block-editor-target="row"
+    data-length-days="<%= length_days.to_i %>">
+  <input type="hidden" name="<%= prefix %>[child_block_id]" value="<%= child.id %>">
+  <input type="hidden" name="<%= prefix %>[day_offset]" value="<%= slot.day_offset %>" data-day-offset>
+  <span class="flex-1 min-w-0">
+    <span class="block-week-label block text-[12px] font-extrabold uppercase tracking-[0.06em]" data-week-label><%= block_program_weeks_label(slot.day_offset, length_days) %></span>
+    <span class="block font-semibold text-[15px] break-words"><%= child.name %></span>
+    <span class="block text-[12.5px] break-words" style="color: var(--color-ink-muted)">
+      <%= [ block_kind_label(child.kind), (Sport.name_for(child.sport) if child.sport.present?),
+            block_items_label(child, counts[child.id]) ].compact.join(t("backoffice.panel.common.separator")) %>
+    </span>
+  </span>
+  <%= render "backoffice/panel/blocks/row_actions", name: child.name %>
+</li>

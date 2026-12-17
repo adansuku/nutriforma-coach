@@ -1,0 +1,16 @@
+<%# A session placed on a day of a week (a BlockSlot, saved or not). Also
+    rendered inside each session picker result's <template>; the editor
+    sets day_offset to the column it lands in. %>
+<% child = slot.child_block %>
+<% prefix = "block[slots][]" %>
+<li class="block-row block-slot rounded-2xl p-2.5" data-row data-block-editor-target="row">
+  <input type="hidden" name="<%= prefix %>[child_block_id]" value="<%= child.id %>">
+  <input type="hidden" name="<%= prefix %>[day_offset]" value="<%= slot.day_offset %>" data-day-offset>
+  <p class="font-semibold text-[14px] leading-snug break-words"><%= child.name %></p>
+  <p class="text-[12px] mt-0.5 break-words" style="color: var(--color-ink-muted)">
+    <%= [ (Sport.name_for(child.sport) if child.sport.present?), block_items_label(child, counts[child.id]) ].compact.join(t("backoffice.panel.common.separator")) %>
+  </p>
+  <div class="mt-1.5 -mb-1 flex justify-end">
+    <%= render "backoffice/panel/blocks/row_actions", name: child.name, duplicate: false %>
+  </div>
+</li>

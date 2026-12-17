@@ -1,0 +1,80 @@
+<%# One exercise of a session (a BlockExercise, saved or not). Also rendered
+    inside each exercise picker result's <template>. The hidden exercise_id
+    goes first: Rack starts a new row at each repeated key. Fields follow
+    Backoffice::Panel::BlocksHelper (by sport; a field with a value always
+    shows). Inputs are labelled by their wrapping <label> (no ids, so the
+    row can be cloned). %>
+<% helper = Backoffice::Panel::BlocksHelper %>
+<% scope = "backoffice.panel.blocks.editor.session" %>
+<% exercise = row.exercise %>
+<% unit = helper.duration_unit(metrics) %>
+<% prefix = "block[exercises][]" %>
+<% row_metrics = row.metrics.is_a?(Hash) ? row.metrics : {} %>
+<% values = {
+     "sets" => row.sets, "reps" => row.reps, "rest_seconds" => row.rest_seconds, "rounds" => row.rounds,
+     "duration" => helper.duration_value(row.duration_seconds, unit), "distance_m" => row.distance_m
+   } %>
+<li class="block-row panel-card !p-3 md:!p-4" data-row data-block-editor-target="row">
+  <input type="hidden" name="<%= prefix %>[exercise_id]" value="<%= exercise.id %>">
+  <input type="hidden" name="<%= prefix %>[duration_unit]" value="<%= unit %>" data-duration-unit>
+  <div class="flex items-center gap-3">
+    <span class="hidden sm:inline w-6 text-center text-[13px] font-bold tabular-nums shrink-0" style="color: var(--color-ink-muted)" data-row-number aria-hidden="true"></span>
+    <%= render "backoffice/panel/shared/exercise_thumb", exercise: exercise, size: 40 %>
+    <span class="flex-1 min-w-0">
+      <span class="block font-semibold text-[15px] break-words"><%= exercise.name %></span>
+      <% if exercise.sport.present? %>
+        <span class="block text-[12.5px]" style="color: var(--color-ink-muted)"><%= Sport.name_for(exercise.sport) %></span>
+      <% end %>
+    </span>
+    <%= render "backoffice/panel/blocks/row_actions", name: exercise.name %>
+  </div>
+
+  <div class="mt-3 flex flex-wrap gap-2 sm:pl-9">
+    <% helper::BASE_FIELDS.each do |field, field_metrics| %>
+      <% value = values[field] %>
+      <label class="block-field" data-field="<%= field %>" data-field-metrics="<%= field_metrics.join(" ") %>" data-field-base
+             <%= "hidden" unless helper.field_visible?(field, metrics, value) %>>
+        <%= tag.span(block_metric_label(field, unit: unit),
+              data: (if field == "duration"
+                       { duration_label: "", label_minutes: t("sports.metrics.duration_minutes"),
+                         label_seconds: t("sports.metrics.work_seconds") }
+                     end)) %>
+        <% if field == "reps" %>
+          <input type="text" name="<%= prefix %>[reps]" value="<%= value %>" maxlength="30" autocomplete="off"
+                 placeholder="<%= t("#{scope}.reps_placeholder") %>" class="block-input block-input-sm">
+        <% else %>
+          <input type="number" name="<%= prefix %>[<%= field %>]" value="<%= value %>" min="0"
+                 step="<%= field == "duration" ? "any" : "1" %>" inputmode="<%= field == "duration" ? "decimal" : "numeric" %>"
+                 class="block-input block-input-sm" <%= "data-duration-input" if field == "duration" %>>
+        <% end %>
+      </label>
+    <% end %>
+    <% helper::METRIC_FIELDS.each do |field| %>
+      <% value = row_metrics[field] %>
+      <label class="block-field" data-field="<%= field %>" data-field-metrics="<%= field %>"
+             <%= "hidden" unless helper.field_visible?(field, metrics, value) %>>
+        <span><%= block_metric_label(field) %></span>
+        <% if helper::TEXT_METRICS.include?(field) %>
+          <input type="text" name="<%= prefix %>[metrics][<%= field %>]" value="<%= value %>" maxlength="20" autocomplete="off"
+                 class="block-input block-input-sm">
+        <% else %>
+          <input type="number" name="<%= prefix %>[metrics][<%= field %>]" value="<%= value %>" min="0" step="any"
+                 inputmode="decimal" class="block-input block-input-sm">
+        <% end %>
+      </label>
+    <% end %>
+    <label class="block-field block-field-wide">
+      <span><%= t("#{scope}.intensity") %></span>
+      <input type="text" name="<%= prefix %>[intensity]" value="<%= row.intensity %>" maxlength="60" autocomplete="off"
+             placeholder="<%= t("#{scope}.intensity_placeholder") %>" class="block-input block-input-sm">
+    </label>
+  </div>
+
+  <details class="block-notes mt-2 sm:pl-9" <%= "open" if row.notes.present? %>>
+    <summary class="inline-flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer select-none rounded-md" style="color: var(--color-ink-muted)">
+      <%= block_icon(:notes, classes: "w-3.5 h-3.5") %> <%= t("#{scope}.notes") %>
+    </summary>
+    <textarea name="<%= prefix %>[notes]" rows="2" maxlength="1000" aria-label="<%= t("#{scope}.notes") %> · <%= exercise.name %>"
+              placeholder="<%= t("#{scope}.notes_placeholder") %>" class="block-input mt-2 resize-y text-[14px]"><%= row.notes %></textarea>
+  </details>
+</li>

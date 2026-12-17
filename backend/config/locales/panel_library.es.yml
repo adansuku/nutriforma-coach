@@ -1,0 +1,105 @@
+# Coach panel exercise library (NUTRI-051): /admin/panel/library/exercises.
+# Closed vocabularies reuse backoffice.values.* (level, muscle group,
+# equipment), sports.* (sports and metrics) and backoffice.shared.status.
+es:
+  backoffice:
+    panel:
+      library:
+        page_title: "Biblioteca · Nutriforma"
+        title: "Biblioteca"
+        subtitle: "Los ejercicios de %{organization} y el catálogo de Nutriforma."
+        new_button: "Nuevo ejercicio"
+        back: "Biblioteca"
+        origin:
+          organization: "Propios"
+          global: "Nutriforma"
+        values:
+          type:
+            strength: "Fuerza"
+            cardio: "Cardio"
+            mobility: "Movilidad"
+            technique: "Técnica"
+        filters:
+          legend: "Filtros"
+          search_label: "Buscar ejercicios"
+          search_placeholder: "Buscar por nombre"
+          search_hint: "Pulsa / para buscar"
+          sport: "Deporte"
+          type: "Tipo"
+          muscle_group: "Grupo muscular"
+          level: "Nivel"
+          origin: "Origen"
+          status: "Estado"
+          any_sport: "Todos los deportes"
+          any_type: "Todos los tipos"
+          any_muscle_group: "Todos los grupos"
+          any_level: "Todos los niveles"
+          any_origin: "Propios y Nutriforma"
+          any_status: "Cualquier estado"
+          favorites: "Favoritos"
+          submit: "Filtrar"
+          clear: "Quitar filtros"
+        list:
+          label: "Ejercicios"
+          count:
+            one: "1 ejercicio"
+            other: "%{count} ejercicios"
+          own: "Propio"
+          global: "Nutriforma"
+          favorite: "Favorito: %{name}"
+          favorite_title: "Favorito"
+          duplicate: "Duplicar para editar"
+          duplicate_named: "Duplicar %{name} para editarlo"
+          no_results: "Ningún ejercicio coincide con estos filtros."
+          no_results_query: "Ningún ejercicio coincide con «%{query}»."
+        empty:
+          title: "Tu biblioteca está vacía"
+          body: "Crea tu primer ejercicio: con su deporte, cómo se pauta y una imagen o un vídeo de demostración."
+          body_read_only: "Todavía no hay ejercicios. Cuando el equipo cree alguno, aparecerá aquí."
+        new:
+          page_title: "Nuevo ejercicio · Nutriforma"
+          title: "Nuevo ejercicio"
+          subtitle: "Solo lo verá tu equipo. Podrás usarlo en tus sesiones y bloques."
+        edit:
+          page_title: "%{name} · Nutriforma"
+          duplicate: "Duplicar"
+          delete: "Eliminar"
+          delete_confirm: "¿Eliminar «%{name}»? No se puede deshacer."
+        form:
+          error_title: "Revisa estos campos:"
+          sections:
+            basics: "Datos del ejercicio"
+            metrics: "Cómo se pauta"
+            media: "Imagen y vídeo"
+          name: "Nombre"
+          name_placeholder: "p. ej. Sentadilla goblet"
+          sport: "Deporte"
+          type: "Tipo"
+          muscle_group: "Grupo muscular"
+          level: "Nivel"
+          equipment: "Material"
+          none: "Sin especificar"
+          metrics: "Métricas"
+          metrics_hint: "Las métricas con las que lo pautarás en tus sesiones. Solo aparecen las que admite el deporte elegido."
+          image_url: "URL de la imagen"
+          image_url_hint: "Un enlace https a una foto. Sin imagen se muestran las iniciales del ejercicio."
+          video_url: "URL del vídeo"
+          video_url_hint: "Opcional: un enlace a una demostración (YouTube, Vimeo…)."
+          status: "Estado"
+          status_hint: "Solo los ejercicios publicados están listos para el equipo; los borradores son para trabajar en ellos."
+          status_locked_draft: "Borrador. Tu rol no permite publicarlo: lo hará el propietario o quien lo creó."
+          status_locked_published: "Publicado. Tu rol no permite cambiar su estado."
+          create: "Crear ejercicio"
+          save: "Guardar cambios"
+          saving: "Guardando…"
+        read_only:
+          page_title: "Catálogo de Nutriforma · Nutriforma"
+          title: "Del catálogo de Nutriforma: solo lectura"
+          body: "Los ejercicios de Nutriforma no se editan. Duplícalo y tendrás tu propia copia, en borrador, para cambiar lo que quieras."
+          body_no_copy: "Los ejercicios de Nutriforma no se editan y tu rol no permite crear una copia."
+        flash:
+          created: "«%{name}» se ha creado."
+          updated: "«%{name}» se ha guardado."
+          destroyed: "«%{name}» se ha eliminado."
+          duplicated: "Copia creada en borrador: ya puedes editarla."
+          in_use: "No se puede eliminar: el ejercicio se usa en un plan o en un bloque."

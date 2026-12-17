@@ -1,0 +1,181 @@
+# Coach panel: training blocks and their editors (NUTRI-051).
+# Backoffice::Panel::BlocksController and BlockPickersController.
+es:
+  backoffice:
+    panel:
+      blocks:
+        page_title: "Bloques · Nutriforma"
+        title: "Bloques"
+        subtitle: "Sesiones, semanas y programas reutilizables de %{organization}."
+        tabs_label: "Tipo de bloque"
+        tabs:
+          training_session: "Sesiones"
+          training_week: "Semanas"
+          training_program: "Programas"
+        new:
+          training_session: "Nueva sesión"
+          training_week: "Nueva semana"
+          training_program: "Nuevo programa"
+        search:
+          label: "Buscar bloques"
+          placeholder: "Buscar por nombre"
+          submit: "Buscar"
+          hint: "Pulsa / para buscar"
+        list:
+          count:
+            one: "%{count} bloque"
+            other: "%{count} bloques"
+          no_results: "Ningún bloque coincide con «%{query}»."
+          items:
+            training_session:
+              one: "%{count} ejercicio"
+              other: "%{count} ejercicios"
+            training_week:
+              one: "%{count} sesión"
+              other: "%{count} sesiones"
+            training_program:
+              one: "%{count} semana"
+              other: "%{count} semanas"
+          length_weeks:
+            one: "%{count} semana de duración"
+            other: "%{count} semanas de duración"
+          no_sport: "Sin deporte"
+          draft: "Borrador"
+          edit_named: "Editar «%{name}»"
+          duplicate: "Duplicar"
+          duplicate_named: "Duplicar «%{name}»"
+          delete: "Eliminar"
+          delete_named: "Eliminar «%{name}»"
+          delete_confirm: "¿Eliminar «%{name}»? No se puede deshacer."
+        empty:
+          training_session:
+            title: "Todavía no hay sesiones"
+            body: "Guarda una sesión con sus ejercicios una vez y reutilízala en semanas, programas y clientes."
+          training_week:
+            title: "Todavía no hay semanas"
+            body: "Monta una semana colocando sesiones guardadas en sus días: varias de golpe, sin añadir ejercicios uno a uno."
+          training_program:
+            title: "Todavía no hay programas"
+            body: "Encadena semanas guardadas y repítelas las veces que quieras para planificar un bloque completo."
+        flash:
+          created: "«%{name}» guardado."
+          updated: "Cambios guardados."
+          duplicated: "Copia creada: ya puedes editarla."
+          destroyed: "«%{name}» eliminado."
+          in_use: "No se puede eliminar «%{name}»: forma parte de otra semana o programa."
+        editor:
+          page_title: "%{name} · Bloques · Nutriforma"
+          back: "Bloques"
+          kind:
+            training_session: "Sesión"
+            training_week: "Semana"
+            training_program: "Programa"
+          details: "Datos del bloque"
+          name: "Nombre"
+          name_placeholder:
+            training_session: "Fuerza A"
+            training_week: "Semana base"
+            training_program: "Bloque de 4 semanas"
+          description: "Descripción"
+          description_placeholder: "Objetivo, indicaciones generales…"
+          tags: "Etiquetas"
+          tags_hint: "Separadas por comas."
+          tags_placeholder: "pierna, base"
+          sport: "Deporte"
+          any_sport: "Sin deporte"
+          sport_hint: "Los campos de cada ejercicio dependen del deporte."
+          session_type: "Tipo de sesión"
+          no_session_type: "Sin tipo"
+          status: "Estado"
+          statuses:
+            draft: "Borrador"
+            published: "Publicado"
+          draft_only: "Se guarda como borrador: un entrenador lo publicará."
+          save: "Guardar"
+          saving: "Guardando…"
+          cancel: "Cancelar"
+          unsaved: "Cambios sin guardar"
+          leave_confirm: "Tienes cambios sin guardar. ¿Salir sin guardar?"
+          shortcuts:
+            label: "Atajos de teclado"
+            search: "buscar"
+            move: "mover"
+            save: "guardar"
+          errors_title: "No se ha podido guardar:"
+          row_error: "%{item}: %{message}"
+          stale:
+            title: "Este bloque ha cambiado mientras lo editabas"
+            body: "Se guardó otra versión antes que la tuya. Tus cambios siguen en pantalla: anótalos si los necesitas y recarga para ver la versión actual."
+            reload: "Recargar"
+          row:
+            move_up: "Subir «%{name}»"
+            move_down: "Bajar «%{name}»"
+            duplicate: "Duplicar «%{name}»"
+            remove: "Quitar «%{name}»"
+          session:
+            rows_title: "Ejercicios"
+            count:
+              one: "%{count} ejercicio"
+              other: "%{count} ejercicios"
+            empty_title: "Sesión vacía"
+            empty_body: "Busca en la biblioteca y añade ejercicios: cada uno con sus series, repeticiones o tiempos según el deporte."
+            add: "Añadir ejercicio"
+            intensity: "Intensidad"
+            intensity_placeholder: "70 % 1RM"
+            reps_placeholder: "8-10"
+            notes: "Notas"
+            notes_placeholder: "Técnica, tempo, variantes…"
+          week:
+            days_title: "Días de la semana"
+            count:
+              one: "%{count} sesión"
+              other: "%{count} sesiones"
+            day_names: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
+            day_short: ["L", "M", "X", "J", "V", "S", "D"]
+            rest_day: "Descanso"
+            add: "Añadir sesiones"
+            add_to_day: "Añadir una sesión (%{day})"
+            days_legend: "Añadir en"
+            no_day: "Marca al menos un día para añadir la sesión."
+          program:
+            rows_title: "Semanas del programa"
+            count:
+              one: "%{count} bloque"
+              other: "%{count} bloques"
+            week_label: "Semana %{number}"
+            weeks_label: "Semanas %{from}–%{to}"
+            empty_title: "Programa vacío"
+            empty_body: "Añade semanas guardadas (o programas más cortos) en orden. «Repetir» añade la misma varias veces seguidas."
+            add: "Añadir semanas"
+            repeat: "Repetir ×"
+            repeat_hint: "Veces seguidas que se añade el bloque elegido."
+        picker:
+          title:
+            exercises: "Biblioteca de ejercicios"
+            training_week: "Sesiones guardadas"
+            training_program: "Semanas y programas"
+          close: "Cerrar"
+          search_label:
+            exercises: "Buscar ejercicios"
+            blocks: "Buscar bloques guardados"
+          search_placeholder:
+            exercises: "Sentadilla, rodaje, saco…"
+            blocks: "Buscar por nombre"
+          sport_only: "Solo de %{sport}"
+          hint: "Enter añade el primero · Esc cierra"
+          add: "Añadir"
+          add_named: "Añadir «%{name}»"
+          added: "Añadido: %{name}"
+          loading: "Buscando…"
+          no_results: "Sin resultados para «%{query}»."
+          empty:
+            exercises: "La biblioteca está vacía."
+            training_week: "Aún no hay sesiones guardadas."
+            training_program: "Aún no hay semanas guardadas."
+          create_first:
+            training_week: "Crear una sesión"
+            training_program: "Crear una semana"
+          limit: "Se muestran los primeros %{count}: afina la búsqueda."
+          own: "Propio"
+          global: "Catálogo"
+          draft: "Borrador"

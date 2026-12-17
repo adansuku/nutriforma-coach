@@ -1,0 +1,181 @@
+# Coach panel: training blocks and their editors (NUTRI-051).
+# Backoffice::Panel::BlocksController and BlockPickersController.
+en:
+  backoffice:
+    panel:
+      blocks:
+        page_title: "Blocks · Nutriforma"
+        title: "Blocks"
+        subtitle: "Reusable sessions, weeks and programs of %{organization}."
+        tabs_label: "Block type"
+        tabs:
+          training_session: "Sessions"
+          training_week: "Weeks"
+          training_program: "Programs"
+        new:
+          training_session: "New session"
+          training_week: "New week"
+          training_program: "New program"
+        search:
+          label: "Search blocks"
+          placeholder: "Search by name"
+          submit: "Search"
+          hint: "Press / to search"
+        list:
+          count:
+            one: "%{count} block"
+            other: "%{count} blocks"
+          no_results: "No block matches “%{query}”."
+          items:
+            training_session:
+              one: "%{count} exercise"
+              other: "%{count} exercises"
+            training_week:
+              one: "%{count} session"
+              other: "%{count} sessions"
+            training_program:
+              one: "%{count} week"
+              other: "%{count} weeks"
+          length_weeks:
+            one: "%{count} week long"
+            other: "%{count} weeks long"
+          no_sport: "No sport"
+          draft: "Draft"
+          edit_named: "Edit “%{name}”"
+          duplicate: "Duplicate"
+          duplicate_named: "Duplicate “%{name}”"
+          delete: "Delete"
+          delete_named: "Delete “%{name}”"
+          delete_confirm: "Delete “%{name}”? This cannot be undone."
+        empty:
+          training_session:
+            title: "No sessions yet"
+            body: "Save a session with its exercises once and reuse it in weeks, programs and clients."
+          training_week:
+            title: "No weeks yet"
+            body: "Build a week by placing saved sessions on its days: several at once, without adding exercises one by one."
+          training_program:
+            title: "No programs yet"
+            body: "Chain saved weeks and repeat them as many times as you need to plan a whole block."
+        flash:
+          created: "“%{name}” saved."
+          updated: "Changes saved."
+          duplicated: "Copy created: you can edit it now."
+          destroyed: "“%{name}” deleted."
+          in_use: "“%{name}” can't be deleted: it is part of another week or program."
+        editor:
+          page_title: "%{name} · Blocks · Nutriforma"
+          back: "Blocks"
+          kind:
+            training_session: "Session"
+            training_week: "Week"
+            training_program: "Program"
+          details: "Block details"
+          name: "Name"
+          name_placeholder:
+            training_session: "Strength A"
+            training_week: "Base week"
+            training_program: "4-week block"
+          description: "Description"
+          description_placeholder: "Goal, general guidance…"
+          tags: "Tags"
+          tags_hint: "Comma separated."
+          tags_placeholder: "legs, base"
+          sport: "Sport"
+          any_sport: "No sport"
+          sport_hint: "Each exercise's fields depend on the sport."
+          session_type: "Session type"
+          no_session_type: "No type"
+          status: "Status"
+          statuses:
+            draft: "Draft"
+            published: "Published"
+          draft_only: "Saved as a draft: a coach will publish it."
+          save: "Save"
+          saving: "Saving…"
+          cancel: "Cancel"
+          unsaved: "Unsaved changes"
+          leave_confirm: "You have unsaved changes. Leave without saving?"
+          shortcuts:
+            label: "Keyboard shortcuts"
+            search: "search"
+            move: "move"
+            save: "save"
+          errors_title: "It could not be saved:"
+          row_error: "%{item}: %{message}"
+          stale:
+            title: "This block changed while you were editing it"
+            body: "Another version was saved before yours. Your changes are still on screen: note them down if you need them and reload to see the current version."
+            reload: "Reload"
+          row:
+            move_up: "Move “%{name}” up"
+            move_down: "Move “%{name}” down"
+            duplicate: "Duplicate “%{name}”"
+            remove: "Remove “%{name}”"
+          session:
+            rows_title: "Exercises"
+            count:
+              one: "%{count} exercise"
+              other: "%{count} exercises"
+            empty_title: "Empty session"
+            empty_body: "Search the library and add exercises: each one with its sets, reps or times depending on the sport."
+            add: "Add exercise"
+            intensity: "Intensity"
+            intensity_placeholder: "70% 1RM"
+            reps_placeholder: "8-10"
+            notes: "Notes"
+            notes_placeholder: "Technique, tempo, variations…"
+          week:
+            days_title: "Days of the week"
+            count:
+              one: "%{count} session"
+              other: "%{count} sessions"
+            day_names: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+            day_short: ["M", "T", "W", "T", "F", "S", "S"]
+            rest_day: "Rest"
+            add: "Add sessions"
+            add_to_day: "Add a session (%{day})"
+            days_legend: "Add on"
+            no_day: "Tick at least one day to add the session."
+          program:
+            rows_title: "Program weeks"
+            count:
+              one: "%{count} block"
+              other: "%{count} blocks"
+            week_label: "Week %{number}"
+            weeks_label: "Weeks %{from}–%{to}"
+            empty_title: "Empty program"
+            empty_body: "Add saved weeks (or shorter programs) in order. “Repeat” adds the same one several times in a row."
+            add: "Add weeks"
+            repeat: "Repeat ×"
+            repeat_hint: "Times in a row the chosen block is added."
+        picker:
+          title:
+            exercises: "Exercise library"
+            training_week: "Saved sessions"
+            training_program: "Weeks and programs"
+          close: "Close"
+          search_label:
+            exercises: "Search exercises"
+            blocks: "Search saved blocks"
+          search_placeholder:
+            exercises: "Squat, easy run, bag…"
+            blocks: "Search by name"
+          sport_only: "Only %{sport}"
+          hint: "Enter adds the first one · Esc closes"
+          add: "Add"
+          add_named: "Add “%{name}”"
+          added: "Added: %{name}"
+          loading: "Searching…"
+          no_results: "No results for “%{query}”."
+          empty:
+            exercises: "The library is empty."
+            training_week: "No saved sessions yet."
+            training_program: "No saved weeks yet."
+          create_first:
+            training_week: "Create a session"
+            training_program: "Create a week"
+          limit: "Showing the first %{count}: refine the search."
+          own: "Own"
+          global: "Catalog"
+          draft: "Draft"

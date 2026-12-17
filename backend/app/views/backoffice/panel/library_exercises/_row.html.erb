@@ -1,0 +1,48 @@
+<%# One exercise of the library list: thumb, name + meta, origin/draft chips,
+    favourite toggle and the main action (edit own, or duplicate to edit). %>
+<% scope = "backoffice.panel.library" %>
+<% ctx = LibraryItemPolicy::Context.new(organization: current_organization, item: exercise) %>
+<% editable = !exercise.global? && library_policy(ctx).update? %>
+<% duplicable = !editable && library_policy(ctx).duplicate? %>
+<% meta = library_exercise_meta(exercise) %>
+<li id="<%= dom_id(exercise) %>" class="panel-reveal" style="--reveal-delay: <%= [index, 10].min * 25 %>ms">
+  <div class="panel-row flex items-center gap-3 px-2 sm:px-3 py-2.5 rounded-2xl">
+    <%= render "backoffice/panel/shared/exercise_thumb", exercise: exercise, size: 44 %>
+    <div class="flex-1 min-w-0">
+      <% if editable %>
+        <%= link_to exercise.name, edit_backoffice_panel_library_exercise_path(exercise),
+              class: "library-name library-row-name block font-semibold text-[15px] truncate" %>
+      <% else %>
+        <span class="library-row-name block font-semibold text-[15px] truncate"><%= exercise.name %></span>
+      <% end %>
+      <% if meta.present? %>
+        <span class="block text-[13px] truncate" style="color: var(--color-ink-muted)"><%= meta %></span>
+      <% end %>
+      <span class="flex flex-wrap gap-1.5 mt-1">
+        <% if exercise.global? %>
+          <span class="library-tag" style="background: var(--color-surface); color: var(--color-ink-muted)"><%= t("#{scope}.list.global") %></span>
+        <% else %>
+          <span class="library-tag" style="background: var(--color-green-soft); color: var(--color-green-text)"><%= t("#{scope}.list.own") %></span>
+        <% end %>
+        <% unless exercise.published? %>
+          <span class="library-tag" style="background: var(--color-draft-chip); color: var(--color-draft-text)"><%= t("backoffice.shared.status.draft") %></span>
+        <% end %>
+      </span>
+    </div>
+    <%= render "backoffice/panel/library_exercises/favorite_button", exercise: exercise, favorite: favorite, filters: @filters %>
+    <% if editable %>
+      <%= link_to edit_backoffice_panel_library_exercise_path(exercise),
+            class: "library-icon-button", tabindex: -1, aria: { hidden: true } do %>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-[18px] h-[18px] panel-row-chevron"><path d="M9 6l6 6-6 6"/></svg>
+      <% end %>
+    <% elsif duplicable %>
+      <%= button_to duplicate_backoffice_panel_library_exercise_path(exercise),
+            class: "library-duplicate shrink-0", title: t("#{scope}.list.duplicate"),
+            aria: { label: t("#{scope}.list.duplicate_named", name: exercise.name) },
+            form: { class: "shrink-0" } do %>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+        <span class="hidden sm:inline"><%= t("#{scope}.list.duplicate") %></span>
+      <% end %>
+    <% end %>
+  </div>
+</li>

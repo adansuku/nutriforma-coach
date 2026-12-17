@@ -139,7 +139,14 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
   API en `03-api/contrato-api.md` §11. Hecho en NUTRI-048: el deportista puede
   abrir un ejercicio o una receta privados que estén en su propio plan
   (`GET /exercises/{id}`, `GET /recipes/{id}`); los listados siguen siendo
-  solo del global. Pendiente: la pantalla de biblioteca del panel.
+  solo del global. Hecho en NUTRI-051: la biblioteca de **ejercicios** en el
+  panel web (`/admin/panel/library/exercises`), sobre los mismos servicios que
+  la API: buscador (`/` lo enfoca) y filtros por deporte, tipo, grupo muscular,
+  nivel, origen, estado y favoritos; foto o iniciales; crear y editar
+  ejercicios propios (métricas según el deporte, imagen por URL); lo global se
+  abre en solo lectura con «Duplicar para editar»; borrar lo propio (si está en
+  uso, aviso). Pendiente: recetas y alimentos en el panel (NUTRI-052) y la
+  subida de imágenes (NUTRI-058).
 - **Deportes**: tabla `sports` (clave, nombre i18n, tipos de sesión, métricas). Las
   columnas `sport` actuales siguen siendo strings y se validan contra esa tabla.
   Hecho en NUTRI-049: el motor solo genera entreno para los deportes
@@ -204,9 +211,21 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     horario (sus horas de comida o las de por defecto) y una comida sin
     raciones cuenta como 1.
   Aplicar bloques al plan de un cliente, con el aviso de dieta y el bloqueo por
-  alergias, quedó hecho en NUTRI-048 (abajo). Pendiente: los editores de
-  bloques del panel (entrenamiento NUTRI-051, dieta NUTRI-052) y favoritos
-  sobre bloques.
+  alergias, quedó hecho en NUTRI-048 (abajo). Hecho en NUTRI-051: los editores
+  de bloques de **entrenamiento** en el panel web (`/admin/panel/blocks`, sin
+  cambios en la API ni en el esquema): lista por tipo con buscador, duplicar y
+  borrar; editor de sesión con la biblioteca al lado (Enter añade el primero),
+  campos de la pauta según el deporte, duplicar y mover filas (botones o
+  Alt+↑/↓); editor de semana con 7 días en el que se marcan varios días y una
+  sesión guardada se coloca en todos de un gesto (una semana de 4 sesiones en
+  menos de un minuto); editor de programa con «Repetir ×N» y etiquetas
+  «Semana 1…N». Se guarda todo el bloque de una vez (⌘/Ctrl+S) con la
+  `version`: si otro lo guardó antes, aviso y «Recargar» sin perder el
+  borrador. El asistente solo trabaja en borrador. Defaults elegidos: reordenar
+  con botones y teclado, sin arrastrar; la duración se edita en minutos, o en
+  segundos en los deportes con `work_seconds`. Pendiente: el editor de bloques
+  de dieta (NUTRI-052), favoritos sobre bloques y aplicar bloques desde el
+  calendario del panel (NUTRI-053).
 - **Aplicar un bloque** copia su contenido al plan del cliente en fechas concretas,
   como instantánea con traza (`source_block_id`). Editar el plan del cliente no toca
   la plantilla, y editar la plantilla no cambia los planes ya asignados. Hay una

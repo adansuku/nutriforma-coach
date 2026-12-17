@@ -57,7 +57,9 @@ organización (tu negocio) y debajo las secciones:
 |---|---|
 | **Inicio** | Lo que necesita tu atención esta semana. Ver [Inicio](inicio.md). |
 | **Clientes** | Tus clientes, sus fichas y las invitaciones. Ver [Tus clientes](clientes.md). |
-| **Calendario**, **Biblioteca**, **Bloques**, **Mensajes**, **IA** | Llevan la etiqueta **Próximamente**. Al abrirlas ves qué harán cuando estén listas. |
+| **Biblioteca** | Tus ejercicios y los del catálogo de Nutriforma. Ver [Tu biblioteca](biblioteca.md). |
+| **Bloques** | Tus sesiones, semanas y programas reutilizables. Ver [Bloques](bloques.md). |
+| **Calendario**, **Mensajes**, **IA** | Llevan la etiqueta **Próximamente**. Al abrirlas ves qué harán cuando estén listas. |
 | **Ajustes** | Tu organización, sus miembros y sus invitaciones. Ver [Ajustes](ajustes.md). |
 
 Abajo del todo ves tu nombre y tu rol, y **Cerrar sesión**.
@@ -70,8 +72,8 @@ nombre.
 
 ### Las secciones «Próximamente»
 
-Calendario, Biblioteca, Bloques, Mensajes e IA aún no están listas. Si abres una,
-verás qué hará y el botón **Volver al inicio**.
+Calendario, Mensajes e IA aún no están listas. Si abres una, verás qué hará y el
+botón **Volver al inicio**.
 
 ![Sección Calendario, todavía en preparación](../img/entrenador-proximamente-desktop.png)
 
@@ -101,6 +103,10 @@ Lo que ves depende de tu **rol** en la organización:
 | **Propietario** | Todos los clientes de la organización. Invita clientes, archiva y revoca invitaciones. En Ajustes gestiona miembros e invitaciones. |
 | **Entrenador** | Sus propios clientes. Los invita, los archiva y revoca sus invitaciones. En Ajustes solo consulta. |
 | **Asistente** | Solo los clientes que le asignan, sin cambiar nada. No ve el botón **Invitar cliente**. En Ajustes solo consulta. |
+
+En la [biblioteca](biblioteca.md#qué-puede-hacer-cada-rol) y en los
+[bloques](bloques.md#qué-puede-hacer-cada-rol), el asistente trabaja solo en
+borrador: un entrenador o el propietario los publica.
 
 Si intentas algo que tu rol no permite, verás «No tienes permiso para esto».
 Pídeselo al propietario.
