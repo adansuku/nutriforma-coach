@@ -104,18 +104,20 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-047 | Bloques reutilizables de dieta (comida, día, semana) | backend | 🔴 crítica | ✅ hecho (PR #41) · [done/](done/NUTRI-047-bloques-nutricion.md) |
 | NUTRI-048 | Aplicar bloques al calendario del cliente | backend | 🔴 crítica | ✅ hecho (PR #42) · [done/](done/NUTRI-048-aplicar-bloques-calendario.md) |
 | NUTRI-049 | Deportes configurables (trail, boxeo, pádel, fuerza…) | backend | 🔴 alta | ✅ hecho (PR #33) · [done/](done/NUTRI-049-deportes-configurables.md) |
-| NUTRI-050 | Panel del entrenador: estructura, navegación y clientes | mobile | 🔴 crítica | ✅ hecho (PR #43) · [done/](done/NUTRI-050-panel-entrenador-shell.md) |
-| NUTRI-051 | Editor de bloques de entrenamiento en el panel | mobile | 🔴 crítica | 📋 pendiente |
-| NUTRI-052 | Editor de bloques de dieta en el panel | mobile | 🔴 crítica | 📋 pendiente |
-| NUTRI-053 | Calendario del cliente en el panel (aplicar bloques) | mobile | 🔴 crítica | 📋 pendiente |
+| NUTRI-050 | Panel del entrenador: estructura, navegación y clientes (en la app; sustituido por NUTRI-073) | mobile | 🔴 crítica | ✅ hecho (PR #43) · [done/](done/NUTRI-050-panel-entrenador-shell.md) |
+| NUTRI-073 | Panel del entrenador en el backoffice `/admin` (acceso, navegación y clientes) | backend (backoffice) | 🔴 crítica | 📋 pendiente |
+| NUTRI-074 | Borrar de la app el panel del entrenador (sin código muerto) | mobile+backend | 🔴 crítica | 📋 pendiente |
+| NUTRI-051 | Editor de bloques de entrenamiento en el panel web | backend (backoffice) | 🔴 crítica | 📋 pendiente |
+| NUTRI-052 | Editor de bloques de dieta en el panel web | backend (backoffice) | 🔴 crítica | 📋 pendiente |
+| NUTRI-053 | Calendario del cliente en el panel web (aplicar bloques) | backend (backoffice) | 🔴 crítica | 📋 pendiente |
 | NUTRI-054 | El cliente ve y sigue el plan de su entrenador | mobile+backend | 🔴 alta | 📋 pendiente |
-| NUTRI-055 | IA: generar ejercicios y recetas para la biblioteca | backend+mobile | 🟠 alta | 📋 pendiente |
-| NUTRI-056 | IA: generar sesiones, días de dieta, semanas y programas | backend+mobile | 🟠 alta | 📋 pendiente |
-| NUTRI-057 | Panel de estilos de imagen (proveedor, modelo, prompt base) | backend+mobile | 🟠 alta | 📋 pendiente |
-| NUTRI-058 | Generar imágenes de recetas y ejercicios con el estilo elegido | backend+mobile | 🟠 alta | 📋 pendiente |
-| NUTRI-059 | Notificaciones del entrenador, email y preferencias | backend+mobile | 🟠 media-alta | 📋 pendiente |
-| NUTRI-060 | Mensajes entrenador ↔ cliente | backend+mobile | 🟠 media | 📋 pendiente |
-| NUTRI-061 | Revisión de check-ins y ajustes por el entrenador | backend+mobile | 🟠 alta | 📋 pendiente |
+| NUTRI-055 | IA: generar ejercicios y recetas para la biblioteca | backend (+ backoffice) | 🟠 alta | 📋 pendiente |
+| NUTRI-056 | IA: generar sesiones, días de dieta, semanas y programas | backend (+ backoffice) | 🟠 alta | 📋 pendiente |
+| NUTRI-057 | Panel de estilos de imagen (proveedor, modelo, prompt base) | backend (+ backoffice) | 🟠 alta | 📋 pendiente |
+| NUTRI-058 | Generar imágenes de recetas y ejercicios con el estilo elegido | backend (+ backoffice) + mobile | 🟠 alta | 📋 pendiente |
+| NUTRI-059 | Notificaciones del entrenador, email y preferencias | backend (+ backoffice) + mobile | 🟠 media-alta | 📋 pendiente |
+| NUTRI-060 | Mensajes entrenador ↔ cliente | backend (+ backoffice) + mobile | 🟠 media | 📋 pendiente |
+| NUTRI-061 | Revisión de check-ins y ajustes por el entrenador | backend (+ backoffice) + mobile | 🟠 alta | 📋 pendiente |
 | NUTRI-062 | Planes para entrenadores (límites por número de clientes) | backend | 🟡 baja | ⏸ aparcado (cuenta de Stripe) |
 | NUTRI-063 | Manual de usuario con capturas automáticas | docs+tooling | 🔴 alta | ✅ hecho (PR #30) · [done/](done/NUTRI-063-manual-usuario-capturas.md) |
 | NUTRI-064 | Preparar el despliegue (Kamal, workflow, web estática) sin credenciales | infra | 🟠 media | 📋 pendiente |
@@ -130,18 +132,23 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 
 ## Orden de ejecución recomendado
 
+> **Revisión 2026-12-17 (decisión del propietario):** el entrenador, el centro y su equipo
+> gestionan a sus clientes desde la web **`/admin`** (backoffice ERB + Hotwire, escritorio
+> primero y adaptado a móvil); la app es solo del deportista (marcar entrenos y comidas,
+> check-in, avisos, mensajes). El panel de NUTRI-050 en la app se sustituye (NUTRI-073) y
+> se borra sin dejar código muerto (NUTRI-074). Por eso 069 y 071 suben en la cola.
+>
 > **Revisión 2026-12-16 (decisión del propietario):** el objetivo final es una
 > **herramienta premium para entrenadores** de cualquier deporte (visión en
 > `docs/11-plataforma-entrenador/vision.md`). La factoría (`bin/factory`,
 > orden real en `factory/queue.txt`) ejecuta: ~~022~~ → ~~063 (manual)~~ → ~~023~~ → ~~024~~ → ~~067~~ →
 > cimientos del entrenador (~~049~~, ~~043~~, ~~044~~, ~~045~~) → planificador (~~046~~, ~~047~~, ~~048~~) →
-> panel (~~050~~, 051 **← siguiente**, 052, 053) → cliente (054, 061) → comunicación (029, 059, 060) → IA
+> panel web en `/admin` (069 login **← siguiente**, 071 textos del admin, 073, 074 borrar el panel de la app, 051, 052, 053) → cliente (054, 061) → comunicación (029, 059, 060) → IA
 > (055–058) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
 > despliegue preparado (064) → legal y cuenta (035, 034, 033) → 041, 042, 039, 040.
 > ~~**NUTRI-068**~~ (CI del backend en verde, PR #29) iba delante de todo: desbloquea
 > la puerta de merge de los PR del backend. Pendientes de mantenimiento: NUTRI-070
-> (Ruby 3.4, antes del 2027-03-31), NUTRI-069 (login del admin), NUTRI-071 (valores sin
-> traducir en el admin) y NUTRI-072 (i18n y maquetación de la app), al final de la cola.
+> (Ruby 3.4, antes del 2027-03-31) y NUTRI-072 (i18n y maquetación de la app), al final de la cola.
 > El orden de abajo es el histórico del 2026-10-25.
 
 Revisión 2026-10-25 (decisión de producto): **primero el nuevo UX**, después

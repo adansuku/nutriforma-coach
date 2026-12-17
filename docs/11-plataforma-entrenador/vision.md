@@ -263,36 +263,35 @@ ser solo suyos. API en `03-api/contrato-api.md` §14.
   Pendiente: la pantalla del calendario en el panel (NUTRI-053), avisar al
   cliente de los cambios (NUTRI-029/059) y `origin: ai` (solo reservado).
 
-## Dónde vive cada interfaz *(default)*
+## Dónde vive cada interfaz *(decisión del propietario, 2026-12-17)*
 
-- **Panel del entrenador**: dentro de la app Expo, como grupo de rutas `(coach)`,
-  **diseñado primero para escritorio en la web** y usable en tablet y móvil. Se
-  eligió así porque reutiliza el cliente de API tipado, el sistema de diseño
-  (NUTRI-010) y la autenticación, y mantiene el ERB solo para el staff
-  (`CLAUDE.md`). Se descartó un segundo frontend en Rails/Hotwire porque duplicaría
-  el sistema de diseño y el contrato.
-  Hecho en NUTRI-050 *(defaults provisionales, `AUTOPILOT.md`)*:
-  - Las rutas del panel viven bajo **`/panel`** (`/panel`, `/panel/clients`,
-    `/panel/clients/<id del vínculo>`, `/panel/settings`, y `/panel/calendar`,
-    `/panel/library`, `/panel/blocks`, `/panel/messages` y `/panel/ai` como
-    «Próximamente»). Un `(coach)/index` chocaría con la puerta de entrada `/`.
-  - Enrutado por rol: un usuario con `role: coach` entra directo a `/panel`,
-    sin perfil ni formulario inicial; `(app)` manda a los entrenadores al
-    panel y `(coach)` manda a los deportistas a `/plan`.
-  - La organización con la que se trabaja es la primera de `user.memberships`
-    (la más antigua). Aún no hay selector para quien está en varias. El rol en
-    esa organización decide la interfaz: solo el owner cambia miembros e
-    invitaciones; el assistant no ve «Invitar cliente».
-  - Puntos de corte: desde 1024 px, barra lateral con textos; de 768 a 1023
-    px, solo iconos; por debajo de 768 px, barra superior con menú lateral
-    desplegable. La ficha del cliente pasa a dos columnas desde 1100 px.
-  - Ventanas del inicio (alertas, check-ins por revisar, sesiones no hechas)
-    en `03-api/contrato-api.md` §14. El estado «revisado» de un check-in
-    llega con NUTRI-061 y la sesión «omitida» explícita con NUTRI-054.
-  - Manual: `docs/manual/entrenador/`.
-- **App del cliente**: la app móvil actual.
-- **Backoffice de staff**: el ERB actual (`Backoffice::`). Añade organizaciones,
-  estilos globales y la cola de revisión de la IA.
+- **Panel del entrenador: en la web `/admin`**, el backoffice en Rails (ERB, Tailwind,
+  Hotwire). El entrenador, el centro y su equipo (owner, coach, assistant) gestionan
+  desde ahí a sus clientes: fichas, planes de entreno y dieta, bloques, calendario,
+  check-ins, mensajes, IA y estilos de imagen.
+  - **Un solo sitio para staff y entrenadores.** La misma página de acceso acepta
+    cuentas de staff (`Admin`) y usuarios con membresía en una organización. La sesión
+    va por cookie, sin tocar el JWT de la API. El menú depende de quién entra. Las rutas
+    del entrenador no chocan con las del staff (por defecto `/admin/panel/…`, provisional).
+  - **Escritorio primero, adaptado a móvil.** Planificar, editar bloques, la biblioteca
+    y la IA son trabajo de escritorio. En el móvil, la misma web sirve para lo rápido:
+    ver cómo van los clientes, revisar check-ins y contestar mensajes.
+  - **Hotwire** (Turbo Frames/Streams, Stimulus; arrastrar con SortableJS por importmap,
+    siempre con alternativa con botones). Sin un segundo framework de JS. Las pantallas
+    usan los service y query objects directamente, no la API por HTTP.
+  - Puntos de corte: desde 1024 px, barra lateral con textos; de 768 a 1023 px, solo
+    iconos; por debajo de 768 px, barra superior con menú desplegable.
+  - Tickets: NUTRI-073 (acceso, navegación, inicio, clientes y ajustes), 051–053
+    (editores y calendario), 055–058 (IA e imágenes), 059–061 (avisos, mensajes y check-ins).
+- **App (Expo): solo del deportista.** Marca entrenos y comidas, hace el check-in,
+  recibe avisos y mensajes, y ve a su entrenador («Tu entrenador»). Un entrenador que
+  abre la app ve un aviso con el enlace al panel web.
+- **Historia.** NUTRI-050 construyó un primer panel dentro de la app (grupo de rutas
+  `(coach)`, `/panel`). Se sustituye por el de `/admin` (NUTRI-073) y se borra de la app
+  sin dejar código muerto (NUTRI-074). Sus datos y su lógica (ventanas del inicio,
+  `03-api/contrato-api.md` §14, organización activa = primera membresía) se reutilizan.
+- **Backoffice de staff**: en el mismo `/admin`, con el menú de staff: catálogo global,
+  usuarios, organizaciones, estilos globales y la cola de revisión de la IA.
 
 ## Planificación sin fricción
 
