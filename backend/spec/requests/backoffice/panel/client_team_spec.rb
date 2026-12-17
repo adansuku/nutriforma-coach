@@ -113,6 +113,7 @@ RSpec.describe "Coach panel client team", type: :request do
 
       expect(team.text).to include("Carlos Vera")
       expect(coach_select).to be_nil
+      expect(page.at_css("form[action='/admin/panel/clients/#{ana.id}/coach']")).to be_nil
       expect(assistant_select).to be_present
     end
 
@@ -225,6 +226,38 @@ RSpec.describe "Coach panel client team", type: :request do
       expect(response).to have_http_status(:bad_request)
     end
 
+    it "is 400 when the form is missing, changing nothing" do
+      sign_in_coach(owner)
+      patch "/admin/panel/clients/#{ana.id}/coach"
+
+      expect(response).to have_http_status(:bad_request)
+      expect(ana.reload.coach).to eq(coach)
+    end
+
+    it "is 404 for a coach on another coach's client" do
+      bruno = create(:coach_client, :active, organization: organization, coach: other_coach)
+      sign_in_coach(coach)
+      patch "/admin/panel/clients/#{bruno.id}/coach", params: { client: { coach_id: coach.id } }
+
+      expect(response).to have_http_status(:not_found)
+      expect(bruno.reload.coach).to eq(other_coach)
+    end
+
+    it "moves the client out of the previous coach's reach and into the new one's" do
+      sign_in_coach(owner)
+      patch "/admin/panel/clients/#{ana.id}/coach", params: { client: { coach_id: other_coach.id } }
+      expect(response).to have_http_status(:see_other)
+
+      sign_in_coach(coach)
+      get "/admin/panel/clients/#{ana.id}"
+      expect(response).to have_http_status(:not_found)
+
+      sign_in_coach(other_coach)
+      get "/admin/panel/clients/#{ana.id}"
+      expect(response).to have_http_status(:ok)
+      expect(team.at_css("#team-coach").text).to include("Diana Paz")
+    end
+
     it "is 404 for another organization's client and leaks nothing of it" do
       foreign = create(:coach_client, :active, client: create(:user, name: "Zoe Foránea"))
       sign_in_coach(owner)
@@ -310,6 +343,30 @@ RSpec.describe "Coach panel client team", type: :request do
       expect(ana.assistants).to be_empty
     end
 
+    it "is 422, not a 500, for a missing or malformed user_id" do
+      sign_in_coach(owner)
+
+      [ {}, { user_id: [ diego.id ] }, { user_id: { id: diego.id } } ].each do |params|
+        post "/admin/panel/clients/#{ana.id}/assistants", params: params
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(page.at_css("[role=alert]").text)
+          .to include(I18n.t("activerecord.errors.models.coach_client.attributes.base.invalid_assistant"))
+      end
+      expect(ana.assistants).to be_empty
+    end
+
+    it "shows the archived rule with 422 on an archived client, assigning nobody" do
+      archived = create(:coach_client, :active, :archived, organization: organization, coach: coach)
+      sign_in_coach(owner)
+      post "/admin/panel/clients/#{archived.id}/assistants", params: { user_id: diego.id }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(page.at_css("[role=alert]").text)
+        .to include(I18n.t("activerecord.errors.models.coach_client.attributes.base.archived"))
+      expect(archived.assistants).to be_empty
+    end
+
     it "is 404 for another organization's client" do
       foreign = create(:coach_client, :active)
       sign_in_coach(owner)
@@ -354,6 +411,21 @@ RSpec.describe "Coach panel client team", type: :request do
 
       expect(response).to have_http_status(:forbidden)
       expect(ana.assistants).to eq([ diego ])
+    end
+
+    it "is 404 for a coach on another coach's client and for an assistant on a client not assigned to them" do
+      bruno = create(:coach_client, :active, organization: organization, coach: other_coach)
+      helper = create(:membership, :assistant, organization: organization).user
+      create(:coach_client_assistant, coach_client: bruno, assistant: helper)
+
+      sign_in_coach(coach)
+      delete "/admin/panel/clients/#{bruno.id}/assistants/#{helper.id}"
+      expect(response).to have_http_status(:not_found)
+
+      sign_in_coach(diego)
+      delete "/admin/panel/clients/#{bruno.id}/assistants/#{helper.id}"
+      expect(response).to have_http_status(:not_found)
+      expect(bruno.assistants).to eq([ helper ])
     end
 
     it "is 404 for another organization's client" do
@@ -402,6 +474,47 @@ RSpec.describe "Coach panel client team", type: :request do
       expect { post "/admin/panel/clients/#{ana.id}/assistants", params: { user_id: coach.id } }
         .not_to change(SupportEvent, :count)
       expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "leaves no event when the coach change is refused (422)" do
+      expect { patch "/admin/panel/clients/#{ana.id}/coach", params: { client: { coach_id: diego.id } } }
+        .not_to change(SupportEvent, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(ana.reload.coach).to eq(coach)
+    end
+
+    it "is 404 for another organization's client on every team route, changing and recording nothing" do
+      foreign = create(:coach_client, :active)
+      foreign_coach = foreign.coach
+      foreign_assistant = create(:membership, :assistant, organization: foreign.organization).user
+      create(:coach_client_assistant, coach_client: foreign, assistant: foreign_assistant)
+
+      expect do
+        patch "/admin/panel/clients/#{foreign.id}/coach", params: { client: { coach_id: owner.id } }
+        expect(response).to have_http_status(:not_found)
+        post "/admin/panel/clients/#{foreign.id}/assistants", params: { user_id: diego.id }
+        expect(response).to have_http_status(:not_found)
+        delete "/admin/panel/clients/#{foreign.id}/assistants/#{foreign_assistant.id}"
+        expect(response).to have_http_status(:not_found)
+      end.not_to change(SupportEvent, :count)
+      expect(foreign.reload.coach).to eq(foreign_coach)
+      expect(foreign.assistants).to eq([ foreign_assistant ])
+    end
+  end
+
+  describe "without a session" do
+    it "sends every team route to the sign-in page, changing nothing" do
+      create(:coach_client_assistant, coach_client: ana, assistant: diego)
+
+      patch "/admin/panel/clients/#{ana.id}/coach", params: { client: { coach_id: owner.id } }
+      expect(response).to redirect_to("/admin/sign_in")
+      post "/admin/panel/clients/#{ana.id}/assistants", params: { user_id: diego.id }
+      expect(response).to redirect_to("/admin/sign_in")
+      delete "/admin/panel/clients/#{ana.id}/assistants/#{diego.id}"
+      expect(response).to redirect_to("/admin/sign_in")
+
+      expect(ana.reload.coach).to eq(coach)
+      expect(ana.assistants).to eq([ diego ])
     end
   end
 end
