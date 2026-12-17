@@ -104,11 +104,15 @@ Rails.application.routes.draw do
           end
         end
       end
-      # Reusable blocks: sessions, weeks and programs (NUTRI-046)
+      # Reusable blocks: training (NUTRI-046) and nutrition (NUTRI-047)
       resources :blocks, only: %i[index show create update destroy] do
-        post :from_session, on: :collection
+        collection do
+          post :from_session
+          post :from_plan_day
+        end
         member do
           post :duplicate
+          post :scale
           get :schedule, to: "block_schedules#show"
         end
       end

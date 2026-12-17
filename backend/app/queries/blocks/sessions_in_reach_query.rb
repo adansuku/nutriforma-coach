@@ -12,12 +12,17 @@ module Blocks
     module_function
 
     def call(user:, organization:)
-      client_ids = CoachClientPolicy::Scope.new(user, CoachClient).resolve
-                                           .where(organization_id: organization.id)
-                                           .where.not(status: "invited")
-                                           .where.not(client_id: nil)
-                                           .select(:client_id)
-      Session.joins(:training_plan).where(training_plans: { user_id: client_ids })
+      Session.joins(:training_plan).where(training_plans: { user_id: client_ids(user: user, organization: organization) })
+    end
+
+    # Subquery of the client user ids in reach (shared with
+    # Blocks::NutritionPlansInReachQuery).
+    def client_ids(user:, organization:)
+      CoachClientPolicy::Scope.new(user, CoachClient).resolve
+                              .where(organization_id: organization.id)
+                              .where.not(status: "invited")
+                              .where.not(client_id: nil)
+                              .select(:client_id)
     end
   end
 end

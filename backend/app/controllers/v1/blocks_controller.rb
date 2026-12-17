@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 module V1
-  # An organization's reusable blocks (NUTRI-046): training sessions, weeks
-  # and programs. Permissions are the library cells (LibraryItemPolicy);
-  # rules live in Blocks::* services. Contract in docs/03-api → §12.
+  # An organization's reusable blocks: training sessions, weeks and programs
+  # (NUTRI-046); meals, nutrition days and weeks (NUTRI-047). Permissions are
+  # the library cells (LibraryItemPolicy); rules live in Blocks::* services.
+  # Contract in docs/03-api → §12.
   #   GET    /v1/organizations/:organization_id/blocks
   #   GET    /v1/organizations/:organization_id/blocks/:id
   #   POST   /v1/organizations/:organization_id/blocks
@@ -11,6 +12,8 @@ module V1
   #   DELETE /v1/organizations/:organization_id/blocks/:id      (422 when used by another block)
   #   POST   /v1/organizations/:organization_id/blocks/:id/duplicate
   #   POST   /v1/organizations/:organization_id/blocks/from_session
+  #   POST   /v1/organizations/:organization_id/blocks/from_plan_day
+  #   POST   /v1/organizations/:organization_id/blocks/:id/scale    (copy → 201, in_place → 200)
   # The schedule preview is V1::BlockSchedulesController.
   class BlocksController < BaseController
     include OrganizationBlocks
@@ -18,10 +21,11 @@ module V1
     PERMITTED = [ :kind, :name, :description, :sport, :session_type, :status, { tags: [] } ].freeze
     EXERCISE_FIELDS = [ :exercise_id, :sets, :reps, :duration_seconds, :distance_m, :intensity, :rest_seconds,
                         :rounds, :notes, { metrics: {} } ].freeze
+    RECIPE_FIELDS = %i[recipe_id servings meal_type time notes].freeze
     SLOT_FIELDS = %i[child_block_id day_offset].freeze
     # Accept flat bodies as well as `{ "block": { ... } }`.
-    wrap_parameters :block, include: %i[kind name description sport session_type tags status exercises slots
-                                        version session_id]
+    wrap_parameters :block, include: %i[kind name description sport session_type tags status exercises recipes slots
+                                        version session_id nutrition_plan_id day target_kcal in_place]
 
     rescue_from Blocks::StaleVersion, with: :stale_version
 
@@ -29,7 +33,10 @@ module V1
       authorize context
       blocks = BlocksQuery.new(organization: organization, user: current_user).call(filter_params).to_a
       counts = BlocksQuery.items_counts(blocks)
-      render json: blocks.map { |item| BlockSerializer.summary(item, items_count: counts[item.id]) }, status: :ok
+      nutrition = Blocks::NutritionQuery.call(blocks)
+      render json: blocks.map { |item|
+        BlockSerializer.summary(item, items_count: counts[item.id], nutrition: nutrition[item.id])
+      }, status: :ok
     end
 
     def show
@@ -40,14 +47,13 @@ module V1
     def create
       authorize context(nil, status: block_params[:status])
       render_block(Blocks::SaveBlock.create(organization: organization, user: current_user, attributes: block_params,
-                                            exercises: rows(:exercises, EXERCISE_FIELDS), slots: rows(:slots, SLOT_FIELDS)),
+                                            **items),
                    status: :created)
     end
 
     def update
       authorize context(block, status: block_params[:status])
-      render_block(Blocks::SaveBlock.update(block, attributes: block_params, exercises: rows(:exercises, EXERCISE_FIELDS),
-                                                   slots: rows(:slots, SLOT_FIELDS), expected_version: body[:version]))
+      render_block(Blocks::SaveBlock.update(block, attributes: block_params, expected_version: body[:version], **items))
     end
 
     def destroy
@@ -71,13 +77,42 @@ module V1
                    status: :created)
     end
 
+    # The plan must belong to a client in the user's reach (else 404).
+    def from_plan_day
+      plan = Blocks::NutritionPlansInReachQuery.call(user: current_user, organization: organization)
+                                               .find(body[:nutrition_plan_id])
+      authorize context(nil, status: block_params[:status]), :create?
+      render_block(Blocks::SaveFromPlanDay.call(organization: organization, user: current_user, plan: plan,
+                                                day: body[:day], attributes: block_params.except(:kind, :session_type)),
+                   status: :created)
+    end
+
+    # A scaled copy is a new draft (create); scaling in place edits the block.
+    def scale
+      source = block
+      in_place = ActiveModel::Type::Boolean.new.cast(body[:in_place]) || false
+      in_place ? authorize(context(source), :update?) : authorize(context(nil, status: "draft"), :create?)
+      render_block(Blocks::ScaleBlock.call(source, user: current_user, target_kcal: body[:target_kcal], in_place: in_place,
+                                                  expected_version: body[:version]),
+                   status: in_place ? :ok : :created)
+    end
+
     private
+
+    def items
+      { exercises: rows(:exercises, EXERCISE_FIELDS), recipes: rows(:recipes, RECIPE_FIELDS),
+        slots: rows(:slots, SLOT_FIELDS) }
+    end
 
     # Reloaded with its rows so the body reflects what was stored.
     def render_block(record, status: :ok)
       loaded = Block.includes(block_exercises: :exercise, slots: :child_block).find(record.id)
-      counts = BlocksQuery.items_counts([ loaded, *loaded.slots.map(&:child_block) ])
-      render json: BlockSerializer.detail(loaded, counts: counts, length_days: length_days(loaded)), status: status
+      blocks = [ loaded, *loaded.slots.map(&:child_block) ]
+      nutrition = Blocks::NutritionQuery.new(blocks)
+      render json: BlockSerializer.detail(loaded, counts: BlocksQuery.items_counts(blocks), length_days: length_days(loaded),
+                                                  nutrition: nutrition.summaries,
+                                                  recipes: [ nutrition.rows(loaded.id), nutrition.totals(loaded.id) ]),
+             status: status
     end
 
     def length_days(record)

@@ -70,4 +70,49 @@ RSpec.describe BlockSlot, type: :model do
     expect(row).not_to be_valid
     expect(row.errors.details[:child_block]).to include(error: :other_organization)
   end
+
+  describe "nutrition week (NUTRI-047)" do
+    let(:nutrition_week) { create(:block, :nutrition_week, organization: organization) }
+    let(:nutrition_day) { create(:block, :nutrition_day, organization: organization) }
+
+    it "holds nutrition days on days 0..6" do
+      expect(slot(nutrition_week, nutrition_day, 0)).to be_valid
+      expect(slot(nutrition_week, nutrition_day, 6)).to be_valid
+      expect(slot(nutrition_week, nutrition_day, 7).tap(&:validate).errors.details[:day_offset])
+        .to include(error: :outside_week)
+    end
+
+    it "takes at most one day per day_offset" do
+      create(:block_slot, parent_block: nutrition_week, child_block: nutrition_day, day_offset: 3)
+      row = slot(nutrition_week, create(:block, :nutrition_day, organization: organization), 3)
+
+      expect(row).not_to be_valid
+      expect(row.errors.details[:day_offset]).to include(error: :day_taken)
+      expect(slot(nutrition_week, nutrition_day, 4)).to be_valid
+    end
+
+    it "rejects a meal, a training session or a week inside it" do
+      [ create(:block, :meal, organization: organization), session, week,
+        create(:block, :nutrition_week, organization: organization) ].each do |child|
+        row = slot(nutrition_week, child)
+
+        expect(row).not_to be_valid
+        expect(row.errors.details[:child_block]).to include(a_hash_including(error: :wrong_kind))
+      end
+    end
+
+    it "rejects a nutrition day inside a training week or a program" do
+      expect(slot(week, nutrition_day)).not_to be_valid
+      expect(slot(program, nutrition_week)).not_to be_valid
+    end
+
+    it "rejects slots on a meal or a nutrition day" do
+      [ create(:block, :meal, organization: organization), nutrition_day ].each do |leaf|
+        row = slot(leaf, create(:block, :nutrition_day, organization: organization))
+
+        expect(row).not_to be_valid
+        expect(row.errors.details[:parent_block]).to include(error: :not_composite)
+      end
+    end
+  end
 end

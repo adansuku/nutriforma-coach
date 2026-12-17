@@ -100,4 +100,16 @@ RSpec.describe Blocks::Schedule do
     expect { described_class.new(level4).length_days }.to raise_error(described_class::TooDeep)
     expect { described_class.new(level4).depth }.to raise_error(described_class::TooDeep)
   end
+
+  # NUTRI-047: only length_days applies to the nutrition kinds.
+  it "makes a meal and a nutrition day one day long and a nutrition week seven" do
+    meal = described_class::Node.new(id: "meal", kind: "meal")
+    day = described_class::Node.new(id: "day", kind: "nutrition_day")
+    nutrition_week = composite("nweek", "nutrition_week", [ [ 0, 0, day ], [ 3, 0, day ] ])
+
+    expect(described_class.new(meal).length_days).to eq(1)
+    expect(described_class.new(day).length_days).to eq(1)
+    expect(described_class.new(nutrition_week).length_days).to eq(7)
+    expect(described_class.new(composite("empty", "nutrition_week", [])).length_days).to eq(7)
+  end
 end

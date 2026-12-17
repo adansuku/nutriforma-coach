@@ -1,6 +1,7 @@
 FactoryBot.define do
   # NUTRI-046: a training session block by default; `:week` / `:program`
-  # for composites. Pass `organization:` to share one across blocks.
+  # for composites. NUTRI-047: `:meal`, `:nutrition_day`, `:nutrition_week`.
+  # Pass `organization:` to share one across blocks.
   factory :block do
     organization
     kind { "training_session" }
@@ -18,6 +19,27 @@ FactoryBot.define do
     trait :program do
       kind { "training_program" }
     end
+
+    trait :meal do
+      kind { "meal" }
+    end
+
+    trait :nutrition_day do
+      kind { "nutrition_day" }
+    end
+
+    trait :nutrition_week do
+      kind { "nutrition_week" }
+    end
+  end
+
+  # A recipe row of a nutrition day (NUTRI-047).
+  factory :block_recipe do
+    block factory: %i[block nutrition_day]
+    recipe
+    position { 0 }
+    servings { 1.0 }
+    meal_type { "lunch" }
   end
 
   factory :block_exercise do

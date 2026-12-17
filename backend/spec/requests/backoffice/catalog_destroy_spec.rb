@@ -58,6 +58,19 @@ RSpec.describe "Backoffice catalog deletion", type: :request do
     expect(Recipe.exists?(recipe.id)).to be(true)
   end
 
+  # NUTRI-047
+  it "keeps a recipe used in a nutrition block and its rows" do
+    recipe = create(:recipe)
+    row = create(:block_recipe, recipe: recipe)
+
+    delete "/admin/recipes/#{recipe.id}"
+
+    expect(response).to redirect_to("/admin/recipes")
+    expect(flash[:alert]).to eq(I18n.t("backoffice.recipes.in_use"))
+    expect(Recipe.exists?(recipe.id)).to be(true)
+    expect(BlockRecipe.exists?(row.id)).to be(true)
+  end
+
   it "keeps a food used in a recipe" do
     food = create(:food)
     create(:recipe_food, recipe: create(:recipe), food: food)
