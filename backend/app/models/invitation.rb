@@ -8,7 +8,9 @@ class Invitation < ApplicationRecord
   TTL = 7.days
 
   belongs_to :organization
-  belongs_to :invited_by, class_name: "User", inverse_of: :sent_invitations
+  # Optional (NUTRI-075): staff in support mode invite with no User behind
+  # (the support event records the admin).
+  belongs_to :invited_by, class_name: "User", optional: true, inverse_of: :sent_invitations
   belongs_to :accepted_by, class_name: "User", optional: true, inverse_of: :accepted_invitations
 
   has_secure_token :token

@@ -21,6 +21,10 @@ class CoachClient < ApplicationRecord
   has_many :coach_client_assistants, dependent: :destroy
   has_many :assistants, through: :coach_client_assistants
 
+  # Staff in support mode (NUTRI-075) invite with no User behind: the link
+  # has no inviter (the SupportEvent records the admin).
+  attribute :invited_by_staff, :boolean, default: false
+
   normalizes :email, with: ->(email) { email.strip.downcase.presence }
 
   attribute :expires_at, :datetime, default: -> { TTL.from_now }
@@ -29,7 +33,7 @@ class CoachClient < ApplicationRecord
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_nil: true
   validates :engine_plans, inclusion: { in: [ true, false ] }
   validates :client, presence: true, if: :active?
-  validates :invited_by, presence: true, on: :create
+  validates :invited_by, presence: true, on: :create, unless: :invited_by_staff
 
   before_validation :assign_code, on: :create
 

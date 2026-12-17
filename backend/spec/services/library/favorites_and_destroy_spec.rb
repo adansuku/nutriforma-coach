@@ -26,6 +26,12 @@ RSpec.describe "Library favorites and deletion" do
     it "returns an empty set for no items" do
       expect(described_class.ids_for(user, [])).to eq(Set.new)
     end
+
+    it "returns an empty set without a user (staff support mode, NUTRI-075)" do
+      create(:library_favorite, user: user, item: exercise)
+
+      expect(described_class.ids_for(nil, [ exercise ])).to eq(Set.new)
+    end
   end
 
   describe Library::DestroyItem do

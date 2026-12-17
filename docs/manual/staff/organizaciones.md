@@ -11,9 +11,11 @@ Cada miembro tiene un **rol**:
 | **Entrenador** | Trabaja con sus clientes. |
 | **Asistente** | Ayuda al entrenador: ve los clientes que le asignan y prepara borradores. |
 
-Desde el panel **solo consultas** las organizaciones, para dar soporte. Los
-entrenadores gestionan sus miembros e invitaciones desde su propio panel, en
-**Ajustes** (ver [Ajustes de la organización](../entrenador/ajustes.md)).
+Desde el panel consultas las organizaciones. Los entrenadores gestionan sus
+miembros e invitaciones desde su propio panel, en **Ajustes** (ver
+[Ajustes de la organización](../entrenador/ajustes.md)). Si un entrenador
+necesita ayuda, puedes **abrir su panel** con **Abrir panel** (ver
+[Modo soporte](modo-soporte.md)).
 
 ## 1. Encontrar una organización
 
@@ -22,7 +24,8 @@ entrenadores gestionan sus miembros e invitaciones desde su propio panel, en
    **Propietario** y la fecha de **Alta**, de la más reciente a la más antigua.
 3. Para buscar una concreta, escribe parte del nombre en **Buscar por nombre…** y
    pulsa **Buscar**. No hace falta poner acentos ni mayúsculas.
-4. Pulsa el nombre para abrir su ficha.
+4. Pulsa el nombre para abrir su ficha, o **Abrir panel** para entrar en su
+   panel en [modo soporte](modo-soporte.md).
 
 ![Listado de organizaciones](../img/staff-organizaciones-desktop.png)
 
@@ -34,7 +37,10 @@ La ficha de una organización muestra:
   ficha de usuario.
 - **Invitaciones pendientes**: a qué email se ha invitado, con qué rol, quién lo
   invitó y cuándo caduca. Una invitación caduca a los **7 días**. Las que ya se han
-  aceptado, revocado o caducado no salen aquí.
+  aceptado, revocado o caducado no salen aquí. Si la hizo alguien del staff en
+  modo soporte, en **Invitado por** pone **Staff de Nutriforma**.
+- **Actividad del staff**: los 20 últimos movimientos del staff en su panel (ver
+  [Modo soporte](modo-soporte.md#5-ver-la-actividad-del-staff)).
 
 ![Ficha de una organización con sus miembros e invitaciones](../img/staff-organizacion-desktop.png)
 

@@ -24,11 +24,13 @@ module Backoffice
     class BlocksController < BaseController
       include BlockEditorForm
 
+      skip_after_action :audit_support_write, only: :nutrition_preview
+
       def index
         authorize context, :index?
         @kind = selected_kind(params[:kind])
         @search = params[:q].to_s.strip
-        @blocks = BlocksQuery.new(organization: current_organization, user: current_coach)
+        @blocks = BlocksQuery.new(organization: current_organization, user: panel_actor)
                              .call(kind: @kind, q: @search).to_a
         @counts = BlocksQuery.items_counts(@blocks)
         @nutrition = Blocks::NutritionQuery.call(@blocks)
@@ -48,8 +50,9 @@ module Backoffice
         authorize context(nil, status: block_attributes[:status]), :create?
         kind = block_attributes[:kind].to_s
         unknown_kind! unless Block::KINDS.include?(kind)
-        record = Blocks::SaveBlock.create(organization: current_organization, user: current_coach,
+        record = Blocks::SaveBlock.create(organization: current_organization, user: panel_author,
                                           attributes: block_attributes, **block_items(kind))
+        audit_resource(record)
         redirect_to edit_backoffice_panel_block_path(record), status: :see_other,
                                                              notice: t("backoffice.panel.blocks.flash.created", name: record.name)
       rescue ActiveRecord::RecordInvalid => e
@@ -86,8 +89,9 @@ module Backoffice
         in_place = ActiveModel::Type::Boolean.new.cast(params[:in_place]) == true
         block # scope first: another organization's block is 404 before any 403
         authorize(in_place ? context(block) : context(nil, status: "draft"), in_place ? :update? : :create?)
-        result = Blocks::ScaleBlock.call(block, user: current_coach, target_kcal: params[:target_kcal],
+        result = Blocks::ScaleBlock.call(block, user: panel_author, target_kcal: params[:target_kcal],
                                                 in_place: in_place, expected_version: params[:version])
+        audit_resource(result, action: in_place ? :update : :create)
         redirect_to edit_backoffice_panel_block_path(result), status: :see_other,
                                                              notice: scale_notice(result, in_place)
       rescue Blocks::StaleVersion => e
@@ -103,6 +107,7 @@ module Backoffice
       # `kind` is immutable: sending a different one is a 422 (as the API).
       def update
         authorize context(block, status: block_attributes[:status]), :update?
+        audit_resource(block)
         Blocks::SaveBlock.update(block, attributes: block_attributes, expected_version: block_body[:version],
                                         **block_items(block.kind))
         redirect_to edit_backoffice_panel_block_path(block), status: :see_other,
@@ -115,10 +120,12 @@ module Backoffice
 
       def destroy
         authorize context(block), :destroy?
+        audit_resource(block)
         if ::Library::DestroyItem.call(block)
           redirect_to backoffice_panel_blocks_path(kind: block.kind), status: :see_other,
                                                                       notice: t("backoffice.panel.blocks.flash.destroyed", name: block.name)
         else
+          skip_support_audit! # In use: nothing was deleted.
           redirect_to backoffice_panel_blocks_path(kind: block.kind), status: :see_other,
                                                                       alert: t("backoffice.panel.blocks.flash.in_use", name: block.name)
         end
@@ -126,7 +133,8 @@ module Backoffice
 
       def duplicate
         authorize context(block), :duplicate?
-        copy = Blocks::DuplicateBlock.call(block, user: current_coach)
+        copy = Blocks::DuplicateBlock.call(block, user: panel_author)
+        audit_resource(copy)
         redirect_to edit_backoffice_panel_block_path(copy), status: :see_other,
                                                            notice: t("backoffice.panel.blocks.flash.duplicated")
       end

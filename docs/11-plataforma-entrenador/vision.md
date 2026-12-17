@@ -25,7 +25,7 @@ pero el producto principal es:
 
 | Actor | Qué es |
 |---|---|
-| **Staff** (`Admin`, backoffice ERB) | Equipo interno de Nutriforma: catálogo global, estilos globales, soporte, todas las organizaciones. |
+| **Staff** (`Admin`, backoffice ERB) | Equipo interno de Nutriforma: catálogo global, estilos globales, soporte, todas las organizaciones. Puede entrar al panel de cualquier organización en **modo soporte**, con los permisos de su `owner` y auditado (NUTRI-075). |
 | **Organización** | El negocio del entrenador: un entrenador autónomo es una organización de una persona; un club o un estudio tiene varios. |
 | **Propietario** (`owner`) | Gestiona la organización: miembros, permisos, estilos de imagen, ajustes de IA, cuotas. |
 | **Entrenador** (`coach`) | Trabaja con sus clientes: biblioteca, bloques, planificación, check-ins, mensajes. |
@@ -349,7 +349,7 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
       revocar), `settings` (miembros, roles, invitaciones) y `calendar`, `library`,
       `blocks`, `messages` y `ai` como «Próximamente». Un entrenador que abre una
       ruta del staff vuelve a `/admin/panel`; el staff que abre `/admin/panel`
-      vuelve a `/admin`.
+      vuelve a `/admin`, salvo en modo soporte (abajo).
     - **Organización activa:** la elegida en la sesión si sigue siendo suya, si no
       la membresía más antigua. Con varias membresías, un selector en el menú
       (`PATCH /admin/panel/organization`).
@@ -380,6 +380,24 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
   El staff ve todo: desde Organizaciones abre el panel de cualquier organización en
   **modo soporte**, con los permisos del owner, una barra que lo avisa y cada acción
   registrada (NUTRI-075, pedido por el propietario el 2026-12-17).
+  - **Entrar y salir.** «Abrir panel» en el listado y en la ficha de la organización
+    (`POST /admin/organizations/:id/support`); «Salir» en la barra de soporte
+    (`DELETE /admin/panel/support`) vuelve a la ficha. El modo vive en la sesión del
+    `Admin` (`session[:support_organization_id]`): cerrar sesión o entrar como
+    entrenador lo termina. Un entrenador no puede activarlo.
+  - **Permisos** *(provisional)*: los del `owner` de esa organización y de ninguna
+    otra (otra organización → 404). Las políticas reciben un `SupportActor` (PORO)
+    en lugar de un `User`, sin membresía ni usuario falso en la BD.
+  - **Autoría y auditoría.** Lo que crea el staff queda sin autor
+    (`created_by_id`/`invited_by_id` nulos), así que solo un owner lo publica o lo
+    borra; quién fue lo guarda `support_events` (entrar, salir, crear, editar,
+    borrar). La ficha de la organización enseña los 20 últimos.
+  - **Lo personal no aplica:** favoritos y su filtro ocultos, selector de
+    organización oculto, y al invitar un cliente el staff elige el entrenador
+    (por defecto, el owner más antiguo).
+  - Fuera: suplantar a un `User` concreto o al deportista, y niveles de permiso del
+    staff (soporte de solo lectura). Decisión en
+    `context/decisions/staff-support-mode-actor.md`.
 
 ## Planificación sin fricción
 

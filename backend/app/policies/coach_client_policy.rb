@@ -58,10 +58,11 @@ class CoachClientPolicy < OrganizationScopedPolicy
     user.present? && record.client_id == user.id
   end
 
-  # Clients the user can see, across every organization they belong to.
+  # Clients the user can see, across every organization they belong to (a
+  # SupportActor: only its organization, NUTRI-075).
   class Scope < ApplicationPolicy::Scope
     def resolve
-      by_reach = user.memberships.pluck(:organization_id, :role)
+      by_reach = user.organization_roles
                      .group_by { |_org, role| Organizations::PermissionMatrix.scope_for(role, :view_clients) }
                      .transform_values { |pairs| pairs.map(&:first) }
 

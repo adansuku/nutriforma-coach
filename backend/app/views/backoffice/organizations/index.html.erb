@@ -20,7 +20,7 @@
 </header>
 
 <% if @organizations.any? %>
-  <div class="bg-white rounded-[20px] overflow-hidden" style="border: 1px solid var(--color-border)">
+  <div class="bg-white rounded-[20px] overflow-x-auto" style="border: 1px solid var(--color-border)">
     <table class="w-full text-[14px]">
       <thead>
         <tr style="color: var(--color-ink-muted)" class="text-left text-[12px] font-bold uppercase tracking-wide">
@@ -28,6 +28,7 @@
           <th class="px-3 py-4"><%= t("backoffice.organizations.table.members") %></th>
           <th class="px-3 py-4"><%= t("backoffice.organizations.table.owner") %></th>
           <th class="px-3 py-4"><%= t("backoffice.organizations.table.created_at") %></th>
+          <th class="px-5 py-4"><span class="sr-only"><%= t("backoffice.organizations.table.actions") %></span></th>
         </tr>
       </thead>
       <tbody>
@@ -39,6 +40,16 @@
             <td class="px-3 py-3.5 tabular-nums"><%= organization.members_count %></td>
             <td class="px-3 py-3.5" style="color: var(--color-ink-muted)"><%= organization.owner_email.presence || t("backoffice.shared.none") %></td>
             <td class="px-3 py-3.5 tabular-nums" style="color: var(--color-ink-muted)"><%= l(organization.created_at.to_date, format: :long) %></td>
+            <%# Support mode shortcut (NUTRI-075): its own cell, never inside the row's link. %>
+            <td class="px-5 py-2.5 text-right">
+              <%= button_to support_backoffice_organization_path(organization), method: :post, class: "support-row-open",
+                    form: { class: "inline-block" },
+                    title: t("backoffice.organizations.support.open_panel_named", organization: organization.name),
+                    "aria-label": t("backoffice.organizations.support.open_panel_named", organization: organization.name) do %>
+                <%= t("backoffice.organizations.support.open_panel") %>
+                <%= nav_icon(:open_panel, classes: "w-[14px] h-[14px] shrink-0") %>
+              <% end %>
+            </td>
           </tr>
         <% end %>
       </tbody>

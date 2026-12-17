@@ -9,20 +9,23 @@
 # one. Only invitations the inviter could archive themselves are revoked
 # (assign_plans reach): the owner's re-invite replaces any, a coach's only
 # their own, so a coach can't silently cancel a colleague's invitation.
-# Raises ActiveRecord::RecordInvalid (→ 422) on an invalid email, an email
-# of a member or of a current client, or a wrong coach.
+# Staff in support mode (NUTRI-075) invite with no User behind:
+# `invited_by: nil`, their `inviter_role:` (the owner's) and a required
+# `coach_id`. Raises ActiveRecord::RecordInvalid (→ 422) on an invalid
+# email, an email of a member or of a current client, or a wrong coach.
 class InviteClient
-  def initialize(organization:, invited_by:, email: nil, coach_id: nil)
+  def initialize(organization:, invited_by:, email: nil, coach_id: nil, inviter_role: nil)
     @organization = organization
     @invited_by = invited_by
     @email = email
     @coach_id = coach_id.presence
+    @inviter_role = inviter_role
   end
 
   def call
     ActiveRecord::Base.transaction do
       @organization.lock!
-      link = @organization.coach_clients.new(invited_by: @invited_by, email: @email)
+      link = @organization.coach_clients.new(invited_by: @invited_by, email: @email, invited_by_staff: @invited_by.nil?)
       link.coach = coach_for(link)
       link.validate!
       check_email!(link) if link.email
@@ -34,7 +37,8 @@ class InviteClient
   private
 
   def coach_for(link)
-    return @invited_by if @coach_id.nil? || @coach_id == @invited_by.id
+    return link.reject!(:invalid_coach) if @invited_by.nil? && @coach_id.nil?
+    return @invited_by if @coach_id.nil? || @coach_id == @invited_by&.id
 
     @organization.member_user(@coach_id, roles: Organization::COACH_ROLES) || link.reject!(:invalid_coach)
   end
@@ -49,14 +53,14 @@ class InviteClient
 
   def revoke_previous!(link)
     previous = @organization.coach_clients.pending.where(email: link.email)
-    previous = previous.where(coach_id: @invited_by.id) unless inviter_reach == :all
+    previous = previous.where(coach_id: @invited_by&.id) unless inviter_reach == :all
 
     now = Time.current
     previous.update_all(status: "archived", archived_at: now, updated_at: now)
   end
 
   def inviter_reach
-    role = @organization.memberships.find_by(user_id: @invited_by.id)&.role
+    role = @inviter_role || @invited_by&.role_in(@organization)
     Organizations::PermissionMatrix.scope_for(role, :assign_plans)
   end
 end

@@ -1,0 +1,23 @@
+<%# Staff support mode (NUTRI-075): a warm bar on top of every panel screen,
+    also on the phone, saying whose panel this is, with «Salir» back to the
+    organization's staff page. Turbo keeps it across visits (permanent), so
+    it only slides in when the panel opens. The id carries the organization:
+    if staff open another one (e.g. in a second tab), the kept bar must not
+    name the previous one. %>
+<% organization = support_organization.name %>
+<div id="support-bar-<%= support_organization.id %>" data-turbo-permanent
+     class="support-bar sticky top-0 z-40 flex items-center justify-between gap-3 px-4 md:px-6"
+     role="region" aria-label="<%= t("backoffice.support.bar.label") %>">
+  <p class="flex items-center gap-2 min-w-0 text-[13.5px] font-medium">
+    <span class="w-2 h-2 rounded-full shrink-0" style="background: currentColor" aria-hidden="true"></span>
+    <span class="hidden sm:inline truncate"><%= t("backoffice.support.bar.viewing_html", organization: tag.strong(organization, class: "font-bold")) %></span>
+    <span class="sm:hidden truncate"><%= t("backoffice.support.bar.viewing_short_html", organization: tag.strong(organization, class: "font-bold")) %></span>
+  </p>
+  <%= button_to backoffice_panel_support_path, method: :delete, class: "support-bar-exit shrink-0",
+        form: { class: "shrink-0" },
+        title: t("backoffice.support.bar.exit_label", organization: organization),
+        "aria-label": t("backoffice.support.bar.exit_label", organization: organization) do %>
+    <%= nav_icon(:sign_out, classes: "w-[15px] h-[15px] shrink-0") %>
+    <%= t("backoffice.support.bar.exit") %>
+  <% end %>
+</div>

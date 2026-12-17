@@ -12,6 +12,7 @@ module Backoffice
 
       def update
         authorize member
+        audit_resource(member)
         ManageMembership.new(member).change_role!(params.expect(membership: [ :role ]).require(:role).to_s)
         notice = t("backoffice.panel.settings.flash.role_changed",
                    name: member_display_name(member), role: t("organizations.roles.#{member.role}"))
@@ -26,6 +27,7 @@ module Backoffice
 
       def destroy
         authorize member
+        audit_resource(member)
         ManageMembership.new(member).remove!
         notice = t("backoffice.panel.settings.flash.removed", name: member_display_name(member))
         return redirect_to_settings(notice) if own_membership?
@@ -43,7 +45,7 @@ module Backoffice
       end
 
       def own_membership?
-        member.user_id == current_coach.id
+        member.user_id == panel_actor.id
       end
 
       def member_row_stream(error: nil)

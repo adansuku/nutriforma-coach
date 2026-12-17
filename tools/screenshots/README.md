@@ -88,6 +88,14 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      misma página de acceso que el staff. El selector de organización no se
      captura: Marta Vidal solo pertenece a una.
    - Staff: `admin@nutriforma.dev` del seed de desarrollo.
+   - Modo soporte del staff (NUTRI-075): las capturas `staff-modo-soporte*`
+     abren el panel de «Estudio Vidal Trail» con «Abrir panel» (un `POST`, así
+     que se llega con `clicks` desde la ficha de la organización). La de
+     actividad pulsa además «Salir» y va la última de las tres para que el
+     staff no siga en modo soporte. No envían ningún formulario del panel, pero
+     cada ejecución deja eventos «Entra» y «Sale» en `support_events` de esa
+     organización (la ficha enseña los 20 últimos). Es el registro de
+     auditoría: el seed no los borra.
 
    Guarda en `.state.json` los ids que usan las rutas dinámicas.
 5. `capture.mjs` entra con cada cuenta (por la pantalla de login real) y
@@ -120,7 +128,7 @@ Añade una entrada a `screens.json`:
 | `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}`, `{clientInvitationCode}`, `{coachedClientLinkId}` (vínculo de Javier Torres), `{invitedClientLinkId}` (invitación a Laura Martín), `{sessionBlockId}` («Fuerza A»), `{weekBlockId}` («Semana base»), `{programBlockId}` («Bloque 4 semanas»), `{ownRecipeId}` (receta propia), `{globalRecipeId}` (receta de Nutriforma), `{mealBlockId}` («Desayuno de tirada larga»), `{dayBlockId}` («Día de entreno») y `{nutritionWeekBlockId}` («Semana de dieta base») de `.state.json` |
 | `account` | `client`: `athlete` (por defecto), `newcomer`, `coached` (cliente con entrenador) o `anonymous`. `staff`: `admin` (por defecto), `coach` (Marta Vidal, propietaria: entra al panel del entrenador `/admin/panel`), `assistant` (Diego Santos, asistente de la misma organización) o `anonymous`. Todas entran por el formulario real de `/admin/sign_in` |
 | `viewports` | `["desktop", "mobile"]` por defecto |
-| `clicks` | textos que se pulsan en orden antes de capturar, con coincidencia exacta, para llegar a un paso interior (opcional). Ej.: `["Siguiente", "Alta", "Siguiente"]`. Para un botón solo con icono, `{ "label": "Abrir menú" }` lo busca por su nombre accesible (`aria-label`) |
+| `clicks` | textos que se pulsan en orden antes de capturar, con coincidencia exacta, para llegar a un paso interior (opcional). Solo cuenta el primero **visible** (en `/admin` el menú sale dos veces: la barra lateral y el menú del móvil, oculto). Ej.: `["Siguiente", "Alta", "Siguiente"]`. Para un botón solo con icono, `{ "label": "Abrir menú" }` lo busca por su nombre accesible (`aria-label`) |
 | `waitFor` | texto que tiene que verse antes de capturar, después de los `clicks` (opcional) |
 | `fullPage` | `true` para capturar toda la página (opcional). No sirve en las pantallas de la app que hacen scroll dentro de su propio contenedor: la captura se queda en el alto de la ventana. En `/admin` sí sirve (la barra lateral se queda en el alto de la ventana) |
 | `height` | alto de la ventana en px, entre 200 y 4000, en vez del de serie (opcional). Para las páginas con una barra fija abajo (los editores de bloques, con **Guardar**): con `fullPage` la barra sale a media imagen; con una ventana alta sale al final |

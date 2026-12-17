@@ -87,6 +87,38 @@ RSpec.describe InviteClient do
     expect(organization.coach_clients.pending.count).to eq(2)
   end
 
+  # NUTRI-075: staff in support mode invite with no User, as the owner.
+  describe "without inviter (staff support mode)" do
+    def staff_invite(**args)
+      described_class.new(organization: organization, invited_by: nil, inviter_role: "owner", **args).call
+    end
+
+    it "creates the link for the named coach with no inviter" do
+      link = staff_invite(coach_id: coach.id, email: "nuevo@test.com")
+
+      expect(link).to be_persisted
+      expect(link).to have_attributes(coach: coach, invited_by: nil, email: "nuevo@test.com")
+    end
+
+    it "requires a coach" do
+      expect { staff_invite(email: "nuevo@test.com") }
+        .to raise_error(ActiveRecord::RecordInvalid, /propietario o entrenador/)
+        .and not_change(CoachClient, :count)
+    end
+
+    it "rejects an assistant as the coach" do
+      expect { staff_invite(coach_id: assistant.id) }.to raise_error(ActiveRecord::RecordInvalid)
+    end
+
+    it "revokes any coach's pending invitation of the same email, as the owner" do
+      previous = invite(by: coach, email: "luis@test.com")
+
+      staff_invite(coach_id: owner.id, email: "luis@test.com")
+
+      expect(previous.reload).to be_archived
+    end
+  end
+
   describe "coach_id" do
     it "lets the inviter name another owner or coach member as the coach" do
       expect(invite(by: owner, coach_id: coach.id).coach).to eq(coach)

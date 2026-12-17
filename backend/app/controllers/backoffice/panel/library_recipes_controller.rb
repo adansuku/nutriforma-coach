@@ -28,9 +28,9 @@ module Backoffice
       def index
         authorize context, :index?
         @filters = filter_params
-        @recipes = ::Library::RecipesQuery.new(organization: current_organization, user: current_coach)
+        @recipes = ::Library::RecipesQuery.new(organization: current_organization, user: panel_actor)
                                           .call(query_filters).to_a
-        @favorite_ids = ::Library::Favorites.ids_for(current_coach, @recipes)
+        @favorite_ids = ::Library::Favorites.ids_for(panel_author, @recipes)
         @library_empty = @recipes.empty? && !Recipe.library_for(current_organization).exists?
         # Searching and filtering only swap the list's Turbo Frame.
         render layout: "turbo_rails/frame" if turbo_frame_request?
@@ -46,8 +46,9 @@ module Backoffice
       def create
         authorize context(nil, status: recipe_params[:status]), :create?
         @can_set_status = library_policy(context(nil, status: "published")).create?
-        recipe = ::Library::SaveItem.create(Recipe, organization: current_organization, user: current_coach,
+        recipe = ::Library::SaveItem.create(Recipe, organization: current_organization, user: panel_author,
                                                     attributes: recipe_params, ingredients: ingredients)
+        audit_resource(recipe)
         redirect_to backoffice_panel_library_recipes_path, status: :see_other,
                                                            notice: t("backoffice.panel.library.flash.created", name: recipe.name)
       rescue ActiveRecord::RecordInvalid => e
@@ -64,6 +65,7 @@ module Backoffice
 
       def update
         authorize context(recipe, status: recipe_params[:status]), :update?
+        audit_resource(recipe)
         @can_set_status = can_set_status?(recipe)
         ::Library::SaveItem.update(recipe, attributes: recipe_params, ingredients: ingredients)
         redirect_to backoffice_panel_library_recipes_path, status: :see_other,
@@ -76,10 +78,12 @@ module Backoffice
 
       def destroy
         authorize context(recipe), :destroy?
+        audit_resource(recipe)
         if ::Library::DestroyItem.call(recipe)
           redirect_to backoffice_panel_library_recipes_path, status: :see_other,
                                                              notice: t("backoffice.panel.library.flash.destroyed", name: recipe.name)
         else
+          skip_support_audit! # In use: nothing was deleted.
           redirect_to edit_backoffice_panel_library_recipe_path(recipe), status: :see_other,
                                                                          alert: t("backoffice.panel.library.recipes.flash.in_use")
         end
@@ -87,7 +91,8 @@ module Backoffice
 
       def duplicate
         authorize context(recipe), :duplicate?
-        copy = ::Library::DuplicateItem.call(recipe, organization: current_organization, user: current_coach)
+        copy = ::Library::DuplicateItem.call(recipe, organization: current_organization, user: panel_author)
+        audit_resource(copy)
         redirect_to edit_backoffice_panel_library_recipe_path(copy), status: :see_other,
                                                                       notice: t("backoffice.panel.library.flash.duplicated")
       end
@@ -113,7 +118,7 @@ module Backoffice
       end
 
       def library_policy(record)
-        LibraryItemPolicy.new(current_coach, record)
+        LibraryItemPolicy.new(panel_actor, record)
       end
 
       # The status control is shown only to who may change it either way
@@ -125,9 +130,12 @@ module Backoffice
 
       # The row's star is swapped in place (Turbo Stream); without Turbo, back
       # to the list with the same filters.
+      # Favorites belong to a person: none in support mode (403, no write).
       def toggle_favorite(on)
         authorize context(recipe), :favorite?
-        on ? ::Library::Favorites.add(current_coach, recipe) : ::Library::Favorites.remove(current_coach, recipe)
+        return forbidden if support_mode?
+
+        on ? ::Library::Favorites.add(panel_author, recipe) : ::Library::Favorites.remove(panel_author, recipe)
         @favorite = on
         @filters = filter_params
         respond_to do |format|

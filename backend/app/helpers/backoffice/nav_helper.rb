@@ -26,7 +26,8 @@ module Backoffice
       sign_out: '<path d="M16 17l5-5-5-5M21 12H9M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
       menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
       close: '<path d="M6 6l12 12M18 6L6 18"/>',
-      switch: '<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>'
+      switch: '<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>',
+      open_panel: '<path d="M7 17L17 7M9 7h8v8"/>'
     }.freeze
 
     COMING_SOON_SECTIONS = %w[calendar messages ai].freeze

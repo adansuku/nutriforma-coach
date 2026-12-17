@@ -1,6 +1,7 @@
-<%# The signed-in coach: name and role in the active organization. %>
-<% coach_name = current_coach.name.presence || current_coach.email %>
-<% role = t("organizations.roles.#{current_membership.role}")
+<%# The signed-in coach: name and role in the active organization. Staff in
+    support mode (NUTRI-075): the admin, labelled as staff. %>
+<% coach_name = panel_actor.name.presence || panel_actor.email %>
+<% role = support_mode? ? t("backoffice.support.account_role") : t("organizations.roles.#{current_role}")
    who = t("backoffice.panel.nav.signed_in_as", name: coach_name, role: role) %>
 <% if variant == :menu %>
   <div class="flex items-center gap-3 px-3 py-2">

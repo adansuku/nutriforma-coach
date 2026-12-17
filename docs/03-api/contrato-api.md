@@ -705,6 +705,7 @@ notificaciones). Las invitaciones de **clientes** son otro flujo (§10).
   "status": "pending" | "accepted" | "revoked" | "expired",
   "token", "expires_at", "invited_by_id", "created_at" }
 ```
+`invited_by_id` es `null` si la invitó el staff de Nutriforma en modo soporte desde el panel web (NUTRI-075).
 
 #### GET /organizations/{organization_id}/invitations
 Invitaciones **pendientes** (ni aceptadas, ni revocadas, ni caducadas). Solo `owner`.
@@ -925,6 +926,9 @@ tiene cuenta, lo mismo se consigue registrándose con `invitation_code` (§1).
 - **Se borra la cuenta del entrenador o del cliente:** se borran sus vínculos.
   Si se borra la de quien invitó, el vínculo sigue y `invited_by_id` queda a
   `null`.
+- **Invitó el staff en modo soporte** (panel web, NUTRI-075): el vínculo nace
+  con `invited_by_id` a `null` y el `coach_id` que eligió el staff (un `owner`
+  o `coach` de la organización).
 
 ### 10.4 Planes de un cliente con entrenador
 

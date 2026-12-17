@@ -1,5 +1,5 @@
 <% content_for :title, t("backoffice.panel.dashboard.page_title") %>
-<% first_name = current_coach.name.to_s.split.first %>
+<% first_name = panel_actor.name.to_s.split.first %>
 <% scope = "backoffice.panel.dashboard" %>
 
 <%= render "backoffice/shared/flash" %>

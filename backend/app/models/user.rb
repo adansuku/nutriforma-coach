@@ -60,6 +60,25 @@ class User < ApplicationRecord
     role == "coach"
   end
 
+  # Role of the user's membership in `organization` (owner | coach |
+  # assistant), nil when not a member. Same interface as SupportActor, so
+  # organization policies ask either one (NUTRI-075).
+  def role_in(organization)
+    return if organization.nil?
+
+    memberships.find_by(organization_id: organization.id)&.role
+  end
+
+  # [[organization_id, role]] of every membership.
+  def organization_roles
+    memberships.pluck(:organization_id, :role)
+  end
+
+  # A real account, never the staff's support actor.
+  def support?
+    false
+  end
+
   # The user's current coach link, as a client (NUTRI-044). Not memoized:
   # it changes within a request when an invitation is accepted.
   def active_coach_link

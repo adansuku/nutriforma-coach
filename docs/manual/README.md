@@ -46,6 +46,7 @@ menú. La app es solo para el cliente.
 - [Buscar en el panel](staff/busqueda.md)
 - [Usuarios: listado, ficha y suscripción](staff/usuarios.md)
 - [Organizaciones: los negocios de los entrenadores](staff/organizaciones.md)
+- [Cómo abrir el panel de un entrenador para ayudarle (modo soporte)](staff/modo-soporte.md)
 - [Catálogo: recetas, alimentos y ejercicios](staff/catalogo.md)
 - [Revisar el contenido generado con IA](staff/revision-ia.md)
 
@@ -75,7 +76,9 @@ menú. La app es solo para el cliente.
     la acepta) y otra solo con código, para enseñar el enlace de invitación.
     Las capturas del panel del entrenador entran en `/admin` con la cuenta de
     Marta Vidal (y la de Diego Santos para la vista del asistente).
-  - Staff: `admin@nutriforma.dev`.
+  - Staff: `admin@nutriforma.dev`. Las capturas del modo soporte entran en el
+    panel de «Estudio Vidal Trail» y salen, así que cada ejecución deja unas
+    líneas en su **Actividad del staff**.
 
 Este manual es distinto del **manual interno del panel de administración**
 (NUTRI-040), que vive dentro del propio panel y no se toca desde aquí.

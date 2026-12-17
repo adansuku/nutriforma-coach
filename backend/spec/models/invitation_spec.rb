@@ -10,7 +10,16 @@ RSpec.describe Invitation, type: :model do
   end
 
   it { is_expected.to belong_to(:organization) }
-  it { is_expected.to belong_to(:invited_by).class_name("User") }
+  # Optional since NUTRI-075: staff in support mode invite with no User.
+  it { is_expected.to belong_to(:invited_by).class_name("User").optional }
+
+  it "is valid without an inviter (staff support mode)" do
+    expect(create(:invitation, invited_by: nil)).to be_persisted
+  end
+
+  it "serializes an invitation without inviter" do
+    expect(InvitationSerializer.call(create(:invitation, invited_by: nil))).to include(invited_by_id: nil)
+  end
   it { is_expected.to belong_to(:accepted_by).class_name("User").optional }
   it { is_expected.to validate_inclusion_of(:role).in_array(described_class::ROLES) }
   it { is_expected.to validate_presence_of(:email) }
