@@ -196,7 +196,7 @@ RSpec.describe "Staff support mode in the coach panel", type: :request do
 
   describe "support bar" do
     def support_bar
-      page.at_css("#support-bar[role=region]")
+      page.at_css(".support-bar[role=region]")
     end
 
     it "sits on top of every panel screen with the organization and the exit button" do
@@ -226,6 +226,21 @@ RSpec.describe "Staff support mode in the coach panel", type: :request do
 
       expect(support_bar["aria-label"]).to eq(I18n.t("backoffice.support.bar.label"))
       expect(support_bar.text.squish).to include("Estás viendo el panel de Estudio Vidal como staff")
+    end
+
+    # Turbo keeps a permanent element while the next page has the same id:
+    # a shared one would keep naming the previous organization.
+    it "has an id of its own per organization, so Turbo never keeps another one's bar" do
+      create(:membership, :owner, organization: other)
+      enter_support
+      get "/admin/panel"
+      first_id = support_bar["id"]
+
+      enter_support(other)
+      get "/admin/panel"
+
+      expect(first_id).to eq("support-bar-#{organization.id}")
+      expect(support_bar["id"]).to eq("support-bar-#{other.id}")
     end
 
     it "is not there for a coach" do

@@ -1,9 +1,11 @@
 <%# Staff support mode (NUTRI-075): a warm bar on top of every panel screen,
     also on the phone, saying whose panel this is, with «Salir» back to the
     organization's staff page. Turbo keeps it across visits (permanent), so
-    it only slides in when the panel opens. %>
+    it only slides in when the panel opens. The id carries the organization:
+    if staff open another one (e.g. in a second tab), the kept bar must not
+    name the previous one. %>
 <% organization = support_organization.name %>
-<div id="support-bar" data-turbo-permanent
+<div id="support-bar-<%= support_organization.id %>" data-turbo-permanent
      class="support-bar sticky top-0 z-40 flex items-center justify-between gap-3 px-4 md:px-6"
      role="region" aria-label="<%= t("backoffice.support.bar.label") %>">
   <p class="flex items-center gap-2 min-w-0 text-[13.5px] font-medium">

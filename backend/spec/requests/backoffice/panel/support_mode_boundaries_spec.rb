@@ -264,7 +264,7 @@ RSpec.describe "Staff support mode boundaries", type: :request do
 
       get "/admin/panel"
       expect(response).to have_http_status(:ok)
-      expect(page.at_css("#support-bar")).to be_present
+      expect(page.at_css(".support-bar")).to be_present
       expect(response.body).to include("Estudio Vidal")
     end
 
