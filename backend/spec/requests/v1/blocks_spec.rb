@@ -115,6 +115,17 @@ RSpec.describe "V1::Blocks", type: :request do
       expect(Block.count).to eq(0)
     end
 
+    it "returns 422 when an exercise's metrics is not an object, instead of saving it empty" do
+      [ 5, "rpe", [ 1, 2 ] ].each do |metrics|
+        post path, params: { kind: "training_session", name: "X", exercises: [ { exercise_id: squat.id, metrics: metrics } ] },
+                   headers: auth_header_for(coach), as: :json
+
+        expect(response).to have_http_status(:unprocessable_content), metrics.inspect
+        expect(json["error"]).to be_present
+      end
+      expect(Block.count).to eq(0)
+    end
+
     it "returns 422 with a localized message for a day outside the week and a week inside a week" do
       session = create(:block, organization: organization)
       week = create(:block, :week, organization: organization)

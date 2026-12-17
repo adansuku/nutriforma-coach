@@ -105,7 +105,16 @@ module V1
       value = body[key]
       return [ value ] unless value.is_a?(Array)
 
-      value.map { |row| row.is_a?(ActionController::Parameters) ? row.permit(*fields).to_h : row }
+      value.map { |row| row.is_a?(ActionController::Parameters) ? permit_row(row, fields) : row }
+    end
+
+    # `metrics: {}` would silently drop a `metrics` that isn't an object;
+    # keep it as sent so the model rejects it (422) instead of saving `{}`.
+    def permit_row(row, fields)
+      permitted = row.permit(*fields).to_h
+      metrics = row[:metrics]
+      permitted[:metrics] = metrics if row.key?(:metrics) && !metrics.is_a?(ActionController::Parameters)
+      permitted
     end
 
     def filter_params
