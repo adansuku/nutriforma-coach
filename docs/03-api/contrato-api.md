@@ -948,6 +948,10 @@ Lo privado no lo ve ninguna otra organización ni ningún deportista: los
 generadores, `GET /exercises`, `GET /recipes` y las sustituciones solo leen
 el catálogo global (§3, §4, §5).
 
+> El panel web del entrenador (`/admin/panel/library/exercises`, NUTRI-051)
+> usa los mismos servicios, consultas y permisos que estos endpoints; no cambia
+> la API.
+
 Los tres tipos comparten la misma forma de endpoints. `{kind}` es
 `exercises`, `recipes` o `foods`:
 
@@ -1136,6 +1140,10 @@ Un **bloque** es una plantilla reutilizable de la organización. Hay seis tipos
   bloques `meal`.
 - `nutrition_week` — **semana de nutrición** (NUTRI-047): días de nutrición
   guardados colocados en los días 0–6, como mucho uno por día.
+
+> El panel web del entrenador (`/admin/panel/blocks`, editores de sesión,
+> semana y programa, NUTRI-051) usa los mismos servicios, consultas y permisos
+> que estos endpoints (incluido el `409` por `version`); no cambia la API.
 
 La composición es **por referencia**: una semana no copia sus sesiones (ni
 sus días), las apunta. Si se edita una sesión, cambian todas las semanas y

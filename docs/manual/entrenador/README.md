@@ -1,7 +1,8 @@
 # Manual del entrenador
 
 El **panel del entrenador** es tu herramienta para trabajar con tus clientes: ves
-cómo les va, los invitas y consultas su ficha. Vive en la **web de Nutriforma**
+cómo les va, los invitas, consultas su ficha y preparas sus entrenos con tu
+biblioteca de ejercicios y tus bloques. Vive en la **web de Nutriforma**
 (`/admin`), la misma que usa el equipo de Nutriforma, y cada uno ve su menú.
 
 Está pensado para el ordenador, y también funciona en tablet y móvil para las
@@ -24,13 +25,15 @@ Las secciones que aún no están listas salen en el menú con la etiqueta
 2. [Inicio: lo que necesita tu atención esta semana](inicio.md)
 3. [Tus clientes: invitar, buscar y ver su ficha](clientes.md)
 4. [Ajustes de la organización: miembros e invitaciones](ajustes.md)
+5. [Tu biblioteca de ejercicios: buscar, filtrar y crear los tuyos](biblioteca.md)
+6. [Bloques: sesiones, semanas y programas reutilizables](bloques.md)
 
 ## Lo que viene
 
 | Capítulo | Qué explicará |
 |---|---|
-| Tu biblioteca | Tus ejercicios, recetas y alimentos propios, con buscador y filtros. |
-| Bloques reutilizables | Guardar una sesión, un día de comidas, una semana o un programa para reutilizarlo. |
+| Recetas y alimentos | Tus recetas y alimentos propios en la biblioteca, con buscador y filtros. |
+| Bloques de dieta | Guardar una comida, un día de comidas o una semana de dieta para reutilizarlo. |
 | Cómo planificar 4 semanas con bloques | Aplicar bloques al calendario del cliente en un gesto, duplicar semanas y deshacer. |
 | Planificar la dieta | Montar los días de comidas viendo calorías y macros frente al objetivo del cliente. |
 | Generar con IA | Crear ejercicios, recetas, sesiones o programas desde una descripción, siempre como borrador que tú revisas. |

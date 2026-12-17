@@ -262,12 +262,32 @@ injuries, last 8 check-ins, 12-week `ProgressQuery`, plans via
 `current_first(today)`; only an active link shows data; invited →
 code, links, revoke) / `archive` (`ManageCoachClient`), `settings`
 (`memberships` update/destroy via `ManageMembership`, `invitations`
-create via `InviteMember` / destroy = `revoke!`; owner only, others read-only) and
-`calendar|library|blocks|messages|ai` → `coming_soon#show`. One `backoffice`
+create via `InviteMember` / destroy = `revoke!`; owner only, others read-only),
+`library_exercises` (NUTRI-051, `/admin/panel/library/exercises`, `library`
+redirects there: index with `Library::ExercisesQuery` filters in GET params +
+Turbo Frame `library_list`, new/create/edit/update via `Library::SaveItem`,
+destroy via `Library::DestroyItem` (in use → alert), `duplicate`
+(`Library::DuplicateItem` → edit of the draft copy), `favorite` PUT/DELETE
+(`Library::Favorites`, turbo_stream); edit of a global item → `read_only`
+view (403);
+authorized with `LibraryItemPolicy` contexts), `blocks` (NUTRI-051,
+training kinds only: index per `?kind=` + search, new/create/edit/update →
+one `Blocks::SaveBlock` call with the whole form (rows replaced, `version` →
+`Blocks::StaleVersion` re-renders 409 with the draft; 422 re-renders the
+submitted rows), destroy (in use → alert), `duplicate` (`Blocks::DuplicateBlock`
+→ the copy's editor); form parsing in the
+`Backoffice::Panel::BlockEditorForm` concern) and `block_pickers`
+(`blocks/picker/exercises|blocks`, Turbo Frame `block_picker_results`, max 30,
+each result carries its editor row in a `<template>`); and
+`calendar|messages|ai` → `coming_soon#show`. One `backoffice`
 layout for both areas (`backoffice_area` :staff/:coach): ≥1024 px sidebar
 with labels, 768–1023 icons only, <768 top bar + dropdown. Stimulus via
-importmap (`menu`, `auto_submit`, `filter_form`, `clipboard`). Texts under
-`backoffice.panel.*`.
+importmap (`menu`, `auto_submit`, `filter_form`, `clipboard`; NUTRI-051:
+`hotkey` (`/` focuses a search), `block_editor` (rows in the DOM as hidden
+inputs: picker, several days at once, «Repetir ×N», Alt+↑/↓, ⌘/Ctrl+S,
+unsaved-changes guard), `library_metrics`, `library_image_preview`). Texts under
+`backoffice.panel.*` (library and blocks in their own
+`config/locales/panel_library.*.yml` and `panel_blocks.*.yml`).
 
 ## Authorization (Pundit, `app/policies/`)
 - `ApplicationPolicy` base (deny-by-default) + one policy per user-owned
@@ -602,4 +622,4 @@ importmap (`menu`, `auto_submit`, `filter_form`, `clipboard`). Texts under
 - R11 reads `Injury` (profile-level, structured `area`), not `Checkin.discomfort`
   (unused free-text field) — see `context/decisions/data-define-shared-factory-for-defaults.md`.
 
-## Last update: 2026-12-17 — NUTRI-074 (coach-panel API endpoints §14 removed; `/admin/panel` uses the queries)
+## Last update: 2026-12-17 — NUTRI-051 (coach panel: exercise library and training block editors in `/admin/panel`, no API change)
