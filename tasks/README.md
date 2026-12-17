@@ -106,7 +106,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-049 | Deportes configurables (trail, boxeo, pádel, fuerza…) | backend | 🔴 alta | ✅ hecho (PR #33) · [done/](done/NUTRI-049-deportes-configurables.md) |
 | NUTRI-050 | Panel del entrenador: estructura, navegación y clientes (en la app; sustituido por NUTRI-073) | mobile | 🔴 crítica | ✅ hecho (PR #43) · [done/](done/NUTRI-050-panel-entrenador-shell.md) |
 | NUTRI-073 | Panel del entrenador en el backoffice `/admin` (acceso, navegación y clientes) | backend (backoffice) | 🔴 crítica | ✅ hecho (PR #47) · [done/](done/NUTRI-073-panel-entrenador-backoffice.md) |
-| NUTRI-074 | Borrar de la app el panel del entrenador (sin código muerto) | mobile+backend | 🔴 crítica | 📋 pendiente |
+| NUTRI-074 | Borrar de la app el panel del entrenador (sin código muerto) | mobile+backend | 🔴 crítica | ✅ hecho (PR #48) · [done/](done/NUTRI-074-retirar-panel-entrenador-app.md) |
 | NUTRI-051 | Editor de bloques de entrenamiento en el panel web | backend (backoffice) | 🔴 crítica | 📋 pendiente |
 | NUTRI-052 | Editor de bloques de dieta en el panel web | backend (backoffice) | 🔴 crítica | 📋 pendiente |
 | NUTRI-053 | Calendario del cliente en el panel web (aplicar bloques) | backend (backoffice) | 🔴 crítica | 📋 pendiente |
@@ -136,14 +136,14 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > gestionan a sus clientes desde la web **`/admin`** (backoffice ERB + Hotwire, escritorio
 > primero y adaptado a móvil); la app es solo del deportista (marcar entrenos y comidas,
 > check-in, avisos, mensajes). El panel de NUTRI-050 en la app se sustituye (NUTRI-073) y
-> se borra sin dejar código muerto (NUTRI-074). Por eso 069 y 071 suben en la cola.
+> se borró sin dejar código muerto (NUTRI-074, hecho). Por eso 069 y 071 suben en la cola.
 >
 > **Revisión 2026-12-16 (decisión del propietario):** el objetivo final es una
 > **herramienta premium para entrenadores** de cualquier deporte (visión en
 > `docs/11-plataforma-entrenador/vision.md`). La factoría (`bin/factory`,
 > orden real en `factory/queue.txt`) ejecuta: ~~022~~ → ~~063 (manual)~~ → ~~023~~ → ~~024~~ → ~~067~~ →
 > cimientos del entrenador (~~049~~, ~~043~~, ~~044~~, ~~045~~) → planificador (~~046~~, ~~047~~, ~~048~~) →
-> panel web en `/admin` (~~069 login~~, ~~071 textos del admin~~, ~~073 panel del entrenador~~, 074 borrar el panel de la app **← siguiente**, 051, 052, 053) → cliente (054, 061) → comunicación (029, 059, 060) → IA
+> panel web en `/admin` (~~069 login~~, ~~071 textos del admin~~, ~~073 panel del entrenador~~, ~~074 borrar el panel de la app~~, 051 **← siguiente**, 052, 053) → cliente (054, 061) → comunicación (029, 059, 060) → IA
 > (055–058) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
 > despliegue preparado (064) → legal y cuenta (035, 034, 033) → 041, 042, 039, 040.
 > ~~**NUTRI-068**~~ (CI del backend en verde, PR #29) iba delante de todo: desbloquea
