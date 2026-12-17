@@ -1,0 +1,60 @@
+<%# One recipe of the library list: photo or monogram, name, kcal and macros
+    per serving, allergen and diet chips, origin/draft chips, favourite
+    toggle and the main action (edit own, or duplicate to edit). %>
+<% scope = "backoffice.panel.library" %>
+<% rscope = "#{scope}.recipes" %>
+<% ctx = LibraryItemPolicy::Context.new(organization: current_organization, item: recipe) %>
+<% editable = !recipe.global? && library_policy(ctx).update? %>
+<% duplicable = !editable && library_policy(ctx).duplicate? %>
+<% allergens = Array(recipe.allergens).sort %>
+<% diet_tags = Profile::DIET_PREFS & Array(recipe.tags) %>
+<li id="<%= dom_id(recipe) %>" class="panel-reveal" style="--reveal-delay: <%= [index, 10].min * 25 %>ms">
+  <div class="panel-row flex items-center gap-3 px-2 sm:px-3 py-2.5 rounded-2xl">
+    <%= render "backoffice/panel/shared/library_thumb", name: recipe.name, image_url: recipe.image_url, size: 52 %>
+    <div class="flex-1 min-w-0">
+      <% if editable %>
+        <%= link_to recipe.name, edit_backoffice_panel_library_recipe_path(recipe),
+              class: "library-name library-row-name block font-semibold text-[15px] truncate" %>
+      <% else %>
+        <span class="library-row-name block font-semibold text-[15px] truncate"><%= recipe.name %></span>
+      <% end %>
+      <span class="library-macros block text-[13px] truncate tabular-nums" style="color: var(--color-ink-muted)">
+        <%= recipe_macros_line(recipe) %><span class="sr-only"> <%= t("#{rscope}.per_serving") %></span>
+      </span>
+      <span class="flex flex-wrap gap-1.5 mt-1">
+        <% if recipe.global? %>
+          <span class="library-tag" style="background: var(--color-surface); color: var(--color-ink-muted)"><%= t("#{scope}.list.global") %></span>
+        <% else %>
+          <span class="library-tag" style="background: var(--color-green-soft); color: var(--color-green-text)"><%= t("#{rscope}.list.own") %></span>
+        <% end %>
+        <% unless recipe.published? %>
+          <span class="library-tag" style="background: var(--color-draft-chip); color: var(--color-draft-text)"><%= t("backoffice.shared.status.draft") %></span>
+        <% end %>
+        <% diet_tags.each do |tag| %>
+          <span class="library-tag library-tag-diet"><%= recipe_tag_label(tag) %></span>
+        <% end %>
+        <% if allergens.any? %>
+          <span class="sr-only"><%= t("#{rscope}.list.allergens") %>:</span>
+          <% allergens.each do |allergen| %>
+            <span class="library-tag library-tag-allergen" title="<%= t("#{rscope}.list.allergen_title") %>"><%= recipe_allergen_label(allergen) %></span>
+          <% end %>
+        <% end %>
+      </span>
+    </div>
+    <%= render "backoffice/panel/library_recipes/favorite_button", recipe: recipe, favorite: favorite, filters: @filters %>
+    <% if editable %>
+      <%= link_to edit_backoffice_panel_library_recipe_path(recipe),
+            class: "library-icon-button", tabindex: -1, aria: { hidden: true } do %>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-[18px] h-[18px] panel-row-chevron"><path d="M9 6l6 6-6 6"/></svg>
+      <% end %>
+    <% elsif duplicable %>
+      <%= button_to duplicate_backoffice_panel_library_recipe_path(recipe),
+            class: "library-duplicate shrink-0", title: t("#{scope}.list.duplicate"),
+            aria: { label: t("#{rscope}.list.duplicate_named", name: recipe.name) },
+            form: { class: "shrink-0" } do %>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+        <span class="hidden sm:inline"><%= t("#{scope}.list.duplicate") %></span>
+      <% end %>
+    <% end %>
+  </div>
+</li>

@@ -34,6 +34,18 @@ RSpec.describe "Coach panel lists query count", type: :request do
     expect(many).to eq(few)
   end
 
+  it "lists the recipe library with the same queries for 2 or 10 rows" do
+    create_list(:recipe, 2)
+    get "/admin/panel/library/recipes"
+    few = queries_of { get "/admin/panel/library/recipes" }
+
+    create_list(:recipe, 4).each { |recipe| create(:recipe_food, recipe: recipe, food: create(:food, allergens: %w[gluten])) }
+    create_list(:recipe, 4, :private_item, organization: organization, created_by: coach)
+    many = queries_of { get "/admin/panel/library/recipes" }
+
+    expect(many).to eq(few)
+  end
+
   it "lists the sessions with the same queries for 2 or 8 blocks" do
     create_list(:block, 2, organization: organization, created_by: coach)
     get "/admin/panel/blocks"

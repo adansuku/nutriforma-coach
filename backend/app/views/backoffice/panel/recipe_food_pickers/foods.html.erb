@@ -1,0 +1,38 @@
+<%# Food picker results of the recipe form (Turbo Frame
+    `recipe_food_picker_results`): each result carries the ingredient row to
+    insert in a <template>. %>
+<% scope = "backoffice.panel.library.recipes.picker" %>
+<% limit = Backoffice::Panel::RecipeFoodPickersController::LIMIT %>
+<%= turbo_frame_tag "recipe_food_picker_results" do %>
+  <% if @foods.empty? %>
+    <p class="text-[13.5px] py-3" style="color: var(--color-ink-muted)">
+      <%= @query.present? ? t("#{scope}.no_results", query: @query) : t("#{scope}.empty") %>
+    </p>
+  <% else %>
+    <ul class="flex flex-col -mx-1.5" aria-label="<%= t("#{scope}.results") %>">
+      <% @foods.each do |food| %>
+        <li class="block-result flex items-center gap-3 px-1.5 py-1.5 rounded-xl" data-picker-result data-name="<%= food.name %>">
+          <%= render "backoffice/panel/shared/library_thumb", name: food.name, image_url: nil, size: 36 %>
+          <span class="flex-1 min-w-0">
+            <span class="block font-semibold text-[14px] leading-snug break-words"><%= food.name %></span>
+            <span class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px]" style="color: var(--color-ink-muted)">
+              <%= [ recipe_food_line(food), t("#{scope}.#{food.organization_id ? 'own' : 'global'}") ].compact.join(t("backoffice.panel.common.separator")) %>
+              <% unless food.published? %><span class="block-chip-draft"><%= t("#{scope}.draft") %></span><% end %>
+              <% Array(food.allergens).sort.each do |allergen| %>
+                <span class="library-tag library-tag-allergen"><%= recipe_allergen_label(allergen) %></span>
+              <% end %>
+            </span>
+          </span>
+          <button type="button" class="block-add-button" data-action="recipe-ingredients#add"
+                  aria-label="<%= t("#{scope}.add_named", name: food.name) %>"><%= t("#{scope}.add") %></button>
+          <template data-picker-template>
+            <%= render "backoffice/panel/library_recipes/ingredient_row", row: RecipeFood.new(food: food, quantity_g: 100) %>
+          </template>
+        </li>
+      <% end %>
+    </ul>
+    <% if @foods.size >= limit %>
+      <p class="text-[12px] mt-2" style="color: var(--color-ink-muted)"><%= t("#{scope}.limit", count: limit) %></p>
+    <% end %>
+  <% end %>
+<% end %>
