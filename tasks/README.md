@@ -104,7 +104,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-047 | Bloques reutilizables de dieta (comida, día, semana) | backend | 🔴 crítica | ✅ hecho (PR #41) · [done/](done/NUTRI-047-bloques-nutricion.md) |
 | NUTRI-048 | Aplicar bloques al calendario del cliente | backend | 🔴 crítica | ✅ hecho (PR #42) · [done/](done/NUTRI-048-aplicar-bloques-calendario.md) |
 | NUTRI-049 | Deportes configurables (trail, boxeo, pádel, fuerza…) | backend | 🔴 alta | ✅ hecho (PR #33) · [done/](done/NUTRI-049-deportes-configurables.md) |
-| NUTRI-050 | Panel del entrenador: estructura, navegación y clientes | mobile | 🔴 crítica | 📋 pendiente |
+| NUTRI-050 | Panel del entrenador: estructura, navegación y clientes | mobile | 🔴 crítica | ✅ hecho (PR #43) · [done/](done/NUTRI-050-panel-entrenador-shell.md) |
 | NUTRI-051 | Editor de bloques de entrenamiento en el panel | mobile | 🔴 crítica | 📋 pendiente |
 | NUTRI-052 | Editor de bloques de dieta en el panel | mobile | 🔴 crítica | 📋 pendiente |
 | NUTRI-053 | Calendario del cliente en el panel (aplicar bloques) | mobile | 🔴 crítica | 📋 pendiente |
@@ -135,7 +135,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > `docs/11-plataforma-entrenador/vision.md`). La factoría (`bin/factory`,
 > orden real en `factory/queue.txt`) ejecuta: ~~022~~ → ~~063 (manual)~~ → ~~023~~ → ~~024~~ → ~~067~~ →
 > cimientos del entrenador (~~049~~, ~~043~~, ~~044~~, ~~045~~) → planificador (~~046~~, ~~047~~, ~~048~~) →
-> panel (050 **← siguiente**, 051–053) → cliente (054, 061) → comunicación (029, 059, 060) → IA
+> panel (~~050~~, 051 **← siguiente**, 052, 053) → cliente (054, 061) → comunicación (029, 059, 060) → IA
 > (055–058) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
 > despliegue preparado (064) → legal y cuenta (035, 034, 033) → 041, 042, 039, 040.
 > ~~**NUTRI-068**~~ (CI del backend en verde, PR #29) iba delante de todo: desbloquea
