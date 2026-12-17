@@ -319,6 +319,26 @@ RSpec.describe "V1::Blocks boundaries", type: :request do
     end
   end
 
+  describe "numbers too large for the database" do
+    it "is 422, not a 500, for an exercise count above the integer column" do
+      post path, params: { kind: "training_session", name: "S", exercises: [ { exercise_id: squat.id, sets: 10**12 } ] },
+                 headers: auth_header_for(owner), as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(Block.count).to eq(0)
+    end
+
+    it "is 422, not a 500, for a day_offset above the integer column" do
+      week = create(:block, :week, organization: organization)
+      post path, params: { kind: "training_program", name: "P",
+                           slots: [ { child_block_id: week.id, day_offset: 7 * 10**12 } ] },
+                 headers: auth_header_for(owner), as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(Block.where(kind: "training_program")).to be_empty
+    end
+  end
+
   describe "GET index cost" do
     def index_queries
       count = 0

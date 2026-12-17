@@ -10,6 +10,9 @@ class BlockExercise < ApplicationRecord
   TEXT_METRICS = %w[pace heart_rate_zone].freeze
   MAX_TEXT_METRIC_LENGTH = 20
   COUNT_COLUMNS = %i[sets duration_seconds distance_m rest_seconds rounds].freeze
+  # Largest value of an `integer` column: anything above it would fail on
+  # insert (ActiveModel::RangeError → 500) instead of being a 422.
+  MAX_INTEGER = 2_147_483_647
 
   belongs_to :block, inverse_of: :block_exercises
   belongs_to :exercise
@@ -17,7 +20,8 @@ class BlockExercise < ApplicationRecord
   normalizes :metrics, with: ->(metrics) { metrics.is_a?(Hash) ? metrics.deep_stringify_keys : metrics }
 
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
-  validates(*COUNT_COLUMNS, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true)
+  validates(*COUNT_COLUMNS, numericality: { only_integer: true, greater_than_or_equal_to: 0,
+                                            less_than_or_equal_to: MAX_INTEGER }, allow_nil: true)
   validates :reps, length: { maximum: 30 }
   validates :intensity, length: { maximum: 60 }
   validates :notes, length: { maximum: 1000 }

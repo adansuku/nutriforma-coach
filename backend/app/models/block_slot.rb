@@ -19,7 +19,8 @@ class BlockSlot < ApplicationRecord
   belongs_to :parent_block, class_name: "Block", inverse_of: :slots
   belongs_to :child_block, class_name: "Block", inverse_of: :parent_slots
 
-  validates :day_offset, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  validates :day_offset, numericality: { only_integer: true, greater_than_or_equal_to: 0,
+                                         less_than_or_equal_to: BlockExercise::MAX_INTEGER }
   validates :position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validate :composition_rules, if: -> { parent_block && child_block }
 
