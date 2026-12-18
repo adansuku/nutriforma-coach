@@ -14,6 +14,12 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   is the last owner of an organization (handover decided in NUTRI-034)
   NUTRI-034: register requires `user[consent]=true` (422 otherwise) and sets
   `users.consented_at`; optional `disclaimer_version`/`disclaimer_accepted_at`.
+- `POST /v1/auth/password` `{ user: { email } }` → always 202 (neutral; 429 over
+  10/hour per IP) → `PasswordResetEmailJob` (1-minute cooldown per account) →
+  `PasswordResetMailer`, link `<APP_WEB_URL>/reset-password?token=` · `PUT
+  /v1/auth/password` `{ user: { reset_password_token, password } }` → 204
+  (`ResetPassword`, rotates `jti`) or 422 (NUTRI-033,
+  `decisions/password-reset-link-to-app-web.md`)
 - `PUT /v1/users/me/disclaimer` (sync of the NUTRI-035 acceptance) ·
   `GET /v1/users/me/export` (`ExportUserData` + `UserExportSerializer`, no
   password hash/jti) · `DELETE /v1/users/me` `{ password }` → 204
