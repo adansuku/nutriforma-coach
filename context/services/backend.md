@@ -12,6 +12,13 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   a coach gets a one-person org as owner; a token accepts the invitation).
   `DELETE /v1/auth/register` (Devise account deletion) → 422 while the user
   is the last owner of an organization (handover decided in NUTRI-034)
+  NUTRI-034: register requires `user[consent]=true` (422 otherwise) and sets
+  `users.consented_at`; optional `disclaimer_version`/`disclaimer_accepted_at`.
+- `PUT /v1/users/me/disclaimer` (sync of the NUTRI-035 acceptance) ·
+  `GET /v1/users/me/export` (`ExportUserData` + `UserExportSerializer`, no
+  password hash/jti) · `DELETE /v1/users/me` `{ password }` → 204
+  (`DeleteAccount`, hard delete with cascade; 422 on wrong password or while the
+  user is the last owner of an organization)
 - `GET /v1/users/me` → `User` (NUTRI-043: adds `role` and
   `memberships: [{ id, organization_id, organization_name, role }]`)
 - `POST|GET|PATCH /v1/profiles` · `GET /v1/profiles/me` → `Profile`

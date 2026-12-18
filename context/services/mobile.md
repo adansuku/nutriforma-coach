@@ -249,3 +249,6 @@ Hoy lists every session of the day; the session screen shows coach notes and
 `prescription`, RPE + comment once done and «No la he hecho»
 (`api/feedback.ts`, `features/plan/session-feedback.tsx`). «Cambiar» is hidden
 when `allow_substitutions` is false. Meal kcal come from the backend.
+- NUTRI-034: register needs the consent checkbox (`login.consent`); `(app)/privacy.tsx`
+  "Privacidad y datos" (from Perfil › Legal) exports the data (`features/privacy/share-export.ts`)
+  and deletes the account with password confirmation, then signs out. `api/account.ts`.

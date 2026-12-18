@@ -18,6 +18,12 @@ Al abrir la app por primera vez verás la bienvenida.
 3. Si aún no tienes cuenta, toca **¿No tienes cuenta? Regístrate**: aparece el campo
    **Nombre** y el botón cambia a **Crear cuenta**.
 
+4. Al crear la cuenta tienes que marcar **Acepto el tratamiento de mis datos según
+   la política de privacidad**. Sin la casilla, **Crear cuenta** no avanza y la app
+   te lo recuerda. La política de privacidad se abre desde esa misma línea.
+
+![Crear cuenta con la casilla de privacidad](../img/cliente-registro-consentimiento-mobile.png)
+
 Puedes hacerlo todo desde el teclado: la tecla de enviar (**Enter** en el ordenador)
 pasa al campo siguiente y, en la contraseña, entra o crea la cuenta.
 
@@ -119,6 +125,8 @@ La app funciona igual en el navegador; las pantallas se adaptan al ancho.
 ![Bienvenida en el ordenador](../img/cliente-bienvenida-desktop.png)
 
 ![Inicio de sesión en el ordenador](../img/cliente-acceso-desktop.png)
+
+![Crear cuenta en el ordenador](../img/cliente-registro-consentimiento-desktop.png)
 
 ![Aviso antes del formulario, en el ordenador](../img/cliente-aviso-medico-desktop.png)
 
