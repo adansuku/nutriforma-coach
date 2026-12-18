@@ -16,8 +16,10 @@ test('a wrong password keeps the visitor on the sign-in form', async ({ page }) 
   await page.locator('input[name="admin[email]"]').fill(email);
   await page.locator('input[name="admin[password]"]').fill('not-the-password');
   await page.locator('form [type="submit"]').click();
+  // The error only shows once the server has answered.
+  await expect(page.getByText('contraseña no válidos', { exact: false })).toBeVisible();
+  await page.goto(`${API_BASE}/admin/panel`);
   await expect(page).toHaveURL(/\/admin\/sign_in/);
-  await expect(page.locator('input[name="admin[password]"]')).toBeVisible();
 });
 
 test('an athlete without organization cannot open the coach panel', async ({ page }) => {
@@ -27,8 +29,10 @@ test('an athlete without organization cannot open the coach panel', async ({ pag
   await page.locator('input[name="admin[email]"]').fill(email);
   await page.locator('input[name="admin[password]"]').fill(PASSWORD);
   await page.locator('form [type="submit"]').click();
+  // Right password, but the form answers that the account belongs to the app.
+  await expect(page.getByText('Tu cuenta es de deportista', { exact: false })).toBeVisible();
   await page.goto(`${API_BASE}/admin/panel`);
-  await expect(page).not.toHaveURL(/\/admin\/panel\/?$/);
+  await expect(page).toHaveURL(/\/admin\/sign_in/);
 });
 
 test('the API rejects requests without a token', async () => {

@@ -5,9 +5,9 @@ name: E2E CI
 on:
   push:
     branches: [master]
-    paths: ["backend/**", "mobile/**", "tools/e2e/**", ".github/workflows/e2e-ci.yml"]
+    paths: ["backend/**", "mobile/**", "tools/e2e/**", "tools/screenshots/serve.mjs", "tools/screenshots/lib/**", ".github/workflows/e2e-ci.yml"]
   pull_request:
-    paths: ["backend/**", "mobile/**", "tools/e2e/**", ".github/workflows/e2e-ci.yml"]
+    paths: ["backend/**", "mobile/**", "tools/e2e/**", "tools/screenshots/serve.mjs", "tools/screenshots/lib/**", ".github/workflows/e2e-ci.yml"]
 
 jobs:
   e2e:
@@ -84,3 +84,4 @@ jobs:
           path: |
             tools/e2e/test-results
             rails-e2e.log
+            backend/log/test.log

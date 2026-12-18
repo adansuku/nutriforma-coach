@@ -148,6 +148,7 @@ test.describe('coach and client flow', () => {
     await panel.goto(`${API_BASE}/admin/panel/blocks?kind=nutrition_day`);
     await expect(panel.getByText(DAY_BLOCK).first()).toBeVisible();
   });
+
   test('the coach applies both blocks to the client calendar', async () => {
     const today = todayIso();
     for (const name of [SESSION_BLOCK, DAY_BLOCK]) {
@@ -158,10 +159,11 @@ test.describe('coach and client flow', () => {
       await panel.locator('#calendar-apply-starts-on').fill(today);
       await panel.getByRole('button', { name: 'Ver vista previa' }).click();
       await panel.getByRole('button', { name: 'Confirmar', exact: true }).click();
-      await expect(panel.getByText('Deshacer').filter({ visible: true }).first()).toBeVisible();
+      // The notice names the block, so it cannot be the one of the previous apply.
+      await expect(panel.getByText(`«${name}» aplicado`, { exact: false }).filter({ visible: true }).first()).toBeVisible();
     }
-    await expect(panel.locator(`#calendar-day-${today}`)).toBeVisible();
-    await expect(panel.locator(`#calendar-day-${today} .calendar-item`).first()).toBeVisible();
+    await expect(panel.locator(`#calendar-day-${today} .calendar-item-session`)).toHaveCount(1);
+    await expect(panel.locator(`#calendar-day-${today} .calendar-item-meal`)).toHaveCount(1);
   });
 
   test('the client sees the planned session and meals and marks the session done', async () => {
@@ -173,14 +175,14 @@ test.describe('coach and client flow', () => {
     await expect(app.getByText(SESSION_BLOCK).first()).toBeVisible();
     await app.getByText(/Empezar entreno|Ver entreno/).first().click();
     // The detail walks the exercises one by one (the block has a single one).
+    // Finishing the last one completes the session from the API answer; the
+    // manual «Marcar entreno como hecho» only flashes by while it is in flight.
     await app.getByText(/^Terminar:/).first().click();
-    const markSession = app.getByText('Marcar entreno como hecho', { exact: true });
-    if (await markSession.isVisible().catch(() => false)) await markSession.click();
     await expect(app.getByText('Entreno completado').first()).toBeVisible();
 
     // The coach's calendar shows the check of the completed session.
     await panel.goto(`${API_BASE}/admin/panel/clients/${flow.clientLinkId}/calendar`);
-    await expect(panel.locator('.calendar-item-done').first()).toBeVisible();
+    await expect(panel.locator(`#calendar-day-${todayIso()} .calendar-item-session.calendar-item-done`)).toBeVisible();
   });
 
   test('the client sends the weekly check-in', async () => {
