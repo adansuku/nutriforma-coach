@@ -646,6 +646,28 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
   - Fuera de alcance: subir una imagen propia, editar o recortar, y enviar las imágenes de
     referencia del estilo al proveedor.
 
+- **Hecho en NUTRI-103** (contraseña y cuenta del entrenador en la web; sin cambio en `/v1` ni
+  migración; extiende `context/decisions/password-reset-link-to-app-web.md`):
+  - **Recuperar la contraseña desde `/admin`.** `POST /admin/password` responde siempre lo
+    mismo (303 a `/admin/sign_in` con un aviso neutro), exista o no el email, sea de staff, de
+    miembro o solo de deportista. La búsqueda va en un job; mismos límites que en NUTRI-033
+    (1 por minuto y cuenta, 10 por hora y IP). El staff sigue con el email de Devise; los miembros
+    reciben un enlace a `/admin/reset_password?token=…`. Con la contraseña nueva se cierran sus
+    sesiones y se vuelve al acceso: no entra solo. Un enlace caducado, usado o incompleto da
+    «Este enlace ya no sirve».
+  - **«Mi cuenta»** (`/admin/panel/account`, solo miembros; el staff en modo soporte vuelve al
+    inicio): nombre, email (pide la contraseña actual), contraseña (cierra las otras sesiones y
+    conserva la actual), fecha de aceptación de la política (`consented_at`, o «No consta») y
+    descarga de datos en JSON. Cerrar la cuenta no tiene botón: se escribe al contacto de la
+    política y el propietario cede antes la organización. El bloque de cuenta del menú enlaza aquí.
+  - **Renombrar la organización** en Ajustes, solo el propietario (y el staff en modo soporte,
+    auditado).
+  - **Consentimiento.** Casilla obligatoria, validada en el servidor, en el alta de entrenador y
+    en la invitación; una cuenta existente la ve solo si no tiene `consented_at`. La política se
+    enlaza con `PRIVACY_POLICY_URL`.
+  - Fuera de alcance: borrar la cuenta (NUTRI-034), verificar el email, una pantalla de cuenta
+    para el staff y el enlace del email del deportista (sigue en la web de la app).
+
 ## Imágenes con API de pago *(default)*
 
 - Adaptador `Images::Provider`. Implementaciones: **fal.ai** (por defecto: pago por

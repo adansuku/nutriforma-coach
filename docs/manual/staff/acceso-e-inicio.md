@@ -28,12 +28,19 @@ Las cuentas de staff no se crean desde aquí.
 ### Si no recuerdas la contraseña
 
 1. En la pantalla de acceso, pulsa **¿Has olvidado tu contraseña?**.
-2. Escribe tu **Email** y pulsa **Enviar instrucciones**.
+2. Escribe tu **Email** y pulsa **Enviar instrucciones**. La respuesta es
+   siempre la misma, tengas cuenta o no: «Si el email tiene acceso al panel, en
+   unos minutos recibirás un enlace para crear una contraseña nueva.». Es a
+   propósito, para no revelar qué emails existen. Si no te llega nada, revisa que
+   el email sea el de tu cuenta.
 3. Abre el email «Instrucciones para restablecer la contraseña» y pulsa
    **Cambiar mi contraseña**. El enlace caduca a las 6 horas.
 4. Escribe la **Nueva contraseña** (mínimo 6 caracteres), repítela en **Repite
    la nueva contraseña** y pulsa **Cambiar mi contraseña**. Entras directamente
    en el panel.
+
+Este formulario es el mismo para los entrenadores, que reciben un enlace propio
+(ver [Si no recuerdas tu contraseña](../entrenador/panel.md#si-no-recuerdas-tu-contraseña)).
 
 ![Pedir una contraseña nueva](../img/staff-recuperar-contrasena-desktop.png)
 

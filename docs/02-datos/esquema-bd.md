@@ -149,7 +149,7 @@ Cuenta y acceso. Separada del perfil a propósito: el perfil evoluciona sin toca
 | name | string | |
 | role | string | athlete / coach, not null, default athlete, con índice (NUTRI-043). Tipo de cuenta: `coach` es una cuenta profesional (se registró como entrenador o aceptó una invitación). Los roles dentro de un negocio viven en `MEMBERSHIP` |
 | subscription | string | free / pro / elite |
-| consented_at | timestamp | nullable (NUTRI-034). Cuándo aceptó la política de privacidad al registrarse en la API; las cuentas anteriores no lo tienen |
+| consented_at | timestamp | nullable (NUTRI-034). Cuándo aceptó la política de privacidad al registrarse en la API o en las altas web de `/admin` (alta de entrenador e invitación, NUTRI-103); una cuenta existente que acepta una invitación lo rellena si estaba vacío. Las cuentas anteriores no lo tienen |
 | disclaimer_version | int | nullable (NUTRI-034). Versión del aviso médico aceptado (sincronizada desde la app, NUTRI-035) |
 | disclaimer_accepted_at | timestamp | nullable (NUTRI-034). Fecha de aceptación del aviso médico |
 | created_at | timestamp | |

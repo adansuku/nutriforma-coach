@@ -31,11 +31,38 @@ Lo que conviene saber:
   deportista: entra desde la app de Nutriforma.». Pide una invitación al
   propietario del equipo (ver
   [Cómo aceptar una invitación](alta.md#cómo-aceptar-una-invitación-a-un-equipo)).
-- El enlace **¿Has olvidado tu contraseña?** de esta página es solo para el
-  equipo de Nutriforma. Si no recuerdas tu contraseña, pide ayuda al equipo.
+- Si no recuerdas tu contraseña, mira
+  [Si no recuerdas tu contraseña](#si-no-recuerdas-tu-contraseña).
 
 ¿Aún no tienes cuenta? Pulsa **Crear cuenta de entrenador** en esta misma
 página (ver [Cómo crear tu cuenta](alta.md#cómo-crear-tu-cuenta-de-entrenador)).
+
+## Si no recuerdas tu contraseña
+
+1. En la página de acceso, pulsa **¿Has olvidado tu contraseña?**.
+2. Escribe tu **Email** y pulsa **Enviar instrucciones**.
+
+   ![Pedir una contraseña nueva](../img/staff-recuperar-contrasena-desktop.png)
+
+3. Verás siempre el mismo aviso, tengas cuenta o no con ese email: «Si el email
+   tiene acceso al panel, en unos minutos recibirás un enlace para crear una
+   contraseña nueva.». Así nadie puede saber qué emails están registrados.
+4. Abre el email «Crea una contraseña nueva» y pulsa **Crear contraseña nueva**.
+   El enlace caduca a las 6 horas y solo sirve una vez.
+5. Escribe la **Nueva contraseña** (mínimo 6 caracteres), repítela y pulsa
+   **Cambiar mi contraseña**.
+6. Vuelves a la página de acceso con un aviso. Entra con la contraseña nueva: no
+   se inicia la sesión sola.
+
+Si el enlace ha caducado, ya se usó o está incompleto, ves **Este enlace ya no
+sirve**. Pulsa **Pedir otro enlace**.
+
+![Enlace que ya no sirve](../img/entrenador-nueva-contrasena-enlace-desktop.png)
+
+Puedes pedir un enlace por minuto y cuenta, y diez por hora desde la misma
+conexión. Si pasas el límite, espera un poco.
+
+Cambiar la contraseña cierra tus sesiones abiertas en la web y en la app.
 
 ## Si entras en la app con tu cuenta de entrenador
 

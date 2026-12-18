@@ -18,10 +18,13 @@ la web de Nutriforma, sin instalar nada:
 3. Rellena **Tu nombre**, **Email**, **Contraseña** (mínimo 6 caracteres) y
    **Nombre de tu organización** (el de tu negocio; si trabajas solo, puede ser
    tu nombre). Los cuatro son obligatorios.
+4. Marca la casilla **Acepto el tratamiento de mis datos según la política de
+   privacidad**. El enlace abre la política en otra pestaña. Sin marcarla no se
+   crea la cuenta.
 
    ![Formulario para crear la cuenta de entrenador](../img/entrenador-registro-desktop.png)
 
-4. Pulsa **Crear cuenta**. Entras directamente en **Inicio**, como
+5. Pulsa **Crear cuenta**. Entras directamente en **Inicio**, como
    **Propietario** de tu organización.
 
 Si algo falla (por ejemplo, la contraseña es corta), verás el motivo encima del
@@ -51,7 +54,8 @@ haces después depende de si ya tienes cuenta.
 1. Abre el enlace.
 2. Escribe **Tu nombre** y una **Contraseña**. El email ya viene puesto por la
    invitación y no se puede cambiar.
-3. Pulsa **Crear cuenta y unirme**. Entras en el panel de la organización.
+3. Marca la casilla de la **política de privacidad**.
+4. Pulsa **Crear cuenta y unirme**. Entras en el panel de la organización.
 
 ![Invitación para crear la cuenta y unirse al equipo](../img/entrenador-invitacion-mobile.png)
 
@@ -59,14 +63,17 @@ haces después depende de si ya tienes cuenta.
 
 1. Abre el enlace.
 2. Escribe la **Contraseña** de tu cuenta.
-3. Pulsa **Entrar y aceptar**. Entras en el panel de la organización.
+3. Si ves la casilla de la **política de privacidad**, márcala. Solo sale si
+   tu cuenta aún no la había aceptado.
+4. Pulsa **Entrar y aceptar**. Entras en el panel de la organización.
 
 ![Invitación para una cuenta que ya existe](../img/entrenador-invitacion-cuenta-desktop.png)
 
 Si ya habías iniciado sesión con ese email, solo tienes que pulsar **Aceptar
 invitación**.
 
-Si no recuerdas tu contraseña, pide ayuda al equipo de Nutriforma.
+Si no recuerdas tu contraseña, [recupérala](panel.md#si-no-recuerdas-tu-contraseña).
+Al terminar puedes volver a abrir el enlace de la invitación.
 
 ## Si el enlace no funciona
 
