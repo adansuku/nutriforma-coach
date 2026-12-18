@@ -41,6 +41,8 @@ export type TrainingDay = {
   date: string;
   rest: boolean;
   session_id: string | null;
+  /** Every session of the day, in order; `session_id` is the first. */
+  session_ids?: string[];
 };
 
 /** One of the seven days of a nutrition plan. */
@@ -49,7 +51,17 @@ export type NutritionDay = {
   date: string;
 };
 
+/** Who wrote a plan item: "coach" for the coach's plan (NUTRI-054). */
+export type PlanOrigin = 'coach' | (string & {});
+
+/** One already formatted and translated prescription item (NUTRI-054). */
+export type PrescriptionItem = { key: string; label: string; value: string };
+
+export type SessionFeedback = { rpe: number | null; comment: string | null };
+
 export type PlannedExercise = CompletionState & {
+  notes?: string | null;
+  prescription?: PrescriptionItem[];
   session_exercise_id: string;
   exercise: {
     id: string;
@@ -96,6 +108,11 @@ export type TrainingSession = CompletionState & {
   duration_minutes: number | null;
   name?: string | null;
   notes?: string | null;
+  origin?: PlanOrigin | null;
+  skipped?: boolean;
+  feedback?: SessionFeedback | null;
+  /** False when the coach locked the exercises; absent reads as allowed. */
+  allow_substitutions?: boolean;
   /** Null or absent for sessions with exercises and on older payloads. */
   guide?: SessionGuide | null;
   exercises: PlannedExercise[];
@@ -118,6 +135,13 @@ export type PlannedMeal = CompletionState & {
   /** "HH:MM" from the profile meal times (NUTRI-023). */
   time?: string;
   type: string;
+  notes?: string | null;
+  origin?: PlanOrigin | null;
+  /** Decimal; the API may send it as a string. */
+  servings?: number | string | null;
+  /** Kcal of the served portions, computed by the backend. */
+  kcal?: number | null;
+  allow_substitutions?: boolean;
   recipe: {
     id: string;
     name: string;

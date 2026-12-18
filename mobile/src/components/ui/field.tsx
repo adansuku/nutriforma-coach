@@ -25,6 +25,7 @@ export function Field({ label, ref, error, onSurface, ...inputProps }: Props) {
         style={[
           styles.input,
           { backgroundColor: onSurface ? c.background : c.surface, color: c.ink },
+          inputProps.multiline && styles.multiline,
           Boolean(error) && { borderColor: c.danger },
         ]}
         {...inputProps}
@@ -42,5 +43,6 @@ const styles = StyleSheet.create({
   wrap: { gap: Spacing.one },
   label: Type.secondaryStrong,
   input: { minHeight: 56, borderRadius: Radius.md, paddingHorizontal: Spacing.three, borderWidth: 1, borderColor: 'transparent', ...Type.body },
+  multiline: { minHeight: 96, paddingVertical: Spacing.three, textAlignVertical: 'top' },
   error: Type.secondaryStrong,
 });

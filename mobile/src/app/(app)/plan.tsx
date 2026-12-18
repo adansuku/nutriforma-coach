@@ -22,19 +22,23 @@ import {
   parseIsoDate,
   plannedKcal,
   planToday,
-  sessionForDay,
+  mealKcal,
+  sessionsForDay,
   sessionTitle,
   weekOverview,
   workoutMeta,
 } from '@/features/hoy/hoy';
 import { isCoachManaged } from '@/features/coach/invitation';
-import { isDone } from '@/features/plan/completion';
+import { CoachTag } from '@/features/plan/coach-tag';
+import { isDone, isSkipped } from '@/features/plan/completion';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
 // One step of «Tu día»: label (and the recipe below it) on the left, state on
 // the right (done = green check, pending = track dot), per canvas §3.4.
-function DayStep({ label, detail, done }: { label: string; detail?: string; done: boolean }) {
+type DayStepProps = { label: string; detail?: string; done: boolean; skipped?: boolean };
+
+function DayStep({ label, detail, done, skipped }: DayStepProps) {
   const c = useColors();
   const spoken = detail ? t('hoy.stepLabel', { label, detail }) : label;
 
@@ -42,7 +46,9 @@ function DayStep({ label, detail, done }: { label: string; detail?: string; done
     <View
       style={styles.step}
       accessible
-      accessibilityLabel={done ? t('hoy.stepDone', { label: spoken }) : t('hoy.stepPending', { label: spoken })}
+      accessibilityLabel={t(done ? 'hoy.stepDone' : skipped ? 'hoy.stepSkipped' : 'hoy.stepPending', {
+        label: spoken,
+      })}
     >
       <View style={styles.flex}>
         <Text style={[styles.stepLabel, { color: done ? c.inkMuted : c.ink }]}>{label}</Text>
@@ -54,6 +60,8 @@ function DayStep({ label, detail, done }: { label: string; detail?: string; done
       </View>
       {done ? (
         <Ionicons name="checkmark-circle" size={24} color={c.green} testID="step-done" />
+      ) : skipped ? (
+        <Ionicons name="close-circle-outline" size={24} color={c.inkMuted} />
       ) : (
         <View style={styles.dotSlot}>
           <View style={[styles.dot, { backgroundColor: c.track }]} />
@@ -150,14 +158,13 @@ export default function Hoy() {
   const overview = weekOverview([training, nutrition]);
   const trainingDay = planToday(training);
   const nutritionDay = planToday(nutrition);
-  const session = sessionForDay(training, trainingDay);
-  const isRestDay = trainingDay !== null && !session;
+  const sessions = sessionsForDay(training, trainingDay);
+  const isRestDay = trainingDay !== null && sessions.length === 0;
   const meals = mealsForDay(nutrition, nutritionDay);
   // Consumed kcal come from the backend; older payloads show the planned sum.
   const intake = nutritionDay === null ? null : intakeForDay(nutrition, nutritionDay);
   const kcal = intake ? intake.consumed.kcal : plannedKcal(meals);
   const targetKcal = intake ? intake.target.kcal : (nutrition?.target_kcal ?? 0);
-  const workoutDone = isDone(session);
   const hasPlan = Boolean(training || nutrition);
 
   return (
@@ -234,35 +241,55 @@ export default function Hoy() {
         </Reveal>
       ) : (
         <>
-          {session ? (
-            <View style={styles.workout}>
-              <PhotoCard
-                imageUrl={session.exercises[0]?.exercise.image_url ?? null}
-                title={sessionTitle(session)}
-                chipLabel={t('hoy.workoutTitle')}
-                height={180}
-              />
-              <Text style={[styles.meta, { color: c.inkMuted }]}>
-                {workoutMeta(session.duration_minutes ?? 0, session.exercises.length)}
-              </Text>
-              {workoutDone ? (
-                <View style={[styles.doneBadge, { backgroundColor: c.greenSoft }]}>
-                  <Ionicons name="checkmark-circle" size={22} color={c.green} />
-                  <Text style={[styles.doneLabel, { color: c.greenText }]}>{t('hoy.workoutDone')}</Text>
+          {sessions.length > 0 ? (
+            sessions.map((session) => {
+              const workoutDone = isDone(session);
+              const action = workoutDone || isSkipped(session) ? t('hoy.viewWorkout') : t('hoy.startWorkout');
+
+              return (
+                <View key={session.id} style={styles.workout}>
+                  <PhotoCard
+                    imageUrl={session.exercises[0]?.exercise.image_url ?? null}
+                    title={sessionTitle(session)}
+                    chipLabel={t('hoy.workoutTitle')}
+                    height={180}
+                  />
+                  {session.origin === 'coach' ? <CoachTag /> : null}
+                  {session.duration_minutes != null || session.exercises.length > 0 ? (
+                    <Text style={[styles.meta, { color: c.inkMuted }]}>
+                      {workoutMeta(session.duration_minutes ?? 0, session.exercises.length)}
+                    </Text>
+                  ) : null}
+                  {workoutDone ? (
+                    <View style={[styles.doneBadge, { backgroundColor: c.greenSoft }]}>
+                      <Ionicons name="checkmark-circle" size={22} color={c.green} />
+                      <Text style={[styles.doneLabel, { color: c.greenText }]}>{t('hoy.workoutDone')}</Text>
+                    </View>
+                  ) : isSkipped(session) ? (
+                    <View style={[styles.doneBadge, { backgroundColor: c.surface }]}>
+                      <Ionicons name="close-circle-outline" size={22} color={c.inkMuted} />
+                      <Text style={[styles.doneLabel, { color: c.inkMuted }]}>{t('hoy.workoutSkipped')}</Text>
+                    </View>
+                  ) : null}
+                  <Button
+                    label={action}
+                    accessibilityLabel={
+                      sessions.length > 1
+                        ? t('hoy.sessionAction', { action, name: sessionTitle(session) })
+                        : undefined
+                    }
+                    variant={workoutDone || isSkipped(session) ? 'tertiary' : 'primary'}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/(app)/training/[id]',
+                        params: { id: training!.id, sessionId: session.id },
+                      })
+                    }
+                    fullWidth
+                  />
                 </View>
-              ) : null}
-              <Button
-                label={workoutDone ? t('hoy.viewWorkout') : t('hoy.startWorkout')}
-                variant={workoutDone ? 'tertiary' : 'primary'}
-                onPress={() =>
-                  router.push({
-                    pathname: '/(app)/training/[id]',
-                    params: { id: training!.id, sessionId: session.id },
-                  })
-                }
-                fullWidth
-              />
-            </View>
+              );
+            })
           ) : isRestDay ? (
             <Card title={t('hoy.restTitle')}>
               <View style={styles.notice}>
@@ -298,13 +325,19 @@ export default function Hoy() {
             </Card>
           )}
 
-          {(session || isRestDay || meals.length > 0) && (
+          {(sessions.length > 0 || isRestDay || meals.length > 0) && (
             <View style={styles.section}>
               <Text style={[styles.sectionTitle, { color: c.ink }]}>{t('hoy.dayTitle')}</Text>
               <View style={[styles.dayList, { backgroundColor: c.surface }]}>
-                {session && (
-                  <DayStep label={t('hoy.workoutTitle')} detail={sessionTitle(session)} done={workoutDone} />
-                )}
+                {sessions.map((session) => (
+                  <DayStep
+                    key={session.id}
+                    label={t('hoy.workoutTitle')}
+                    detail={sessionTitle(session)}
+                    done={isDone(session)}
+                    skipped={isSkipped(session)}
+                  />
+                ))}
                 {isRestDay && (
                   <View style={styles.step} accessible accessibilityLabel={t('hoy.restStep')}>
                     <Text style={[styles.stepLabel, { color: c.ink }]}>{t('hoy.restStep')}</Text>
@@ -339,8 +372,9 @@ export default function Hoy() {
                     />
                     <Text style={[styles.meta, { color: isDone(meal) ? c.greenText : c.inkMuted }]}>
                       {isDone(meal) ? `${t('nutrition.mealDone')} · ` : ''}
-                      {formatNumber(meal.recipe.kcal)} {t('common.kcal')}
+                      {formatNumber(mealKcal(meal))} {t('common.kcal')}
                     </Text>
+                    {meal.origin === 'coach' ? <CoachTag /> : null}
                   </View>
                 ))}
               </ScrollView>
