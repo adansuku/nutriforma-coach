@@ -19,6 +19,54 @@ RSpec.describe "V1 goals", type: :request do
     end
   end
 
+  describe "current_phase" do
+    let(:goal) { create(:goal, profile: user.profile, target_date: 10.weeks.from_now.to_date) }
+
+    def current_phase_for(goal_id)
+      get "/v1/profiles/goals", headers: headers
+      response.parsed_body.find { |g| g["id"] == goal_id }["current_phase"]
+    end
+
+    it "returns the phase containing today" do
+      create(:phase, goal: goal, phase_type: "base", starts_on: 2.weeks.ago.to_date, ends_on: 1.day.ago.to_date)
+      create(:phase, goal: goal, phase_type: "build", starts_on: Date.current, ends_on: 3.weeks.from_now.to_date)
+
+      expect(current_phase_for(goal.id)).to eq(
+        "phase_type" => "build", "starts_on" => Date.current.to_s, "ends_on" => 3.weeks.from_now.to_date.to_s
+      )
+    end
+
+    it "is null before the first phase" do
+      create(:phase, goal: goal, starts_on: 1.week.from_now.to_date, ends_on: 3.weeks.from_now.to_date)
+
+      expect(current_phase_for(goal.id)).to be_nil
+    end
+
+    it "is null after the last phase" do
+      create(:phase, goal: goal, starts_on: 4.weeks.ago.to_date, ends_on: 1.day.ago.to_date)
+
+      expect(current_phase_for(goal.id)).to be_nil
+    end
+
+    it "is null when the goal has no phases" do
+      expect(current_phase_for(goal.id)).to be_nil
+    end
+
+    it "does not issue a phases query per goal in the index" do
+      3.times do
+        g = create(:goal, profile: user.profile)
+        create(:phase, goal: g)
+      end
+      queries = []
+      cb = ->(*, payload) { queries << payload[:sql] if payload[:sql].match?(/FROM "phases"/) }
+      ActiveSupport::Notifications.subscribed(cb, "sql.active_record") do
+        get "/v1/profiles/goals", headers: headers
+      end
+
+      expect(queries.size).to eq(1)
+    end
+  end
+
   describe "POST /v1/profiles/goals" do
     it "creates a date-bound goal on the user's profile" do
       target_date = (Date.current + 12.weeks).to_s

@@ -8,7 +8,7 @@ module V1
 
     def index
       authorize profile, :show?, policy_class: ProfilePolicy
-      render json: profile.goals.map { |g| GoalSerializer.call(g) }, status: :ok
+      render json: profile.goals.includes(:phases).map { |g| GoalSerializer.call(g) }, status: :ok
     end
 
     def create
