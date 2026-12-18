@@ -70,7 +70,7 @@ el mismo nombre.
 | `ANTHROPIC_API_KEY` | vacío | generación de texto con IA (NUTRI-055/056) |
 | `FAL_KEY`, `OPENAI_API_KEY` | vacío | imágenes con fal.ai (por defecto) o OpenAI Images (NUTRI-057) |
 | `AI_MODEL`, `AI_BLOCK_MODEL`, `AI_MONTHLY_TOKEN_LIMIT` | `config/ai.yml` | modelos y tope mensual de la IA (añadir a `env.clear` si hace falta) |
-| `DEVISE_JWT_SECRET_KEY` | `secret_key_base` | firma de los JWT |
+| `DEVISE_JWT_SECRET_KEY` | `secret_key_base` | firma de los JWT; `deploy.yml` no la pasa: para usar una propia, añadirla a `env.secret` y a `.kamal/secrets` (nunca vacía) |
 
 Fijadas en `deploy.yml` (no hay que darlas): `DATABASE_HOST=backend-db`, `DATABASE_PORT=5432`,
 `REDIS_URL=redis://backend-redis:6379/0`, `CORS_ORIGINS` y `APP_WEB_URL` (= `https://WEB_HOST`),
@@ -96,10 +96,18 @@ configura SSH y ejecuta `kamal deploy`. Ojo: el workflow **no** hace `setup`; la
 hace a mano como arriba.
 
 Al arrancar el contenedor web, `bin/docker-entrypoint` ejecuta `bin/rails db:prepare` (crea y migra
-las bases `backend_production`, `_cache` y `_cable`) y `bin/rails catalog:sports` (idempotente:
-completa iconos, tipos de sesión y métricas del catálogo de deportes tras migrar). Los catálogos
-de comidas y ejercicios se cargan a mano la primera vez
-(`bin/kamal app exec "bin/rails catalog:seed"`, según `lib/tasks/catalog.rake`).
+las bases `backend_production`, `_cache`, `_queue` (sin uso) y `_cable`) y `bin/rails catalog:sports` (idempotente:
+completa iconos, tipos de sesión y métricas del catálogo de deportes tras migrar). Con la base
+recién creada, `db:prepare` también carga el catálogo completo (`db/seeds.rb`); para recargarlo más
+adelante: `bin/kamal app exec "bin/rails catalog:seed"`. Como este arranque puede tardar,
+`deploy_timeout` es de 120 s.
+
+**Primer administrador**: en producción no se crea ninguno por defecto. Tras el primer despliegue,
+abrir `bin/kamal console` y crearlo con una contraseña fuerte:
+
+```ruby
+Admin.create!(email: "tu@email.com", name: "Tu nombre", role: "superadmin", password: "...")
+```
 
 Para validar la configuración sin tocar nada (con variables de ejemplo):
 

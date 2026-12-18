@@ -27,4 +27,16 @@ RSpec.describe Logging::JsonFormatter do
     expect(io.string.lines.size).to eq(1)
     expect(JSON.parse(io.string)["message"]).to eq("a\nb")
   end
+
+  it "replaces malformed and binary bytes instead of raising" do
+    logger.info("bad \xFF byte")
+    logger.info("ca\u00F1a \xFF".b)
+    messages = io.string.lines.map { |line| JSON.parse(line)["message"] }
+    expect(messages).to eq([ "bad \uFFFD byte", "ca\u00F1a \uFFFD" ])
+  end
+
+  it "logs exceptions with class and message" do
+    logger.error(ArgumentError.new("boom"))
+    expect(JSON.parse(io.string)["message"]).to eq("ArgumentError: boom")
+  end
 end

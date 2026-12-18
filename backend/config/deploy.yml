@@ -3,7 +3,9 @@ service: backend
 
 # Name of the container image.
 # Deployment values come from the ENV of whoever runs kamal (see
-# docs/04-stack/despliegue.md); nothing real is written in this file.
+# docs/04-stack/despliegue.md); nothing real is written in this file. Optional ones
+# use `.presence ||`, not a fetch default: GitHub Actions passes an undefined
+# secret as an empty string, which would win over the default.
 image: <%= ENV.fetch("KAMAL_IMAGE") %>
 
 # Deploy to these servers (one VPS runs everything: web, Sidekiq, Postgres, Redis).
@@ -30,10 +32,14 @@ proxy:
     interval: 3
     timeout: 5
 
+# The entrypoint migrates (and seeds a new database) before the server answers
+# /up: the default 30 s is too tight for that on a small VPS.
+deploy_timeout: 120
+
 # Credentials for your image host.
 registry:
   # Specify the registry server, if you're not using Docker Hub
-  server: <%= ENV.fetch("KAMAL_REGISTRY_SERVER", "ghcr.io") %>
+  server: <%= ENV["KAMAL_REGISTRY_SERVER"].presence || "ghcr.io" %>
   username: <%= ENV.fetch("KAMAL_REGISTRY_USERNAME") %>
 
   # Always use an access token rather than real password when possible.
@@ -76,13 +82,14 @@ env:
     DATABASE_PORT: 5432
     REDIS_URL: redis://backend-redis:6379/0
 
-    # Emails (NUTRI-059). Without SMTP_ADDRESS they are only written to the log.
-    MAILER_FROM: <%= ENV.fetch("MAILER_FROM", "Nutriforma <no-reply@nutriforma.app>") %>
-    SMTP_ADDRESS: <%= ENV.fetch("SMTP_ADDRESS", "") %>
-    SMTP_PORT: <%= ENV.fetch("SMTP_PORT", "587") %>
+    # Emails (NUTRI-059). Without SMTP_ADDRESS they are only written to the log
+    # (quoted: kamal rejects an unquoted empty value).
+    MAILER_FROM: <%= ENV["MAILER_FROM"].presence || "Nutriforma <no-reply@nutriforma.app>" %>
+    SMTP_ADDRESS: "<%= ENV["SMTP_ADDRESS"] %>"
+    SMTP_PORT: <%= ENV["SMTP_PORT"].presence || "587" %>
 
     # Logs: info level, one JSON object per line (lib/logging/json_formatter.rb).
-    RAILS_LOG_LEVEL: <%= ENV.fetch("RAILS_LOG_LEVEL", "info") %>
+    RAILS_LOG_LEVEL: <%= ENV["RAILS_LOG_LEVEL"].presence || "info" %>
     RAILS_LOG_FORMAT: json
 
     # Set number of cores available to the application on each server (default: 1).

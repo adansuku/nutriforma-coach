@@ -1,4 +1,4 @@
-# Static web build of the Expo app (athlete app + coach panel), served by nginx.
+# Static web build of the Expo app (athlete app), served by nginx.
 # Same VPS and kamal-proxy as the backend, a different host name. Deploy from
 # backend/ so .kamal/secrets is found:
 #   bin/kamal deploy -c config/deploy.web.yml
@@ -21,7 +21,7 @@ proxy:
     timeout: 5
 
 registry:
-  server: <%= ENV.fetch("KAMAL_REGISTRY_SERVER", "ghcr.io") %>
+  server: <%= ENV["KAMAL_REGISTRY_SERVER"].presence || "ghcr.io" %>
   username: <%= ENV.fetch("KAMAL_REGISTRY_USERNAME") %>
   password:
     - KAMAL_REGISTRY_PASSWORD

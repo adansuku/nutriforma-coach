@@ -14,15 +14,23 @@ module Logging
       payload = {
         time: time.utc.iso8601(3),
         level: severity,
-        message: format_message(message).to_s.strip
+        message: utf8(format_message(message)).strip
       }
       payload[:progname] = progname if progname
       tags = current_tags
-      payload[:tags] = tags if tags.any?
+      payload[:tags] = tags.map { |tag| utf8(tag) } if tags.any?
       "#{payload.to_json}\n"
     end
 
     private
+
+    # Logging must never raise: binary or malformed bytes (user input, upstream
+    # responses) are replaced instead of breaking JSON generation.
+    def utf8(value)
+      text = value.to_s
+      text = text.dup.force_encoding(Encoding::UTF_8) if text.encoding == Encoding::BINARY
+      text.encode(Encoding::UTF_8, invalid: :replace, undef: :replace).scrub
+    end
 
     def format_message(message)
       case message
