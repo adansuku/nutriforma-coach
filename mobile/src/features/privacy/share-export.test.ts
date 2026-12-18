@@ -1,17 +1,65 @@
-import { Platform, Share } from 'react-native';
-import { exportFilename, shareExport } from './share-export';
+import * as Sharing from 'expo-sharing';
+import { Platform } from 'react-native';
+import { clearExports, exportFilename, shareExport } from './share-export';
+
+const mockWrite = jest.fn();
+const mockCreate = jest.fn();
+const mockDelete = jest.fn();
+
+jest.mock('expo-sharing', () => ({ shareAsync: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('expo-file-system', () => ({
+  Paths: { cache: 'file:///cache' },
+  Directory: class {
+    uri: string;
+    exists = true;
+    constructor(...parts: string[]) {
+      this.uri = parts.join('/');
+    }
+    create = mockCreate;
+    delete = mockDelete;
+  },
+  File: class {
+    uri: string;
+    constructor(dir: { uri: string }, name: string) {
+      this.uri = `${dir.uri}/${name}`;
+    }
+    write = mockWrite;
+  },
+}));
 
 describe('share export', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    Object.defineProperty(Platform, 'OS', { value: 'ios', configurable: true });
+  });
+
   it('names the file after the export date', () => {
     expect(exportFilename({ exported_at: '2026-12-18T10:00:00Z' })).toBe('nutriforma-2026-12-18.json');
   });
 
-  it('opens the share sheet with the JSON on native', async () => {
-    Object.defineProperty(Platform, 'OS', { value: 'ios', configurable: true });
-    const spy = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as never);
+  it('writes the JSON to a file and opens the share sheet with it on native', async () => {
+    const data = { exported_at: '2026-12-18T10:00:00Z', user: { id: 1 } };
 
-    await shareExport({ user: { id: 1 } }, 'Mis datos');
+    await shareExport(data, 'Mis datos');
 
-    expect(spy).toHaveBeenCalledWith({ title: 'Mis datos', message: JSON.stringify({ user: { id: 1 } }, null, 2) });
+    expect(mockWrite).toHaveBeenCalledWith(JSON.stringify(data, null, 2));
+    expect(Sharing.shareAsync).toHaveBeenCalledWith(
+      'file:///cache/data-export/nutriforma-2026-12-18.json',
+      expect.objectContaining({ dialogTitle: 'Mis datos', mimeType: 'application/json' }),
+    );
+  });
+
+  it('wipes the previous export before writing a new one', async () => {
+    await shareExport({}, 'Mis datos');
+
+    expect(mockDelete.mock.invocationCallOrder[0]).toBeLessThan(mockWrite.mock.invocationCallOrder[0]);
+  });
+
+  it('never throws when the cache cannot be cleared', () => {
+    mockDelete.mockImplementationOnce(() => {
+      throw new Error('denied');
+    });
+
+    expect(() => clearExports()).not.toThrow();
   });
 });

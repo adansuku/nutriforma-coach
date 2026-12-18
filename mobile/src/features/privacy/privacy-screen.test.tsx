@@ -56,6 +56,7 @@ describe('Privacy and data screen', () => {
     });
 
     expect(accountApi.deleteAccount).toHaveBeenCalledWith('secret');
+    expect(shareExport.clearExports).toHaveBeenCalled();
     expect(mockSignOut).toHaveBeenCalled();
     expect(mockReplace).toHaveBeenCalledWith('/welcome');
   });
