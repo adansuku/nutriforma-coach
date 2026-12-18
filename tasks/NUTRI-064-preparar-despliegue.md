@@ -21,6 +21,7 @@ Dejar todo listo para desplegar con un comando en cuanto haya servidor y claves.
 - `docs/04-stack/despliegue.md`: qué secretos y qué servidor hacen falta (lista para el propietario).
 - Healthchecks, Sentry por ENV, logs estructurados.
 - **La imagen de producción no arranca hoy** (visto en NUTRI-068): `config/environments/production.rb` usa `solid_queue` (adaptador y `connects_to`), que no está en el Gemfile, y pisa el adaptador Sidekiq de `application.rb`. Alinearlo con Sidekiq.
+- **Emails y tareas programadas** (visto en la review de NUTRI-059): el proceso Sidekiq de producción carga `sidekiq-cron` (resumen diario y cliente inactivo), así que debe arrancar con Redis; y `deploy.yml` debe pasar `APP_HOST`, `MAILER_FROM` y `SMTP_ADDRESS`/`SMTP_PORT`/`SMTP_USERNAME`/`SMTP_PASSWORD` (sin `SMTP_ADDRESS` el email solo queda en el log).
 - El `Dockerfile` de producción no ejecuta `assets:precompile`: el CSS de Tailwind/Propshaft del admin no se construye.
 - **Catálogo de deportes tras migrar** (visto en la review de NUTRI-049): en una BD ya existente, `db:prepare` solo migra y la migración `CreateSports` inserta las claves sin icono, tipos de sesión ni métricas (`GET /v1/sports` las devolvería vacías y los ejercicios con métricas no validarían). El despliegue debe ejecutar `bin/rails catalog:sports` (idempotente) tras `db:prepare`, p. ej. en el entrypoint o como hook de Kamal.
 
