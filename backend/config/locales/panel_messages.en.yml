@@ -1,0 +1,49 @@
+# Coach panel: messages with the clients (NUTRI-060).
+en:
+  backoffice:
+    panel:
+      nav:
+        messages_unread:
+          one: "Messages (1 unread)"
+          other: "Messages (%{count} unread)"
+      messages:
+        page_title: "Messages · Nutriforma"
+        title: "Messages"
+        subtitle: "Conversations with your clients, most recent first."
+        empty: "No conversations yet. Write to a client from their file or comment on a session or meal of their calendar."
+        empty_cta: "Go to Clients"
+        row_unread:
+          one: "%{name}: 1 unread message"
+          other: "%{name}: %{count} unread messages"
+        archived: "Archived"
+        you_prefix: "Team: "
+        client_link: "Messages"
+        client_link_unread:
+          one: "Messages (1 unread)"
+          other: "Messages (%{count} unread)"
+        thread_page_title: "Messages with %{name} · Nutriforma"
+        thread_label: "Conversation with %{name}"
+        back: "Back to Messages"
+        client_file: "View client file"
+        archived_notice: "This client is archived: you can reread the conversation, but writing is closed."
+        readonly: "Your role can read this conversation but not write in it."
+        support_readonly: "In support mode you can only read conversations."
+        thread_empty: "No messages yet. Write the first one."
+        from_client: "Client"
+        time: "%{date}, %{time}"
+        image: "View attached image"
+        anchor:
+          session: "Session"
+          meal: "Meal"
+        anchor_link: "Go to the day in the calendar: %{label}"
+        commenting: "Commenting: %{label}"
+        remove_anchor: "Remove"
+        body_label: "Message"
+        body_placeholder: "Write your message…"
+        attach_image: "Attach an image"
+        image_label: "Image link (https)"
+        shortcut_hint: "Ctrl + Enter to send"
+        send: "Send"
+        comment:
+          action: "Comment"
+          named: "Comment on %{name}"

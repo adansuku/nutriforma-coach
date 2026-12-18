@@ -1,0 +1,32 @@
+# Coach <-> client messages (NUTRI-060).
+es:
+  conversations:
+    anchor:
+      session: "Sesión"
+      meal: "Comida"
+  errors:
+    conversations:
+      invalid_after: "El cursor «after» debe ser una fecha ISO 8601"
+  activerecord:
+    attributes:
+      message:
+        body: "El mensaje"
+        image_url: "La imagen"
+        session_id: "La sesión"
+        meal_id: "La comida"
+    errors:
+      models:
+        message:
+          attributes:
+            body:
+              blank: "no puede estar vacío"
+              too_long: "no puede superar los 2000 caracteres"
+            image_url:
+              invalid: "debe ser una URL https válida"
+            session_id:
+              anchor_not_found: "no es una sesión del cliente"
+            meal_id:
+              anchor_not_found: "no es una comida del cliente"
+            base:
+              single_anchor: "Solo puedes enlazar una sesión o una comida"
+              link_inactive: "El cliente ya no está vinculado"

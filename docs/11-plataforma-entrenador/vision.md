@@ -414,8 +414,14 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     deshacer; con planes automáticos, el motor genera la semana siguiente con el
     ajuste. Un check-in nuevo sustituye al pendiente anterior y desvincular
     descarta el pendiente. El deportista ve en la app «Tu entrenador lo revisará»
-    y luego la decisión y el comentario, nunca la propuesta. Fuera: avisos
-    (NUTRI-059) y mensajes (NUTRI-060).
+    y luego la decisión y el comentario, nunca la propuesta.
+- **Mensajes entrenador ↔ cliente (NUTRI-060).** Una conversación 1:1 por vínculo
+  con el cliente, en el panel (**Mensajes**, el botón de la ficha y **Comentar** en el
+  calendario) y en la app (burbuja en Hoy con contador). Un mensaje puede enlazar una
+  sesión o una comida del cliente. Se actualiza por sondeo cada 15 s (Action Cable
+  queda como mejora). La imagen adjunta es un enlace `https` (provisional: aún no hay
+  almacenamiento). Escriben el propietario y el entrenador del cliente; el asistente
+  solo lee. Al archivar el vínculo, la conversación queda en solo lectura.
 - **App (Expo): solo del deportista.** Marca entrenos y comidas, hace el check-in,
   recibe avisos y mensajes, y ve a su entrenador («Tu entrenador»). No tiene pantallas
   del entrenador.

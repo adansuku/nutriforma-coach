@@ -28,6 +28,17 @@
       <%= [(email if email != name), panel_client_meta(@link), t("#{scope}.coach", name: coach_name)].compact.join(t("backoffice.panel.common.separator")) %>
     </p>
   </div>
+  <% if panel_messages_readable?(@link) %>
+    <% unread = panel_unread_for(@link) %>
+    <%= link_to backoffice_panel_client_conversation_path(@link), class: "btn-primary", id: "client-messages-link",
+          aria: { label: (t("backoffice.panel.messages.client_link_unread", count: unread) if unread.positive?) } do %>
+      <%= nav_icon(:messages, classes: "w-[18px] h-[18px]") %>
+      <%= t("backoffice.panel.messages.client_link") %>
+      <% if unread.positive? %>
+        <span class="grid min-w-5 h-5 px-1.5 rounded-full place-items-center text-[12px] font-bold tabular-nums" style="background: var(--color-draft-bg); color: var(--color-draft-text)" aria-hidden="true"><%= unread %></span>
+      <% end %>
+    <% end %>
+  <% end %>
   <% if panel_calendar_readable?(@link) %>
     <%= link_to backoffice_panel_client_calendar_path(@link), class: "btn-primary", id: "client-calendar-link" do %>
       <%= nav_icon(:calendar, classes: "w-[18px] h-[18px]") %>

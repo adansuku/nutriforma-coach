@@ -12,7 +12,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 4. **Nutrición** — `NUTRITION_PLAN`, `MEAL`
 5. **Seguimiento** — `CHECKIN`, `ADJUSTMENT`, `MEASUREMENT`, `SUBSTITUTION`, `COMPLETION`, `NOTICE`, `NOTIFICATION_PREFERENCE`, `NOTIFICATION_DELIVERY`
 6. **Administración** — `ADMIN` (superadmin/staff interno; ver §Administración), `SUPPORT_EVENT` (auditoría del modo soporte, NUTRI-075)
-7. **Plataforma del entrenador** (MVP 4, NUTRI-043/044/045/046/047) — `ORGANIZATION`, `MEMBERSHIP`, `INVITATION`, `COACH_CLIENT`, `COACH_CLIENT_ASSISTANT`, `LIBRARY_FAVORITE` (la biblioteca privada vive en las tablas de catálogo, ver §Biblioteca privada), `BLOCK`, `BLOCK_EXERCISE`, `BLOCK_RECIPE`, `BLOCK_SLOT` (bloques reutilizables)
+7. **Plataforma del entrenador** (MVP 4, NUTRI-043/044/045/046/047) — `ORGANIZATION`, `MEMBERSHIP`, `INVITATION`, `COACH_CLIENT`, `COACH_CLIENT_ASSISTANT`, `CONVERSATION`, `MESSAGE` (NUTRI-060), `LIBRARY_FAVORITE` (la biblioteca privada vive en las tablas de catálogo, ver §Biblioteca privada), `BLOCK`, `BLOCK_EXERCISE`, `BLOCK_RECIPE`, `BLOCK_SLOT` (bloques reutilizables)
 
 ### NOTICE
 Aviso dentro de la app del deportista (NUTRI-029, tabla `notices`). Solo guarda el tipo y un payload; los textos viven en el cliente. Se crea con `Notices::Create`; desde NUTRI-059 el punto de emisión es `Notify`, que respeta las preferencias y envía además el email (y el gancho de push de NUTRI-038).
@@ -71,6 +71,34 @@ Valoración del deportista sobre una sesión de su plan (NUTRI-054, tabla `sessi
 
 Reglas: completar la sesión por cualquier vía pone `skipped` a false; quitarle la `COMPLETION` borra el `rpe` y conserva el comentario; omitirla borra la `COMPLETION` de la sesión (las marcas de ejercicios se quedan). Una sesión omitida no queda protegida cuando el entrenador reemplaza (solo lo completado).
 
+### CONVERSATION
+Conversación 1:1 de un vínculo entrenador ↔ cliente (NUTRI-060, tabla `conversations`). Una por `COACH_CLIENT`; al archivar el vínculo queda como histórico de solo lectura. El «leído» es una marca de tiempo por lado: un mensaje está leído si es anterior a ella.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| coach_client_id | uuid | FK → COACH_CLIENT, not null, único, `on_delete: cascade` |
+| last_message_at | timestamptz | null hasta el primer mensaje |
+| coach_read_at | timestamptz | null; lado entrenador (owner/coach comparten la marca) |
+| client_read_at | timestamptz | null; lado cliente |
+| created_at / updated_at | timestamptz | |
+
+### MESSAGE
+Mensaje de una conversación (NUTRI-060, tabla `messages`, sin `updated_at`: no se edita). Un ancla opcional a una sesión **o** una comida del plan del cliente, validada en `Messages::Send`.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| conversation_id | uuid | FK → CONVERSATION, not null, `on_delete: cascade` |
+| sender_id | uuid | FK → USER, not null, `on_delete: cascade` |
+| body | text | not null; máx. 2000 |
+| image_url | varchar | null; solo `https` (provisional hasta que haya almacenamiento) |
+| session_id | uuid | FK → SESSION, null, `on_delete: nullify` |
+| meal_id | uuid | FK → MEAL, null, `on_delete: nullify` |
+| created_at | timestamptz | not null |
+
+Índice `[conversation_id, created_at]`.
+
 ## Relaciones
 
 - `USER` 1—1 `PROFILE`
@@ -96,6 +124,7 @@ Reglas: completar la sesión por cualquier vía pone `skipped` a false; quitarle
 - `ORGANIZATION` 1—N `INVITATION`
 - `INVITATION` N—0..1 `USER` como `invited_by` (quien invita; nulo si fue el staff en modo soporte, NUTRI-075) y N—0..1 `USER` como `accepted_by` (quien la aceptó)
 - `ORGANIZATION` 1—N `COACH_CLIENT` (NUTRI-044): N—1 `USER` como `coach`, N—0..1 `USER` como `client` (nulo mientras es invitación) y N—0..1 `USER` como `invited_by`. Un `USER` tiene como mucho un `COACH_CLIENT` `active` como cliente
+- `COACH_CLIENT` 1—0..1 `CONVERSATION` (NUTRI-060) 1—N `MESSAGE`, cada uno N—1 `USER` como `sender` y N—0..1 `SESSION` / `MEAL` como ancla
 - `COACH_CLIENT` N—N `USER` como asistentes (a través de `COACH_CLIENT_ASSISTANT`)
 - `ORGANIZATION` 1—N `EXERCISE`, `RECIPE`, `FOOD` (NUTRI-045, opcional: `organization_id` nulo = catálogo global). Cada uno N—0..1 `USER` como `created_by` y apunta opcionalmente a su original con `copied_from_id` (sin FK)
 - `USER` 1—N `LIBRARY_FAVORITE` → `EXERCISE` / `RECIPE` / `FOOD` (polimórfica: `item_type` + `item_id`, sin FK)

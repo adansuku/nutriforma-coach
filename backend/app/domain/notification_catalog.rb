@@ -12,8 +12,8 @@ module NotificationCatalog
     plan_adjusted_injury checkin_pending plan_assigned plan_updated coach_comment message_new
   ].freeze
 
-  # Notices of the coach. `message_new` and `generation_done` have no emitter
-  # yet (no messaging / AI generation feature exists).
+  # Notices of the coach. `message_new` is emitted by Messages::Send (NUTRI-060);
+  # `generation_done` has no emitter yet (no AI generation feature exists).
   COACH_KINDS = %w[
     checkin_received session_completed session_skipped injury_reported client_inactive
     invitation_accepted message_new generation_done

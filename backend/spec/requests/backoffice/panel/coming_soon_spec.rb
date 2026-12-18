@@ -11,7 +11,7 @@ RSpec.describe "Coach panel «Próximamente» pages", type: :request do
     sign_in_coach(coach)
   end
 
-  %w[messages ai].each do |section|
+  %w[ai].each do |section|
     it "renders the #{section} page" do
       get "/admin/panel/#{section}"
 

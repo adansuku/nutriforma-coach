@@ -21,5 +21,9 @@
   <% if calendar_writable? && !item.completed %>
     <%= render "backoffice/panel/client_calendars/item_actions", type: "meal", record: meal, date: date,
           label: recipe.name, position: nil, last: nil %>
+  <% elsif panel_can_comment?(coach_client) %>
+    <div class="calendar-item-actions">
+      <%= render "backoffice/panel/client_calendars/comment_action", type: "meal", record: meal, label: recipe.name %>
+    </div>
   <% end %>
 <% end %>

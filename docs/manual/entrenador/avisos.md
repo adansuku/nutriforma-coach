@@ -17,7 +17,8 @@ no tengas que revisar cada ficha. Los recibes por tres vías, y tú eliges cuál
 | **Lesión comunicada** | Un cliente indica una molestia o lesión. |
 | **Cliente inactivo** | Un cliente activo lleva 5 días sin registrar entrenos ni check-in. |
 | **Invitación aceptada** | Alguien acepta tu invitación y ya es cliente tuyo. |
-| **Mensaje nuevo** y **Generación terminada** | Todavía no se envían: los mensajes y la IA llegan más adelante. |
+| **Mensaje nuevo** | Un cliente te escribe (ver [Mensajes](mensajes.md)). Solo llega uno por conversación hasta que la abres. |
+| **Generación terminada** | Todavía no se envía: la IA llega más adelante. |
 
 Los reciben los entrenadores y los miembros de una organización, solo de los
 clientes que les corresponden.

@@ -81,3 +81,10 @@ describe('coach notice kinds (NUTRI-059)', () => {
     expect(noticeRoute({ ...base, kind: 'coach_comment' })).toBeNull();
   });
 });
+
+describe('message_new notices (NUTRI-060)', () => {
+  it('has its own text and opens the thread', () => {
+    expect(noticeText(make('message_new', { conversation_id: 'c1' })).title).toBe('Mensaje de tu entrenador');
+    expect(noticeRoute(make('message_new'))).toBe('/(app)/messages');
+  });
+});

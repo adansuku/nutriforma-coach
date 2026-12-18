@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_150100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -224,6 +224,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_140000) do
     t.index ["user_id", "plan_id"], name: "index_completions_on_user_id_and_plan_id"
   end
 
+  create_table "conversations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "coach_client_id", null: false
+    t.datetime "last_message_at"
+    t.datetime "coach_read_at"
+    t.datetime "client_read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["coach_client_id"], name: "index_conversations_on_coach_client_id", unique: true
+  end
+
   create_table "exercises", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.string "type"
@@ -365,6 +375,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_140000) do
     t.datetime "updated_at", null: false
     t.index ["organization_id", "user_id"], name: "index_memberships_on_organization_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
+  create_table "messages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "conversation_id", null: false
+    t.uuid "sender_id", null: false
+    t.text "body", null: false
+    t.string "image_url"
+    t.uuid "session_id"
+    t.uuid "meal_id"
+    t.datetime "created_at", null: false
+    t.index ["conversation_id", "created_at"], name: "index_messages_on_conversation_id_and_created_at"
+    t.index ["meal_id"], name: "index_messages_on_meal_id"
+    t.index ["sender_id"], name: "index_messages_on_sender_id"
+    t.index ["session_id"], name: "index_messages_on_session_id"
   end
 
   create_table "notices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -641,6 +665,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_140000) do
   add_foreign_key "coach_clients", "users", column: "coach_id"
   add_foreign_key "coach_clients", "users", column: "invited_by_id"
   add_foreign_key "completions", "users"
+  add_foreign_key "conversations", "coach_clients", on_delete: :cascade
   add_foreign_key "exercises", "organizations"
   add_foreign_key "exercises", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "foods", "organizations"
@@ -658,6 +683,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_140000) do
   add_foreign_key "measurements", "users"
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
+  add_foreign_key "messages", "conversations", on_delete: :cascade
+  add_foreign_key "messages", "meals", on_delete: :nullify
+  add_foreign_key "messages", "sessions", on_delete: :nullify
+  add_foreign_key "messages", "users", column: "sender_id", on_delete: :cascade
   add_foreign_key "notices", "users", on_delete: :cascade
   add_foreign_key "notification_deliveries", "users", on_delete: :cascade
   add_foreign_key "notification_preferences", "users", on_delete: :cascade

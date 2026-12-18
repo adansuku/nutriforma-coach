@@ -4,6 +4,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import * as checkinsApi from '@/api/checkins';
 import { ApiError } from '@/api/client';
+import * as messagesApi from '@/api/messages';
 import * as noticesApi from '@/api/notices';
 import * as plansApi from '@/api/plans';
 import { useAuth } from '@/auth/context';
@@ -30,6 +31,7 @@ import {
   workoutMeta,
 } from '@/features/hoy/hoy';
 import { isCoachManaged } from '@/features/coach/invitation';
+import { MessagesButton } from '@/features/messages/messages-button';
 import { NoticeBell } from '@/features/notices/notice-bell';
 import { CoachTag } from '@/features/plan/coach-tag';
 import { isDone, isSkipped } from '@/features/plan/completion';
@@ -82,6 +84,8 @@ export default function Hoy() {
   const [nutrition, setNutrition] = useState<plansApi.NutritionPlan | null>(null);
   const [lastCheckin, setLastCheckin] = useState<checkinsApi.Checkin | null>(null);
   const [unreadNotices, setUnreadNotices] = useState(0);
+  // null = no coach link (the messages entry point is hidden).
+  const [unreadMessages, setUnreadMessages] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -98,20 +102,24 @@ export default function Hoy() {
   // refused the training plan (422, NUTRI-108).
   const [trainingRefusal, setTrainingRefusal] = useState<string | null>(null);
 
+  const hasCoach = Boolean(user?.coach);
   const load = useCallback(async () => {
-    const [trainingPlan, nutritionPlan, checkins, notices] = await Promise.all([
+    const [trainingPlan, nutritionPlan, checkins, notices, conversation] = await Promise.all([
       plansApi.latestTrainingPlan().catch(() => null),
       plansApi.latestNutritionPlan().catch(() => null),
       checkinsApi.listCheckins().catch(() => []),
       // The count refreshes on every focus; a failure just keeps the last one.
       noticesApi.listNotices().catch(() => null),
+      // 404 without a coach link: no entry point.
+      hasCoach ? messagesApi.getConversation().catch(() => null) : null,
     ]);
     if (notices) setUnreadNotices(notices.unread_count);
+    if (conversation) setUnreadMessages(conversation.unread_count);
     setTraining(trainingPlan);
     setNutrition(nutritionPlan);
     setLastCheckin(checkins[0] ?? null);
     setLoading(false);
-  }, []);
+  }, [hasCoach]);
 
   // Refetch whenever the screen regains focus: a substitution in the detail
   // must be reflected here without remounting. Every setState runs after an
@@ -182,6 +190,9 @@ export default function Hoy() {
           </Text>
           <Text style={[styles.date, { color: c.inkMuted }]}>{longDate(today)}</Text>
         </View>
+        {hasCoach ? (
+          <MessagesButton unreadCount={unreadMessages ?? 0} onPress={() => router.push('/(app)/messages')} />
+        ) : null}
         <NoticeBell unreadCount={unreadNotices} onPress={() => router.push('/(app)/notices')} />
       </View>
 

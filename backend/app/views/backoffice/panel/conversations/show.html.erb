@@ -1,0 +1,72 @@
+<% scope = "backoffice.panel.messages" %>
+<% name = panel_client_name(link) %>
+<% content_for :title, t("#{scope}.thread_page_title", name: name) %>
+
+<%= link_to backoffice_panel_messages_path, class: "panel-back inline-flex items-center gap-1.5 text-[13.5px] font-semibold mb-4",
+      style: "color: var(--color-ink-muted)" do %>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+  <%= t("#{scope}.back") %>
+<% end %>
+
+<%= render "backoffice/shared/flash" %>
+
+<header class="flex flex-wrap items-center gap-4 mb-6">
+  <%= render "backoffice/panel/shared/avatar", name: name, size: 48 %>
+  <div class="min-w-0 flex-1">
+    <h1 class="text-[26px] md:text-[32px] leading-tight font-extrabold tracking-tight break-words"><%= name %></h1>
+    <%= link_to t("#{scope}.client_file"), backoffice_panel_client_path(link), class: "panel-link text-[13.5px] font-semibold" %>
+  </div>
+</header>
+
+<section class="panel-card panel-reveal max-w-[860px] flex flex-col gap-4" aria-label="<%= t("#{scope}.thread_label", name: name) %>"
+         data-controller="message-poll" data-message-poll-url-value="<%= backoffice_panel_client_conversation_path(link, fragment: 1) %>"
+         data-message-poll-interval-value="<%= Conversation::POLL_INTERVAL_SECONDS * 1000 %>">
+  <% if link.archived? %>
+    <p role="status" class="px-4 py-3 rounded-2xl text-[13.5px] font-semibold" style="background: var(--color-surface); color: var(--color-ink-muted)"><%= t("#{scope}.archived_notice") %></p>
+  <% end %>
+
+  <div id="message-thread" class="message-thread" role="log" aria-live="polite" aria-relevant="additions" tabindex="0"
+       aria-label="<%= t("#{scope}.thread_label", name: name) %>" data-message-poll-target="list">
+    <%= render "backoffice/panel/conversations/thread" %>
+  </div>
+
+  <% if can_write %>
+    <%= form_with url: backoffice_panel_client_conversation_path(link), method: :post, id: "message-form",
+          class: "flex flex-col gap-3 pt-4 border-t", style: "border-color: var(--color-border)",
+          data: { message_poll_target: "form", action: "keydown->message-poll#submitOnShortcut" } do %>
+      <% if @error %>
+        <div id="message-error" role="alert" class="px-4 py-3 rounded-2xl text-[14px] font-semibold"
+             style="background: var(--color-draft-bg); color: var(--color-draft-text)"><%= @error %></div>
+      <% end %>
+      <% if @draft_anchor %>
+        <% anchor = panel_message_anchor(@draft_anchor) %>
+        <% if anchor %>
+          <div id="message-anchor" class="flex items-center gap-2">
+            <span class="message-anchor min-w-0"><span class="truncate"><%= t("#{scope}.commenting", label: panel_anchor_label(anchor)) %></span></span>
+            <%= link_to t("#{scope}.remove_anchor"), backoffice_panel_client_conversation_path(link), class: "panel-link text-[13px] font-semibold shrink-0" %>
+            <%= hidden_field_tag :session_id, anchor[:id], id: nil if anchor[:type] == "session" %>
+            <%= hidden_field_tag :meal_id, anchor[:id], id: nil if anchor[:type] == "meal" %>
+          </div>
+        <% end %>
+      <% end %>
+      <label for="message-body" class="block-label"><%= t("#{scope}.body_label") %></label>
+      <%= text_area_tag :body, params[:body].is_a?(String) ? params[:body] : nil, id: "message-body", rows: 3, required: true,
+            maxlength: Message::BODY_MAX_LENGTH, class: "block-input resize-y", placeholder: t("#{scope}.body_placeholder"),
+            "aria-describedby": "message-hint", data: { message_poll_target: "body" } %>
+      <details class="text-[13px]" <%= "open" if params[:image_url].is_a?(String) && params[:image_url].present? %>>
+        <summary class="cursor-pointer font-semibold panel-link inline-block"><%= t("#{scope}.attach_image") %></summary>
+        <label for="message-image" class="block-label block mt-2"><%= t("#{scope}.image_label") %></label>
+        <%= url_field_tag :image_url, params[:image_url].is_a?(String) ? params[:image_url] : nil, id: "message-image",
+              maxlength: Message::IMAGE_URL_MAX_LENGTH, class: "block-input mt-1", placeholder: "https://" %>
+      </details>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p id="message-hint" class="text-[12.5px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.shortcut_hint") %></p>
+        <button type="submit" class="btn-primary"><%= t("#{scope}.send") %></button>
+      </div>
+    <% end %>
+  <% elsif support_mode? %>
+    <p id="message-readonly" class="text-[13.5px] pt-3 border-t" style="border-color: var(--color-border); color: var(--color-ink-muted)"><%= t("#{scope}.support_readonly") %></p>
+  <% elsif link.active? %>
+    <p id="message-readonly" class="text-[13.5px] pt-3 border-t" style="border-color: var(--color-border); color: var(--color-ink-muted)"><%= t("#{scope}.readonly") %></p>
+  <% end %>
+</section>

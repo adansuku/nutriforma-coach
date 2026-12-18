@@ -99,7 +99,8 @@ Si el cliente aún no ha rellenado su perfil, la ficha lo dice: «Aún no ha
 completado su perfil.».
 
 Con un cliente activo, el botón **Calendario** abre su calendario para planificar
-su entreno y su dieta con tus bloques. Ver [Calendario](calendario.md).
+su entreno y su dieta con tus bloques. Ver [Calendario](calendario.md). El botón **Mensajes** abre tu
+conversación con el cliente (ver [Mensajes](mensajes.md)).
 
 Para volver a la lista, pulsa **Volver a clientes**.
 

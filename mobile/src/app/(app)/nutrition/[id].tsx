@@ -41,7 +41,7 @@ type MacroField = 'protein' | 'carbs' | 'fat';
 
 export default function NutritionDetail() {
   const c = useColors();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, day: dayParam } = useLocalSearchParams<{ id: string; day?: string }>();
 
   const [plan, setPlan] = useState<plansApi.NutritionPlan | null | undefined>(undefined);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -67,9 +67,11 @@ export default function NutritionDetail() {
   // new meal schedule or a day change (midnight) shows up without remounting.
   useFocusEffect(
     useCallback(() => {
-      setPickedDay(null);
+      // A message anchored to a meal opens its plan day (NUTRI-060).
+      const requested = Number(dayParam);
+      setPickedDay(Number.isInteger(requested) && requested >= 1 && requested <= 7 ? requested : null);
       load();
-    }, [load]),
+    }, [load, dayParam]),
   );
 
   const day = pickedDay ?? defaultDay(plan ?? null);

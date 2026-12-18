@@ -133,6 +133,8 @@ de 1 a 10) y un icono de bocadillo si ha escrito un comentario.
 
 ![Semana con sesiones hechas y omitidas](../img/entrenador-calendario-comentarios-desktop.png)
 
+Para contestarle, pulsa **Comentar** en la tarjeta: se abre la conversación con esa sesión enlazada (ver [Mensajes](mensajes.md)).
+
 Para leerlo entero, edita la sesión (en las ya hechas, **Ver comentarios**). Arriba
 aparece **Lo que cuenta el cliente**.
 
