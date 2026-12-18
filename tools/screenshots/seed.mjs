@@ -365,6 +365,12 @@ const OWN_EXERCISE = {
   equipment: 'gym',
   level: 'intermediate',
   metrics: ['sets', 'reps', 'rpe'],
+  instructions: [
+    'Sube al cajón y apoya todo el pie.',
+    'Saca una pierna al frente y baja despacio, en unos 3 segundos.',
+    'Toca el suelo con el talón, sin dejarte caer.',
+    'Vuelve arriba y repite. Después, cambia de pierna.',
+  ].join('\n'),
   status: 'published',
 };
 
@@ -450,6 +456,10 @@ async function ensureCoachBlocks(token, orgId) {
   if (!own) {
     console.log(`  creating the own exercise «${OWN_EXERCISE.name}»`);
     own = expectOk(await api('POST', libraryPath, { token, body: { item: OWN_EXERCISE } }), 'create own exercise');
+  } else if (own.instructions !== OWN_EXERCISE.instructions) {
+    // Accounts seeded before NUTRI-026 have the exercise without its steps.
+    const body = { item: { instructions: OWN_EXERCISE.instructions } };
+    own = expectOk(await api('PATCH', `${libraryPath}/${own.id}`, { token, body }), 'add exercise instructions');
   }
   for (const name of FAVORITE_EXERCISES) {
     const exercise = byName(name);

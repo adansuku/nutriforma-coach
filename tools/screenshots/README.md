@@ -77,7 +77,8 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      `POST /v1/organizations/:id/library/exercises` y `…/blocks`. Busca cada
      cosa por nombre antes de crearla, así que no se duplica ni cambia de id:
      un ejercicio propio, «Bajada excéntrica a cajón» (sin foto: la lista
-     enseña sus iniciales; su nombre va el primero de la lista); tres
+     enseña sus iniciales; su nombre va el primero de la lista; con sus pasos,
+     que enseña `cliente-ejercicio`, NUTRI-026); tres
      favoritos del catálogo; las sesiones de trail «Fuerza A», «Carrera
      suave», «Movilidad» (en borrador, para que se vea la etiqueta) y «Tirada
      larga»; la semana «Semana base» con las cuatro (lunes, martes, jueves y

@@ -58,6 +58,8 @@ Los alimentos son los ingredientes de las recetas, con sus macros por 100 g.
      cualquiera.
    - **Nivel**, **Material** y **Grupo muscular / patrón**: elige cada uno en su
      desplegable (por ejemplo, **Pierna** o **Cuerpo completo**).
+   - **Instrucciones**: cómo se hace, un paso por línea. La app los numera en el
+     detalle del ejercicio.
    - **Métricas de prescripción**: marca cómo se pauta el ejercicio. Por ejemplo,
      en boxeo **Asaltos / rondas**, **Trabajo (s)** y **Descanso (s)**; en fuerza
      **Series**, **Repeticiones** y **Peso (kg)**. Puedes no marcar ninguna.
