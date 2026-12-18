@@ -135,6 +135,11 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-107 | App: la sesión de carrera no dice qué hay que hacer | backend+mobile | 🟠 media | ✅ hecho (PR #61) · [done/](done/NUTRI-107-app-sesion-carrera-sin-contenido.md) |
 | NUTRI-109 | Las carreras ignoran la fatiga, la descarga y las lesiones del check-in | backend | 🟠 media | 📋 pendiente |
 | NUTRI-108 | App: el deportista elige cualquier deporte configurado | backend+mobile | 🔴 alta | ✅ hecho (PR #54) · [done/](done/NUTRI-108-app-elegir-cualquier-deporte.md) |
+| **6 · Diseño y usabilidad de la app (2026-12-18)** | | | | |
+| NUTRI-110 | App: auditoría de diseño y usabilidad con capturas | mobile + docs | 🔴 alta | 📋 pendiente |
+| NUTRI-111 | App: navegación y estructura de pantallas | mobile | 🔴 alta | 📋 pendiente |
+| NUTRI-112 | App: coherencia visual y estados de todas las pantallas | mobile | 🔴 alta | 📋 pendiente |
+| NUTRI-113 | App: microanimaciones, accesibilidad y feedback | mobile | 🟠 media | 📋 pendiente |
 
 > **Renumeración 2026-10-25:** los pendientes se renumeraron para que el ID
 > siga el orden de ejecución (nuevo UX primero). Los hechos conservan su ID.
