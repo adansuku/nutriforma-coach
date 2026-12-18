@@ -22,5 +22,5 @@ Two independent tracks over the routes fixed in `proposal.md`: public auth pages
 - [x] 3. Consent in the web sign-up and the member invitation, specs
 - [x] 4. «Mi cuenta»: name, email, password, consent date, export, menu link, specs
 - [x] 5. Rename the organization in Ajustes, specs
-- [ ] 6. Test audit against the success criteria and full gates
-- [ ] 7. Coach and staff manual with screenshots
+- [x] 6. Test audit against the success criteria and full gates
+- [x] 7. Coach and staff manual with screenshots
