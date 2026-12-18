@@ -16,6 +16,6 @@ Users (JWT, app) had no way to recover a password (NUTRI-033). Open questions: w
 - **Resend's HTTP API**: another dependency; its SMTP relay does the same job.
 
 ## Trade-offs
-- The token travels in the query string. nginx skips it and strips it from `Referer`, but kamal-proxy logs it: single use and 6 h limit the risk. Moving it to the URL fragment is the possible improvement.
+- The token travels in the query string. nginx does not log it and strips it from `Referer`, but kamal-proxy logs it: single use and 6 h limit the risk. Moving it to the URL fragment is the possible improvement.
 - The user's row stays locked during the SMTP call.
 - `APP_WEB_URL` must be right in production or the links break.
