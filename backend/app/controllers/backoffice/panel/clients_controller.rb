@@ -46,7 +46,7 @@ module Backoffice
         link = invite_client(attrs)
         audit_resource(link)
         redirect_to backoffice_panel_client_path(link), status: :see_other,
-                                                         notice: t("backoffice.panel.clients.invite.created")
+                                                         notice: t("backoffice.panel.clients.invite.created", count: helpers.panel_invite_link_count)
       rescue ActiveRecord::RecordInvalid => e
         @errors = e.record.errors.full_messages
         load_invite_coaches

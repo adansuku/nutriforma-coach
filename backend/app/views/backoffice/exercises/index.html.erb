@@ -2,14 +2,14 @@
 
 <%= render "backoffice/shared/flash" %>
 
-<header class="flex items-center justify-between gap-4 mb-8">
+<header class="flex flex-wrap items-center justify-between gap-4 mb-8">
   <div>
     <h1 class="text-[40px] font-extrabold tracking-tight"><%= t("backoffice.exercises.heading") %></h1>
     <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-muted)">
       <%= t("backoffice.exercises.subtitle") %>
     </p>
   </div>
-  <%= link_to new_backoffice_exercise_path, class: "btn-primary" do %>
+  <%= link_to new_backoffice_exercise_path, class: "btn-primary shrink-0 whitespace-nowrap" do %>
     <span class="text-[19px] leading-none">＋</span> <%= t("backoffice.exercises.new") %>
   <% end %>
 </header>

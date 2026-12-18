@@ -6,6 +6,8 @@ module Backoffice
     # (NUTRI-073). Every label comes from i18n: closed vocabularies stored as
     # keys are looked up, never shown raw (unknown values are shown as typed).
     module ClientsHelper
+      include Backoffice::FormatHelper
+
       CLIENT_STATUSES = %w[active invited archived].freeze
 
       # The «Invitar cliente» actions (Pundit's `policy` would pick
@@ -28,9 +30,7 @@ module Backoffice
 
       # "17 de diciembre de 2026", never 17/12.
       def panel_date(value)
-        return t("backoffice.shared.none") if value.nil?
-
-        l(value.is_a?(Date) ? value : value.in_time_zone.to_date, format: :long)
+        backoffice_date(value)
       end
 
       def panel_status_key(link)
@@ -99,17 +99,29 @@ module Backoffice
 
       # Kilos with a comma in Spanish: 78,4.
       def panel_kg(value)
-        number_with_precision(value, precision: 1, strip_insignificant_zeros: true)
+        backoffice_kg(value)
       end
 
       # Full web join link of an invitation (the athlete app's /join/<code>),
       # or nil while the app's web origin is not configured (APP_WEB_URL): a
       # bare path would not open from a chat message.
       def panel_web_join_url(link)
-        origin = ENV.fetch("APP_WEB_URL", "").strip.chomp("/")
+        origin = panel_app_web_origin
         return if origin.empty?
 
         "#{origin}/join/#{link.code}"
+      end
+
+      # How many links an invitation is shared with (the app link, plus the web
+      # one when configured), to pluralize the copy around them.
+      def panel_invite_link_count
+        panel_app_web_origin.empty? ? 1 : 2
+      end
+
+      # The athlete app's web origin (APP_WEB_URL) without a trailing slash,
+      # or "" when not configured. One reading for every invite helper.
+      def panel_app_web_origin
+        ENV.fetch("APP_WEB_URL", "").strip.chomp("/")
       end
 
       # Points of an inline SVG sparkline for a [{ date:, value: }] series,

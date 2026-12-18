@@ -148,7 +148,7 @@ RSpec.describe "Coach panel clients", type: :request do
 
       follow_redirect!
       expect(response.body).to include(link.code, "nutriforma://join/#{link.code}",
-                                       I18n.t("backoffice.panel.clients.invite.created"),
+                                       I18n.t("backoffice.panel.clients.invite.created", count: 1),
                                        I18n.t("backoffice.panel.common.invite.for_email", email: "nueva@club.test"))
       # No APP_WEB_URL configured: code and app link only, never a bare path.
       expect(page.css("[data-controller=clipboard]").size).to eq(2)
@@ -331,7 +331,35 @@ RSpec.describe "Coach panel clients", type: :request do
       expect(response.body).to include(I18n.t("backoffice.panel.clients.show.pending_title"), link.code,
                                        link.invite_url, I18n.t("backoffice.panel.clients.show.revoke"))
       expect(page.at_css("form[action='/admin/panel/clients/#{link.id}/archive']")["data-turbo-confirm"])
-        .to eq(I18n.t("backoffice.panel.clients.show.revoke_confirm"))
+        .to eq(I18n.t("backoffice.panel.clients.show.revoke_confirm", count: 1))
+    end
+
+    # NUTRI-104: the copy only says «uno de los enlaces» when there are two.
+    { "" => 1, "https://app.nutriforma.test" => 2 }.each do |web_url, count|
+      it "words the pending invitation for #{count} link(s)" do
+        allow(ENV).to receive(:fetch).and_call_original
+        allow(ENV).to receive(:fetch).with("APP_WEB_URL", "").and_return(web_url)
+        link = create(:coach_client, organization: organization, coach: coach)
+        sign_in_coach(coach)
+
+        get "/admin/panel/clients/#{link.id}"
+
+        expect(page.text).to include(I18n.t("backoffice.panel.clients.show.pending_body", count: count))
+        expect(page.text.include?("uno de los enlaces")).to eq(count == 2)
+        expect(page.at_css("form[action='/admin/panel/clients/#{link.id}/archive']")["data-turbo-confirm"])
+          .to eq(I18n.t("backoffice.panel.clients.show.revoke_confirm", count: count))
+      end
+
+      it "words the just-created notice for #{count} link(s)" do
+        allow(ENV).to receive(:fetch).and_call_original
+        allow(ENV).to receive(:fetch).with("APP_WEB_URL", "").and_return(web_url)
+        sign_in_coach(coach)
+
+        post "/admin/panel/clients", params: { client: { email: "nueva@club.test" } }
+        follow_redirect!
+
+        expect(page.text).to include(I18n.t("backoffice.panel.clients.invite.created", count: count))
+      end
     end
 
     it "calls out an expired invitation" do

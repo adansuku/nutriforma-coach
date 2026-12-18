@@ -72,6 +72,7 @@
   { "name": "staff-inicio", "app": "staff", "path": "/admin", "waitFor": "Hola", "viewports": ["desktop"], "description": "Inicio del panel" },
   { "name": "staff-usuarios", "app": "staff", "path": "/admin/users", "waitFor": "Usuarios", "viewports": ["desktop"], "description": "Listado de usuarios" },
   { "name": "staff-usuario", "app": "staff", "path": "/admin/users/{athleteUserId}", "waitFor": "Laura", "viewports": ["desktop"], "description": "Ficha de un usuario y su suscripción" },
+  { "name": "staff-usuario-cliente", "app": "staff", "path": "/admin/users/{coachedClientUserId}", "waitFor": "Estudio Vidal Trail", "viewports": ["desktop"], "description": "Ficha de un cliente con entrenador: la tarjeta «Entrenador» con organización, entrenador, estado y fecha" },
   { "name": "staff-usuario-entrenador", "app": "staff", "path": "/admin/users/{coachUserId}", "waitFor": "Estudio Vidal Trail", "viewports": ["desktop"], "fullPage": true, "description": "Ficha de un entrenador: tipo de cuenta y sus organizaciones" },
   { "name": "staff-organizaciones", "app": "staff", "path": "/admin/organizations", "waitFor": "Estudio Vidal Trail", "viewports": ["desktop"], "description": "Listado de organizaciones de entrenadores" },
   { "name": "staff-organizacion", "app": "staff", "path": "/admin/organizations/{organizationId}", "waitFor": "Invitaciones pendientes", "viewports": ["desktop"], "description": "Ficha de una organización: «Abrir panel», miembros y roles, invitaciones pendientes" },

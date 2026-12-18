@@ -77,7 +77,7 @@ del entrenador: él sigue trabajando como siempre, aunque tú estés dentro.
 
 En la ficha de cada organización, abajo, está **Actividad del staff**: los
 **20 últimos movimientos** del staff en su panel, del más reciente al más
-antiguo. Cada línea dice cuándo, qué, quién (el email del staff) y sobre qué:
+antiguo. Cada línea dice cuándo (fecha y hora), qué, quién (el email del staff) y sobre qué:
 
 | Etiqueta | Qué pasó |
 |---|---|

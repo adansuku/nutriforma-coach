@@ -16,7 +16,27 @@ RSpec.describe "Backoffice organizations", type: :request do
   context "when signed in as staff" do
     before { sign_in create(:admin, role: "operator"), scope: :admin }
 
+    it "writes the invitation expiry as a long Spanish date (NUTRI-104)" do
+      create(:invitation, organization: organization, expires_at: Time.zone.local(2026, 12, 24, 0, 5))
+
+      get "/admin/organizations/#{organization.id}"
+
+      expect(response.body).to include("24 de diciembre de 2026")
+      expect(response.body).not_to include("24 de dic 00:05")
+    end
+
     describe "GET /admin/organizations" do
+      # NUTRI-104: the visually hidden column header is absolutely positioned;
+      # unless the scroll box is its containing block it widens the page at 375 px.
+      it "keeps the hidden column header inside the table's scroll box" do
+        create(:organization)
+
+        get "/admin/organizations"
+
+        scroll_box = Nokogiri::HTML(response.body).at_css("table").parent
+        expect(scroll_box["class"].split).to include("overflow-x-auto", "relative")
+      end
+
       it "lists organizations with member count and owner email" do
         create(:organization, name: "Estudio Sur")
 

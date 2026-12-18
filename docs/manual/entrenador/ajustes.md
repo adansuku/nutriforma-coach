@@ -52,6 +52,9 @@ era entrenador, sus clientes siguen vinculados a él.
 5. Aparece el **Enlace de invitación**. Pulsa **Copiar** y envíaselo a esa
    persona (por WhatsApp, email…). Nutriforma todavía no envía emails.
 
+Si la invitación no se puede crear (por ejemplo, esa persona ya es miembro), la
+página te lleva al motivo, escrito encima del botón **Crear invitación**.
+
 La invitación queda en **Invitaciones pendientes**, con su rol, la fecha en que
 caduca (a los 7 días) y su enlace: puedes volver a copiarlo cuando quieras.
 
