@@ -779,12 +779,6 @@ es:
           removed: "%{name} ya no forma parte del equipo."
           invited: "Invitación creada para %{email}."
           revoked: "Invitación de %{email} revocada."
-      coming_soon:
-        page_title: "%{section} · Nutriforma"
-        note: "Estamos preparándolo: aparecerá aquí en cuanto esté listo."
-        back: "Volver al inicio"
-        sections:
-          ai: "Un asistente que te propone sesiones, recetas e imágenes con el estilo de tu marca, siempre con tu revisión."
       forbidden:
         page_title: "Sin permiso · Nutriforma"
         title: "No tienes permiso para esto"
@@ -1091,12 +1085,6 @@ es:
         role: "Rol"
         expires_at: "Caduca"
         invited_by: "Invitado por"
-    ai_review:
-      title: "Revisar IA · Nutriforma"
-      heading: "Revisar contenido IA"
-      subtitle: "Recetas y ejercicios generados por IA, pendientes de tu aprobación antes de publicarse"
-      empty_title: "Nada pendiente de revisar"
-      empty_body: "Cuando la IA genere recetas o ejercicios (MVP 3), aparecerán aquí como borradores para que los apruebes."
     search:
       title: "Buscar"
       subtitle_empty: "Escribe para buscar en todo el panel."

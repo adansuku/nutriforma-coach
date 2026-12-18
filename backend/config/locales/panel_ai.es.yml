@@ -1,0 +1,120 @@
+# AI generation screens (NUTRI-055): the shared brief form and generation
+# cards (backoffice.ai), the coach panel's «IA» page (backoffice.panel.ai)
+# and the staff AI review page (backoffice.ai_review). Comments in English.
+es:
+  backoffice:
+    ai:
+      badge: "IA"
+      badge_title: "Generado con IA"
+      usage:
+        label: "Uso de IA"
+        limited: "%{used} de %{limit} tokens este mes"
+        unlimited: "%{used} tokens este mes"
+      form:
+        error_title: "Revisa el encargo:"
+        kind: "Qué quieres generar"
+        count: "Cantidad"
+        count_hint: "Entre %{min} y %{max}"
+        exercise_fields: "Detalles de los ejercicios"
+        recipe_fields: "Detalles de las recetas"
+        sport: "Deporte"
+        required: "(obligatorio)"
+        choose: "Elige uno"
+        any: "Cualquiera"
+        level: "Nivel"
+        equipment: "Material"
+        meal_type: "Comida"
+        diet: "Dieta"
+        excluded_allergens: "Sin estos alérgenos"
+        goal: "Objetivo"
+        goal_placeholder: "Ej.: fuerza de tren inferior, recuperación tras tirada larga…"
+        notes: "Notas para la IA"
+        notes_placeholder: "Lo que deba tener en cuenta: estilo, ingredientes de temporada, tiempo disponible…"
+        submit: "Generar"
+        submitting: "Enviando…"
+        drafts_hint: "Se guardan como borradores: nada llega a tus clientes hasta que lo revises y publiques."
+      card:
+        title:
+          exercise:
+            one: "1 ejercicio"
+            other: "%{count} ejercicios"
+          recipe:
+            one: "1 receta"
+            other: "%{count} recetas"
+        ago: "hace %{time}"
+        by: "por %{name}"
+        by_staff: "el equipo de Nutriforma"
+        brief: "Encargo"
+        running_hint: "Puedes seguir trabajando: te avisaremos cuando termine."
+        drafts:
+          one: "1 borrador"
+          other: "%{count} borradores"
+        review_hint: "Ábrelos para revisarlos, editarlos y publicarlos."
+        no_drafts: "Los borradores de esta generación ya no están en la biblioteca."
+        rejected:
+          one: "1 propuesta descartada por la validación"
+          other: "%{count} propuestas descartadas por la validación"
+        unnamed: "Propuesta %{number}"
+        without: "Sin %{allergen}"
+    panel:
+      ai:
+        page_title: "Generar con IA · Nutriforma"
+        title: "Generar con IA"
+        subtitle: "Pide a la IA borradores de ejercicios o recetas para tu biblioteca. Tú los revisas y decides qué se publica."
+        form_title: "Nuevo encargo"
+        library_button: "Generar con IA"
+        history:
+          title: "Últimas generaciones"
+          subtitle: "Las %{count} más recientes de tu organización."
+          empty_title: "Aún no has generado nada"
+          empty_body: "Elige qué necesitas y pulsa «Generar»: los borradores aparecerán aquí en unos segundos."
+        show:
+          page_title: "%{title} · IA · Nutriforma"
+          back: "Volver a IA"
+        flash:
+          started:
+            exercise:
+              one: "Generando 1 ejercicio. Te avisaremos cuando esté listo."
+              other: "Generando %{count} ejercicios. Te avisaremos cuando estén listos."
+            recipe:
+              one: "Generando 1 receta. Te avisaremos cuando esté lista."
+              other: "Generando %{count} recetas. Te avisaremos cuando estén listas."
+    ai_review:
+      title: "Revisar IA · Nutriforma"
+      heading: "Contenido IA"
+      subtitle: "Genera ejercicios y recetas globales con IA y revisa los borradores antes de que lleguen al catálogo."
+      empty_title: "Nada pendiente de revisar"
+      empty_body: "Los ejercicios y recetas globales que genere la IA aparecerán aquí como borradores para que los publiques o los descartes."
+      generate:
+        title: "Generar contenido global"
+        subtitle: "Para el catálogo de todas las organizaciones. Sin límite mensual."
+      history:
+        title: "Últimas %{count} generaciones globales"
+        empty: "Todavía no se ha generado contenido global."
+      queue:
+        title: "Pendiente de revisar"
+        kinds:
+          recipes: "Receta"
+          exercises: "Ejercicio"
+        publish: "Publicar"
+        publish_named: "Publicar %{name}"
+        edit: "Editar"
+        edit_named: "Editar %{name}"
+        discard: "Descartar"
+        discard_named: "Descartar %{name}"
+        discard_confirm: "¿Descartar «%{name}»? El borrador se eliminará."
+      generation:
+        page_title: "%{title} · Revisar IA · Nutriforma"
+        back: "Volver a Revisar IA"
+      flash:
+        started:
+          exercise:
+            one: "Generando 1 ejercicio global."
+            other: "Generando %{count} ejercicios globales."
+          recipe:
+            one: "Generando 1 receta global."
+            other: "Generando %{count} recetas globales."
+        published: "«%{name}» publicado en el catálogo."
+        publish_failed: "No se ha podido publicar «%{name}»: %{errors}"
+        discarded: "«%{name}» descartado."
+        in_use: "«%{name}» ya se usa en algún plan: no se puede descartar."

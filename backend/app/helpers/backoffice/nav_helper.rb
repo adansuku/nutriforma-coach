@@ -33,7 +33,6 @@ module Backoffice
       open_panel: '<path d="M7 17L17 7M9 7h8v8"/>'
     }.freeze
 
-    COMING_SOON_SECTIONS = %w[ai].freeze
     # «Calendario» stays active on the client chooser and on every page of a
     # client's calendar (NUTRI-053).
     CALENDAR_CONTROLLER = /\A(client_)?calendar/
@@ -84,7 +83,8 @@ module Backoffice
                  LIBRARY_CONTROLLERS.include?(controller_name)),
         nav_item(:blocks, backoffice_panel_blocks_path, t("backoffice.panel.nav.blocks"), controller_name == "blocks"),
         messages_nav_item,
-        coming_soon_item("ai"),
+        nav_item(:ai, backoffice_panel_ai_generations_path, t("backoffice.panel.nav.ai"),
+                 controller_name == "ai_generations"),
         nav_item(:settings, backoffice_panel_settings_path, t("backoffice.panel.nav.settings"),
                  controller_name == "settings")
       ]
@@ -134,11 +134,6 @@ module Backoffice
     def pending_checkin_reviews_count
       @pending_checkin_reviews_count ||=
         CheckinInboxQuery.new(coach_links: policy_scope(current_organization.coach_clients)).pending_count
-    end
-
-    def coming_soon_item(section)
-      nav_item(section.to_sym, backoffice_panel_coming_soon_path(section), t("backoffice.panel.nav.#{section}"),
-               controller_name == "coming_soon" && params[:section] == section, coming_soon: true)
     end
 
     def nav_item(key, path, label, active, badge: 0, coming_soon: false, badge_label: nil)

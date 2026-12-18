@@ -31,6 +31,7 @@
         <% unless recipe.published? %>
           <span class="library-tag" style="background: var(--color-draft-chip); color: var(--color-draft-text)"><%= t("backoffice.shared.status.draft") %></span>
         <% end %>
+        <% if recipe.ai_generated? %><%= ai_badge %><% end %>
         <% diet_tags.each do |tag| %>
           <span class="library-tag library-tag-diet"><%= recipe_tag_label(tag) %></span>
         <% end %>

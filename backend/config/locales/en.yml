@@ -649,12 +649,6 @@ en:
           removed: "%{name} is no longer on the team."
           invited: "Invitation created for %{email}."
           revoked: "Invitation for %{email} revoked."
-      coming_soon:
-        page_title: "%{section} · Nutriforma"
-        note: "We're working on it: it will show up here as soon as it's ready."
-        back: "Back to home"
-        sections:
-          ai: "An assistant that suggests sessions, recipes and images in your brand's style, always with your review."
       forbidden:
         page_title: "Not allowed · Nutriforma"
         title: "You're not allowed to do this"

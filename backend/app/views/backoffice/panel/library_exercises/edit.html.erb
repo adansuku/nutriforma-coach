@@ -20,6 +20,7 @@
         <% else %>
           <span class="library-tag" style="background: var(--color-draft-chip); color: var(--color-draft-text)"><%= t("backoffice.shared.status.draft") %></span>
         <% end %>
+        <% if @exercise.ai_generated? %><%= ai_badge %><% end %>
       </p>
     </div>
   </div>

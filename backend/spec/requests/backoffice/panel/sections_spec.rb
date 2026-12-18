@@ -2,8 +2,10 @@
 
 require "rails_helper"
 
-# Coach nav sections not built yet (NUTRI-073): a «Próximamente» page each.
-RSpec.describe "Coach panel «Próximamente» pages", type: :request do
+# Coach nav sections that started as «Próximamente» pages (NUTRI-073) and
+# are built now: none of them shows that page any more, and an unknown
+# section is 404.
+RSpec.describe "Coach panel sections", type: :request do
   let(:coach) { create(:user, :coach) }
 
   before do
@@ -11,18 +13,15 @@ RSpec.describe "Coach panel «Próximamente» pages", type: :request do
     sign_in_coach(coach)
   end
 
-  %w[ai].each do |section|
-    it "renders the #{section} page" do
-      get "/admin/panel/#{section}"
+  # Built in NUTRI-055: /ai is the AI generation page.
+  it "serves /ai as the AI generation page" do
+    get "/admin/panel/ai"
 
-      expect(response).to have_http_status(:ok)
-      title = I18n.t("backoffice.panel.nav.#{section}")
-      expect(response.body).to include("<h1", title, I18n.t("backoffice.panel.coming_soon.sections.#{section}"))
-      expect(response.body).to include(I18n.t("backoffice.panel.nav.coming_soon_tag"))
-      expect(response.body).not_to include("NUTRI-")
-      current = Nokogiri::HTML(response.body).css("a[aria-current='page']").map { |a| a["href"] }.uniq
-      expect(current).to eq([ "/admin/panel/#{section}" ])
-    end
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("<h1", I18n.t("backoffice.panel.ai.title"))
+    expect(response.body).not_to include(I18n.t("backoffice.panel.nav.coming_soon_tag"))
+    current = Nokogiri::HTML(response.body).css("a[aria-current='page']").map { |a| a["href"] }.uniq
+    expect(current).to eq([ "/admin/panel/ai" ])
   end
 
   # Built in NUTRI-053: /calendar is the client chooser, not a «Próximamente» page.

@@ -1,0 +1,94 @@
+<%# One AI generation (NUTRI-055) as a Turbo Frame, shared by the coach
+    panel and the staff review page. While it is queued or running the frame
+    polls its show page (ai-generation-poll, every 3 s) and stops when the
+    card says it finished. Finished: its drafts (to review and publish in
+    the library), the candidates the validation rejected and, when failed,
+    why. Locals: generation, items (its drafts), area (:panel or :staff). %>
+<% scope = "backoffice.ai.card" %>
+<% finished = generation.finished? %>
+<% rejected = Array(generation.rejected) %>
+<% title_id = "#{dom_id(generation)}-title" %>
+<% poll = finished ? {} : { controller: "ai-generation-poll",
+                            ai_generation_poll_url_value: ai_generation_path(generation, area),
+                            action: "turbo:frame-load->ai-generation-poll#loaded turbo:frame-missing->ai-generation-poll#missing" } %>
+<%= turbo_frame_tag dom_id(generation), target: "_top", class: "block", data: poll do %>
+  <article class="ai-card" aria-labelledby="<%= title_id %>"
+           data-ai-generation-finished="<%= finished %>" data-ai-generation-state="<%= generation.status %>">
+    <div class="flex items-start gap-3">
+      <span class="ai-card-icon" aria-hidden="true"><%= nav_icon(ai_kind_icon(generation.kind), classes: "w-[18px] h-[18px]") %></span>
+      <div class="flex-1 min-w-0">
+        <h3 id="<%= title_id %>" class="text-[15.5px] font-bold leading-tight" data-ai-generation-title><%= ai_generation_title(generation) %></h3>
+        <p class="text-[12.5px] mt-0.5" style="color: var(--color-ink-muted)">
+          <time datetime="<%= generation.created_at.iso8601 %>" title="<%= backoffice_datetime(generation.created_at) %>"><%= t("#{scope}.ago", time: time_ago_in_words(generation.created_at)) %></time>
+          <% if (author = ai_generation_author(generation)) %>
+            <span aria-hidden="true"><%= t("backoffice.panel.common.separator") %></span><%= t("#{scope}.by", name: author) %>
+          <% end %>
+        </p>
+      </div>
+      <span class="ai-status <%= ai_status_tone(generation.status) %>">
+        <% unless finished %><span class="ai-spinner" aria-hidden="true"></span><% end %>
+        <span data-ai-generation-status><%= ai_status_label(generation.status) %></span>
+      </span>
+    </div>
+
+    <% chips = ai_brief_chips(generation) %>
+    <% if chips.any? %>
+      <ul class="flex flex-wrap gap-1.5 mt-3" aria-label="<%= t("#{scope}.brief") %>">
+        <% chips.each do |chip| %>
+          <li class="library-tag ai-brief-chip max-w-full truncate"><%= chip %></li>
+        <% end %>
+      </ul>
+    <% end %>
+    <% if (notes = ai_brief_notes(generation)) %>
+      <p class="text-[13px] mt-2 line-clamp-2 [overflow-wrap:anywhere]" style="color: var(--color-ink-muted)"><%= notes %></p>
+    <% end %>
+
+    <% if !finished %>
+      <div class="ai-progress mt-4" aria-hidden="true"><span></span></div>
+      <p class="text-[13px] mt-2" style="color: var(--color-ink-muted)"><%= t("#{scope}.running_hint") %></p>
+    <% elsif generation.status == "failed" %>
+      <p class="ai-failure mt-4" role="note"><%= ai_error_message(generation) %></p>
+    <% end %>
+
+    <% if finished && generation.status != "failed" %>
+      <% if items.any? %>
+        <h4 class="text-[12px] font-bold uppercase tracking-wide mt-4 mb-1.5" style="color: var(--color-ink-muted)">
+          <%= t("#{scope}.drafts", count: items.size) %>
+        </h4>
+        <ul class="flex flex-col -mx-1.5">
+          <% items.each do |item| %>
+            <li>
+              <%= link_to ai_item_edit_path(item, area), class: "ai-draft panel-row flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl" do %>
+                <span class="flex-1 min-w-0 truncate font-semibold text-[14px]"><%= item.name %></span>
+                <%= ai_badge(classes: "shrink-0") %>
+                <% if item.published? %>
+                  <span class="library-tag shrink-0" style="background: var(--color-surface); color: var(--color-ink-muted)"><%= t("backoffice.shared.status.published") %></span>
+                <% else %>
+                  <span class="library-tag shrink-0" style="background: var(--color-draft-chip); color: var(--color-draft-text)"><%= t("backoffice.shared.status.draft") %></span>
+                <% end %>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4 shrink-0 panel-row-chevron" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <p class="text-[12.5px] mt-1.5" style="color: var(--color-ink-muted)"><%= t("#{scope}.review_hint") %></p>
+      <% else %>
+        <p class="text-[13px] mt-4" style="color: var(--color-ink-muted)"><%= t("#{scope}.no_drafts") %></p>
+      <% end %>
+    <% end %>
+
+    <% if rejected.any? %>
+      <details class="ai-rejected mt-3">
+        <summary class="ai-rejected-summary"><%= t("#{scope}.rejected", count: rejected.size) %></summary>
+        <ul class="flex flex-col gap-1.5 mt-2">
+          <% rejected.each do |rejection| %>
+            <li class="text-[13px] leading-snug">
+              <span class="font-semibold"><%= ai_rejection_name(rejection) %></span><span aria-hidden="true">:</span>
+              <span style="color: var(--color-ink-muted)"><%= ai_rejection_reasons(rejection) %></span>
+            </li>
+          <% end %>
+        </ul>
+      </details>
+    <% end %>
+  </article>
+<% end %>

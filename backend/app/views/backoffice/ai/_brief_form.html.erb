@@ -1,0 +1,144 @@
+<%# The AI brief form (NUTRI-055), shared by the coach panel and the staff
+    review page: kind (segmented), count, the fields of each kind
+    (ai-brief-form shows only the chosen kind's group; without JavaScript
+    all are visible) and the common goal and notes. With the monthly quota
+    reached the submit is disabled and says why. Errors come from
+    Ai::Brief (i18n). Locals: brief, quota, url. %>
+<% scope = "backoffice.ai.form" %>
+<% field = "w-full px-4 py-3 rounded-xl text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)]"
+   field_style = "background: var(--color-surface); color: var(--color-ink)"
+   label = "text-[13.5px] font-bold"
+   hint = "text-[13px] leading-relaxed" %>
+<% field_error = lambda do |attribute|
+     messages = brief.errors.full_messages_for(attribute)
+     next if messages.empty?
+
+     tag.p(messages.to_sentence, id: "brief-#{attribute}-error", class: "text-[13px] font-semibold",
+                                 style: "color: var(--color-draft-text)")
+   end %>
+<% error_attrs = lambda do |attribute|
+     invalid = brief.errors[attribute].any?
+     { invalid: invalid, describedby: ("brief-#{attribute}-error" if invalid) }.compact
+   end %>
+<% exceeded = quota.exceeded? %>
+<% quota_message = t("activemodel.errors.models.ai/brief.quota_exceeded") %>
+<%# The quota message already sits next to the disabled button. %>
+<% messages = brief.errors.full_messages - (exceeded ? [ quota_message ] : []) %>
+
+<%= form_with model: brief, scope: :brief, url: url, method: :post, id: "ai-brief-form",
+      class: "ai-brief-form flex flex-col gap-5", data: { controller: "ai-brief-form" } do |f| %>
+  <%= render "backoffice/ai/usage", quota: quota %>
+
+  <% if messages.any? %>
+    <div id="ai-brief-errors" role="alert" class="px-4 py-3 rounded-2xl text-[14px] font-semibold"
+         style="background: var(--color-draft-bg); color: var(--color-draft-text)">
+      <p><%= t("#{scope}.error_title") %></p>
+      <ul class="list-disc pl-5 mt-1 font-medium">
+        <% messages.each do |message| %><li><%= message %></li><% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="flex flex-wrap items-end gap-x-5 gap-y-4">
+    <fieldset class="flex flex-col gap-1.5 min-w-0">
+      <legend class="<%= label %> mb-1.5"><%= t("#{scope}.kind") %></legend>
+      <div class="ai-segmented">
+        <% AiGeneration::KINDS.each do |kind| %>
+          <label class="ai-segment">
+            <%= f.radio_button :kind, kind, class: "sr-only",
+                  data: { ai_brief_form_target: "kind", action: "change->ai-brief-form#update" } %>
+            <%= nav_icon(ai_kind_icon(kind), classes: "w-4 h-4 shrink-0") %>
+            <%= t("ai.kinds.#{kind}") %>
+          </label>
+        <% end %>
+      </div>
+      <%= field_error.call(:kind) %>
+    </fieldset>
+
+    <div class="flex flex-col gap-1.5 w-[120px]">
+      <%= f.label :count, t("#{scope}.count"), class: label %>
+      <%= f.number_field :count, min: AiGeneration::COUNT_RANGE.min, max: AiGeneration::COUNT_RANGE.max, step: 1,
+            inputmode: "numeric", class: "#{field} tabular-nums", style: field_style,
+            aria: error_attrs.call(:count).merge(describedby: [ ("brief-count-error" if brief.errors[:count].any?), "brief-count-hint" ].compact.join(" ")) %>
+      <span id="brief-count-hint" class="sr-only"><%= t("#{scope}.count_hint", min: AiGeneration::COUNT_RANGE.min, max: AiGeneration::COUNT_RANGE.max) %></span>
+    </div>
+  </div>
+  <%= field_error.call(:count) %>
+
+  <fieldset class="ai-group grid grid-cols-1 sm:grid-cols-3 gap-4 min-w-0" data-ai-brief-form-target="group" data-kind="exercise">
+    <legend class="sr-only"><%= t("#{scope}.exercise_fields") %></legend>
+    <div class="flex flex-col gap-1.5 min-w-0">
+      <%= f.label :sport, class: label do %>
+        <%= t("#{scope}.sport") %> <span class="font-medium" style="color: var(--color-ink-muted)"><%= t("#{scope}.required") %></span>
+      <% end %>
+      <%= f.select :sport, ai_sport_options, { include_blank: t("#{scope}.choose") },
+            class: field, style: field_style, aria: error_attrs.call(:sport).merge(required: true) %>
+      <%= field_error.call(:sport) %>
+    </div>
+    <div class="flex flex-col gap-1.5 min-w-0">
+      <%= f.label :level, t("#{scope}.level"), class: label %>
+      <%= f.select :level, ai_level_options, { include_blank: t("#{scope}.any") },
+            class: field, style: field_style, aria: error_attrs.call(:level) %>
+      <%= field_error.call(:level) %>
+    </div>
+    <div class="flex flex-col gap-1.5 min-w-0">
+      <%= f.label :equipment, t("#{scope}.equipment"), class: label %>
+      <%= f.select :equipment, ai_equipment_options, { include_blank: t("#{scope}.any") },
+            class: field, style: field_style, aria: error_attrs.call(:equipment) %>
+      <%= field_error.call(:equipment) %>
+    </div>
+  </fieldset>
+
+  <fieldset class="ai-group flex flex-col gap-4 min-w-0" data-ai-brief-form-target="group" data-kind="recipe">
+    <legend class="sr-only"><%= t("#{scope}.recipe_fields") %></legend>
+    <div class="flex flex-col gap-1.5 sm:max-w-[260px]">
+      <%= f.label :meal_type, t("#{scope}.meal_type"), class: label %>
+      <%= f.select :meal_type, ai_meal_type_options, { include_blank: t("#{scope}.any") },
+            class: field, style: field_style, aria: error_attrs.call(:meal_type) %>
+      <%= field_error.call(:meal_type) %>
+    </div>
+    <% { diet: [ Profile::DIET_PREFS, false ], excluded_allergens: [ Profile::ALLERGIES, true ] }.each do |attribute, (values, exclude)| %>
+      <fieldset class="min-w-0" <%= "aria-describedby=brief-#{attribute}-error" if brief.errors[attribute].any? %>>
+        <legend class="<%= label %> mb-1.5"><%= t("#{scope}.#{attribute}") %></legend>
+        <div class="flex flex-wrap gap-1.5">
+          <% values.each do |value| %>
+            <label class="chip chip-check chip-sm select-none <%= 'library-chip-exclude' if exclude %>">
+              <input type="checkbox" name="brief[<%= attribute %>][]" value="<%= value %>" class="sr-only"
+                     <%= "checked" if brief.public_send(attribute).include?(value) %>>
+              <%= exclude ? ai_allergen_label(value) : ai_diet_label(value) %>
+            </label>
+          <% end %>
+        </div>
+        <%= field_error.call(attribute) %>
+      </fieldset>
+    <% end %>
+  </fieldset>
+
+  <div class="flex flex-col gap-1.5">
+    <%= f.label :goal, t("#{scope}.goal"), class: label %>
+    <%= f.text_field :goal, maxlength: 200, autocomplete: "off", placeholder: t("#{scope}.goal_placeholder"),
+          class: field, style: field_style, aria: error_attrs.call(:goal) %>
+    <%= field_error.call(:goal) %>
+  </div>
+
+  <div class="flex flex-col gap-1.5">
+    <%= f.label :notes, t("#{scope}.notes"), class: label %>
+    <%= f.text_area :notes, maxlength: 500, rows: 3, placeholder: t("#{scope}.notes_placeholder"),
+          class: "#{field} resize-y", style: field_style, aria: error_attrs.call(:notes) %>
+    <%= field_error.call(:notes) %>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <%= f.button type: "submit", class: "btn-primary ai-submit", disabled: exceeded,
+          aria: { describedby: (exceeded ? "ai-quota-exceeded" : "ai-submit-hint") },
+          data: { turbo_submits_with: t("#{scope}.submitting") } do %>
+      <%= nav_icon(:ai, classes: "w-[18px] h-[18px] shrink-0") %>
+      <%= t("#{scope}.submit") %>
+    <% end %>
+    <% if exceeded %>
+      <p id="ai-quota-exceeded" class="<%= hint %> font-semibold" style="color: var(--color-draft-text)"><%= quota_message %></p>
+    <% else %>
+      <p id="ai-submit-hint" class="<%= hint %> flex-1 min-w-[200px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.drafts_hint") %></p>
+    <% end %>
+  </div>
+<% end %>
