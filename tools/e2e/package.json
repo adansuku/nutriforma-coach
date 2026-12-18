@@ -1,0 +1,15 @@
+{
+  "name": "nutriforma-e2e",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end suite (Playwright) over the coach web panel (/admin) and the Expo web client.",
+  "scripts": {
+    "e2e": "playwright test",
+    "test": "playwright test",
+    "e2e:headed": "playwright test --headed",
+    "install:browsers": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}
