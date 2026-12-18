@@ -69,6 +69,10 @@ aceptado tu invitación, ver [Tus clientes](clientes.md)).
 **Historial** muestra las últimas 20 (qué bloque, qué fechas, cuántas sesiones y
 comidas) y permite **Reaplicar** una.
 
+Los ajustes que decides al revisar un check-in también quedan aquí como **Ajuste
+semanal**, y se deshacen igual (ver
+[Revisar los check-ins](checkins.md#cómo-deshacer-un-ajuste)).
+
 ## Semana, mes y filtros
 
 - **Semana** (de lunes a domingo) y **Mes** se cambian arriba. En el mes, pulsa un

@@ -8,7 +8,9 @@ module Calendar
   #   2. restores the rows it removed, with their original ids
   #      (Calendar::Snapshot);
   #   3. moves the items it moved back to their plan, day and position;
-  #   4. deletes the plans it created that ended up empty.
+  #   4. deletes the plans it created that ended up empty;
+  #   5. puts back the values it changed (kind "adjustment", NUTRI-061),
+  #      except on completed items (kept). Counted in `restored`.
   # → { deleted: { sessions:, meals:, training_plans:, nutrition_plans: },
   #     restored: { sessions:, meals: }, moved_back:, kept: [{ type:, id: }],
   #     not_restored: [{ type:, id: }] }
@@ -26,8 +28,11 @@ module Calendar
       deleted_sessions, deleted_meals = delete_created
       restored = Snapshot.restore(sessions: @payload.dig("removed", "sessions"), meals: @payload.dig("removed", "meals"))
       moved_back = move_back
+      changed_back = restore_values
+      restored_counts = restored[:restored].symbolize_keys
+      restored_counts.merge!(changed_back) { |_key, a, b| a + b }
       { deleted: { sessions: deleted_sessions, meals: deleted_meals, **delete_empty_plans },
-        restored: restored[:restored].symbolize_keys, moved_back: moved_back, kept: @kept,
+        restored: restored_counts, moved_back: moved_back, kept: @kept,
         not_restored: restored[:not_restored] }
     end
 
@@ -52,6 +57,35 @@ module Calendar
         model.where(id: move["id"]).update_all(plan_key => move["from_plan_id"], day: move["from_day"],
                                                 position: move["from_position"]).positive?
       end
+    end
+
+    # → { sessions:, meals: } put back to their previous values.
+    def restore_values
+      updated = @payload.fetch("updated", {})
+      exercises = Array(updated["session_exercises"])
+      session_of = SessionExercise.where(id: exercises.map { |row| row["id"] }).pluck(:id, :session_id).to_h
+      meals = keep_completed("meal", Array(updated["meals"])) { |row| row["id"] }
+      sessions = keep_completed("session", Array(updated["sessions"])) { |row| row["id"] }
+      exercises = keep_completed("session", exercises) { |row| session_of[row["id"]] }
+      exercises = keep_completed("exercise", exercises) { |row| row["id"] }
+
+      Array(updated["nutrition_plans"]).each { |row| write_back(NutritionPlan, row) }
+      restored_sessions = sessions.filter_map { |row| row["id"] if write_back(Session, row) }
+      restored_sessions |= exercises.filter_map { |row| session_of[row["id"]] if write_back(SessionExercise, row) }
+      { sessions: restored_sessions.size, meals: meals.count { |row| write_back(Meal, row) } }
+    end
+
+    # Drops the rows of completed items (the block gives each row's item id)
+    # and reports them in `kept`.
+    def keep_completed(kind, rows)
+      completed = Completion.where(user_id: @operation.client_id, kind: kind, entity_id: rows.filter_map { |row| yield(row) })
+                            .pluck(:entity_id).to_set
+      @kept |= completed.map { |id| { type: kind, id: id } }
+      rows.reject { |row| completed.include?(yield(row)) }
+    end
+
+    def write_back(model, row)
+      model.where(id: row["id"]).update_all(row.except("id")).positive?
     end
 
     def delete_empty_plans

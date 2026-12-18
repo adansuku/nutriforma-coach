@@ -750,7 +750,34 @@ Nutriforma». Texts in `config/locales/support.*.yml`. See
 - R11 reads `Injury` (profile-level, structured `area`), not `Checkin.discomfort`
   (unused free-text field) — see `context/decisions/data-define-shared-factory-for-defaults.md`.
 
-## Last update: 2026-12-17 — NUTRI-101 (client file team: coach and assistants from /admin/panel)
+## Coach review of check-ins (NUTRI-061)
+
+- `checkin_reviews` (one per check-in of a coached client; statuses `proposed`,
+  `applied`, `modified`, `discarded`, `superseded`) holds the engine proposal.
+  `ProcessCheckin` creates it when the link is active and applies nothing:
+  no `Adjustment`, no `RegenerateWeeklyPlansJob` until the coach decides.
+  A new check-in supersedes the pending one. See
+  `context/decisions/checkin-review-separate-table.md`.
+- `Checkins::DecideReview` (apply / modify / discard, optional comment, row
+  lock, only while `proposed` and the link is active). Limits PROVISIONAL:
+  kcal -20..+20 %, volume -60..+30 %. Policy `CheckinReviewPolicy` (`assign_plans`
+  decides, assistants read, out of reach is 404).
+- `engine_plans` on: apply/modify create the `Adjustment`; every decision enqueues
+  `RegenerateWeeklyPlansJob(user, checkin_id:)`. `engine_plans` off:
+  `Calendar::ApplyAdjustment` scales the next 7 days (tomorrow..today+7) as a
+  `CalendarOperation` of kind `adjustment`; `Calendar::Revert` restores the
+  snapshot; the review stays decided.
+- `ManageCoachClient` unlink turns pending reviews into `discarded` and
+  regenerates plans after commit.
+- Athlete API: `POST/GET /v1/checkins` carry `review` (`CheckinReviewSerializer`),
+  null for solo athletes and while pending/superseded it hides the proposal.
+- Panel: `/admin/panel/checkins` (inbox, `CheckinInboxQuery`) and `/:id`; the
+  decision radio is `decision` (Rails reserves `params[:action]`). Nav badge and
+  dashboard/client file links. i18n in `panel_checkins.{es,en}.yml`.
+- Screenshots seed: the coach decision has no API, so `tools/screenshots/seed.mjs`
+  posts the /admin form (cookie + CSRF) to decide Nuria Gil's check-in.
+
+## Last update: 2026-12-18 — NUTRI-061 (coach review of check-ins)
 
 ## Session feedback and substitution lock (NUTRI-054)
 

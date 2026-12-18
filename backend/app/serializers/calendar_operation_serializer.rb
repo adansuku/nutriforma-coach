@@ -19,7 +19,15 @@ class CalendarOperationSerializer
     { sessions: Array(created["sessions"]).size, meals: Array(created["meals"]).size,
       plans_created: Array(created["training_plans"]).size + Array(created["nutrition_plans"]).size,
       sessions_removed: Array(removed["sessions"]).size, meals_removed: Array(removed["meals"]).size,
-      moved: Array(payload["moved"]).size }
+      moved: Array(payload["moved"]).size, changed: changed(payload.fetch("updated", {})) }
   end
-  private_class_method :counts
+
+  # Meals and sessions whose values an adjustment changed (NUTRI-061).
+  def self.changed(updated)
+    exercise_ids = Array(updated["session_exercises"]).map { |row| row["id"] }
+    exercised = exercise_ids.empty? ? [] : SessionExercise.where(id: exercise_ids).distinct.pluck(:session_id)
+    sessions = Array(updated["sessions"]).map { |row| row["id"] } | exercised
+    Array(updated["meals"]).size + sessions.size
+  end
+  private_class_method :counts, :changed
 end

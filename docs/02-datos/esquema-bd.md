@@ -38,6 +38,7 @@ Reglas: completar la sesión por cualquier vía pone `skipped` a false; quitarle
 - `PROFILE` 1—N `INJURY`, `GOAL`
 - `GOAL` 1—N `PHASE`
 - `USER` 1—N `TRAINING_PLAN`, `NUTRITION_PLAN`, `CHECKIN`, `MEASUREMENT`, `SUBSTITUTION`, `COMPLETION`
+- `CHECKIN` 1—0..1 `ADJUSTMENT` y 1—0..1 `CHECKIN_REVIEW` (NUTRI-061: N—1 `COACH_CLIENT`, N—0..1 `USER` como `decided_by`, N—0..1 `CALENDAR_OPERATION`)
 - `TRAINING_PLAN` N—1 `PHASE` (opcional)
 - `TRAINING_PLAN` 1—N `SESSION`
 - `SESSION` N—N `EXERCISE` (a través de `SESSION_EXERCISE`)
@@ -390,6 +391,36 @@ Registro de lo que el motor de reglas cambió tras un check-in. Útil para hist�
 | delta_volume | float | cambio de volumen de entreno |
 | notes | string | motivo del ajuste |
 
+Con entrenador (NUTRI-061) la fila solo se crea cuando aplica o modifica la
+revisión (con propuesta del motor o valores distintos de cero): `ADJUSTMENT`
+sigue significando «cambio aplicado». En una modificación lleva los valores del
+entrenador.
+
+### CHECKIN_REVIEW
+Revisión del entrenador de un check-in de su cliente (NUTRI-061). Una por
+check-in enviado con un vínculo activo.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| checkin_id | uuid | FK → CHECKIN, not null, único, `on_delete: cascade` |
+| coach_client_id | uuid | FK → COACH_CLIENT, not null, `on_delete: cascade` |
+| status | string | not null, default `proposed`; `proposed` / `applied` / `modified` / `discarded` / `superseded` (check constraint) |
+| rule | string | null; propuesta del motor (null = no propone nada) |
+| delta_kcal | int | not null, default 0; propuesta, puntos porcentuales |
+| delta_volume | float | not null, default 0; propuesta, fracción |
+| notes | text | null; nota del motor |
+| comment | text | null; comentario al cliente (máx. 1000) |
+| decided_at | timestamptz | null |
+| decided_by_id | uuid | FK → USER, null, `on_delete: nullify` (null: soporte o descarte al desvincular) |
+| calendar_operation_id | uuid | FK → CALENDAR_OPERATION, null, `on_delete: nullify` |
+| created_at / updated_at | timestamptz | |
+
+Índices: `checkin_id` (único), `[coach_client_id, status]`, `decided_by_id`,
+`calendar_operation_id`. Los valores finales aplicados están en `ADJUSTMENT`.
+Un check-in nuevo marca `superseded` las revisiones pendientes anteriores del
+cliente (una pendiente como mucho).
+
 ### MEASUREMENT
 Registro de medidas corporales y fotos de progreso.
 
@@ -631,7 +662,7 @@ Registro de las operaciones que un entrenador hace sobre el calendario de un cli
 | organization_id | uuid | FK → ORGANIZATION, not null (restrict). Se borra con la organización |
 | client_id | uuid | FK → USER, not null. El cliente; se borra con su cuenta |
 | performed_by_id | uuid | FK → USER, null, `on_delete: nullify`. El entrenador que la hizo |
-| kind | string | not null. `apply` / `copy` / `move` / `reapply` / `engine_draft` |
+| kind | string | not null. `apply` / `copy` / `move` / `reapply` / `engine_draft` / `adjustment` |
 | block_id | uuid | FK → BLOCK, null, `on_delete: nullify`. El bloque aplicado (`apply`, `reapply`) |
 | reapplied_from_id | uuid | FK → CALENDAR_OPERATION, null, `on_delete: nullify`. La operación que repite un `reapply` |
 | mode | string | null; `replace` / `append` (`move` no lo usa) |
@@ -659,6 +690,7 @@ Formato de `payload` (lo escribe `Calendar::Writer`):
 - `created`: ids de lo que escribió la operación, planes incluidos.
 - `removed`: **copia completa** de las filas que quitó (modo `replace`), con sus ejercicios. Deshacer las restaura **con sus ids y fechas originales**; una fila cuyo plan o receta ya no existe no se restaura (se informa).
 - `moved`: dónde estaba cada fila que cambió de plan, día o posición (solo `move`).
+- `updated` (solo `adjustment`, NUTRI-061): valores anteriores de lo que cambió, `{ "meals": [{ "id", "servings" }], "nutrition_plans": [{ "id", "target_kcal", "protein", "carbs", "fat" }], "session_exercises": [{ "id", "sets" }], "sessions": [{ "id", "duration_minutes" }] }`. Deshacer los repone (no en lo completado).
 - `options`: lo que se pidió (fechas, días de la semana, modo, tipo de comida, alcance…), para que un `reapply` lo repita.
 - El tamaño está acotado: un `apply` cubre como mucho 364 días; un `copy`, 28 días × 12 destinos.
 

@@ -148,6 +148,7 @@ module Backoffice
       def panel_calendar_operation_counts(operation)
         counts = CalendarOperationSerializer.call(operation)[:counts]
         return t("#{SCOPE}.history.moved", count: counts[:moved]) if operation.kind == "move"
+        return t("#{SCOPE}.history.changed", count: counts[:changed]) if operation.kind == "adjustment"
 
         panel_calendar_report_summary(counts)
       end

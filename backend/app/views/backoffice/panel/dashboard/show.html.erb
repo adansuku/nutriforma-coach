@@ -48,13 +48,14 @@
   </section>
 <% end %>
 
-<% checkin_rows = panel_checkin_rows(@pending_checkins, @active_links) %>
+<% checkin_rows = panel_review_rows(@pending_reviews) + panel_checkin_rows(@unreviewed_checkins, @active_links) %>
 <% session_rows = panel_skipped_session_rows(@skipped_sessions, @active_links) %>
 <% alert_rows = panel_alert_rows(@alerts) %>
 
 <div class="grid gap-5 lg:grid-cols-2 xl:grid-cols-3 items-start">
   <%= render "backoffice/panel/dashboard/section", id: "dashboard-checkins", title: t("#{scope}.checkins.title"),
-        empty: t("#{scope}.checkins.empty"), rows: checkin_rows, delay: 140 %>
+        empty: t("#{scope}.checkins.empty"), rows: checkin_rows, delay: 140,
+        more: { label: t("#{scope}.checkins.all"), path: backoffice_panel_checkins_path } %>
   <%= render "backoffice/panel/dashboard/section", id: "dashboard-sessions", title: t("#{scope}.sessions.title"),
         empty: t("#{scope}.sessions.empty"), rows: session_rows, delay: 200 %>
   <%= render "backoffice/panel/dashboard/section", id: "dashboard-alerts", title: t("#{scope}.alerts.title"),

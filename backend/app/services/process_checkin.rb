@@ -2,6 +2,13 @@
 
 # Persists a weekly check-in, runs the rules engine to compute the adjustment,
 # and stores it. Bridges AR (checkin + history) with the pure AdjustmentEngine.
+#
+# NUTRI-061: for a coached client (active link at check-in time) the engine's
+# proposal is held in a CheckinReview instead: no Adjustment and no plan
+# regeneration until the coach decides (Checkins::DecideReview).
+#
+# → [checkin, adjustment (nil when nothing was applied), review (nil for a
+#   solo athlete)]
 class ProcessCheckin
   def initialize(user, params, config: Rules::Config.default)
     @user = user
@@ -10,23 +17,45 @@ class ProcessCheckin
   end
 
   def call
-    checkin, adjustment = ActiveRecord::Base.transaction do
+    checkin, adjustment, review = ActiveRecord::Base.transaction do
+      # Locked before anything is written: a concurrent unlink, decision or
+      # check-in of this client waits for this one.
+      link = lock_coach_link
       checkin = @user.checkins.create!(@params)
-      adjustment = compute_adjustment(checkin)
-      persist_adjustment(checkin, adjustment)
-      [ checkin, checkin.adjustment ]
+      proposal = compute_adjustment(checkin)
+      supersede_pending_reviews
+      review = open_review(checkin, link, proposal) if link
+      persist_adjustment(checkin, proposal) unless link
+      [ checkin, checkin.adjustment, review ]
     end
 
     # Enqueued after the transaction commits (NUTRI-021): a job that reads
     # this checkin/adjustment must never see them mid-transaction, and a
     # rollback must never leave an orphaned job referencing a checkin that
     # was never actually persisted.
-    RegenerateWeeklyPlansJob.perform_later(@user.id)
+    RegenerateWeeklyPlansJob.perform_later(@user.id) unless review
 
-    [ checkin, adjustment ]
+    [ checkin, adjustment, review ]
   end
 
   private
+
+  def lock_coach_link
+    link = @user.active_coach_link
+    return unless link
+
+    link.lock!
+    link if link.active?
+  end
+
+  # One pending review per client: the newest check-in wins.
+  def supersede_pending_reviews
+    CheckinReview.proposed.of_client(@user.id).update_all(status: "superseded", updated_at: Time.current)
+  end
+
+  def open_review(checkin, link, proposal)
+    checkin.create_review!(coach_client: link, **engine_values(proposal))
+  end
 
   def compute_adjustment(checkin)
     context = build_context(checkin)
@@ -112,12 +141,15 @@ class ProcessCheckin
   def persist_adjustment(checkin, adjustment)
     return unless adjustment.applied?
 
-    checkin.create_adjustment!(
-      date: checkin.date || Date.current,
+    checkin.create_adjustment!(date: checkin.date || Date.current, **engine_values(adjustment))
+  end
+
+  def engine_values(adjustment)
+    {
       delta_kcal: (adjustment.delta_kcal_pct * 100).round, # store as % points for now
       delta_volume: adjustment.delta_volume_pct,
-      notes: I18n.t(adjustment.notes_key),
+      notes: (I18n.t(adjustment.notes_key) if adjustment.applied?),
       rule: adjustment.rule
-    )
+    }
   end
 end

@@ -35,6 +35,7 @@ en:
           update: "Edits"
           destroy: "Deletes"
         resources:
+          checkin_review: "Check-in review"
           block: "Block"
           exercise: "Exercise"
           recipe: "Recipe"

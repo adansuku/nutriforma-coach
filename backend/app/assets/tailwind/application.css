@@ -889,3 +889,32 @@ body {
   .calendar-action:active,
   .calendar-day.calendar-drop-target { transform: none; }
 }
+
+/* Check-in review (NUTRI-061): inline links, the three decisions as radio
+   cards and the "modify" fields, shown only while that one is picked (CSS
+   only, so it works without JavaScript). */
+@layer components {
+  .panel-link { color: var(--color-green-text); }
+  .panel-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .panel-link:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; border-radius: 6px; }
+
+  .decision-option {
+    @apply flex items-start gap-3 px-4 py-3 rounded-2xl cursor-pointer;
+    border: 1px solid var(--color-border);
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+  .decision-option:hover { background: var(--color-surface); }
+  .decision-option:has(input:checked) { border-color: var(--color-green); background: var(--color-green-soft); }
+  .decision-option:has(input:focus-visible) { outline: 2px solid var(--color-green); outline-offset: 2px; }
+
+  .decision-modify { display: none; }
+  .decision-form:has(input[value="modify"]:checked) .decision-modify {
+    display: grid;
+    animation: menu-reveal 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decision-option { transition: none; }
+  .decision-form:has(input[value="modify"]:checked) .decision-modify { animation: none; }
+}

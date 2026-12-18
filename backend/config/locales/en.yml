@@ -29,6 +29,13 @@
 
 en:
   errors:
+    checkin_reviews:
+      invalid_action: "Choose apply, modify or discard."
+      not_pending: "This check-in is no longer pending review."
+      link_inactive: "The client is no longer linked."
+      invalid_kcal_pct: "The calorie change must be a whole number between %{min} and %{max} %."
+      invalid_volume_pct: "The volume change must be a whole number between %{min} and %{max} %."
+      comment_too_long: "The comment can't be longer than %{max} characters."
     not_authorized: "You are not allowed to perform this action"
     not_found: "Not found"
     coach_managed_plans: "Your coach takes care of your plans. Ask them for changes."
@@ -852,6 +859,9 @@ en:
     # Name of a copy scaled to a kcal target (NUTRI-047)
     scaled_name: "%{name} · %{kcal} kcal"
   # Client calendar reports (NUTRI-048)
+  checkin_reviews:
+    modified_note: "Adjustment decided by your coach."
+
   calendar:
     warnings:
       diet_mismatch: "«%{recipe}» doesn't fit the client's diet"

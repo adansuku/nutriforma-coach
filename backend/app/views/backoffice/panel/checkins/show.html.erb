@@ -1,0 +1,54 @@
+<% scope = "backoffice.panel.checkins" %>
+<% name = panel_client_name(@link) %>
+<% sep = t("backoffice.panel.common.separator") %>
+<% content_for :title, t("#{scope}.show.page_title", name: name) %>
+
+<%= link_to backoffice_panel_checkins_path, class: "panel-back inline-flex items-center gap-1.5 text-[13.5px] font-semibold mb-4",
+      style: "color: var(--color-ink-muted)" do %>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+  <%= t("#{scope}.show.back") %>
+<% end %>
+
+<%= render "backoffice/shared/flash" %>
+<% if @error %>
+  <div id="decision-error" role="alert" class="mb-5 px-4 py-3 rounded-2xl text-[14px] font-semibold"
+       style="background: var(--color-draft-bg); color: var(--color-draft-text)"><%= @error %></div>
+<% end %>
+
+<header class="flex flex-wrap items-center gap-4 mb-7">
+  <%= render "backoffice/panel/shared/avatar", name: name, size: 60 %>
+  <div class="min-w-0 grow basis-[220px]">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <h1 class="text-[28px] md:text-[36px] leading-tight font-extrabold tracking-tight break-words min-w-0"><%= name %></h1>
+      <%= render "backoffice/panel/checkins/status_badge", review: @review %>
+    </div>
+    <p class="text-[14px] mt-1 break-words" style="color: var(--color-ink-muted)">
+      <%= [(t("backoffice.panel.dashboard.checkins.week", week: @checkin.week) if @checkin.week),
+           panel_date(@checkin.date || @checkin.created_at)].compact.join(sep) %>
+    </p>
+  </div>
+  <%= link_to t("#{scope}.show.client_file"), backoffice_panel_client_path(@link), class: "panel-link text-[14px] font-bold" %>
+</header>
+
+<%# The decision comes first on narrow screens and sits on the right on wide ones. %>
+<div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_420px] items-start">
+  <div class="flex flex-col gap-5 min-w-0 xl:order-2">
+    <%= render "backoffice/panel/checkins/proposal" %>
+    <% if @review.proposed? %>
+      <% if policy(@review).decide? %>
+        <%= render "backoffice/panel/checkins/decision_form" %>
+      <% else %>
+        <p id="decision-read-only" role="status" class="panel-card panel-reveal text-[14.5px]" style="color: var(--color-ink-muted)">
+          <%= t("#{scope}.show.read_only") %>
+        </p>
+      <% end %>
+    <% else %>
+      <%= render "backoffice/panel/checkins/outcome" %>
+    <% end %>
+  </div>
+
+  <div class="flex flex-col gap-5 min-w-0 xl:order-1">
+    <%= render "backoffice/panel/checkins/values" %>
+    <%= render "backoffice/panel/checkins/trends" %>
+  </div>
+</div>

@@ -1,11 +1,20 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Checkin from '@/app/(app)/checkin';
 import * as checkinsApi from '@/api/checkins';
 import * as plansApi from '@/api/plans';
 
 jest.mock('@/api/checkins');
 jest.mock('@/api/plans');
+
+// Capture the focus callback to replay "coming back to the tab".
+let mockFocus: (() => void) | undefined;
+jest.mock('expo-router', () => ({
+  ...jest.requireActual('expo-router'),
+  useFocusEffect: (effect: () => void) => {
+    mockFocus = effect;
+  },
+}));
 
 const mockPrepare = checkinsApi.prepareCheckin as jest.Mock;
 const mockListCheckins = checkinsApi.listCheckins as jest.Mock;
@@ -313,5 +322,107 @@ describe('Checkin screen', () => {
 
     await waitFor(() => expect(screen.getByText('Bajamos un poco las calorías.')).toBeTruthy());
     expect(screen.queryByText(/herramienta de bienestar y educación nutricional/)).toBeNull();
+  });
+
+  const review = {
+    status: 'proposed',
+    comment: null,
+    delta_kcal: null,
+    delta_volume: null,
+    notes: null,
+    decided_at: null,
+  };
+
+  it('tells a coached athlete the coach will review it, with no proposal', async () => {
+    mockCreateCheckin.mockResolvedValue({ checkin: { id: 'ck2', week: 3 }, adjustment: null, review });
+
+    render(<Checkin />);
+    await reachDigestStep();
+    fireEvent.press(screen.getByText('Saltar este paso'));
+
+    expect(await screen.findByText('Tu entrenador lo revisará')).toBeTruthy();
+    expect(screen.queryByText('Todo en orden, seguimos igual')).toBeNull();
+    expect(screen.queryByText('Tu próxima semana')).toBeNull();
+    expect(screen.queryByText(/Calorías:|Volumen de entreno:/)).toBeNull();
+  });
+
+  it.each([
+    ['applied', 'Revisado por tu entrenador'],
+    ['modified', 'Tu entrenador ha ajustado el cambio'],
+  ])('shows the %s change in plain words with the comment and note', async (status, title) => {
+    mockListCheckins.mockResolvedValue([
+      {
+        id: 'ck1',
+        week: 3,
+        review: {
+          ...review,
+          status,
+          delta_kcal: -8,
+          delta_volume: 0.1,
+          notes: 'Nota del motor.',
+          comment: 'Buen trabajo.',
+        },
+      },
+    ]);
+
+    render(<Checkin />);
+
+    expect(await screen.findByText(title)).toBeTruthy();
+    expect(screen.getByText('Calorías: un 8 % menos')).toBeTruthy();
+    expect(screen.getByText('Volumen de entreno: un 10 % más')).toBeTruthy();
+    expect(screen.getByText('Nota del motor.')).toBeTruthy();
+    expect(screen.getByText('Buen trabajo.')).toBeTruthy();
+  });
+
+  it.each([
+    ['discarded', 'Tu plan sigue igual'],
+    ['superseded', 'Sustituido por un check-in más reciente'],
+    ['applied', 'Sin cambios en tus calorías ni en tu entreno.'],
+  ])('shows the %s review without a change', async (status, text) => {
+    mockListCheckins.mockResolvedValue([{ id: 'ck1', week: 3, review: { ...review, status } }]);
+
+    render(<Checkin />);
+
+    expect(await screen.findByText(text)).toBeTruthy();
+    expect(screen.queryByText(/Calorías:/)).toBeNull();
+  });
+
+  it('shows the previous review above a new form', async () => {
+    mockListCheckins.mockResolvedValue([
+      { id: 'ck1', week: 2, review: { ...review, status: 'discarded', comment: 'Seguimos.' } },
+    ]);
+
+    render(<Checkin />);
+
+    expect(await screen.findByText('Tu check-in de la semana 2')).toBeTruthy();
+    expect(screen.getByText('Seguimos.')).toBeTruthy();
+    expect(screen.getByText('¿Cuánto pesas?')).toBeTruthy();
+  });
+
+  it('picks up the coach decision when the tab is focused again', async () => {
+    mockListCheckins.mockResolvedValue([{ id: 'ck1', week: 3, review }]);
+
+    render(<Checkin />);
+    expect(await screen.findByText('Tu entrenador lo revisará')).toBeTruthy();
+
+    mockListCheckins.mockResolvedValue([{ id: 'ck1', week: 3, review: { ...review, status: 'discarded' } }]);
+    await act(async () => mockFocus?.());
+
+    expect(screen.getByText('Tu plan sigue igual')).toBeTruthy();
+  });
+
+  it('drops the pending message after leaving the coach', async () => {
+    mockCreateCheckin.mockResolvedValue({ checkin: { id: 'ck2', week: 3 }, adjustment: null, review });
+
+    render(<Checkin />);
+    await reachDigestStep();
+    fireEvent.press(screen.getByText('Saltar este paso'));
+    expect(await screen.findByText('Tu entrenador lo revisará')).toBeTruthy();
+
+    // Unlinked: the API now returns the same check-in with no review.
+    mockListCheckins.mockResolvedValue([{ id: 'ck2', week: 3, review: null }]);
+    await act(async () => mockFocus?.());
+
+    expect(screen.queryByText('Tu entrenador lo revisará')).toBeNull();
   });
 });

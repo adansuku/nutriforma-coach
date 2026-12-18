@@ -8,8 +8,9 @@ module V1
 
     def index
       authorize current_user, :index?, policy_class: CheckinPolicy
-      checkins = current_user.checkins.order(week: :desc)
-      render json: checkins.map { |c| CheckinSerializer.call(c) }, status: :ok
+      checkins = current_user.checkins.includes(:adjustment, review: :coach_client).order(week: :desc)
+      render json: checkins.map { |c| CheckinSerializer.call(c).merge(review: CheckinReviewSerializer.call(c.review)) },
+             status: :ok
     end
 
     # Pre-filled check-in to reduce friction (weight from last measurement,
@@ -29,10 +30,11 @@ module V1
 
     def create
       authorize current_user, :create?, policy_class: CheckinPolicy
-      checkin, adjustment = ProcessCheckin.new(current_user, checkin_params).call
+      checkin, adjustment, review = ProcessCheckin.new(current_user, checkin_params).call
       render json: {
         checkin: CheckinSerializer.call(checkin),
-        adjustment: AdjustmentSerializer.call(adjustment)
+        adjustment: AdjustmentSerializer.call(adjustment),
+        review: CheckinReviewSerializer.call(review)
       }, status: :created
     end
 

@@ -1,0 +1,60 @@
+<%# Apply / Modify / Discard. The radio is `decision`: Rails reserves
+    params[:action]. `novalidate`: the server validates, so a value left in
+    the hidden "modify" fields never blocks another decision. %>
+<% scope = "backoffice.panel.checkins.decide" %>
+<% selected = @values[:decision].presence || "apply" %>
+<% kcal = @values[:kcal_pct] || @review.delta_kcal.to_i %>
+<% volume = @values[:volume_pct] || panel_volume_percent(@review.delta_volume) %>
+<section class="panel-card panel-reveal" aria-labelledby="decision-title" style="--reveal-delay: 60ms">
+  <h2 id="decision-title" class="text-[16px] font-bold mb-2"><%= t("#{scope}.title") %></h2>
+
+  <p id="decision-effect" class="text-[13.5px] leading-relaxed mb-4 px-4 py-3 rounded-2xl" style="background: var(--color-surface)">
+    <% if @link.engine_plans %>
+      <%= t("#{scope}.effect_engine") %>
+    <% else %>
+      <%= t("#{scope}.effect_coach", from: panel_date(@engine_week.first), to: panel_date(@engine_week.last)) %>
+    <% end %>
+  </p>
+
+  <%= form_with url: backoffice_panel_checkin_path(@review), method: :patch, class: "decision-form flex flex-col gap-4",
+        html: { novalidate: true, "aria-describedby": "decision-effect" } do %>
+    <fieldset class="flex flex-col gap-2">
+      <legend class="sr-only"><%= t("#{scope}.legend") %></legend>
+      <% %w[apply modify discard].each do |option| %>
+        <% key = option == "apply" && !@review.proposal? ? "apply_none" : option %>
+        <label class="decision-option">
+          <%= radio_button_tag :decision, option, selected == option, class: "mt-1 accent-[var(--color-green-text)]" %>
+          <span>
+            <span class="block font-bold text-[14.5px]"><%= t("#{scope}.options.#{key}.label") %></span>
+            <span class="block text-[13px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.options.#{key}.hint") %></span>
+          </span>
+        </label>
+      <% end %>
+    </fieldset>
+
+    <div class="decision-modify grid-cols-2 gap-3">
+      <% [["kcal_pct", kcal, Checkins::DecideReview::KCAL_RANGE, "invalid_kcal_pct"],
+          ["volume_pct", volume, Checkins::DecideReview::VOLUME_RANGE, "invalid_volume_pct"]].each do |field, value, range, code| %>
+        <div>
+          <%= label_tag field, t("#{scope}.#{field}"), class: "block-label block mb-1" %>
+          <%= number_field_tag field, value, min: range.min, max: range.max, step: 1, class: "block-input tabular-nums",
+                inputmode: "text", "aria-describedby": "#{field}_hint", "aria-invalid": (true if @error_code == code) %>
+          <p id="<%= field %>_hint" class="text-[12px] mt-1" style="color: var(--color-ink-muted)">
+            <%= t("#{scope}.range", min: range.min, max: range.max) %>
+          </p>
+        </div>
+      <% end %>
+    </div>
+
+    <div>
+      <%= label_tag :comment, t("#{scope}.comment"), class: "block-label block mb-1" %>
+      <%= text_area_tag :comment, @values[:comment], rows: 3, maxlength: CheckinReview::COMMENT_MAX_LENGTH,
+            class: "block-input", placeholder: t("#{scope}.comment_placeholder"),
+            "aria-invalid": (true if @error_code == "comment_too_long") %>
+    </div>
+
+    <div>
+      <%= submit_tag t("#{scope}.submit"), class: "btn-primary", data: { turbo_submits_with: t("#{scope}.submitting") } %>
+    </div>
+  <% end %>
+</section>

@@ -1,0 +1,145 @@
+# Coach panel: check-in inbox and review (NUTRI-061).
+es:
+  backoffice:
+    panel:
+      nav:
+        checkins: "Check-ins"
+        checkins_pending:
+          one: "Check-ins (1 pendiente)"
+          other: "Check-ins (%{count} pendientes)"
+      dashboard:
+        checkins:
+          all: "Ver la bandeja de check-ins"
+      checkins:
+        page_title: "Check-ins · Nutriforma"
+        title: "Check-ins"
+        subtitle: "Revisa cada check-in antes de que cambie el plan de tu cliente."
+        review_link: "Revisar"
+        view_link: "Ver revisión"
+        view_week: "Ver el check-in de la semana %{week}"
+        status:
+          proposed: "Pendiente de revisión"
+          applied: "Aplicado"
+          modified: "Modificado"
+          discarded: "Descartado"
+          superseded: "Sustituido"
+        pending:
+          title: "Pendientes"
+          empty: "Todo revisado: no hay check-ins pendientes."
+        recent:
+          title: "Revisados recientemente"
+          empty: "Aquí verás los check-ins que vayas revisando."
+        changes:
+          kcal:
+            up: "Subir las calorías un %{value} %"
+            down: "Bajar las calorías un %{value} %"
+            same: "Sin cambios en las calorías"
+          volume:
+            up: "Subir el volumen de entreno un %{value} %"
+            down: "Reducir el volumen de entreno un %{value} %"
+            same: "Sin cambios en el volumen de entreno"
+        proposal:
+          title: "Propuesta del motor"
+          note_label: "Nota que acompaña al ajuste"
+          none: "Sin cambios propuestos"
+          none_body: "El motor no ve motivo para ajustar calorías ni volumen. Puedes dejar un comentario o modificarlo."
+          none_short: "Sin cambios propuestos"
+          no_figures_short: "Sin cambios de calorías ni volumen"
+        show:
+          page_title: "Check-in de %{name} · Nutriforma"
+          back: "Volver a check-ins"
+          client_file: "Ver ficha del cliente"
+          read_only: "Solo lectura: la decisión la toma el entrenador del cliente."
+        values:
+          title: "Respuestas del check-in"
+          out_of: "%{value} de %{max}"
+          no_discomfort: "No ha indicado molestias."
+          labels:
+            weight: "Peso"
+            adherence: "Adherencia"
+            workouts_done: "Entrenos hechos"
+            energy: "Energía"
+            hunger: "Hambre"
+            sleep: "Sueño"
+            rpe: "Esfuerzo (RPE)"
+            performance: "Rendimiento"
+            digest_bloating: "Hinchazón"
+            digest_transit: "Tránsito intestinal"
+            discomfort: "Molestias"
+          digest_bloating:
+            v0: "Nada"
+            v1: "Leve"
+            v2: "Moderada"
+            v3: "Intensa"
+          digest_transit:
+            v1: "1, muy duro"
+            v2: "2, duro"
+            v3: "3, algo duro"
+            v4: "4, normal"
+            v5: "5, algo blando"
+            v6: "6, blando"
+            v7: "7, líquido"
+        trends:
+          title: "Evolución de los últimos check-ins"
+          week: "Semana"
+          columns:
+            weight: "Peso (kg)"
+            adherence: "Adherencia"
+            energy: "Energía"
+            hunger: "Hambre"
+            sleep: "Sueño"
+            rpe: "RPE"
+            performance: "Rendimiento"
+        decide:
+          title: "Tu decisión"
+          legend: "Qué hacer con la propuesta"
+          effect_engine: "Este cliente tiene los planes automáticos: al decidir, el motor genera su próxima semana con los valores que confirmes. Si descartas, la genera sin ajuste."
+          effect_coach: "Planificas tú: aplicar o modificar cambia del %{from} al %{to} las raciones y objetivos de las comidas pendientes y las series o la duración de las sesiones pendientes. Se puede deshacer desde el calendario. Descartar no cambia nada."
+          options:
+            apply:
+              label: "Aplicar"
+              hint: "Con los valores del motor."
+            apply_none:
+              label: "Aplicar sin cambios"
+              hint: "Da el check-in por revisado."
+            modify:
+              label: "Modificar"
+              hint: "Tú pones el porcentaje."
+            discard:
+              label: "Descartar"
+              hint: "No se ajusta nada."
+          kcal_pct: "Calorías (%)"
+          volume_pct: "Volumen (%)"
+          range: "Entre %{min} y %{max}"
+          comment: "Comentario para tu cliente (opcional)"
+          comment_placeholder: "Lo verá en la app junto a tu decisión."
+          submit: "Confirmar decisión"
+          submitting: "Guardando…"
+        decided:
+          title: "Decisión"
+          by_on: "%{name}, el %{date}"
+          support: "Soporte de Nutriforma"
+          superseded: "Un check-in posterior sustituyó a este antes de revisarlo."
+          discarded: "Descartado: sin ajuste."
+          no_change: "Revisado sin cambios en el plan."
+          comment: "Comentario"
+          calendar_changed: "Cambió su calendario del %{from} al %{to}."
+          calendar_undone: "El cambio en su calendario del %{from} al %{to} se deshizo."
+          open_calendar: "Ver calendario"
+        flash:
+          regeneration: "Decisión guardada. El motor está generando su próxima semana con el ajuste."
+          regeneration_unchanged: "Decisión guardada. El motor está generando su próxima semana sin ajuste."
+          calendar_adjusted: "Decisión guardada. Cambiado en los próximos 7 días: %{summary}."
+          nothing_to_change: "Decisión guardada, pero no hay plan que cambiar en los próximos 7 días."
+          no_change: "Decisión guardada: su plan no cambia."
+          discarded: "Descartado: su plan no cambia."
+          counts:
+            meals:
+              one: "1 comida"
+              other: "%{count} comidas"
+            sessions:
+              one: "1 sesión"
+              other: "%{count} sesiones"
+            nutrition_plans:
+              one: "1 plan de nutrición"
+              other: "%{count} planes de nutrición"

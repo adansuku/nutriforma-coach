@@ -1,0 +1,35 @@
+<%# What was decided (or that a later check-in replaced this one). %>
+<% scope = "backoffice.panel.checkins.decided" %>
+<% adjustment = @checkin.adjustment %>
+<section id="review-outcome" class="panel-card panel-reveal" aria-labelledby="review-outcome-title" style="--reveal-delay: 60ms">
+  <h2 id="review-outcome-title" class="text-[16px] font-bold mb-2"><%= t("#{scope}.title") %></h2>
+  <% if @review.superseded? %>
+    <p class="text-[14.5px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.superseded") %></p>
+  <% else %>
+    <p class="text-[13.5px] mb-3" style="color: var(--color-ink-muted)">
+      <%= t("#{scope}.by_on", name: panel_decider(@review), date: panel_date(@review.decided_at)) %>
+    </p>
+    <% if @review.discarded? %>
+      <p class="text-[15px] font-bold"><%= t("#{scope}.discarded") %></p>
+    <% elsif adjustment %>
+      <ul class="flex flex-col gap-1 text-[16px] font-extrabold tracking-tight">
+        <li><%= panel_change_text(:kcal, adjustment.delta_kcal.to_i) %></li>
+        <li><%= panel_change_text(:volume, panel_volume_percent(adjustment.delta_volume)) %></li>
+      </ul>
+    <% else %>
+      <p class="text-[15px] font-bold"><%= t("#{scope}.no_change") %></p>
+    <% end %>
+    <% if @review.comment.present? %>
+      <p class="text-[13px] font-semibold mt-4" style="color: var(--color-ink-muted)"><%= t("#{scope}.comment") %></p>
+      <p class="text-[14.5px] whitespace-pre-line break-words"><%= @review.comment %></p>
+    <% end %>
+    <% if (operation = @review.calendar_operation) %>
+      <p class="text-[13.5px] mt-4">
+        <%= t("#{scope}.#{operation.undone_at ? 'calendar_undone' : 'calendar_changed'}",
+              from: panel_date(operation.starts_on), to: panel_date(operation.ends_on)) %>
+        <%= link_to t("#{scope}.open_calendar"), backoffice_panel_client_calendar_path(@link, date: operation.starts_on),
+              class: "panel-link font-bold" %>
+      </p>
+    <% end %>
+  <% end %>
+</section>

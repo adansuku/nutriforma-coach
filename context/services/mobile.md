@@ -200,7 +200,15 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   and in `edit-profile`; a `422` from `/profiles` shows the backend's
   message, any other error the i18n one — `diet-allergies-closed-values`.
 
-## Last update: 2026-12-17 — NUTRI-106 (edit profile by sections, onboarding sign-out and range messages)
+## Coach review of check-ins (NUTRI-061)
+
+`features/checkin/review-card.tsx` shows `review` from `/v1/checkins`: pending
+(«Tu entrenador lo revisará», no proposal), applied, modified, discarded and
+superseded, with the coach comment. The check-in screen shows it on top for the
+latest check-in (refetched on tab focus, since the tab stays mounted) and in the
+result after sending. `review` is null for solo athletes: nothing changes for them.
+
+## Last update: 2026-12-18 — NUTRI-061 (coach review of check-ins)
 
 ## Coach plan and feedback (NUTRI-054)
 

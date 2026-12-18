@@ -275,3 +275,29 @@ RSpec.describe RegenerateWeeklyPlansJob do
     end
   end
 end
+
+RSpec.describe RegenerateWeeklyPlansJob, "for a given check-in (NUTRI-061)" do
+  let(:user) { create(:user) }
+  let!(:older) { create(:checkin, user: user, week: 1) }
+
+  before do
+    create(:profile, user: user)
+    create(:checkin, user: user, week: 4)
+    allow(GenerateNutritionPlan).to receive(:new).and_return(instance_double(GenerateNutritionPlan, call: nil))
+    allow(GenerateTrainingPlan).to receive_messages(plannable?: false)
+  end
+
+  it "targets that check-in's next week" do
+    create(:adjustment, checkin: older, delta_kcal: -10)
+
+    described_class.perform_now(user.id, checkin_id: older.id)
+
+    expect(GenerateNutritionPlan).to have_received(:new).with(user, week: 2, delta_kcal_pct: -0.1)
+  end
+
+  it "does nothing when the check-in is gone" do
+    described_class.perform_now(user.id, checkin_id: SecureRandom.uuid)
+
+    expect(GenerateNutritionPlan).not_to have_received(:new)
+  end
+end

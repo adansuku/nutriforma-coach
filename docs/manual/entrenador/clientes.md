@@ -82,7 +82,8 @@ cliente activo ves además:
 - **Evolución del peso**: la gráfica de las últimas 12 semanas, el último peso y
   cuánto ha cambiado.
 - **Últimos check-ins**: los más recientes, con el peso, la adherencia y la
-  energía.
+  energía, su estado de revisión y el enlace **Revisar** (ver
+  [Revisar los check-ins](checkins.md)).
 - **Planes**: el entreno y la nutrición de ahora, quién los preparó
   (**Automático**, **Del entrenador** o **Generado con IA**), sus fechas y las
   calorías al día. Si no tiene, pone **Sin plan**.

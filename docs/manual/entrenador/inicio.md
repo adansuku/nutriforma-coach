@@ -11,8 +11,11 @@ una pantalla cómo van tus clientes, para que sepas a quién atender primero.
   cuántas invitaciones siguen sin aceptar (también las caducadas, hasta que las
   revoques). Pulsa una de las dos para ir a **Clientes**. Los asistentes no ven
   las invitaciones pendientes.
-- **Check-ins por revisar**: los check-ins que tus clientes han enviado en los
-  últimos 7 días, con la semana, la fecha, la adherencia y la energía.
+- **Check-ins por revisar**: los pendientes de tu decisión primero
+  (**Pendiente de revisión**) y los demás enviados en los últimos 7 días, con
+  la semana, la fecha, la adherencia y la energía. **Ver la bandeja de
+  check-ins** abre la bandeja completa (ver
+  [Revisar los check-ins](checkins.md)).
 - **Sesiones no hechas**: sesiones de entreno de los últimos 7 días (sin contar
   hoy) que el cliente no ha marcado como hechas.
 - **Alertas**:
@@ -37,9 +40,9 @@ listas. Es la forma más rápida de echar un vistazo entre sesión y sesión.
 
 ## Dudas habituales
 
-- **Un check-in sigue en la lista después de verlo.** Todavía no se puede marcar
-  como revisado: sale durante 7 días desde su fecha. Marcarlo llegará más
-  adelante.
+- **Un check-in sigue en la lista después de verlo.** Sale hasta que lo
+  decides en su revisión (los de clientes sin revisión, durante 7 días desde su
+  fecha).
 - **No tengo clientes.** Inicio te lo dice («Aún no tienes clientes») y te ofrece
   **Ir a clientes** para invitar al primero.
 - **Soy asistente y no veo a nadie.** Solo ves los clientes que te han asignado

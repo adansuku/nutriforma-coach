@@ -18,6 +18,10 @@
 #   only affects the training plan (muscle-group exclusion); a profile
 #   change can affect both.
 #
+# NUTRI-061: a coach's decision on a check-in passes `checkin_id:`, so a late
+# decision targets that check-in's week + 1, not the latest one's. A coached
+# client's check-in enqueues nothing until the coach decides.
+#
 # NUTRI-049: a coached client whose sport the engine can't plan (boxing,
 # padel…) gets its nutrition regenerated but no training plan — skipped
 # quietly, not raised, so Sidekiq doesn't retry an event that can never
@@ -42,13 +46,13 @@
 class RegenerateWeeklyPlansJob < ApplicationJob
   queue_as :default
 
-  def perform(user_id, reason: "checkin")
+  def perform(user_id, reason: "checkin", checkin_id: nil)
     user = User.find(user_id)
     return unless user.profile
     return if user.coach_managed_plans?
 
     case reason
-    when "checkin" then regenerate_next_week(user)
+    when "checkin" then regenerate_next_week(user, checkin_id)
     when "injury_changed" then regenerate_current_training_plan(user)
     when "profile_changed" then regenerate_current_week(user)
     end
@@ -56,8 +60,10 @@ class RegenerateWeeklyPlansJob < ApplicationJob
 
   private
 
-  def regenerate_next_week(user)
-    checkin = user.checkins.order(week: :desc).first
+  def regenerate_next_week(user, checkin_id)
+    checkin = checkin_id ? user.checkins.find_by(id: checkin_id) : user.checkins.order(week: :desc).first
+    return if checkin_id && checkin.nil?
+
     target_week = checkin ? checkin.week + 1 : 1
     adjustment = checkin&.adjustment
 

@@ -158,6 +158,15 @@ solo se aceptan valores cerrados.
 - **Prioridad** si varias reglas se disparan: seguridad (R11, suelos EA) > recuperación (R7, R8) > adherencia (R2, R9) > calorías (R1, R3, R4) > confort (R5, R10).
 - Todo ajuste se persiste en `AJUSTE` con la regla disparada (trazabilidad para la IA del MVP 3).
 
+### Con entrenador: el ajuste espera su decisión (NUTRI-061)
+
+Para un cliente con entrenador (vínculo activo), el motor sigue calculando el ajuste
+con estas reglas, pero **no lo aplica**: lo guarda como propuesta en `checkin_reviews`
+y espera a que el entrenador lo aplique, lo modifique o lo descarte. Hasta entonces
+no hay `adjustments` ni se regenera el plan. Los límites del entrenador al modificar
+(**calorías ±20 %, volumen entre −60 % y +30 %**) son **PROVISIONALES**, a validar
+con el socio experto. El deportista sin entrenador no cambia.
+
 ### Aplicación semana a semana (NUTRI-021)
 
 El ajuste se aplica **de forma incremental sobre el plan de la semana

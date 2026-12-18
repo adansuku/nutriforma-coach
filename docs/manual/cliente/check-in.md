@@ -44,6 +44,10 @@ profesional: Nutriforma no diagnostica ni trata problemas de salud.
 
 ## 4. Mira tu próxima semana
 
+Si **tienes entrenador**, mira el apartado
+[Si tienes entrenador](#si-tienes-entrenador): él revisa tu ajuste antes de
+aplicarlo.
+
 Al enviarlo verás **Tu próxima semana**:
 
 - Si hay ajuste, cuánto cambian tus **Calorías** y el **Volumen** de entreno.
@@ -52,7 +56,33 @@ Al enviarlo verás **Tu próxima semana**:
 Si vuelves a abrir **Check-in** en la misma semana, verás este resultado en lugar de
 las preguntas.
 
+## Si tienes entrenador
+
+Tu entrenador revisa cada check-in antes de cambiar tu plan. Al enviarlo verás
+**Tu entrenador lo revisará** y «Tu plan no cambia hasta que lo revise»: no ves
+propuestas hasta que él decida.
+
+![Check-in pendiente de que lo revise tu entrenador](../img/cliente-checkin-revision-mobile.png)
+
+Cuando lo revisa, abre **Check-in**: arriba verás qué ha decidido.
+
+- **Revisado por tu entrenador**: aplica el ajuste de calorías y de volumen.
+- **Tu entrenador ha ajustado el cambio**: lo ha modificado, con sus valores.
+- **Tu plan sigue igual**: ha decidido no cambiar nada.
+- **Comentario de tu entrenador**: su mensaje, si te dejó uno.
+- **Sustituido por un check-in más reciente**: enviaste otro antes de que lo
+  revisara. Revisará el último.
+
+![Check-in revisado: cambio aplicado y comentario de tu entrenador](../img/cliente-checkin-revisado-mobile.png)
+
+Si dejas de tener entrenador, el ajuste vuelve a ser automático.
+
 ## En el ordenador
+
+![Check-in pendiente de revisión, en el ordenador](../img/cliente-checkin-revision-desktop.png)
+
+![Check-in revisado, en el ordenador](../img/cliente-checkin-revisado-desktop.png)
+
 
 ![Check-in en el ordenador](../img/cliente-checkin-desktop.png)
 

@@ -2,13 +2,14 @@
     aria-label carry the name); variant :menu → mobile menu, always labelled. %>
 <% rail = variant == :rail
    name = item[:coming_soon] ? t("backoffice.panel.nav.coming_soon_label", section: item[:label]) : item[:label]
+   name = item[:badge_label] || name
    active_style = "background: var(--color-green-soft); color: var(--color-green-text)"
    idle_style = "color: var(--color-ink-muted)" %>
 <%= link_to item[:path],
       class: ["nav-link relative flex items-center gap-2.5 px-3 py-2.5 rounded-full font-semibold text-[14.5px] whitespace-nowrap",
               ("justify-center lg:justify-start" if rail),
               ("hover:bg-[var(--color-surface)]" unless item[:active])],
-      title: (name if rail), "aria-label": (name if rail),
+      title: (name if rail), "aria-label": (name if rail || item[:badge_label]),
       "aria-current": (item[:active] ? "page" : nil),
       style: item[:active] ? active_style : idle_style do %>
   <%= nav_icon(item[:key]) %>

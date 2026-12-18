@@ -1,0 +1,38 @@
+<%# Weight (ProgressQuery, the client file's chart) and the last check-ins. %>
+<% scope = "backoffice.panel.checkins.trends" %>
+<section class="panel-card panel-reveal" aria-labelledby="checkin-weight" style="--reveal-delay: 80ms">
+  <h2 id="checkin-weight" class="text-[16px] font-bold mb-2"><%= t("backoffice.panel.clients.show.weight.title") %></h2>
+  <% if @weight.empty? %>
+    <p class="text-[14px]" style="color: var(--color-ink-muted)"><%= t("backoffice.panel.clients.show.weight.empty") %></p>
+  <% else %>
+    <%= render "backoffice/panel/clients/weight_chart", weight: @weight %>
+  <% end %>
+</section>
+
+<section class="panel-card panel-reveal" aria-labelledby="checkin-trends" style="--reveal-delay: 120ms">
+  <h2 id="checkin-trends" class="text-[16px] font-bold mb-2"><%= t("#{scope}.title") %></h2>
+  <div class="overflow-x-auto" tabindex="0" role="region" aria-labelledby="checkin-trends">
+    <table class="w-full text-[13.5px] tabular-nums">
+      <thead>
+        <tr style="color: var(--color-ink-muted)">
+          <th scope="col" class="text-left font-semibold py-2 pr-3"><%= t("#{scope}.week") %></th>
+          <% %i[weight adherence energy hunger sleep rpe performance].each do |field| %>
+            <th scope="col" class="text-right font-semibold py-2 pl-3 whitespace-nowrap"><%= t("#{scope}.columns.#{field}") %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @history.each do |checkin| %>
+          <% current = checkin.id == @checkin.id %>
+          <tr class="border-t <%= "font-bold" if current %>" style="border-color: var(--color-border)" <%= 'aria-current="true"'.html_safe if current %>>
+            <th scope="row" class="text-left py-2 pr-3 whitespace-nowrap <%= current ? "font-bold" : "font-semibold" %>"><%= checkin.week %></th>
+            <% %i[weight adherence energy hunger sleep rpe performance].each do |field| %>
+              <% value = checkin.public_send(field) %>
+              <td class="text-right py-2 pl-3"><%= value.nil? ? t("backoffice.shared.none") : (field == :weight ? panel_kg(value) : value) %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -60,6 +60,7 @@ organización (tu negocio) y debajo las secciones:
 | **Clientes** | Tus clientes, sus fichas y las invitaciones. Ver [Tus clientes](clientes.md). |
 | **Biblioteca** | Tus ejercicios y los del catálogo de Nutriforma. Ver [Tu biblioteca](biblioteca.md). |
 | **Bloques** | Tus sesiones, semanas y programas reutilizables. Ver [Bloques](bloques.md). |
+| **Check-ins** | La bandeja de check-ins por revisar, con el número de pendientes. Ver [Revisar los check-ins](checkins.md). |
 | **Calendario** | El calendario de cada cliente: aplicas bloques y planificas semanas. Ver [Calendario](calendario.md). |
 | **Mensajes**, **IA** | Llevan la etiqueta **Próximamente**. Al abrirlas ves qué harán cuando estén listas. |
 | **Ajustes** | Tu organización, sus miembros y sus invitaciones. Ver [Ajustes](ajustes.md). |

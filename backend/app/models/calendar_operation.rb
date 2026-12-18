@@ -1,18 +1,20 @@
 # frozen_string_literal: true
 
 # A calendar operation a coach ran on a client's plans (NUTRI-048): apply a
-# block, copy a range, move an item, reapply an apply, or write an engine
-# draft. The latest not-undone operation of a client is the one undo
+# block, copy a range, move an item, reapply an apply, write an engine
+# draft, or apply the coach's weekly adjustment (NUTRI-061). The latest not-undone operation of a client is the one undo
 # reverts (a stack). `payload` (written by Calendar::Writer) holds:
 #   created → { "training_plans" | "nutrition_plans" | "sessions" | "meals" => [ids] }
 #   removed → { "sessions" => [row attrs + "session_exercises" => [attrs]],
 #               "meals" => [row attrs] } (restored with their original ids)
+#   updated → { "meals" | "session_exercises" | "sessions" | "nutrition_plans" =>
+#               [{ "id", <previous values> }] } (kind adjustment, NUTRI-061)
 #   moved   → [{ "type", "id", "from_plan_id", "from_day", "from_position" }]
 #   options → what the operation was asked (dates, weekdays, meal_type…),
 #             so a reapply repeats it.
 # See docs/02-datos/esquema-bd.md → CALENDAR_OPERATION.
 class CalendarOperation < ApplicationRecord
-  KINDS = %w[apply copy move reapply engine_draft].freeze
+  KINDS = %w[apply copy move reapply engine_draft adjustment].freeze
   MODES = %w[replace append].freeze
   REAPPLICABLE_KINDS = %w[apply reapply].freeze
 

@@ -5,6 +5,8 @@
 class Checkin < ApplicationRecord
   belongs_to :user
   has_one :adjustment, dependent: :destroy
+  # Only for check-ins of a coached client (NUTRI-061).
+  has_one :review, class_name: "CheckinReview", dependent: :destroy
 
   REQUIRED_SCALES = %i[energy hunger sleep adherence].freeze
 

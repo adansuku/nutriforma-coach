@@ -29,6 +29,7 @@ Las secciones que aún no están listas salen en el menú con la etiqueta
 6. [Tu biblioteca de ejercicios y recetas: buscar, filtrar y crear los tuyos](biblioteca.md)
 7. [Bloques: entreno y dieta reutilizables (sesiones, semanas, programas, comidas y días)](bloques.md)
 8. [Calendario: planificar a un cliente con tus bloques](calendario.md)
+9. [Revisar los check-ins de tus clientes](checkins.md)
 
 ## Lo que viene
 
@@ -38,7 +39,6 @@ Las secciones que aún no están listas salen en el menú con la etiqueta
 | Planificar la dieta | Montar los días de comidas viendo calorías y macros frente al objetivo del cliente. |
 | Generar con IA | Crear ejercicios, recetas, sesiones o programas desde una descripción, siempre como borrador que tú revisas. |
 | Estilo de las imágenes | Elegir el estilo con el que se generan las fotos de recetas y ejercicios. |
-| Revisar check-ins | Marcar un check-in como revisado y ajustar el plan del cliente. |
 | Mensajes y avisos | Hablar con tus clientes y elegir qué avisos recibes. |
 
 Lo que ve tu cliente en su app está en el [manual del cliente](../cliente/README.md),
