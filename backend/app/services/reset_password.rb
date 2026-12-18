@@ -7,6 +7,7 @@
 # Raises ActiveRecord::RecordInvalid:
 # - a missing, unknown, used or expired token → the same message for all;
 # - an invalid password → its validation messages, and the token stays usable.
+#   One with a null byte is invalid too: bcrypt raises ArgumentError on it.
 class ResetPassword
   def initialize(token:, password:)
     @token = token
@@ -14,6 +15,8 @@ class ResetPassword
   end
 
   def call
+    raise ActiveRecord::RecordInvalid, user_with_invalid_password if @password.to_s.include?("\0")
+
     ActiveRecord::Base.transaction do
       user = User.reset_password_by_token(reset_password_token: @token.to_s, password: @password.to_s)
       raise ActiveRecord::RecordInvalid, with_single_token_message(user) if user.errors.any?
@@ -24,6 +27,10 @@ class ResetPassword
   end
 
   private
+
+  def user_with_invalid_password
+    User.new.tap { |user| user.errors.add(:password, :invalid) }
+  end
 
   def with_single_token_message(user)
     if user.errors.include?(:reset_password_token)

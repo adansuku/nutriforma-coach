@@ -47,7 +47,7 @@ RSpec.describe ResetPassword do
   end
 
   it "changes nothing for an invalid password, and the token still works" do
-    { "abc" => :too_short, "" => :blank, nil => :blank }.each do |password, type|
+    { "abc" => :too_short, "" => :blank, nil => :blank, "new\u0000pass123" => :invalid }.each do |password, type|
       expect { expect(error_types { reset(password: password) }).to eq([ [ :password, type ] ]) }
         .not_to(change { user.reload.attributes })
     end

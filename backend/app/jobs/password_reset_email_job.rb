@@ -2,7 +2,8 @@
 
 # Emails the password reset link (NUTRI-033) to the account of the submitted
 # email, if there is one. The token is created here and sent right away, so the
-# raw value never reaches Redis; the email address is kept out of the logs.
+# raw value never reaches Redis. Active Job does not log the email address;
+# Sidekiq does write it (never the token) when a run fails.
 class PasswordResetEmailJob < ApplicationJob
   queue_as :default
   self.log_arguments = false

@@ -30,6 +30,21 @@ RSpec.describe PasswordResetEmailJob do
     expect { described_class.perform_now("nobody@test.com") }.not_to change(deliveries, :size)
   end
 
+  it "sends nothing for a staff account: admins have their own recovery" do
+    admin = create(:admin, email: "staff@test.com")
+
+    expect { described_class.perform_now("staff@test.com") }.not_to change(deliveries, :size)
+    expect(admin.reload.reset_password_token).to be_nil
+  end
+
+  it "checks the cooldown on the locked row, not on the copy loaded before another job sent" do
+    stale = User.find(user.id)
+    described_class.perform_now("ana@test.com")
+    allow(User).to receive(:find_for_database_authentication).and_return(stale)
+
+    expect { described_class.perform_now("ana@test.com") }.not_to change(deliveries, :size)
+  end
+
   it "does not send a second email within a minute, and keeps the first link valid" do
     freeze_time
     described_class.perform_now("ana@test.com")

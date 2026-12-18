@@ -40,6 +40,31 @@ RSpec.describe "V1::Auth passwords", type: :request do
     expect(login("oldpass123")).to eq(401)
   end
 
+  it "keeps the email, the token and the passwords out of the logs at production's level" do
+    output = StringIO.new
+    logger = ActiveSupport::TaggedLogging.new(Logger.new(output, level: :info))
+    token = nil
+    with_logger(logger) do
+      token = emailed_token
+      reset(token, "abc")
+      reset(token, "newpass123")
+    end
+
+    expect(response).to have_http_status(:no_content)
+    expect(output.string).to include("PasswordsController#create", "PasswordsController#update", "PasswordResetEmailJob")
+    [ user.email, token, "newpass123" ].each { |secret| expect(output.string).not_to include(secret) }
+  end
+
+  # Every framework part keeps its own reference to the logger.
+  def with_logger(logger)
+    owners = [ Rails, ActionController::Base, ActionController::API, ActionMailer::Base, ActiveJob::Base, ActiveRecord::Base ]
+    previous = owners.map(&:logger)
+    owners.each { |owner| owner.logger = logger }
+    yield
+  ensure
+    owners.zip(previous) { |owner, old| owner.logger = old }
+  end
+
   describe "POST /v1/auth/password" do
     let(:neutral_body) { { "message" => I18n.t("password_reset.requested") } }
 
@@ -65,6 +90,10 @@ RSpec.describe "V1::Auth passwords", type: :request do
         expect { request_reset(email) }.to have_enqueued_job(PasswordResetEmailJob).with(email).exactly(:once)
       end
       expect(user.reload.reset_password_token).to be_nil
+    end
+
+    it "ignores the spaces around the email" do
+      expect { request_reset("  ana@test.com ") }.to have_enqueued_job(PasswordResetEmailJob).with("ana@test.com")
     end
 
     it "does not enqueue an email that cannot be delivered" do
@@ -141,6 +170,17 @@ RSpec.describe "V1::Auth passwords", type: :request do
       expect(login("newpass123")).to eq(200)
     end
 
+    it "rejects the first link once a second one is sent" do
+      first = emailed_token
+      second = travel(PasswordResetEmailJob::COOLDOWN + 1.second) { emailed_token }
+
+      reset(first, "newpass123")
+      expect_error(token_error)
+
+      reset(second, "newpass123")
+      expect(response).to have_http_status(:no_content)
+    end
+
     it "rejects an expired token" do
       token = emailed_token
 
@@ -155,7 +195,7 @@ RSpec.describe "V1::Auth passwords", type: :request do
 
       { "abc" => "es demasiado corto (6 caracteres mínimo)", "a" * 129 => "es demasiado largo (128 caracteres máximo)",
         "" => "no puede estar en blanco", "      " => "no puede estar en blanco",
-        nil => "no puede estar en blanco" }.each do |password, message|
+        nil => "no puede estar en blanco", "new\u0000pass123" => "no es válido" }.each do |password, message|
         reset(token, password)
 
         expect_error("#{User.human_attribute_name(:password)} #{message}")
@@ -177,7 +217,7 @@ RSpec.describe "V1::Auth passwords", type: :request do
       expect(response).to have_http_status(:unauthorized)
     end
 
-    it "closes an open coach panel session" do
+    it "closes an open coach panel session, and the new password opens it again" do
       create(:membership, :owner, user: user)
       sign_in_coach(user, password: "oldpass123")
       get "/admin/panel"
@@ -187,6 +227,10 @@ RSpec.describe "V1::Auth passwords", type: :request do
 
       get "/admin/panel"
       expect(response).to redirect_to("/admin/sign_in")
+
+      sign_in_coach(user, password: "newpass123")
+      get "/admin/panel"
+      expect(response).to have_http_status(:ok)
     end
   end
 
