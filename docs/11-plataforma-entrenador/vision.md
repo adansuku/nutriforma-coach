@@ -524,7 +524,7 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     Permiso `generate_ai`: propietario y entrenador, y el asistente solo borradores.
     Staff: `/admin/ai_review` genera contenido **global** y permite «Publicar» y
     «Descartar» cada borrador. Sin API `/v1` (contrato §11).
-  - Pendiente: imágenes (NUTRI-057/058). Los bloques con IA están en NUTRI-056 (abajo).
+  - Los estilos de imagen están hechos en NUTRI-057 (abajo); las imágenes de cada ítem quedan para NUTRI-058. Los bloques con IA están en NUTRI-056 (abajo).
 
 - **Hecho en NUTRI-056** (generar bloques completos; valores provisionales en
   `AUTOPILOT.md`, decisión en `context/decisions/ai-block-generation-plan.md`):
@@ -567,6 +567,47 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     borrador.
   - Fuera de alcance: aplicarlo al calendario (se hace desde el calendario), métricas
     por deporte en cada fila, regenerar o comparar versiones.
+
+- **Hecho en NUTRI-057** (panel de estilos de imagen y vista previa; valores provisionales en
+  `AUTOPILOT.md`, decisión en `context/decisions/image-provider-adapter-and-styles.md`):
+  - **Tablas.** `image_styles` (global si `organization_id` es nulo) e `image_generations`
+    (hoy solo vistas previas; NUTRI-058 las reutiliza), más las tres de Active Storage con
+    ids uuid. Detalle en `docs/02-datos/esquema-bd.md`.
+  - **Proveedores.** `Images::Provider` con **fal.ai** (por defecto, `FAL_KEY`), **OpenAI
+    Images** (`OPENAI_API_KEY`) y `Images::FakeProvider` (PNG determinista, sin red). El real
+    solo se usa si su clave está puesta y no es test; si no, se usa el falso y la
+    generación guarda el proveedor realmente usado («Proveedor de prueba: falta FAL_KEY»),
+    igual que `Ai::Client`.
+  - **Modelos y precios** *(provisionales, USD por imagen, `backend/config/images.yml`)*:
+    fal `fal-ai/flux-lora` 0,035 (por defecto), `fal-ai/flux/dev` 0,025 y
+    `fal-ai/flux-pro/v1.1` 0,04; OpenAI `gpt-image-1` 0,063 (calidad media, horizontal);
+    falso `fake-v1` 0. OpenAI ignora la semilla y la URL de estilo; la URL (LoRA) solo
+    la usa `fal-ai/flux-lora`.
+  - **Un estilo activo por ámbito y tipo** *(provisional)*: índices únicos parciales
+    (organización + tipo, y global + tipo). Guardar uno como activo desactiva el anterior en
+    la misma transacción (`Images::SaveStyle`). `ImageStyle.effective_for(organización,
+    tipo)`: el activo de la organización, si no el global activo, si no nada (lo usará
+    NUTRI-058).
+  - **Vista previa.** `Images::StartPreview` (el elemento de muestra debe ser de la
+    biblioteca del actor; una sola en marcha por estilo) → `ImagePreviewJob` →
+    `Images::RunPreview`. Estados `queued`, `running`, `succeeded`, `failed` (`provider_error`,
+    `sample_missing`, `timed_out` si a los 30 min sigue sin terminar, en el barrido que ya
+    existe). El prompt es el base + «Subject:» con solo texto de catálogo, nunca datos
+    personales.
+  - **Imágenes de referencia.** Se guardan (PNG/JPEG/WebP, ≤ 5 MB, hasta 4) pero
+    **aún no se envían al proveedor** *(provisional)*.
+  - **Coste.** Se registra en cada vista previa (`estimated_cost_usd`) y el panel suma el
+    del mes. **No hay cuota de imágenes todavía** (NUTRI-058).
+  - **Permisos.** Propietario (`configure_organization`; el staff en modo soporte actúa
+    como propietario). Entrenador y asistente: 403; otra organización: 404. Staff: cualquier
+    `Admin` gestiona los estilos globales. El propietario ve los globales activos en solo
+    lectura. Sin API `/v1` (contrato §11).
+  - **Pantallas.** Panel: Ajustes → «Estilos de imagen» (solo propietario),
+    `/admin/panel/settings/image_styles` (lista con «Se usa ahora», coste del mes y
+    tarjetas; nuevo; editar con vista previa que se refresca cada 3 s). Staff:
+    `/admin/image_styles` (globales, mismas pantallas compartidas).
+  - **Almacenamiento.** Active Storage en disco; en producción, un volumen de Kamal hasta
+    tener un bucket S3 *(provisional)*. Worker de Sidekiq en producción para el job.
 
 ## Imágenes con API de pago *(default)*
 

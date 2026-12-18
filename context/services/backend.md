@@ -864,7 +864,29 @@ Decision: `context/decisions/ai-block-generation-plan.md`.
   `entrenador-bloques-ia`, `entrenador-bloque-ia` need demo generations made by
   hand (see `tools/screenshots/README.md`).
 
-## Last update: 2026-12-18 — NUTRI-060 (coach-client messages)
+## Image styles and previews (NUTRI-057)
+
+Active Storage is enabled (uuid ids, Disk `:local`/`:test`, no analyzers or
+variants; direct uploads answer 404, `config/initializers/active_storage.rb`).
+`image_styles` (`organization_id` null = global; provider fal|openai|fake,
+model from `config/images.yml`, prompts, aspect ratio, `style_url`, seed,
+`reference_images`, one `active` per scope + kind via partial unique indexes;
+`ImageStyle.effective_for(org, kind)` → org, else global, else nil) and
+`image_generations` (previews: sample, provider actually used, prompt, seed,
+status queued|running|succeeded|failed, `estimated_cost_usd`, `image`).
+Services in `app/services/images/`: `Config`, `Provider.choice/build` (real
+only with `FAL_KEY` / `OPENAI_API_KEY` outside test, else `FakeProvider`, a
+Zlib PNG), `FalProvider`, `OpenaiProvider` over `Http`, `PromptBuilder`,
+`SaveStyle`, `StartPreview`, `RunPreview` (never raises), `ImagePreviewJob`;
+`AiGenerationSweepJob` also times out stale previews. Policy
+`ImageStylePolicy` (`configure_organization`). Screens: panel
+`/admin/panel/settings/image_styles` (owner) and staff `/admin/image_styles`
+(global) over shared partials in `app/views/backoffice/images/`. No `/v1`.
+Decision: `context/decisions/image-provider-adapter-and-styles.md`.
+- Manual: `entrenador/estilos-imagen.md`, `staff/estilos-imagen.md`; demo
+  styles for the screenshots are made by hand (`tools/screenshots/README.md`).
+
+## Last update: 2026-12-18 — NUTRI-057 (image styles)
 
 ## Session feedback and substitution lock (NUTRI-054)
 

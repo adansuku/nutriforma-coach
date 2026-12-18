@@ -13,7 +13,17 @@ RSpec.describe Organization, type: :model do
   it { is_expected.to have_many(:exercises).dependent(:restrict_with_error) }
   it { is_expected.to have_many(:recipes).dependent(:restrict_with_error) }
   it { is_expected.to have_many(:foods).dependent(:restrict_with_error) }
+  it { is_expected.to have_many(:image_styles).dependent(:destroy) }
   it { is_expected.to validate_presence_of(:name) }
+
+  it "destroys its image styles and their previews with it (NUTRI-057)" do
+    organization = create(:organization)
+    style = create(:image_style, organization: organization)
+    create(:image_generation, image_style: style, organization: organization)
+
+    expect { organization.destroy! }
+      .to change(ImageStyle, :count).by(-1).and change(ImageGeneration, :count).by(-1)
+  end
   it { is_expected.to validate_length_of(:name).is_at_most(120) }
 
   describe ".search" do

@@ -14,7 +14,7 @@ module Backoffice
       INVITATIONS_SECTION_ID = "member-invitations"
 
       included do
-        helper_method :manage_members?
+        helper_method :manage_members?, :manage_image_styles?
       end
 
       private
@@ -39,6 +39,14 @@ module Backoffice
         return @manage_members if defined?(@manage_members)
 
         @manage_members = InvitationPolicy.new(panel_actor, current_organization).create?
+      end
+
+      # configure_organization (owner; staff in support mode): the link to
+      # «Estilos de imagen» (NUTRI-057).
+      def manage_image_styles?
+        return @manage_image_styles if defined?(@manage_image_styles)
+
+        @manage_image_styles = ImageStylePolicy.new(panel_actor, current_organization).index?
       end
 
       # Success: a Turbo Stream that patches the screen in place (plus the

@@ -1,0 +1,7 @@
+<%# An image style's edit page (staff, NUTRI-057): see backoffice/images/_edit_page. %>
+<% content_for :title, t("backoffice.image_styles.edit.page_title", name: @stored_style.name) %>
+
+<%= render "backoffice/shared/flash" %>
+<%= render "backoffice/images/edit_page", style: @style, stored: @stored_style, area: :staff, reference_images: @reference_images,
+      previews: @previews, samples: @samples, choice: @choice, preview_error: @preview_error,
+      selected_sample_id: @selected_sample_id %>

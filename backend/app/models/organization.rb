@@ -22,6 +22,10 @@ class Organization < ApplicationRecord
   has_many :foods, dependent: :restrict_with_error
   # Reusable blocks (NUTRI-046), refused the same way.
   has_many :blocks, dependent: :restrict_with_error
+  # Image styles (NUTRI-057). Destroyed through Rails, not only by the FK
+  # cascade, so their reference images and preview files are purged too
+  # (after commit, so a refused deletion keeps them).
+  has_many :image_styles, dependent: :destroy
 
   validates :name, presence: true, length: { maximum: 120 }
   # Monthly AI token quota override (NUTRI-055); nil → the default (Ai::Config).

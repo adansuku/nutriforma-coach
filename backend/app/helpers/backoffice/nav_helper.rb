@@ -30,7 +30,8 @@ module Backoffice
       menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
       close: '<path d="M6 6l12 12M18 6L6 18"/>',
       switch: '<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>',
-      open_panel: '<path d="M7 17L17 7M9 7h8v8"/>'
+      open_panel: '<path d="M7 17L17 7M9 7h8v8"/>',
+      image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'
     }.freeze
 
     # «Calendario» stays active on the client chooser and on every page of a
@@ -38,6 +39,8 @@ module Backoffice
     CALENDAR_CONTROLLER = /\A(client_)?calendar/
     # «Biblioteca» stays active on each of its tabs (exercises, recipes).
     LIBRARY_CONTROLLERS = %w[library_exercises library_recipes].freeze
+    # Image styles (NUTRI-057): «Ajustes» in the coach panel, their own item for staff.
+    IMAGE_STYLE_CONTROLLERS = %w[image_styles image_style_previews].freeze
 
     def backoffice_nav_items
       backoffice_area == :coach ? coach_nav_items : staff_nav_items
@@ -67,7 +70,9 @@ module Backoffice
         nav_item(:organizations, backoffice_organizations_path, t("backoffice.rail.organizations"),
                  controller_name == "organizations"),
         nav_item(:ai_review, backoffice_ai_review_path, t("backoffice.rail.ai_review"), controller_name == "ai_review",
-                 badge: pending_ai_count)
+                 badge: pending_ai_count),
+        nav_item(:image, backoffice_image_styles_path, t("backoffice.rail.image_styles"),
+                 IMAGE_STYLE_CONTROLLERS.include?(controller_name))
       ]
     end
 
@@ -86,7 +91,7 @@ module Backoffice
         nav_item(:ai, backoffice_panel_ai_generations_path, t("backoffice.panel.nav.ai"),
                  controller_name == "ai_generations"),
         nav_item(:settings, backoffice_panel_settings_path, t("backoffice.panel.nav.settings"),
-                 controller_name == "settings")
+                 controller_name == "settings" || IMAGE_STYLE_CONTROLLERS.include?(controller_name))
       ]
     end
 

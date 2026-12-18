@@ -1,0 +1,4 @@
+<%# One preview's card (panel, NUTRI-057): see backoffice/images/_preview_page. %>
+<% content_for :title, t("backoffice.image_styles.preview_page.page_title", name: @style.name) %>
+
+<%= render "backoffice/images/preview_page", style: @style, generation: @generation, area: :panel %>

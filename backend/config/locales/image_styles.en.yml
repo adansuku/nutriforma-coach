@@ -1,0 +1,149 @@
+# Image style screens (NUTRI-057): coach panel «Settings → Image styles»
+# (owner) and staff «Image styles» (global styles). Shared texts under
+# backoffice.image_styles; model, provider, ratio, status and error labels
+# live in images.en.yml.
+en:
+  backoffice:
+    rail:
+      image_styles: "Image styles"
+    panel:
+      settings:
+        image_styles: "Image styles"
+        image_styles_hint: "Provider, model and prompt that give the AI images of your library a shared identity."
+        image_styles_link: "Configure styles"
+    image_styles:
+      back: "Image styles"
+      back_to_settings: "Settings"
+      provider_model: "%{provider} · %{model}"
+      usd: "US$%{amount}"
+      index:
+        page_title: "Image styles"
+        title:
+          panel: "Image styles"
+          staff: "Global image styles"
+        subtitle:
+          panel: "Define how the AI images of your recipes and exercises will look, and try it first with a preview."
+          staff: "The styles of the Nutriforma catalog. Organizations without an active style of their own use them."
+        new: "New style"
+        list_title:
+          panel: "Your styles"
+          staff: "Global styles"
+        empty_title: "No styles yet"
+        empty_body:
+          panel: "Create a style with its provider, model and base prompt, and generate a preview with a recipe or an exercise of your library."
+          staff: "Create a global style and try it with a recipe or an exercise of the catalog."
+        global_title: "Nutriforma global styles"
+        global_hint: "Read-only. Used for a kind when you have no active style of your own for it."
+        global_empty: "Nutriforma has no active global styles yet."
+      effective:
+        title: "In use now"
+        subtitle: "The style new AI images of each kind will have."
+        source:
+          own: "Your style"
+          global: "Nutriforma global style"
+          global_staff: "Active global style"
+        none: "None"
+        none_hint: "Without an active style, AI images don't share a visual identity."
+        create: "Create a style"
+      cost:
+        title: "Previews this month"
+        hint: "Estimated cost. Failed previews don't count."
+      card:
+        no_preview: "No preview"
+        active: "Active"
+        global: "Global"
+      new:
+        page_title: "New image style"
+        title:
+          panel: "New image style"
+          staff: "New global style"
+        subtitle: "Pick the provider and the model, and describe the style in the base prompt."
+        preview_title: "Preview"
+        preview_body: "Save the style to try it with a recipe or an exercise before using it."
+      edit:
+        page_title: "%{name} · Image styles"
+        delete: "Delete"
+        delete_confirm: "Delete the style “%{name}” and its previews? This can't be undone."
+      preview_page:
+        page_title: "Preview · %{name}"
+        title: "Preview of “%{name}”"
+        back: "Back to “%{name}”"
+      form:
+        error_title: "Please check these fields:"
+        sections:
+          basics: "Style"
+          provider: "Provider and framing"
+          prompts: "Prompts"
+          advanced: "Advanced settings"
+        name: "Name"
+        name_placeholder: "For example, Bright editorial photography"
+        item_kind: "For"
+        active: "Active"
+        provider: "Provider"
+        model: "Model"
+        model_option: "%{model} · %{price} per image"
+        aspect_ratio: "Framing"
+        base_prompt: "Base prompt"
+        negative_prompt: "Negative prompt"
+        char_count: "%{count} / %{max}"
+        style_url: "Style URL (LoRA)"
+        seed: "Seed"
+        reference_images: "Reference images"
+        reference_alt: "Reference image %{name}"
+        reference_remove: "Remove"
+        reference_add: "Add reference images"
+        reference_selected:
+          none: "No new image selected"
+          one: "1 image selected"
+          other: "%{count} images selected"
+        placeholders:
+          base_prompt: "Bright editorial photography, soft side light, white plate on a light wooden table…"
+          negative_prompt: "text, watermarks, hands, plastic cutlery…"
+          seed: "Random"
+        hints:
+          active: "The one used for new images of this kind. Only one can be active per kind: activating it deactivates the previous one."
+          provider:
+            fal: "fal.ai with FLUX models. Supports a style URL (LoRA) and a seed."
+            openai: "OpenAI Images. Ignores the seed and the style URL."
+            fake: "Draws a free test image, to try the flow."
+          aspect_ratio: "Shape of the image. Catalog images are 16:9 landscape."
+          base_prompt: "Describe the shared style: light, background, framing and mood. The item's name is added for you."
+          negative_prompt: "What must not appear in the image."
+          style_url: "https address of the LoRA weights or the provider's style reference. Only fal.ai uses it, with flux-lora."
+          seed: "The same seed and prompt give similar images. Empty: a different one each time."
+          reference_images: "Stored for the team as a visual reference; not sent to the provider yet. PNG, JPEG or WebP, up to 4 images of 5 MB."
+        submit:
+          create: "Create style"
+          update: "Save changes"
+        submitting: "Saving…"
+        cancel: "Cancel"
+      preview:
+        title: "Preview"
+        subtitle: "Try the saved style on a sample item. Save the form's changes before trying them."
+        runs_with: "Generated with"
+        estimated_cost: "Estimated cost"
+        per_image: "%{cost} per image"
+        fallback_hint: "The preview will be a free test image."
+        sample:
+          recipe: "Sample recipe"
+          exercise: "Sample exercise"
+        submit: "Generate preview"
+        submitting: "Starting…"
+        no_samples:
+          panel:
+            recipe: "Your library has no recipes yet. Add one to try the style."
+            exercise: "Your library has no exercises yet. Add one to try the style."
+          staff:
+            recipe: "The global catalog has no recipes yet."
+            exercise: "The global catalog has no exercises yet."
+        history: "Last %{count} previews"
+        empty: "You haven't tried this style yet."
+        sample_missing: "Deleted item"
+        alt: "Preview of the style with %{name}"
+        seed: "Seed %{seed}"
+        ago: "%{time} ago"
+      flash:
+        created: "Style “%{name}” created. Generate a preview to try it."
+        updated: "Style “%{name}” saved."
+        destroyed: "Style “%{name}” deleted."
+        preview_started: "Preview started. It will show up here in a few seconds."

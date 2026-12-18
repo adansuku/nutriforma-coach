@@ -1,0 +1,69 @@
+# AI image styles and their previews (NUTRI-057): model and attribute
+# names, validation errors, providers, statuses and error codes.
+en:
+  activerecord:
+    models:
+      image_style:
+        one: "Image style"
+        other: "Image styles"
+      image_generation:
+        one: "Generated image"
+        other: "Generated images"
+    attributes:
+      image_style:
+        name: "Name"
+        item_kind: "Item kind"
+        provider: "Provider"
+        model: "Model"
+        base_prompt: "Base prompt"
+        negative_prompt: "Negative prompt"
+        aspect_ratio: "Aspect ratio"
+        style_url: "Style URL"
+        seed: "Seed"
+        active: "Active"
+        reference_images: "Reference images"
+    errors:
+      models:
+        image_style:
+          attributes:
+            model:
+              inclusion: "is not available for this provider"
+            style_url:
+              https_url: "must be a valid https URL"
+            active:
+              one_active: "is already set on another style of this kind"
+            reference_images:
+              too_many: "allow at most %{count} images"
+              content_type: "must be PNG, JPEG or WebP"
+              too_large: "must be at most %{count} MB each"
+  images:
+    item_kinds:
+      recipe: "Recipes"
+      exercise: "Exercises"
+    providers:
+      fal: "fal.ai"
+      openai: "OpenAI"
+      fake: "Test provider"
+    # Why the fake provider runs instead of the style's (Images::Provider::Choice#reason).
+    provider_fallback:
+      missing_key: "Test provider: %{key} is missing"
+      test_env: "Test provider: test environment"
+    aspect_ratios:
+      "16:9": "Landscape 16:9"
+      "4:3": "Landscape 4:3"
+      "1:1": "Square 1:1"
+      "3:4": "Portrait 3:4"
+      "9:16": "Portrait 9:16"
+    statuses:
+      queued: "Queued"
+      running: "Generating"
+      succeeded: "Done"
+      failed: "Failed"
+    error_codes:
+      provider_error: "The image provider could not generate the image. Try again later."
+      sample_missing: "The sample item no longer exists."
+      timed_out: "The preview did not finish in time. Try again."
+    # Images::StartPreview refusals.
+    errors:
+      sample_not_found: "Pick a sample item of your library of the same kind as the style."
+      preview_in_progress: "A preview of this style is already running. Wait for it to finish."

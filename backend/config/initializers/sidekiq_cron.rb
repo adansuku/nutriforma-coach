@@ -6,7 +6,8 @@ SIDEKIQ_CRON_SCHEDULE = {
                             "queue" => "default", "active_job" => true },
   "client_inactivity" => { "class" => "ClientInactivityJob", "cron" => "30 7 * * * Europe/Madrid",
                            "queue" => "default", "active_job" => true },
-  # NUTRI-055: fail AI generations whose worker died, so no card polls forever.
+  # NUTRI-055: fail AI generations (text, and image ones since NUTRI-057)
+  # whose worker died, so no card polls forever.
   "ai_generation_sweep" => { "class" => "AiGenerationSweepJob", "cron" => "*/10 * * * *",
                              "queue" => "default", "active_job" => true }
 }.freeze

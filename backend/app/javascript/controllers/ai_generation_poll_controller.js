@@ -7,6 +7,8 @@ import { Controller } from "@hotwired/stimulus"
 // ([data-ai-generation-finished="true"]). Each status change is read out
 // through the page's polite live region (#ai-generation-announcer), so the
 // card itself doesn't need to be live (it is re-rendered on every tick).
+// Image style previews (NUTRI-057) reuse it with the same data-ai-generation-*
+// hooks on their cards.
 export default class extends Controller {
   static values = { url: String, interval: { type: Number, default: 3000 } }
 

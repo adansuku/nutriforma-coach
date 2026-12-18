@@ -1,0 +1,73 @@
+<%# The preview panel of an image style's edit page (NUTRI-057), coach panel
+    and staff alike: what a preview runs with (provider · model, the
+    estimated cost per image, the fallback to the test provider when the
+    key is missing), the sample item select (≤100 items within reach, by
+    name), «Generar vista previa» and the last previews, each polling while
+    it runs. It always reads the saved style. Locals: style, area, previews,
+    samples ([[name, id]]), choice (Images::Provider::Choice), previews_url,
+    error (a refused preview) and selected_sample_id, both optional. %>
+<% scope = "backoffice.image_styles.preview" %>
+<% error = local_assigns[:error] %>
+<% selected = local_assigns[:selected_sample_id] %>
+<section id="image-style-previews" class="panel-card panel-reveal flex flex-col gap-4" style="--reveal-delay: 60ms"
+         aria-labelledby="image-preview-title">
+  <div>
+    <h2 id="image-preview-title" class="text-[17px] font-bold"><%= t("#{scope}.title") %></h2>
+    <p class="text-[13px] mt-1" style="color: var(--color-ink-muted)"><%= t("#{scope}.subtitle") %></p>
+  </div>
+
+  <dl class="image-preview-facts">
+    <div>
+      <dt><%= t("#{scope}.runs_with") %></dt>
+      <dd data-image-preview-runs-with><%= image_provider_model(choice.used, choice.model_for(style.model)) %></dd>
+    </div>
+    <div>
+      <dt><%= t("#{scope}.estimated_cost") %></dt>
+      <dd class="tabular-nums" data-image-preview-estimate><%= t("#{scope}.per_image", cost: image_usd(choice.cost_usd(style.model))) %></dd>
+    </div>
+  </dl>
+  <% if choice.fallback? %>
+    <p class="image-provider-fallback" role="note" data-image-preview-fallback>
+      <%= choice.fallback_message %>
+      <span class="block font-medium mt-0.5"><%= t("#{scope}.fallback_hint") %></span>
+    </p>
+  <% end %>
+
+  <% if error %>
+    <p class="ai-failure" role="alert" id="image-preview-error"><%= error %></p>
+  <% end %>
+
+  <% if samples.any? %>
+    <%= form_with url: previews_url, scope: :preview, method: :post, id: "image-preview-form", class: "flex flex-col gap-3" do |f| %>
+      <div class="flex flex-col gap-1.5">
+        <%= f.label :sample_id, t("#{scope}.sample.#{style.item_kind}"), class: "text-[13.5px] font-bold" %>
+        <%= f.select :sample_id, options_for_select(samples, selected), {},
+              class: "w-full px-4 py-3 rounded-xl text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)]",
+              style: "background: var(--color-surface); color: var(--color-ink)",
+              aria: { describedby: ("image-preview-error" if error) }.compact %>
+      </div>
+      <%= f.button type: "submit", class: "btn-primary border-0 justify-center image-preview-submit",
+            data: { turbo_submits_with: t("#{scope}.submitting") } do %>
+        <%= nav_icon(:ai, classes: "w-[18px] h-[18px]") %>
+        <%= t("#{scope}.submit") %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <p class="ai-muted-note" id="image-preview-no-samples"><%= t("#{scope}.no_samples.#{area}.#{style.item_kind}") %></p>
+  <% end %>
+
+  <div>
+    <h3 class="text-[12px] font-bold uppercase tracking-wide mb-2" style="color: var(--color-ink-muted)">
+      <%= t("#{scope}.history", count: Backoffice::ImageStylePages::PREVIEWS_SIZE) %>
+    </h3>
+    <% if previews.any? %>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2 gap-3" id="image-previews">
+        <% previews.each do |generation| %>
+          <li><%= render "backoffice/images/preview", generation: generation, area: area %></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="ai-muted-note" id="image-previews-empty"><%= t("#{scope}.empty") %></p>
+    <% end %>
+  </div>
+</section>

@@ -1,0 +1,89 @@
+<%# Body of the image styles index (NUTRI-057), coach panel and staff alike:
+    «Se usa ahora» per item kind and the month's preview cost, the editable
+    styles as cards and, in the panel, the active global styles read-only.
+    Locals: area (:panel or :staff), title, subtitle, styles, global_styles
+    (nil for staff), last_previews ({ style id => generation }), effective
+    ({ kind => style or nil }), monthly_cost (USD). %>
+<% scope = "backoffice.image_styles" %>
+<% global_styles = local_assigns[:global_styles] %>
+
+<div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 mb-8">
+  <div class="min-w-0">
+    <% if area == :panel %>
+      <%= link_to backoffice_panel_settings_path, class: "panel-back inline-flex items-center gap-1.5 text-[13.5px] font-semibold mb-3",
+            style: "color: var(--color-ink-muted)" do %>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        <%= t("#{scope}.back_to_settings") %>
+      <% end %>
+    <% end %>
+    <h1 class="text-[32px] md:text-[40px] leading-tight font-extrabold tracking-tight"><%= title %></h1>
+    <p class="text-[15px] font-medium mt-1.5 max-w-[640px]" style="color: var(--color-ink-muted)"><%= subtitle %></p>
+  </div>
+  <%= link_to new_image_style_path_for(area), class: "btn-primary shrink-0 whitespace-nowrap", id: "new-image-style" do %>
+    <span class="text-[19px] leading-none" aria-hidden="true">＋</span> <%= t("#{scope}.index.new") %>
+  <% end %>
+</div>
+
+<section class="mb-10" aria-labelledby="image-styles-effective-title">
+  <h2 id="image-styles-effective-title" class="text-[17px] font-extrabold"><%= t("#{scope}.effective.title") %></h2>
+  <p class="text-[13.5px] mt-1 mb-3" style="color: var(--color-ink-muted)"><%= t("#{scope}.effective.subtitle") %></p>
+  <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <% effective.each_with_index do |(kind, style), index| %>
+      <li class="image-effective panel-reveal" style="--reveal-delay: <%= index * 40 %>ms" data-effective-kind="<%= kind %>">
+        <p class="text-[12px] font-bold uppercase tracking-wide" style="color: var(--color-ink-muted)"><%= image_kind_label(kind) %></p>
+        <% if style %>
+          <p class="text-[16px] font-bold mt-1 [overflow-wrap:anywhere]"><%= style.name %></p>
+          <% source = if area == :staff then "global_staff" elsif style.global? then "global" else "own" end %>
+          <p class="mt-2"><span class="library-tag image-source-<%= source %>" data-effective-source="<%= source %>"><%= t("#{scope}.effective.source.#{source}") %></span></p>
+        <% else %>
+          <p class="text-[16px] font-bold mt-1" data-effective-source="none"><%= t("#{scope}.effective.none") %></p>
+          <p class="text-[13px] mt-1" style="color: var(--color-ink-muted)"><%= t("#{scope}.effective.none_hint") %></p>
+          <%= link_to t("#{scope}.effective.create"), new_image_style_path_for(area, item_kind: kind),
+                class: "inline-block mt-2 text-[13.5px] font-bold underline-offset-2 hover:underline", style: "color: var(--color-green-text)" %>
+        <% end %>
+      </li>
+    <% end %>
+    <li class="image-effective panel-reveal" style="--reveal-delay: <%= effective.size * 40 %>ms" id="image-styles-monthly-cost">
+      <p class="text-[12px] font-bold uppercase tracking-wide" style="color: var(--color-ink-muted)"><%= t("#{scope}.cost.title") %></p>
+      <p class="text-[22px] font-extrabold mt-1 tabular-nums"><%= image_usd(monthly_cost) %></p>
+      <p class="text-[13px] mt-1" style="color: var(--color-ink-muted)"><%= t("#{scope}.cost.hint") %></p>
+    </li>
+  </ul>
+</section>
+
+<section class="mb-10" aria-labelledby="image-styles-list-title">
+  <h2 id="image-styles-list-title" class="text-[17px] font-extrabold mb-3"><%= t("#{scope}.index.list_title.#{area}") %></h2>
+  <% if styles.any? %>
+    <ul id="image-styles" class="grid gap-4" style="grid-template-columns: repeat(auto-fill, minmax(240px, 1fr))">
+      <% styles.each_with_index do |style, index| %>
+        <li class="panel-reveal" style="--reveal-delay: <%= [index, 10].min * 30 %>ms">
+          <%= render "backoffice/images/style_card", style: style, preview: last_previews[style.id],
+                                                   href: edit_image_style_path_for(style, area) %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="ai-empty" id="image-styles-empty">
+      <span class="ai-card-icon mx-auto" aria-hidden="true"><%= nav_icon(:image, classes: "w-[18px] h-[18px]") %></span>
+      <p class="font-semibold mt-3"><%= t("#{scope}.index.empty_title") %></p>
+      <p class="text-[13.5px] mt-1 max-w-[440px] mx-auto" style="color: var(--color-ink-muted)"><%= t("#{scope}.index.empty_body.#{area}") %></p>
+      <%= link_to t("#{scope}.index.new"), new_image_style_path_for(area), class: "btn-primary mt-4" %>
+    </div>
+  <% end %>
+</section>
+
+<% if global_styles %>
+  <section aria-labelledby="image-styles-global-title" id="image-styles-global">
+    <h2 id="image-styles-global-title" class="text-[17px] font-extrabold"><%= t("#{scope}.index.global_title") %></h2>
+    <p class="text-[13.5px] mt-1 mb-3" style="color: var(--color-ink-muted)"><%= t("#{scope}.index.global_hint") %></p>
+    <% if global_styles.any? %>
+      <ul class="grid gap-4" style="grid-template-columns: repeat(auto-fill, minmax(240px, 1fr))">
+        <% global_styles.each do |style| %>
+          <li><%= render "backoffice/images/style_card", style: style, preview: last_previews[style.id], href: nil %></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="ai-muted-note"><%= t("#{scope}.index.global_empty") %></p>
+    <% end %>
+  </section>
+<% end %>

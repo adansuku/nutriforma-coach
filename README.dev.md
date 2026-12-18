@@ -25,6 +25,11 @@ Emails y tareas en segundo plano (NUTRI-059):
 - En desarrollo los emails no salen: letter_opener los guarda como HTML en backend/tmp/letter_opener (y en el log).
 - En producción se configuran por ENV: SMTP_ADDRESS, SMTP_PORT (587 por defecto), SMTP_USERNAME, SMTP_PASSWORD, MAILER_FROM (remitente, por defecto Nutriforma <no-reply@nutriforma.app>) y APP_HOST (host público de los enlaces del email). Sin SMTP_ADDRESS el email solo se escribe en el log.
 
+IA e imágenes (NUTRI-055/056/057), claves opcionales:
+- ANTHROPIC_API_KEY (generación de texto), FAL_KEY (imágenes con fal.ai, el proveedor por defecto) y OPENAI_API_KEY (imágenes con OpenAI). Sin clave se usa el cliente o proveedor de prueba, así que todo funciona en local sin ellas.
+- Para usar una real, expórtala en tu shell o ponla en un .env en la raíz del repo (ignorado por git) y recrea los contenedores: bin/dev up -d web worker. Los trabajos se ejecutan en el worker, que también recibe las claves.
+- Las imágenes subidas y generadas (Active Storage) se guardan en backend/storage, dentro del código montado, así que sobreviven a los reinicios; están en .gitignore.
+
 2. App móvil / web (Expo)
 
 cd mobile

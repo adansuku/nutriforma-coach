@@ -9,6 +9,12 @@ En **Ajustes** ves el nombre de la organización, tu rol y sus miembros. Solo el
 
 ![Ajustes de la organización vistos por la propietaria](../img/entrenador-ajustes-desktop.png)
 
+## Estilos de imagen
+
+El propietario también ve la tarjeta **Estilos de imagen**, con el enlace
+**Configurar estilos**. Se explica en
+[Estilos de imagen](estilos-imagen.md).
+
 ## Los roles
 
 | Rol | Qué hace |

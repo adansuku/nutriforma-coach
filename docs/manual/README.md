@@ -40,6 +40,7 @@ menú. La app es solo para el cliente.
 - [Tu biblioteca de ejercicios y recetas: buscar, filtrar y crear los tuyos](entrenador/biblioteca.md)
 - [Bloques: entreno y dieta reutilizables (sesiones, semanas, programas, comidas y días)](entrenador/bloques.md)
 - [Generar con IA: ejercicios, recetas y bloques](entrenador/ia.md)
+- [Estilos de imagen: cómo se verán las imágenes con IA](entrenador/estilos-imagen.md)
 
 ### Staff
 
@@ -51,6 +52,7 @@ menú. La app es solo para el cliente.
 - [Cómo abrir el panel de un entrenador para ayudarle (modo soporte)](staff/modo-soporte.md)
 - [Catálogo: recetas, alimentos y ejercicios](staff/catalogo.md)
 - [Revisar el contenido generado con IA](staff/revision-ia.md)
+- [Estilos de imagen globales](staff/estilos-imagen.md)
 
 ## Cómo se mantiene
 
