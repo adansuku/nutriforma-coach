@@ -58,6 +58,11 @@ Rails.application.routes.draw do
     delete "ai_review/:kind/:id", to: "ai_review#destroy", as: :ai_review_item,
                                   constraints: { kind: /recipes|exercises/ }
     get "search", to: "search#index"
+    # Global image styles (NUTRI-057) and their previews on a catalog item;
+    # each preview card polls `previews#show` while it runs.
+    resources :image_styles, only: %i[index new create edit update destroy] do
+      resources :previews, only: %i[create show], controller: "image_style_previews"
+    end
   end
 
   # Coach panel inside the backoffice (NUTRI-073): organization members signed
@@ -102,6 +107,11 @@ Rails.application.routes.draw do
     # «Calendario» in the nav: pick a client to open their calendar
     get "calendar", to: "calendars#index", as: :calendar
     get "settings", to: "settings#show", as: :settings
+    # The organization's image styles (NUTRI-057, owner only) and their
+    # previews on a library item; each preview card polls `previews#show`.
+    resources :image_styles, path: "settings/image_styles", only: %i[index new create edit update destroy] do
+      resources :previews, only: %i[create show], controller: "image_style_previews"
+    end
     # Check-in inbox and the coach's decision on each one (NUTRI-061)
     resources :checkins, only: %i[index show update]
     # Message inbox (NUTRI-060); each thread is the client's conversation

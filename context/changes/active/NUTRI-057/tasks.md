@@ -28,9 +28,9 @@ Backend foundation first (Active Storage, tables, models, `Images::*` adapter, p
 - [x] 4. `Images::Provider` build rule, `FakeProvider` (Zlib PNG), `FalProvider`, `OpenaiProvider`, `Images::Http` + specs with HTTP double
 - [x] 5. `Images::PromptBuilder`, `Images::SaveStyle` (active switch), `Images::StartPreview`, `Images::RunPreview`, `ImagePreviewJob`, sweep + specs
 - [x] 6. `ImageStylePolicy` (configure_organization) + specs
-- [ ] 7. Panel screens `/admin/panel/settings/image_styles` (index/new/edit/destroy, previews create/show with polling) + Settings link (owner) + request specs
-- [ ] 8. Staff screens `/admin/image_styles` (global) + staff nav + request specs
-- [ ] 9. i18n es/en for every text
-- [ ] 10. Deploy: Dockerfile storage dir, Kamal volume, FAL_KEY/OPENAI_API_KEY documented
+- [x] 7. Panel screens `/admin/panel/settings/image_styles` (index/new/edit/destroy, previews create/show with polling) + Settings link (owner) + request specs
+- [x] 8. Staff screens `/admin/image_styles` (global) + staff nav + request specs
+- [x] 9. i18n es/en for every text
+- [x] 10. Deploy: Dockerfile storage dir, Kamal volume, FAL_KEY/OPENAI_API_KEY documented (+ production queue adapter fixed to Sidekiq)
 - [ ] 11. Test audit vs acceptance criteria and permission matrix; full gates
 - [ ] 12. Docs: schema, contract §11, vision, manual chapter + screenshots

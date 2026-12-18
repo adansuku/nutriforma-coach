@@ -1,0 +1,37 @@
+<%# Body of an image style's edit page (NUTRI-057), coach panel and staff
+    alike: header with «Eliminar» (Turbo confirm), the form and the preview
+    panel. The header and the panel read the saved style (`stored`); the
+    form keeps a 422's submitted values. Locals: style, stored, area,
+    reference_images, previews, samples, choice, preview_error and
+    selected_sample_id (optional). %>
+<% scope = "backoffice.image_styles" %>
+<%# Status changes of the polling preview cards are read out here (polite). %>
+<div id="ai-generation-announcer" class="sr-only" role="status" aria-live="polite"></div>
+<%= render "backoffice/images/back_link", area: area %>
+<div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 mb-8">
+  <div class="min-w-0">
+    <h1 class="text-[28px] md:text-[36px] leading-tight font-extrabold tracking-tight [overflow-wrap:anywhere]"><%= stored.name %></h1>
+    <p class="flex flex-wrap gap-1.5 mt-2">
+      <span class="library-tag image-kind-tag"><%= image_kind_label(stored.item_kind) %></span>
+      <% if stored.active? %>
+        <span class="library-tag image-style-active" data-image-style-header-active><%= t("#{scope}.card.active") %></span>
+      <% end %>
+      <% if stored.global? %>
+        <span class="library-tag image-global-tag"><%= t("#{scope}.card.global") %></span>
+      <% end %>
+    </p>
+  </div>
+  <%= button_to t("#{scope}.edit.delete"), image_style_path_for(stored, area), method: :delete, class: "btn-danger",
+        form: { data: { turbo_confirm: t("#{scope}.edit.delete_confirm", name: stored.name) } } %>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-[minmax(0,720px)_minmax(340px,1fr)] gap-5 items-start">
+  <%= render "backoffice/images/style_form", style: style, url: image_style_path_for(stored, area),
+                                            cancel_url: image_styles_path_for(area), reference_images: reference_images %>
+  <div class="xl:sticky xl:top-6">
+    <%= render "backoffice/images/preview_panel", style: stored, area: area, previews: previews, samples: samples, choice: choice,
+                                                 previews_url: image_style_previews_path_for(stored, area),
+                                                 error: local_assigns[:preview_error],
+                                                 selected_sample_id: local_assigns[:selected_sample_id] %>
+  </div>
+</div>

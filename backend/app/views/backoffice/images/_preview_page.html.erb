@@ -1,0 +1,15 @@
+<%# One preview opened on its own (NUTRI-057; a polling frame gets only the
+    card). Locals: style, generation, area. %>
+<% scope = "backoffice.image_styles" %>
+<% unless turbo_frame_request? %>
+  <%= link_to edit_image_style_path_for(style, area), class: "panel-back inline-flex items-center gap-1.5 text-[13.5px] font-semibold mb-3",
+        style: "color: var(--color-ink-muted)" do %>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    <%= t("#{scope}.preview_page.back", name: style.name) %>
+  <% end %>
+  <h1 class="text-[28px] md:text-[36px] leading-tight font-extrabold tracking-tight mb-6 [overflow-wrap:anywhere]"><%= t("#{scope}.preview_page.title", name: style.name) %></h1>
+  <div id="ai-generation-announcer" class="sr-only" role="status" aria-live="polite"></div>
+<% end %>
+<div class="max-w-[520px]">
+  <%= render "backoffice/images/preview", generation: generation, area: area %>
+</div>

@@ -1,0 +1,200 @@
+<%# Create / edit an image style (NUTRI-057), coach panel and staff alike.
+    The model select keeps one group per provider and image-style-form shows
+    only the chosen provider's (without JavaScript every model is listed and
+    the server validates the pair); the prompts count their characters
+    (char-count). Reference images: the stored ones with «Quitar» plus a
+    multiple file field. Locals: style (with its errors), url, cancel_url,
+    reference_images (stored attachments, [] for a new style). %>
+<% scope = "backoffice.image_styles.form" %>
+<% reference_images = local_assigns.fetch(:reference_images, []) %>
+<% field = "w-full px-4 py-3 rounded-xl text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)]"
+   field_style = "background: var(--color-surface); color: var(--color-ink)"
+   label = "text-[13.5px] font-bold"
+   hint = "text-[12.5px] leading-relaxed" %>
+<% field_error = lambda do |attribute|
+     messages = style.errors.full_messages_for(attribute)
+     next if messages.empty?
+
+     tag.p(messages.to_sentence, id: "image_style-#{attribute}-error", class: "text-[13px] font-semibold",
+                                 style: "color: var(--color-draft-text)")
+   end %>
+<% aria_for = lambda do |attribute, hint_id = nil|
+     invalid = style.errors[attribute].any?
+     ids = [ ("image_style-#{attribute}-error" if invalid), hint_id ].compact
+     { invalid: invalid, describedby: ids.join(" ").presence }.compact
+   end %>
+<% hint_tag = ->(id, key) { tag.p(t("#{scope}.hints.#{key}"), id: id, class: hint, style: "color: var(--color-ink-muted)") } %>
+
+<%= form_with model: style, scope: :image_style, url: url, id: "image-style-form",
+      class: "flex flex-col gap-5", data: { controller: "image-style-form" } do |f| %>
+  <% if style.errors.any? %>
+    <div id="image-style-errors" role="alert" class="px-4 py-3 rounded-2xl text-[14px] font-semibold"
+         style="background: var(--color-draft-bg); color: var(--color-draft-text)">
+      <p><%= t("#{scope}.error_title") %></p>
+      <ul class="list-disc pl-5 mt-1 font-medium">
+        <% style.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <section class="panel-card panel-reveal flex flex-col gap-5" aria-labelledby="image-style-section-basics">
+    <h2 id="image-style-section-basics" class="text-[17px] font-bold"><%= t("#{scope}.sections.basics") %></h2>
+    <div class="flex flex-col gap-1.5">
+      <%= f.label :name, t("#{scope}.name"), class: label %>
+      <%= f.text_field :name, required: true, maxlength: ImageStyle::NAME_MAX, autocomplete: "off", autofocus: style.new_record?,
+            placeholder: t("#{scope}.name_placeholder"), class: field, style: field_style, aria: aria_for.call(:name) %>
+      <%= field_error.call(:name) %>
+    </div>
+
+    <fieldset class="flex flex-col gap-2" <%= "aria-describedby=image_style-item_kind-error" if style.errors[:item_kind].any? %>>
+      <legend class="<%= label %> mb-2"><%= t("#{scope}.item_kind") %></legend>
+      <div class="flex flex-wrap gap-2">
+        <% ImageStyle::ITEM_KINDS.each do |kind| %>
+          <label class="chip chip-check inline-flex items-center gap-2">
+            <%= f.radio_button :item_kind, kind, class: "sr-only" %>
+            <%= nav_icon(kind == "recipe" ? :recipes : :exercises, classes: "w-4 h-4") %>
+            <%= image_kind_label(kind) %>
+          </label>
+        <% end %>
+      </div>
+      <%= field_error.call(:item_kind) %>
+    </fieldset>
+
+    <div class="flex items-start gap-3">
+      <%= f.check_box :active, class: "image-toggle mt-0.5", aria: { describedby: "image_style-active-hint" } %>
+      <div class="min-w-0">
+        <%= f.label :active, t("#{scope}.active"), class: label %>
+        <%= hint_tag.call("image_style-active-hint", :active) %>
+        <%= field_error.call(:active) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel-card panel-reveal flex flex-col gap-5" style="--reveal-delay: 50ms" aria-labelledby="image-style-section-provider">
+    <h2 id="image-style-section-provider" class="text-[17px] font-bold"><%= t("#{scope}.sections.provider") %></h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-1.5">
+        <%= f.label :provider, t("#{scope}.provider"), class: label %>
+        <%= f.select :provider, Images::Config.providers.map { |provider| [ image_provider_label(provider), provider ] }, {},
+              class: field, style: field_style, aria: aria_for.call(:provider, "image_style-provider-hints"),
+              data: { image_style_form_target: "provider", action: "change->image-style-form#providerChanged" } %>
+        <%= field_error.call(:provider) %>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <%= f.label :model, t("#{scope}.model"), class: label %>
+        <%= f.select :model, image_model_options(style), {}, class: field, style: field_style,
+              aria: aria_for.call(:model), data: { image_style_form_target: "model" } %>
+        <%= field_error.call(:model) %>
+      </div>
+    </div>
+    <div id="image_style-provider-hints">
+      <% Images::Config.providers.each do |provider| %>
+        <% choice = Images::Provider.choice(provider) %>
+        <p class="image-provider-hint <%= 'image-provider-fallback' if choice.fallback? %>" data-provider="<%= provider %>"
+           data-image-style-form-target="hint" <%= "hidden" unless provider == style.provider %>>
+          <%= choice.fallback? ? choice.fallback_message : t("#{scope}.hints.provider.#{provider}") %>
+        </p>
+      <% end %>
+    </div>
+
+    <fieldset class="flex flex-col gap-2">
+      <legend class="<%= label %> mb-2"><%= t("#{scope}.aspect_ratio") %></legend>
+      <div class="flex flex-wrap gap-2">
+        <% ImageStyle::ASPECT_RATIOS.each do |ratio| %>
+          <label class="chip chip-check inline-flex items-center gap-2">
+            <%= f.radio_button :aspect_ratio, ratio, class: "sr-only" %>
+            <span class="image-aspect-swatch" style="aspect-ratio: <%= image_aspect_css(ratio) %>" aria-hidden="true"></span>
+            <%= image_aspect_label(ratio) %>
+          </label>
+        <% end %>
+      </div>
+      <%= hint_tag.call("image_style-aspect_ratio-hint", :aspect_ratio) %>
+      <%= field_error.call(:aspect_ratio) %>
+    </fieldset>
+  </section>
+
+  <section class="panel-card panel-reveal flex flex-col gap-5" style="--reveal-delay: 100ms" aria-labelledby="image-style-section-prompts">
+    <h2 id="image-style-section-prompts" class="text-[17px] font-bold"><%= t("#{scope}.sections.prompts") %></h2>
+    <% { base_prompt: ImageStyle::BASE_PROMPT_MAX, negative_prompt: ImageStyle::NEGATIVE_PROMPT_MAX }.each do |attribute, max| %>
+      <div class="flex flex-col gap-1.5" data-controller="char-count" data-char-count-max-value="<%= max %>">
+        <div class="flex items-baseline justify-between gap-3">
+          <%= f.label attribute, t("#{scope}.#{attribute}"), class: label %>
+          <span class="char-count text-[12px] font-semibold tabular-nums" data-char-count-target="output" aria-hidden="true">
+            <%= t("#{scope}.char_count", count: style.public_send(attribute).to_s.length, max: max) %>
+          </span>
+        </div>
+        <%= f.text_area attribute, rows: attribute == :base_prompt ? 5 : 3, maxlength: max, required: attribute == :base_prompt,
+              placeholder: t("#{scope}.placeholders.#{attribute}"), class: "#{field} leading-relaxed", style: field_style,
+              aria: aria_for.call(attribute, "image_style-#{attribute}-hint"),
+              data: { char_count_target: "input", action: "input->char-count#update" } %>
+        <%= hint_tag.call("image_style-#{attribute}-hint", attribute) %>
+        <%= field_error.call(attribute) %>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="panel-card panel-reveal flex flex-col gap-5" style="--reveal-delay: 150ms" aria-labelledby="image-style-section-advanced">
+    <h2 id="image-style-section-advanced" class="text-[17px] font-bold"><%= t("#{scope}.sections.advanced") %></h2>
+    <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_200px] gap-4">
+      <div class="flex flex-col gap-1.5">
+        <%= f.label :style_url, t("#{scope}.style_url"), class: label %>
+        <%= f.url_field :style_url, maxlength: ImageStyle::STYLE_URL_MAX, placeholder: "https://…", autocomplete: "off",
+              class: field, style: field_style, aria: aria_for.call(:style_url, "image_style-style_url-hint") %>
+        <%= hint_tag.call("image_style-style_url-hint", :style_url) %>
+        <%= field_error.call(:style_url) %>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <%= f.label :seed, t("#{scope}.seed"), class: label %>
+        <%= f.number_field :seed, min: ImageStyle::SEED_RANGE.min, max: ImageStyle::SEED_RANGE.max, step: 1, inputmode: "numeric",
+              placeholder: t("#{scope}.placeholders.seed"), class: "#{field} tabular-nums", style: field_style,
+              aria: aria_for.call(:seed, "image_style-seed-hint") %>
+        <%= hint_tag.call("image_style-seed-hint", :seed) %>
+        <%= field_error.call(:seed) %>
+      </div>
+    </div>
+
+    <fieldset class="flex flex-col gap-2" aria-describedby="image_style-reference_images-hint">
+      <legend class="<%= label %> mb-1"><%= t("#{scope}.reference_images") %></legend>
+      <%= hint_tag.call("image_style-reference_images-hint", :reference_images) %>
+      <% if reference_images.any? %>
+        <ul class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-1" id="image-style-references">
+          <% reference_images.each do |attachment| %>
+            <li class="image-reference">
+              <%= image_tag rails_blob_path(attachment, only_path: true), class: "image-reference-img",
+                    alt: t("#{scope}.reference_alt", name: attachment.filename.to_s) %>
+              <label class="image-reference-remove">
+                <%= check_box_tag "image_style[remove_reference_image_ids][]", attachment.id, false,
+                      id: "remove_reference_image_#{attachment.id}" %>
+                <%= t("#{scope}.reference_remove") %>
+              </label>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+      <%# The native file button speaks the browser's language: a translated
+          button wraps the (visually hidden) input and says how many were picked. %>
+      <div class="flex flex-wrap items-center gap-3 mt-1">
+        <label class="image-file-button">
+          <%= f.file_field :reference_images, multiple: true, accept: ImageStyle::REFERENCE_IMAGE_TYPES.join(","),
+                class: "sr-only", aria: aria_for.call(:reference_images, "image_style-reference_images-hint"),
+                data: { image_style_form_target: "files", action: "change->image-style-form#filesChanged" } %>
+          <%= nav_icon(:image, classes: "w-4 h-4") %>
+          <%= t("#{scope}.reference_add") %>
+        </label>
+        <span class="text-[13px]" style="color: var(--color-ink-muted)" aria-live="polite"
+              data-image-style-form-target="filesLabel"
+              data-none="<%= t("#{scope}.reference_selected.none") %>"
+              data-one="<%= t("#{scope}.reference_selected.one") %>"
+              data-other="<%= t("#{scope}.reference_selected.other", count: "{count}") %>"><%= t("#{scope}.reference_selected.none") %></span>
+      </div>
+      <%= field_error.call(:reference_images) %>
+    </fieldset>
+  </section>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <%= f.submit t("#{scope}.submit.#{style.new_record? ? 'create' : 'update'}"), class: "btn-primary border-0",
+          data: { turbo_submits_with: t("#{scope}.submitting") } %>
+    <%= link_to t("#{scope}.cancel"), cancel_url, class: "text-[14.5px] font-semibold px-3 py-2 rounded-full panel-back",
+          style: "color: var(--color-ink-muted)" %>
+  </div>
+<% end %>
