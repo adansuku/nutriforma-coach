@@ -89,7 +89,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-038 | Push: recordatorio de check-in | mobile+backend | 🟡 baja-media | ⏸ aparcado (credenciales de EAS/push) |
 | NUTRI-039 | Exportar e imprimir el plan en PDF (panel y app) + jobs Sidekiq | backend (+ backoffice) + mobile | 🟠 media | 📋 pendiente |
 | NUTRI-040 | Manual interno en el admin | backend | 🟡 baja | 📋 pendiente |
-| NUTRI-041 | Perfil: aversiones alimentarias en texto libre | backend+mobile | 🟡 baja | 📋 pendiente |
+| ~~NUTRI-041~~ | Perfil: aversiones alimentarias en texto libre | backend+mobile | 🟡 baja | ✅ hecho (PR #90) · [done/](done/NUTRI-041-perfil-aversiones-texto-libre.md) |
 | NUTRI-042 | Perfil: objetivo secundario / prueba física específica | backend+mobile | 🟡 baja | 📋 pendiente |
 | NUTRI-068 | Volver a poner en verde el CI del backend (Ruby, Rails, crass) | backend+infra | 🔴 crítica | ✅ hecho (PR #29) · [done/](done/NUTRI-068-ci-backend-verde.md) |
 | NUTRI-069 | Inicio de sesión del admin con estilo y en español | backend | 🟡 baja | ✅ hecho (PR #45) · [done/](done/NUTRI-069-login-admin-estilo-i18n.md) |
