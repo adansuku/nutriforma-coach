@@ -157,7 +157,7 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      `staff-estilos-imagen` y `staff-estilos-imagen-editar` necesitan estilos y vistas previas
      terminadas, y el seed no los crea (no hay API `/v1`). Créalos con `Images::SaveStyle` y
      `Images::StartPreview` desde `bin/dev exec -T web bin/rails runner`, y termina las vistas
-     previas con `ImagePreviewJob.perform_now(id)` (no hay worker de Sidekiq en desarrollo; sin
+     previas con `ImagePreviewJob.perform_now(id)` (o déjalas al servicio `worker`, si está levantado; sin
      `FAL_KEY` responde el proveedor de prueba). Las capturas de edición entran pulsando el
      nombre de un estilo que **no** sea el activo (el activo también sale en «Se usa ahora»).
      Al terminar, borra las vistas previas, los estilos y los blobs de Active Storage.

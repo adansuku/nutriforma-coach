@@ -42,6 +42,14 @@ RSpec.describe ImageStyle do
       expect(build(:image_style, negative_prompt: nil)).to be_valid
     end
 
+    it "counts a prompt's line breaks once, though browsers submit them as CRLF" do
+      style = build(:image_style, base_prompt: "a\r\n" * 1000, negative_prompt: "b\r\n" * 500)
+
+      expect(style).to be_valid
+      expect(style.base_prompt).to eq("a\n" * 1000)
+      expect(style.negative_prompt).to eq("b\n" * 500)
+    end
+
     it "accepts only https style URLs of at most 500 characters" do
       expect(build(:image_style, style_url: "https://cdn.example.com/lora.safetensors")).to be_valid
       expect(build(:image_style, style_url: "https://cdn.example.com/#{"a" * 480}")).not_to be_valid
@@ -98,7 +106,7 @@ RSpec.describe ImageStyle do
       style = build(:image_style, reference_images: Array.new(5) { |index| png_upload("ref#{index}.png") })
 
       expect(style).not_to be_valid
-      expect(style.errors.full_messages).to include("Las imágenes de referencia admite como máximo 4 imágenes")
+      expect(style.errors.full_messages).to include("Las imágenes de referencia admiten como máximo 4 imágenes")
     end
 
     it "refuses files that are not images" do

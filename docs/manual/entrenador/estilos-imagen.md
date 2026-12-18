@@ -63,8 +63,8 @@ ejercicio de tu biblioteca, para que veas el resultado antes de activarlo.
 1. En la lista, abre el estilo.
 2. Si has cambiado algo en el formulario, pulsa **Guardar cambios** antes: la vista
    previa usa el estilo guardado.
-3. En el panel **Vista previa**, mira el **Coste estimado** y elige el **Receta de
-   muestra** (o **Ejercicio de muestra**).
+3. En el panel **Vista previa**, mira el **Coste estimado** y elige la **Receta de
+   muestra** (o el **Ejercicio de muestra**).
 4. Pulsa **Generar vista previa**.
 
 ![Editar un estilo: formulario y vista previa terminada](../img/entrenador-estilos-imagen-editar-desktop.png)

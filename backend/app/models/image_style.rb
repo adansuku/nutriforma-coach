@@ -27,6 +27,10 @@ class ImageStyle < ApplicationRecord
   has_many :image_generations, dependent: :destroy
   has_many_attached :reference_images
 
+  # Browsers submit a textarea's line breaks as CRLF but count each one as a
+  # single character (maxlength, char-count), so the limits count LF too.
+  normalizes :base_prompt, :negative_prompt, with: ->(prompt) { prompt.to_s.gsub("\r\n", "\n") }
+
   validates :name, presence: true, length: { maximum: NAME_MAX }
   validates :item_kind, inclusion: { in: ITEM_KINDS }
   validates :provider, inclusion: { in: ->(_style) { Images::Config.providers } }

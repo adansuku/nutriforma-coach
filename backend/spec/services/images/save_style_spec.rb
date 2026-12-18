@@ -120,7 +120,7 @@ RSpec.describe Images::SaveStyle do
       result = save(style.reload, reference_images: [ png_upload("extra.png") ])
 
       expect(result).not_to be_success
-      expect(result.style.errors.full_messages).to include("Las imágenes de referencia admite como máximo 4 imágenes")
+      expect(result.style.errors.full_messages).to include("Las imágenes de referencia admiten como máximo 4 imágenes")
       expect(ImageStyle.find(style.id).reference_images.count).to eq(4)
     end
   end

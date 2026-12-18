@@ -34,7 +34,7 @@ es:
             active:
               one_active: "ya lo tiene otro estilo de este tipo"
             reference_images:
-              too_many: "admite como máximo %{count} imágenes"
+              too_many: "admiten como máximo %{count} imágenes"
               content_type: "deben ser PNG, JPEG o WebP"
               too_large: "no pueden pesar más de %{count} MB cada una"
   images:
