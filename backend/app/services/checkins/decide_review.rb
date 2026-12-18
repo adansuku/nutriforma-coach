@@ -93,7 +93,16 @@ module Checkins
       operation, counts, effect = apply_effect(link, adjustment)
       @review.update!(status: ACTIONS.fetch(@action), comment: @comment, decided_at: Time.current,
                       decided_by: @decided_by, calendar_operation: operation)
+      notify_client(adjustment)
       Result.new(review: @review, adjustment: adjustment, operation: operation, effect: effect, counts: counts)
+    end
+
+    # NUTRI-029: the client learns the decision, in the same transaction.
+    def notify_client(adjustment)
+      payload = { status: @review.status, comment: @review.comment, delta_kcal: adjustment&.delta_kcal,
+                  delta_volume: adjustment&.delta_volume }
+      Notices::Create.new(user: @review.checkin.user, kind: "checkin_reviewed", payload: payload,
+                          dedupe_key: "checkin_reviewed:#{@review.id}").call
     end
 
     def record_adjustment

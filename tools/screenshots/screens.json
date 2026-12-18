@@ -16,6 +16,7 @@
   { "name": "cliente-checkin-entrenos", "app": "client", "path": "/checkin", "clicks": ["Siguiente", "Casi todo", "Siguiente"], "waitFor": "Has marcado", "description": "Check-in, pregunta de entrenos pre-rellenada con lo marcado en la app" },
   { "name": "cliente-checkin-revision", "app": "client", "path": "/checkin", "account": "coached", "waitFor": "Tu entrenador lo revisará", "description": "Check-in de un cliente con entrenador: pendiente de que lo revise" },
   { "name": "cliente-checkin-revisado", "app": "client", "path": "/checkin", "account": "planned", "waitFor": "Comentario de tu entrenador", "description": "Check-in ya revisado: cambio aplicado y comentario del entrenador" },
+  { "name": "cliente-avisos", "app": "client", "path": "/notices", "account": "planned", "waitFor": "Tu entrenador ha revisado tu check-in", "description": "Avisos de una cliente con entrenador: tu entrenador revisa y ha revisado su check-in (hacen falta avisos reales: BD de demo recién sembrada)" },
   { "name": "cliente-progreso", "app": "client", "path": "/progress", "waitFor": "Progreso", "description": "Evolución de peso y objetivo" },
   { "name": "cliente-perfil", "app": "client", "path": "/profile", "waitFor": "Perfil", "description": "Perfil y ajustes" },
   { "name": "cliente-horario-comidas", "app": "client", "path": "/meal-times", "waitFor": "Guardar horario", "description": "Horario de comidas: las cuatro horas del día" },

@@ -11,7 +11,8 @@ miércoles, el miércoles es su primer día y el martes siguiente, el último.
 
 En **Hoy** encontrarás, de arriba abajo:
 
-- El saludo con la fecha.
+- El saludo con la fecha y, a la derecha, la campana de **Avisos** con el número de
+  avisos sin leer (ver [Avisos](avisos.md)).
 - **Entreno de hoy**: el nombre de la sesión (si no tiene, el tipo, por ejemplo
   «Fuerza» o «Carrera de calidad»), con su duración. Cuando ya lo has hecho,
   aparece **Entreno completado** y el botón cambia a **Ver entreno**. Si hoy no

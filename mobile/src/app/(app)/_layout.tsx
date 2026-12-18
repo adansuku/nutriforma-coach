@@ -31,6 +31,7 @@ export default function AppLayout() {
       <Tabs.Screen name="edit-profile" options={{ href: null }} />
       <Tabs.Screen name="injuries" options={{ href: null }} />
       <Tabs.Screen name="coach" options={{ href: null }} />
+      <Tabs.Screen name="notices" options={{ href: null }} />
       <Tabs.Screen name="meal-times" options={{ href: null }} />
     </Tabs>
   );

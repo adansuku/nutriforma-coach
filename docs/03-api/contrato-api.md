@@ -670,6 +670,28 @@ Body:    { "date", "weight", "body_fat_pct", "measurements", "photo_url" }
 200:     [ { ...measurement } ]
 ```
 
+### Avisos en la app (NUTRI-029)
+Solo del usuario autenticado; el aviso de otro usuario responde 404. El backend guarda `kind` + `payload`; los textos son del cliente.
+Tipos y payload: `plan_generated` `{ week }` · `checkin_processed` `{ adjustment_id|null, rule, delta_kcal, delta_volume, notes }` · `checkin_in_review` `{ checkin_id }` · `checkin_reviewed` `{ status, comment, delta_kcal, delta_volume }` · `plan_adjusted_injury` `{}` · `checkin_pending` `{ week }`.
+
+### GET /notices
+Los 50 últimos, del más reciente al más antiguo. Crea (una vez por semana) el aviso `checkin_pending` si pasó una semana desde el último check-in (o desde el perfil, sin check-ins) y es lo que ofrece `/checkins/prepare`.
+```
+200:     { "unread_count": 2,
+           "notices": [ { "id", "kind", "payload", "read_at": null, "created_at" } ] }
+```
+
+### PUT /notices/{id}/read
+```
+200:     { "id", "kind", "payload", "read_at", "created_at" }
+404:     aviso de otro usuario o inexistente
+```
+
+### PUT /notices/read_all
+```
+200:     { "unread_count": 0 }
+```
+
 ### GET /progress
 Series temporales para las gráficas de evolución (agrega peso, adherencia, rendimiento…).
 ```

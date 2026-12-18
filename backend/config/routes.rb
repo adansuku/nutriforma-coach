@@ -181,6 +181,10 @@ Rails.application.routes.draw do
       get :prepare, on: :collection
     end
     resources :adjustments, only: :index
+    # In-app notices (NUTRI-029)
+    get "notices", to: "notices#index"
+    put "notices/read_all", to: "notices#read_all"
+    put "notices/:id/read", to: "notices#read"
     resources :measurements, only: %i[index create]
     resource :progress, only: :show, controller: "progress"
 

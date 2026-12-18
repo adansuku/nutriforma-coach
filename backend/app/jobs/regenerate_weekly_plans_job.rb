@@ -47,6 +47,7 @@ class RegenerateWeeklyPlansJob < ApplicationJob
   queue_as :default
 
   def perform(user_id, reason: "checkin", checkin_id: nil)
+    @generated = false
     user = User.find(user_id)
     return unless user.profile
     return if user.coach_managed_plans?
@@ -69,10 +70,12 @@ class RegenerateWeeklyPlansJob < ApplicationJob
 
     generate_nutrition(user, week: target_week, delta_kcal_pct: delta_kcal_pct(adjustment))
     generate_training(user, week: target_week, delta_volume_pct: delta_volume_pct(adjustment))
+    notice(user, "plan_generated", { week: target_week }, "plan_generated:#{target_week}")
   end
 
   def regenerate_current_training_plan(user)
     generate_training(user, week: current_week(user.training_plans))
+    notice(user, "plan_adjusted_injury", {}, nil)
   end
 
   def regenerate_current_week(user)
@@ -90,8 +93,16 @@ class RegenerateWeeklyPlansJob < ApplicationJob
     skip_coach_plans(user) { GenerateTrainingPlan.new(user, **options).call }
   end
 
+  # NUTRI-029: a notice only when something was really generated (none when
+  # every plan was skipped for being written by a coach).
+  def notice(user, kind, payload, dedupe_key)
+    return unless @generated
+
+    Notices::Create.new(user: user, kind: kind, payload: payload, dedupe_key: dedupe_key).call
+  end
+
   def skip_coach_plans(user)
-    yield
+    yield.tap { @generated = true }
   rescue CoachPlanProtected => e
     Rails.logger.info("[RegenerateWeeklyPlansJob] user=#{user.id} skipped #{e.plan.class.name} " \
                       "week=#{e.plan.week} origin=#{e.plan.origin}: written by a coach")

@@ -10,9 +10,22 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 2. **Catálogos** — `SPORT`, `EXERCISE`, `RECIPE`, `FOOD`, `RECIPE_FOOD`
 3. **Entrenamiento** — `TRAINING_PLAN`, `SESSION`, `SESSION_EXERCISE`, `GOAL`, `PHASE`
 4. **Nutrición** — `NUTRITION_PLAN`, `MEAL`
-5. **Seguimiento** — `CHECKIN`, `ADJUSTMENT`, `MEASUREMENT`, `SUBSTITUTION`, `COMPLETION`
+5. **Seguimiento** — `CHECKIN`, `ADJUSTMENT`, `MEASUREMENT`, `SUBSTITUTION`, `COMPLETION`, `NOTICE`
 6. **Administración** — `ADMIN` (superadmin/staff interno; ver §Administración), `SUPPORT_EVENT` (auditoría del modo soporte, NUTRI-075)
 7. **Plataforma del entrenador** (MVP 4, NUTRI-043/044/045/046/047) — `ORGANIZATION`, `MEMBERSHIP`, `INVITATION`, `COACH_CLIENT`, `COACH_CLIENT_ASSISTANT`, `LIBRARY_FAVORITE` (la biblioteca privada vive en las tablas de catálogo, ver §Biblioteca privada), `BLOCK`, `BLOCK_EXERCISE`, `BLOCK_RECIPE`, `BLOCK_SLOT` (bloques reutilizables)
+
+### NOTICE
+Aviso dentro de la app del deportista (NUTRI-029, tabla `notices`). Solo guarda el tipo y un payload; los textos viven en el cliente. Se crea únicamente con `Notices::Create` (origen único, reutilizable por la push de NUTRI-038).
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| user_id | uuid | FK → USER, not null, `on_delete: cascade` |
+| kind | varchar | not null: `plan_generated`, `checkin_processed`, `checkin_in_review`, `checkin_reviewed`, `plan_adjusted_injury`, `checkin_pending` |
+| payload | jsonb | not null, default `{}` |
+| dedupe_key | varchar | null; único por `user_id` (índice `[user_id, dedupe_key]`): crear con la misma clave es idempotente |
+| read_at | timestamptz | null = no leído (índice `[user_id, read_at]`) |
+| created_at / updated_at | timestamptz | |
 
 ### SESSION_FEEDBACK
 Valoración del deportista sobre una sesión de su plan (NUTRI-054, tabla `session_feedbacks`). «Hecha» no vive aquí: es la `COMPLETION` de la sesión. Una sesión está **omitida** cuando `skipped` es true y no está completada. Como en `COMPLETION`, `session_id` **no tiene FK**, para que la fila sobreviva a la regeneración del plan.
@@ -49,6 +62,7 @@ Reglas: completar la sesión por cualquier vía pone `skipped` a false; quitarle
 - `CHECKIN` 1—0..1 `ADJUSTMENT`
 - `SUBSTITUTION` N—1 `USER` (evento de sustitución de ejercicio o comida)
 - `COMPLETION` N—1 `USER` (evento de "marcar como hecho" un ejercicio, una sesión o una comida; sin FK a la fila del plan)
+- `NOTICE` N—1 `USER` (NUTRI-029; avisos en la app, se borran con el usuario)
 - `SESSION_FEEDBACK` N—1 `USER` (NUTRI-054; una por sesión, sin FK a la fila del plan)
 - `ORGANIZATION` N—N `USER` (a través de `MEMBERSHIP`, con rol `owner` / `coach` / `assistant`; una membresía por usuario y organización)
 - `ORGANIZATION` 1—N `INVITATION`

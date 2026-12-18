@@ -4,6 +4,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import * as checkinsApi from '@/api/checkins';
 import { ApiError } from '@/api/client';
+import * as noticesApi from '@/api/notices';
 import * as plansApi from '@/api/plans';
 import { useAuth } from '@/auth/context';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,7 @@ import {
   workoutMeta,
 } from '@/features/hoy/hoy';
 import { isCoachManaged } from '@/features/coach/invitation';
+import { NoticeBell } from '@/features/notices/notice-bell';
 import { CoachTag } from '@/features/plan/coach-tag';
 import { isDone, isSkipped } from '@/features/plan/completion';
 import { t } from '@/i18n';
@@ -79,6 +81,7 @@ export default function Hoy() {
   const [training, setTraining] = useState<plansApi.TrainingPlan | null>(null);
   const [nutrition, setNutrition] = useState<plansApi.NutritionPlan | null>(null);
   const [lastCheckin, setLastCheckin] = useState<checkinsApi.Checkin | null>(null);
+  const [unreadNotices, setUnreadNotices] = useState(0);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -96,11 +99,14 @@ export default function Hoy() {
   const [trainingRefusal, setTrainingRefusal] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const [trainingPlan, nutritionPlan, checkins] = await Promise.all([
+    const [trainingPlan, nutritionPlan, checkins, notices] = await Promise.all([
       plansApi.latestTrainingPlan().catch(() => null),
       plansApi.latestNutritionPlan().catch(() => null),
       checkinsApi.listCheckins().catch(() => []),
+      // The count refreshes on every focus; a failure just keeps the last one.
+      noticesApi.listNotices().catch(() => null),
     ]);
+    if (notices) setUnreadNotices(notices.unread_count);
     setTraining(trainingPlan);
     setNutrition(nutritionPlan);
     setLastCheckin(checkins[0] ?? null);
@@ -169,11 +175,14 @@ export default function Hoy() {
 
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.container}>
-      <View>
-        <Text style={[styles.greeting, { color: c.ink }]}>
-          {user?.name ? t('hoy.greetingNamed', { name: user.name }) : t('hoy.greeting')}
-        </Text>
-        <Text style={[styles.date, { color: c.inkMuted }]}>{longDate(today)}</Text>
+      <View style={styles.header}>
+        <View style={styles.flex}>
+          <Text style={[styles.greeting, { color: c.ink }]}>
+            {user?.name ? t('hoy.greetingNamed', { name: user.name }) : t('hoy.greeting')}
+          </Text>
+          <Text style={[styles.date, { color: c.inkMuted }]}>{longDate(today)}</Text>
+        </View>
+        <NoticeBell unreadCount={unreadNotices} onPress={() => router.push('/(app)/notices')} />
       </View>
 
       {hasPlan && hasUnfilledMeals && (
@@ -401,6 +410,7 @@ export default function Hoy() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   container: { padding: Spacing.three, gap: Spacing.three, paddingTop: 60, paddingBottom: Spacing.five },
+  header: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two },
   greeting: Type.title,
   date: Type.secondary,
   workout: { gap: Spacing.two },

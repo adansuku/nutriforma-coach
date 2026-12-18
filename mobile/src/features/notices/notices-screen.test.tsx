@@ -1,0 +1,89 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import Notices from '@/app/(app)/notices';
+import * as noticesApi from '@/api/notices';
+
+const mockPush = jest.fn();
+jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual('react');
+  return {
+    useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn(), canGoBack: () => true }),
+    useFocusEffect: (cb: () => void) => useEffect(cb, [cb]),
+  };
+});
+jest.mock('@/api/notices');
+
+const api = noticesApi as jest.Mocked<typeof noticesApi>;
+
+const list = (notices: noticesApi.Notice[]) => ({
+  unread_count: notices.filter((n) => n.read_at === null).length,
+  notices,
+});
+
+const notice = (over: Partial<noticesApi.Notice>): noticesApi.Notice => ({
+  id: 'n1',
+  kind: 'plan_generated',
+  payload: { week: 4 },
+  read_at: null,
+  created_at: new Date().toISOString(),
+  ...over,
+});
+
+describe('Notices screen', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    api.markRead.mockResolvedValue();
+    api.markAllRead.mockResolvedValue();
+  });
+
+  it('shows the empty state', async () => {
+    api.listNotices.mockResolvedValue(list([]));
+    render(<Notices />);
+
+    expect(await screen.findByText('Todo al día')).toBeOnTheScreen();
+    expect(screen.queryByText('Marcar todo como leído')).toBeNull();
+  });
+
+  it('shows an error with retry when loading fails', async () => {
+    api.listNotices.mockRejectedValueOnce(new Error('boom'));
+    render(<Notices />);
+
+    expect(await screen.findByText(/No pudimos cargar/)).toBeOnTheScreen();
+    api.listNotices.mockResolvedValue(list([]));
+    fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findByText('Todo al día')).toBeOnTheScreen();
+  });
+
+  it('renders rows with text, unread dot and a generic fallback', async () => {
+    api.listNotices.mockResolvedValue(
+      list([notice({}), notice({ id: 'n2', kind: 'mystery', read_at: '2026-12-18T10:00:00Z' })]),
+    );
+    render(<Notices />);
+
+    expect(await screen.findByText('Tu plan está listo')).toBeOnTheScreen();
+    expect(screen.getByText('Hemos preparado tu plan de la semana 4.')).toBeOnTheScreen();
+    expect(screen.getByText('Novedad')).toBeOnTheScreen();
+    expect(screen.getAllByTestId('unread-dot')).toHaveLength(1);
+  });
+
+  it('marks a row read optimistically and navigates', async () => {
+    api.listNotices.mockResolvedValue(list([notice({ kind: 'checkin_pending', payload: { week: 4 } })]));
+    render(<Notices />);
+
+    fireEvent.press(await screen.findByRole('button', { name: /Toca hacer el check-in/ }));
+
+    expect(api.markRead).toHaveBeenCalledWith('n1');
+    expect(mockPush).toHaveBeenCalledWith('/(app)/checkin');
+    await waitFor(() => expect(screen.queryByTestId('unread-dot')).toBeNull());
+  });
+
+  it('marks all as read', async () => {
+    api.listNotices.mockResolvedValue(list([notice({}), notice({ id: 'n2' })]));
+    render(<Notices />);
+
+    fireEvent.press(await screen.findByRole('button', { name: 'Marcar todo como leído' }));
+
+    expect(api.markAllRead).toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryAllByTestId('unread-dot')).toHaveLength(0));
+    expect(screen.queryByText('Marcar todo como leído')).toBeNull();
+  });
+});

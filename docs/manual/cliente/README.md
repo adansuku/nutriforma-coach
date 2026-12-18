@@ -5,7 +5,8 @@ ajusta cada semana según cómo te va. Funciona en el móvil y también en el na
 del ordenador.
 
 La app tiene cuatro pestañas en la parte de abajo: **Hoy**, **Check-in**,
-**Progreso** y **Perfil**.
+**Progreso** y **Perfil**. Arriba, en **Hoy**, la campana te lleva a tus
+[avisos](avisos.md).
 
 Para volver a la pantalla anterior, pulsa la flecha de arriba a la izquierda. En
 Android también sirven el botón y el gesto de «atrás».
@@ -18,6 +19,7 @@ Android también sirven el botón y el gesto de «atrás».
 4. [Cómo ver tu progreso y registrar una medida](progreso.md)
 5. [Perfil, cambios en tus datos y lesiones](perfil.md)
 6. [Tu entrenador: unirte, ver quién es y desvincularte](entrenador.md)
+7. [Avisos: las novedades de tu plan y tu check-in](avisos.md)
 
 > Nutriforma es una herramienta de bienestar, no un dispositivo médico. Si tienes
 > una lesión o un problema de salud, consulta a un profesional.
