@@ -22,7 +22,7 @@ RSpec.describe DeleteAccount do
     create(:injury, profile: profile)
     goal = create(:goal, profile: profile)
     create(:phase, goal: goal)
-    plan = create(:training_plan, user: user)
+    plan = create(:training_plan, user: user, phase: goal.phases.first)
     session = create(:session, training_plan: plan)
     create(:session_exercise, session: session)
     nutrition = create(:nutrition_plan, user: user)
@@ -117,6 +117,19 @@ RSpec.describe DeleteAccount do
       expect(User.exists?(user_id)).to be(false)
       expect(tables.reject { |table, column| unpopulated([ [ table, column ] ], user_id).any? }).to be_empty
       expect(orphans).to be_empty
+    end
+
+    it "erases the copies of their name and email kept in other people's rows" do
+      invitation = create(:invitation, :accepted, accepted_by: user, email: user.email)
+      other_invitation = create(:invitation, :accepted)
+      coach = create(:user, :coach)
+      about_user = create(:notice, user: coach, payload: { client_id: user.id, client_name: "Luis" })
+      about_other = create(:notice, user: coach, payload: { client_id: create(:user).id, client_name: "Ana" })
+
+      service.call
+
+      expect(Invitation.where(id: [ invitation.id, other_invitation.id ])).to contain_exactly(other_invitation)
+      expect(Notice.where(id: [ about_user.id, about_other.id ])).to contain_exactly(about_other)
     end
 
     it "keeps content other people authored (library items lose only the author)" do

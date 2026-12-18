@@ -121,7 +121,7 @@ Body:    { "version": 1, "accepted_at": "2026-12-18T10:00:00Z" }
 
 ### GET /users/me/export (NUTRI-034)
 Portabilidad RGPD: todos los datos del usuario autenticado. Nunca incluye el
-hash de contraseña, `jti` ni tokens.
+hash de contraseña, `jti`, tokens ni códigos de invitación.
 ```
 200:     { "exported_at", "user": { id, email, name, role, subscription,
                                     consented_at, disclaimer_version,
@@ -129,10 +129,15 @@ hash de contraseña, `jti` ni tokens.
            "profile": { ...columnas, "injuries": [], "goals": [ { ..., "phases": [] } ] } | null,
            "training_plans": [ { ...columnas, "sessions": [ { ..., "session_exercises": [ { ..., "exercise_name" } ] } ] } ],
            "nutrition_plans": [ { ...columnas, "meals": [ { ..., "recipe_name" } ] } ],
-           "checkins": [ { ..., "adjustment": {} | null } ], "measurements": [],
+           "checkins": [ { ..., "adjustment": {} | null,
+                           "review": { status, comment, decided_at } | null } ], "measurements": [],
            "substitutions": [], "completions": [], "session_feedbacks": [],
-           "memberships": [ { ..., "organization_name" } ], "coach_links": [] }
+           "memberships": [ { ..., "organization_name" } ], "coach_links": [],
+           "messages": [ { ..., "sent_by_me": bool } ], "notices": [],
+           "notification_preferences": [], "library_favorites": [] }
 ```
+`messages` son los que escribió el usuario y los que le escribieron sus
+entrenadores. `review` solo aparece cuando el entrenador ya ha decidido.
 
 ### DELETE /users/me (NUTRI-034)
 Borra la cuenta del usuario autenticado de forma física e irreversible, con todos

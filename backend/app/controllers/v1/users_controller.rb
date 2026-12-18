@@ -14,7 +14,7 @@ module V1
     def disclaimer
       accepted_at = parse_time(params[:accepted_at])
       version = Integer(params[:version].to_s, 10, exception: false)
-      return render_invalid_disclaimer unless version&.positive? && accepted_at
+      return render_invalid_disclaimer unless User::DISCLAIMER_VERSIONS.cover?(version) && accepted_at
 
       current_user.update!(disclaimer_version: version, disclaimer_accepted_at: accepted_at)
       render json: UserSerializer.call(current_user), status: :ok
