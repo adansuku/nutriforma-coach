@@ -116,6 +116,17 @@ describe('reset-password screen (NUTRI-033)', () => {
     expect(mockReplace).toHaveBeenCalledWith('/forgot-password');
   });
 
+  it('does not blame the link for a server failure', async () => {
+    mockReset.mockRejectedValue(new ApiError(500, 'Error de red'));
+    render(<ResetPassword />);
+    fill('secret123');
+    save();
+
+    expect(await screen.findByText('Error de red')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Pedir un enlace nuevo' })).toBeNull();
+    expect(mockEndSession).not.toHaveBeenCalled();
+  });
+
   it('shows the connection error and can be retried', async () => {
     mockReset.mockRejectedValueOnce(new TypeError('Network request failed'));
     render(<ResetPassword />);
