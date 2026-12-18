@@ -257,7 +257,7 @@ export default function Hoy() {
                   {session.origin === 'coach' ? <CoachTag /> : null}
                   {session.duration_minutes != null || session.exercises.length > 0 ? (
                     <Text style={[styles.meta, { color: c.inkMuted }]}>
-                      {workoutMeta(session.duration_minutes ?? 0, session.exercises.length)}
+                      {workoutMeta(session.duration_minutes, session.exercises.length)}
                     </Text>
                   ) : null}
                   {workoutDone ? (

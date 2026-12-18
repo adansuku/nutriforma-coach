@@ -47,6 +47,13 @@ export const ACCOUNTS = {
     password: 'manualpass123',
     name: 'Javier Torres',
   },
+  // Client with an applied coach plan and session feedback (NUTRI-054). Apart
+  // from `coached`, whose calendar must stay empty.
+  planned: {
+    email: 'manual.plan@nutriforma.dev',
+    password: 'manualpass123',
+    name: 'Nuria Gil',
+  },
   // Seeded by backend/db/seeds.rb in development.
   admin: {
     email: process.env.SCREENSHOTS_ADMIN_EMAIL ?? 'admin@nutriforma.dev',

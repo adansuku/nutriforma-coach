@@ -10,7 +10,7 @@ export const VIEWPORTS = {
 // accounts and organization members (NUTRI-073): `coach` (owner of the demo
 // organization) and `assistant` sign in there and land on /admin/panel.
 export const ACCOUNTS = {
-  client: ['athlete', 'newcomer', 'coached', 'anonymous'],
+  client: ['athlete', 'newcomer', 'coached', 'planned', 'anonymous'],
   staff: ['admin', 'coach', 'assistant', 'anonymous'],
 };
 

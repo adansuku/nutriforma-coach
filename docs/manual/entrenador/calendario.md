@@ -116,6 +116,24 @@ hecho por el cliente no se mueve.
   en tu biblioteca.
 - Lo que el cliente ya marcó como hecho se puede editar, pero no borrar.
 
+## Impedir que el cliente cambie ejercicios o recetas
+
+Al editar una sesión o una comida, desmarca **El cliente puede cambiar
+ejercicios/recetas** y guarda. Por defecto está marcada. Para que salga así
+desde el principio, desmárcala en el [bloque](bloques.md).
+
+## Ver qué ha contado tu cliente
+
+En la semana, las tarjetas de sesión muestran **Omitida**, el esfuerzo (**RPE**,
+de 1 a 10) y un icono de bocadillo si ha escrito un comentario.
+
+![Semana con sesiones hechas y omitidas](../img/entrenador-calendario-comentarios-desktop.png)
+
+Para leerlo entero, edita la sesión (en las ya hechas, **Ver comentarios**). Arriba
+aparece **Lo que cuenta el cliente**.
+
+![Sesión con la valoración del cliente](../img/entrenador-calendario-valoracion-desktop.png)
+
 ## Quién puede hacer qué
 
 | | Propietario | Entrenador | Asistente |

@@ -76,6 +76,9 @@ desvincúlate primero y acepta después la invitación del nuevo.
 
 ![Hoy mientras tu entrenador prepara tu plan](../img/cliente-hoy-entrenador-mobile.png)
 
+Cómo seguir sus sesiones, valorarlas o avisar de que no has hecho una está en
+[Hoy](hoy.md).
+
 ## Cómo desvincularte
 
 1. En **Perfil**, pulsa **Tu entrenador**.

@@ -397,6 +397,13 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     - **Puntos de corte** como arriba (menú desplegable con Stimulus,
       `aria-expanded`, Esc lo cierra). Se aplican también al staff, sin cambiar el
       escritorio.
+  - **Hecho en NUTRI-054** (el cliente ve y sigue el plan; valores provisionales): el
+    deportista ve las notas del entrenador, la pauta completa y todas las sesiones del
+    día; marca una sesión como hecha (con RPE y comentario) o no hecha, y el
+    entrenador lo lee en la ficha («Sesiones recientes», 14 días) y en el calendario.
+    El entrenador puede impedir los cambios de ejercicios o recetas en un bloque, una
+    sesión o una comida (por defecto se permiten). Fuera: avisos y revisión del
+    check-in.
 - **App (Expo): solo del deportista.** Marca entrenos y comidas, hace el check-in,
   recibe avisos y mensajes, y ve a su entrenador («Tu entrenador»). No tiene pantallas
   del entrenador.

@@ -12,6 +12,8 @@ export const es = {
   'hoy.workoutMeta': '{minutes} min · {count} ejercicios',
   'hoy.workoutMetaOne': '{minutes} min · 1 ejercicio',
   'hoy.workoutDuration': '{minutes} min',
+  'hoy.workoutExercises': '{count} ejercicios',
+  'hoy.workoutExercisesOne': '1 ejercicio',
   'hoy.restTitle': 'Hoy toca descanso',
   'hoy.restBody': 'Aprovecha para recuperar; mañana seguimos.',
 

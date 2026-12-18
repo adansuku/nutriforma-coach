@@ -252,7 +252,11 @@ export function sessionTitle(session: Pick<TrainingSession, 'name' | 'type'>): s
   return session.name?.trim() || sessionLabel(session.type);
 }
 
-export function workoutMeta(minutes: number, exercises: number): string {
+export function workoutMeta(minutes: number | null, exercises: number): string {
+  // A coach session may have no duration: never paint «0 min».
+  if (minutes === null) {
+    return exercises === 1 ? t('hoy.workoutExercisesOne') : t('hoy.workoutExercises', { count: exercises });
+  }
   // Run sessions have no exercises; only the duration applies.
   if (exercises === 0) return t('hoy.workoutDuration', { minutes });
   if (exercises === 1) return t('hoy.workoutMetaOne', { minutes });

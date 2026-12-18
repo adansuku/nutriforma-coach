@@ -98,6 +98,15 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      entran como Marta Vidal (o Diego Santos, la vista del asistente) por la
      misma página de acceso que el staff. El selector de organización no se
      captura: Marta Vidal solo pertenece a una.
+   - Plan del entrenador (NUTRI-054): `manual.plan@nutriforma.dev` (Nuria Gil),
+     cliente aparte de Javier Torres (cuyo calendario debe quedar vacío). El seed
+     le aplica por la API «Semana base» (semana pasada y actual), la semana de
+     dieta, «Fuerza A» y «Carrera suave» hoy, fija y anota la sesión y la comida
+     de hoy, y valora las tres últimas sesiones anteriores a hoy (dos hechas, una
+     omitida). Solo rellena lo que falta. Los lunes y martes hay sesiones de la
+     semana pasada para valorar.
+   - Si en la BD de desarrollo alguien aceptó a mano la invitación de Laura
+     Martín, el seed avisa y no crea otra.
    - Staff: `admin@nutriforma.dev` del seed de desarrollo.
    - Modo soporte del staff (NUTRI-075): las capturas `staff-modo-soporte*`
      abren el panel de «Estudio Vidal Trail» con «Abrir panel» (un `POST`, así
@@ -145,8 +154,8 @@ Añade una entrada a `screens.json`:
 |---|---|
 | `name` | kebab-case, único. La imagen se llama `<name>-<viewport>.png` |
 | `app` | `client` (web de Expo) o `staff` (web `/admin`: panel del staff y panel del entrenador, NUTRI-073) |
-| `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{runSessionId}` (carrera del motor con guía, NUTRI-107), `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}`, `{clientInvitationCode}`, `{coachedClientLinkId}` (vínculo de Javier Torres), `{coachedClientUserId}` (su usuario), `{thisMonday}` (lunes de esta semana, `YYYY-MM-DD`), `{invitedClientLinkId}` (invitación a Laura Martín), `{memberInvitationToken}` (invitación de miembro sin cuenta), `{accountInvitationToken}` (invitación de miembro con cuenta), `{sessionBlockId}` («Fuerza A»), `{weekBlockId}` («Semana base»), `{programBlockId}` («Bloque 4 semanas»), `{ownRecipeId}` (receta propia), `{globalRecipeId}` (receta de Nutriforma), `{mealBlockId}` («Desayuno de tirada larga»), `{dayBlockId}` («Día de entreno») y `{nutritionWeekBlockId}` («Semana de dieta base») de `.state.json` |
-| `account` | `client`: `athlete` (por defecto), `newcomer`, `coached` (cliente con entrenador) o `anonymous`. `staff`: `admin` (por defecto), `coach` (Marta Vidal, propietaria: entra al panel del entrenador `/admin/panel`), `assistant` (Diego Santos, asistente de la misma organización) o `anonymous`. Todas entran por el formulario real de `/admin/sign_in` |
+| `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{runSessionId}` (carrera del motor con guía, NUTRI-107), `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}`, `{clientInvitationCode}`, `{coachedClientLinkId}` (vínculo de Javier Torres), `{coachedClientUserId}` (su usuario), `{planLinkId}`, `{planTrainingPlanId}`, `{planSessionId}` (sesión de hoy del entrenador), `{planDoneSessionId}`, `{planDoneTrainingPlanId}`, `{planSkippedSessionId}`, `{planSkippedTrainingPlanId}`, `{planNutritionPlanId}`, `{thisMonday}` (lunes de esta semana, `YYYY-MM-DD`), `{invitedClientLinkId}` (invitación a Laura Martín), `{memberInvitationToken}` (invitación de miembro sin cuenta), `{accountInvitationToken}` (invitación de miembro con cuenta), `{sessionBlockId}` («Fuerza A»), `{weekBlockId}` («Semana base»), `{programBlockId}` («Bloque 4 semanas»), `{ownRecipeId}` (receta propia), `{globalRecipeId}` (receta de Nutriforma), `{mealBlockId}` («Desayuno de tirada larga»), `{dayBlockId}` («Día de entreno») y `{nutritionWeekBlockId}` («Semana de dieta base») de `.state.json` |
+| `account` | `client`: `athlete` (por defecto), `newcomer`, `coached` (cliente con entrenador), `planned` (cliente con plan y valoraciones) o `anonymous`. `staff`: `admin` (por defecto), `coach` (Marta Vidal, propietaria: entra al panel del entrenador `/admin/panel`), `assistant` (Diego Santos, asistente de la misma organización) o `anonymous`. Todas entran por el formulario real de `/admin/sign_in` |
 | `viewports` | `["desktop", "mobile"]` por defecto |
 | `clicks` | textos que se pulsan en orden antes de capturar, con coincidencia exacta, para llegar a un paso interior (opcional). Solo cuenta el primero **visible** (en `/admin` el menú sale dos veces: la barra lateral y el menú del móvil, oculto). Ej.: `["Siguiente", "Alta", "Siguiente"]`. Para un botón solo con icono, `{ "label": "Abrir menú" }` lo busca por su nombre accesible (`aria-label`) |
 | `waitFor` | texto que tiene que verse antes de capturar, después de los `clicks` (opcional) |

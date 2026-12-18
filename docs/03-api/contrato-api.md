@@ -390,6 +390,15 @@ los campos de calendario `today_day`, `period`, `days` y `sessions[].date`).
 200:     { ...plan con sesiones y ejercicios }
 ```
 
+**Sesión y valoración (NUTRI-054)** — `GET /training-plans/{id}` añade:
+- En cada sesión: `skipped` (bool; false si está completada), `feedback`
+  (`{ "rpe", "comment" }` o `null` si no hay ninguno de los dos) y
+  `allow_substitutions`.
+- En cada ejercicio: `prescription: [ { "key", "label", "value" } ]`, textos ya
+  formateados y traducidos (rondas, duración, distancia, intensidad, RPE y
+  métricas del deporte). No repite series, repeticiones ni descanso, salvo
+  `sets` cuando no hay repeticiones. La app no calcula ni traduce nada.
+
 ### POST /session-exercises/{id}/substitute
 Sustituye un ejercicio por otro equivalente (respeta material/nivel/lesiones). Sobrescribe la fila y registra un evento `SUBSTITUTION`.
 ```
@@ -398,6 +407,7 @@ Body:    { "exercise_id": "..." (opcional; si falta, el sistema propone uno),
 200:     { ...session_exercise actualizado, "substitution_id": "..." }
 404:     el ejercicio de reemplazo no es del catálogo global publicado
          (borrador, ejercicio privado de una biblioteca o id desconocido)
+422:     la sesión tiene allow_substitutions: false (NUTRI-054); no se escribe nada
 ```
 NUTRI-045 (cambio de contrato): antes se aceptaba cualquier `exercise_id`
 existente, también un borrador; ahora solo uno global y `published`, para que
@@ -433,6 +443,9 @@ Un plan del entrenador (`origin: coach`) puede tener los objetivos a `null`
 si el cliente no tiene plan previo ni perfil completo (ver §13).
 
 ### GET /nutrition-plans/{id}
+NUTRI-054: cada comida lleva además `allow_substitutions` (bool) y `kcal`
+(entero: kcal de la receta × raciones; `null` si la receta no tiene kcal).
+
 Plan completo. Cada comida lleva `completed` (bool) y `completed_at`
 (ISO 8601 o `null`); `intake_by_day` resume el consumido frente al objetivo
 para **cada día con comidas**, ordenado por día (NUTRI-024). Un día sin nada
@@ -477,6 +490,7 @@ Body:    { "recipe_id": "..." (opcional; si falta, el sistema propone una),
 404:     la receta de reemplazo no es del catálogo global publicado
          (borrador, receta privada de una biblioteca o id desconocido)
 422:     la receta viola diet_prefs/allergies del perfil
+422:     la comida tiene allow_substitutions: false (NUTRI-054); no se escribe nada
 ```
 NUTRI-045 (cambio de contrato): antes se aceptaba cualquier `recipe_id`
 existente, también un borrador; ahora solo una global y `published`.
@@ -517,6 +531,25 @@ cálculo que `intake_by_day` en `GET /nutrition-plans/{id}`).
                        "consumed": { "kcal": 1240, "protein": 73.0, "carbs": 135.0, "fat": 37.5 },
                        "target":   { "kcal": 2350, "protein": 160.0, "carbs": 260.0, "fat": 70.0 } } }
 ```
+
+### PUT /sessions/{id}/feedback · DELETE /sessions/{id}/feedback (NUTRI-054)
+Valoración del deportista sobre una sesión suya. `PUT` sustituye `rpe` y
+`comment` enteros (ausente = `null`).
+- `status: "done"` marca la sesión como completada.
+- `status: "skipped"` quita la completion de la sesión (las marcas de
+  ejercicios se quedan) e ignora `rpe`.
+
+`DELETE` la devuelve a pendiente: sin completion y sin valoración.
+```
+Body:    { "status": "done" | "skipped", "rpe": 1..10 | null, "comment": "..." | null }   (comment máx. 1000)
+200:     { "session_id", "completed", "completed_at", "skipped",
+           "feedback": { "rpe", "comment" } | null }
+401:     sin token
+404:     la sesión no existe o es de otro usuario
+422:     status, rpe o comment no válidos; no se escribe nada
+```
+Con §5b: completar la sesión por cualquier vía pone `skipped` a `false`;
+desmarcarla borra el `rpe` y conserva el comentario.
 
 ---
 
@@ -1364,6 +1397,11 @@ programa:  "slots": [ { "id", "day_offset": 0, "position": 0,
 - El detalle de una semana de nutrición no repite las recetas de sus días:
   cada hueco trae el resumen del día, con su `nutrition`.
 
+`allow_substitutions` (NUTRI-054) viene en el resumen y en el detalle, se
+acepta al crear y editar, y lo conservan `duplicate`, `from_session` y
+`from_plan_day` (este último: `true` solo si todas las comidas del día lo
+permiten, salvo que se envíe).
+
 #### GET /organizations/{organization_id}/blocks
 Bloques de la organización ordenados por nombre. Cualquier miembro. Todos
 los filtros son opcionales; un valor desconocido devuelve `[]`.
@@ -1391,6 +1429,7 @@ Cualquier miembro.
 Crea un bloque de la organización con `created_by_id` = yo.
 ```
 Body:   { "kind": "training_session",          (obligatorio; no se puede cambiar después)
+          "allow_substitutions": true,         (NUTRI-054; por defecto true. Sirve en sesiones, comidas y días)
           "name": "Pierna",                    (obligatorio, máx. 120)
           "description": "...",                (máx. 2000)
           "sport": "strength",                 (key activa de §3, opcional)
@@ -1856,6 +1895,8 @@ Query:  ?from=2027-01-04&to=2027-01-10   (por defecto, la semana ISO actual; má
                                    "completed", "recipe": {...} } ] },
                     ...un elemento por fecha, también las vacías ] }
 ```
+- NUTRI-054: sesiones y comidas llevan `allow_substitutions`; las sesiones,
+  además, `skipped` y `feedback` (`{ "rpe", "comment" }` o `null`).
 - Las sesiones van por `position`; las comidas por hora (`time` propia o la
   del horario del cliente), luego `position`.
 - `undo_available`: hay alguna operación sin deshacer.
@@ -1978,6 +2019,7 @@ Edición puntual de una sesión del cliente. No toca el bloque y la sesión
 conserva su `origin` y `source_block_id`. No se deshace con `undo`.
 ```
 Body:   { "name", "type", "duration_minutes", "notes", "sport",      (todos opcionales)
+          "allow_substitutions",                                      (NUTRI-054)
           "exercises": [ { "exercise_id", "sets", "reps", "rpe", "rest_seconds", "duration_seconds",
                            "distance_m", "intensity", "rounds", "notes", "metrics": {} } ] }   (opcional)
 200:    { ...sesión como en GET calendar }
@@ -2006,7 +2048,8 @@ Body:   { "exercises": [ ... ] }
 #### PATCH /organizations/{organization_id}/clients/{client_id}/calendar/meals/{id}
 Edición puntual de una comida. Mismas reglas que la de una sesión.
 ```
-Body:   { "recipe_id", "servings", "type", "time": "13:30", "notes" }   (todos opcionales)
+Body:   { "recipe_id", "servings", "type", "time": "13:30", "notes",
+          "allow_substitutions" }                                       (todos opcionales)
 200:    { ...comida como en GET calendar, "warnings": [ ... ] }
 422:    recipe_not_available, invalid_servings, allergen_conflict, validación de columnas
 ```
