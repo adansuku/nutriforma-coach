@@ -90,6 +90,17 @@ RSpec.describe "V1 goals", type: :request do
       expect(goal.phases.pluck(:phase_type)).to match_array(%w[base build peak taper])
     end
 
+    it "returns the current phase from the day the goal is created, also after moving the date" do
+      post "/v1/profiles/goals",
+           params: { goal: { event_type: "10k", target_date: (Date.current + 12.weeks).to_s } },
+           headers: headers, as: :json
+      expect(response.parsed_body["current_phase"]).to include("phase_type" => "base")
+
+      patch "/v1/profiles/goals/#{response.parsed_body['id']}",
+            params: { goal: { target_date: (Date.current + 1.week).to_s } }, headers: headers, as: :json
+      expect(response.parsed_body["current_phase"]).to include("phase_type" => "taper")
+    end
+
     it "warns via viability when the deadline is too short, without blocking creation" do
       target_date = (Date.current + 3.weeks).to_s
       post "/v1/profiles/goals",

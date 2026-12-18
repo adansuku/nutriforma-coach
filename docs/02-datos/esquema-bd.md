@@ -216,7 +216,7 @@ fase son valores provisionales pendientes de validar por el experto.
 | id | uuid | PK |
 | goal_id | uuid | FK → GOAL |
 | phase_type | string | base / build / peak / taper |
-| starts_on | date | |
+| starts_on | date | la primera fase empieza el día en que se calculan |
 | ends_on | date | |
 | volume_multiplier | float | parámetro de volumen de la fase |
 | intensity_note | string | parámetro de intensidad (texto libre por ahora) |
