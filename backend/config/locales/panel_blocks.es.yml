@@ -96,6 +96,8 @@ es:
         editor:
           page_title: "%{name} · Bloques · Nutriforma"
           back: "Bloques"
+          # A draft generated with AI (NUTRI-056).
+          ai_note: "Generado con IA: revísalo antes de publicarlo."
           kind:
             training_session: "Sesión"
             training_week: "Semana"

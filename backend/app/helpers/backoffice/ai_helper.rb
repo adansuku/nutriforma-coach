@@ -1,14 +1,17 @@
 # frozen_string_literal: true
 
 module Backoffice
-  # Display helpers of AI generation (NUTRI-055), shared by the coach panel
-  # («IA») and the staff review page: the brief form's options, a
-  # generation card's summary chips and where each draft is edited. Every
-  # label comes from i18n; value labels reuse `backoffice.values.*`.
+  # Display helpers of AI generation (NUTRI-055, blocks NUTRI-056), shared by
+  # the coach panel («IA») and the staff review page: the brief form's
+  # options, a generation card's title, summary chips and warnings, and where
+  # each draft is edited. Every label comes from i18n; value labels reuse
+  # `backoffice.values.*` and `backoffice.panel.common.values.*`.
   module AiHelper
     AI_SCOPE = "backoffice.ai"
-    # The kinds as the segmented control shows them, with their nav icon.
-    AI_KIND_ICONS = { "exercise" => :exercises, "recipe" => :recipes }.freeze
+    # The kinds with their nav icon (segmented control and card icon).
+    AI_KIND_ICONS = { "exercise" => :exercises, "recipe" => :recipes }.merge(
+      AiGeneration::TRAINING_BLOCK_KINDS.index_with(:blocks), AiGeneration::NUTRITION_BLOCK_KINDS.index_with(:calendar)
+    ).freeze
     STATUS_TONES = {
       "queued" => "ai-status-pending", "running" => "ai-status-pending",
       "succeeded" => "ai-status-done", "partial" => "ai-status-partial", "failed" => "ai-status-failed"
@@ -42,9 +45,18 @@ module Backoffice
       t("backoffice.panel.common.values.allergy.#{allergen}", default: allergen.to_s)
     end
 
-    # "5 recetas", "1 ejercicio".
+    def ai_injury_area_label(area)
+      t("backoffice.panel.common.values.injury_area.#{area}", default: area.to_s)
+    end
+
+    # "5 recetas", "1 ejercicio"; a block from its brief: "Programa de 4
+    # semanas · Trail", "Día de dieta · 2.200 kcal" (the kind's name when
+    # the brief lacks the figures).
     def ai_generation_title(generation)
-      t("#{AI_SCOPE}.card.title.#{generation.kind}", count: generation.count)
+      fallback = t("#{AI_SCOPE}.card.title.#{generation.kind}", count: generation.count)
+      return fallback unless generation.block?
+
+      ai_block_title(generation.kind, generation.brief.to_h) || fallback
     end
 
     def ai_status_label(status)
@@ -65,12 +77,42 @@ module Backoffice
 
     # The brief as short chips, only the fields that apply to its kind:
     # exercises → sport, level, material; recipes → meal, diets, excluded
-    # allergens (and the sport, when given). The goal closes both.
-    def ai_brief_chips(generation)
+    # allergens (and the sport, when given); training blocks → days per
+    # week (programs), level, material, minutes, injured areas; nutrition
+    # blocks → meals, diets, excluded allergens. The client and the goal
+    # close them. `client_names` maps coach_client ids to names (a client
+    # out of reach is «Para un cliente»).
+    def ai_brief_chips(generation, client_names: {})
       brief = generation.brief.to_h
-      chips = generation.kind == "exercise" ? exercise_brief_chips(brief) : recipe_brief_chips(brief)
+      chips =
+        case generation.kind
+        when "exercise" then exercise_brief_chips(brief)
+        when "recipe" then recipe_brief_chips(brief)
+        else block_brief_chips(generation, brief)
+        end
+      chips << ai_client_chip(brief["client_id"], client_names) if brief["client_id"].present?
       chips << brief["goal"] if brief["goal"].present?
       chips.compact_blank
+    end
+
+    # A soft-rule warning of a block plan, translated with its params; an
+    # unknown code or missing params read as a generic warning.
+    def ai_warning_message(warning)
+      unknown = t("#{AI_SCOPE}.card.review.unknown")
+      text = t("ai.warnings.#{warning['code']}", **warning["params"].to_h.symbolize_keys, default: unknown)
+      text.include?("%{") ? unknown : text
+    rescue I18n::MissingInterpolationArgument
+      unknown
+    end
+
+    # "4 semanas · 3 ejercicios nuevos" of a generated block: its direct
+    # items (`count` from BlocksQuery.items_counts) and the library drafts
+    # it needed (or that it only uses the library).
+    def ai_block_summary(generation, count, new_items)
+      parts = [ t("backoffice.panel.blocks.list.items.#{generation.block.kind}", count: count.to_i) ]
+      key = generation.item_model == Recipe ? "recipe" : "exercise"
+      parts << (new_items.positive? ? t("#{AI_SCOPE}.card.new_items.#{key}", count: new_items) : t("#{AI_SCOPE}.card.library_only"))
+      parts.join(t("backoffice.panel.common.separator"))
     end
 
     def ai_brief_notes(generation)
@@ -117,6 +159,18 @@ module Backoffice
       AiGenerationPolicy.new(panel_actor, current_organization).create?
     end
 
+    # The AI kind the blocks list's «Generar con IA» preselects for a tab:
+    # the same kind, a diet day for meals (no AI meal blocks).
+    def ai_block_kind_for(block_kind)
+      AiGeneration::BLOCK_KINDS.include?(block_kind) ? block_kind : "nutrition_day"
+    end
+
+    # Coach panel only: may the actor open this AI block in the editor?
+    def ai_block_editable?(block)
+      context = LibraryItemPolicy::Context.new(organization: current_organization, item: block, status: nil)
+      LibraryItemPolicy.new(panel_actor, context).update?
+    end
+
     # Percentage of the monthly quota used, 0–100 (for the meter's bar).
     def ai_quota_percent(quota)
       return 0 if quota.unlimited? || quota.limit.to_i <= 0
@@ -125,6 +179,45 @@ module Backoffice
     end
 
     private
+
+    def ai_block_title(kind, brief)
+      scope = "#{AI_SCOPE}.card.block_title"
+      sport = Sport.name_for(brief["sport"]) if brief["sport"].present?
+      case kind
+      when "training_session" then (t("#{scope}.training_session", sport: sport) if sport)
+      when "training_week" then (t("#{scope}.training_week", count: brief["days_per_week"], sport: sport) if sport && brief["days_per_week"])
+      when "training_program" then (t("#{scope}.training_program", count: brief["weeks"], sport: sport) if sport && brief["weeks"])
+      else (t("#{scope}.#{kind}", kcal: number_with_delimiter(brief["kcal"])) if brief["kcal"].present?)
+      end
+    end
+
+    def block_brief_chips(generation, brief)
+      scope = "#{AI_SCOPE}.card"
+      return nutrition_block_chips(brief) if AiGeneration::NUTRITION_BLOCK_KINDS.include?(generation.kind)
+
+      [
+        (t("#{scope}.days_per_week", count: brief["days_per_week"]) if generation.kind == "training_program" && brief["days_per_week"]),
+        value_label(:level, brief["level"]),
+        value_label(:equipment, brief["equipment"]),
+        (t("#{scope}.session_minutes", count: brief["session_minutes"]) if brief["session_minutes"].present?),
+        *Array(brief["injury_areas"]).map { |area| t("#{scope}.injury", area: ai_injury_area_label(area)) }
+      ]
+    end
+
+    def nutrition_block_chips(brief)
+      [
+        (t("#{AI_SCOPE}.card.meals_per_day", count: brief["meals_per_day"]) if brief["meals_per_day"].present?),
+        *Array(brief["diet"]).map { |diet| ai_diet_label(diet) },
+        *Array(brief["excluded_allergens"]).map do |allergen|
+          t("#{AI_SCOPE}.card.without", allergen: ai_allergen_label(allergen))
+        end
+      ]
+    end
+
+    def ai_client_chip(client_id, client_names)
+      name = client_names[client_id]
+      name ? t("#{AI_SCOPE}.card.for_client", name: name) : t("#{AI_SCOPE}.card.for_a_client")
+    end
 
     def exercise_brief_chips(brief)
       [

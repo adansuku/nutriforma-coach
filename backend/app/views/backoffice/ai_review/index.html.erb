@@ -16,7 +16,9 @@
   <section class="panel-card panel-reveal" aria-labelledby="ai-generate-title">
     <h2 id="ai-generate-title" class="text-[17px] font-bold"><%= t("#{scope}.generate.title") %></h2>
     <p class="text-[13px] mt-1 mb-4" style="color: var(--color-ink-muted)"><%= t("#{scope}.generate.subtitle") %></p>
-    <%= render "backoffice/ai/brief_form", brief: @brief, quota: @quota, url: backoffice_ai_review_generations_path %>
+    <%# Global content: library items only (blocks need an organization). %>
+    <%= render "backoffice/ai/brief_form", brief: @brief, quota: @quota, url: backoffice_ai_review_generations_path,
+                                          kinds: AiGeneration::ITEM_KINDS %>
   </section>
 
   <section class="panel-card panel-reveal" style="--reveal-delay: 80ms" aria-labelledby="ai-global-history-title">

@@ -33,6 +33,39 @@ es:
         submit: "Generar"
         submitting: "Enviando…"
         drafts_hint: "Se guardan como borradores: nada llega a tus clientes hasta que lo revises y publiques."
+        # Block kinds and their fields (NUTRI-056).
+        optional: "(opcional)"
+        kind_groups:
+          library: "Ítems de biblioteca"
+          training: "Bloques de entreno"
+          nutrition: "Bloques de dieta"
+        # Short labels of the segmented controls (the group names the family).
+        kinds:
+          exercise: "Ejercicios"
+          recipe: "Recetas"
+          training_session: "Sesión"
+          training_week: "Semana"
+          training_program: "Programa"
+          nutrition_day: "Día"
+          nutrition_week: "Semana"
+        block_hint: "La IA monta el bloque con tu biblioteca publicada y solo crea elementos nuevos (como mucho 5) si falta algo. Llega como borrador al editor de bloques."
+        client: "Cliente"
+        client_none: "Sin cliente"
+        client_hint: "Usa sus lesiones, alergias, dieta y kcal. Su nombre no se envía a la IA."
+        training_fields: "Detalles del entreno"
+        weeks: "Semanas"
+        days_per_week: "Días por semana"
+        session_minutes: "Minutos por sesión"
+        session_minutes_placeholder: "60"
+        injury_areas: "Zonas lesionadas"
+        injury_areas_hint: "No se usarán ejercicios que las carguen."
+        nutrition_fields: "Detalles de la dieta"
+        kcal: "Kcal diarias"
+        kcal_placeholder: "2200"
+        kcal_hint: "Las raciones de cada día se ajustan a esta cifra. Si lo dejas vacío y eliges un cliente, se usa su objetivo actual."
+        meals_per_day: "Comidas al día"
+        meals_per_day_placeholder: "4"
+        diet_fields: "Dieta y alérgenos"
       card:
         title:
           exercise:
@@ -72,11 +105,58 @@ es:
           other: "%{count} propuestas descartadas por la validación"
         unnamed: "Propuesta %{number}"
         without: "Sin %{allergen}"
+        # Block generations (NUTRI-056).
+        block_title:
+          training_session: "Sesión de %{sport}"
+          training_week:
+            one: "Semana de %{count} día · %{sport}"
+            other: "Semana de %{count} días · %{sport}"
+          training_program:
+            one: "Programa de %{count} semana · %{sport}"
+            other: "Programa de %{count} semanas · %{sport}"
+          nutrition_day: "Día de dieta · %{kcal} kcal"
+          nutrition_week: "Semana de dieta · %{kcal} kcal al día"
+        days_per_week:
+          one: "%{count} día por semana"
+          other: "%{count} días por semana"
+        session_minutes:
+          one: "%{count} min por sesión"
+          other: "%{count} min por sesión"
+        meals_per_day:
+          one: "%{count} comida al día"
+          other: "%{count} comidas al día"
+        injury: "Lesión: %{area}"
+        for_client: "Para %{name}"
+        for_a_client: "Para un cliente"
+        open_editor: "Abrir en el editor"
+        block_deleted: "El bloque generado ya no existe: se ha eliminado."
+        library_only: "solo con tu biblioteca"
+        new_items:
+          exercise:
+            one: "%{count} ejercicio nuevo"
+            other: "%{count} ejercicios nuevos"
+          recipe:
+            one: "%{count} receta nueva"
+            other: "%{count} recetas nuevas"
+        new_items_title:
+          exercise:
+            one: "1 ejercicio nuevo en tu biblioteca"
+            other: "%{count} ejercicios nuevos en tu biblioteca"
+          recipe:
+            one: "1 receta nueva en tu biblioteca"
+            other: "%{count} recetas nuevas en tu biblioteca"
+        new_items_hint: "Son borradores: revísalos y publícalos en la biblioteca."
+        review:
+          title:
+            one: "Revisar: 1 diferencia con el encargo"
+            other: "Revisar: %{count} diferencias con el encargo"
+          subtitle: "El borrador se ha guardado igualmente. Ajústalo en el editor antes de publicarlo."
+          unknown: "Hay un aviso sin detalle: revisa el bloque en el editor."
     panel:
       ai:
         page_title: "Generar con IA · Nutriforma"
         title: "Generar con IA"
-        subtitle: "Pide a la IA borradores de ejercicios o recetas para tu biblioteca. Tú los revisas y decides qué se publica."
+        subtitle: "Pide a la IA borradores de ejercicios y recetas o bloques completos (sesiones, programas, días de dieta) hechos con tu biblioteca. Tú los revisas y decides qué se publica."
         form_title: "Nuevo encargo"
         library_button: "Generar con IA"
         history:

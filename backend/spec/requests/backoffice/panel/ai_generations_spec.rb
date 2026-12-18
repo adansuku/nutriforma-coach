@@ -73,7 +73,10 @@ RSpec.describe "Coach panel AI generation", type: :request do
       expect(page.css("select[name='brief[meal_type]'] option").pluck("value").compact_blank).to eq(Recipe::MEAL_TAGS)
       expect(page.css("input[name='brief[diet][]']").pluck("value")).to eq(Profile::DIET_PREFS)
       expect(page.css("input[name='brief[excluded_allergens][]']").pluck("value")).to eq(Profile::ALLERGIES)
-      expect(page.css("fieldset[data-ai-brief-form-target='group']").pluck("data-kind")).to eq(%w[exercise recipe])
+      # Each group lists the kinds it applies to (NUTRI-056: shared with block kinds).
+      expect(page.css("fieldset[data-ai-brief-form-target='group']").pluck("data-kinds"))
+        .to include("exercise recipe", "exercise training_session training_week training_program", "recipe",
+                    "recipe nutrition_day nutrition_week")
       expect(page.at_css("input[name='brief[count]']")["value"]).to eq("5")
     end
 

@@ -15,5 +15,6 @@
 <% end %>
 
 <div class="max-w-[640px]">
-  <%= render "backoffice/ai/generation", generation: @generation, items: @items.fetch(@generation.id, []), area: :panel %>
+  <%= render "backoffice/ai/generation", generation: @generation, items: @items.fetch(@generation.id, []), area: :panel,
+                                        block_counts: @block_counts, client_names: @client_names %>
 </div>
