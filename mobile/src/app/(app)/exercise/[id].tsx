@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ApiError } from '@/api/client';
 import * as exercisesApi from '@/api/exercises';
 import * as substitutionsApi from '@/api/substitutions';
@@ -17,15 +17,24 @@ import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 import { useGoBack } from '@/hooks/use-go-back';
 
+type Params = {
+  id: string;
+  sessionExerciseId?: string;
+  sets?: string;
+  reps?: string;
+  allowChange?: string;
+};
+
+// The route stays mounted in the Tabs: opening another exercise only changes the
+// params, so the key starts it clean instead of showing the previous one.
 export default function ExerciseDetail() {
+  const params = useLocalSearchParams<Params>();
+
+  return <ExerciseContent key={`${params.id}:${params.sessionExerciseId ?? ''}`} {...params} />;
+}
+
+function ExerciseContent({ id, sessionExerciseId, sets, reps, allowChange }: Params) {
   const c = useColors();
-  const { id, sessionExerciseId, sets, reps, allowChange } = useLocalSearchParams<{
-    id: string;
-    sessionExerciseId?: string;
-    sets?: string;
-    reps?: string;
-    allowChange?: string;
-  }>();
   const goBack = useGoBack('/(app)/plan');
 
   const [exercise, setExercise] = useState<exercisesApi.ExerciseDetail | null | undefined>(undefined);
@@ -34,21 +43,26 @@ export default function ExerciseDetail() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    exercisesApi
-      .getExercise(String(id))
-      .catch(() => null)
-      .then((data) => {
-        if (!cancelled) setExercise(data);
-      });
+  // On every focus, so a failed load is retried when the screen is reopened.
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      exercisesApi
+        .getExercise(String(id))
+        .catch(() => null)
+        .then((data) => {
+          if (!cancelled) setExercise((current) => data ?? current ?? null);
+        });
 
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
+      return () => {
+        cancelled = true;
+      };
+    }, [id]),
+  );
 
   const steps = instructionSteps(exercise?.instructions);
+  // Free text in the catalog: only web links are opened.
+  const videoUrl = /^https?:\/\//i.test(exercise?.video_url?.trim() ?? '') ? exercise!.video_url!.trim() : null;
   const canChange = Boolean(sessionExerciseId) && allowChange === 'true';
   const today = sets && reps ? t('training.sets', { sets, reps }) : reps ? t('training.reps', { reps }) : null;
   const facts = [
@@ -122,11 +136,11 @@ export default function ExerciseDetail() {
               </View>
             ) : null}
 
-            {exercise.video_url ? (
+            {videoUrl ? (
               <Button
                 label={t('exercise.watchVideo')}
                 variant="secondary"
-                onPress={() => Linking.openURL(exercise.video_url as string)}
+                onPress={() => Linking.openURL(videoUrl).catch(() => {})}
               />
             ) : null}
             {canChange ? <Button label={t('common.change')} variant="tertiary" onPress={openChange} /> : null}

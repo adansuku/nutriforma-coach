@@ -233,7 +233,9 @@ export default function NutritionDetail() {
                       : t('nutrition.servings', { count: String(servings).replace('.', ',') })}
                   </Text>
                   <Pressable
-                    onPress={() =>
+                    onPress={() => {
+                      // Back from the recipe returns to this day, not to today.
+                      router.setParams({ day: String(day) });
                       router.push({
                         pathname: '/(app)/recipe/[id]',
                         params: {
@@ -242,8 +244,8 @@ export default function NutritionDetail() {
                           servings: String(servings),
                           allowChange: String(!locked),
                         },
-                      })
-                    }
+                      });
+                    }}
                     accessibilityRole="link"
                     accessibilityLabel={`${t('nutrition.viewRecipe')}: ${meal.recipe.name}`}
                     style={styles.linkTarget}
@@ -313,7 +315,7 @@ const styles = StyleSheet.create({
   barLabel: Type.secondaryStrong,
   meals: { gap: Spacing.three },
   meal: { gap: Spacing.one, marginTop: Spacing.two },
-  mealRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
+  mealRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   mealMeta: { flex: 1 },
   link: Type.secondaryStrong,
   linkTarget: { minHeight: 48, justifyContent: 'center' },

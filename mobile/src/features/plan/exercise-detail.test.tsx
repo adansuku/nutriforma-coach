@@ -10,6 +10,9 @@ let mockParams: Record<string, string> = {};
 const mockBack = jest.fn();
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
+  useFocusEffect: (callback: () => void) => {
+    jest.requireActual('react').useEffect(callback, [callback]);
+  },
   useRouter: () => ({ back: mockBack, replace: jest.fn(), canGoBack: () => true }),
 }));
 jest.mock('@/api/exercises');
@@ -102,5 +105,25 @@ describe('Exercise detail', () => {
 
     await screen.findByText('Sentadilla');
     expect(screen.queryByText('Cambiar')).toBeNull();
+  });
+
+  it('does not show the previous exercise while another one loads', async () => {
+    const view = render(<ExerciseDetail />);
+    await screen.findByText('Sentadilla');
+
+    mockParams = { ...mockParams, id: 'e3', sessionExerciseId: 'se2' };
+    mockGetExercise.mockReturnValue(new Promise(() => {}));
+    view.rerender(<ExerciseDetail />);
+
+    expect(mockGetExercise).toHaveBeenLastCalledWith('e3');
+    expect(screen.queryByText('Sentadilla')).toBeNull();
+  });
+
+  it('offers no video for a link that is not a web address', async () => {
+    mockGetExercise.mockResolvedValue({ ...exercise, video_url: 'javascript:alert(1)' });
+    render(<ExerciseDetail />);
+
+    await screen.findByText('Sentadilla');
+    expect(screen.queryByText('Ver vídeo')).toBeNull();
   });
 });

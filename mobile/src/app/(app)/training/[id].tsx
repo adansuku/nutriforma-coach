@@ -98,26 +98,26 @@ function ExerciseRow(props: RowProps) {
             {notes}
           </Text>
         ) : null}
+        <Pressable
+          onPress={() =>
+            router.push({
+              pathname: '/(app)/exercise/[id]',
+              params: {
+                id: item.exercise.id,
+                sessionExerciseId: item.session_exercise_id,
+                sets: item.sets !== null ? String(item.sets) : '',
+                reps: item.reps ?? '',
+                allowChange: String(canChange),
+              },
+            })
+          }
+          accessibilityRole="link"
+          accessibilityLabel={`${t('training.viewHow')}: ${item.exercise.name}`}
+          style={styles.linkTarget}
+        >
+          <Text style={[styles.link, { color: c.greenText }]}>{t('training.viewHow')}</Text>
+        </Pressable>
       </View>
-      <Pressable
-        onPress={() =>
-          router.push({
-            pathname: '/(app)/exercise/[id]',
-            params: {
-              id: item.exercise.id,
-              sessionExerciseId: item.session_exercise_id,
-              sets: item.sets !== null ? String(item.sets) : '',
-              reps: item.reps ?? '',
-              allowChange: String(canChange),
-            },
-          })
-        }
-        accessibilityRole="link"
-        accessibilityLabel={`${t('training.viewHow')}: ${item.exercise.name}`}
-        style={styles.linkTarget}
-      >
-        <Text style={[styles.link, { color: c.greenText }]}>{t('training.viewHow')}</Text>
-      </Pressable>
       {canChange ? (
         <Pressable onPress={onChange} accessibilityRole="button" style={styles.linkTarget}>
           <Text style={[styles.link, { color: c.greenText }]}>{t('common.change')}</Text>

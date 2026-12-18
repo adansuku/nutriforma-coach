@@ -13,7 +13,7 @@ RSpec.describe "V1::LibraryExercises", type: :request do
   let(:body) do
     { name: "Jab-cross", type: "technique", muscle_group: "full_body", equipment: "none", sport: "boxing",
       level: "beginner", metrics: %w[rounds], video_url: "https://video.test/1", image_url: "https://img.test/1.jpg",
-      image_credit: "Me" }
+      image_credit: "Me", instructions: "Jab\nCross" }
   end
 
   def member(role)
@@ -31,6 +31,7 @@ RSpec.describe "V1::LibraryExercises", type: :request do
                                           image_origin image_credit status organization_id created_by_id
                                           copied_from_id origin favorite updated_at])
       expect(json).to include("name" => "Jab-cross", "type" => "technique", "metrics" => %w[rounds],
+                              "instructions" => "Jab\nCross",
                               "image_origin" => "own", "image_credit" => "Me", "status" => "draft",
                               "organization_id" => organization.id, "origin" => "organization",
                               "created_by_id" => coach.id, "copied_from_id" => nil, "favorite" => false)
@@ -87,6 +88,15 @@ RSpec.describe "V1::LibraryExercises", type: :request do
 
       patch "#{path}/#{exercise.id}", params: { status: "published" }, headers: auth_header_for(owner), as: :json
       expect(response.parsed_body["status"]).to eq("published")
+    end
+
+    it "updates the instructions" do
+      exercise = create(:exercise, organization: organization, created_by: coach)
+
+      patch "#{path}/#{exercise.id}", params: { instructions: "Step one\nStep two" }, headers: auth_header_for(coach), as: :json
+
+      expect(response.parsed_body["instructions"]).to eq("Step one\nStep two")
+      expect(exercise.reload.instructions).to eq("Step one\nStep two")
     end
 
     it "returns 422 for an unknown status" do

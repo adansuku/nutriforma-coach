@@ -14,9 +14,10 @@ let mockFocusCallback: (() => void) | null = null;
 const mockFocusAgain = () => act(async () => { mockFocusCallback?.(); });
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
+const mockSetParams = jest.fn();
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ id: 'n1' }),
-  useRouter: () => ({ back: jest.fn(), replace: mockReplace, push: mockPush, canGoBack: () => false }),
+  useRouter: () => ({ back: jest.fn(), replace: mockReplace, push: mockPush, setParams: mockSetParams, canGoBack: () => false }),
   useFocusEffect: (callback: () => void) => {
     mockFocusCallback = callback;
     jest.requireActual('react').useEffect(callback, [callback]);
@@ -115,6 +116,8 @@ describe('Nutrition detail', () => {
       pathname: '/(app)/recipe/[id]',
       params: { id: 'r1', mealId: 'm1', servings: '1', allowChange: 'true' },
     });
+    // Keeps the day in view for the way back.
+    expect(mockSetParams).toHaveBeenCalledWith({ day: '3' });
   });
 
   it('goes back to Hoy when opened directly, with no history (NUTRI-105)', async () => {

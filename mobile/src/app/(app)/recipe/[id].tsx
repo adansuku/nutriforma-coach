@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ApiError } from '@/api/client';
 import * as recipesApi from '@/api/recipes';
 import * as substitutionsApi from '@/api/substitutions';
@@ -25,14 +25,23 @@ function scaledGrams(quantity: number, servings: number, base: number): number {
   return Math.round((quantity * servings) / (base > 0 ? base : 1));
 }
 
+type Params = {
+  id: string;
+  mealId?: string;
+  servings?: string;
+  allowChange?: string;
+};
+
+// The route stays mounted in the Tabs: opening another recipe only changes the
+// params, so the key starts it clean instead of showing the previous one.
 export default function RecipeDetail() {
+  const params = useLocalSearchParams<Params>();
+
+  return <RecipeContent key={`${params.id}:${params.mealId ?? ''}`} {...params} />;
+}
+
+function RecipeContent({ id, mealId, servings: servingsParam, allowChange }: Params) {
   const c = useColors();
-  const { id, mealId, servings: servingsParam, allowChange } = useLocalSearchParams<{
-    id: string;
-    mealId?: string;
-    servings?: string;
-    allowChange?: string;
-  }>();
   const goBack = useGoBack('/(app)/plan');
 
   const [recipe, setRecipe] = useState<recipesApi.RecipeDetail | null | undefined>(undefined);
@@ -41,19 +50,22 @@ export default function RecipeDetail() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    recipesApi
-      .getRecipe(String(id))
-      .catch(() => null)
-      .then((data) => {
-        if (!cancelled) setRecipe(data);
-      });
+  // On every focus, so a failed load is retried when the screen is reopened.
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      recipesApi
+        .getRecipe(String(id))
+        .catch(() => null)
+        .then((data) => {
+          if (!cancelled) setRecipe((current) => data ?? current ?? null);
+        });
 
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
+      return () => {
+        cancelled = true;
+      };
+    }, [id]),
+  );
 
   const parsed = Number(servingsParam);
   const servings = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
@@ -114,10 +126,10 @@ export default function RecipeDetail() {
             <PhotoCard imageUrl={recipe.image_url} title={recipe.name} height={200} />
 
             <View style={styles.row}>
-              <Chip label={t('recipe.servings', { count: String(servings).replace('.', ',') })} selected />
-              <Text style={[styles.muted, { color: c.inkMuted }]}>{t('recipe.perServing')}</Text>
+              <Chip label={servings === 1 ? t('recipe.oneServing') : t('recipe.servings', { count: String(servings).replace('.', ',') })} selected />
             </View>
             <Text style={[styles.macros, { color: c.ink }]}>
+              <Text style={{ color: c.inkMuted }}>{t('recipe.perServing')}: </Text>
               {formatNumber(recipe.kcal)} {t('common.kcal')} · {t('nutrition.protein')}{' '}
               {t('recipe.grams', { grams: formatNumber(recipe.protein) })} · {t('nutrition.carbs')}{' '}
               {t('recipe.grams', { grams: formatNumber(recipe.carbs) })} · {t('nutrition.fat')}{' '}
@@ -132,7 +144,7 @@ export default function RecipeDetail() {
               </View>
             ) : null}
 
-            {canChange ? <Button label={t('common.change')} variant="secondary" onPress={openChange} /> : null}
+            {canChange ? <Button label={t('common.change')} variant="tertiary" onPress={openChange} /> : null}
 
             <Text style={[styles.heading, { color: c.ink }]} accessibilityRole="header">
               {t('recipe.ingredients')}
@@ -185,7 +197,6 @@ const styles = StyleSheet.create({
   container: { padding: Spacing.three, paddingBottom: Spacing.five },
   stack: { gap: Spacing.three },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  muted: Type.secondary,
   body: Type.body,
   bodyStrong: Type.bodyStrong,
   macros: Type.secondaryStrong,

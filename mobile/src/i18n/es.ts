@@ -436,6 +436,7 @@ export const es = {
   'recipe.title': 'Receta',
   'recipe.notFound': 'No encontramos esta receta.',
   'recipe.perServing': 'Por ración',
+  'recipe.oneServing': '1 ración',
   'recipe.servings': '{count} raciones',
   'recipe.ingredients': 'Ingredientes',
   'recipe.grams': '{grams} g',

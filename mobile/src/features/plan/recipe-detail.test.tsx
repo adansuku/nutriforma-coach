@@ -9,6 +9,9 @@ let mockParams: Record<string, string> = {};
 const mockBack = jest.fn();
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
+  useFocusEffect: (callback: () => void) => {
+    jest.requireActual('react').useEffect(callback, [callback]);
+  },
   useRouter: () => ({ back: mockBack, replace: jest.fn(), canGoBack: () => true }),
 }));
 jest.mock('@/api/recipes');
@@ -25,7 +28,7 @@ const recipe = {
   protein: 20,
   carbs: 70,
   fat: 10,
-  tags: ['fermented'],
+  tags: ['fermented', 'breakfast'],
   image_url: null,
   base_servings: 2,
   fiber_g: 5,
@@ -53,7 +56,9 @@ describe('Recipe detail', () => {
 
     expect(await screen.findByText('Gachas de avena')).toBeOnTheScreen();
     expect(mockGetRecipe).toHaveBeenCalledWith('r1');
-    expect(screen.getByText('1 raciones')).toBeOnTheScreen();
+    expect(screen.getByText('1 ración')).toBeOnTheScreen();
+    expect(screen.getByText('Fermentado')).toBeOnTheScreen();
+    expect(screen.getByText('Desayuno')).toBeOnTheScreen();
     expect(screen.getByText(/450 kcal · Proteína 20 g · Hidratos 70 g · Grasas 10 g/)).toBeOnTheScreen();
     expect(screen.getByText('Calienta la leche')).toBeOnTheScreen();
     expect(screen.getByText('Añade la avena')).toBeOnTheScreen();
@@ -119,5 +124,26 @@ describe('Recipe detail', () => {
     render(<RecipeDetail />);
     await screen.findByText('Gachas de avena');
     expect(screen.queryByText('Cambiar')).toBeNull();
+  });
+
+  it('does not number twice the steps that already carry a number', async () => {
+    mockGetRecipe.mockResolvedValue({ ...recipe, instructions: '1. Prepara todo.\n2) Cocina.\n- Sirve 2.5 cazos.' });
+    render(<RecipeDetail />);
+
+    expect(await screen.findByText('Prepara todo.')).toBeOnTheScreen();
+    expect(screen.getByText('Cocina.')).toBeOnTheScreen();
+    expect(screen.getByText('Sirve 2.5 cazos.')).toBeOnTheScreen();
+  });
+
+  it('does not show the previous recipe while another one loads', async () => {
+    const view = render(<RecipeDetail />);
+    await screen.findByText('Gachas de avena');
+
+    mockParams = { ...mockParams, id: 'r3', mealId: 'm2' };
+    mockGetRecipe.mockReturnValue(new Promise(() => {}));
+    view.rerender(<RecipeDetail />);
+
+    expect(mockGetRecipe).toHaveBeenLastCalledWith('r3');
+    expect(screen.queryByText('Gachas de avena')).toBeNull();
   });
 });
