@@ -163,6 +163,11 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
   `engine_supported` (trail, running, fuerza); el resto los planifica el entrenador.
   Desde NUTRI-108 la app deja elegir cualquier deporte activo y, sin entrenador, los
   demás reciben un plan general de fuerza (PROVISIONAL, `05-reglas/motor-reglas.md` §4.4).
+  **Foco (propietario, 2026-12-18):** es una herramienta para entrenadores de
+  gimnasio, pádel, boxeo, trail… por igual, no una app de corredores. Prioridad:
+  catálogo y plantillas de cada deporte, el deporte «Gimnasio» y una demo
+  variada (NUTRI-114, NUTRI-115). Afinar el motor automático de carrera
+  (NUTRI-109) queda aparcado.
 - **Bloques** (`blocks`): una sola tabla con `kind`
   (`training_session`, `training_week`, `training_program`, `meal`,
   `nutrition_day`, `nutrition_week`), organización, deporte, etiquetas y estado.

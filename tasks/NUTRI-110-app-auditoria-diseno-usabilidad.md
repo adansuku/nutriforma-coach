@@ -1,7 +1,7 @@
 # NUTRI-110: App — auditoría de diseño y usabilidad con capturas
 
 - **Área:** mobile + docs · **Tipo de rama:** `docs`
-- **Prioridad:** 🔴 alta · **Depende de:** NUTRI-072 (último ticket que toca pantallas de la app en esta ronda)
+- **Prioridad:** 🔴 alta · **Depende de:** NUTRI-072 (último ticket que toca pantallas de la app en esta ronda) y NUTRI-115 (demo multideporte)
 - **Origen:** petición del propietario (2026-12-18): «actualizar la app mobile y darle estilo, diseño y usabilidad». Decisión: **pulir el sistema visual claro v2**, sin dirección visual nueva, y hacerlo al terminar la cola.
 
 ## Problema
@@ -40,6 +40,10 @@ sistema de diseño y deja la lista de trabajo para NUTRI-111, 112 y 113.
   - **Usabilidad:** una decisión por pantalla en los flujos, lenguaje llano,
     objetivos táctiles ≥ 44–48 px, feedback al pulsar y al guardar, confirmación
     de acciones destructivas.
+  - **Multideporte:** la app no da por hecho que el deportista corre. Revisar
+    con un cliente de gimnasio, uno de pádel y uno de trail (demo de NUTRI-115)
+    que cada uno ve sus métricas (series y peso, rondas, desnivel…) y que no
+    aparecen kilómetros, ritmo o «carrera» en pantallas generales.
   - **Movimiento y accesibilidad:** microanimaciones (150–250 ms) y si respetan
     *Reduce Motion*, `accessibilityLabel`, orden de lectura, contraste, texto
     grande del sistema.
