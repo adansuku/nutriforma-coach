@@ -8,10 +8,13 @@ image: your-user/backend
 servers:
   web:
     - 192.168.0.1
+  # Sidekiq worker: runs Active Job (image previews, AI generations, emails)
+  # and the sidekiq-cron schedule (config/initializers/sidekiq_cron.rb). Needed
+  # in production; enabled with the real servers and Redis (NUTRI-064).
   # job:
   #   hosts:
   #     - 192.168.0.1
-  #   cmd: bin/jobs
+  #   cmd: bundle exec sidekiq
 
 # Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
 # Remove this section when using multiple web servers and ensure you terminate SSL at your load balancer.
@@ -35,17 +38,25 @@ registry:
 env:
   secret:
     - RAILS_MASTER_KEY
+    # Optional AI keys. .kamal/secrets defines them from the local ENV and
+    # they stay empty when unset, so kamal never fails on them; an empty key
+    # makes the app fall back to its fake client/provider (the image style
+    # panel then shows «Proveedor de prueba: falta FAL_KEY»).
+    # Text generation (NUTRI-055/056).
+    - ANTHROPIC_API_KEY
+    # Image styles (NUTRI-057): fal.ai, the default provider, and OpenAI Images.
+    - FAL_KEY
+    - OPENAI_API_KEY
   clear:
-    # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
-    # When you start using multiple servers, you should split out job processing to a dedicated machine.
-    SOLID_QUEUE_IN_PUMA: true
+    # Jobs run in Sidekiq (config/application.rb), not Solid Queue: see the
+    # commented `job` role above. No SOLID_QUEUE_IN_PUMA (gem not installed).
+
+    # Public host of the links in emails (NUTRI-059); keep it equal to proxy.host.
+    APP_HOST: app.example.com
 
     # Public origin of the athlete web app. The coach panel shows the full
     # web join link of a client invitation only when it is set (NUTRI-073).
     # APP_WEB_URL: https://app.example.com
-
-    # Set number of processes dedicated to Solid Queue (default: 1)
-    # JOB_CONCURRENCY: 3
 
     # Set number of cores available to the application on each server (default: 1).
     # WEB_CONCURRENCY: 2
@@ -65,6 +76,13 @@ aliases:
   logs: app logs -f
   dbc: app exec --interactive --reuse "bin/rails dbconsole"
 
+# Persistent storage of Active Storage files (image style references and AI
+# previews, NUTRI-057; Disk service `local`, config/storage.yml). A named
+# Docker volume on each host, so files survive deploys. PROVISIONAL: replace
+# with an S3-compatible bucket (and drop this volume) before running several
+# web hosts or when backups are needed.
+volumes:
+  - "backend_storage:/rails/storage"
 
 # Bridge fingerprinted assets, like JS and CSS, between versions to avoid
 # hitting 404 on in-flight requests. Combines all files from new and old
