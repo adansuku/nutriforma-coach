@@ -40,4 +40,26 @@ RSpec.describe Rules::TrainingPlanBuilder do
       expect(sets).to eq(4) # 4 * 1.5 = 6, clamped down to the template max (4)
     end
   end
+
+  # NUTRI-027
+  describe "strength variety" do
+    let(:groups) { %w[arms back chest core legs shoulders] }
+    let(:candidates) do
+      groups.flat_map do |group|
+        %w[a b].map { |v| ExerciseCandidate.new("#{group}-#{v}", "strength", "strength", "intermediate", "gym", group) }
+      end
+    end
+    let(:sessions) { described_class.new(athlete, candidates).call.sessions.map { |s| s.exercises.map(&:exercise_id) } }
+
+    it "trains every muscle group during the week, five different ones per session" do
+      trained = sessions.map { |ids| ids.map { |id| id.split("-").first } }
+
+      expect(trained.map { |g| g.uniq.size }).to all(eq(5))
+      expect(trained.flatten.uniq).to match_array(groups)
+    end
+
+    it "shares no exercise between consecutive sessions" do
+      sessions.each_cons(2) { |a, b| expect(a & b).to be_empty }
+    end
+  end
 end

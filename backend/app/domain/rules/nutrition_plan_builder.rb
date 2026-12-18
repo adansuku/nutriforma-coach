@@ -24,7 +24,7 @@ module Rules
     # again in the same week. Big enough that a slightly-off-target but unused
     # recipe wins over repeating the closest one, small enough that the slot's
     # calorie target still decides among similarly fitting recipes.
-    REPEAT_PENALTY_KCAL = 120
+    REPEAT_PENALTY_KCAL = 80
 
     def initialize(macro_targets, recipes, config: Config.default)
       @targets = macro_targets
@@ -59,12 +59,14 @@ module Rules
     end
 
     # Recipes that fit the slot: tagged with it, or with no meal-slot tag at
-    # all (those fit any slot, like Library::RecipesQuery `meal_type`).
+    # all (those fit any slot, like Library::RecipesQuery `meal_type`). When a
+    # strict diet leaves none, any eligible recipe beats an empty slot.
     def fitting(slot)
-      @recipes.select do |r|
-        meal_tags = Array(r.tags) & Meal::TYPES
+      matches = @recipes.select do |r|
+        meal_tags = Array(r.tags) & MEAL_SLOTS
         meal_tags.empty? || meal_tags.include?(slot)
       end
+      matches.empty? ? @recipes : matches
     end
 
     # Recipe whose kcal is closest to the slot target, penalised for each time

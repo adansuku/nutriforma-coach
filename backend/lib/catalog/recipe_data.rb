@@ -56,6 +56,16 @@ module Catalog
         [ [ "Avena (copos)", 50 ], [ "Kéfir", 200 ], [ "Arándanos", 80 ], [ "Semillas de chía", 10 ] ] ],
       [ "Tostada de requesón y fresas", %w[breakfast snack vegetarian],
         [ [ "Pan de centeno", 60 ], [ "Requesón", 100 ], [ "Fresas", 80 ] ] ],
+      # Breakfasts for vegan and gluten-free + lactose-free profiles, which no
+      # other breakfast covers.
+      [ "Revuelto de tofu con espinacas y aguacate", %w[breakfast vegetarian vegan gluten_free lactose_free],
+        [ [ "Tofu", 180 ], [ "Espinacas", 60 ], [ "Tomate", 80 ], [ "Aguacate", 60 ], [ "Aceite de oliva virgen extra", 8 ] ] ],
+      [ "Porridge de quinoa con plátano y arándanos", %w[breakfast vegetarian vegan gluten_free lactose_free high_fiber polyphenols],
+        [ [ "Quinoa (cocida)", 200 ], [ "Plátano", 100 ], [ "Arándanos", 60 ], [ "Semillas de chía", 10 ] ] ],
+      [ "Bol de boniato con plátano y cacao", %w[breakfast vegetarian vegan gluten_free lactose_free high_fiber polyphenols],
+        [ [ "Boniato (cocido)", 200 ], [ "Plátano", 80 ], [ "Cacao puro en polvo", 8 ], [ "Semillas de chía", 15 ] ] ],
+      [ "Tostada de aguacate y tomate", %w[breakfast vegetarian vegan lactose_free high_fiber],
+        [ [ "Pan integral", 80 ], [ "Aguacate", 80 ], [ "Tomate", 80 ] ] ],
 
       # Lunch and dinner
       [ "Pollo a la plancha con cuscús y verduras", %w[lunch dinner lactose_free],
@@ -171,6 +181,10 @@ module Catalog
       "Huevos revueltos con champiñones" => "Saltea los champiñones laminados con el aceite.\nAñade los huevos batidos y remueve hasta que cuajen.\nSirve con el pan de centeno tostado.",
       "Avena fría con kéfir y arándanos" => "Mezcla la avena, el kéfir y la chía en un bote.\nDeja reposar en la nevera toda la noche.\nAñade los arándanos antes de comer.",
       "Tostada de requesón y fresas" => "Tuesta el pan de centeno.\nExtiende el requesón.\nCubre con las fresas en láminas.",
+      "Revuelto de tofu con espinacas y aguacate" => "Desmenuza el tofu y dóralo con el aceite 5 minutos.\nAñade las espinacas y el tomate en dados hasta que se ablanden.\nSirve con el aguacate en láminas.",
+      "Porridge de quinoa con plátano y arándanos" => "Calienta la quinoa cocida con un poco de agua y la mitad del plátano machacado.\nAñade la chía y remueve 2 minutos hasta que espese.\nTermina con el resto del plátano y los arándanos.",
+      "Bol de boniato con plátano y cacao" => "Machaca el boniato cocido con el cacao hasta obtener una crema.\nMezcla la chía y deja reposar 5 minutos.\nCubre con el plátano en rodajas.",
+      "Tostada de aguacate y tomate" => "Tuesta el pan integral.\nMachaca el aguacate con una pizca de sal y extiéndelo.\nCubre con el tomate en rodajas.",
 
       "Pollo a la plancha con cuscús y verduras" => "Hidrata el cuscús con agua caliente 5 minutos.\nPlancha el pollo y saltea el calabacín y el pimiento con el aceite.\nSirve todo junto.",
       "Bacalao con garbanzos y espinacas" => "Cocina el bacalao a la plancha o al horno.\nCalienta los garbanzos con las espinacas hasta que se reduzcan.\nSirve con un hilo de aceite.",

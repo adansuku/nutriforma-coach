@@ -37,11 +37,19 @@ RSpec.describe "Rules plan builders" do
 
     it "spreads a slot's recipes over the week instead of repeating the closest one" do
       lunches = Array.new(4) { |i| RecipeStub.new(id: "l#{i}", kcal: 700 - (i * 20), tags: %w[lunch]) }
-      draft = described_class.new(targets, lunches).call
+      others = RecipeStub.new(id: "other", kcal: 300, tags: %w[breakfast dinner snack])
+      draft = described_class.new(targets, [ *lunches, others ]).call
 
       counts = draft.meals.select { |m| m.type == "lunch" }.map(&:recipe_id).tally
       expect(counts.values.max).to be <= 2
       expect(counts.size).to eq(4)
+    end
+
+    it "falls back to any eligible recipe when none is tagged for the slot" do
+      draft = described_class.new(targets, [ RecipeStub.new(id: "lunch", kcal: 700, tags: %w[lunch]) ]).call
+
+      expect(draft.unfilled_meals).to be_empty
+      expect(draft.meals.size).to eq(28)
     end
 
     it "still picks the same recipes for the same input" do

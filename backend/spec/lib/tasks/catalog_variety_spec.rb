@@ -24,6 +24,23 @@ RSpec.describe "catalog:seed variety" do
       end
     end
 
+    it "leaves at least two recipes per slot for every combination of diets" do
+      (1..Profile::DIET_PREFS.size).flat_map { |n| Profile::DIET_PREFS.combination(n).to_a }.each do |prefs|
+        filter = Rules::RecipeFilter.new(diet_prefs: prefs)
+        eligible = Recipe.global.published.with_allergens.select { |r| filter.eligible?(r) }
+        Meal::TYPES.each do |slot|
+          expect(eligible.count { |r| r.tags.include?(slot) }).to be >= 2, "#{prefs.join('+')} #{slot}"
+        end
+      end
+    end
+
+    it "never tags a recipe gluten_free or lactose_free against its ingredients" do
+      recipes = Recipe.global.published.with_allergens.to_a
+      { "gluten_free" => "gluten", "lactose_free" => "lactosa" }.each do |tag, allergen|
+        expect(recipes.select { |r| r.tags.include?(tag) && r.allergens.include?(allergen) }.map(&:name)).to be_empty
+      end
+    end
+
     it "gives every recipe a slot, ingredients, steps and consistent macros" do
       recipes.each do |recipe|
         expect(recipe.tags & Meal::TYPES).not_to be_empty, recipe.name
@@ -70,6 +87,15 @@ RSpec.describe "catalog:seed variety" do
         expect(counts.values.max).to be <= MAX_REPEATS_PER_WEEK
         expect(counts.size).to be >= MIN_DISTINCT_PER_WEEK
       end
+    end
+
+    it "plans real breakfasts for a strict diet" do
+      profile = create(:profile, diet_prefs: %w[vegan gluten_free lactose_free])
+      plan = GenerateNutritionPlan.new(profile.user).call
+
+      expect(plan.meals.count).to eq(28)
+      breakfasts = plan.meals.select { |m| m.type == "breakfast" }
+      expect(breakfasts.map { |m| m.recipe.tags }).to all(include("breakfast"))
     end
 
     it "gives consecutive strength sessions of a week different exercises" do
