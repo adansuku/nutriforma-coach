@@ -143,6 +143,14 @@ con el motivo. El objetivo se guarda igualmente. Si prefieres más margen, pulsa
 En **Perfil**, pulsa **Preferencias de avisos** para elegir qué avisos recibes en la
 app y por correo. Se explica en [Avisos](avisos.md#cómo-elegir-qué-avisos-recibes).
 
+## Aviso legal y privacidad
+
+En **Perfil** → **Aviso legal y privacidad** puedes volver a leer el aviso
+médico y abrir los **Términos de uso** y la **Política de privacidad**. En el
+dispositivo donde lo aceptaste verás también la fecha.
+
+![Aviso legal y privacidad](../img/cliente-aviso-legal-mobile.png)
+
 ## Cerrar sesión
 
 En **Perfil**, pulsa **Cerrar sesión**.
@@ -150,12 +158,6 @@ En **Perfil**, pulsa **Cerrar sesión**.
 ## En el ordenador
 
 ![Perfil en el ordenador](../img/cliente-perfil-desktop.png)
-
-## Aviso legal y privacidad
-
-En **Perfil** → **Aviso legal y privacidad** puedes volver a leer el aviso
-médico, ver cuándo lo aceptaste y abrir los **Términos de uso** y la **Política de
-privacidad**.
 
 ![Editar el perfil en el ordenador](../img/cliente-editar-perfil-desktop.png)
 
@@ -172,3 +174,5 @@ privacidad**.
 ![Lesiones en el ordenador](../img/cliente-lesiones-desktop.png)
 
 ![Objetivo con fecha en el ordenador](../img/cliente-objetivo-desktop.png)
+
+![Aviso legal y privacidad en el ordenador](../img/cliente-aviso-legal-desktop.png)

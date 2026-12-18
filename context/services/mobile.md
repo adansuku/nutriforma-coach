@@ -9,7 +9,7 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `src/app/login.tsx` — public
 - `src/app/index.tsx` — entry gate → welcome / coach notice `/coach-web`
   (`role: coach`, no profile needed) / onboarding / app (see gate decision)
-- `src/app/onboarding.tsx` — new-user profile wizard; auto-generates plans then → plan
+- `src/app/onboarding.tsx` — medical disclaimer gate (NUTRI-035), then the new-user profile wizard; auto-generates plans then → plan
   (skipped for coach-managed users, NUTRI-044); a coach account → `/coach-web`.
   «Cerrar sesión» on every step via the wizard's `headerAction` (→ `/login`,
   NUTRI-106)
@@ -81,7 +81,7 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   wrapped as `{ measurement: input }`), `getProgress({ from?, to? })` →
   `ProgressSeries` (`weight`, `adherence`, `performance`, `energy`, `compliance` — NUTRI-025: streak, Mon-Sun `week`, 8 `weeks`; rendered by `features/progress/compliance.tsx`: `StreakBlock` in Hoy, `ComplianceBlocks` in Progress)
 - `storage.ts` — `saveToken`, `getToken`, `clearToken` (SecureStore native,
-  localStorage web, key `nutriforma.jwt`)
+  localStorage web, key `nutriforma.jwt`); `saveItem`, `getItem` for other keys
 
 ## Key schemas
 - `User = { id, email, name: string | null, subscription: 'free'|'pro'|'elite', role?: 'athlete'|'coach', coach?: CoachLink | null, created_at? }`
@@ -174,6 +174,11 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   Grams = `quantity_g × servings / base_servings`; `instructionSteps` splits the
   text into steps and drops typed markers («1. »). Content is keyed by the params
   because the routes stay mounted; a substitution goes back to the list screen.
+- `src/features/legal/` (NUTRI-035) — `DisclaimerGate` (two mandatory boxes: read +
+  no eating disorder), `LegalLinks` (`EXPO_PUBLIC_TERMS_URL` / `EXPO_PUBLIC_PRIVACY_URL`)
+  and `legal.ts`: acceptance stored on the device per user id (version + date; bump
+  `DISCLAIMER_VERSION` to ask again). Not on the backend until NUTRI-034.
+  `(app)/legal.tsx` is the permanent screen, from Perfil › Legal.
 - `(app)/meal-times.tsx` — «Horario de comidas» (NUTRI-023), from Perfil › Mis
   datos: four HH:MM fields (`src/features/meal-times/`), saves only
   `meal_times` (no regeneration).

@@ -34,7 +34,9 @@ apta para personas con trastornos de la conducta alimentaria.
    de la conducta alimentaria**. Hasta marcar las dos, **Continuar** no se activa.
 3. Pulsa **Continuar**.
 
-Debajo tienes los enlaces a los **Términos de uso** y a la **Política de
+![Aviso antes del formulario inicial](../img/cliente-aviso-medico-mobile.png)
+
+Debajo de las casillas tienes los enlaces a los **Términos de uso** y a la **Política de
 privacidad**. Más tarde puedes volver a leerlo todo en **Perfil** → **Aviso legal
 y privacidad**.
 
@@ -117,6 +119,8 @@ La app funciona igual en el navegador; las pantallas se adaptan al ancho.
 ![Bienvenida en el ordenador](../img/cliente-bienvenida-desktop.png)
 
 ![Inicio de sesión en el ordenador](../img/cliente-acceso-desktop.png)
+
+![Aviso antes del formulario, en el ordenador](../img/cliente-aviso-medico-desktop.png)
 
 ![Formulario inicial en el ordenador](../img/cliente-onboarding-desktop.png)
 

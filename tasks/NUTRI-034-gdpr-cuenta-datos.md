@@ -31,6 +31,9 @@ eliminar su cuenta con todos sus datos, de forma autoservicio.
   check-ins, medidas del usuario. Descargable desde la app.
 - **Consentimiento**: checkbox obligatorio en el registro (app) que enlaza a la
   política de privacidad; registrar `consented_at` en `USER` (migración aditiva).
+- **Aceptación del aviso médico**: NUTRI-035 la guarda solo en el dispositivo
+  (`mobile/src/features/legal/legal.ts`, versión y fecha por cuenta). Registrarla en
+  el backend junto al consentimiento y enviar la que ya esté guardada en local.
 - Pantalla "Privacidad y datos" en la app: exportar / eliminar cuenta.
 - Tests de ambos endpoints (borrado en cascada real, export completo).
 
