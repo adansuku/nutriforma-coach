@@ -23,6 +23,7 @@ const ATHLETE_PROFILE = {
   diet_prefs: [],
   allergies: [],
   food_aversions: 'No me gusta la coliflor ni el pepino.\nEl pescado, solo crudo.',
+  secondary_goal: 'Mejorar mi movilidad y correr un 10K en otoño.',
 };
 
 // Weekly weigh-ins so the progress chart has a trend (oldest first).
@@ -65,11 +66,13 @@ async function ensureAccount({ email, password, name }) {
 async function ensureProfile(token) {
   const res = await api('GET', '/profiles/me', { token });
   if (res.status === 200) {
-    if (res.json.food_aversions) return res.json;
-    // Profiles seeded before NUTRI-041. It does not regenerate the plans.
-    console.log('  adding the food aversions to the profile');
-    const body = { profile: { food_aversions: ATHLETE_PROFILE.food_aversions } };
-    return expectOk(await api('PUT', '/profiles', { token, body }), 'add food aversions');
+    // Profiles seeded before NUTRI-041 / NUTRI-042 miss these free-text fields.
+    // Neither regenerates the plans.
+    const missing = ['food_aversions', 'secondary_goal'].filter((key) => !res.json[key]);
+    if (missing.length === 0) return res.json;
+    console.log(`  adding ${missing.join(', ')} to the profile`);
+    const body = { profile: Object.fromEntries(missing.map((key) => [key, ATHLETE_PROFILE[key]])) };
+    return expectOk(await api('PUT', '/profiles', { token, body }), 'add free-text profile fields');
   }
   if (res.status !== 404) expectOk(res, 'read profile');
   console.log('  creating profile');
