@@ -552,6 +552,89 @@ const NUTRITION_WEEK_BLOCK = {
   ],
 };
 
+// Coach review of check-ins (NUTRI-061). Only a check-in sent while the link
+// is active gets a review, so:
+//   - the coached client always has a pending one (panel inbox, review page
+//     and «your coach will review it» in the app);
+//   - the planned client has one the coach modified, with a comment. There is
+//     no API for the coach's decision: it is sent through the /admin form, as
+//     the coach would. Done once; later runs find it decided.
+const REVIEW_COMMENT = 'Buena semana. Bajamos un poco el volumen para que llegues fresca a la tirada del domingo.';
+const PLANNED_CHECKIN = { weight: 58.4, energy: 3, hunger: 3, sleep: 2, adherence: 4, workouts_done: 3, performance: 3 };
+
+async function latestCheckin(token) {
+  return expectOk(await api('GET', '/checkins', { token }), 'list check-ins')[0];
+}
+
+async function sendCheckin(token, answers) {
+  const list = expectOk(await api('GET', '/checkins', { token }), 'list check-ins');
+  const week = list.reduce((max, c) => Math.max(max, c.week ?? 0), 0) + 1;
+  const body = { checkin: { ...answers, week, date: shiftDate(isoToday(), -1) } };
+  expectOk(await api('POST', '/checkins', { token, body }), 'create check-in');
+}
+
+// Signed-in session of the /admin web (cookie jar + CSRF token).
+async function webSession({ email, password }) {
+  const jar = new Map();
+  async function request(path, form) {
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: form ? 'POST' : 'GET',
+      redirect: 'manual',
+      headers: { Accept: 'text/html', Cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') },
+      body: form ? new URLSearchParams(form) : undefined,
+    });
+    for (const cookie of res.headers.getSetCookie()) {
+      const [pair] = cookie.split(';');
+      jar.set(pair.slice(0, pair.indexOf('=')), pair.slice(pair.indexOf('=') + 1));
+    }
+    if (res.status >= 400) throw new Error(`${form ? 'POST' : 'GET'} ${path} failed (HTTP ${res.status})`);
+    return res.text();
+  }
+  const token = (html) => html.match(/name="csrf-token" content="([^"]+)"/)[1];
+  const signIn = await request('/admin/sign_in');
+  await request('/admin/sign_in', { authenticity_token: token(signIn), 'admin[email]': email, 'admin[password]': password });
+  return { get: (path) => request(path), patch: async (page, path, form) => request(path, { _method: 'patch', authenticity_token: token(page), ...form }) };
+}
+
+// Id of the review of a client in one of the inbox lists («pending», «recent»).
+function inboxReviewId(html, list, name) {
+  const section = html.split(`id="checkins-${list}"`)[1]?.split('</section>')[0] ?? '';
+  const row = section.split('<li').find((item) => item.includes(name));
+  return row?.match(/\/admin\/panel\/checkins\/([0-9a-f-]{36})/)?.[1];
+}
+
+async function ensureCheckinReviews() {
+  const { coach, coached, planned } = ACCOUNTS;
+  const pendingClient = await ensureLogin(coached);
+  if ((await latestCheckin(pendingClient.token))?.review?.status !== 'proposed') {
+    console.log('  adding a check-in pending review to the coached client');
+    await sendCheckin(pendingClient.token, COACHED_CHECKINS.at(-1));
+  }
+
+  const decidedClient = await ensureLogin(planned);
+  const status = (await latestCheckin(decidedClient.token))?.review?.status;
+  if (status !== 'proposed' && status !== 'modified') {
+    console.log('  adding a check-in to the planned client');
+    await sendCheckin(decidedClient.token, PLANNED_CHECKIN);
+  }
+
+  const web = await webSession(coach);
+  let inbox = await web.get('/admin/panel/checkins');
+  if (status !== 'modified') {
+    const id = inboxReviewId(inbox, 'pending', planned.name);
+    if (!id) throw new Error(`No pending review of ${planned.name} in the check-in inbox`);
+    console.log('  deciding the check-in of the planned client');
+    const path = `/admin/panel/checkins/${id}`;
+    await web.patch(await web.get(path), path, { decision: 'modify', kcal_pct: '5', volume_pct: '-15', comment: REVIEW_COMMENT });
+    inbox = await web.get('/admin/panel/checkins');
+  }
+
+  const pendingReviewId = inboxReviewId(inbox, 'pending', coached.name);
+  const decidedReviewId = inboxReviewId(inbox, 'recent', planned.name);
+  if (!pendingReviewId || !decidedReviewId) throw new Error('The demo check-in reviews are not in the inbox');
+  return { pendingReviewId, decidedReviewId };
+}
+
 // Calendar of the coached client (NUTRI-053). The captures `entrenador-calendario*`
 // apply blocks through the web panel (clicks), which creates plans for Javier
 // Torres; «Hoy» of that client must stay empty («Tu entrenador prepara tu
@@ -768,6 +851,9 @@ export async function seed() {
     nutritionWeekBlockId: nutritionIds.nutritionWeekBlockId,
   });
 
+  console.log('Seeding the check-in reviews (NUTRI-061)');
+  const reviewIds = await ensureCheckinReviews();
+
   console.log('Clearing the demo calendar of the coached client (NUTRI-053)');
   await clearCoachedCalendar(ownerToken, organizationId, coachedClientLinkId);
 
@@ -792,6 +878,7 @@ export async function seed() {
     thisMonday: isoDate(mondayOf(new Date())),
     ...nutritionIds,
     ...plannedIds,
+    ...reviewIds,
   };
   await writeFile(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
   return state;

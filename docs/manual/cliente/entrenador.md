@@ -72,7 +72,9 @@ desvincúlate primero y acepta después la invitación del nuevo.
 - Si tu entrenador activa los planes automáticos, en **Tu entrenador** verás
   «Tus planes se siguen generando automáticamente cada semana» y todo funciona
   como antes.
-- El **check-in**, el **progreso** y tus **lesiones** funcionan igual.
+- El **check-in**, el **progreso** y tus **lesiones** funcionan igual, pero tu
+  entrenador revisa el ajuste semanal antes de aplicarlo (ver
+  [Si tienes entrenador](check-in.md#si-tienes-entrenador)).
 
 ![Hoy mientras tu entrenador prepara tu plan](../img/cliente-hoy-entrenador-mobile.png)
 

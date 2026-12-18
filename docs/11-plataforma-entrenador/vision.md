@@ -404,6 +404,18 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     El entrenador puede impedir los cambios de ejercicios o recetas en un bloque, una
     sesión o una comida (por defecto se permiten). Fuera: avisos y revisión del
     check-in.
+  - **Hecho en NUTRI-061** (revisión del check-in por el entrenador; valores
+    provisionales): con un vínculo activo, el ajuste semanal del motor no se aplica
+    solo, queda como propuesta en la bandeja `/admin/panel/checkins`. El entrenador
+    (o el propietario; el asistente solo lee) lo aplica, lo modifica o lo descarta,
+    con un comentario opcional. Límites al modificar: calorías ±20 %, volumen entre
+    −60 % y +30 %. Con planes propios (`engine_plans` apagado), aplicar o modificar
+    ajusta los próximos 7 días del calendario como una operación que se puede
+    deshacer; con planes automáticos, el motor genera la semana siguiente con el
+    ajuste. Un check-in nuevo sustituye al pendiente anterior y desvincular
+    descarta el pendiente. El deportista ve en la app «Tu entrenador lo revisará»
+    y luego la decisión y el comentario, nunca la propuesta. Fuera: avisos
+    (NUTRI-059) y mensajes (NUTRI-060).
 - **App (Expo): solo del deportista.** Marca entrenos y comidas, hace el check-in,
   recibe avisos y mensajes, y ve a su entrenador («Tu entrenador»). No tiene pantallas
   del entrenador.
