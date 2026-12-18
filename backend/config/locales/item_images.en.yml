@@ -1,0 +1,146 @@
+# AI images of recipes and exercises (NUTRI-058): the «AI image» panel of the
+# item screens, the batch action of the library lists and the «Image drafts»
+# screen, in the coach panel and in staff. Labels of providers, statuses and
+# service errors live in images.en.yml. Comments in English.
+en:
+  backoffice:
+    item_images:
+      flash:
+        started: "Generating an image of “%{name}”. It will appear as a draft for you to review."
+        approved: "Image approved: “%{name}” now uses it."
+        discarded: "Draft discarded. “%{name}” keeps its image."
+        approved_all:
+          one: "%{count} image approved."
+          other: "%{count} images approved."
+        approve_skipped:
+          one: "%{count} draft could not be approved (no permission or already reviewed)."
+          other: "%{count} drafts could not be approved (no permission or already reviewed)."
+        nothing_to_approve: "There were no drafts to approve."
+        batch_started:
+          one: "%{count} image queued. It will appear here as a draft."
+          other: "%{count} images queued. They will appear here as drafts."
+        batch_skipped_quota:
+          one: "%{count} was left out for lack of monthly image budget."
+          other: "%{count} were left out for lack of monthly image budget."
+        batch_skipped_busy:
+          one: "%{count} already had an image in progress."
+          other: "%{count} already had an image in progress."
+        batch_capped:
+          one: "%{count} more has no photo: run the action again for the rest."
+          other: "%{count} more have no photo: run the action again for the rest."
+        batch_none_budget: "The monthly image budget does not cover any more."
+      library:
+        batch_button: "Generate images for those without a photo"
+        drafts_button: "Image drafts"
+        drafts_pending:
+          one: "%{count} pending draft"
+          other: "%{count} pending drafts"
+      panel:
+        title: "AI image"
+        subtitle: "Generate an image in the library's style. It stays a draft: this item keeps its image until you approve one."
+        current: "Current image"
+        current_alt: "Current image of %{name}"
+        no_image: "No image"
+        origin:
+          stock: "Stock images"
+          own: "Own"
+          ai: "AI"
+        style: "Style"
+        runs_with: "Runs with"
+        cost: "Cost per image"
+        budget: "This month's budget"
+        budget_left: "%{amount} left"
+        unlimited: "No limit"
+        no_style:
+          panel: "There is no active image style for %{kind} yet. An owner can create one in Settings."
+          staff: "There is no active global image style for %{kind} yet."
+        no_style_link: "See image styles"
+        note_label: "Note for the image (optional)"
+        note_placeholder: "E.g. more natural light, top-down shot"
+        note_hint: "Added to the style. At most %{max} characters."
+        submit: "Generate image"
+        submit_again: "Generate another image"
+        submitting: "Generating…"
+        busy: "An image is already in progress. Wait for it to finish."
+        only_drafts: "With your role you can only generate images for draft items."
+        no_access: "Your role does not allow generating AI images."
+        history: "Latest images (up to %{count})"
+        empty: "No images have been generated for this item yet."
+      card:
+        item_missing: "Deleted item"
+        alt: "Image draft of %{name}"
+        note: "Note: %{note}"
+        approve: "Approve"
+        approving: "Approving…"
+        approve_confirm: "This will replace the current image of “%{name}”. The previous one stays stored. Approve?"
+        discard: "Discard"
+        discarding: "Discarding…"
+        review_denied: "Only whoever can edit this item can approve or discard it."
+        regenerate: "Regenerate with a variation"
+        variation_label: "What to change"
+        variation_placeholder: "E.g. lighter background, no cutlery"
+        regenerate_submit: "Regenerate"
+        regenerating: "Generating…"
+      progress:
+        running:
+          one: "%{count} image queued or generating…"
+          other: "%{count} images queued or generating…"
+        done: "All images have finished."
+        refresh: "Refresh the list"
+      drafts:
+        page_title: "Image drafts"
+        title: "Image drafts"
+        subtitle: "AI images waiting for review. No item changes until you approve its draft."
+        back:
+          panel: "Library"
+          staff: "Catalog"
+        approve_all:
+          one: "Approve the draft"
+          other: "Approve all (%{count})"
+        approve_all_confirm: "The drafts you can review (%{count} in total) will be approved and replace the current images. The previous ones stay stored. Continue?"
+        approve_batch:
+          one: "Approve the draft"
+          other: "Approve the batch (%{count})"
+        approve_batch_confirm: "The drafts of this batch (%{count}) will be approved and replace the current images. Continue?"
+        approving: "Approving…"
+        batch: "Batch of %{date} · %{count} drafts"
+        loose: "Single images"
+        truncated: "Showing %{shown} of %{total} drafts. Review these and reload to see the rest."
+        empty:
+          title: "No drafts to review"
+          body: "When you generate AI images from an item or with the batch action, they will appear here."
+      show:
+        page_title: "AI image"
+        title: "AI image"
+        back: "Back to %{name}"
+        back_drafts: "Back to the drafts"
+      batch:
+        page_title: "Generate images"
+        title: "Generate images for those without a photo"
+        back:
+          exercise: "Exercises"
+          recipe: "Recipes"
+        subtitle:
+          exercise: "Queues an AI image for every exercise without a photo. Each result is a draft you review before using it."
+          recipe: "Queues an AI image for every recipe without a photo. Each result is a draft you review before using it."
+        summary: "Summary before generating"
+        scope_filtered: "With the list's current filters."
+        scope_all:
+          panel: "Your whole own library (the Nutriforma catalog is not touched)."
+          staff: "The whole global catalog."
+        candidates: "Without photo and free"
+        will_queue: "Will be generated"
+        cost: "Estimated cost"
+        budget: "Budget left"
+        style: "Style: %{name}"
+        capped: "A batch takes at most %{cap}. %{count} will be left to run afterwards."
+        skipped_quota:
+          one: "The monthly budget leaves out %{count} of those that were due."
+          other: "The monthly budget does not cover %{count} of those that were due: they are left out."
+        none: "No items without a photo and without an image in progress match the filters."
+        drafts_note: "Results appear in «Image drafts». Nothing changes until you approve."
+        confirm:
+          one: "Generate %{count} image"
+          other: "Generate %{count} images"
+        confirming: "Queuing…"
+        cancel: "Cancel"

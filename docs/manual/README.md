@@ -41,6 +41,7 @@ menú. La app es solo para el cliente.
 - [Bloques: entreno y dieta reutilizables (sesiones, semanas, programas, comidas y días)](entrenador/bloques.md)
 - [Generar con IA: ejercicios, recetas y bloques](entrenador/ia.md)
 - [Estilos de imagen: cómo se verán las imágenes con IA](entrenador/estilos-imagen.md)
+- [Imágenes con IA de tus recetas y ejercicios](entrenador/imagenes-ia.md)
 
 ### Staff
 
@@ -53,6 +54,7 @@ menú. La app es solo para el cliente.
 - [Catálogo: recetas, alimentos y ejercicios](staff/catalogo.md)
 - [Revisar el contenido generado con IA](staff/revision-ia.md)
 - [Estilos de imagen globales](staff/estilos-imagen.md)
+- [Imágenes con IA del catálogo](staff/imagenes-ia.md)
 
 ## Cómo se mantiene
 

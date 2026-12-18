@@ -8,7 +8,12 @@
 #   models: model id → price in USD per generated image.
 #     PROVISIONAL: copied from the public price lists on 2026-12-18 (OpenAI:
 #     gpt-image-1, medium quality, landscape); review before billing.
+#
+# monthly_budget_usd: default monthly image budget (USD) per organization
+#   (IMAGES_MONTHLY_BUDGET_USD env, NUTRI-058); `organizations.image_monthly_budget_usd`
+#   overrides it. PROVISIONAL default.
 shared:
+  monthly_budget_usd: <%= ENV["IMAGES_MONTHLY_BUDGET_USD"].presence || 5.0 %>
   providers:
     fal:
       key_env: FAL_KEY

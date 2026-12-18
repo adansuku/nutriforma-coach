@@ -9,9 +9,12 @@
       <%= t("backoffice.exercises.subtitle") %>
     </p>
   </div>
-  <%= link_to new_backoffice_exercise_path, class: "btn-primary shrink-0 whitespace-nowrap" do %>
-    <span class="text-[19px] leading-none">＋</span> <%= t("backoffice.exercises.new") %>
-  <% end %>
+  <div class="flex flex-wrap items-center gap-2">
+    <%= render "backoffice/images/item_list_actions", kind: "exercise", filters: { filter: @filter }.compact_blank, area: :staff %>
+    <%= link_to new_backoffice_exercise_path, class: "btn-primary shrink-0 whitespace-nowrap" do %>
+      <span class="text-[19px] leading-none">＋</span> <%= t("backoffice.exercises.new") %>
+    <% end %>
+  </div>
 </header>
 
 <% filters = [[t("backoffice.exercises.filters.all"), nil], [t("backoffice.exercises.filters.published"), "published"],

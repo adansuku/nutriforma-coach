@@ -1,0 +1,18 @@
+<%# Generations still running on the drafts screen (NUTRI-058). A Turbo Frame
+    that polls itself (ai-generation-poll, every 3 s) while any is queued or
+    running and stops when none is left, offering to reload the list with
+    the new drafts. Locals: in_flight, ready, area. %>
+<% scope = "backoffice.item_images.progress" %>
+<% finished = in_flight.zero? %>
+<% poll = { controller: "ai-generation-poll", ai_generation_poll_url_value: progress_item_images_path_for(area),
+            action: "turbo:frame-load->ai-generation-poll#loaded turbo:frame-missing->ai-generation-poll#missing" } %>
+<%= turbo_frame_tag "item-images-progress", target: "_top", class: "block", data: poll do %>
+  <div class="panel-card flex flex-wrap items-center gap-3 !py-3.5" data-ai-generation-finished="<%= finished %>"
+       data-item-images-progress="<%= finished ? 'done' : 'running' %>">
+    <% unless finished %><span class="ai-spinner" aria-hidden="true"></span><% end %>
+    <p class="flex-1 min-w-0 text-[14px] font-semibold" data-ai-generation-status>
+      <%= finished ? t("#{scope}.done") : t("#{scope}.running", count: in_flight) %>
+    </p>
+    <%= link_to t("#{scope}.refresh"), item_images_path_for(area), class: "library-duplicate" %>
+  </div>
+<% end %>

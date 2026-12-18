@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_180100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -104,7 +104,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_180100) do
     t.integer "output_tokens", default: 0, null: false
     t.decimal "cost_usd", precision: 10, scale: 6, default: "0.0", null: false
     t.datetime "created_at", null: false
+    t.uuid "image_generation_id"
     t.index ["ai_generation_id"], name: "index_ai_usages_on_ai_generation_id"
+    t.index ["image_generation_id"], name: "index_ai_usages_on_image_generation_id"
     t.index ["organization_id", "created_at"], name: "index_ai_usages_on_organization_id_and_created_at"
   end
 
@@ -383,11 +385,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_180100) do
     t.datetime "finished_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "purpose", default: "preview", null: false
+    t.uuid "batch_id"
+    t.string "review_status"
+    t.string "variation_note", limit: 200
+    t.integer "attempts", default: 0, null: false
+    t.datetime "reviewed_at"
     t.index ["admin_id"], name: "index_image_generations_on_admin_id"
+    t.index ["batch_id"], name: "index_image_generations_on_batch_id"
     t.index ["image_style_id", "created_at"], name: "index_image_generations_on_image_style_id_and_created_at"
     t.index ["organization_id", "created_at"], name: "index_image_generations_on_organization_id_and_created_at"
+    t.index ["sample_type", "sample_id", "review_status"], name: "index_image_generations_on_sample_and_review"
     t.index ["sample_type", "sample_id"], name: "index_image_generations_on_sample_type_and_sample_id"
     t.index ["user_id"], name: "index_image_generations_on_user_id"
+    t.check_constraint "purpose::text = ANY (ARRAY['preview'::character varying, 'item'::character varying]::text[])", name: "image_generations_purpose_check"
+    t.check_constraint "review_status IS NULL OR (review_status::text = ANY (ARRAY['pending'::character varying, 'approved'::character varying, 'discarded'::character varying]::text[]))", name: "image_generations_review_status_check"
     t.check_constraint "sample_type::text = ANY (ARRAY['Recipe'::character varying, 'Exercise'::character varying]::text[])", name: "image_generations_sample_type_check"
     t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'succeeded'::character varying, 'failed'::character varying]::text[])", name: "image_generations_status_check"
   end
@@ -561,6 +573,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_180100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "ai_monthly_token_limit"
+    t.decimal "image_monthly_budget_usd", precision: 10, scale: 2
   end
 
   create_table "phases", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -768,6 +781,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_180100) do
   add_foreign_key "ai_generations", "organizations", on_delete: :cascade
   add_foreign_key "ai_generations", "users", on_delete: :nullify
   add_foreign_key "ai_usages", "ai_generations", on_delete: :nullify
+  add_foreign_key "ai_usages", "image_generations", on_delete: :nullify
   add_foreign_key "ai_usages", "organizations", on_delete: :cascade
   add_foreign_key "block_exercises", "blocks", on_delete: :cascade
   add_foreign_key "block_exercises", "exercises"

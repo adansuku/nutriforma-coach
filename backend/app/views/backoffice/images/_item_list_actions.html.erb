@@ -1,0 +1,20 @@
+<%# Header buttons of the recipe and exercise lists for AI images (NUTRI-058):
+    the batch action (current filters; only who may generate) and the
+    drafts screen with its pending count. Locals: kind ("exercise" or
+    "recipe"), filters (the list's), area (:panel or :staff). %>
+<% scope = "backoffice.item_images.library" %>
+<% pending = pending_image_drafts_count %>
+<% if item_images_can_generate? %>
+  <%= link_to new_item_image_batch_path_for(kind, area, **filters), class: "library-duplicate ai-generate-link", id: "item-image-batch-link" do %>
+    <%= nav_icon(:image, classes: "w-4 h-4 shrink-0") %>
+    <%= t("#{scope}.batch_button") %>
+  <% end %>
+<% end %>
+<%= link_to item_images_path_for(area), class: "library-duplicate", id: "item-image-drafts-link" do %>
+  <%= nav_icon(:ai, classes: "w-4 h-4 shrink-0") %>
+  <%= t("#{scope}.drafts_button") %>
+  <% if pending.positive? %>
+    <span class="library-tag" style="background: var(--color-green-soft-strong); color: var(--color-green-text)"
+          aria-label="<%= t("#{scope}.drafts_pending", count: pending) %>"><%= pending %></span>
+  <% end %>
+<% end %>

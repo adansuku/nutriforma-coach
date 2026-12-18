@@ -1,0 +1,65 @@
+<%# «Borradores de imagen» (NUTRI-058), coach panel and staff alike: the AI
+    images of recipes and exercises waiting for review, by batch, each with
+    approve / discard, plus «aprobar todo» (all, or one batch). Locals:
+    drafts (newest first), total, in_flight, area. %>
+<% scope = "backoffice.item_images.drafts" %>
+<% groups = drafts.group_by(&:batch_id) %>
+<% batches = groups.reject { |batch_id, _| batch_id.nil? } %>
+<% reviewable = drafts.any? { |generation| can_review_item_image?(generation) } %>
+<div id="ai-generation-announcer" class="sr-only" role="status" aria-live="polite"></div>
+<%= link_to item_list_path_for(:exercise, area), class: "panel-back inline-flex items-center gap-1.5 text-[13.5px] font-semibold mb-3",
+      style: "color: var(--color-ink-muted)" do %>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+  <%= t("#{scope}.back.#{area}") %>
+<% end %>
+<div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 mb-6">
+  <div class="min-w-0">
+    <h1 class="text-[28px] md:text-[36px] leading-tight font-extrabold tracking-tight"><%= t("#{scope}.title") %></h1>
+    <p class="text-[14.5px] mt-1.5 max-w-[640px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.subtitle") %></p>
+  </div>
+  <% if reviewable %>
+    <%= button_to approve_all_item_images_path_for(area), class: "btn-primary border-0", id: "approve-all-drafts",
+          form: { data: { turbo_confirm: t("#{scope}.approve_all_confirm", count: total) } },
+          data: { turbo_submits_with: t("#{scope}.approving") } do %>
+      <%= t("#{scope}.approve_all", count: total) %>
+    <% end %>
+  <% end %>
+</div>
+
+<% if in_flight.positive? %>
+  <div class="mb-5"><%= render "backoffice/images/item_progress", in_flight: in_flight, ready: total, area: area %></div>
+<% end %>
+
+<% if drafts.empty? %>
+  <section class="panel-card panel-reveal max-w-[640px]" id="item-drafts-empty">
+    <h2 class="text-[18px] font-bold"><%= t("#{scope}.empty.title") %></h2>
+    <p class="text-[14.5px] mt-1.5 leading-relaxed" style="color: var(--color-ink-muted)"><%= t("#{scope}.empty.body") %></p>
+  </section>
+<% else %>
+  <% if total > drafts.size %>
+    <p class="ai-muted-note mb-4" role="note"><%= t("#{scope}.truncated", shown: drafts.size, total: total) %></p>
+  <% end %>
+  <% ordered = batches.to_a + (groups.key?(nil) ? [ [ nil, groups[nil] ] ] : []) %>
+  <div class="flex flex-col gap-8">
+    <% ordered.each_with_index do |(batch_id, generations), index| %>
+      <section aria-labelledby="draft-group-<%= index %>" class="panel-reveal" style="--reveal-delay: <%= [ index * 40, 240 ].min %>ms"
+               data-item-draft-group="<%= batch_id || 'none' %>">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <h2 id="draft-group-<%= index %>" class="text-[16px] font-bold"><%= item_image_batch_title(batch_id, generations) %></h2>
+          <% if generations.size > 1 && generations.any? { |generation| can_review_item_image?(generation) } %>
+            <%= button_to approve_all_item_images_path_for(area), params: { batch_id: batch_id || "none" }, class: "library-duplicate",
+                  form: { data: { turbo_confirm: t("#{scope}.approve_batch_confirm", count: generations.size) } },
+                  data: { turbo_submits_with: t("#{scope}.approving") } do %>
+              <%= t("#{scope}.approve_batch", count: generations.size) %>
+            <% end %>
+          <% end %>
+        </div>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3">
+          <% generations.each do |generation| %>
+            <li><%= render "backoffice/images/item_generation", generation: generation, area: area, context: :drafts %></li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+  </div>
+<% end %>

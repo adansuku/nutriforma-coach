@@ -63,6 +63,20 @@ Rails.application.routes.draw do
     resources :image_styles, only: %i[index new create edit update destroy] do
       resources :previews, only: %i[create show], controller: "image_style_previews"
     end
+    # AI images of the global exercises and recipes (NUTRI-058): drafts to
+    # review, generation per item and the batch action of the catalog lists.
+    get "item_images", to: "item_images#index", as: :item_images
+    get "item_images/progress", to: "item_images#progress", as: :progress_item_images
+    post "item_images/approve_all", to: "item_images#approve_all", as: :approve_all_item_images
+    get "item_images/:id", to: "item_images#show", as: :item_image
+    post "item_images/:id/approve", to: "item_images#approve", as: :approve_item_image
+    post "item_images/:id/discard", to: "item_images#discard", as: :discard_item_image
+    post ":kind/:item_id/images", to: "item_images#create", as: :create_item_image,
+                                  constraints: { kind: /exercises|recipes/ }
+    get ":kind/images/batch/new", to: "item_image_batches#new", as: :new_item_image_batch,
+                                  constraints: { kind: /exercises|recipes/ }
+    post ":kind/images/batch", to: "item_image_batches#create", as: :item_image_batch,
+                               constraints: { kind: /exercises|recipes/ }
   end
 
   # Coach panel inside the backoffice (NUTRI-073): organization members signed
@@ -158,6 +172,21 @@ Rails.application.routes.draw do
         post :scale
       end
     end
+    # AI images of library items (NUTRI-058): the drafts screen, the card each
+    # generation polls, approve/discard, generation per item and the batch
+    # action of the library lists.
+    get "library/images", to: "item_images#index", as: :item_images
+    get "library/images/progress", to: "item_images#progress", as: :progress_item_images
+    post "library/images/approve_all", to: "item_images#approve_all", as: :approve_all_item_images
+    get "library/images/:id", to: "item_images#show", as: :item_image
+    post "library/images/:id/approve", to: "item_images#approve", as: :approve_item_image
+    post "library/images/:id/discard", to: "item_images#discard", as: :discard_item_image
+    post "library/:kind/:item_id/images", to: "item_images#create", as: :create_item_image,
+                                          constraints: { kind: /exercises|recipes/ }
+    get "library/:kind/images/batch/new", to: "item_image_batches#new", as: :new_item_image_batch,
+                                          constraints: { kind: /exercises|recipes/ }
+    post "library/:kind/images/batch", to: "item_image_batches#create", as: :item_image_batch,
+                                       constraints: { kind: /exercises|recipes/ }
     # AI generation of library drafts (NUTRI-055); each card polls `show`
     resources :ai_generations, path: "ai", only: %i[index create show]
   end

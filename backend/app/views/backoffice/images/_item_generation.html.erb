@@ -1,0 +1,92 @@
+<%# One AI image of a recipe or exercise (NUTRI-058) as a Turbo Frame, coach
+    panel and staff alike. While queued or running the frame polls its card
+    (ai-generation-poll, every 3 s) and stops once finished: the image fades
+    in, or the failure reason shows. A pending draft offers approve / discard;
+    on the item's screen a finished one also offers «regenerar con una
+    variación». The item keeps its image until a draft is approved.
+    Locals: generation, area, context (:item or :drafts). %>
+<% scope = "backoffice.item_images.card" %>
+<% finished = generation.finished? %>
+<% succeeded = generation.status == "succeeded" && generation.image.attached? %>
+<% item = generation.sample %>
+<% item_name = item&.name || t("#{scope}.item_missing") %>
+<% title_id = "#{dom_id(generation)}-title" %>
+<% pending = succeeded && generation.review_status == "pending" %>
+<% review = pending && can_review_item_image?(generation) %>
+<% poll = finished ? {} : { controller: "ai-generation-poll", ai_generation_poll_url_value: item_image_path_for(generation, area),
+                            action: "turbo:frame-load->ai-generation-poll#loaded turbo:frame-missing->ai-generation-poll#missing" } %>
+<% return_to = context == :drafts ? "drafts" : "item" %>
+<%= turbo_frame_tag dom_id(generation), target: "_top", class: "block", data: poll do %>
+  <article class="image-preview-card" aria-labelledby="<%= title_id %>"
+           data-ai-generation-finished="<%= finished %>" data-item-image-state="<%= generation.review_status || generation.status %>">
+    <div class="image-preview-media" style="aspect-ratio: <%= image_aspect_css(generation.aspect_ratio) %>">
+      <% if succeeded %>
+        <%= image_tag rails_blob_path(generation.image, only_path: true), alt: t("#{scope}.alt", name: item_name),
+              class: "w-full h-full object-cover image-fade-in", loading: "lazy", data: { item_image_draft: true } %>
+      <% elsif !finished %>
+        <span class="image-preview-shimmer" aria-hidden="true"></span>
+      <% else %>
+        <span class="grid place-items-center w-full h-full" style="color: var(--color-ink-muted)" aria-hidden="true">
+          <%= nav_icon(:image, classes: "w-7 h-7 opacity-60") %>
+        </span>
+      <% end %>
+    </div>
+    <div class="p-3.5">
+      <div class="flex items-start gap-2">
+        <h4 id="<%= title_id %>" class="flex-1 min-w-0 text-[14.5px] font-bold leading-snug [overflow-wrap:anywhere]" data-ai-generation-title>
+          <% if context == :drafts && item %>
+            <%= link_to item_name, item_edit_path_for(item, area, anchor: "item-image-panel"), class: "hover:underline underline-offset-2" %>
+          <% else %>
+            <%= item_name %>
+          <% end %>
+        </h4>
+        <span class="ai-status <%= item_image_state_tone(generation) %>">
+          <% unless finished %><span class="ai-spinner" aria-hidden="true"></span><% end %>
+          <span data-ai-generation-status><%= item_image_state_label(generation) %></span>
+        </span>
+      </div>
+      <% if generation.variation_note.present? %>
+        <p class="text-[12.5px] mt-1 [overflow-wrap:anywhere]" data-item-image-note><%= t("#{scope}.note", note: generation.variation_note) %></p>
+      <% end %>
+      <p class="text-[12.5px] mt-1 [overflow-wrap:anywhere]" style="color: var(--color-ink-muted)">
+        <%= image_provider_model(generation.provider, generation.model) %>
+        <span aria-hidden="true"><%= t("backoffice.panel.common.separator") %></span><span class="tabular-nums"><%= image_usd(generation.estimated_cost_usd) %></span>
+        <span aria-hidden="true"><%= t("backoffice.panel.common.separator") %></span>
+        <time datetime="<%= generation.created_at.iso8601 %>" title="<%= backoffice_datetime(generation.created_at) %>"><%= t("backoffice.image_styles.preview.ago", time: time_ago_in_words(generation.created_at)) %></time>
+      </p>
+      <% if generation.status == "failed" %>
+        <p class="ai-failure mt-2.5" role="note" data-item-image-error><%= image_error_label(generation) %></p>
+      <% end %>
+
+      <% if review %>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <% confirm = item.image_url.present? ? { turbo_confirm: t("#{scope}.approve_confirm", name: item_name) } : {} %>
+          <%= button_to approve_item_image_path_for(generation, area), params: { return_to: return_to }, class: "btn-primary border-0",
+                form: { data: confirm }, data: { turbo_submits_with: t("#{scope}.approving") } do %>
+            <%= t("#{scope}.approve") %>
+          <% end %>
+          <%= button_to t("#{scope}.discard"), discard_item_image_path_for(generation, area), params: { return_to: return_to },
+                class: "library-duplicate", data: { turbo_submits_with: t("#{scope}.discarding") } %>
+        </div>
+      <% elsif pending %>
+        <p class="text-[12.5px] mt-2.5" style="color: var(--color-ink-muted)" data-item-image-review-denied><%= t("#{scope}.review_denied") %></p>
+      <% end %>
+
+      <% if context == :item && finished && item && item_image_panel(item).can_generate? && !item_image_panel(item).busy? %>
+        <details class="mt-3 item-image-variation">
+          <summary class="text-[13px] font-bold cursor-pointer select-none rounded-lg py-1 focus-visible:outline-2 focus-visible:outline-[var(--color-green)]"
+                   style="color: var(--color-green-text)"><%= t("#{scope}.regenerate") %></summary>
+          <%= form_with url: create_item_image_path_for(item, area), scope: :image, method: :post, class: "flex flex-col gap-2 mt-2" do |f| %>
+            <%= f.label :note, t("#{scope}.variation_label"), for: "#{dom_id(generation)}-note", class: "text-[12.5px] font-bold" %>
+            <%= f.text_field :note, maxlength: ImageGeneration::VARIATION_NOTE_MAX, autocomplete: "off",
+                  placeholder: t("#{scope}.variation_placeholder"), id: "#{dom_id(generation)}-note",
+                  class: "w-full px-3 py-2.5 rounded-xl text-[14px] outline-none focus:ring-2 focus:ring-[var(--color-green)]",
+                  style: "background: var(--color-surface); color: var(--color-ink)" %>
+            <%= f.button t("#{scope}.regenerate_submit"), type: "submit", class: "library-duplicate justify-center",
+                  data: { turbo_submits_with: t("#{scope}.regenerating") } %>
+          <% end %>
+        </details>
+      <% end %>
+    </div>
+  </article>
+<% end %>

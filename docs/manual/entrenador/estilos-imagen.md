@@ -6,8 +6,8 @@ ambiente y qué encuadre llevan. Con un estilo activo, todas tus imágenes compa
 la misma identidad. Aquí lo defines y lo pruebas con una **vista previa** antes de
 usarlo.
 
-> Por ahora solo puedes crear y probar estilos. La generación de imágenes para tus
-> recetas y ejercicios llegará en una próxima versión.
+> Con un estilo activo ya puedes generar las imágenes de tus recetas y ejercicios:
+> mira [Imágenes con IA](imagenes-ia.md).
 
 Solo el **propietario** de la organización ve esta sección. Si eres entrenador o
 asistente y abres la dirección a mano, verás un aviso de acceso denegado (error 403).
@@ -89,7 +89,7 @@ foto real: sirve para comprobar el flujo, no el aspecto del estilo.
 
 El **Coste estimado** es el precio por imagen del modelo elegido. Es un valor
 **estimado** y provisional, que puede variar. Cada vista previa lo guarda y la lista
-suma el del mes. Por ahora no hay límite de imágenes.
+suma el del mes. Las imágenes de tus recetas y ejercicios tienen un presupuesto mensual: ver [Imágenes con IA](imagenes-ia.md).
 
 ## Cómo editar o eliminar un estilo
 

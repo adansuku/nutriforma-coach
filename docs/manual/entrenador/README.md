@@ -34,6 +34,7 @@ Las secciones que aún no están listas salen en el menú con la etiqueta
 11. [Mensajes: habla con tus clientes desde el panel](mensajes.md)
 12. [Generar con IA: ejercicios, recetas y bloques](ia.md)
 13. [Estilos de imagen: cómo se verán las imágenes con IA](estilos-imagen.md)
+14. [Imágenes con IA de tus recetas y ejercicios](imagenes-ia.md)
 
 ## Lo que viene
 

@@ -9,6 +9,11 @@ module Images
       @settings ||= Rails.application.config_for(:images)
     end
 
+    # Default monthly image budget of an organization, USD (BigDecimal).
+    def self.monthly_budget_usd
+      settings[:monthly_budget_usd].to_s.to_d
+    end
+
     # %w[fal openai fake], in the yml order (fal is the default).
     def self.providers
       provider_settings.keys

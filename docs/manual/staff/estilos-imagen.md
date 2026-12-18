@@ -8,8 +8,8 @@ Cualquier persona del staff con sesión puede gestionarlos. Para cómo funciona 
 campo, la vista previa y el coste, ver el
 [manual del entrenador](../entrenador/estilos-imagen.md): el formulario es el mismo.
 
-> Por ahora solo se crean y prueban estilos; generar imágenes para el catálogo llegará
-> en una próxima versión.
+> Con un estilo global activo puedes generar las imágenes del catálogo: mira
+> [Imágenes con IA del catálogo](imagenes-ia.md).
 
 ## La lista
 
