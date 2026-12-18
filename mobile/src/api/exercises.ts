@@ -19,3 +19,13 @@ export async function listExercises(params?: { muscle_group?: string }): Promise
   const qs = params ? new URLSearchParams(params as Record<string, string>).toString() : '';
   return request<Exercise[]>(`/exercises${qs ? `?${qs}` : ''}`);
 }
+
+// Mirrors ExerciseSerializer.detail: list fields + the method.
+export type ExerciseDetail = Exercise & {
+  /** One step per line; null when the exercise has none. */
+  instructions: string | null;
+};
+
+export async function getExercise(id: string): Promise<ExerciseDetail> {
+  return request<ExerciseDetail>(`/exercises/${id}`);
+}

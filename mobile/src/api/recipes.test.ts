@@ -1,4 +1,4 @@
-import { listRecipes } from './recipes';
+import { getRecipe, listRecipes } from './recipes';
 import { getToken } from './storage';
 
 jest.mock('./storage', () => ({
@@ -35,5 +35,15 @@ describe('recipes api', () => {
 
     expect(fetchMock.mock.calls[0][0]).toMatch(/\/v1\/recipes$/);
     expect(result).toEqual([recipe]);
+  });
+
+  it('getRecipe GETs /recipes/:id', async () => {
+    const detail = { id: '1', name: 'Gachas', base_servings: 2, foods: [], instructions: 'Hervir\nServir' };
+    fetchMock.mockResolvedValue(mockResponse(detail));
+
+    const result = await getRecipe('1');
+
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/v1\/recipes\/1$/);
+    expect(result).toEqual(detail);
   });
 });

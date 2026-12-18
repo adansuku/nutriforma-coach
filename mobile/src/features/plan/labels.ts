@@ -37,3 +37,28 @@ export function tagLabel(tag: string): string {
 
   return key ? t(key) : tag;
 }
+
+const MUSCLES: Record<string, Key> = {
+  legs: 'muscle.legs',
+  chest: 'muscle.chest',
+  back: 'muscle.back',
+  shoulders: 'muscle.shoulders',
+  arms: 'muscle.arms',
+  core: 'muscle.core',
+  full_body: 'muscle.full_body',
+};
+
+/** Known muscle groups in Spanish; free-text values stay as typed. */
+export function muscleLabel(group: string): string {
+  const key = MUSCLES[group];
+
+  return key ? t(key) : group;
+}
+
+/** Steps of a method: one per line, blank lines skipped. */
+export function instructionSteps(text: string | null | undefined): string[] {
+  return (text ?? '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+}

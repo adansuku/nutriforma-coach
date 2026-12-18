@@ -25,6 +25,8 @@ export const PAGE_TITLE_KEYS: Record<string, Key> = {
   'notification-preferences': 'pagetitle.notifprefs',
   'training/[id]': 'pagetitle.training',
   'nutrition/[id]': 'pagetitle.nutrition',
+  'recipe/[id]': 'pagetitle.recipe',
+  'exercise/[id]': 'pagetitle.exercise',
 };
 
 export function pageTitle(segments: readonly string[]): string {

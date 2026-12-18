@@ -13,9 +13,10 @@ import * as substitutionsApi from '@/api/substitutions';
 let mockFocusCallback: (() => void) | null = null;
 const mockFocusAgain = () => act(async () => { mockFocusCallback?.(); });
 const mockReplace = jest.fn();
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ id: 'n1' }),
-  useRouter: () => ({ back: jest.fn(), replace: mockReplace, canGoBack: () => false }),
+  useRouter: () => ({ back: jest.fn(), replace: mockReplace, push: mockPush, canGoBack: () => false }),
   useFocusEffect: (callback: () => void) => {
     mockFocusCallback = callback;
     jest.requireActual('react').useEffect(callback, [callback]);
@@ -104,6 +105,18 @@ const plan = {
 };
 
 describe('Nutrition detail', () => {
+  it('opens the recipe detail with the meal, servings and change permission', async () => {
+    mockGetNutritionPlan.mockResolvedValue(plan);
+    render(<NutritionDetail />);
+
+    fireEvent.press(await screen.findByRole('link', { name: 'Ver receta: Ensalada de pollo' }));
+
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/(app)/recipe/[id]',
+      params: { id: 'r1', mealId: 'm1', servings: '1', allowChange: 'true' },
+    });
+  });
+
   it('goes back to Hoy when opened directly, with no history (NUTRI-105)', async () => {
     render(<NutritionDetail />);
 

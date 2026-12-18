@@ -9,9 +9,13 @@ import * as plansApi from '@/api/plans';
 import * as substitutionsApi from '@/api/substitutions';
 
 const mockReplace = jest.fn();
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ id: 't1', sessionId: 's1' }),
-  useRouter: () => ({ back: jest.fn(), replace: mockReplace, canGoBack: () => false }),
+  useRouter: () => ({ back: jest.fn(), replace: mockReplace, push: mockPush, canGoBack: () => false }),
+  useFocusEffect: (callback: () => void) => {
+    jest.requireActual('react').useEffect(callback, [callback]);
+  },
 }));
 jest.mock('@/api/plans');
 jest.mock('@/api/exercises');
@@ -104,6 +108,17 @@ describe('Training detail', () => {
     expect(screen.getByText('Sentadilla')).toBeOnTheScreen();
     expect(screen.getByText('4 × 8 · descanso 90 s')).toBeOnTheScreen();
     expect(screen.getByText('¿Te molesta algo? Toca Cambiar.')).toBeOnTheScreen();
+  });
+
+  it('opens the exercise detail with the prescription of the row', async () => {
+    render(<TrainingDetail />);
+
+    fireEvent.press((await screen.findAllByRole('link', { name: 'Ver cómo: Sentadilla' }))[0]);
+
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/(app)/exercise/[id]',
+      params: { id: 'e1', sessionExerciseId: 'se1', sets: '4', reps: '8', allowChange: 'true' },
+    });
   });
 
   it('changes an exercise with a reason and reloads the plan', async () => {
