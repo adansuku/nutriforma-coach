@@ -1029,4 +1029,4 @@ quota does not count images. Decision: `context/decisions/item-images-drafts-and
   images (`bin/dev build`). Decision: `context/decisions/plan-pdf-with-prawn.md`.
 - Gotcha: exports made by the screenshots tool are real rows; delete them after a run.
 - Manual: `entrenador/calendario.md` (Exportar PDF), `cliente/hoy.md`; screens
-  `entrenador-exportar-pdf*`, `entrenador-pdf-plan`, `cliente-pdf-semana`.
+  `entrenador-exportar-pdf*`, `entrenador-pdf-plan`, `cliente-hoy-pdf`.
