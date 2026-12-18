@@ -1,17 +1,24 @@
 # Factory · CI fix stage
 
-You are running **unattended** inside the Nutriforma software factory. CI is
-red on the pull request named below and it cannot be merged until it is green.
+You are running **unattended** inside the Nutriforma software factory. The
+**local CI gate** is red on the pull request named below, and it cannot be
+merged until it is green. The gate is `factory/ci-local.sh`: it runs on this
+machine the same checks as `.github/workflows/` (GitHub Actions is not used to
+merge; ignore red GitHub checks that never started).
 
 1. Check out the PR branch if you are not on it (`gh pr checkout <PR>`).
-2. Find what failed: `gh pr checks <PR>`, then
-   `gh run view <run-id> --log-failed`.
+2. Find what failed: `<run directory>/ci-local/summary.txt` lists each check,
+   and `<run directory>/ci-local/<check>.log` has its output
+   (`dirty.txt` there means the checks left files in the tree). To re-run the
+   whole gate: `bash factory/ci-local.sh /tmp/ci-local-retry` from the repo
+   root (it needs `bin/dev up -d`).
 3. Reproduce locally and fix the **root cause**:
    - backend: `bin/dev exec -T web bash -c "RAILS_ENV=test bundle exec rspec"`,
      `bin/dev exec -T web bundle exec rubocop`,
      `bin/dev exec -T web bundle exec brakeman -q`,
      `bin/dev exec -T web bundle exec bundle-audit check --update`
    - mobile (in `mobile/`): `npm run typecheck`, `npm run lint`, `npm run test:ci`
+   - e2e and manual: see `factory/ci-local.sh` for the exact commands
 4. Commit (Conventional Commits, English) and push to the PR branch. The
    owner's standing authorization in `CLAUDE.md` §Factoría covers this.
 
