@@ -1,5 +1,7 @@
 // Demo accounts owned by the screenshot tool (development only).
-// Provisional until NUTRI-030 / NUTRI-065 provide the official demo data.
+// The overview screens of the coach panel use the official demo organization
+// (demoOwner, NUTRI-065). The manual.* accounts stay for the screens that need
+// an exact state (an empty calendar, an open editor...) built by seed.mjs.
 export const API_BASE = process.env.SCREENSHOTS_API_BASE ?? 'http://localhost:5002';
 
 export const ACCOUNTS = {
@@ -53,6 +55,13 @@ export const ACCOUNTS = {
     email: 'manual.plan@nutriforma.dev',
     password: 'manualpass123',
     name: 'Nuria Gil',
+  },
+  // Owner of the demo organization built by `bin/rails demo:seed`
+  // (NUTRI-065, backend/app/services/demo/accounts.rb); run.sh runs it.
+  demoOwner: {
+    email: 'owner@demo.nutriforma.dev',
+    password: 'demopass123',
+    name: 'Elena Marín',
   },
   // Seeded by backend/db/seeds.rb in development.
   admin: {

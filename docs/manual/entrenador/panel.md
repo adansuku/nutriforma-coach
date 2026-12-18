@@ -128,6 +128,27 @@ panel cambia a ella. La web recuerda tu elección mientras dure la sesión.
 Si te quitan de tu última organización mientras trabajas, la web te devuelve a la
 página de acceso con el aviso «Ya no formas parte de ningún equipo.».
 
+## Probar el panel con datos de demo
+
+Si quieres explorar el panel sin clientes reales, Nutriforma tiene una
+organización de demostración, **Nutriforma Demo Coaching**, con equipo, seis
+clientes de distintos deportes (trail, running, fuerza, boxeo, pádel y Hyrox),
+planes y actividad reciente.
+
+1. Pide al equipo técnico que cargue los datos de demo.
+2. Entra en el panel con una de estas cuentas (la contraseña de todas es
+   `demopass123`):
+   - `owner@demo.nutriforma.dev`: Elena Marín, propietaria.
+   - `coach@demo.nutriforma.dev`: Pablo Ibáñez, entrenador.
+   - `assistant@demo.nutriforma.dev`: Marta Soler, asistente.
+3. Prueba lo que quieras: es un entorno de demostración y el equipo técnico
+   puede restaurarlo cuando haga falta.
+
+Los clientes de demo entran en la app con `client.trail@`, `client.running@`,
+`client.strength@`, `client.boxing@`, `client.padel@` o `client.hyrox@`
+(más `@demo.nutriforma.dev`) y la misma contraseña. Estos datos no existen en
+producción.
+
 ## Salir
 
 Pulsa **Cerrar sesión**, abajo en el menú (en el móvil, dentro del menú).

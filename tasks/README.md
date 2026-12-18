@@ -122,7 +122,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-062 | Planes para entrenadores (límites por número de clientes) | backend | 🟡 baja | ⏸ aparcado (cuenta de Stripe) |
 | NUTRI-063 | Manual de usuario con capturas automáticas | docs+tooling | 🔴 alta | ✅ hecho (PR #30) · [done/](done/NUTRI-063-manual-usuario-capturas.md) |
 | NUTRI-064 | Preparar el despliegue (Kamal, workflow, web estática) sin credenciales | infra | 🟠 media | 📋 pendiente |
-| NUTRI-065 | Datos de demo del entrenador | backend | 🟠 media-alta | 📋 pendiente |
+| NUTRI-065 | Datos de demo del entrenador | backend | 🟠 media-alta | ✅ hecho (PR #76) · [done/](done/NUTRI-065-demo-entrenador.md) |
 | NUTRI-066 | Tests end-to-end de los flujos del entrenador y del cliente | tests | 🟠 media | 📋 pendiente |
 | **5 · Revisión QA con Chrome (2026-12-17)** | | | | |
 | NUTRI-100 | Alta de entrenadores y aceptación de invitaciones de miembro en la web | backend (backoffice) | 🔴 alta | ✅ hecho (PR #53) · [done/](done/NUTRI-100-alta-entrenador-y-aceptar-invitacion-miembro-web.md) |

@@ -8,10 +8,11 @@ export const VIEWPORTS = {
 };
 // Who is signed in when the screen is captured. The web /admin takes staff
 // accounts and organization members (NUTRI-073): `coach` (owner of the demo
-// organization) and `assistant` sign in there and land on /admin/panel.
+// organization) and `assistant` sign in there and land on /admin/panel, like
+// `demoOwner`, the owner of the `demo:seed` organization (NUTRI-065).
 export const ACCOUNTS = {
   client: ['athlete', 'newcomer', 'coached', 'planned', 'anonymous'],
-  staff: ['admin', 'coach', 'assistant', 'anonymous'],
+  staff: ['admin', 'coach', 'assistant', 'demoOwner', 'anonymous'],
 };
 
 const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;

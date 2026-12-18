@@ -7,7 +7,8 @@
 #
 # Needs the dev backend running (bin/dev up -d) with the dev admin seeded
 # (bin/dev exec web bin/rails db:seed). Development only: it creates the
-# demo accounts manual.*@nutriforma.dev through the public API.
+# demo accounts manual.*@nutriforma.dev through the public API and rebuilds the
+# demo coach organization with demo:seed (bin/rails demo:clear removes it).
 set -euo pipefail
 
 TOOL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -53,6 +54,9 @@ done
 curl -s -o /dev/null "$SCREENSHOTS_CLIENT_BASE" || { echo "The web build did not start, see /tmp/nutriforma-screenshots-serve.log" >&2; exit 1; }
 
 cd "$TOOL_DIR"
+step "Building the demo coach organization (demo:seed)"
+"$ROOT/bin/dev" exec -T web bin/rails demo:seed
+
 step "Seeding the demo accounts"
 node seed.mjs
 
