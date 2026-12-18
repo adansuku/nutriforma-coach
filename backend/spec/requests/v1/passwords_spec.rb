@@ -198,7 +198,7 @@ RSpec.describe "V1::Auth passwords", type: :request do
         nil => "no puede estar en blanco", "new\u0000pass123" => "no es válido" }.each do |password, message|
         reset(token, password)
 
-        expect_error("#{User.human_attribute_name(:password)} #{message}")
+        expect_error("El campo contraseña #{message}")
       end
       expect(login("oldpass123")).to eq(200)
 
