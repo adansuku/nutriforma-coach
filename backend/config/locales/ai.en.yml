@@ -1,10 +1,16 @@
-# AI generation of library items (NUTRI-055): statuses, error codes,
-# rejection reasons and the brief's validation.
+# AI generation of library items (NUTRI-055) and blocks (NUTRI-056):
+# statuses, error codes, rejection reasons, plan warnings and the brief's
+# validation.
 en:
   ai:
     kinds:
       exercise: "Exercises"
       recipe: "Recipes"
+      training_session: "Training session"
+      training_week: "Training week"
+      training_program: "Training program"
+      nutrition_day: "Diet day"
+      nutrition_week: "Diet week"
     statuses:
       queued: "Queued"
       running: "Generating"
@@ -32,6 +38,19 @@ en:
       allergen: "It contains an excluded allergen."
       red_line: "It includes clinical content Nutriforma does not allow (diagnoses, low-FODMAP, curing diseases…)."
       invalid_record: "It could not be saved to the library."
+      # Rows of an AI block plan (NUTRI-056).
+      unknown_item: "It uses an exercise or recipe that is not in your published library, or a rejected new proposal."
+      injury: "It loads an injured area of the brief."
+      diet: "It does not meet the brief's diet."
+      invalid_prescription: "It has out-of-range values (sets, rest, duration, distance, servings, meal or time)."
+      too_many_new_items: "The AI proposed more than 5 new items."
+      too_many_rows: "It goes beyond 12 rows per session or day."
+    # Soft rules of an AI block plan (NUTRI-056): the draft is saved anyway.
+    warnings:
+      volume_jump: "Week %{week} raises the volume more than recommended over the previous weeks."
+      sets_above_level: "«%{exercise}» in «%{session}»: %{sets} sets, above the level's maximum of %{max}."
+      days_per_week_mismatch: "«%{week}» has %{count} training days and the brief asks for %{expected}."
+      kcal_off_target: "«%{day}» adds up to %{kcal} kcal against a %{target} kcal target."
   activemodel:
     models:
       ai/brief: "AI brief"
@@ -47,8 +66,17 @@ en:
         excluded_allergens: "Excluded allergens"
         meal_type: "Meal"
         notes: "Notes"
+        weeks: "Weeks"
+        days_per_week: "Days per week"
+        session_minutes: "Minutes per session"
+        injury_areas: "Injured areas"
+        kcal: "Daily kcal"
+        meals_per_day: "Meals per day"
+        client_id: "Client"
     errors:
       models:
         ai/brief:
           unknown_values: "includes values that are not allowed: %{value}"
           quota_exceeded: "Your organization has reached its monthly AI limit. It resets on the 1st."
+          organization_only: "can only be generated from an organization's panel"
+          not_found: "is not one of your active clients"

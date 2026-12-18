@@ -18,6 +18,10 @@ repites nunca un ejercicio.
 
 > Los bloques se preparan aquí y se aplican desde el calendario de cada
 > cliente. Ver [Calendario](calendario.md).
+>
+> ¿Prefieres que te lo monte la IA? El botón **Generar con IA** de la lista crea un
+> borrador de sesión, semana, programa o día de dieta. Ver
+> [Generar bloques con IA](ia.md#generar-bloques-con-ia).
 
 ## La lista de bloques
 

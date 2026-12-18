@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_160200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -57,11 +57,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_160200) do
     t.datetime "finished_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "block_id"
+    t.jsonb "warnings", default: [], null: false
     t.index ["admin_id"], name: "index_ai_generations_on_admin_id"
+    t.index ["block_id"], name: "index_ai_generations_on_block_id"
     t.index ["organization_id", "created_at"], name: "index_ai_generations_on_organization_id_and_created_at"
     t.index ["user_id"], name: "index_ai_generations_on_user_id"
     t.check_constraint "count >= 1 AND count <= 10", name: "ai_generations_count_check"
-    t.check_constraint "kind::text = ANY (ARRAY['exercise'::character varying, 'recipe'::character varying]::text[])", name: "ai_generations_kind_check"
+    t.check_constraint "kind::text = ANY (ARRAY['exercise'::character varying, 'recipe'::character varying, 'training_session'::character varying, 'training_week'::character varying, 'training_program'::character varying, 'nutrition_day'::character varying, 'nutrition_week'::character varying]::text[])", name: "ai_generations_kind_check"
     t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'succeeded'::character varying, 'partial'::character varying, 'failed'::character varying]::text[])", name: "ai_generations_status_check"
   end
 
@@ -678,6 +681,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_160200) do
 
   add_foreign_key "adjustments", "checkins"
   add_foreign_key "ai_generations", "admins", on_delete: :nullify
+  add_foreign_key "ai_generations", "blocks", on_delete: :nullify
   add_foreign_key "ai_generations", "organizations", on_delete: :cascade
   add_foreign_key "ai_generations", "users", on_delete: :nullify
   add_foreign_key "ai_usages", "ai_generations", on_delete: :nullify

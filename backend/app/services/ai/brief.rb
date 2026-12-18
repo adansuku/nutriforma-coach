@@ -1,21 +1,31 @@
 # frozen_string_literal: true
 
 module Ai
-  # What the coach (or staff) asks the AI for (NUTRI-055). Validated before a
-  # generation is queued; stored as `ai_generations.brief` (#to_h) and
-  # rebuilt from it in the job (.from_generation). Errors are i18n
-  # (`activemodel.errors.models.ai/brief`).
+  # What the coach (or staff) asks the AI for (NUTRI-055, block kinds
+  # NUTRI-056). Validated before a generation is queued; stored as
+  # `ai_generations.brief` (#to_h) and rebuilt from it in the job
+  # (.from_generation). Errors are i18n (`activemodel.errors.models.ai/brief`).
   #   exercises: sport (required), level, equipment
   #   recipes:   diet, excluded_allergens, meal_type (sport optional)
-  #   both:      count (1–10), goal (≤ 200), notes (≤ 500)
+  #   item kinds: count (1–10)
+  #   block kinds (count always 1): level, equipment, diet, excluded_allergens,
+  #     client_id (Ai::ClientFacts) and, per kind (BlockFields):
+  #       training:  sport (required), session_minutes (15–240), injury_areas
+  #       program:   weeks (2–16, default 4)
+  #       week/program: days_per_week (1–7, default 3)
+  #       nutrition: kcal (Nutrition::BlockTarget::KCAL_RANGE), meals_per_day (2–6)
+  #   all:       goal (≤ 200), notes (≤ 500)
+  # A block field that doesn't apply to the kind is dropped.
   class Brief
     include ActiveModel::Model
     include ActiveModel::Attributes
+    include BriefBlockFields
 
-    LIST_FIELDS = %i[diet excluded_allergens].freeze
+    LIST_FIELDS = %i[diet excluded_allergens injury_areas].freeze
     # For `params.require(...).permit(*Ai::Brief::PERMITTED)`.
     PERMITTED = [ :kind, :count, :sport, :level, :equipment, :goal, :meal_type, :notes,
-                  { diet: [], excluded_allergens: [] } ].freeze
+                  :weeks, :days_per_week, :session_minutes, :kcal, :meals_per_day, :client_id,
+                  { diet: [], excluded_allergens: [], injury_areas: [] } ].freeze
 
     attribute :kind, :string
     attribute :count, :integer, default: 5
@@ -26,10 +36,13 @@ module Ai
     attribute :meal_type, :string
     attribute :notes, :string
     attr_reader(*LIST_FIELDS)
+    # The cleaned params the brief was built from, before defaults (what
+    # Ai::ClientFacts merges into).
+    attr_reader :given
 
     validates :kind, inclusion: { in: AiGeneration::KINDS }
     validates :count, numericality: { only_integer: true, in: AiGeneration::COUNT_RANGE }
-    validates :sport, presence: true, if: :exercise?
+    validates :sport, presence: true, if: -> { exercise? || training_block? }
     validates :level, inclusion: { in: Exercise::LEVELS }, allow_blank: true
     validates :equipment, inclusion: { in: Profile::EQUIPMENTS }, allow_blank: true
     validates :meal_type, inclusion: { in: Recipe::MEAL_TAGS }, allow_blank: true
@@ -44,9 +57,10 @@ module Ai
 
     def initialize(params = {})
       params = params.to_h.stringify_keys.slice(*self.class.attribute_names, *LIST_FIELDS.map(&:to_s))
-      super(params.transform_values { |value| value.is_a?(String) ? value.strip.presence : value })
-      @diet ||= []
-      @excluded_allergens ||= []
+      @given = params.transform_values { |value| value.is_a?(String) ? value.strip.presence : value }
+      super(@given)
+      LIST_FIELDS.each { |field| instance_variable_set(:"@#{field}", public_send(field) || []) }
+      apply_block_rules
     end
 
     def diet=(values)
@@ -55,6 +69,10 @@ module Ai
 
     def excluded_allergens=(values)
       @excluded_allergens = clean_list(values)
+    end
+
+    def injury_areas=(values)
+      @injury_areas = clean_list(values)
     end
 
     def exercise?
@@ -77,8 +95,12 @@ module Ai
       (diet + [ meal_type ]).compact_blank.uniq
     end
 
+    # Item kinds keep their NUTRI-055 shape (no block fields).
     def to_h
-      attributes.merge("diet" => diet, "excluded_allergens" => excluded_allergens)
+      lists = { "diet" => diet, "excluded_allergens" => excluded_allergens }
+      return attributes.except(*BLOCK_ATTRIBUTES).merge(lists) unless block?
+
+      attributes.merge(lists, "injury_areas" => injury_areas)
     end
 
     private
@@ -92,7 +114,8 @@ module Ai
     end
 
     def lists_must_be_known
-      { diet: Profile::DIET_PREFS, excluded_allergens: Profile::ALLERGIES }.each do |field, allowed|
+      { diet: Profile::DIET_PREFS, excluded_allergens: Profile::ALLERGIES,
+        injury_areas: Rules::InjuryZoneMap::ZONES.keys }.each do |field, allowed|
         unknown = public_send(field) - allowed
         errors.add(field, :unknown_values, value: unknown.join(", ")) if unknown.any?
       end

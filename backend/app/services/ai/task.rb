@@ -4,16 +4,25 @@ module Ai
   # What a generation asks the AI and how its answer is checked (NUTRI-055):
   # the Ai::Request (prompt + schema) and the matching validator, built from
   # the stored brief. Exercises use the sport's metrics; recipes the
-  # candidate foods of the organization's library (or the global catalog).
+  # candidate foods of the organization's library (or the global catalog);
+  # block kinds (NUTRI-056) are built by Ai::BlockTask.
   class Task
-    attr_reader :request, :validator
+    attr_reader :request, :validator, :brief
 
     def initialize(generation)
-      brief = Brief.from_generation(generation)
-      brief.exercise? ? exercises(brief, generation) : recipes(brief, generation)
+      @brief = Brief.from_generation(generation)
+      return block(generation) if @brief.block?
+
+      @brief.exercise? ? exercises(@brief, generation) : recipes(@brief, generation)
     end
 
     private
+
+    def block(generation)
+      task = BlockTask.new(@brief, generation)
+      @request = task.request
+      @validator = task.validator
+    end
 
     def exercises(brief, generation)
       metrics = Sport.metrics_for(brief.sport)

@@ -2,7 +2,8 @@
 
 module Ai
   # Settings of AI generation (NUTRI-055) from config/ai.yml: default model,
-  # default monthly token quota, output cap and the price table.
+  # the block model (NUTRI-056), default monthly token quota, output cap and
+  # the price table.
   module Config
     def self.settings
       @settings ||= Rails.application.config_for(:ai)
@@ -10,6 +11,16 @@ module Ai
 
     def self.default_model
       settings[:model].to_s
+    end
+
+    # Model of a whole block (NUTRI-056; AI_BLOCK_MODEL). PROVISIONAL.
+    def self.block_model
+      settings[:block_model].to_s
+    end
+
+    # Block kinds plan whole sessions/weeks/programs: the larger model.
+    def self.model_for(kind)
+      AiGeneration::BLOCK_KINDS.include?(kind.to_s) ? block_model : default_model
     end
 
     def self.monthly_token_limit

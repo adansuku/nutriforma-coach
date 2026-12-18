@@ -45,6 +45,7 @@
               <% else %>
                 <span class="font-semibold text-[15px] break-words min-w-0"><%= block.name %></span>
               <% end %>
+              <% if block.ai? %><%= ai_badge(classes: "shrink-0") %><% end %>
               <% unless block.published? %>
                 <span class="block-chip-draft"><%= t("#{scope}.list.draft") %></span>
               <% end %>

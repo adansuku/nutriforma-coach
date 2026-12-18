@@ -1037,6 +1037,55 @@ body {
     border: 1px solid var(--color-border);
   }
   .ai-queue-button { @apply h-9 px-3.5 py-0 text-[13.5px]; }
+
+  /* Block generation (NUTRI-056): the kind groups of the brief, the block
+     result of a card with «Abrir en el editor», its «Revisar» list of
+     differences with the brief (draft tones) and the editor's AI note. */
+  .ai-segmented { @apply max-w-full overflow-x-auto; scrollbar-width: none; }
+  .ai-kind-group-label {
+    @apply text-[11.5px] font-extrabold uppercase tracking-[0.08em];
+    color: var(--color-ink-muted);
+  }
+  .ai-block-hint {
+    @apply flex items-start gap-2 rounded-2xl px-3.5 py-2.5;
+    background: var(--color-green-soft);
+    color: var(--color-green-text);
+  }
+  .ai-block-result {
+    @apply rounded-2xl p-3.5;
+    background: var(--color-surface);
+    animation: menu-reveal 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .ai-open-editor { @apply h-10 px-4 text-[14px]; }
+  .ai-open-editor-arrow { transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ai-open-editor:hover .ai-open-editor-arrow,
+  .ai-open-editor:focus-visible .ai-open-editor-arrow { transform: translateX(3px); }
+  .ai-muted-note {
+    @apply rounded-2xl px-3.5 py-2.5 text-[13.5px];
+    background: var(--color-surface);
+    color: var(--color-ink-muted);
+  }
+  .ai-review {
+    @apply rounded-2xl px-3.5 py-3;
+    background: var(--color-draft-bg);
+    color: var(--color-draft-text);
+    border: 1px solid var(--color-draft-chip);
+  }
+  .ai-review-title { @apply flex items-center gap-1.5 text-[13.5px] font-bold; }
+  .ai-review-item {
+    @apply relative pl-4 text-[13px] leading-snug;
+    color: var(--color-ink);
+  }
+  .ai-review-item::before {
+    content: "";
+    @apply absolute left-0 top-[0.45em] w-1.5 h-1.5 rounded-full;
+    background: var(--color-draft-text);
+  }
+  .ai-block-note {
+    @apply inline-flex items-start gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-semibold;
+    background: linear-gradient(120deg, #e8f1fc, var(--color-green-soft));
+    color: #1f5fae;
+  }
 }
 
 @keyframes ai-spin {
@@ -1056,7 +1105,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .ai-group:not([hidden]),
   .ai-usage-bar,
+  .ai-block-result,
   .ai-rejected[open] > ul { animation: none; }
+  .ai-open-editor-arrow { transition: none; }
+  .ai-open-editor:hover .ai-open-editor-arrow,
+  .ai-open-editor:focus-visible .ai-open-editor-arrow { transform: none; }
   .ai-segment { transition: none; }
   /* Still visibly "working", without movement. */
   .ai-spinner { animation: none; border-right-color: currentColor; opacity: 0.6; }

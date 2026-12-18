@@ -9,7 +9,8 @@
 <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,560px)_minmax(0,1fr)] gap-5 items-start">
   <section class="panel-card panel-reveal" aria-labelledby="ai-form-title">
     <h2 id="ai-form-title" class="text-[17px] font-bold mb-4"><%= t("#{scope}.form_title") %></h2>
-    <%= render "backoffice/ai/brief_form", brief: @brief, quota: @quota, url: backoffice_panel_ai_generations_path %>
+    <%= render "backoffice/ai/brief_form", brief: @brief, quota: @quota, url: backoffice_panel_ai_generations_path,
+                                          client_options: @client_options %>
   </section>
 
   <section class="panel-card panel-reveal" style="--reveal-delay: 80ms" aria-labelledby="ai-history-title">
@@ -19,7 +20,8 @@
       <ul id="ai-generations" class="flex flex-col gap-3">
         <% @generations.each_with_index do |generation, index| %>
           <li class="panel-reveal" style="--reveal-delay: <%= [index, 10].min * 25 %>ms">
-            <%= render "backoffice/ai/generation", generation: generation, items: @items.fetch(generation.id, []), area: :panel %>
+            <%= render "backoffice/ai/generation", generation: generation, items: @items.fetch(generation.id, []), area: :panel,
+                                                  block_counts: @block_counts, client_names: @client_names %>
           </li>
         <% end %>
       </ul>

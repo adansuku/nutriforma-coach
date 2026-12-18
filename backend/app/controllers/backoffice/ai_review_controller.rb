@@ -15,7 +15,7 @@ module Backoffice
     KIND_MODELS = { "recipes" => Recipe, "exercises" => Exercise }.freeze
 
     def index
-      @brief = Ai::Brief.new(kind: AiGeneration::KINDS.include?(params[:kind]) ? params[:kind] : "exercise")
+      @brief = Ai::Brief.new(kind: AiGeneration::ITEM_KINDS.include?(params[:kind]) ? params[:kind] : "exercise")
       load_page
     end
 
