@@ -106,7 +106,7 @@ module Backoffice
       # or nil while the app's web origin is not configured (APP_WEB_URL): a
       # bare path would not open from a chat message.
       def panel_web_join_url(link)
-        origin = ENV.fetch("APP_WEB_URL", "").strip.chomp("/")
+        origin = panel_app_web_origin
         return if origin.empty?
 
         "#{origin}/join/#{link.code}"
@@ -115,7 +115,13 @@ module Backoffice
       # How many links an invitation is shared with (the app link, plus the web
       # one when configured), to pluralize the copy around them.
       def panel_invite_link_count
-        ENV.fetch("APP_WEB_URL", "").strip.chomp("/").empty? ? 1 : 2
+        panel_app_web_origin.empty? ? 1 : 2
+      end
+
+      # The athlete app's web origin (APP_WEB_URL) without a trailing slash,
+      # or "" when not configured. One reading for every invite helper.
+      def panel_app_web_origin
+        ENV.fetch("APP_WEB_URL", "").strip.chomp("/")
       end
 
       # Points of an inline SVG sparkline for a [{ date:, value: }] series,

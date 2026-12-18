@@ -6,7 +6,7 @@
               end %>
 <li class="support-event flex flex-wrap items-center gap-x-3 gap-y-1 py-3 border-t first:border-t-0"
     style="border-color: var(--color-border); --reveal-delay: <%= [ index, 10 ].min * 30 %>ms">
-  <time datetime="<%= event.created_at.iso8601 %>" 
+  <time datetime="<%= event.created_at.iso8601 %>"
         class="w-full sm:w-[15rem] shrink-0 tabular-nums text-[13px]" style="color: var(--color-ink-muted)">
     <%= backoffice_datetime(event.created_at) %>
   </time>
