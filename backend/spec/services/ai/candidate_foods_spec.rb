@@ -37,4 +37,11 @@ RSpec.describe Ai::CandidateFoods do
 
     expect(candidates).to eq([ rice, own ])
   end
+
+  it "caps the list lower for a block brief (NUTRI-056)" do
+    stub_const("#{described_class}::BLOCK_LIMIT", 1)
+
+    expect(candidates(kind: "nutrition_day")).to eq([ rice ])
+    expect(described_class::BLOCK_LIMIT).to be < described_class::LIMIT
+  end
 end

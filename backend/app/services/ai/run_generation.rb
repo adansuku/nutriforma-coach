@@ -4,11 +4,16 @@ module Ai
   # Runs a queued AI generation (NUTRI-055), from AiGenerationJob:
   #   1. running + started_at; the quota is checked again (→ quota_exceeded);
   #   2. one AI call (Ai::Task request), its usage recorded in ai_usages;
-  #   3. each item validated; the valid ones saved as drafts (Ai::SaveDraft),
-  #      the others listed in `rejected` with their reason codes;
-  #   4. succeeded (all `count` saved) / partial (some) / failed (none, or an
-  #      error: refused, invalid_output, client_error) + finished_at;
-  #   5. `generation_done` notice to the coach who asked (none for staff).
+  #   3. item kinds: each item validated; the valid ones saved as drafts
+  #      (Ai::SaveDraft), the others listed in `rejected` with their reason
+  #      codes. Block kinds (NUTRI-056): the plan validated
+  #      (Validators::BlockPlan) and saved in one transaction
+  #      (Ai::SaveBlockPlan) → `block_id`, `item_ids`, `rejected`, `warnings`;
+  #   4. succeeded (all `count` saved; a block without dropped rows) / partial
+  #      (some; a block with dropped rows) / failed (none, or an error:
+  #      refused, invalid_output, client_error) + finished_at;
+  #   5. `generation_done` notice to the coach who asked (none for staff),
+  #      with `block_id` for a block.
   # Never leaves a generation running: any unexpected error → failed client_error.
   # A generation that is no longer queued is left as it is (idempotent job).
   class RunGeneration
@@ -48,14 +53,26 @@ module Ai
       task = Task.new(@generation)
       response = @client.generate(task.request)
       record_usage(response.model, response.input_tokens, response.output_tokens)
-      ids, rejected = SaveItems.new(@generation, task.validator).call(response.data["items"])
-      finish(status_for(ids.size), ids.empty? ? "invalid_output" : nil, item_ids: ids, rejected: rejected)
+      @generation.block? ? save_block(task, response.data) : save_items(task, response.data)
     rescue Ai::Error => e
+      Rails.logger.info("[Ai::RunGeneration] #{@generation.id}: #{e.code} #{e.message}")
       record_usage(e.model || @generation.model, e.input_tokens, e.output_tokens) if e.billed?
       finish("failed", e.code)
     rescue StandardError => e
       Rails.error.report(e, handled: true, context: { ai_generation_id: @generation.id })
       finish("failed", "client_error")
+    end
+
+    def save_items(task, data)
+      ids, rejected = SaveItems.new(@generation, task.validator).call(data["items"])
+      finish(status_for(ids.size), ids.empty? ? "invalid_output" : nil, item_ids: ids, rejected: rejected)
+    end
+
+    def save_block(task, data)
+      plan = task.validator.call(data)
+      saved = SaveBlockPlan.new(@generation, task.brief).call(plan)
+      finish(plan.rejected.empty? ? "succeeded" : "partial", nil, block_id: saved.block.id, item_ids: saved.item_ids,
+                                                                  rejected: plan.rejected, warnings: plan.warnings + saved.warnings)
     end
 
     def status_for(saved)
@@ -72,13 +89,18 @@ module Ai
       @generation.update!(status: status, error_code: error_code, finished_at: Time.current, **outcome)
     end
 
+    # Drafts ready to review: the new library items, plus the block itself.
+    def drafts_count
+      @generation.item_ids.size + (@generation.block_id ? 1 : 0)
+    end
+
     # A failed notice never undoes (or re-runs) the finished generation.
     def notify
       return unless @generation.user
 
       Notify.call(user: @generation.user, kind: "generation_done", dedupe_key: "generation_done:#{@generation.id}",
-                  payload: { generation_id: @generation.id, generation_kind: @generation.kind,
-                             status: @generation.status, count: @generation.item_ids.size })
+                  payload: { generation_id: @generation.id, generation_kind: @generation.kind, block_id: @generation.block_id,
+                             status: @generation.status, count: drafts_count }.compact)
     rescue StandardError => e
       Rails.error.report(e, handled: true, context: { ai_generation_id: @generation.id })
     end

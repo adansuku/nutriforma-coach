@@ -37,4 +37,31 @@ RSpec.describe AiGeneration, type: :model do
     generation.organization.destroy!
     expect(AiUsage.exists?(usage.id)).to be(false)
   end
+
+  describe "block kinds (NUTRI-056)" do
+    it "accepts the block kinds with count 1 only, in the model and the database" do
+      expect(described_class::KINDS).to eq(described_class::ITEM_KINDS + described_class::BLOCK_KINDS)
+      expect(build(:ai_generation, kind: "training_program", count: 1)).to be_valid
+      expect(build(:ai_generation, kind: "training_program", count: 2)).not_to be_valid
+      expect { create(:ai_generation, kind: "nutrition_week", count: 1) }.not_to raise_error
+      expect { build(:ai_generation, kind: "meal", count: 1).save!(validate: false) }
+        .to raise_error(ActiveRecord::StatementInvalid, /ai_generations_kind_check/)
+    end
+
+    it "knows it is a block and which model its new items use" do
+      expect(build(:ai_generation, kind: "training_week")).to be_block
+      expect(build(:ai_generation, kind: "recipe")).not_to be_block
+      expect(build(:ai_generation, kind: "training_session").item_model).to eq(Exercise)
+      expect(build(:ai_generation, kind: "nutrition_day").item_model).to eq(Recipe)
+    end
+
+    it "points at its root block, nullified when the block is deleted, with warnings defaulting to []" do
+      block = create(:block, :program)
+      generation = create(:ai_generation, organization: block.organization, kind: "training_program", count: 1, block: block)
+
+      expect(generation.warnings).to eq([])
+      block.destroy!
+      expect(generation.reload.block_id).to be_nil
+    end
+  end
 end

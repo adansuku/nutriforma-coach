@@ -41,6 +41,22 @@ es:
           recipe:
             one: "1 receta"
             other: "%{count} recetas"
+          # Block generations (NUTRI-056) always have count 1.
+          training_session:
+            one: "Sesión de entrenamiento"
+            other: "Sesión de entrenamiento"
+          training_week:
+            one: "Semana de entrenamiento"
+            other: "Semana de entrenamiento"
+          training_program:
+            one: "Programa de entrenamiento"
+            other: "Programa de entrenamiento"
+          nutrition_day:
+            one: "Día de dieta"
+            other: "Día de dieta"
+          nutrition_week:
+            one: "Semana de dieta"
+            other: "Semana de dieta"
         ago: "hace %{time}"
         by: "por %{name}"
         by_staff: "el equipo de Nutriforma"
@@ -79,6 +95,21 @@ es:
             recipe:
               one: "Generando 1 receta. Te avisaremos cuando esté lista."
               other: "Generando %{count} recetas. Te avisaremos cuando estén listas."
+            training_session:
+              one: "Generando la sesión. Te avisaremos cuando esté lista."
+              other: "Generando la sesión. Te avisaremos cuando esté lista."
+            training_week:
+              one: "Generando la semana. Te avisaremos cuando esté lista."
+              other: "Generando la semana. Te avisaremos cuando esté lista."
+            training_program:
+              one: "Generando el programa. Te avisaremos cuando esté listo."
+              other: "Generando el programa. Te avisaremos cuando esté listo."
+            nutrition_day:
+              one: "Generando el día de dieta. Te avisaremos cuando esté listo."
+              other: "Generando el día de dieta. Te avisaremos cuando esté listo."
+            nutrition_week:
+              one: "Generando la semana de dieta. Te avisaremos cuando esté lista."
+              other: "Generando la semana de dieta. Te avisaremos cuando esté lista."
     ai_review:
       title: "Revisar IA · Nutriforma"
       heading: "Contenido IA"

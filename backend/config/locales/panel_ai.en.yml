@@ -41,6 +41,22 @@ en:
           recipe:
             one: "1 recipe"
             other: "%{count} recipes"
+          # Block generations (NUTRI-056) always have count 1.
+          training_session:
+            one: "Training session"
+            other: "Training session"
+          training_week:
+            one: "Training week"
+            other: "Training week"
+          training_program:
+            one: "Training program"
+            other: "Training program"
+          nutrition_day:
+            one: "Diet day"
+            other: "Diet day"
+          nutrition_week:
+            one: "Diet week"
+            other: "Diet week"
         ago: "%{time} ago"
         by: "by %{name}"
         by_staff: "the Nutriforma team"
@@ -79,6 +95,21 @@ en:
             recipe:
               one: "Generating 1 recipe. We'll let you know when it's ready."
               other: "Generating %{count} recipes. We'll let you know when they're ready."
+            training_session:
+              one: "Generating the session. We'll let you know when it's ready."
+              other: "Generating the session. We'll let you know when it's ready."
+            training_week:
+              one: "Generating the week. We'll let you know when it's ready."
+              other: "Generating the week. We'll let you know when it's ready."
+            training_program:
+              one: "Generating the program. We'll let you know when it's ready."
+              other: "Generating the program. We'll let you know when it's ready."
+            nutrition_day:
+              one: "Generating the diet day. We'll let you know when it's ready."
+              other: "Generating the diet day. We'll let you know when it's ready."
+            nutrition_week:
+              one: "Generating the diet week. We'll let you know when it's ready."
+              other: "Generating the diet week. We'll let you know when it's ready."
     ai_review:
       title: "AI review · Nutriforma"
       heading: "AI content"

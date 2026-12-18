@@ -1,0 +1,5 @@
+# NUTRI-056 tasks
+- [x] 1. Backend core: migration (ai_generations.block_id, warnings, widen kind check), AiGeneration block kinds, `Ai::Brief` block fields, `Ai::ClientFacts`, `Ai::Config.model_for`, candidates (exercises/recipes), `Prompts::Blocks`, `FakeClient` block plans, `Validators::BlockPlan` (hard/soft rules, R11, allergens, volume, kcal scaling), `Ai::SaveBlockPlan`, `Ai::Task`/`RunGeneration` integration, notify `block_id`, i18n (es, en), RSpec (acceptance: 4-week program)
+- [ ] 2. Backoffice UI: `/admin/panel/ai` form with block kinds + client select, block result card («Abrir en el editor», «Revisar» warnings, summary), «Generar con IA» on `/admin/panel/blocks`, «IA» badge on AI blocks (list + editor), staff form without block kinds; i18n; request specs (program opens in editor)
+- [ ] 3. Test audit (acceptance criteria + permission matrix) and full backend gates
+- [ ] 4. Docs: contract §11, esquema-bd (ai_generations), vision §IA, decision `ai-block-generation-plan.md`, manual chapter + screenshots

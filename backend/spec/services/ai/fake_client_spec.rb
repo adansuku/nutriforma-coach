@@ -39,4 +39,92 @@ RSpec.describe Ai::FakeClient do
 
     expect(items.map { |item| validator.call(item) }).to all(be_valid)
   end
+
+  describe "block plans (NUTRI-056)" do
+    let(:organization) { create(:organization) }
+
+    def plan_for(**brief)
+      brief = Ai::Brief.new(brief)
+      generation = build(:ai_generation, organization: organization, kind: brief.kind, count: 1, brief: brief.to_h)
+      task = Ai::BlockTask.new(brief, generation)
+      task.validator.call(client.generate(task.request).data)
+    end
+
+    context "with library exercises" do
+      before do
+        %w[legs core back arms chest shoulders full_body].each do |group|
+          create(:exercise, name: "Ejercicio #{group}", sport: "trail", muscle_group: group)
+        end
+      end
+
+      it "plans one session of up to 5 exercises" do
+        plan = plan_for(kind: "training_session", sport: "trail")
+
+        expect(plan).to have_attributes(root: "s1", rejected: [], warnings: [], weeks: {}, program: [])
+        expect(plan.sessions["s1"][:rows].size).to eq(5)
+      end
+
+      it "plans a week of days_per_week sessions on different days" do
+        plan = plan_for(kind: "training_week", sport: "trail", days_per_week: 4)
+
+        expect(plan.weeks.values.sole[:slots].map { |slot| slot[:day_offset] }).to eq([ 0, 1, 3, 5 ])
+        expect(plan.sessions.size).to eq(3)
+        expect(plan).to have_attributes(rejected: [], warnings: [])
+      end
+
+      it "plans a program with a lighter week every 4th week, within the level" do
+        plan = plan_for(kind: "training_program", sport: "trail", level: "advanced", weeks: 8, days_per_week: 3)
+
+        expect(plan.program).to eq(%w[w1 w1 w1 w2 w1 w1 w1 w2])
+        expect(plan.sessions.values.flat_map { |session| session[:rows] }.map { |row| row[:attributes][:sets] }.uniq)
+          .to contain_exactly(5, 4)
+        expect(plan).to have_attributes(rejected: [], warnings: [])
+      end
+
+      it "never uses an excluded muscle group" do
+        plan = plan_for(kind: "training_week", sport: "trail", injury_areas: %w[rodilla hombro])
+        names = plan.sessions.values.flat_map { |session| session[:rows] }.map { |row| row[:name] }
+
+        expect(names).not_to include("Ejercicio legs", "Ejercicio shoulders", "Ejercicio arms")
+      end
+    end
+
+    it "proposes new exercises the injuries allow when the library has none" do
+      plan = plan_for(kind: "training_session", sport: "trail", injury_areas: %w[rodilla])
+
+      expect(plan.new_items.keys).to eq(%w[new-1 new-2])
+      expect(plan.new_items.values.map { |outcome| outcome.attributes[:muscle_group] }).to eq(%w[chest back])
+      expect(plan.rejected).to eq([])
+    end
+
+    context "with library recipes" do
+      before do
+        %w[breakfast lunch snack dinner].each { |meal| create(:recipe, name: "Receta #{meal}", tags: [ meal ]) }
+      end
+
+      it "plans a day of 4 meals by meal tag" do
+        plan = plan_for(kind: "nutrition_day", kcal: 2000)
+        rows = plan.days["d1"][:rows]
+
+        expect(rows.map { |row| row[:attributes][:meal_type] }).to eq(%w[breakfast lunch snack dinner])
+        expect(rows.map { |row| row[:name] }).to eq([ "Receta breakfast", "Receta lunch", "Receta snack", "Receta dinner" ])
+      end
+
+      it "plans a week of 3 distinct days over the 7 days" do
+        plan = plan_for(kind: "nutrition_week")
+
+        expect(plan.days.keys).to eq(%w[d1 d2 d3])
+        expect(plan.weeks["w1"][:slots].map { |slot| slot[:day_offset] }).to eq((0..6).to_a)
+        expect(plan.rejected).to eq([])
+      end
+    end
+
+    it "proposes new recipes from the candidate foods when the library has none" do
+      create_list(:food, 2)
+      plan = plan_for(kind: "nutrition_day")
+
+      expect(plan.new_items.keys).to eq(%w[new-1 new-2])
+      expect(plan.days["d1"][:rows].size).to eq(4)
+    end
+  end
 end

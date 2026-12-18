@@ -72,6 +72,68 @@ RSpec.describe Ai::Prompts do
     end
   end
 
+  describe Ai::Prompts::Blocks do
+    let(:organization) { create(:organization) }
+
+    def request_for(**brief)
+      brief = Ai::Brief.new(brief)
+      described_class.new(Ai::BlockContext.new(brief, organization)).request(model: "claude-sonnet-5-5")
+    end
+
+    context "with a training program" do
+      let!(:plank) { create(:exercise, name: "Plancha", sport: "trail", muscle_group: "core", equipment: "home", level: "beginner") }
+      let(:request) do
+        request_for(kind: "training_program", sport: "trail", level: "intermediate", weeks: 8, days_per_week: 4,
+                    injury_areas: %w[rodilla], goal: "50 km")
+      end
+
+      before { create(:exercise, name: "Sentadilla", sport: "trail", muscle_group: "legs") }
+
+      it "lists the candidate exercises as id | name | muscle_group | equipment | level, without injured groups" do
+        expect(request.task).to eq(:blocks)
+        expect(request.model).to eq("claude-sonnet-5-5")
+        expect(request.prompt).to include("#{plank.id} | Plancha | core | home | beginner")
+        expect(request.prompt).not_to include("Sentadilla")
+        expect(request.context[:exercises].pluck("id")).to eq([ plank.id ])
+      end
+
+      it "states the brief and the program rules, with the red lines in the system prompt" do
+        expect_red_lines(request.system)
+        expect(request.prompt).to include("Sport: trail", "Weeks: 8", "Days per week: 4", "Injured areas: rodilla",
+                                          "Goal: 50 km", "exactly 8 week refs", "4 sessions on different days",
+                                          "at most 10 %", "every 4th week is a lighter one", "3-4 sets",
+                                          "muscle groups: legs", "never invent ids")
+        expect(request.context).to include(sets_range: [ 3, 4 ], deload_every_weeks: 4, excluded_groups: %w[legs])
+      end
+
+      it "has a valid structured-output schema with nullable prescription values" do
+        schema = request.schema
+        row = schema.dig(:properties, :sessions, :items, :properties, :exercises, :items, :properties)
+
+        expect_valid_schema(schema)
+        expect(schema[:required]).to match_array(%w[name description new_exercises new_recipes sessions days weeks program])
+        expect(row[:sets]).to eq(anyOf: [ { type: "integer" }, { type: "null" } ])
+        expect(schema.dig(:properties, :new_exercises, :items, :properties, :sport, :enum)).to eq(%w[trail])
+      end
+    end
+
+    context "with a nutrition day" do
+      let!(:salad) { create(:recipe, name: "Ensalada", tags: %w[gluten_free lunch], kcal: 420.4) }
+      let!(:rice) { create(:food, name: "Arroz", allergens: [], kcal_100g: 130) }
+      let(:request) { request_for(kind: "nutrition_day", diet: %w[gluten_free], kcal: 2200, meals_per_day: 4) }
+
+      before { create(:recipe, name: "Tostada", tags: %w[breakfast]) }
+
+      it "lists the candidate recipes and foods, and leaves kcal to the backend" do
+        expect(request.prompt).to include("#{salad.id} | Ensalada | lunch | 420 | -", "#{rice.id} | Arroz | - | 130")
+        expect(request.prompt).not_to include("Tostada")
+        expect(request.prompt).to include("kcal per day: 2200", "scales the servings to 2200 kcal", "Plan 4 meals per day",
+                                          "Exactly one day")
+        expect_valid_schema(request.schema)
+      end
+    end
+  end
+
   it "has a prompt version for ai_origin" do
     expect(described_class::PROMPT_VERSION).to be_present
   end

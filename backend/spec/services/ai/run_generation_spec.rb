@@ -300,4 +300,76 @@ RSpec.describe Ai::RunGeneration do
     expect(client).not_to have_received(:generate)
     expect(gen.reload).to have_attributes(status: "running", item_ids: [])
   end
+
+  describe "block generations (NUTRI-056)" do
+    let!(:exercises) { Array.new(3) { |i| create(:exercise, name: "Ejercicio #{i}", sport: "trail", muscle_group: "core") } }
+
+    def week_generation(**brief)
+      create(:ai_generation, organization: organization, user: coach, kind: "training_week", count: 1,
+                             model: "claude-sonnet-5-5",
+                             brief: { "sport" => "trail", "level" => "intermediate", "days_per_week" => 2 }.merge(brief.stringify_keys))
+    end
+
+    def row(item, sets: 3)
+      { "item" => item, "sets" => sets, "reps" => "10", "duration_seconds" => nil, "distance_m" => nil,
+        "intensity" => nil, "rest_seconds" => 60, "rounds" => nil, "notes" => nil }
+    end
+
+    def week_plan(rows)
+      { "name" => "Semana IA", "description" => nil, "new_exercises" => [], "new_recipes" => [], "days" => [],
+        "program" => [], "sessions" => [ { "ref" => "s1", "name" => "Fuerza", "session_type" => "strength", "exercises" => rows } ],
+        "weeks" => [ { "ref" => "w1", "name" => "Semana", "slots" => [ { "day_offset" => 0, "ref" => "s1" },
+                                                                       { "day_offset" => 2, "ref" => "s1" } ] } ] }
+    end
+
+    it "saves the block tree, succeeds and tells the coach with the block id" do
+      gen = week_generation
+      described_class.call(gen, client: Ai::FakeClient.new)
+
+      expect(gen.reload).to have_attributes(status: "succeeded", error_code: nil, rejected: [], warnings: [], item_ids: [])
+      expect(gen.block).to have_attributes(kind: "training_week", source: "ai", status: "draft")
+      expect(coach.notices.sole.payload).to include("block_id" => gen.block_id, "generation_kind" => "training_week",
+                                                    "status" => "succeeded", "count" => 1)
+      expect(AiUsage.sole).to have_attributes(model: "claude-sonnet-5-5", ai_generation_id: gen.id)
+    end
+
+    it "is partial when rows are dropped, keeping the warnings" do
+      gen = week_generation(days_per_week: 3)
+      described_class.call(gen, client: client_answering(**week_plan([ row(exercises.first.id, sets: 6), row("inventado") ])))
+
+      expect(gen.reload.status).to eq("partial")
+      expect(gen.rejected).to eq([ { "index" => 0, "name" => "Fuerza · inventado", "reasons" => %w[unknown_item] } ])
+      expect(gen.warnings.pluck("code")).to contain_exactly("sets_above_level", "days_per_week_mismatch")
+      expect(gen.block.slots.first.child_block.block_exercises.size).to eq(1)
+    end
+
+    it "fails with invalid_output on a broken structure, recording the usage and saving nothing" do
+      gen = week_generation
+      described_class.call(gen, client: client_answering(**week_plan([ row("inventado") ])))
+
+      expect(gen.reload).to have_attributes(status: "failed", error_code: "invalid_output", block_id: nil)
+      expect(Block.count).to eq(0)
+      expect(AiUsage.count).to eq(1)
+    end
+
+    it "fails with invalid_output and rolls back when the tree can't be saved" do
+      gen = week_generation
+      too_many = Array.new(3) { create(:exercise, sport: "trail") }
+      allow(Blocks::SaveBlock).to receive(:create).and_call_original
+      allow(Blocks::SaveBlock).to receive(:create).with(hash_including(attributes: hash_including(kind: "training_week")))
+                                                  .and_raise(ActiveRecord::RecordInvalid.new(Block.new))
+      described_class.call(gen, client: client_answering(**week_plan(too_many.map { |exercise| row(exercise.id) })))
+
+      expect(gen.reload).to have_attributes(status: "failed", error_code: "invalid_output")
+      expect(Block.count).to eq(0)
+    end
+
+    it "loses the block link, not the generation, when the block is deleted" do
+      gen = week_generation
+      described_class.call(gen, client: Ai::FakeClient.new)
+
+      gen.reload.block.destroy!
+      expect(gen.reload.block_id).to be_nil
+    end
+  end
 end
