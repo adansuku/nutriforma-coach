@@ -89,13 +89,16 @@ foto real: sirve para comprobar el flujo, no el aspecto del estilo.
 
 El **Coste estimado** es el precio por imagen del modelo elegido. Es un valor
 **estimado** y provisional, que puede variar. Cada vista previa lo guarda y la lista
-suma el del mes. Las imágenes de tus recetas y ejercicios tienen un presupuesto mensual: ver [Imágenes con IA](imagenes-ia.md).
+suma el del mes. Las vistas previas gastan del mismo presupuesto mensual que las imágenes de tus
+recetas y ejercicios; si se agota, tampoco se pueden generar: ver [Imágenes con IA](imagenes-ia.md).
 
 ## Cómo editar o eliminar un estilo
 
 - Abre el estilo, cambia lo que quieras y pulsa **Guardar cambios**.
 - **Eliminar** (arriba a la derecha) borra el estilo y sus vistas previas, tras
-  pedirte confirmación. No se puede deshacer.
+  pedirte confirmación. No se puede deshacer. Si ya hay imágenes de recetas o
+  ejercicios hechas con él, no se puede eliminar (perderían su foto): quítale
+  **Activo** para dejar de usarlo.
 
 ## Quién puede usarlo
 

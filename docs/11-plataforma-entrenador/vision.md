@@ -630,7 +630,8 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     estimado y el presupuesto que queda.
   - **Presupuesto en dólares** *(provisional)*: 5,00 USD al mes por organización
     (`organizations.image_monthly_budget_usd`, o `IMAGES_MONTHLY_BUDGET_USD`), sumando lo
-    encolado, en marcha y terminado del mes natural. Sin presupuesto no se encola nada. Es
+    encolado, en marcha y terminado del mes natural, vistas previas de estilos incluidas. Sin
+    presupuesto no se encola nada (tampoco vistas previas). Es
     independiente de la cuota de tokens. El gasto se anota también en `ai_usages`
     (`image_generation_id`, 0 tokens). El staff no tiene límite.
   - **Reintentos.** Un fallo transitorio del proveedor se reintenta 2 veces (30 s); después, fallida.
@@ -639,6 +640,7 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     `organizations.image_monthly_budget_usd`. Detalle en `docs/02-datos/esquema-bd.md`.
   - Fuera de alcance: subir una imagen propia, editar o recortar, y enviar las imágenes de
     referencia del estilo al proveedor.
+
 ## Imágenes con API de pago *(default)*
 
 - Adaptador `Images::Provider`. Implementaciones: **fal.ai** (por defecto: pago por

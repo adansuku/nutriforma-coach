@@ -37,5 +37,9 @@ finished one also writes an `ai_usages` row (`image_generation_id`, 0 tokens).
 - Budget (5 USD), batch cap (50) and retries (2 × 30 s) are provisional.
 - The blob URL depends on `action_mailer.default_url_options` (the public
   host); changing the host breaks the stored URLs of approved images.
+- A style that drew item images cannot be deleted, only deactivated: deleting
+  it would purge the files behind approved `image_url`s and give their cost back
+  to the month's budget. It is still destroyed along with its organization.
+- Style previews spend the same budget and stop when it runs out.
 - Rolling back is additive-only: the new columns can be dropped without
   touching existing previews.

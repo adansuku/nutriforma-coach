@@ -912,7 +912,10 @@ IA», batch action of the library lists and «Borradores de imagen», in the pan
 (`/admin/panel/library/images`, `.../:kind/images/batch/new`) and staff
 (`/admin/item_images`, `/admin/:kind/images/batch/new`), over partials in
 `app/views/backoffice/images/_item_*` and locale `item_images.{es,en}.yml`.
-Gotchas: `rails_blob_url` needs `action_mailer.default_url_options` host; the
+A style with item images cannot be destroyed
+(`ImageStyle#refuse_with_item_images`), only deactivated. Style screens read
+`image_generations.previews`, never all of them; `ImageGeneration.reviewable` is
+what the drafts screens list. Gotchas: `rails_blob_url` needs `action_mailer.default_url_options` host; the
 athlete API needs no change (`image_url` was already serialized); Sidekiq
 `worker` must be up in dev or generations stay `queued`; the `AI_MONTHLY_TOKEN_LIMIT`
 quota does not count images. Decision: `context/decisions/item-images-drafts-and-usd-budget.md`.

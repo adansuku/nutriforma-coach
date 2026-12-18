@@ -893,7 +893,7 @@ Una generación de imagen de un estilo. Sirve a dos usos (`purpose`): la **vista
 
 Adjuntos (Active Storage): `image` (la imagen generada). Índices: `[image_style_id, created_at]`, `[organization_id, created_at]`, `[sample_type, sample_id]`, `[sample_type, sample_id, review_status]`, `[batch_id]`, `[user_id]`, `[admin_id]`.
 
-> **Imágenes de elementos (NUTRI-058):** al **aprobar** un borrador, `Images::Approve` guarda en el `RECIPE`/`EXERCISE` la URL absoluta y permanente del fichero (`image_url`, `rails_blob_url`), `image_origin = "ai"` e `image_credit`, marca la generación `approved` y descarta los otros borradores pendientes de ese elemento. La imagen anterior no se borra: queda su generación y su fichero. Cada generación terminada escribe además una fila en `AI_USAGE` (coste en USD, 0 tokens).
+> **Imágenes de elementos (NUTRI-058):** al **aprobar** un borrador, `Images::Approve` guarda en el `RECIPE`/`EXERCISE` la URL absoluta y permanente del fichero (`image_url`, `rails_blob_url`), `image_origin = "ai"` e `image_credit`, marca la generación `approved` y descarta los otros borradores pendientes de ese elemento. La imagen anterior no se borra: queda su generación y su fichero. Por eso un `IMAGE_STYLE` con imágenes de elementos (no fallidas) **no se puede eliminar**, solo desactivar. Cada generación terminada escribe además una fila en `AI_USAGE` (coste en USD, 0 tokens).
 
 > **Active Storage (NUTRI-057):** tablas `active_storage_blobs`, `active_storage_attachments` y `active_storage_variant_records` con ids uuid (también `record_id`). Disco en desarrollo y test; en producción disco local sobre un volumen de Kamal hasta tener un bucket S3 (provisional). Sin análisis ni variantes (no hay gema de imagen).
 

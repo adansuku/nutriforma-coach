@@ -60,7 +60,8 @@ vez los que puedes revisar; los demás se saltan y se te avisa.
 ## El presupuesto mensual
 
 Las imágenes tienen un presupuesto **en dólares** al mes por organización (de serie 5 US$,
-*provisional*). Cuenta lo generado, en marcha o en cola del mes natural, aunque lo descartes. Sin
+*provisional*). Cuenta lo generado, en marcha o en cola del mes natural, aunque lo descartes, y también
+las vistas previas de los estilos. Sin
 presupuesto no se genera nada hasta el mes siguiente. Es independiente del uso de la IA de texto. Con
 el **proveedor de prueba** (entornos sin clave) el coste es 0.
 
