@@ -29,6 +29,30 @@ pasa al campo siguiente y, en la contraseña, entra o crea la cuenta.
 
 ![Inicio de sesión](../img/cliente-acceso-mobile.png)
 
+## ¿Olvidaste tu contraseña?
+
+Puedes crear una nueva desde la pantalla de inicio de sesión.
+
+1. Pulsa **¿Olvidaste tu contraseña?**, debajo del campo de contraseña.
+2. Escribe el email de tu cuenta y pulsa **Enviar enlace**.
+3. Abre el email que te llega. Si no lo ves en unos minutos, mira en la carpeta de
+   **spam**. Por seguridad, la app responde igual aunque el email no tenga cuenta.
+4. Pulsa el enlace del email. Se abre en el navegador (no abre la app directamente).
+5. Escribe la **Nueva contraseña**, repítela y pulsa **Guardar contraseña**.
+6. Vuelve a la app y entra con tu contraseña nueva.
+
+![Recuperar contraseña](../img/cliente-recuperar-contrasena-mobile.png)
+
+![Crear la contraseña nueva](../img/cliente-nueva-contrasena-mobile.png)
+
+Ten en cuenta:
+
+- El enlace vale **6 horas** y solo sirve **una vez**. Si caduca o ya lo usaste,
+  pulsa **Pedir un enlace nuevo**.
+- Puedes pedir un enlace por minuto; si pides demasiados seguidos, espera un poco.
+- Al cambiar la contraseña se **cierra tu sesión en todos los dispositivos**, así que
+  tendrás que volver a entrar en cada uno.
+
 ## 3. Leer y aceptar el aviso
 
 Antes de la primera pregunta aparece **Antes de empezar**: Nutriforma es una
@@ -125,6 +149,10 @@ La app funciona igual en el navegador; las pantallas se adaptan al ancho.
 ![Bienvenida en el ordenador](../img/cliente-bienvenida-desktop.png)
 
 ![Inicio de sesión en el ordenador](../img/cliente-acceso-desktop.png)
+
+![Recuperar contraseña en el ordenador](../img/cliente-recuperar-contrasena-desktop.png)
+
+![Contraseña nueva en el ordenador](../img/cliente-nueva-contrasena-desktop.png)
 
 ![Crear cuenta en el ordenador](../img/cliente-registro-consentimiento-desktop.png)
 

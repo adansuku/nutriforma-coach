@@ -50,7 +50,7 @@ ningún límite aplicado**. NUTRI-036 los introduce.
 
 | Necesidad | Decisión | Por qué | Config |
 |---|---|---|---|
-| Email transaccional | **Resend** (API HTTP) | Integración mínima, buena entregabilidad, plan gratuito suficiente; SMTP queda como salida de emergencia | `RESEND_API_KEY`, `MAIL_FROM=no-reply@nutriforma.com` |
+| Email transaccional | **Resend**, a través de su relay SMTP | Buena entregabilidad y plan gratuito suficiente. El código usa SMTP genérico (Action Mailer), así que vale cualquier proveedor SMTP (Resend, Brevo, Postmark, SES) sin cambiar código | `SMTP_ADDRESS` (`smtp.resend.com`), `SMTP_PORT`, `SMTP_USERNAME` (`resend`), `SMTP_PASSWORD` (API key), `MAILER_FROM` |
 | Push | **Expo Notifications** (EAS) | Ya estamos en Expo; evita montar FCM/APNs a mano y funciona en dev builds | `expo-notifications` + `EAS_PROJECT_ID` |
 | PDF del plan | **Grover** (HTML→PDF) | El plan es maquetación densa; HTML+CSS da control de saltos y tipografía que Prawn no da sin pelear | Job de Sidekiq, plantilla en `app/views/pdf/` |
 | Pagos | **Stripe** Checkout + Billing Portal + webhooks | Suscripciones, cupones y facturas sin construir nada | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, price IDs por entorno |
