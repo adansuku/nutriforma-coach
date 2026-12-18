@@ -23,6 +23,16 @@ RSpec.describe UpdateProfile do
       expect { call(meal_times: { "dinner" => "20:00" }) }.not_to have_enqueued_job(RegenerateWeeklyPlansJob)
     end
 
+    it "does not enqueue for a food_aversions-only change (NUTRI-041)" do
+      expect { call(food_aversions: "coliflor") }.not_to have_enqueued_job(RegenerateWeeklyPlansJob)
+      expect(profile.reload.food_aversions).to eq("coliflor")
+    end
+
+    it "still enqueues when food_aversions change together with a generation field" do
+      expect { call(food_aversions: "coliflor", allergies: %w[gluten]) }
+        .to have_enqueued_job(RegenerateWeeklyPlansJob).with(profile.user_id, reason: "profile_changed")
+    end
+
     it "does not enqueue when nothing changed" do
       expect { call(goal: "lose_fat") }.not_to have_enqueued_job(RegenerateWeeklyPlansJob)
     end

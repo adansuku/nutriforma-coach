@@ -15,6 +15,27 @@ RSpec.describe "Backoffice users", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Boxeo")
     end
+
+    it "shows the food aversions, escaped, of an athlete without a coach (NUTRI-041)" do
+      create(:profile, user: target_user, food_aversions: "Sin hígado\nni <b>coliflor</b>")
+      sign_in create(:admin, role: "operator"), scope: :admin
+
+      get "/admin/users/#{target_user.id}"
+
+      expect(response.body).to include("Alimentos que no le gustan")
+      expect(Nokogiri::HTML(response.body).at_css("#profile-food-aversions").text)
+        .to eq("Sin hígado\nni <b>coliflor</b>")
+    end
+
+    it "shows a placeholder when there are no food aversions (NUTRI-041)" do
+      create(:profile, user: target_user)
+      sign_in create(:admin, role: "operator"), scope: :admin
+
+      get "/admin/users/#{target_user.id}"
+
+      expect(Nokogiri::HTML(response.body).at_css("#profile-food-aversions").text)
+        .to eq(I18n.t("backoffice.shared.none"))
+    end
   end
 
   describe "GET /admin/users/:id coach link and formats (NUTRI-104)" do

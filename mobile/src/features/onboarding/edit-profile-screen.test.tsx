@@ -53,6 +53,7 @@ const profile = {
   // `pescetarian` and `kiwi` are not closed values: they cannot show as chips.
   diet_prefs: ['vegan', 'pescetarian'],
   allergies: ['kiwi', 'gluten'],
+  food_aversions: 'Coliflor',
 };
 
 const PLAN_NOTICE = 'Si ya tienes un plan, al guardar se vuelve a preparar tu semana en curso con estos datos.';
@@ -98,6 +99,31 @@ describe('Edit profile screen (NUTRI-106)', () => {
     expect(chip('Gluten')).toBeChecked();
     expect(screen.queryByText('Guardar')).toBeNull();
     expect(screen.queryByText(PLAN_NOTICE)).toBeNull();
+  });
+
+  it('shows the stored aversions and sends the edited text only', async () => {
+    mockUpdateProfile.mockResolvedValue({ ...profile, food_aversions: 'Coliflor y pepino' });
+    await open();
+
+    const input = screen.getByLabelText('Alimentos que no te gustan');
+    expect(input.props.value).toBe('Coliflor');
+    expect(input.props.maxLength).toBe(1000);
+    fireEvent.changeText(input, 'Coliflor y pepino');
+    // Aversions alone do not regenerate the week, so the notice would be false.
+    expect(screen.queryByText(PLAN_NOTICE)).toBeNull();
+    await press('Guardar Dieta y alergias');
+
+    expect(mockUpdateProfile).toHaveBeenCalledWith({ food_aversions: 'Coliflor y pepino' });
+  });
+
+  it('clears the aversions by sending null when emptied', async () => {
+    mockUpdateProfile.mockResolvedValue({ ...profile, food_aversions: null });
+    await open();
+
+    fireEvent.changeText(screen.getByLabelText('Alimentos que no te gustan'), '  ');
+    await press('Guardar Dieta y alergias');
+
+    expect(mockUpdateProfile).toHaveBeenCalledWith({ food_aversions: null });
   });
 
   it('adds an allergy with a chip and Guardar, sending only that field', async () => {

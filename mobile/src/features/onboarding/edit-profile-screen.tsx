@@ -20,6 +20,7 @@ import {
   changedPayload,
   draftFromProfile,
   EMPTY_DRAFT,
+  FOOD_AVERSIONS_MAX,
   isNumericKey,
   isValidNumber,
   rangeError,
@@ -37,7 +38,7 @@ const SECTIONS: Record<SectionId, { title: Key; keys: DraftKey[] }> = {
   data: { title: 'profile.sectionData', keys: ['sex', 'age', 'weight', 'height', 'body_fat_pct'] },
   goal: { title: 'profile.sectionGoal', keys: ['goal'] },
   training: { title: 'profile.sectionTraining', keys: ['sport', 'level', 'days_per_week', 'session_minutes', 'equipment'] },
-  diet: { title: 'profile.sectionDiet', keys: ['diet_prefs', 'allergies'] },
+  diet: { title: 'profile.sectionDiet', keys: ['diet_prefs', 'allergies', 'food_aversions'] },
 };
 
 const ALL_KEYS = Object.keys(EMPTY_DRAFT) as DraftKey[];
@@ -162,6 +163,11 @@ export default function EditProfileScreen() {
     const changed = changedKeys(id);
     const invalid = changed.some((key) => isNumericKey(key) && !isValidNumber(key, draft[key]));
     const own = feedback?.section === id ? feedback : null;
+    // Aversions alone never regenerate the week: the generator ignores them.
+    const regenerates = changed.some((key) => key !== 'food_aversions');
+    const notice: Key | null = isCoachManaged(user)
+      ? 'profile.editCoachNotice'
+      : regenerates ? 'profile.editPlanNotice' : null;
 
     return (
       <View style={[styles.card, { backgroundColor: c.surface }]}>
@@ -176,9 +182,9 @@ export default function EditProfileScreen() {
 
         {changed.length > 0 ? (
           <Reveal style={styles.actions}>
-            <Text accessibilityLiveRegion="polite" style={[styles.help, { color: c.inkMuted }]}>
-              {t(isCoachManaged(user) ? 'profile.editCoachNotice' : 'profile.editPlanNotice')}
-            </Text>
+            {notice ? (
+              <Text accessibilityLiveRegion="polite" style={[styles.help, { color: c.inkMuted }]}>{t(notice)}</Text>
+            ) : null}
             <Button
               label={t('profile.editSave')}
               accessibilityLabel={t('profile.editSaveSection', { section: title })}
@@ -297,6 +303,16 @@ export default function EditProfileScreen() {
               options={translateOptions(ALLERGIES)}
               values={draft.allergies}
               onChange={(v) => change('allergies', v)}
+              onSurface
+            />
+            <Field
+              label={t('onboarding.aversionsLabel')}
+              value={draft.food_aversions}
+              onChangeText={(v) => change('food_aversions', v)}
+              placeholder={t('onboarding.aversionsPlaceholder')}
+              multiline
+              maxLength={FOOD_AVERSIONS_MAX}
+              autoCapitalize="sentences"
               onSurface
             />
           </>,

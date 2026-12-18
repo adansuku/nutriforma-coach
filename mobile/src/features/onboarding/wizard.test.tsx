@@ -297,6 +297,34 @@ describe('OnboardingWizard', () => {
     );
   });
 
+  it('sends the typed food aversions, trimmed', async () => {
+    const onSubmit = jest.fn();
+    render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} />);
+    await reachDietStep();
+    next();
+
+    const input = screen.getByLabelText('Alimentos que no te gustan');
+    expect(input.props.placeholder).toBe('No me gusta la coliflor, el pepino…');
+    expect(input.props.maxLength).toBe(1000);
+    fireEvent.changeText(input, '  No me gusta la coliflor ');
+    fireEvent.press(screen.getByText('Crear mi plan'));
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ food_aversions: 'No me gusta la coliflor' }));
+  });
+
+  it('omits the food aversions when left blank', async () => {
+    const onSubmit = jest.fn();
+    render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} />);
+    await reachDietStep();
+    next();
+
+    fireEvent.changeText(screen.getByLabelText('Alimentos que no te gustan'), '   ');
+    fireEvent.press(screen.getByText('Crear mi plan'));
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('food_aversions');
+  });
+
   it('removes a value when its chip is pressed again', async () => {
     const onSubmit = jest.fn();
     render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} />);

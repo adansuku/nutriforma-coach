@@ -22,8 +22,9 @@ La ficha muestra:
 - **Entrenador**: si es cliente activo de un entrenador, la organización, quién lo
   lleva, el estado y desde cuándo. Si no, pone «No es cliente activo de ningún
   entrenador.».
-- **Perfil**: objetivo, deporte, nivel, días por semana, minutos por sesión y
-  material. Si aún no lo ha rellenado, lo indica.
+- **Perfil**: objetivo, deporte, nivel, días por semana, minutos por sesión,
+  material y los alimentos que no le gustan, tal como los ha escrito (los planes
+  automáticos no los tienen en cuenta). Si aún no lo ha rellenado, lo indica.
 - **Organizaciones**: los negocios de entrenador a los que pertenece y su rol en
   cada uno (ver [Organizaciones](organizaciones.md)). Un atleta no suele tener
   ninguna.

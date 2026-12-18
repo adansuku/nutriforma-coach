@@ -187,6 +187,7 @@ Datos del formulario inicial. Base de toda la personalización.
 | equipment | string | home / gym |
 | diet_prefs | string[] | valores cerrados: vegetarian, vegan, gluten_free, lactose_free (NUTRI-022) |
 | allergies | string[] | valores cerrados: huevo, lactosa, frutos_secos, marisco, gluten (NUTRI-022) |
+| food_aversions | text | texto libre, nullable, máx. 1000 caracteres (provisional); blanco se guarda como null. Aversiones declaradas por el deportista; no filtra el generador (NUTRI-041) |
 | meal_times | jsonb | default `{}`, not null. Solo los cambios del usuario al horario de comidas: `{ "dinner": "20:30" }`. Claves ∈ `MEAL.type`, horas `HH:MM` 00:00–23:59. La API devuelve el horario completo (`Meal::DEFAULT_TIMES` provisional — breakfast 08:00, lunch 14:00, snack 17:30, dinner 21:00 — más estos cambios) (NUTRI-023) |
 
 ### INJURY

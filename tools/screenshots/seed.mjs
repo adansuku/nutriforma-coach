@@ -22,6 +22,7 @@ const ATHLETE_PROFILE = {
   equipment: 'gym',
   diet_prefs: [],
   allergies: [],
+  food_aversions: 'No me gusta la coliflor ni el pepino.\nEl pescado, solo crudo.',
 };
 
 // Weekly weigh-ins so the progress chart has a trend (oldest first).
@@ -63,7 +64,13 @@ async function ensureAccount({ email, password, name }) {
 
 async function ensureProfile(token) {
   const res = await api('GET', '/profiles/me', { token });
-  if (res.status === 200) return res.json;
+  if (res.status === 200) {
+    if (res.json.food_aversions) return res.json;
+    // Profiles seeded before NUTRI-041. It does not regenerate the plans.
+    console.log('  adding the food aversions to the profile');
+    const body = { profile: { food_aversions: ATHLETE_PROFILE.food_aversions } };
+    return expectOk(await api('PUT', '/profiles', { token, body }), 'add food aversions');
+  }
   if (res.status !== 404) expectOk(res, 'read profile');
   console.log('  creating profile');
   return expectOk(await api('POST', '/profiles', { token, body: { profile: ATHLETE_PROFILE } }), 'create profile');

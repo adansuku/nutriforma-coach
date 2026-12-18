@@ -78,7 +78,9 @@ cliente activo ves además:
   ejemplo, «Media maratón, el 8 de abril de 2027»).
 - **Entrenamiento**: deporte, nivel, días por semana, duración de la sesión y
   material.
-- **Lesiones** y **Dieta y alergias**.
+- **Lesiones** y **Dieta y alergias**, con los **Alimentos que no le gustan** tal
+  como los ha escrito. Es solo información: ni los planes automáticos ni la IA los
+  tienen en cuenta.
 - **Evolución del peso**: la gráfica de las últimas 12 semanas, el último peso y
   cuánto ha cambiado.
 - **Últimos check-ins**: los más recientes, con el peso, la adherencia y la

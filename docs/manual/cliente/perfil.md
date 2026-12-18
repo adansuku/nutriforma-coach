@@ -36,6 +36,8 @@ Encima de **Guardar** la app te avisa de lo que pasará:
   estos datos.»
 - Si tu plan lo prepara tu entrenador: «Tu entrenador verá estos cambios y
   ajustará tu plan.»
+- Si solo cambias los **Alimentos que no te gustan** y no tienes entrenador, no
+  sale ningún aviso: tu semana no cambia.
 
 Si no se puede guardar, verás el motivo en rojo en esa sección. Si la pantalla no
 carga, pulsa **Reintentar**.
@@ -66,6 +68,17 @@ actual**.
 ![Dieta con «Sin lactosa» marcada](../img/cliente-dieta-mobile.png)
 
 ![Alergias con «Frutos secos» marcada](../img/cliente-alergias-mobile.png)
+
+### Decir qué alimentos no te gustan
+
+1. Baja hasta **Dieta y alergias**.
+2. Escribe en **Alimentos que no te gustan**, con tus palabras (por ejemplo, «No me
+   gusta la coliflor»). Caben 1000 caracteres.
+3. Pulsa **Guardar**. Para quitarlo, borra el texto y guarda.
+
+Lo lee quien revisa tu plan: tu entrenador, si tienes, y el equipo de Nutriforma.
+De momento los planes automáticos **no** quitan recetas por lo que escribas aquí. Si
+es una alergia, márcala en **Alergias**.
 
 ## Cómo cambiar el horario de comidas
 

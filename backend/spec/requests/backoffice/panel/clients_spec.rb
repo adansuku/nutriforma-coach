@@ -290,7 +290,7 @@ RSpec.describe "Coach panel clients", type: :request do
 
     it "shows an active client's file: profile, goals, injuries, diet, weight, check-ins and plans" do
       profile = create(:profile, user: ana.client, sex: "female", age: 29, diet_prefs: %w[vegetarian],
-                                 allergies: %w[frutos_secos])
+                                 allergies: %w[frutos_secos], food_aversions: "No me gusta el hígado\nNi el brócoli")
       create(:goal, profile: profile, event_type: "half_marathon", target_date: Date.new(2027, 4, 18))
       create(:injury, profile: profile, area: "tobillo", note: "Esguince leve")
       create(:measurement, user: ana.client, date: 3.weeks.ago.to_date, weight: 64.0)
@@ -310,6 +310,8 @@ RSpec.describe "Coach panel clients", type: :request do
         I18n.t("backoffice.panel.clients.show.plans.none")
       )
       expect(page.css("svg.weight-spark polyline")).to be_present
+      expect(response.body).to include(I18n.t("backoffice.panel.clients.show.diet.aversions_label"))
+      expect(page.at_css("p.whitespace-pre-line").text).to eq("No me gusta el hígado\nNi el brócoli")
       expect(page.css("form[action='/admin/panel/clients/#{ana.id}/archive'][data-turbo-confirm]")).to be_present
     end
 
