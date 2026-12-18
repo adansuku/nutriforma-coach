@@ -13,6 +13,7 @@ class CoachDailyDigestJob < ApplicationJob
   def perform(now = Time.current)
     recent = Notice.unread.where(kind: NotificationCatalog::COACH_KINDS, created_at: (now - WINDOW)..now)
     User.where(id: recent.select(:user_id)).find_each do |user|
+      next unless user.coach_notifications?
       next unless NotificationPreference.enabled?(user, NotificationCatalog::DIGEST_KIND, "email")
 
       notices = recent.where(user_id: user.id).latest.limit(MAX_NOTICES).to_a

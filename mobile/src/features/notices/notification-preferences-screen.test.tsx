@@ -17,6 +17,8 @@ const list = {
   preferences: [
     { kind: 'plan_generated', channels: { in_app: true, email: false, push: false } },
     { kind: 'brand_new_kind', channels: { in_app: true, email: true, push: false } },
+    { kind: 'checkin_received', channels: { in_app: true, email: true, push: false } },
+    { kind: 'daily_digest', channels: { in_app: false, email: true, push: false } },
   ],
 };
 
@@ -34,6 +36,9 @@ describe('NotificationPreferences screen', () => {
     expect(screen.getByText('brand_new_kind')).toBeOnTheScreen();
     expect(screen.getAllByText('En la app')).toHaveLength(2);
     expect(screen.queryByText(/push/i)).toBeNull();
+    // A coach's own kinds belong to the /admin panel, not to the athlete app.
+    expect(screen.queryByText('checkin_received')).toBeNull();
+    expect(screen.queryByText('daily_digest')).toBeNull();
   });
 
   it('flips a switch optimistically and sends the change', async () => {

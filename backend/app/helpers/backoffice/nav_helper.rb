@@ -108,7 +108,7 @@ module Backoffice
     # Memoized like the check-ins count: the shell renders the nav twice. 0
     # for staff in support mode (no account of their own).
     def unread_notices_count
-      @unread_notices_count ||= current_coach ? current_coach.notices.unread.count : 0
+      @unread_notices_count ||= current_coach ? current_coach.notices.for_coach.unread.count : 0
     end
 
     # Pending reviews of the clients in reach (NUTRI-061). Memoized: the shell

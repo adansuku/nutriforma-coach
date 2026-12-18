@@ -37,6 +37,16 @@ RSpec.describe "Coach panel notices", type: :request do
       expect(page.css('a[aria-label="Avisos (1 sin leer)"]')).not_to be_empty
     end
 
+    it "leaves out the coach's own notices as an athlete" do
+      create(:notice, user: coach, kind: "plan_generated")
+      sign_in_coach(coach)
+
+      get "/admin/panel/notices"
+
+      expect(response.body).to include(I18n.t("backoffice.panel.notices.empty"))
+      expect(response.body).not_to include("Tu plan está listo")
+    end
+
     it "does not link to a client of another organization" do
       foreign = create(:coach_client, :active)
       create(:notice, user: coach, kind: "checkin_received", payload: { client_name: "Marta", coach_client_id: foreign.id })

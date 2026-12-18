@@ -12,8 +12,8 @@ module Backoffice
         return leave_support_mode_page if support_mode?
 
         authorize current_coach, :index?, policy_class: NoticePolicy
-        @notices = policy_scope(Notice).latest.limit(Notice::LIST_LIMIT).to_a
-        @unread_count = policy_scope(Notice).unread.count
+        @notices = policy_scope(Notice).for_coach.latest.limit(Notice::LIST_LIMIT).to_a
+        @unread_count = policy_scope(Notice).for_coach.unread.count
         @linkable_clients = linkable_clients(@notices)
       end
 
@@ -21,7 +21,7 @@ module Backoffice
         return leave_support_mode_page if support_mode?
 
         authorize current_coach, :read_all?, policy_class: NoticePolicy
-        policy_scope(Notice).unread.update_all(read_at: Time.current, updated_at: Time.current)
+        policy_scope(Notice).for_coach.unread.update_all(read_at: Time.current, updated_at: Time.current)
         redirect_to backoffice_panel_notices_path, status: :see_other, notice: t("backoffice.panel.notices.all_read")
       end
 

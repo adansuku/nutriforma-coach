@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Reveal } from '@/components/ui/reveal';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Radius, Spacing, Type } from '@/constants/theme';
-import { kindLabel } from '@/features/notices/preferences';
+import { isAthleteKind, kindLabel } from '@/features/notices/preferences';
 import { useColors } from '@/hooks/use-colors';
 import { t } from '@/i18n';
 
@@ -26,7 +26,7 @@ export default function NotificationPreferences() {
   const load = useCallback(async () => {
     try {
       const list = await prefsApi.getNotificationPreferences();
-      setPrefs(list.preferences);
+      setPrefs(list.preferences.filter((p) => isAthleteKind(p.kind)));
       setLoadError(false);
     } catch {
       setLoadError(true);

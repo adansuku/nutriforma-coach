@@ -34,6 +34,14 @@ RSpec.describe CoachDailyDigestJob do
     expect(digest_jobs).to be_empty
   end
 
+  it "skips an athlete with an unread kind shared with coaches" do
+    create(:notice, kind: "message_new")
+
+    described_class.perform_now
+
+    expect(digest_jobs).to be_empty
+  end
+
   it "skips a coach who turned the digest off" do
     create(:notice, user: coach, kind: "checkin_received")
     create(:notification_preference, user: coach, kind: "daily_digest", channel: "email", enabled: false)

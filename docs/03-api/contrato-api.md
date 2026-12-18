@@ -675,7 +675,7 @@ Solo del usuario autenticado; el aviso de otro usuario responde 404. El backend 
 Tipos y payload: `plan_generated` `{ week }` · `checkin_processed` `{ adjustment_id|null, rule, delta_kcal, delta_volume, notes }` · `checkin_in_review` `{ checkin_id }` · `checkin_reviewed` `{ status, comment, delta_kcal, delta_volume }` · `plan_adjusted_injury` `{}` · `checkin_pending` `{ week }`.
 
 ### GET /notices
-Los 50 últimos, del más reciente al más antiguo. Crea (una vez por semana) el aviso `checkin_pending` si pasó una semana desde el último check-in (o desde el perfil, sin check-ins) y es lo que ofrece `/checkins/prepare`. `POST /checkins` marca como leído el `checkin_pending` que siga sin leer.
+Los 50 últimos, del más reciente al más antiguo. Crea (una vez por semana) el aviso `checkin_pending` si pasó una semana desde el último check-in (o desde el perfil, sin check-ins) y es lo que ofrece `/checkins/prepare`. `POST /checkins` marca como leído el `checkin_pending` que siga sin leer. Solo tipos del deportista (NUTRI-059): los avisos del usuario como entrenador se ven en el panel `/admin` y no cuentan en `unread_count`; `PUT /notices/read_all` tampoco los marca.
 ```
 200:     { "unread_count": 2,
            "notices": [ { "id", "kind", "payload", "read_at": null, "created_at" } ] }
@@ -704,6 +704,7 @@ Los avisos del entrenador son filas de `notices` de su usuario: `GET /notices` n
                               "channels": { "in_app": true, "email": true, "push": false } } ] }
          Tipos del deportista para todos, más los del entrenador (y daily_digest)
          si el usuario es entrenador o miembro de una organización. Valores por defecto resueltos.
+         La app del deportista oculta los tipos del entrenador (se gestionan en /admin).
 401:     sin token
 ```
 
