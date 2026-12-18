@@ -1,3 +1,4 @@
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as checkinsApi from '@/api/checkins';
@@ -20,6 +21,7 @@ import {
   HUNGER_OPTIONS,
   SLEEP_OPTIONS,
 } from '@/features/checkin/scale-labels';
+import { ReviewCard } from '@/features/checkin/review-card';
 import { formatNumber } from '@/features/hoy/hoy';
 import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
@@ -80,10 +82,8 @@ export default function Checkin() {
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{
-    checkin: checkinsApi.Checkin;
-    adjustment: checkinsApi.Adjustment | null;
-  } | null>(null);
+  const [result, setResult] = useState<checkinsApi.CheckinResult | null>(null);
+  const [latestCheckin, setLatestCheckin] = useState<checkinsApi.Checkin | null>(null);
 
   const load = useCallback(async () => {
     const [prep, checkins, adjustments, nutrition] = await Promise.all([
@@ -94,6 +94,7 @@ export default function Checkin() {
     ]);
     setPrepare(prep);
     setNutritionPlan(nutrition);
+    setLatestCheckin(checkins[0] ?? null);
 
     const already = checkins.find((ck) => ck.week === prep.week) ?? null;
     setExistingCheckin(already);
@@ -114,6 +115,16 @@ export default function Checkin() {
   // synchronously in the effect body), so this is a safe data-fetch effect.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(); }, [load]);
+
+  // The tab stays mounted: pick up the coach's decision when coming back.
+  useFocusEffect(
+    useCallback(() => {
+      checkinsApi
+        .listCheckins()
+        .then((list) => setLatestCheckin(list?.[0] ?? null))
+        .catch(() => {});
+    }, []),
+  );
 
   const setScale = (scale: Scale) => (value: string) => setForm((f) => ({ ...f, [scale]: value }));
 
@@ -179,7 +190,11 @@ export default function Checkin() {
   const outcome = result ?? (existingCheckin ? { checkin: existingCheckin, adjustment: existingAdjustment } : null);
 
   if (outcome) {
-    return <Result outcome={outcome} nutritionPlan={nutritionPlan} />;
+    // The refetched list is fresher than what was loaded or returned on submit.
+    const fresh = latestCheckin?.id === outcome.checkin.id ? latestCheckin.review : null;
+    const review = fresh ?? result?.review ?? existingCheckin?.review ?? null;
+
+    return <Result outcome={outcome} review={review} nutritionPlan={nutritionPlan} />;
   }
 
   const current = step < DIGEST_STEP ? STEPS[step] : null;
@@ -192,6 +207,10 @@ export default function Checkin() {
     <View style={[styles.screen, { backgroundColor: c.background }]}>
       <ScreenHeader title={t('checkin.title')} fallback="/(app)/plan" />
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        {step === 0 && latestCheckin?.review && (
+          <ReviewCard review={latestCheckin.review} week={latestCheckin.week} />
+        )}
+
         {step < DIGEST_STEP ? (
           <>
             <StepBar steps={TOTAL_STEPS} current={step + 1} />
@@ -372,7 +391,15 @@ export default function Checkin() {
 
 type Outcome = { checkin: checkinsApi.Checkin; adjustment: checkinsApi.Adjustment | null };
 
-function Result({ outcome, nutritionPlan }: { outcome: Outcome; nutritionPlan: plansApi.NutritionPlan | null }) {
+function Result({
+  outcome,
+  review,
+  nutritionPlan,
+}: {
+  outcome: Outcome;
+  review: checkinsApi.CheckinReview | null;
+  nutritionPlan: plansApi.NutritionPlan | null;
+}) {
   const c = useColors();
   const { adjustment } = outcome;
 
@@ -392,13 +419,15 @@ function Result({ outcome, nutritionPlan }: { outcome: Outcome; nutritionPlan: p
 
   return (
     <View style={[styles.screen, { backgroundColor: c.background }]}>
-      <ScreenHeader title={t('checkin.resultTitle')} fallback="/(app)/plan" />
+      <ScreenHeader title={t(review ? 'checkin.title' : 'checkin.resultTitle')} fallback="/(app)/plan" />
       <ScrollView contentContainerStyle={styles.container}>
         <Text style={[styles.eyebrow, { color: c.greenText }]}>
           {t('checkin.weekDone', { week: outcome.checkin.week })}
         </Text>
 
-        {adjustment ? (
+        {review ? (
+          <ReviewCard review={review} />
+        ) : adjustment ? (
           <View style={[styles.card, { backgroundColor: c.surface }]}>
             {adjustment.notes ? (
               <Text style={[styles.notes, { color: c.ink }]}>{adjustment.notes}</Text>

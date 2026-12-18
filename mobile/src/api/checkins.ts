@@ -15,6 +15,22 @@ export type Checkin = {
   rpe: number | null;
   performance: number | null;
   discomfort: string | null;
+  // Only on GET /checkins items. Null for solo athletes.
+  review?: CheckinReview | null;
+};
+
+export type ReviewStatus = 'proposed' | 'applied' | 'modified' | 'discarded' | 'superseded';
+
+// The coach's review of a coached athlete's check-in (NUTRI-061). Everything but
+// status is null while proposed or superseded: the athlete never sees the
+// proposal. Units match Adjustment.
+export type CheckinReview = {
+  status: ReviewStatus;
+  comment: string | null;
+  delta_kcal: number | null;
+  delta_volume: number | null;
+  notes: string | null;
+  decided_at: string | null;
 };
 
 // What the backend already knows before the user fills the form.
@@ -58,14 +74,21 @@ export type CheckinInput = {
   discomfort?: string;
 };
 
+// adjustment is null while the coach has not decided.
+export type CheckinResult = {
+  checkin: Checkin;
+  adjustment: Adjustment | null;
+  review?: CheckinReview | null;
+};
+
 export async function prepareCheckin(): Promise<CheckinPrepare> {
   return request<CheckinPrepare>('/checkins/prepare');
 }
 
 export async function createCheckin(
   input: CheckinInput,
-): Promise<{ checkin: Checkin; adjustment: Adjustment | null }> {
-  return request<{ checkin: Checkin; adjustment: Adjustment | null }>('/checkins', {
+): Promise<CheckinResult> {
+  return request<CheckinResult>('/checkins', {
     method: 'POST',
     body: { checkin: input },
   });
