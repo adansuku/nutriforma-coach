@@ -16,8 +16,8 @@ aceptado tu invitación, ver [Tus clientes](clientes.md)).
 ![Elegir el cliente](../img/entrenador-calendario-clientes-desktop.png)
 
 2. Verás su semana. Arriba: su nombre, sus etiquetas de dieta y alergias, y los
-   botones **Aplicar bloque**, **Semana**, **Deshacer**, **Historial** y
-   **Bloques**, que abre tus **Bloques guardados** en un panel lateral. En
+   botones **Aplicar bloque**, **Semana**, **Deshacer**, **Historial**,
+   **Exportar PDF** y **Bloques**, que abre tus **Bloques guardados** en un panel lateral. En
    pantallas muy anchas (desde 1536 px) ese panel está siempre visible a la
    derecha.
 
@@ -140,12 +140,68 @@ aparece **Lo que cuenta el cliente**.
 
 ![Sesión con la valoración del cliente](../img/entrenador-calendario-valoracion-desktop.png)
 
+## Imprimir el plan: exportar PDF
+
+Para dar o imprimir el plan de un cliente, pulsa **Exportar PDF** en el calendario
+(también está en su [ficha](clientes.md#la-ficha-de-un-cliente)). Pueden hacerlo el
+propietario, el entrenador del cliente y los asistentes que lo tienen asignado, con
+el calendario editable o en solo lectura.
+
+1. Pulsa **Exportar PDF**. Se abre una ventana con las fechas y el contenido.
+2. Elige las **Fechas**: **Esta semana**, **4 semanas desde este lunes** u **Otras
+   fechas** (el primer y el último día, hasta **92 días**).
+3. Elige el **Contenido**: **Entreno y dieta**, **Solo entreno** o **Solo dieta**.
+   Con la dieta va también la lista de la compra de cada semana.
+4. Pulsa **Crear PDF**.
+
+![Exportar PDF: fechas y contenido](../img/entrenador-exportar-pdf-desktop.png)
+
+**Si son 7 días o menos**, el PDF sale al momento: ves la tarjeta con **Listo**, el
+botón **Abrir PDF** (se abre en otra pestaña, listo para imprimir) y **Descargar**.
+
+![Tarjeta con el PDF listo](../img/entrenador-exportar-pdf-listo-desktop.png)
+
+**Si son más de 7 días**, la tarjeta dice **Preparando** y puedes cerrar la ventana:
+cuando el PDF esté listo te llega el aviso **El PDF de (cliente) está listo** en tus
+[avisos](avisos.md) (la campana del panel). Si prefieres esperar, la tarjeta se
+actualiza sola y enseña **Abrir PDF** al terminar. Suele tardar menos de un minuto.
+
+El PDF queda disponible **7 días** («Disponible hasta el…»). Pasado ese tiempo
+dice «Este PDF ya no está disponible»: crea otro con el plan actual.
+
+### Qué lleva el PDF
+
+Es un documento A4 que se lee bien en blanco y negro:
+
+- **Cabecera**: el cliente, su entrenador, la organización, las fechas y su objetivo.
+- **Cada día**, con casillas para marcar: sus sesiones con los ejercicios y su pauta
+  (con las métricas de su deporte) y sus comidas con la receta, las cantidades, las
+  calorías y los macros. Al final de cada día, sus totales.
+- **Lista de la compra**: los gramos de cada alimento, por semana, al final, si
+  incluyes la dieta.
+- **Pie**: la fecha en que se generó y «página X de Y».
+
+![Primera página del PDF](../img/entrenador-pdf-plan-desktop.png)
+
+Dos cosas que conviene saber:
+
+- **Comidas con un alérgeno del cliente.** Si una receta lleva algo a lo que el
+  cliente es alérgico, el PDF solo pone «No incluida: contiene (alérgeno)». No
+  imprime la receta, ni cantidades, y no cuenta en los totales ni en la compra.
+- **Planes que se solapan.** Cada día usa el plan que empezó más tarde; lo que puso
+  el motor automático de los otros planes se omite, y lo que pusiste tú siempre sale.
+
+Si no hay nada planificado en las fechas, verás «No hay nada planificado en esas
+fechas» y no se crea ningún PDF. Si falla, la tarjeta lo dice y ofrece **Intentar de
+nuevo**.
+
 ## Quién puede hacer qué
 
 | | Propietario | Entrenador | Asistente |
 |---|---|---|---|
 | Ver el calendario | todos los clientes | los suyos | los que tiene asignados |
 | Aplicar, copiar, mover, editar y deshacer | sí | sus clientes | no (solo lectura) |
+| Exportar PDF | todos los clientes | los suyos | los que tiene asignados |
 
 ## Cuándo el calendario es de solo lectura
 

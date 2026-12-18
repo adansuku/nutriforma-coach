@@ -184,6 +184,15 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      `bin/dev exec web bin/rails tailwindcss:build`. Al terminar, borra las generaciones, sus
      `ai_usages`, los estilos, las recetas extra y los blobs de Active Storage.
 
+   - PDF del plan (NUTRI-039): `entrenador-exportar-pdf*` y `entrenador-pdf-plan` entran como
+     `demoCoach` (`coach@demo.nutriforma.dev`, Pablo Ibáñez, de la organización de `demo:seed`),
+     abren la ficha de Carla Núñez (padel) desde la lista de clientes y pulsan «Exportar PDF»
+     (y «Crear PDF»). **Las dos últimas crean una exportación real** (`plan_exports`, más su
+     aviso si fuera larga) en la BD de desarrollo: bórralas al terminar, solo las de la
+     ejecución (`PlanExport.destroy_all` en `bin/dev exec -T web bin/rails runner`, que también
+     purga el fichero; `demo:clear` las borra con el vínculo). `cliente-hoy-pdf` captura el
+     final de Hoy de Nuria Gil con el botón «Abrir PDF de la semana».
+
    Guarda en `.state.json` los ids que usan las rutas dinámicas.
 6. `capture.mjs` entra con cada cuenta (por la pantalla de login real) y
    captura cada pantalla en escritorio (1440×900) y móvil (390×844, DPR 2), con
@@ -213,10 +222,12 @@ Añade una entrada a `screens.json`:
 | `name` | kebab-case, único. La imagen se llama `<name>-<viewport>.png` |
 | `app` | `client` (web de Expo) o `staff` (web `/admin`: panel del staff y panel del entrenador, NUTRI-073) |
 | `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{runSessionId}` (carrera del motor con guía, NUTRI-107), `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}`, `{clientInvitationCode}`, `{coachedClientLinkId}` (vínculo de Javier Torres), `{coachedClientUserId}` (su usuario), `{planLinkId}`, `{planTrainingPlanId}`, `{planSessionId}` (sesión de hoy del entrenador), `{planDoneSessionId}`, `{planDoneTrainingPlanId}`, `{planSkippedSessionId}`, `{planSkippedTrainingPlanId}`, `{planNutritionPlanId}`, `{thisMonday}` (lunes de esta semana, `YYYY-MM-DD`), `{invitedClientLinkId}` (invitación a Laura Martín), `{memberInvitationToken}` (invitación de miembro sin cuenta), `{accountInvitationToken}` (invitación de miembro con cuenta), `{sessionBlockId}` («Fuerza A»), `{weekBlockId}` («Semana base»), `{programBlockId}` («Bloque 4 semanas»), `{ownRecipeId}` (receta propia), `{globalRecipeId}` (receta de Nutriforma), `{mealBlockId}` («Desayuno de tirada larga»), `{dayBlockId}` («Día de entreno») y `{nutritionWeekBlockId}` («Semana de dieta base»), `{pendingReviewId}` y `{decidedReviewId}` (revisiones de check-in) de `.state.json` |
-| `account` | `client`: `athlete` (por defecto), `newcomer`, `coached` (cliente con entrenador), `planned` (cliente con plan y valoraciones) o `anonymous`. `staff`: `admin` (por defecto), `coach` (Marta Vidal, propietaria: entra al panel del entrenador `/admin/panel`), `assistant` (Diego Santos, asistente de la misma organización) o `anonymous`. Todas entran por el formulario real de `/admin/sign_in` |
+| `account` | `client`: `athlete` (por defecto), `newcomer`, `coached` (cliente con entrenador), `planned` (cliente con plan y valoraciones) o `anonymous`. `staff`: `admin` (por defecto), `demoOwner` (Elena Marín, propietaria de la organización de `demo:seed`), `demoCoach` (Pablo Ibáñez, su entrenador), `coach` (Marta Vidal, propietaria: entra al panel del entrenador `/admin/panel`), `assistant` (Diego Santos, asistente de la misma organización) o `anonymous`. Todas entran por el formulario real de `/admin/sign_in` |
 | `viewports` | `["desktop", "mobile"]` por defecto |
 | `clicks` | textos que se pulsan en orden antes de capturar, con coincidencia exacta, para llegar a un paso interior (opcional). Solo cuenta el primero **visible** (en `/admin` el menú sale dos veces: la barra lateral y el menú del móvil, oculto). Ej.: `["Siguiente", "Alta", "Siguiente"]`. Para un botón solo con icono, `{ "label": "Abrir menú" }` lo busca por su nombre accesible (`aria-label`) |
 | `waitFor` | texto que tiene que verse antes de capturar, después de los `clicks` (opcional) |
+| `scrollTo` | texto que se lleva a la vista antes de capturar, para pantallas largas que hacen scroll dentro de su propio contenedor, como Hoy en la app (opcional) |
+| `pdf` | `{ "link": "<selector CSS>", "page": 1 }` (opcional). En vez de la pantalla, captura la página `page` del PDF al que apunta ese enlace, con la sesión de la cuenta. Chromium headless no tiene visor de PDF: se descarga con la sesión y se dibuja con `pdfjs-dist` (devDependency, JavaScript puro: no necesita nada del sistema, también en Linux) en un canvas (`lib/pdf-page.mjs`) |
 | `fullPage` | `true` para capturar toda la página (opcional). No sirve en las pantallas de la app que hacen scroll dentro de su propio contenedor: la captura se queda en el alto de la ventana. En `/admin` sí sirve (la barra lateral se queda en el alto de la ventana) |
 | `height` | alto de la ventana en px, entre 200 y 4000, en vez del de serie (opcional). Para las páginas con una barra fija abajo (los editores de bloques, con **Guardar**): con `fullPage` la barra sale a media imagen; con una ventana alta sale al final |
 
@@ -226,5 +237,5 @@ una ruta relativa (`../img/<name>-mobile.png`).
 ## Tests
 
 ```
-cd tools/screenshots && npm test     # node --test: lista de pantallas, rutas estáticas, comprobación del manual, emails privados
+cd tools/screenshots && npm test     # node --test: lista de pantallas, rutas estáticas, comprobación del manual, emails privados, dibujo de la página de un PDF (necesita Chromium; se salta sin él)
 ```
