@@ -194,6 +194,9 @@ Rails.application.routes.draw do
   # API pública de la app (contrato en docs/03-api). Versionada bajo /v1.
   namespace :v1 do
     get "users/me", to: "users#me"
+    put "users/me/disclaimer", to: "users#disclaimer"
+    get "users/me/export", to: "users#export"
+    delete "users/me", to: "users#destroy"
 
     # Perfil y formulario inicial
     resource :profile, only: %i[create show update], path: "profiles" do

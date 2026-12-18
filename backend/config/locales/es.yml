@@ -325,6 +325,11 @@ es:
     roles:
       athlete: "Atleta"
       coach: "Entrenador"
+    errors:
+      consent_required: "Debes aceptar la política de privacidad para crear la cuenta"
+      wrong_password: "La contraseña no es correcta"
+      last_owner: "Eres el único propietario de una organización: transfiere la propiedad o ciérrala antes de borrar tu cuenta"
+      invalid_disclaimer: "La versión o la fecha de aceptación del aviso no son válidas"
   invitations:
     statuses:
       pending: "Pendiente"
