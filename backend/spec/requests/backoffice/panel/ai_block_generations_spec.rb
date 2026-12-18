@@ -367,6 +367,113 @@ RSpec.describe "Coach panel AI block generation", type: :request do
     end
   end
 
+  # Test-engineer audit (NUTRI-056): every role of the `generate_ai` cell end
+  # to end, the drafts under `edit_library`, support mode and the client's
+  # reach per role.
+  describe "permission matrix" do
+    let(:assistant) { create(:membership, :assistant, organization: organization).user }
+    let(:session_brief) { { kind: "training_session", sport: "trail", level: "intermediate" } }
+
+    before do
+      %w[core back arms].each_with_index do |group, index|
+        create(:exercise, name: "Trail #{index}", sport: "trail", muscle_group: group)
+      end
+    end
+
+    def generate_as(user, brief = session_brief)
+      sign_in_coach(user)
+      post base, params: { brief: brief }
+      expect(response).to have_http_status(:see_other)
+      perform_enqueued_jobs(only: AiGenerationJob)
+      AiGeneration.last
+    end
+
+    def session_rows(block)
+      block.block_exercises.map { |row| { exercise_id: row.exercise_id, sets: row.sets.to_s } }
+    end
+
+    %i[owner coach assistant].each do |role|
+      it "lets an #{role} generate a block: a draft of their own that opens in the editor" do
+        user = public_send(role)
+        generation = generate_as(user)
+
+        expect(generation).to have_attributes(user: user, kind: "training_session", status: "succeeded")
+        expect(generation.block).to have_attributes(status: "draft", source: "ai", created_by_id: user.id,
+                                                    organization_id: organization.id)
+        get "/admin/panel/blocks/#{generation.block_id}/edit"
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    it "lets an assistant edit the generated draft but never publish it" do
+      block = generate_as(assistant).block
+
+      patch "/admin/panel/blocks/#{block.id}", params: { block: {
+        name: "Mi sesión", version: block.version.to_s, exercises: session_rows(block)
+      } }
+      expect(response).to redirect_to("/admin/panel/blocks/#{block.id}/edit")
+      expect(block.reload).to have_attributes(name: "Mi sesión", status: "draft")
+
+      patch "/admin/panel/blocks/#{block.id}", params: { block: {
+        name: "Mi sesión", version: block.version.to_s, status: "published", exercises: session_rows(block)
+      } }
+      expect(response).to have_http_status(:forbidden)
+      expect(block.reload.status).to eq("draft")
+    end
+
+    it "answers 403 to a role without generate_ai for a block brief and queues nothing" do
+      allow(Organizations::PermissionMatrix).to receive(:allowed?).and_call_original
+      allow(Organizations::PermissionMatrix).to receive(:allowed?).with("assistant", :generate_ai).and_return(false)
+      sign_in_coach(assistant)
+
+      expect { post base, params: { brief: session_brief } }.not_to change(AiGeneration, :count)
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "generates as the owner in staff support mode: the admin on the generation, no author on the block, no notice" do
+      link = active_client(name: "Laura Gómez")
+      admin = create(:admin)
+      sign_in admin, scope: :admin
+      post "/admin/organizations/#{organization.id}/support"
+
+      post base, params: { brief: session_brief.merge(client_id: link.id) }
+      expect(response).to have_http_status(:see_other)
+      perform_enqueued_jobs(only: AiGenerationJob)
+
+      generation = AiGeneration.last
+      expect(generation).to have_attributes(organization: organization, user: nil, admin: admin, status: "succeeded")
+      expect(generation.brief).to include("client_id" => link.id)
+      expect(generation.block).to have_attributes(created_by_id: nil, status: "draft", source: "ai")
+      expect(Notice.count).to eq(0)
+    end
+
+    it "takes a client in the actor's reach only: own (coach), assigned (assistant), any (owner)" do
+      own = active_client(name: "Propio")
+      foreign = active_client(name: "De otro", coach_user: create(:membership, organization: organization).user)
+      create(:coach_client_assistant, coach_client: own, assistant: assistant)
+
+      { coach => { own => 303, foreign => 422 }, assistant => { own => 303, foreign => 422 },
+        owner => { own => 303, foreign => 303 } }.each do |user, outcomes|
+        sign_in_coach(user)
+        outcomes.each do |link, status|
+          post base, params: { brief: session_brief.merge(client_id: link.id) }
+          expect(response.status).to eq(status), "#{user.memberships.first.role} → #{link.client.name}"
+        end
+      end
+      expect(AiGeneration.pluck(:user_id)).to contain_exactly(coach.id, assistant.id, owner.id, owner.id)
+    end
+
+    it "answers 404 for another organization's block generation" do
+      generation = create(:ai_generation, organization: other_organization, kind: "training_session", count: 1,
+                                          status: "succeeded", block: create(:block, organization: other_organization))
+      sign_in_coach(owner)
+
+      get "#{base}/#{generation.id}"
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe "staff AI review" do
     before { sign_in create(:admin), scope: :admin }
 

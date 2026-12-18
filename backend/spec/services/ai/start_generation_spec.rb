@@ -104,6 +104,28 @@ RSpec.describe Ai::StartGeneration do
         expect(generation.brief.to_s).not_to include(athlete.email)
       end
 
+      # Test-engineer audit (NUTRI-056): privacy is checked on what is actually
+      # sent to the model (system, prompt and context), not only on the brief.
+      it "sends the model the client's facts but never their name or email" do
+        athlete.update!(name: "Laura Gómez Privada")
+        link.update!(email: athlete.email)
+        create(:exercise, name: "Plancha", sport: "trail", muscle_group: "core")
+        generation = described_class.call(organization: organization, user: coach,
+                                          brief_params: program.merge(client_id: link.id)).generation
+        client = Ai::FakeClient.new
+        allow(client).to receive(:generate).and_call_original
+
+        Ai::RunGeneration.call(generation, client: client)
+
+        expect(client).to have_received(:generate) do |request|
+          sent = [ request.system, request.prompt, request.context.to_json ].join("\n")
+          expect(request.prompt).to include("Injured areas: rodilla", "Excluded allergens: marisco", "Level: beginner")
+          expect(sent).not_to include(athlete.email)
+          expect(sent).not_to include("Laura")
+          expect(sent).not_to include("Gómez")
+        end
+      end
+
       it "refuses a client out of the actor's reach" do
         other_coach = create(:membership, organization: organization, role: "coach").user
         result = described_class.call(organization: organization, user: other_coach,

@@ -364,6 +364,29 @@ RSpec.describe Ai::RunGeneration do
       expect(Block.count).to eq(0)
     end
 
+    # Test-engineer audit (NUTRI-056): the notice counts the drafts to review,
+    # the block plus the new library items it needed.
+    it "counts the block and its new library drafts in the notice" do
+      Exercise.where(id: exercises.map(&:id)).delete_all
+      gen = week_generation
+      described_class.call(gen, client: Ai::FakeClient.new)
+
+      expect(gen.reload.status).to eq("succeeded")
+      expect(gen.item_ids).to be_present
+      expect(gen.items).to all(have_attributes(status: "draft", created_by_id: coach.id))
+      expect(coach.notices.sole.payload).to include("block_id" => gen.block_id, "count" => gen.item_ids.size + 1)
+    end
+
+    it "sends no notice and leaves the block without author in staff support mode" do
+      gen = week_generation
+      gen.update!(user: nil, admin: create(:admin))
+      described_class.call(gen, client: Ai::FakeClient.new)
+
+      expect(gen.reload.status).to eq("succeeded")
+      expect(gen.block.created_by_id).to be_nil
+      expect(Notice.count).to eq(0)
+    end
+
     it "loses the block link, not the generation, when the block is deleted" do
       gen = week_generation
       described_class.call(gen, client: Ai::FakeClient.new)

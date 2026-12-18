@@ -87,6 +87,34 @@ RSpec.describe Ai::SaveBlockPlan do
       expect(Block.count).to eq(0)
       expect(Rails.logger).to have_received(:info).with(/Ai::SaveBlockPlan/)
     end
+
+    # Test-engineer audit (NUTRI-056): the new library drafts are saved first,
+    # so the rollback must take them too.
+    it "rolls back the new library drafts too when a later block can't be saved" do
+      outcome = Ai::Validators::Exercise.new(sport: "trail", allowed_metrics: %w[sets reps])
+                                        .call("name" => "Zancada", "type" => "strength", "level" => "beginner",
+                                              "sport" => "trail", "muscle_group" => "core", "metrics" => %w[sets])
+      foreign = create(:exercise, :private_item, sport: "trail")
+      sessions["s2"][:rows] = [ exercise_row("new-1", new: true), exercise_row(foreign.id) ]
+
+      expect do
+        save(generation("training_week", sport: "trail", days_per_week: 2), root: "w1", new_items: { "new-1" => outcome },
+                                                                             sessions: sessions, weeks: weeks.slice("w1"))
+      end.to raise_error(Ai::InvalidOutputError).and(not_change(Exercise, :count))
+      expect(Exercise.where(name: "Zancada")).to be_empty
+      expect(Block.count).to eq(0)
+    end
+
+    it "leaves created_by empty in staff support mode (no requesting user)" do
+      admin = create(:admin)
+      gen = create(:ai_generation, organization: organization, user: nil, admin: admin, kind: "training_session",
+                                   count: 1, model: "claude-sonnet-5-5",
+                                   brief: Ai::Brief.new(kind: "training_session", sport: "trail").to_h)
+      result = save(gen, root: "s1", sessions: sessions.slice("s1"))
+
+      expect(result.block).to have_attributes(created_by_id: nil, source: "ai", status: "draft",
+                                              organization_id: organization.id)
+    end
   end
 
   describe "nutrition" do

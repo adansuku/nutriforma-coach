@@ -239,6 +239,22 @@ RSpec.describe Ai::Validators::BlockPlan do
       expect_invalid(program_plan(sessions: [ session(nil, [ row(ex("row")) ]) ]))
       expect_invalid(program_plan(sessions: Array.new(13) { |index| session("s#{index}", [ row(ex("row")) ]) }))
       expect_invalid(program_plan(weeks: Array.new(7) { |index| week("w#{index}", [ [ 0, "s1" ] ]) }))
+      # Test-engineer audit (NUTRI-056): more than 7 days.
+      days = Array.new(8) { |index| { "ref" => "d#{index}", "name" => "Día #{index}", "meals" => [ meal(rc("oats")) ] } }
+      expect_invalid(day_plan([], days: days), kind: "nutrition_day")
+    end
+
+    # Test-engineer audit (NUTRI-056): the one-day-per-slot rule is for
+    # nutrition weeks only; a training week may hold two sessions on a day.
+    it "accepts two sessions on one day of a training week" do
+      result = validate(program_plan(weeks: [ week("w1", [ [ 0, "s1" ], [ 0, "s2" ] ]) ], program: %w[w1] * 4))
+
+      expect(result.weeks["w1"][:slots].map { |slot| slot[:day_offset] }).to eq([ 0, 0 ])
+    end
+
+    it "fails on a nutrition week slot pointing at an unknown day, and on an empty nutrition week" do
+      expect_invalid(day_plan([ meal(rc("oats")) ], weeks: [ week("w1", [ [ 0, "d9" ] ]) ]), kind: "nutrition_week")
+      expect_invalid(day_plan([ meal(rc("oats")) ], weeks: []), kind: "nutrition_week")
     end
 
     it "fails on an invalid or red-line name or description" do
