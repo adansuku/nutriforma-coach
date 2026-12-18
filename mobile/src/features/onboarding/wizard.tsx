@@ -24,6 +24,7 @@ import { useColors } from '@/hooks/use-colors';
 import {
   EMPTY_DRAFT,
   FOOD_AVERSIONS_MAX,
+  SECONDARY_GOAL_MAX,
   isNumericKey,
   isValidNumber,
   parseNumber,
@@ -116,6 +117,7 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, head
     data.diet_prefs = d.diet_prefs;
     data.allergies = d.allergies;
     if (d.food_aversions.trim()) data.food_aversions = d.food_aversions.trim();
+    if (d.secondary_goal.trim()) data.secondary_goal = d.secondary_goal.trim();
     onSubmit(data);
   };
 
@@ -172,6 +174,18 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, head
             placeholder={current.placeholder}
             autoCapitalize={current.numeric ? 'none' : 'sentences'}
             error={isNumericKey(current.key) ? rangeError(current.key, d[current.key]) : null}
+          />
+        )}
+
+        {current.key === 'goal' && (
+          <Field
+            label={t('onboarding.secondaryGoalLabel')}
+            value={d.secondary_goal}
+            onChangeText={set('secondary_goal')}
+            placeholder={t('onboarding.secondaryGoalPlaceholder')}
+            multiline
+            maxLength={SECONDARY_GOAL_MAX}
+            autoCapitalize="sentences"
           />
         )}
 

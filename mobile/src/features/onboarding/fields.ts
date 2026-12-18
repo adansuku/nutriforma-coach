@@ -11,6 +11,7 @@ export type Draft = {
   goal: string | null; sport: string | null; level: string | null;
   days_per_week: string; session_minutes: string; equipment: string | null;
   body_fat_pct: string; diet_prefs: string[]; allergies: string[]; food_aversions: string;
+  secondary_goal: string;
 };
 
 export type DraftKey = keyof Draft;
@@ -19,10 +20,11 @@ export type SingleKey = Exclude<DraftKey, MultiKey>;
 export type NumericKey = 'age' | 'weight' | 'height' | 'days_per_week' | 'session_minutes' | 'body_fat_pct';
 
 export const FOOD_AVERSIONS_MAX = 1000;
+export const SECONDARY_GOAL_MAX = 1000;
 
 export const EMPTY_DRAFT: Draft = {
   age: '', sex: null, weight: '', height: '', goal: null, sport: null, level: null,
-  days_per_week: '', session_minutes: '', equipment: null, body_fat_pct: '', diet_prefs: [], allergies: [], food_aversions: '',
+  days_per_week: '', session_minutes: '', equipment: null, body_fat_pct: '', diet_prefs: [], allergies: [], food_aversions: '', secondary_goal: '',
 };
 
 type Range = { min: number; max: number; integer?: boolean; optional?: boolean; message: Key };
@@ -84,6 +86,7 @@ export function draftFromProfile(profile: Profile): Draft {
     diet_prefs: knownValues(profile.diet_prefs, DIET_PREFS),
     allergies: knownValues(profile.allergies, ALLERGIES),
     food_aversions: profile.food_aversions ?? '',
+    secondary_goal: profile.secondary_goal ?? '',
   };
 }
 
@@ -92,7 +95,7 @@ export function sameValue(key: DraftKey, a: Draft, b: Draft): boolean {
   if (key === 'diet_prefs' || key === 'allergies') {
     return a[key].length === b[key].length && a[key].every((value) => b[key].includes(value));
   }
-  if (key === 'food_aversions') return a[key].trim() === b[key].trim();
+  if (key === 'food_aversions' || key === 'secondary_goal') return a[key].trim() === b[key].trim();
   if (!isNumericKey(key) || a[key] === '' || b[key] === '') return a[key] === b[key];
 
   return parseNumber(a[key]) === parseNumber(b[key]);
@@ -102,7 +105,7 @@ export function sameValue(key: DraftKey, a: Draft, b: Draft): boolean {
 export function changedPayload(draft: Draft, keys: DraftKey[]): ProfileUpdate {
   return Object.fromEntries(
     keys.map((key) => {
-      if (key === 'food_aversions') return [key, draft[key].trim() === '' ? null : draft[key].trim()];
+      if (key === 'food_aversions' || key === 'secondary_goal') return [key, draft[key].trim() === '' ? null : draft[key].trim()];
       if (!isNumericKey(key)) return [key, draft[key]];
 
       return [key, draft[key] === '' ? null : parseNumber(draft[key])];

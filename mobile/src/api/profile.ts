@@ -25,6 +25,8 @@ export type Profile = {
   allergies: string[];
   // Free text (max 1000 chars) of foods the athlete dislikes (NUTRI-041); null when empty.
   food_aversions?: string | null;
+  // Free text (max 1000 chars) of a secondary goal (NUTRI-042); null when empty.
+  secondary_goal?: string | null;
   // Optional so payloads from before NUTRI-023 still parse.
   meal_times?: MealTimes;
 };
@@ -48,6 +50,8 @@ export type ProfileInput = {
   allergies?: string[];
   // Omitted when empty on create; an update sends null to clear it.
   food_aversions?: string | null;
+  // Omitted when empty on create; an update sends null to clear it.
+  secondary_goal?: string | null;
 };
 
 // Partial update (PUT). `null` clears the optional body fat.

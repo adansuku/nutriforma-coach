@@ -312,6 +312,36 @@ describe('OnboardingWizard', () => {
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ food_aversions: 'No me gusta la coliflor' }));
   });
 
+  it('sends the typed secondary goal from the goal step, trimmed, and omits it when blank', async () => {
+    const onSubmit = jest.fn();
+    render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} />);
+    answer('Hombre');
+    fireEvent.changeText(screen.getByLabelText('Edad'), '30');
+    next();
+    fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '75');
+    next();
+    fireEvent.changeText(screen.getByLabelText('Altura (cm)'), '175');
+    next();
+
+    const input = screen.getByLabelText('Objetivo secundario (opcional)');
+    expect(input.props.maxLength).toBe(1000);
+    fireEvent.changeText(input, '  Correr un 10K ');
+    fireEvent.press(screen.getByText('Perder grasa'));
+    next();
+    await answerSport('Trail');
+    answer('Principiante');
+    fireEvent.changeText(screen.getByLabelText('Días por semana'), '4');
+    next();
+    fireEvent.changeText(screen.getByLabelText('Minutos por sesión'), '45');
+    next();
+    answer('Casa');
+    next();
+    next();
+    fireEvent.press(screen.getByText('Crear mi plan'));
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ secondary_goal: 'Correr un 10K' }));
+  });
+
   it('omits the food aversions when left blank', async () => {
     const onSubmit = jest.fn();
     render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} />);

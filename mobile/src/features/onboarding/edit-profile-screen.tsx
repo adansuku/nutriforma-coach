@@ -21,6 +21,7 @@ import {
   draftFromProfile,
   EMPTY_DRAFT,
   FOOD_AVERSIONS_MAX,
+  SECONDARY_GOAL_MAX,
   isNumericKey,
   isValidNumber,
   rangeError,
@@ -36,7 +37,7 @@ type SectionId = 'data' | 'goal' | 'training' | 'diet';
 
 const SECTIONS: Record<SectionId, { title: Key; keys: DraftKey[] }> = {
   data: { title: 'profile.sectionData', keys: ['sex', 'age', 'weight', 'height', 'body_fat_pct'] },
-  goal: { title: 'profile.sectionGoal', keys: ['goal'] },
+  goal: { title: 'profile.sectionGoal', keys: ['goal', 'secondary_goal'] },
   training: { title: 'profile.sectionTraining', keys: ['sport', 'level', 'days_per_week', 'session_minutes', 'equipment'] },
   diet: { title: 'profile.sectionDiet', keys: ['diet_prefs', 'allergies', 'food_aversions'] },
 };
@@ -163,8 +164,8 @@ export default function EditProfileScreen() {
     const changed = changedKeys(id);
     const invalid = changed.some((key) => isNumericKey(key) && !isValidNumber(key, draft[key]));
     const own = feedback?.section === id ? feedback : null;
-    // Aversions alone never regenerate the week: the generator ignores them.
-    const regenerates = changed.some((key) => key !== 'food_aversions');
+    // Aversions and the secondary goal alone never regenerate the week: the generators ignore them.
+    const regenerates = changed.some((key) => key !== 'food_aversions' && key !== 'secondary_goal');
     const notice: Key | null = isCoachManaged(user)
       ? 'profile.editCoachNotice'
       : regenerates ? 'profile.editPlanNotice' : null;
@@ -247,7 +248,19 @@ export default function EditProfileScreen() {
 
         {section(
           'goal',
-          <OptionGroup label={t('onboarding.goalTitle')} options={GOAL} value={draft.goal} onChange={(v) => change('goal', v)} onSurface />,
+          <>
+            <OptionGroup label={t('onboarding.goalTitle')} options={GOAL} value={draft.goal} onChange={(v) => change('goal', v)} onSurface />
+            <Field
+              label={t('onboarding.secondaryGoalLabel')}
+              value={draft.secondary_goal}
+              onChangeText={(v) => change('secondary_goal', v)}
+              placeholder={t('onboarding.secondaryGoalPlaceholder')}
+              multiline
+              maxLength={SECONDARY_GOAL_MAX}
+              autoCapitalize="sentences"
+              onSurface
+            />
+          </>,
         )}
 
         {section(
