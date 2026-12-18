@@ -131,6 +131,30 @@ solo se aceptan valores cerrados.
 
 ---
 
+### 2.6 Variedad semanal y huecos de comida (NUTRI-027) — PROVISIONAL
+
+- **Hueco de comida:** una receta encaja en un hueco (`breakfast`/`lunch`/`dinner`/`snack`)
+  si lleva ese tag o no lleva ninguno (sin tag encaja en cualquiera). El catálogo
+  base etiqueta todas sus recetas. Si la dieta o las alergias no dejan ninguna para
+  el hueco, se usa cualquier receta apta antes que dejarlo vacío.
+- **Variedad:** para cada hueco se elige la receta con kcal más cercanas al objetivo
+  del hueco, **penalizando 80 kcal por cada vez que ya se sirvió esa semana**. Así
+  una receta ligeramente peor ajustada pero no usada gana a repetir la más cercana.
+  A cambio, la media diaria queda algo más lejos del objetivo; la ración es siempre 1,
+  así que los objetivos altos (> ~2.100 kcal) no se alcanzan solo con elegir receta.
+- **Mínimos del catálogo base** (los comprueba `spec/lib/tasks/catalog_variety_spec.rb`):
+  8 recetas de desayuno, 12 de comida, 12 de cena y 8 de merienda, y al menos 2 por
+  hueco para cualquier combinación de dietas; en una semana generada ninguna
+  receta aparece más de 2 veces y hay al menos 16 distintas de 28.
+- **Fuerza:** cada grupo muscular tiene 2 variantes por nivel y material; el
+  generador las rota entre las sesiones de la semana (sesiones consecutivas no
+  repiten ejercicios). También rota los grupos: caben 5 ejercicios por sesión y hay
+  6 grupos, así que cada sesión descansa uno distinto. Todo ejercicio
+  tiene al menos una alternativa del mismo tipo y grupo muscular.
+
+Los valores (80 kcal, mínimos, máximo de repeticiones) son defaults propuestos,
+pendientes de validar por el socio experto.
+
 ## 3. Lógica de ajuste del check-in semanal
 
 **Principio (imitando a MacroFactor):** actuar sobre la **tendencia de peso**, no sobre una pesada aislada. `ritmo = (peso_actual − peso_hace_2_semanas) / 2` en %/semana. Ajustes pequeños y con confirmación de 2 semanas.

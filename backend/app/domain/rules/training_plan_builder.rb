@@ -14,6 +14,8 @@ module Rules
   TrainingPlanDraft = Data.define(:sessions)
 
   class TrainingPlanBuilder
+    MAX_STRENGTH_EXERCISES = 5
+
     # `volume_delta_pct` scales strength sets within the level's template
     # range (e.g. -0.25 moves toward the template's minimum, for a deload
     # week from a weekly check-in adjustment — see NUTRI-021).
@@ -32,12 +34,13 @@ module Rules
     private
 
     def build_sessions
+      @strength_sessions = 0
       session_types.each_with_index.map do |type, index|
         PlannedSession.new(
           day: index + 1,
           type:,
           duration_minutes: @athlete.session_minutes,
-          exercises: type == "strength" ? strength_block : []
+          exercises: type == "strength" ? strength_block(next_strength_index) : []
         )
       end
     end
@@ -60,14 +63,18 @@ module Rules
       %w[trail road].include?(@athlete.sport)
     end
 
+    def next_strength_index
+      @strength_sessions.tap { @strength_sessions += 1 }
+    end
+
     # A strength session: pick published strength exercises for the athlete's
     # level/equipment, prescribe sets/rpe from the level template.
-    def strength_block
+    def strength_block(session_index)
       tmpl = @cfg["strength_by_level"][@athlete.level] || @cfg["strength_by_level"]["beginner"]
       sets = scaled_sets(tmpl["sets"])
       rpe = tmpl["rpe"].last
 
-      candidate_exercises.each_with_index.map do |ex, i|
+      candidate_exercises(session_index).each_with_index.map do |ex, i|
         PlannedExercise.new(exercise_id: ex.id, sets:, reps: "8-10", rpe:,
                             rest_seconds: 90, position: i + 1)
       end
@@ -82,8 +89,20 @@ module Rules
       scaled.clamp(min, max)
     end
 
-    def candidate_exercises
-      @exercises.select { |e| e.type == "strength" && suitable?(e) }.first(5)
+    # NUTRI-027: interleaves the muscle groups (one variant of each, then the
+    # next variants) and rotates the variants of every group per strength
+    # session, so the week's sessions don't repeat each other while each one
+    # still covers as many groups as possible. The groups rotate too: there are
+    # more groups than exercises per session, so a fixed order would leave the
+    # last one untrained all week.
+    def candidate_exercises(session_index)
+      groups = @exercises.select { |e| e.type == "strength" && suitable?(e) }
+                         .sort_by { |e| [ e.muscle_group.to_s, e.id.to_s ] }
+                         .group_by(&:muscle_group).values
+                         .map { |variants| variants.rotate(session_index) }
+                         .rotate(session_index)
+      depth = groups.map(&:size).max.to_i
+      (0...depth).flat_map { |k| groups.filter_map { |variants| variants[k] } }.first(MAX_STRENGTH_EXERCISES)
     end
 
     def suitable?(exercise)

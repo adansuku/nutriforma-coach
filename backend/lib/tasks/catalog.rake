@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
+require Rails.root.join("lib/catalog/recipe_data")
+require Rails.root.join("lib/catalog/exercise_data")
+
 # Idempotent catalog seed: foods, exercises, recipes. See NUTRI-007.
+# NUTRI-027 widened it (meal slots, variants, instructions): data in lib/catalog/.
 # Curated by hand (macros per 100g from common nutrition references), not an
 # automated USDA import — kept dependency-free for dev/CI. `source: "own"`
 # reflects that manual curation, not an external data source.
@@ -144,13 +148,14 @@ namespace :catalog do
       [ "Pan de centeno", 219, 8.5, 45.8, 1.1, 5.8 ],
       [ "Boniato (cocido)", 90, 2.0, 20.7, 0.1, 3.3 ]
     ].freeze
+    foods += Catalog::RecipeData::FOODS
 
     foods.each do |name, kcal, protein, carbs, fat, fiber|
       food = Food.global.find_or_initialize_by(name: name)
       food.assign_attributes(
         kcal_100g: kcal, protein_100g: protein, carbs_100g: carbs,
         fat_100g: fat, fiber_100g: fiber, source: "own", status: "published",
-        allergens: ALLERGENS_BY_FOOD.fetch(name, [])
+        allergens: ALLERGENS_BY_FOOD.merge(Catalog::RecipeData::FOOD_ALLERGENS).fetch(name, [])
       )
       food.save!
       # NUTRI-045: private library recipes may use this global food.
@@ -201,6 +206,17 @@ namespace :catalog do
           base_name = strength_by_combo[equipment][mg]
           {
             name: "#{base_name} #{level_suffix[level]}",
+            type: "strength", muscle_group: mg, equipment: equipment, level: level, sport: "strength"
+          }
+        end
+      end
+    end
+
+    strength_variants = levels.flat_map do |level|
+      equipments.flat_map do |equipment|
+        muscle_groups.map do |mg|
+          {
+            name: "#{Catalog::ExerciseData::STRENGTH_VARIANTS[equipment][mg]} #{level_suffix[level]}",
             type: "strength", muscle_group: mg, equipment: equipment, level: level, sport: "strength"
           }
         end
@@ -263,9 +279,13 @@ namespace :catalog do
         sport: "swimming", metrics: %w[distance_m pace rpe] }
     ]
 
-    (strength_exercises + cardio_mobility_exercises + sport_exercises).each do |attrs|
+    all = strength_exercises + strength_variants + cardio_mobility_exercises + sport_exercises +
+          Catalog::ExerciseData::EXTRA
+    all.each do |attrs|
       exercise = Exercise.global.find_or_initialize_by(name: attrs[:name])
       exercise.assign_attributes(attrs.merge(status: "published"))
+      # Steps are only filled in when empty: a coach's edit in the admin wins.
+      exercise.instructions = Catalog::ExerciseData.steps_for(attrs[:name]) if exercise.instructions.blank?
       CatalogImagePool.assign(exercise, CatalogImagePool.for_exercise(attrs))
       exercise.save!
     end
@@ -339,12 +359,32 @@ namespace :catalog do
        [ [ "Plátano", 120 ], [ "Leche semidesnatada", 200 ], [ "Avena (copos)", 30 ] ] ]
     ].freeze
 
+    # NUTRI-027: the original recipes keep their hand-entered macros and gain
+    # their meal-slot tags; the new ones get macros computed from ingredients.
+    recipes = recipes.map do |name, kcal, protein, carbs, fat, fiber_g, tags, ingredients|
+      [ name, kcal, protein, carbs, fat, fiber_g, tags | Catalog::RecipeData::SLOTS.fetch(name), ingredients ]
+    end
+    foods_by_name = Food.global.index_by(&:name)
+    recipes += Catalog::RecipeData::NEW.map do |name, tags, ingredients|
+      macros = Nutrition::RecipeMacros.new(
+        base_servings: 1,
+        ingredients: ingredients.map do |food_name, grams|
+          food = foods_by_name.fetch(food_name)
+          { kcal_100g: food.kcal_100g, protein_100g: food.protein_100g, carbs_100g: food.carbs_100g,
+            fat_100g: food.fat_100g, fiber_100g: food.fiber_100g, quantity_g: grams }
+        end
+      ).call
+      [ name, macros.kcal, macros.protein, macros.carbs, macros.fat, macros.fiber_g, tags, ingredients ]
+    end
+
     recipes.each do |name, kcal, protein, carbs, fat, fiber_g, tags, ingredients|
       recipe = Recipe.global.find_or_initialize_by(name: name)
       recipe.assign_attributes(
         base_servings: 1, kcal: kcal, protein: protein, carbs: carbs, fat: fat,
         fiber_g: fiber_g, tags: tags, status: "published"
       )
+      # Steps are only filled in when empty: a coach's edit in the admin wins.
+      recipe.instructions = Catalog::RecipeData::STEPS.fetch(name) if recipe.instructions.blank?
       CatalogImagePool.assign(recipe, CatalogImagePool.for_recipe(tags))
       recipe.save!
 

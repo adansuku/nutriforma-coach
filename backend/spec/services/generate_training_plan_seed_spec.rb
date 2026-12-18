@@ -41,10 +41,10 @@ RSpec.describe GenerateTrainingPlan do
   describe "per-sport sample exercises" do
     new_sports = %w[boxing padel hyrox crossfit cycling swimming]
 
-    it "seeds 3 published exercises per new sport, with metrics of that sport" do
+    it "seeds at least 3 published exercises per new sport, with metrics of that sport" do
       new_sports.each do |sport|
         exercises = Exercise.published.where(sport: sport)
-        expect(exercises.count).to eq(3), sport
+        expect(exercises.count).to be >= 3, sport
         allowed = Sport.find_by!(key: sport).metrics
         exercises.each do |exercise|
           expect(exercise.metrics).to be_present

@@ -719,9 +719,12 @@ Nutriforma». Texts in `config/locales/support.*.yml`. See
   running `db:seed` gets a catalog the plan generators can use. Lookups are
   scoped to `global` (NUTRI-045), so a private item with the same name is
   never overwritten. 10 sports,
-  ~55 foods, ~64 exercises (36 strength, 6 per level×equipment combo, plus
-  NUTRI-049's 18 samples: 3 each for boxing, padel, hyrox, crossfit,
-  cycling, swimming, with `metrics`), ~28 recipes (kcal 90-610). Recipes and
+  ~66 foods, ~115 exercises (72 strength: 2 variants per
+  level×equipment×muscle group; at least 3 samples each for boxing, padel,
+  hyrox, crossfit, cycling, swimming, with `metrics`), ~59 recipes (kcal
+  90-644), all tagged with their meal slots. NUTRI-027's additions and all the
+  `instructions` live in `lib/catalog/{recipe,exercise}_data.rb`;
+  instructions are only filled when blank, so admin edits survive. Recipes and
   exercises get a photo from the verified Unsplash pool (`CatalogImagePool`,
   9 photos, 16:9 1600×900): mapping is deterministic by recipe tags /
   exercise type + equipment (`mobility` and `technique` share the
