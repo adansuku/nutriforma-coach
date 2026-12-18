@@ -78,7 +78,7 @@ async function settle(page, screen) {
     await page.waitForTimeout(300);
   }
   if (screen.waitFor) {
-    await page.getByText(screen.waitFor, { exact: false }).first().waitFor({ state: 'visible', timeout: TIMEOUT });
+    await page.getByText(screen.waitFor, { exact: false }).filter({ visible: true }).first().waitFor({ state: 'visible', timeout: TIMEOUT });
   }
   await page.evaluate(() => document.fonts.ready);
   // Let layout and images finish after the last request.

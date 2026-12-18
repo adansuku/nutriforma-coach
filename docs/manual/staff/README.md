@@ -5,7 +5,7 @@ catálogo (recetas, alimentos y ejercicios), atender a los usuarios y revisar el
 contenido generado con IA. Se abre en el navegador, en la dirección `/admin`.
 
 El menú de la izquierda está siempre visible: buscador, **Inicio**, **Recetas**,
-**Alimentos**, **Ejercicios**, **Usuarios**, **Organizaciones**, **Revisar IA** y, abajo del todo,
+**Alimentos**, **Ejercicios**, **Usuarios**, **Organizaciones**, **Revisar IA** (la pantalla se titula «Contenido IA») y, abajo del todo,
 **Cerrar sesión**.
 
 ## Capítulos

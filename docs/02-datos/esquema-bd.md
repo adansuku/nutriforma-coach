@@ -221,7 +221,7 @@ fase son valores provisionales pendientes de validar por el experto.
 | intensity_note | string | parámetro de intensidad (texto libre por ahora) |
 | carb_band | string | banda de carbohidratos objetivo de la fase |
 
-> **Trazabilidad IA (catálogos):** `EXERCISE`, `RECIPE` y `FOOD` incluyen `status` (draft / published) y `ai_origin` (bool + metadatos). El generador del usuario **solo lee contenido global `published`** (NUTRI-045: nunca la biblioteca privada de una organización). El contenido creado o enriquecido por IA (MVP 3) entra como `draft` con `ai_origin = true` y requiere aprobación humana desde el admin para pasar a `published`. Ver `04-stack/` §IA generativa de catálogo.
+> **Trazabilidad IA (catálogos):** `EXERCISE`, `RECIPE` y `FOOD` incluyen `status` (draft / published) y `ai_origin` (jsonb; null si es manual). Desde NUTRI-055, `ai_origin = { generation_id, model, prompt_version, generated_at }` y apunta a `AI_GENERATION`. El generador del usuario **solo lee contenido global `published`** (NUTRI-045: nunca la biblioteca privada de una organización). El contenido creado o enriquecido por IA (MVP 3) entra como `draft` con `ai_origin` informado y requiere aprobación humana (el entrenador en su biblioteca, el staff en `/admin/ai_review`) para pasar a `published`. Ver `04-stack/` §IA generativa de catálogo.
 
 > **Biblioteca privada (NUTRI-045):** la biblioteca de cada organización vive en las **mismas tablas** `EXERCISE`, `RECIPE` y `FOOD`, con tres columnas comunes:
 >
@@ -271,7 +271,7 @@ Catálogo (biblioteca) de ejercicios. Se rellena una vez; el generador tira de a
 | video_url | string | demostración |
 | image_url | string | imagen del ejercicio (generada por IA con plantilla de marca; ver §Imágenes) |
 | status | string | draft / published (el generador solo usa `published`) |
-| ai_origin | jsonb | null si es manual; si lo generó/enriqueció IA: modelo, fecha, prompt_ref |
+| ai_origin | jsonb | null si es manual; si lo generó IA: `{ generation_id, model, prompt_version, generated_at }` |
 
 ### RECIPE
 Catálogo de recetas. **Se compone de `FOOD`s** (ver decisión 1). El generador del MVP 1 trabaja a nivel receta usando los macros cacheados; el dato granular queda para MVP 3-4.

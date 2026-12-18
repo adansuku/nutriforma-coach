@@ -133,6 +133,15 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      CSRF) y envía el formulario de la revisión, una sola vez. Los ids de las
      revisiones (`{pendingReviewId}`, `{decidedReviewId}`) salen de la bandeja.
 
+   - Generaciones con IA (NUTRI-055): `entrenador-ia` y `staff-revision-ia` solo
+     enseñan tarjetas y borradores si hay generaciones terminadas, y el seed no
+     las crea (no hay API `/v1`). Antes de capturarlas, créalas con
+     `Ai::StartGeneration` y `AiGenerationJob.perform_now(id)` desde
+     `bin/dev exec -T web bin/rails runner` (sin `ANTHROPIC_API_KEY` responde el
+     `Ai::FakeClient`) y, al terminar, bórralas junto con sus `ai_usages` y los
+     borradores. Esas dos capturas se hacen aparte, con `--only`, y sus
+     borradores no deben estar al capturar las demás (la biblioteca los listaría).
+
    Guarda en `.state.json` los ids que usan las rutas dinámicas.
 5. `capture.mjs` entra con cada cuenta (por la pantalla de login real) y
    captura cada pantalla en escritorio (1440×900) y móvil (390×844, DPR 2), con

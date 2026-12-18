@@ -823,6 +823,27 @@ thread renders unstyled in dev.
   `entrenador-mensajes*`, `cliente-mensajes`. The screenshot seed creates the
   conversation for Nuria Gil (follow-ups capped at 8 messages).
 
+## AI generation of library items (NUTRI-055)
+
+Models `AiGeneration` (kind exercise|recipe, status queued|running|succeeded|
+partial|failed, `item_ids`, `rejected`, `error_code`; `organization_id` null =
+staff/global) and `AiUsage` (tokens + estimated cost; base of the quota);
+`organizations.ai_monthly_token_limit`. Services in `app/services/ai/`:
+`Brief` (validated request), `StartGeneration` (quota check + enqueue),
+`AiGenerationJob` -> `RunGeneration` (client call, `Validators`, `SaveItems` /
+`SaveDraft`, `RecordUsage`, `generation_done` notice), `Client` /
+`AnthropicClient` / `FakeClient`, `CandidateFoods`, `Prompts`, `Quota`,
+`Config` (`config/ai.yml`, `AI_MODEL`, `AI_MONTHLY_TOKEN_LIMIT`); pure
+`Ai::RedLines` in `app/domain/ai/`. `AiGenerationPolicy` (`generate_ai` cell).
+No `/v1` endpoints. Panel: `/admin/panel/ai` and «Generar con IA» in both
+library tabs; staff: `/admin/ai_review` (global generation, Publicar /
+Descartar). Gotcha: without a Sidekiq worker in dev a generation stays
+`queued`; run `AiGenerationJob.perform_now(id)` from `bin/rails runner`.
+Decision: `context/decisions/ai-generation-adapter-and-validation.md`.
+- Manual: `entrenador/ia.md`, `staff/revision-ia.md`; screens `entrenador-ia*`,
+  `entrenador-biblioteca-ia`, `staff-revision-ia*`. The screenshot run needs
+  demo generations created by hand (see `tools/screenshots/README.md`).
+
 ## Last update: 2026-12-18 — NUTRI-060 (coach-client messages)
 
 ## Session feedback and substitution lock (NUTRI-054)
