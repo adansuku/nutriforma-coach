@@ -37,6 +37,7 @@ bin/dev exec web bin/rails demo:clear   # borra solo la organización y los usua
 
 - demo:seed es idempotente: puedes lanzarlo otra vez y deja la demo como nueva, sin duplicar nada. demo:clear solo toca los datos de demo, nunca el resto de la BD.
 - Si un cliente que no es de demo se unió a la organización y tiene su biblioteca en el plan, las dos tareas paran con un error que dice su email y no borran nada.
+- NUTRI-030: demo:seed también crea athlete@demo.nutriforma.dev (Álex Moreno), un deportista sin entrenador ni organización con 8 semanas de uso (plan del motor, entrenos y comidas marcados, 7 check-ins con ajuste, 8 pesajes, objetivo con fecha, racha y una sustitución) para enseñar la app móvil. demo:clear también lo borra.
 - La invitación pendiente es para invited.client@demo.nutriforma.dev: puedes registrarte con ese email para enseñar el alta; demo:seed y demo:clear también borran esa cuenta.
 - Contraseña de todas las cuentas: demopass123. Emails (todos @demo.nutriforma.dev):
 

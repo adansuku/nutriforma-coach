@@ -11,6 +11,9 @@ es:
       owner: "Elena Marín"
       coach: "Pablo Ibáñez"
       assistant: "Marta Soler"
+    athlete:
+      name: "Álex Moreno"
+      event_type: "10k"
     clients:
       trail:
         name: "Laura Vidal"

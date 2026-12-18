@@ -3,19 +3,22 @@
 # Demo data for showing the product (NUTRI-065). Development, staging and test
 # only: see Demo::SeedCoachOrganization.
 namespace :demo do
-  desc "Build the demo coach organization (idempotent; never runs in production)"
+  desc "Build the demo coach organization and the standalone demo athlete (idempotent; never runs in production)"
   task seed: :environment do
     result = Demo::SeedCoachOrganization.call
+    Demo::SeedAthlete.call
     puts "demo:seed - #{result.organization.name} (#{result.clients.size} clients)"
     puts "Password for every demo account: #{Demo::Accounts::PASSWORD}"
     Demo::Accounts.seeded_emails.each { |email| puts "  #{email}" }
+    puts "Standalone athlete (no coach): #{Demo::Accounts.athlete_email}"
   end
 
-  desc "Remove only the demo organization and demo users (never runs in production)"
+  desc "Remove only the demo organization, demo users and the demo athlete (never runs in production)"
   task clear: :environment do
     Demo::Guard.call!
 
     Demo::ClearCoachOrganization.new.call
+    Demo::SeedAthlete.clear
     puts "demo:clear - demo organization and users removed"
   end
 end
