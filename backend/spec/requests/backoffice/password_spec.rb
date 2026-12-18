@@ -34,11 +34,11 @@ RSpec.describe "Admin password recovery", type: :request do
     before { ActionMailer::Base.deliveries.clear }
 
     it "sends the reset e-mail in Spanish and redirects with a Spanish notice" do
-      post "/admin/password", params: { admin: { email: admin.email } }
+      perform_enqueued_jobs { post "/admin/password", params: { admin: { email: admin.email } } }
 
       expect(response).to redirect_to("/admin/sign_in")
       follow_redirect!
-      expect(response.body).to include(I18n.t("devise.passwords.send_instructions"))
+      expect(response.body).to include(I18n.t("password_reset.panel_requested"))
 
       mail = ActionMailer::Base.deliveries.last
       expect(mail.to).to eq([ admin.email ])
@@ -52,13 +52,14 @@ RSpec.describe "Admin password recovery", type: :request do
       expect(body).not_to include("Hello", "Someone has requested", "Change my password")
     end
 
-    it "re-renders in Spanish for an unknown e-mail" do
-      post "/admin/password", params: { admin: { email: "nobody@test.com" } }
+    # NUTRI-103: it used to say «Email no encontrado», which revealed the accounts.
+    it "answers an unknown e-mail the same way and sends nothing" do
+      perform_enqueued_jobs { post "/admin/password", params: { admin: { email: "nobody@test.com" } } }
 
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include(I18n.t("devise.shared.error_messages.title", count: 1))
-      expect(response.body).to include("Email no encontrado")
-      expect(response.body).not_to include("prohibited this")
+      expect(response).to redirect_to("/admin/sign_in")
+      follow_redirect!
+      expect(response.body).to include(I18n.t("password_reset.panel_requested"))
+      expect(response.body).not_to include("Email no encontrado")
       expect(ActionMailer::Base.deliveries).to be_empty
     end
   end

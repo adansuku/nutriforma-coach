@@ -19,12 +19,16 @@ Rails.application.routes.draw do
 
   # Custom admin panel, under /admin. One login for staff (Admin) and
   # organization members (coach panel, NUTRI-073): see Admins::SessionsController.
-  devise_for :admins, path: "admin", skip: [ :registrations ], controllers: { sessions: "admins/sessions" }
+  devise_for :admins, path: "admin", skip: [ :registrations ],
+    controllers: { sessions: "admins/sessions", passwords: "admins/passwords" }
   # Public web onboarding of professionals (NUTRI-100): coach sign-up and
   # acceptance of a member invitation. Cookie session (scope :coach), no JWT.
   scope "admin", module: "admins" do
     get "sign_up", to: "coach_sign_ups#new", as: :coach_sign_up
     post "sign_up", to: "coach_sign_ups#create"
+    # New password of an organization member, from the emailed link (NUTRI-103)
+    get "reset_password", to: "member_passwords#edit", as: :member_reset_password
+    put "reset_password", to: "member_passwords#update"
     scope "invitations/:token", controller: "member_invitations" do
       get "/", action: :show, as: :member_invitation
       post "register", action: :register, as: :register_member_invitation
@@ -122,6 +126,7 @@ Rails.application.routes.draw do
     # «Calendario» in the nav: pick a client to open their calendar
     get "calendar", to: "calendars#index", as: :calendar
     get "settings", to: "settings#show", as: :settings
+    patch "settings", to: "settings#update" # rename the organization (NUTRI-103)
     # The organization's image styles (NUTRI-057, owner only) and their
     # previews on a library item; each preview card polls `previews#show`.
     resources :image_styles, path: "settings/image_styles", only: %i[index new create edit update destroy] do
@@ -138,6 +143,11 @@ Rails.application.routes.draw do
       post :read_all, on: :collection
     end
     resource :notification_preferences, only: %i[show update]
+    # «Mi cuenta»: the member's own data, password and export (NUTRI-103)
+    resource :account, only: %i[show update] do
+      resource :password, only: :update, controller: "account_passwords"
+      get :export
+    end
     # Switch the active organization (users with several memberships)
     resource :organization, only: :update
     # Staff leaves support mode (NUTRI-075)

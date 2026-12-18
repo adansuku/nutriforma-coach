@@ -2,7 +2,7 @@
 <% field = "w-full px-4 py-3 rounded-xl text-[15px] outline-none transition focus:ring-2 focus:ring-[var(--color-green)] aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-[var(--color-draft-text)]"
    input_style = "background: var(--color-surface); color: var(--color-ink)"
    label = "text-[13px] font-semibold"
-   order = %i[name email password organization_name]
+   order = %i[name email password organization_name consent]
    link_class = "font-semibold rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-green)]" %>
 
 <h1 class="text-[28px] leading-tight font-extrabold tracking-tight"><%= t("backoffice.auth.sign_up.title") %></h1>
@@ -38,6 +38,8 @@
           class: field, style: input_style,
           **auth_field_state(@form, :organization_name, order: order) %>
   </div>
+
+  <%= render "admins/shared/consent", f: f, form: @form, order: order %>
 
   <%= f.submit t("backoffice.auth.sign_up.submit"), class: "btn-primary w-full justify-center mt-1" %>
 <% end %>

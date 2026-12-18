@@ -1,2 +1,5 @@
-<%= button_to t("backoffice.auth.invitation.accept"), accept_member_invitation_path(@invitation.token),
-      class: "btn-primary w-full justify-center", form: { class: "mt-6" } %>
+<%= form_with model: @form, scope: :invitation, url: accept_member_invitation_path(@invitation.token),
+      method: :post, class: "mt-6 flex flex-col gap-4" do |f| %>
+  <%= render "admins/shared/consent", f: f, form: @form, order: %i[consent] if @visit.asks_for_consent? %>
+  <%= f.submit t("backoffice.auth.invitation.accept"), class: "btn-primary w-full justify-center" %>
+<% end %>

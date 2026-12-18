@@ -7,10 +7,14 @@
 # different email, when the user is already a member, or when the user is
 # an active client of that organization (NUTRI-044: a client can't also be
 # a member of their coach's organization, mirroring AcceptClientInvitation).
+#
+# `consented_at` (NUTRI-103): when the user accepted the privacy policy along
+# with the invitation. Saved only if the account had no date; never overwritten.
 class AcceptInvitation
-  def initialize(user:, invitation:)
+  def initialize(user:, invitation:, consented_at: nil)
     @user = user
     @invitation = invitation
+    @consented_at = consented_at
   end
 
   # Returns the new Membership.
@@ -24,12 +28,18 @@ class AcceptInvitation
 
       membership = organization.memberships.create!(user: @user, role: @invitation.role)
       @invitation.update!(accepted_at: Time.current, accepted_by: @user)
-      @user.update!(role: "coach") unless @user.coach?
+      update_user!
       membership
     end
   end
 
   private
+
+  def update_user!
+    @user.role = "coach"
+    @user.consented_at ||= @consented_at
+    @user.save! if @user.changed?
+  end
 
   def organization
     @invitation.organization

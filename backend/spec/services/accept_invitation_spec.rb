@@ -25,6 +25,41 @@ RSpec.describe AcceptInvitation do
     expect { accept }.to change(Membership, :count).by(1)
   end
 
+  describe "the consent given with the acceptance (NUTRI-103)" do
+    let(:now) { Time.zone.local(2026, 12, 18, 10) }
+
+    def accept_with_consent
+      described_class.new(user: user, invitation: invitation, consented_at: now).call
+    end
+
+    it "is saved on an account without one, also when it is already a coach" do
+      user.update!(role: "coach")
+
+      accept_with_consent
+
+      expect(user.reload.consented_at).to eq(now)
+    end
+
+    it "never overwrites the one the account has" do
+      user.update!(consented_at: 1.year.ago)
+
+      expect { accept_with_consent }.not_to(change { user.reload.consented_at })
+    end
+
+    it "is not saved when the invitation is refused" do
+      invitation.revoke!
+
+      expect { accept_with_consent }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(user.reload.consented_at).to be_nil
+    end
+
+    it "stays empty for the callers that don't ask for it" do
+      accept
+
+      expect(user.reload.consented_at).to be_nil
+    end
+  end
+
   {
     expired: /caducado/, revoked: /revocada/, accepted: /ya se ha usado/
   }.each do |trait, message|

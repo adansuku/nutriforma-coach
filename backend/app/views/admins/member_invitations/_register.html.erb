@@ -1,7 +1,7 @@
 <% field = "w-full px-4 py-3 rounded-xl text-[15px] outline-none transition focus:ring-2 focus:ring-[var(--color-green)] aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-[var(--color-draft-text)]"
    input_style = "background: var(--color-surface); color: var(--color-ink)"
    label = "text-[13px] font-semibold"
-   order = %i[name password] %>
+   order = %i[name password consent] %>
 
 <p class="mt-6 text-[15px] font-semibold"><%= t("backoffice.auth.invitation.register_hint") %></p>
 <%= form_with model: @form, scope: :invitation, url: register_member_invitation_path(@invitation.token),
@@ -22,6 +22,8 @@
           **auth_field_state(@form, :password, order: order, hint_id: "password-hint") %>
     <p id="password-hint" class="text-[13px]" style="color: var(--color-ink-muted)"><%= t("backoffice.auth.fields.password_hint", count: Devise.password_length.min) %></p>
   </div>
+
+  <%= render "admins/shared/consent", f: f, form: @form, order: order %>
 
   <%= f.submit t("backoffice.auth.invitation.register_submit"), class: "btn-primary w-full justify-center mt-1" %>
 <% end %>

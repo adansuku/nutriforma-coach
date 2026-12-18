@@ -31,7 +31,7 @@ module Admins
     end
 
     def sign_up_params
-      params.expect(sign_up: %i[name email password organization_name])
+      params.expect(sign_up: %i[name email password organization_name consent])
     end
   end
 end
