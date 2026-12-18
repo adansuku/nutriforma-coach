@@ -8,16 +8,17 @@ module Demo
   class Timeline
     WEEKS = 6
 
-    attr_reader :today, :now
+    attr_reader :today, :now, :weeks
 
-    def initialize(clock)
+    def initialize(clock, weeks: WEEKS, now: Time.current)
       @clock = clock
-      @now = Time.current
-      @today = Time.zone.today
+      @weeks = weeks
+      @now = now
+      @today = now.to_date
     end
 
     def week_start(number)
-      @today.beginning_of_week + ((number - WEEKS) * 7)
+      @today.beginning_of_week + ((number - @weeks) * 7)
     end
 
     def at(date_or_time, hour = nil)

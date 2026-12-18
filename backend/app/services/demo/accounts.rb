@@ -49,6 +49,17 @@ module Demo
 
     PENDING_INVITATION = "invited.client"
 
+    # The standalone athlete (NUTRI-030): no organization, no coach; the app
+    # as an individual user sees it after eight weeks of use.
+    ATHLETE = "athlete"
+    ATHLETE_WEEKS = 8
+    ATHLETE_PROFILE = { age: 36, sex: "male", weight: 79.6, height: 178.0, body_fat_pct: 20.0, goal: "lose_fat",
+                        level: "intermediate", days_per_week: 4, session_minutes: 60, equipment: "gym",
+                        sport: "road", diet_prefs: [], allergies: [] }.freeze
+    # Weekly weigh-ins, oldest first: a believable slow loss.
+    ATHLETE_WEIGHTS = [ 79.6, 79.3, 79.1, 78.6, 78.5, 78.0, 77.8, 77.4 ].freeze
+    ATHLETE_GOAL_IN_WEEKS = 8
+
     module_function
 
     def email(local_part)
@@ -65,6 +76,10 @@ module Demo
 
     def pending_invitation_email
       email(PENDING_INVITATION)
+    end
+
+    def athlete_email
+      email(ATHLETE)
     end
 
     def team_emails
