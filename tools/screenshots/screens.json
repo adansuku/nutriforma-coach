@@ -23,6 +23,7 @@
   { "name": "cliente-horario-comidas", "app": "client", "path": "/meal-times", "waitFor": "Guardar horario", "description": "Horario de comidas: las cuatro horas del día" },
   { "name": "cliente-editar-perfil", "app": "client", "path": "/edit-profile", "waitFor": "Datos personales", "height": 2100, "description": "Editar el perfil: una pantalla con sus cuatro secciones" },
   { "name": "cliente-lesiones", "app": "client", "path": "/injuries", "description": "Lesiones activas" },
+  { "name": "cliente-objetivo", "app": "client", "path": "/goal", "waitFor": "¿Qué prueba quieres preparar?", "description": "Objetivo con fecha: primer paso, elegir la prueba" },
   { "name": "cliente-entrenador-codigo", "app": "client", "path": "/coach", "waitFor": "Invitaciones para ti", "description": "Tu entrenador sin entrenador: código de invitación e invitaciones pendientes a tu email" },
   { "name": "cliente-invitacion", "app": "client", "path": "/join/{clientInvitationCode}", "account": "anonymous", "waitFor": "Crear cuenta y unirme", "description": "Enlace de invitación de un entrenador abierto sin sesión" },
   { "name": "cliente-entrenador", "app": "client", "path": "/coach", "account": "coached", "waitFor": "Desvincularme", "description": "Tu entrenador con un entrenador vinculado" },

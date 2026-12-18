@@ -108,6 +108,36 @@ Al registrar una lesión, tu plan de entreno evita los ejercicios que cargan esa
 La lesión aparece en la lista y se aplica la próxima vez que se genere tu plan.
 Cuando ya estés bien, pulsa **Eliminar** junto a ella.
 
+## Objetivo con fecha
+
+Si te preparas para una prueba (5 km, 10 km, media maratón o maratón), apúntala con su
+fecha. En **Progreso** verás las semanas que quedan y la fase en la que estás: base,
+construcción, pico o descarga.
+
+### Crear el objetivo
+
+1. En **Perfil**, pulsa **Objetivo con fecha** (o **Crear objetivo** en **Progreso**).
+2. Elige la prueba y pulsa **Siguiente**.
+3. Escribe el día de la prueba como día/mes/año, por ejemplo `15/06/2027`. Tiene que
+   ser posterior a hoy.
+4. Elige el nivel desde el que partes.
+5. Revisa el resumen y pulsa **Guardar objetivo**.
+
+![Objetivo con fecha](../img/cliente-objetivo-mobile.png)
+
+### Aviso de plazos
+
+Si falta poco tiempo para preparar la prueba, tras guardar verás **Ojo con los plazos**
+con el motivo. El objetivo se guarda igualmente. Si prefieres más margen, pulsa
+**Cambiar la fecha**.
+
+### Cambiar o eliminar el objetivo
+
+1. Entra de nuevo en **Objetivo con fecha**. Verás tus datos en el resumen.
+2. Para cambiarlos, vuelve atrás con **Atrás**, corrige y pulsa **Guardar objetivo**.
+3. Para quitarlo, pulsa **Eliminar objetivo** y confirma con **Sí, eliminar**. Dejarás
+   de ver la cuenta atrás y la fase actual.
+
 ## Preferencias de avisos
 
 En **Perfil**, pulsa **Preferencias de avisos** para elegir qué avisos recibes en la
@@ -134,3 +164,5 @@ En **Perfil**, pulsa **Cerrar sesión**.
 ![Horario de comidas en el ordenador](../img/cliente-horario-comidas-desktop.png)
 
 ![Lesiones en el ordenador](../img/cliente-lesiones-desktop.png)
+
+![Objetivo con fecha en el ordenador](../img/cliente-objetivo-desktop.png)
