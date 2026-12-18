@@ -118,7 +118,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-058 | Generar imágenes de recetas y ejercicios con el estilo elegido | backend (+ backoffice) + mobile | 🟠 alta | 📋 pendiente |
 | NUTRI-059 | Notificaciones del entrenador, email y preferencias | backend (+ backoffice) + mobile | 🟠 media-alta | 📋 pendiente |
 | NUTRI-060 | Mensajes entrenador ↔ cliente | backend (+ backoffice) + mobile | 🟠 media | 📋 pendiente |
-| NUTRI-061 | Revisión de check-ins y ajustes por el entrenador | backend (+ backoffice) + mobile | 🟠 alta | 📋 pendiente |
+| NUTRI-061 | Revisión de check-ins y ajustes por el entrenador | backend (+ backoffice) + mobile | 🟠 alta | ✅ hecho (PR #64) · [done/](done/NUTRI-061-revision-checkins-entrenador.md) |
 | NUTRI-062 | Planes para entrenadores (límites por número de clientes) | backend | 🟡 baja | ⏸ aparcado (cuenta de Stripe) |
 | NUTRI-063 | Manual de usuario con capturas automáticas | docs+tooling | 🔴 alta | ✅ hecho (PR #30) · [done/](done/NUTRI-063-manual-usuario-capturas.md) |
 | NUTRI-064 | Preparar el despliegue (Kamal, workflow, web estática) sin credenciales | infra | 🟠 media | 📋 pendiente |
@@ -155,7 +155,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > `docs/11-plataforma-entrenador/vision.md`). La factoría (`bin/factory`,
 > orden real en `factory/queue.txt`) ejecuta: ~~022~~ → ~~063 (manual)~~ → ~~023~~ → ~~024~~ → ~~067~~ →
 > cimientos del entrenador (~~049~~, ~~043~~, ~~044~~, ~~045~~) → planificador (~~046~~, ~~047~~, ~~048~~) →
-> panel web en `/admin` (~~069 login~~, ~~071 textos del admin~~, ~~073 panel del entrenador~~, ~~074 borrar el panel de la app~~, ~~051 editor de entreno~~, ~~052 editor de dieta~~, ~~075 modo soporte del staff~~, ~~053 calendario~~) → cliente (~~054~~, 061 **← siguiente**) → comunicación (029, 059, 060) → IA
+> panel web en `/admin` (~~069 login~~, ~~071 textos del admin~~, ~~073 panel del entrenador~~, ~~074 borrar el panel de la app~~, ~~051 editor de entreno~~, ~~052 editor de dieta~~, ~~075 modo soporte del staff~~, ~~053 calendario~~) → cliente (~~054~~, ~~061~~) → comunicación (029, 059 **← siguiente**, 060) → IA
 > (055–058) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
 > despliegue preparado (064) → legal y cuenta (035, 034, 033) → 041, 042, 039, 040.
 > ~~**NUTRI-068**~~ (CI del backend en verde, PR #29) iba delante de todo: desbloquea
