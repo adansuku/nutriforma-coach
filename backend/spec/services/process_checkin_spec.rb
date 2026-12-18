@@ -41,7 +41,13 @@ RSpec.describe ProcessCheckin do
 
   describe "weekly loop (NUTRI-021)" do
     it "enqueues RegenerateWeeklyPlansJob for the user after a successful check-in" do
-      expect { submit(1) }.to have_enqueued_job(RegenerateWeeklyPlansJob).with(user.id)
+      checkin = nil
+      expect { checkin, = submit(1) }
+        .to have_enqueued_job(RegenerateWeeklyPlansJob).with { |id, checkin_id:| expect([ id, checkin_id ]).to eq([ user.id, checkin.id ]) }
+    end
+
+    it "answers without generating any plan (NUTRI-039)" do
+      expect { submit(1) }.not_to change { [ user.training_plans.count, user.nutrition_plans.count ] }
     end
 
     it "does not enqueue the job if the check-in fails to save" do

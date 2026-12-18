@@ -48,7 +48,8 @@ RSpec.describe ProcessCheckin, "with a coach" do
     create(:injury, profile: create(:profile, user: user), area: "rodilla")
 
     review = nil
-    expect { review = submit(user, 1).last }.to have_enqueued_job(RegenerateWeeklyPlansJob).with(user.id)
+    expect { review = submit(user, 1).last }
+      .to have_enqueued_job(RegenerateWeeklyPlansJob).with(user.id, checkin_id: kind_of(String))
 
     expect(review).to be_nil
     expect(Adjustment.count).to eq(1)

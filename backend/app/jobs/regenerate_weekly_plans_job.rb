@@ -18,8 +18,10 @@
 #   only affects the training plan (muscle-group exclusion); a profile
 #   change can affect both.
 #
-# NUTRI-061: a coach's decision on a check-in passes `checkin_id:`, so a late
-# decision targets that check-in's week + 1, not the latest one's. A coached
+# `checkin_id:` is the check-in that triggered it (ProcessCheckin since
+# NUTRI-039, a coach's decision since NUTRI-061), so a late run targets that
+# check-in's week + 1, not the latest one's; without it (the client was
+# unlinked with a review pending) the latest check-in counts. A coached
 # client's check-in enqueues nothing until the coach decides.
 #
 # NUTRI-049: a coached client whose sport the engine can't plan (boxing,
@@ -42,8 +44,11 @@
 # week itself is derived from stable data (the triggering checkin's `week`,
 # or the current plan week), never from a value this job's own prior
 # run could have changed. Retrying this job for the same event always
-# targets the same week and overwrites it with the same inputs.
+# targets the same week and overwrites it with the same inputs. A failure is
+# retried a few times and then reported (BoundedRetries, NUTRI-039).
 class RegenerateWeeklyPlansJob < ApplicationJob
+  include BoundedRetries
+
   queue_as :default
 
   def perform(user_id, reason: "checkin", checkin_id: nil)

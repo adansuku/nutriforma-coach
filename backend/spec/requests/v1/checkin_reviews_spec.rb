@@ -83,6 +83,6 @@ RSpec.describe "V1::Checkins with a coach", type: :request do
 
     expect(response.parsed_body.keys).to contain_exactly("checkin", "adjustment", "review")
     expect(response.parsed_body["review"]).to be_nil
-    expect(RegenerateWeeklyPlansJob).to have_been_enqueued.with(user.id)
+    expect(RegenerateWeeklyPlansJob).to have_been_enqueued.with(user.id, checkin_id: user.checkins.sole.id)
   end
 end

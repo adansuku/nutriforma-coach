@@ -33,8 +33,9 @@ class ProcessCheckin
     # Enqueued after the transaction commits (NUTRI-021): a job that reads
     # this checkin/adjustment must never see them mid-transaction, and a
     # rollback must never leave an orphaned job referencing a checkin that
-    # was never actually persisted.
-    RegenerateWeeklyPlansJob.perform_later(@user.id) unless review
+    # was never actually persisted. With the check-in's id, so a late retry
+    # still plans the week after this one and not after a newer check-in.
+    RegenerateWeeklyPlansJob.perform_later(@user.id, checkin_id: checkin.id) unless review
 
     [ checkin, adjustment, review ]
   end
