@@ -20,6 +20,7 @@ class User < ApplicationRecord
   has_many :session_feedbacks, dependent: :delete_all
   has_many :notices, dependent: :delete_all
   has_many :notification_preferences, dependent: :delete_all
+  has_many :notification_deliveries, dependent: :delete_all
   # Library favorites (NUTRI-045), per user. Library items and blocks
   # (NUTRI-046) the user created keep existing with `created_by_id` nulled
   # by the FK.

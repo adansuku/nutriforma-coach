@@ -10,7 +10,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 2. **Catálogos** — `SPORT`, `EXERCISE`, `RECIPE`, `FOOD`, `RECIPE_FOOD`
 3. **Entrenamiento** — `TRAINING_PLAN`, `SESSION`, `SESSION_EXERCISE`, `GOAL`, `PHASE`
 4. **Nutrición** — `NUTRITION_PLAN`, `MEAL`
-5. **Seguimiento** — `CHECKIN`, `ADJUSTMENT`, `MEASUREMENT`, `SUBSTITUTION`, `COMPLETION`, `NOTICE`, `NOTIFICATION_PREFERENCE`
+5. **Seguimiento** — `CHECKIN`, `ADJUSTMENT`, `MEASUREMENT`, `SUBSTITUTION`, `COMPLETION`, `NOTICE`, `NOTIFICATION_PREFERENCE`, `NOTIFICATION_DELIVERY`
 6. **Administración** — `ADMIN` (superadmin/staff interno; ver §Administración), `SUPPORT_EVENT` (auditoría del modo soporte, NUTRI-075)
 7. **Plataforma del entrenador** (MVP 4, NUTRI-043/044/045/046/047) — `ORGANIZATION`, `MEMBERSHIP`, `INVITATION`, `COACH_CLIENT`, `COACH_CLIENT_ASSISTANT`, `LIBRARY_FAVORITE` (la biblioteca privada vive en las tablas de catálogo, ver §Biblioteca privada), `BLOCK`, `BLOCK_EXERCISE`, `BLOCK_RECIPE`, `BLOCK_SLOT` (bloques reutilizables)
 
@@ -40,6 +40,18 @@ Preferencia de avisos de un usuario por tipo y canal (NUTRI-059, tabla `notifica
 | created_at / updated_at | timestamptz | |
 
 Índice único `[user_id, kind, channel]`.
+
+### NOTIFICATION_DELIVERY
+Claves de deduplicación de avisos enviados por email o push **sin** aviso en la app (NUTRI-059, tabla `notification_deliveries`). Con el canal `in_app` activo, la fila de `NOTICE` ya recuerda la `dedupe_key`; si el usuario lo apaga no hay `NOTICE`, y esta tabla evita que `Notify` repita el email (p. ej. el de cliente inactivo cada día). Solo la escribe `Notify`.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| user_id | uuid | FK → USER, not null, `on_delete: cascade` |
+| dedupe_key | varchar | not null |
+| created_at | timestamptz | |
+
+Índice único `[user_id, dedupe_key]`.
 
 ### SESSION_FEEDBACK
 Valoración del deportista sobre una sesión de su plan (NUTRI-054, tabla `session_feedbacks`). «Hecha» no vive aquí: es la `COMPLETION` de la sesión. Una sesión está **omitida** cuando `skipped` es true y no está completada. Como en `COMPLETION`, `session_id` **no tiene FK**, para que la fila sobreviva a la regeneración del plan.
@@ -78,6 +90,7 @@ Reglas: completar la sesión por cualquier vía pone `skipped` a false; quitarle
 - `COMPLETION` N—1 `USER` (evento de "marcar como hecho" un ejercicio, una sesión o una comida; sin FK a la fila del plan)
 - `NOTICE` N—1 `USER` (NUTRI-029; avisos en la app, se borran con el usuario)
 - `NOTIFICATION_PREFERENCE` N—1 `USER` (NUTRI-059; se borran con el usuario)
+- `NOTIFICATION_DELIVERY` N—1 `USER` (NUTRI-059; se borran con el usuario)
 - `SESSION_FEEDBACK` N—1 `USER` (NUTRI-054; una por sesión, sin FK a la fila del plan)
 - `ORGANIZATION` N—N `USER` (a través de `MEMBERSHIP`, con rol `owner` / `coach` / `assistant`; una membresía por usuario y organización)
 - `ORGANIZATION` 1—N `INVITATION`

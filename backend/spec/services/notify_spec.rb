@@ -63,6 +63,40 @@ RSpec.describe Notify do
     expect(user.notices.count).to eq(1)
   end
 
+  it "does not repeat the email with the same dedupe key when in-app is off" do
+    pref("checkin_received", "in_app", false)
+
+    expect { notify(dedupe_key: "daily") }.to have_enqueued_job(NoticeMailer::DeliveryJob).once
+    expect { notify(dedupe_key: "daily") }.not_to have_enqueued_job(NoticeMailer::DeliveryJob)
+    expect(user.notices).to be_empty
+    expect(NotificationDelivery.where(user: user).pluck(:dedupe_key)).to eq([ "daily" ])
+  end
+
+  it "does not email again when in-app is switched off after the notice went out" do
+    notify(dedupe_key: "once")
+    pref("checkin_received", "in_app", false)
+
+    expect { notify(dedupe_key: "once") }.not_to have_enqueued_job(NoticeMailer::DeliveryJob)
+  end
+
+  it "does not email again when in-app is switched on after an email-only delivery" do
+    preference = pref("checkin_received", "in_app", false)
+    notify(dedupe_key: "once")
+    preference.update!(enabled: true)
+
+    expect { notify(dedupe_key: "once") }.not_to have_enqueued_job(NoticeMailer::DeliveryJob)
+    expect(user.notices.count).to eq(1)
+  end
+
+  it "records no delivery when neither email nor push is on" do
+    pref("checkin_received", "in_app", false)
+    pref("checkin_received", "email", false)
+
+    notify(dedupe_key: "quiet")
+
+    expect(NotificationDelivery.count).to eq(0)
+  end
+
   it "calls the push hook only when push is on" do
     allow(Notify::PushChannel).to receive(:deliver)
 
