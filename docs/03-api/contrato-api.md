@@ -200,7 +200,7 @@ le gustan al deportista, máx. 1000 caracteres (más → `422`). Se recorta y un
 valor en blanco se guarda como `null`. Se devuelve en el perfil y lo ve el
 entrenador en la ficha del cliente; de momento no filtra el generador.
 `secondary_goal` (NUTRI-042, opcional): texto libre con un objetivo secundario
-independiente de `goal`, máx. 1000 caracteres (más → `422`). Se recorta y un valor
+independiente de `goal`, máx. 120 caracteres (más → `422`). Se recorta y un valor
 en blanco se guarda como `null`. Se devuelve en el perfil y lo ve el entrenador en
 la ficha del cliente; no filtra el generador.
 `diet_prefs` y `allergies` son **arrays de valores cerrados** (NUTRI-022):

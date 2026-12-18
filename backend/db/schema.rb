@@ -92,8 +92,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_230000) do
     t.index ["organization_id", "created_at"], name: "index_ai_generations_on_organization_id_and_created_at"
     t.index ["user_id"], name: "index_ai_generations_on_user_id"
     t.check_constraint "count >= 1 AND count <= 10", name: "ai_generations_count_check"
-    t.check_constraint "kind::text = ANY (ARRAY['exercise'::character varying::text, 'recipe'::character varying::text, 'training_session'::character varying::text, 'training_week'::character varying::text, 'training_program'::character varying::text, 'nutrition_day'::character varying::text, 'nutrition_week'::character varying::text])", name: "ai_generations_kind_check"
-    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying::text, 'running'::character varying::text, 'succeeded'::character varying::text, 'partial'::character varying::text, 'failed'::character varying::text])", name: "ai_generations_status_check"
+    t.check_constraint "kind::text = ANY (ARRAY['exercise'::character varying, 'recipe'::character varying, 'training_session'::character varying, 'training_week'::character varying, 'training_program'::character varying, 'nutrition_day'::character varying, 'nutrition_week'::character varying]::text[])", name: "ai_generations_kind_check"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'succeeded'::character varying, 'partial'::character varying, 'failed'::character varying]::text[])", name: "ai_generations_status_check"
   end
 
   create_table "ai_usages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -216,7 +216,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_230000) do
     t.index ["checkin_id"], name: "index_checkin_reviews_on_checkin_id", unique: true
     t.index ["coach_client_id", "status"], name: "index_checkin_reviews_on_coach_client_id_and_status"
     t.index ["decided_by_id"], name: "index_checkin_reviews_on_decided_by_id"
-    t.check_constraint "status::text = ANY (ARRAY['proposed'::character varying::text, 'applied'::character varying::text, 'modified'::character varying::text, 'discarded'::character varying::text, 'superseded'::character varying::text])", name: "checkin_reviews_status_values"
+    t.check_constraint "status::text = ANY (ARRAY['proposed'::character varying, 'applied'::character varying, 'modified'::character varying, 'discarded'::character varying, 'superseded'::character varying]::text[])", name: "checkin_reviews_status_values"
   end
 
   create_table "checkins", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -399,10 +399,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_230000) do
     t.index ["sample_type", "sample_id", "review_status"], name: "index_image_generations_on_sample_and_review"
     t.index ["sample_type", "sample_id"], name: "index_image_generations_on_sample_type_and_sample_id"
     t.index ["user_id"], name: "index_image_generations_on_user_id"
-    t.check_constraint "purpose::text = ANY (ARRAY['preview'::character varying::text, 'item'::character varying::text])", name: "image_generations_purpose_check"
-    t.check_constraint "review_status IS NULL OR (review_status::text = ANY (ARRAY['pending'::character varying::text, 'approved'::character varying::text, 'discarded'::character varying::text]))", name: "image_generations_review_status_check"
-    t.check_constraint "sample_type::text = ANY (ARRAY['Recipe'::character varying::text, 'Exercise'::character varying::text])", name: "image_generations_sample_type_check"
-    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying::text, 'running'::character varying::text, 'succeeded'::character varying::text, 'failed'::character varying::text])", name: "image_generations_status_check"
+    t.check_constraint "purpose::text = ANY (ARRAY['preview'::character varying, 'item'::character varying]::text[])", name: "image_generations_purpose_check"
+    t.check_constraint "review_status IS NULL OR (review_status::text = ANY (ARRAY['pending'::character varying, 'approved'::character varying, 'discarded'::character varying]::text[]))", name: "image_generations_review_status_check"
+    t.check_constraint "sample_type::text = ANY (ARRAY['Recipe'::character varying, 'Exercise'::character varying]::text[])", name: "image_generations_sample_type_check"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'succeeded'::character varying, 'failed'::character varying]::text[])", name: "image_generations_status_check"
   end
 
   create_table "image_styles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -424,8 +424,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_230000) do
     t.index ["item_kind"], name: "index_image_styles_one_active_global", unique: true, where: "(active AND (organization_id IS NULL))"
     t.index ["organization_id", "item_kind"], name: "index_image_styles_one_active_per_organization", unique: true, where: "(active AND (organization_id IS NOT NULL))"
     t.index ["organization_id"], name: "index_image_styles_on_organization_id"
-    t.check_constraint "aspect_ratio::text = ANY (ARRAY['16:9'::character varying::text, '4:3'::character varying::text, '1:1'::character varying::text, '3:4'::character varying::text, '9:16'::character varying::text])", name: "image_styles_aspect_ratio_check"
-    t.check_constraint "item_kind::text = ANY (ARRAY['recipe'::character varying::text, 'exercise'::character varying::text])", name: "image_styles_item_kind_check"
+    t.check_constraint "aspect_ratio::text = ANY (ARRAY['16:9'::character varying, '4:3'::character varying, '1:1'::character varying, '3:4'::character varying, '9:16'::character varying]::text[])", name: "image_styles_aspect_ratio_check"
+    t.check_constraint "item_kind::text = ANY (ARRAY['recipe'::character varying, 'exercise'::character varying]::text[])", name: "image_styles_item_kind_check"
     t.check_constraint "seed IS NULL OR seed >= 0", name: "image_styles_seed_check"
   end
 

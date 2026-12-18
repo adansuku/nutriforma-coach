@@ -35,7 +35,7 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   NUTRI-041: `food_aversions` (free text, max 1000, blank -> nil), shown to staff
   in the client ficha and in `/admin/users/:id`; it does not filter the
   generator, so editing it alone never regenerates (`UpdateProfile`).
-  NUTRI-042: `secondary_goal` (free text, max 1000, blank -> nil) next to `goal`;
+  NUTRI-042: `secondary_goal` (free text, max 120, blank -> nil) next to `goal`;
   shown in the coach ficha and `/admin/users/:id`; like `food_aversions` it never
   regenerates the plan (`UpdateProfile`).
   NUTRI-023: `meal_times` — the profile stores only overrides (jsonb), the API

@@ -38,10 +38,10 @@ RSpec.describe Profile, type: :model do
       expect(create(:profile, secondary_goal: "  \n ").reload.secondary_goal).to be_nil
     end
 
-    it "accepts 1000 characters and rejects 1001" do
-      expect(build(:profile, secondary_goal: "a" * 1000)).to be_valid
+    it "accepts 120 characters and rejects 121" do
+      expect(build(:profile, secondary_goal: "a" * 120)).to be_valid
 
-      profile = build(:profile, secondary_goal: "a" * 1001)
+      profile = build(:profile, secondary_goal: "a" * 121)
       expect(profile).not_to be_valid
       expect(profile.errors.details[:secondary_goal]).to include(a_hash_including(error: :too_long))
     end

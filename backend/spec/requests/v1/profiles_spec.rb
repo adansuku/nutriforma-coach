@@ -185,10 +185,11 @@ RSpec.describe "V1::Profiles", type: :request do
         expect(response.parsed_body["secondary_goal"]).to be_nil
       end
 
-      it "rejects more than 1000 characters with a localized 422" do
-        put "/v1/profiles", params: { profile: { secondary_goal: "a" * 1001 } }, headers: headers, as: :json
+      it "rejects more than 120 characters with a localized 422" do
+        put "/v1/profiles", params: { profile: { secondary_goal: "a" * 121 } }, headers: headers, as: :json
 
         expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["error"]).to start_with("El objetivo secundario")
         expect(user.profile.reload.secondary_goal).to be_nil
       end
     end

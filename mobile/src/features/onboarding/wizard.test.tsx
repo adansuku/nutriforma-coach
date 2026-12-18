@@ -44,8 +44,8 @@ async function answerSport(name: string) {
   next();
 }
 
-// Answers everything before the sport question (step 6).
-function reachSportStep() {
+// Answers everything before the goal question (step 5).
+function reachGoalStep() {
   answer('Hombre');
   fireEvent.changeText(screen.getByLabelText('Edad'), '30');
   next();
@@ -53,6 +53,11 @@ function reachSportStep() {
   next();
   fireEvent.changeText(screen.getByLabelText('Altura (cm)'), '175');
   next();
+}
+
+// Answers everything before the sport question (step 6).
+function reachSportStep() {
+  reachGoalStep();
   answer('Perder grasa');
 }
 
@@ -312,34 +317,25 @@ describe('OnboardingWizard', () => {
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ food_aversions: 'No me gusta la coliflor' }));
   });
 
-  it('sends the typed secondary goal from the goal step, trimmed, and omits it when blank', async () => {
+  it.each([
+    ['sends the typed secondary goal, trimmed', '  Correr un 10K ', 'Correr un 10K'],
+    ['omits the secondary goal when left blank', '   ', undefined],
+  ])('%s', async (_name, typed, sent) => {
     const onSubmit = jest.fn();
     render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} />);
-    answer('Hombre');
-    fireEvent.changeText(screen.getByLabelText('Edad'), '30');
-    next();
-    fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '75');
-    next();
-    fireEvent.changeText(screen.getByLabelText('Altura (cm)'), '175');
-    next();
+    reachGoalStep();
 
     const input = screen.getByLabelText('Objetivo secundario (opcional)');
-    expect(input.props.maxLength).toBe(1000);
-    fireEvent.changeText(input, '  Correr un 10K ');
-    fireEvent.press(screen.getByText('Perder grasa'));
-    next();
+    expect(input.props.maxLength).toBe(120);
+    fireEvent.changeText(input, typed);
+    answer('Perder grasa');
     await answerSport('Trail');
-    answer('Principiante');
-    fireEvent.changeText(screen.getByLabelText('Días por semana'), '4');
-    next();
-    fireEvent.changeText(screen.getByLabelText('Minutos por sesión'), '45');
-    next();
-    answer('Casa');
-    next();
-    next();
-    fireEvent.press(screen.getByText('Crear mi plan'));
+    await finishFromLevel();
 
-    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ secondary_goal: 'Correr un 10K' }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    const payload = onSubmit.mock.calls[0][0];
+    expect(payload.secondary_goal).toBe(sent);
+    expect('secondary_goal' in payload).toBe(sent !== undefined);
   });
 
   it('omits the food aversions when left blank', async () => {

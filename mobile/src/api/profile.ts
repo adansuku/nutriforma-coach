@@ -25,7 +25,7 @@ export type Profile = {
   allergies: string[];
   // Free text (max 1000 chars) of foods the athlete dislikes (NUTRI-041); null when empty.
   food_aversions?: string | null;
-  // Free text (max 1000 chars) of a secondary goal (NUTRI-042); null when empty.
+  // Free text (max 120 chars) of a secondary goal (NUTRI-042); null when empty.
   secondary_goal?: string | null;
   // Optional so payloads from before NUTRI-023 still parse.
   meal_times?: MealTimes;

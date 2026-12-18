@@ -84,7 +84,7 @@ es una alergia, márcala en **Alergias**.
 
 1. Baja hasta **Objetivo**, debajo de las opciones de objetivo.
 2. Escribe en **Objetivo secundario (opcional)**, con tus palabras (por ejemplo,
-   «Mejorar mi movilidad»).
+   «Mejorar mi movilidad»). Caben 120 caracteres.
 3. Pulsa **Guardar**. Para quitarlo, borra el texto y guarda.
 
 Lo lee quien revisa tu plan: tu entrenador, si tienes, y el equipo de Nutriforma.

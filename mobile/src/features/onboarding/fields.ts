@@ -20,7 +20,7 @@ export type SingleKey = Exclude<DraftKey, MultiKey>;
 export type NumericKey = 'age' | 'weight' | 'height' | 'days_per_week' | 'session_minutes' | 'body_fat_pct';
 
 export const FOOD_AVERSIONS_MAX = 1000;
-export const SECONDARY_GOAL_MAX = 1000;
+export const SECONDARY_GOAL_MAX = 120;
 
 export const EMPTY_DRAFT: Draft = {
   age: '', sex: null, weight: '', height: '', goal: null, sport: null, level: null,

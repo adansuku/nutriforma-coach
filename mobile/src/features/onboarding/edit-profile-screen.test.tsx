@@ -133,7 +133,7 @@ describe('Edit profile screen (NUTRI-106)', () => {
 
     const input = screen.getByLabelText('Objetivo secundario (opcional)');
     expect(input.props.value).toBe('Correr un 10K');
-    expect(input.props.maxLength).toBe(1000);
+    expect(input.props.maxLength).toBe(120);
     fireEvent.changeText(input, 'Mejorar movilidad');
     // It alone does not regenerate the week, so the notice would be false.
     expect(screen.queryByText(PLAN_NOTICE)).toBeNull();

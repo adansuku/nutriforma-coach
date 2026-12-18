@@ -130,7 +130,7 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   only when changed; reloads on every focus, so unsaved drafts are dropped.
   Coach-managed users get their own notice (`isCoachManaged`); changing only
   `food_aversions` (NUTRI-041) or `secondary_goal` (NUTRI-042, optional free
-  text in the goal step and goal section, max 1000, null clears it) shows no
+  text in the goal step and goal section, max 120, null clears it) shows no
   plan notice, as neither regenerates.
 - `features/goal/goal-screen.tsx` + `dates.ts` (NUTRI-028) — `/(app)/goal`:
   stepwise create/edit/delete of the soonest active date-bound goal (event,

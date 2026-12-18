@@ -19,7 +19,7 @@ class Profile < ApplicationRecord
   DIET_PREFS = %w[vegetarian vegan gluten_free lactose_free].freeze
   ALLERGIES  = %w[huevo lactosa frutos_secos marisco gluten].freeze
   FOOD_AVERSIONS_MAX_LENGTH = 1000 # provisional (NUTRI-041)
-  SECONDARY_GOAL_MAX_LENGTH = 1000 # provisional (NUTRI-042)
+  SECONDARY_GOAL_MAX_LENGTH = 120 # docs/05-reglas/validacion-experto.md §4 (NUTRI-042)
 
   validates :goal, inclusion: { in: GOALS }, allow_nil: true
   validates :level, inclusion: { in: LEVELS }, allow_nil: true
