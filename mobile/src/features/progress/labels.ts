@@ -13,3 +13,16 @@ export function goalEventLabel(eventType: string): string {
 
   return key ? t(key) : eventType;
 }
+
+const PHASES: Record<string, Key> = {
+  base: 'goal.phase.base',
+  build: 'goal.phase.build',
+  peak: 'goal.phase.peak',
+  taper: 'goal.phase.taper',
+};
+
+export function goalPhaseLabel(phase: string): string {
+  const key = PHASES[phase];
+
+  return key ? t(key) : phase;
+}

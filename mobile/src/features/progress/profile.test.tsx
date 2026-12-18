@@ -51,6 +51,13 @@ describe('Profile screen', () => {
     expect(mockPush).toHaveBeenCalledWith('/(app)/meal-times');
   });
 
+  it('opens the dated goal screen', () => {
+    render(<Profile />);
+
+    fireEvent.press(screen.getByRole('button', { name: 'Objetivo con fecha' }));
+    expect(mockPush).toHaveBeenCalledWith('/(app)/goal');
+  });
+
   it('signs out and returns to login', async () => {
     mockSignOut.mockResolvedValue(undefined);
 

@@ -65,6 +65,9 @@ module Rules
         cursor = starts_on - 1
       end
 
+      # Whole weeks counted back from target_date land a few days around
+      # today; the plan runs from today, so the athlete always has a phase.
+      phases.first[:starts_on] = Date.current
       phases
     end
 

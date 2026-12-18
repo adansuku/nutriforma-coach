@@ -126,6 +126,12 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   sections (personal data, goal, training, diet), each with Guardar/Descartar
   only when changed; reloads on every focus, so unsaved drafts are dropped.
   Coach-managed users get their own notice (`isCoachManaged`).
+- `features/goal/goal-screen.tsx` + `dates.ts` (NUTRI-028) — `/(app)/goal`:
+  stepwise create/edit/delete of the soonest active date-bound goal (event,
+  date dd/mm/yyyy, starting level). Reloads on every focus (Tabs keep it
+  mounted); an existing goal opens on the summary. Viability warning shown verbatim after save
+  (never blocks). Progress card shows `current_phase` label; Profile row
+  «Objetivo con fecha» links here.
 - `src/constants/profile-options.ts` — `Option[]` enums incl. `INJURY_AREAS`
   (10 zones, must match `Rules::InjuryZoneMap::ZONES` 1:1). `DIET_PREFS` /
   `ALLERGIES` (NUTRI-067): closed values synced by hand with

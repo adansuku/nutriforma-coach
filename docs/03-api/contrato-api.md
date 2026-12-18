@@ -183,8 +183,11 @@ DELETE /profiles/goals/{id}                                                     
 { "id", "profile_id", "event_type", "target_date", "target_metric",
   "starting_level", "priority", "status",
   "viability": { "status": "ok"|"warning", "message", "min_weeks_required",
-                  "weeks_available" } }
+                  "weeks_available" },
+  "current_phase": { "phase_type", "starts_on", "ends_on" } | null }
 ```
+`current_phase` es la fase del goal que contiene la fecha de hoy; `null` si
+hoy cae antes de la primera fase, después de la última o el goal no tiene fases.
 `viability.status: "warning"` nunca bloquea la creación/actualización del
 `Goal` — es un aviso, no un error. Reparto de semanas por fase y umbral de
 viabilidad por `event_type` son valores **provisionales pendientes de

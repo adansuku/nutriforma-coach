@@ -18,6 +18,7 @@ export const PAGE_TITLE_KEYS: Record<string, Key> = {
   profile: 'pagetitle.profile',
   'edit-profile': 'pagetitle.editProfile',
   injuries: 'pagetitle.injuries',
+  goal: 'pagetitle.goal',
   coach: 'pagetitle.coach',
   'meal-times': 'pagetitle.mealTimes',
   notices: 'pagetitle.notices',

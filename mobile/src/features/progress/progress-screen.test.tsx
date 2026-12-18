@@ -5,7 +5,9 @@ import * as goalsApi from '@/api/goals';
 import * as measurementsApi from '@/api/measurements';
 
 let mockRefocus: () => void = () => {};
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: mockPush }),
   useFocusEffect: (callback: () => void) => {
     mockRefocus = callback;
     jest.requireActual('react').useEffect(callback, [callback]);
@@ -52,6 +54,7 @@ const goal = {
     min_weeks_required: 12,
     weeks_available: 6,
   },
+  current_phase: { phase_type: 'build', starts_on: inDays(-7), ends_on: inDays(14) },
 };
 
 describe('Progress screen', () => {
@@ -193,5 +196,35 @@ describe('Progress screen', () => {
       expect(await screen.findByText('Aún no hay cumplimiento que mostrar')).toBeOnTheScreen();
       expect(screen.queryByText('Cumplimiento semanal')).toBeNull();
     });
+  });
+
+  it('shows the current phase on the goal card and opens the goal screen', async () => {
+    mockListGoals.mockResolvedValue([goal]);
+
+    render(<Progress />);
+
+    expect(await screen.findByText('Ahora: Fase de construcción')).toBeOnTheScreen();
+    // The card's own texts (date, weeks, phase, warning) must reach screen
+    // readers, so no label may replace them.
+    const card = screen.getByHintText('Ver o cambiar el objetivo');
+    expect(card.props.accessibilityLabel).toBeUndefined();
+    fireEvent.press(card);
+    expect(mockPush).toHaveBeenCalledWith('/(app)/goal');
+  });
+
+  it('hides the phase when the goal has none', async () => {
+    mockListGoals.mockResolvedValue([{ ...goal, current_phase: null }]);
+
+    render(<Progress />);
+
+    await screen.findByText('Media maratón');
+    expect(screen.queryByText(/^Ahora:/)).toBeNull();
+  });
+
+  it('offers to create a goal from the empty state', async () => {
+    render(<Progress />);
+
+    fireEvent.press(await screen.findByText('Crear objetivo'));
+    expect(mockPush).toHaveBeenCalledWith('/(app)/goal');
   });
 });

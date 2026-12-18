@@ -39,6 +39,15 @@ RSpec.describe Rules::PhaseAssigner do
       expect(phases.first[:starts_on]).to be >= Date.current
     end
 
+    it "covers from today to target_date whatever the weekday of the deadline" do
+      (1..30).each do |days|
+        phases = described_class.call(goal_double(event_type: "10k", target_date: Date.current + days))
+
+        expect(phases.first[:starts_on]).to eq(Date.current), "gap or overrun with #{days} days left"
+        expect(phases).to all(satisfy { |p| p[:starts_on] <= p[:ends_on] })
+      end
+    end
+
     it "compresses by dropping the earliest phases when the deadline is very short, never extending past today" do
       goal = goal_double(event_type: "10k", target_date: Date.current + 3.weeks)
       phases = described_class.call(goal)

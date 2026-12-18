@@ -9,8 +9,10 @@ La pestaña **Progreso** te enseña cómo evolucionas semana a semana.
 3. Verás:
    - Tu **peso** actual, cuánto ha cambiado desde la última medida y la fecha de esa
      medida.
-   - Tu objetivo con fecha y las semanas que quedan. Si aún no tienes uno, verás «Aún
-     no tienes un objetivo con fecha».
+   - Tu objetivo con fecha, las semanas que quedan y la fase en la que estás («Ahora:
+     Fase base», por ejemplo). Púlsalo para verlo o cambiarlo. Si aún no tienes uno,
+     verás «Aún no tienes un objetivo con fecha» y el botón **Crear objetivo**. Se
+     explica en [Objetivo con fecha](perfil.md#objetivo-con-fecha).
    - **Cumplimiento semanal**: una barra por cada una de las últimas 8 semanas con
      el porcentaje de días cumplidos. Si una semana no tiene días que contar (no había
      plan o acaba de empezar), aparece un guion.
