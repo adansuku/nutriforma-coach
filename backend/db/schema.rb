@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_100100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -127,6 +127,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_100100) do
     t.index ["organization_id"], name: "index_calendar_operations_on_organization_id"
     t.index ["performed_by_id"], name: "index_calendar_operations_on_performed_by_id"
     t.index ["reapplied_from_id"], name: "index_calendar_operations_on_reapplied_from_id"
+  end
+
+  create_table "checkin_reviews", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "checkin_id", null: false
+    t.uuid "coach_client_id", null: false
+    t.string "status", default: "proposed", null: false
+    t.string "rule"
+    t.integer "delta_kcal", default: 0, null: false
+    t.float "delta_volume", default: 0.0, null: false
+    t.text "notes"
+    t.text "comment"
+    t.datetime "decided_at"
+    t.uuid "decided_by_id"
+    t.uuid "calendar_operation_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["calendar_operation_id"], name: "index_checkin_reviews_on_calendar_operation_id"
+    t.index ["checkin_id"], name: "index_checkin_reviews_on_checkin_id", unique: true
+    t.index ["coach_client_id", "status"], name: "index_checkin_reviews_on_coach_client_id_and_status"
+    t.index ["decided_by_id"], name: "index_checkin_reviews_on_decided_by_id"
+    t.check_constraint "status::text = ANY (ARRAY['proposed'::character varying, 'applied'::character varying, 'modified'::character varying, 'discarded'::character varying, 'superseded'::character varying]::text[])", name: "checkin_reviews_status_values"
   end
 
   create_table "checkins", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -579,6 +600,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_100100) do
   add_foreign_key "calendar_operations", "organizations"
   add_foreign_key "calendar_operations", "users", column: "client_id"
   add_foreign_key "calendar_operations", "users", column: "performed_by_id", on_delete: :nullify
+  add_foreign_key "checkin_reviews", "calendar_operations", on_delete: :nullify
+  add_foreign_key "checkin_reviews", "checkins", on_delete: :cascade
+  add_foreign_key "checkin_reviews", "coach_clients", on_delete: :cascade
+  add_foreign_key "checkin_reviews", "users", column: "decided_by_id", on_delete: :nullify
   add_foreign_key "checkins", "users"
   add_foreign_key "coach_client_assistants", "coach_clients"
   add_foreign_key "coach_client_assistants", "users", column: "assistant_id"

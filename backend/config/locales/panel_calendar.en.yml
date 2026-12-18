@@ -282,7 +282,11 @@ en:
             move: "Move"
             reapply: "Block reapplied"
             engine_draft: "Engine draft"
+            adjustment: "Weekly adjustment"
           with_block: "%{kind} · %{block}"
+          changed:
+            one: "1 item adjusted"
+            other: "%{count} items adjusted"
           moved:
             one: "1 item moved"
             other: "%{count} items moved"

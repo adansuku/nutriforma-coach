@@ -282,7 +282,11 @@ es:
             move: "Movimiento"
             reapply: "Bloque reaplicado"
             engine_draft: "Borrador del motor"
+            adjustment: "Ajuste semanal"
           with_block: "%{kind} · %{block}"
+          changed:
+            one: "1 elemento ajustado"
+            other: "%{count} elementos ajustados"
           moved:
             one: "1 elemento movido"
             other: "%{count} elementos movidos"

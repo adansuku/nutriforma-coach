@@ -22,12 +22,18 @@ class ManageCoachClient
   end
 
   # An `invited` row is revoked (its code stops working); an `active` one
-  # ends the relationship (also used when the client unlinks).
+  # ends the relationship (also used when the client unlinks). NUTRI-061:
+  # pending check-in reviews are discarded and, being a solo athlete again,
+  # the client gets their next week generated.
   def archive!
+    released = 0
     with_lock do
       ensure_not_archived!
       @link.update!(status: "archived", archived_at: Time.current)
+      released = discard_pending_reviews
     end
+    RegenerateWeeklyPlansJob.perform_later(@link.client_id) if released.positive? && @link.client_id
+    @link
   end
 
   # Idempotent: assigning an already assigned assistant changes nothing.
@@ -45,6 +51,12 @@ class ManageCoachClient
   end
 
   private
+
+  def discard_pending_reviews
+    now = Time.current
+    CheckinReview.proposed.where(coach_client_id: @link.id)
+                 .update_all(status: "discarded", decided_at: now, updated_at: now)
+  end
 
   def with_lock
     ActiveRecord::Base.transaction do

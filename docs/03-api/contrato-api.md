@@ -581,8 +581,41 @@ Body (obligatorios): { "week", "weight", "energy", "hunger", "sleep",
 Body (opcionales):   { "digest_bloating" (0-3), "digest_transit" (1-7 Bristol),
                        "rpe", "performance", "discomfort", "extras": {...} }
 201:     { "checkin": { ...datos },
-             "adjustment": { "delta_kcal", "delta_volume", "notes", "rule" } }
+             "adjustment": { "delta_kcal", "delta_volume", "notes", "rule" } | null,
+             "review": null | { "status", "comment", "delta_kcal",
+                                "delta_volume", "notes", "decided_at" } }
 ```
+
+#### Revisión del entrenador (`review`, NUTRI-061)
+Con un entrenador activo en el momento del check-in, el ajuste **no se aplica**
+hasta que el entrenador lo decide en el panel: `adjustment` es `null`, no se crea
+`ADJUSTMENT` ni se encola la regeneración (con `engine_plans` `true` o `false`).
+Se crea revisión aunque el motor no proponga nada. `review` es `null` para un
+deportista sin entrenador y cuando el vínculo de la revisión ya no está activo.
+
+`delta_kcal` son puntos porcentuales (`-8` = −8 %) y `delta_volume` una fracción
+(`-0.3` = −30 %). La propuesta del motor **nunca** se expone al deportista.
+
+| `status` | `comment` | `delta_kcal` / `delta_volume` | `notes` | `decided_at` |
+|---|---|---|---|---|
+| `proposed` (pendiente) | `null` | `null` | `null` | `null` |
+| `superseded` (llegó otro check-in antes de decidir) | `null` | `null` | `null` | `null` |
+| `applied` | el del entrenador o `null` | valores aplicados (`0` si no había cambio) | nota del motor o `null` | ISO 8601 |
+| `modified` | ídem | valores del entrenador | `null` | ISO 8601 |
+| `discarded` | ídem | `null` | `null` | ISO 8601 |
+
+Al decidir (el deportista lo ve al volver a pedir `GET /checkins`):
+- `engine_plans: true`: `applied`/`modified` crean el `ADJUSTMENT`; las tres
+  decisiones encolan la regeneración de la semana siguiente a **ese** check-in
+  (`discarded`, con deltas a cero).
+- `engine_plans: false`: `applied`/`modified` cambian los **próximos 7 días**
+  (mañana..hoy+7) como una operación de calendario `adjustment` (§13):
+  raciones de las comidas y objetivos de sus planes, series (o
+  `duration_minutes` en sesiones sin series) de los entrenos. Lo completado no
+  cambia. `discarded` no cambia nada.
+- Al desvincularse (por el cliente o el entrenador) las revisiones pendientes
+  pasan a `discarded` y, si había alguna, se genera la semana siguiente como
+  deportista sin entrenador.
 
 ### Regeneración fuera del check-in (NUTRI-021)
 `POST /profiles/injuries`, `DELETE /profiles/injuries/:id` y
@@ -603,9 +636,9 @@ por fecha; NUTRI-048), y el motor nunca sobrescribe un plan con `origin` distint
 de `engine`: el job lo salta y `POST …/generate` con ese `week` → `409`.
 
 ### GET /checkins
-Historial de check-ins.
+Historial de check-ins. Cada elemento lleva `review` (ver arriba).
 ```
-200:     [ { ...checkin } ]
+200:     [ { ...checkin, "review": null | { ... } } ]
 ```
 
 ### GET /adjustments
@@ -1838,10 +1871,14 @@ DELETE /organizations/{organization_id}/clients/{client_id}/calendar/meals/{id} 
 { "id", "kind": "apply", "mode": "replace", "block_id", "reapplied_from_id", "performed_by_id",
   "starts_on", "ends_on", "undone_at", "created_at", "undone": false, "reapplicable": true,
   "options": { ...lo que se pidió },
-  "counts": { "sessions", "meals", "plans_created", "sessions_removed", "meals_removed", "moved" } }
+  "counts": { "sessions", "meals", "plans_created", "sessions_removed", "meals_removed", "moved", "changed" } }
 ```
 
-`kind` ∈ `apply` | `copy` | `move` | `reapply` | `engine_draft`.
+`kind` ∈ `apply` | `copy` | `move` | `reapply` | `engine_draft` | `adjustment`
+(el ajuste semanal que decide el entrenador desde el panel, NUTRI-061; no se crea
+por la API, no es reaplicable y `counts.changed` son las comidas y sesiones cuyos
+valores cambió; deshacerlo recupera los valores anteriores, salvo en lo
+completado, y la revisión sigue decidida).
 `reapplicable` es `true` en un `apply` o `reapply` no deshecho que no tenga
 ya un `reapply` no deshecho (solo el último eslabón de la cadena se reaplica;
 deshacer ese `reapply` lo vuelve a habilitar).
