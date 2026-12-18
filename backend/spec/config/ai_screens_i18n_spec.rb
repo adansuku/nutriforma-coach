@@ -24,4 +24,12 @@ RSpec.describe "AI screens i18n" do
       expect(es).to match_array(en), "#{key} differs between es and en"
     end
   end
+
+  it "has a message for every generation error code in es and en" do
+    %i[es en].each do |locale|
+      AiGeneration::ERROR_CODES.each do |code|
+        expect(I18n.exists?("ai.error_codes.#{code}", locale)).to be(true), "ai.error_codes.#{code} missing in #{locale}"
+      end
+    end
+  end
 end

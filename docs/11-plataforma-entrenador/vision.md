@@ -511,7 +511,8 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     `Ai::RedLines`, que rechaza el texto con diagnósticos, low-FODMAP, curar, etc.
   - **Estados** de la generación: `queued`, `running`, `succeeded`, `partial` (algún
     ítem rechazado), `failed` (`quota_exceeded`, `refused`, `invalid_output`,
-    `client_error`). Los ítems rechazados se guardan con su motivo.
+    `client_error`, `timed_out` si a los 30 min sigue sin terminar). Los ítems
+    rechazados se guardan con su motivo.
   - **Cuota** mensual de tokens por organización: 2 000 000 por defecto
     (`AI_MONTHLY_TOKEN_LIMIT`, *provisional*) y `organizations.ai_monthly_token_limit`
     para cambiarla; sin interfaz para editarla todavía. El staff no tiene límite,

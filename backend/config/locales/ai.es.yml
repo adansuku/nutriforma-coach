@@ -16,6 +16,7 @@ es:
       refused: "La IA ha rechazado el encargo. Prueba a reformularlo."
       invalid_output: "La IA no ha devuelto ningún resultado válido. Prueba de nuevo."
       client_error: "No se ha podido contactar con el servicio de IA. Prueba más tarde."
+      timed_out: "La generación no ha terminado a tiempo. Prueba de nuevo."
     rejection_reasons:
       invalid_item: "El resultado no tiene el formato esperado."
       invalid_name: "El nombre falta o supera los 120 caracteres."

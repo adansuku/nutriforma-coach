@@ -811,7 +811,7 @@ Una generación con IA de ítems de biblioteca (NUTRI-055): un encargo (`Ai::Bri
 | model | string | modelo de Claude usado (`AI_MODEL`, por defecto `claude-haiku-5-5`) |
 | item_ids | uuid[] | not null, default `[]`. Borradores creados (`EXERCISE` o `RECIPE`) |
 | rejected | jsonb | not null, default `[]`. `[{ index, name, reasons[] }]`, motivos en `ai.rejection_reasons` |
-| error_code | string | nullable: quota_exceeded / refused / invalid_output / client_error |
+| error_code | string | nullable: quota_exceeded / refused / invalid_output / client_error / timed_out (sin terminar a los 30 min: `AiGenerationSweepJob`, cada 10 min) |
 | started_at / finished_at | timestamptz | nullable |
 | created_at / updated_at | timestamptz | |
 

@@ -16,6 +16,7 @@ en:
       refused: "The AI declined the brief. Try rephrasing it."
       invalid_output: "The AI returned no valid result. Try again."
       client_error: "The AI service could not be reached. Try again later."
+      timed_out: "The generation did not finish in time. Try again."
     rejection_reasons:
       invalid_item: "The result does not have the expected format."
       invalid_name: "The name is missing or longer than 120 characters."

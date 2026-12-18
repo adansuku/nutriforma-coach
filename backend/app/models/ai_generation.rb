@@ -10,8 +10,11 @@ class AiGeneration < ApplicationRecord
   KINDS = %w[exercise recipe].freeze
   STATUSES = %w[queued running succeeded partial failed].freeze
   FINISHED_STATUSES = %w[succeeded partial failed].freeze
-  ERROR_CODES = %w[quota_exceeded refused invalid_output client_error].freeze
+  ERROR_CODES = %w[quota_exceeded refused invalid_output client_error timed_out].freeze
   COUNT_RANGE = (1..10)
+  # A generation still queued or running this long after it was created lost
+  # its worker; AiGenerationSweepJob fails it so its card stops polling.
+  STALE_AFTER = 30.minutes
 
   belongs_to :organization, optional: true
   belongs_to :user, optional: true
@@ -25,6 +28,8 @@ class AiGeneration < ApplicationRecord
 
   scope :recent, -> { order(created_at: :desc, id: :desc) }
   scope :global, -> { where(organization_id: nil) }
+  scope :unfinished, -> { where.not(status: FINISHED_STATUSES) }
+  scope :stale, ->(now = Time.current) { unfinished.where(created_at: ...(now - STALE_AFTER)) }
 
   def finished?
     FINISHED_STATUSES.include?(status)
