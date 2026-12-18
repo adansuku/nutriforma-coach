@@ -33,6 +33,7 @@ Las secciones que aún no están listas salen en el menú con la etiqueta
 10. [Avisos: qué hacen tus clientes y cómo te enteras](avisos.md)
 11. [Mensajes: habla con tus clientes desde el panel](mensajes.md)
 12. [Generar con IA: ejercicios, recetas y bloques](ia.md)
+13. [Estilos de imagen: cómo se verán las imágenes con IA](estilos-imagen.md)
 
 ## Lo que viene
 
@@ -40,7 +41,7 @@ Las secciones que aún no están listas salen en el menú con la etiqueta
 |---|---|
 | Alimentos propios | Crear tus propios alimentos en la biblioteca para usarlos en tus recetas. |
 | Planificar la dieta | Montar los días de comidas viendo calorías y macros frente al objetivo del cliente. |
-| Estilo de las imágenes | Elegir el estilo con el que se generan las fotos de recetas y ejercicios. |
+| Imágenes con IA | Generar las fotos de tus recetas y ejercicios con el estilo que ya puedes configurar. |
 
 Lo que ve tu cliente en su app está en el [manual del cliente](../cliente/README.md),
 sobre todo en [Tu entrenador](../cliente/entrenador.md).

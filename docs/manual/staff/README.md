@@ -5,7 +5,7 @@ catálogo (recetas, alimentos y ejercicios), atender a los usuarios y revisar el
 contenido generado con IA. Se abre en el navegador, en la dirección `/admin`.
 
 El menú de la izquierda está siempre visible: buscador, **Inicio**, **Recetas**,
-**Alimentos**, **Ejercicios**, **Usuarios**, **Organizaciones**, **Revisar IA** (la pantalla se titula «Contenido IA») y, abajo del todo,
+**Alimentos**, **Ejercicios**, **Usuarios**, **Organizaciones**, **Revisar IA** (la pantalla se titula «Contenido IA»), **Estilos de imagen** y, abajo del todo,
 **Cerrar sesión**.
 
 ## Capítulos
@@ -17,6 +17,7 @@ El menú de la izquierda está siempre visible: buscador, **Inicio**, **Recetas*
 5. [Cómo abrir el panel de un entrenador para ayudarle (modo soporte)](modo-soporte.md)
 6. [Catálogo: recetas, alimentos y ejercicios](catalogo.md)
 7. [Revisar el contenido generado con IA](revision-ia.md)
+8. [Estilos de imagen globales](estilos-imagen.md)
 
 > Este manual de uso no es el manual interno del panel (NUTRI-040), que vive dentro
 > del propio panel.

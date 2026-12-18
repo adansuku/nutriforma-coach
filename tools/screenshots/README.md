@@ -153,6 +153,15 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      con `source: "ai"` y los borradores; si no, el resto de capturas de bloques y
      biblioteca los enseñarían. Sin esas generaciones, esas seis capturas fallan.
 
+   - Estilos de imagen (NUTRI-057): `entrenador-estilos-imagen`, `entrenador-estilos-imagen-editar`,
+     `staff-estilos-imagen` y `staff-estilos-imagen-editar` necesitan estilos y vistas previas
+     terminadas, y el seed no los crea (no hay API `/v1`). Créalos con `Images::SaveStyle` y
+     `Images::StartPreview` desde `bin/dev exec -T web bin/rails runner`, y termina las vistas
+     previas con `ImagePreviewJob.perform_now(id)` (no hay worker de Sidekiq en desarrollo; sin
+     `FAL_KEY` responde el proveedor de prueba). Las capturas de edición entran pulsando el
+     nombre de un estilo que **no** sea el activo (el activo también sale en «Se usa ahora»).
+     Al terminar, borra las vistas previas, los estilos y los blobs de Active Storage.
+
    Guarda en `.state.json` los ids que usan las rutas dinámicas.
 5. `capture.mjs` entra con cada cuenta (por la pantalla de login real) y
    captura cada pantalla en escritorio (1440×900) y móvil (390×844, DPR 2), con

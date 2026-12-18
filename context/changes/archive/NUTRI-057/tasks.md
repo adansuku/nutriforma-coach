@@ -32,5 +32,5 @@ Backend foundation first (Active Storage, tables, models, `Images::*` adapter, p
 - [x] 8. Staff screens `/admin/image_styles` (global) + staff nav + request specs
 - [x] 9. i18n es/en for every text
 - [x] 10. Deploy: Dockerfile storage dir, Kamal volume, FAL_KEY/OPENAI_API_KEY documented (+ production queue adapter fixed to Sidekiq)
-- [ ] 11. Test audit vs acceptance criteria and permission matrix; full gates
-- [ ] 12. Docs: schema, contract §11, vision, manual chapter + screenshots
+- [x] 11. Test audit vs acceptance criteria and permission matrix; full gates
+- [x] 12. Docs: schema, contract §11, vision, manual chapter + screenshots

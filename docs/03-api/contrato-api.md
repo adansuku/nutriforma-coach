@@ -1307,6 +1307,12 @@ solo en `/admin/panel/ai` y en el botón «Generar con IA» de `/admin/panel/blo
 resultado es un árbol de bloques `draft` con `source: "ai"` que se edita y publica con
 los endpoints de bloques (§12).
 
+Los **estilos de imagen y sus vistas previas** (NUTRI-057) tampoco tienen endpoints en
+`/v1` *(provisional)*: las pantallas de `/admin/panel/settings/image_styles` (propietario) y
+`/admin/image_styles` (staff, estilos globales) usan los servicios `Images::*` directamente.
+Las imágenes generadas se guardan en Active Storage y no se exponen por la API. Si NUTRI-058
+las enlaza a recetas y ejercicios, lo hará con `image_url` en los endpoints de arriba.
+
 ---
 
 ## 12. Bloques del entrenador: entrenamiento (NUTRI-046) y dieta (NUTRI-047)
