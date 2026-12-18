@@ -624,6 +624,14 @@ en:
         title: "Settings"
         subtitle: "The %{organization} team."
         organization: "Organization"
+        organization_name: "Organization name"
+        organization_name_hint: "Your team and your clients see it."
+        organization_name_submit: "Save name"
+        organization_name_errors:
+          name:
+            blank: "Enter the organization's name."
+            too_long: "The name is too long (maximum is %{count} characters)."
+            invalid: "The name has invalid characters."
         your_role: "Your role"
         members: "Members"
         member_you: "%{name} (you)"
@@ -650,6 +658,7 @@ en:
         invitation_link: "Invitation link"
         invitation_link_of: "invitation link for %{email}"
         flash:
+          renamed: "The organization is now called %{name}."
           role_changed: "%{name} is now %{role}."
           removed: "%{name} is no longer on the team."
           invited: "Invitation created for %{email}."

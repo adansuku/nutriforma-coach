@@ -1,0 +1,13 @@
+<%# Rename the organization (NUTRI-103), only for who may configure it.
+    Local: organization, the active one or the refused copy with its errors. %>
+<% error = panel_field_error(organization, :name, scope: "backoffice.panel.settings.organization_name_errors") %>
+<%= form_with url: backoffice_panel_settings_path, scope: :organization, method: :patch,
+      class: "basis-full pt-5 border-t border-[var(--color-border)] flex flex-col gap-3 items-start" do |f| %>
+  <div class="w-full">
+    <%= render "backoffice/panel/shared/text_field", form: f, attribute: :name,
+          label: t("backoffice.panel.settings.organization_name"), hint: t("backoffice.panel.settings.organization_name_hint"),
+          error: error, focus: error.present?,
+          options: { value: organization.name, required: true, maxlength: 120, autocomplete: "organization" } %>
+  </div>
+  <%= f.submit t("backoffice.panel.settings.organization_name_submit"), class: "btn-primary" %>
+<% end %>

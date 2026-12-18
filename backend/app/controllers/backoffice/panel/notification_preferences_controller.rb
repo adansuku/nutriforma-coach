@@ -7,7 +7,7 @@ module Backoffice
     #   PUT /admin/panel/notification_preferences   preferences[kind][channel]=0|1
     # Same data as the API (UpdateNotificationPreferences).
     class NotificationPreferencesController < BaseController
-      before_action :leave_support_mode, if: :support_mode?
+      include PersonalScreen
 
       def show
         authorize current_coach, :show?, policy_class: NotificationPreferencePolicy
@@ -42,11 +42,6 @@ module Backoffice
           value = values.dig(kind, channel)
           { kind: kind, channel: channel, enabled: value == "1" } if value.is_a?(String)
         end
-      end
-
-      def leave_support_mode
-        skip_authorization
-        redirect_to backoffice_panel_root_path
       end
     end
   end

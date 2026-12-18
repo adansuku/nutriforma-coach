@@ -1,0 +1,58 @@
+# Coach panel: "My account" (NUTRI-103).
+en:
+  backoffice:
+    panel:
+      nav:
+        my_account: "My account: %{who}"
+      account:
+        page_title: "My account · Nutriforma"
+        title: "My account"
+        subtitle: "Your sign-in details for the panel and the app."
+        details:
+          title: "Your details"
+          name: "Name"
+          email: "Email"
+          current_password: "Current password"
+          current_password_hint: "Only needed to change your email."
+          submit: "Save details"
+          saved: "Details saved."
+        password:
+          title: "Password"
+          intro: "Changing it closes your other sessions, on the web and in the app. You stay signed in on this browser."
+          current: "Current password"
+          new: "New password"
+          new_hint: "At least %{count} characters."
+          confirmation: "Repeat the new password"
+          submit: "Change password"
+          saved: "Password changed. We closed your other sessions."
+        privacy:
+          title: "Privacy and data"
+          consent: "Privacy policy accepted on"
+          no_consent: "Not on record"
+          policy: "See the privacy policy"
+          new_tab: "(opens in a new tab)"
+          export_title: "Your data in a file"
+          export_hint: "Download everything we store about you, in JSON format."
+          export: "Download my data"
+          export_filename: "nutriforma-my-data-%{date}.json"
+          close_title: "Close your account"
+          close_body: "Write to the contact in the privacy policy. If you own an organization, hand it over first: in Settings, give the owner role to someone else on the team."
+        # Whole sentences by field and error type
+        errors:
+          name:
+            blank: "Enter your name."
+            invalid: "The name has invalid characters."
+          email:
+            blank: "Enter your email."
+            invalid: "Enter a valid email."
+            taken: "Another account already uses this email."
+          current_password:
+            blank: "Enter your current password."
+            invalid: "The current password is not correct."
+          password:
+            blank: "Enter the new password."
+            invalid: "The password has invalid characters."
+            too_short: "The password is too short (minimum is %{count} characters)."
+            too_long: "The password is too long (maximum is %{count} characters)."
+          password_confirmation:
+            confirmation: "The passwords don't match."
