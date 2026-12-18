@@ -10,7 +10,9 @@ module Demo
     def call
       ActiveRecord::Base.transaction do
         organizations = demo_organizations.to_a
-        destroy_users(Accounts.client_emails)
+        # The standalone athlete (NUTRI-030) may have joined the demo
+        # organization while showing it; left there, their plans would block it.
+        destroy_users(Accounts.client_emails + [ Accounts.athlete_email ])
         organizations.each { |organization| destroy_organization(organization) }
         destroy_users(Accounts.team_emails)
       end

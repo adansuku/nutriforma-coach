@@ -37,7 +37,7 @@ bin/dev exec web bin/rails demo:clear   # borra solo la organización y los usua
 
 - demo:seed es idempotente: puedes lanzarlo otra vez y deja la demo como nueva, sin duplicar nada. demo:clear solo toca los datos de demo, nunca el resto de la BD.
 - Si un cliente que no es de demo se unió a la organización y tiene su biblioteca en el plan, las dos tareas paran con un error que dice su email y no borran nada.
-- NUTRI-030: demo:seed también crea athlete@demo.nutriforma.dev (Álex Moreno), un deportista sin entrenador ni organización con 8 semanas de uso (plan del motor, entrenos y comidas marcados, 7 check-ins con ajuste, 8 pesajes, objetivo con fecha, racha y una sustitución) para enseñar la app móvil. demo:clear también lo borra.
+- NUTRI-030: demo:seed también crea athlete@demo.nutriforma.dev (Álex Moreno), un deportista sin entrenador ni organización con 8 semanas de uso (plan del motor, entrenos y comidas marcados, 7 check-ins, algunos con ajuste, 8 pesajes, objetivo con fecha, racha y una sustitución) para enseñar la app móvil. demo:clear también lo borra.
 - La invitación pendiente es para invited.client@demo.nutriforma.dev: puedes registrarte con ese email para enseñar el alta; demo:seed y demo:clear también borran esa cuenta.
 - Contraseña de todas las cuentas: demopass123. Emails (todos @demo.nutriforma.dev):
 
@@ -61,11 +61,12 @@ bin/dev exec web bin/rails demo:clear   # borra solo la organización y los usua
 │ client.padel@     │ deportista de pádel                           │
 ├───────────────────┼───────────────────────────────────────────────┤
 │ client.hyrox@     │ deportista de Hyrox                           │
+├───────────────────┼───────────────────────────────────────────────┤
+│ athlete@          │ Álex Moreno, deportista sin entrenador        │
 └───────────────────┴───────────────────────────────────────────────┘
 
 - El equipo entra en http://localhost:5002/admin y los deportistas en la app (Expo).
 - En producción no se ejecuta (falla con un error); en staging sí, con APP_ENV=staging.
-- La cuenta de deportista solo, sin entrenador, no está aquí: llega con NUTRI-030.
 
 2. App móvil / web (Expo)
 

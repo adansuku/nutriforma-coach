@@ -954,7 +954,10 @@ quota does not count images. Decision: `context/decisions/item-images-drafts-and
   `clear` removes only the orgs owned by owner@ (never matched by name) and the
   fixed demo emails, incl. `invited.client@` (the pending invitation). It raises
   `Demo::Error` and removes nothing when a non-demo user has the demo library in a plan.
-- The solo-athlete demo account is left to NUTRI-030.
+- `Demo::SeedAthlete` (NUTRI-030), run by the same two tasks: athlete@ (Álex Moreno), no coach or
+  organization, 8 weeks through the real engine (plans, 7 check-ins, ticked exercises and meals,
+  weigh-ins, dated goal, one swapped dinner). `ClearCoachOrganization` removes it too: it may have
+  joined the demo organization, and its plans would block the cleanup.
 - Docs: `README.dev.md`, `docs/manual/entrenador/panel.md` ("Probar el panel con datos de demo");
   `tools/screenshots/run.sh` runs `demo:seed` and captures the panel's overview
   screens as `demoOwner`; the `manual.*` accounts stay for exact-state screens.

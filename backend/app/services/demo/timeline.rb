@@ -10,11 +10,11 @@ module Demo
 
     attr_reader :today, :now, :weeks
 
-    def initialize(clock, weeks: WEEKS)
+    def initialize(clock, weeks: WEEKS, now: Time.current)
       @clock = clock
       @weeks = weeks
-      @now = Time.current
-      @today = Time.zone.today
+      @now = now
+      @today = now.to_date
     end
 
     def week_start(number)

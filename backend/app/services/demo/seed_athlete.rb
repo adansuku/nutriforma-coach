@@ -12,9 +12,16 @@ module Demo
     ENERGY = [ 3, 4, 3, 4, 4, 3, 4 ].freeze
     SLEEP = [ 4, 3, 3, 4, 3, 4, 4 ].freeze
     ADHERENCE = [ 4, 4, 3, 5, 4, 4, 5 ].freeze
+    # Weeks with a few things missed; the later ones are clean, which is what
+    # makes the streak.
+    IMPERFECT_WEEKS = 5
+    # Engine meals all have position 0: their order in the day is the schedule.
+    MEAL_ORDER = Meal::DEFAULT_TIMES.sort_by(&:last).map(&:first).freeze
+    OLD_NOTICE_AGE = 3.days
 
-    def self.call
-      new.call
+    # now: the moment the history ends at.
+    def self.call(now: Time.current)
+      new(now: now).call
     end
 
     def self.clear
@@ -22,11 +29,15 @@ module Demo
       User.where(email: Accounts.athlete_email).find_each(&:destroy!)
     end
 
+    def initialize(now: Time.current)
+      @now = now
+    end
+
     def call
       Guard.call!
       SportCatalog.sync!
       @clock = Clock.new
-      @timeline = Timeline.new(@clock, weeks: Accounts::ATHLETE_WEEKS)
+      @timeline = Timeline.new(@clock, weeks: Accounts::ATHLETE_WEEKS, now: @now)
       I18n.with_locale(Accounts::LOCALE) do
         Clock.without_jobs { rebuild }
       end
@@ -37,8 +48,8 @@ module Demo
     private
 
     def rebuild
-      self.class.clear
       ActiveRecord::Base.transaction do
+        self.class.clear
         create_user
         add_goal
         generate(1)
@@ -49,8 +60,9 @@ module Demo
           check_in(number)
         end
         weigh_in(Accounts::ATHLETE_WEEKS)
-        live_week(Accounts::ATHLETE_WEEKS)
         substitute
+        live_week(Accounts::ATHLETE_WEEKS)
+        read_old_notices
       end
       @user
     end
@@ -91,35 +103,46 @@ module Demo
     end
 
     # Whatever the plan holds for that week is done on the day it is planned,
-    # a few things skipped early on; the last two weeks are clean, which is
-    # what makes the streak.
+    # except a few things missed in the IMPERFECT_WEEKS.
     def live_week(number)
-      today = @timeline.today
-      @user.training_plans.find_by(starts_on: start_of(number))&.sessions&.each { |s| train(s, number, today) }
-      @user.nutrition_plans.find_by(starts_on: start_of(number))&.meals&.each { |m| eat(m, number, today) }
+      @user.training_plans.find_by(starts_on: start_of(number))&.sessions&.each { |s| train(s, number) }
+      @user.nutrition_plans.find_by(starts_on: start_of(number))&.meals&.each { |m| eat(m, number) }
     end
 
-    def train(session, number, today)
+    def train(session, number)
       date = start_of(number) + session.day - 1
-      return if session.type == "rest" || date >= today
+      return if session.type == "rest" || date >= @timeline.today
 
       @timeline.at(date, 19)
-      if number <= 5 && (number + session.day) % 6 == 0
+      if number <= IMPERFECT_WEEKS && (number + session.day) % 6 == 0
         SaveSessionFeedback.new(@user, session: session, status: "skipped", comment: t("feedback.skipped")).call
-      elsif number >= 3
-        SaveSessionFeedback.new(@user, session: session, status: "done", rpe: 6 + ((number + session.day) % 3),
-                                       comment: (t(FEEDBACK_DONE[session.day % 2]) if (number + session.day).even?)).call
       else
-        ToggleCompletion.new(@user, record: session, completed: true).call
+        complete(session)
+        report(session, number) if number >= 3
       end
     end
 
-    def eat(meal, number, today)
-      date = start_of(number) + meal.day - 1
-      return if date > today || (date == today && meal.position.to_i.positive?) # today is still in progress
-      return if number <= 5 && (meal.day + meal.position.to_i) % 5 == 0
+    # Every exercise ticked, as in the app; a session without exercises is
+    # marked itself.
+    def complete(session)
+      (session.session_exercises.to_a + [ session ]).each do |record|
+        ToggleCompletion.new(@user, record: record, completed: true).call
+      end
+    end
 
-      @timeline.at(date, 21)
+    def report(session, number)
+      SaveSessionFeedback.new(@user, session: session, status: "done", rpe: 6 + ((number + session.day) % 3),
+                                     comment: (t(FEEDBACK_DONE[session.day % 2]) if (number + session.day).even?)).call
+    end
+
+    # Eaten at its scheduled time, so today only has the meals already due.
+    def eat(meal, number)
+      date = start_of(number) + meal.day - 1
+      eaten_at = Time.zone.parse("#{date} #{Meal::DEFAULT_TIMES.fetch(meal.type)}")
+      return if eaten_at > @timeline.now
+      return if number <= IMPERFECT_WEEKS && (meal.day + MEAL_ORDER.index(meal.type)) % 5 == 0
+
+      @timeline.at(eaten_at)
       ToggleCompletion.new(@user, record: meal, completed: true).call
     end
 
@@ -135,15 +158,23 @@ module Demo
       generate(number + 1, checkin: checkin)
     end
 
-    # One swapped meal: overwrites the plan row and records the event.
+    # One swapped meal, on the Monday the plan arrives: Sunday's dinner, for
+    # another dinner. Overwrites the plan row and records the event.
     def substitute
-      @timeline.at(@timeline.today - 3, 13)
-      meal = @user.nutrition_plans.order(:starts_on).last.meals.order(:day, :id).first
-      replacement = Recipe.global.published.where.not(id: meal.recipe_id).order(:id).first
+      @timeline.at(start_of(Accounts::ATHLETE_WEEKS), 10)
+      meal = @user.nutrition_plans.find_by!(starts_on: start_of(Accounts::ATHLETE_WEEKS))
+                  .meals.find_by!(day: 7, type: "dinner")
+      replacement = Recipe.global.published.where("'dinner' = ANY(tags)").where.not(id: meal.recipe_id).order(:name).first
       return unless replacement
 
-      ApplySubstitution.new(@user, kind: "meal", record: meal, new_id: replacement.id,
-                                   reason: "disliked").call
+      ApplySubstitution.new(@user, kind: "meal", record: meal, new_id: replacement.id, reason: "disliked").call
+    end
+
+    # Only the recent notices stay unread, as for someone who uses the app.
+    def read_old_notices
+      stamp = @timeline.now - 1.day
+      @user.notices.unread.where(created_at: ...(@timeline.now - OLD_NOTICE_AGE))
+           .update_all(read_at: stamp, updated_at: stamp)
     end
   end
 end
