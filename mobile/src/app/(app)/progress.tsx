@@ -209,7 +209,7 @@ export default function Progress() {
           <Pressable
             onPress={() => router.push('/(app)/goal')}
             accessibilityRole="button"
-            accessibilityLabel={`${goalEventLabel(goal.event_type)}. ${t('progress.goalOpen')}`}
+            accessibilityHint={t('progress.goalOpen')}
           >
             <PhotoCard
               imageUrl={null}

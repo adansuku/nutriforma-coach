@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as goalsApi from '@/api/goals';
 import { Button } from '@/components/ui/button';
@@ -34,8 +35,16 @@ function levelLabel(value: string | null) {
   return LEVEL.find((o) => o.value === value)?.label ?? '';
 }
 
+// Where a visit starts: the first unanswered question, or the summary.
+function firstStep(goal: goalsApi.Goal | null): number {
+  if (!goal?.event_type) return STEPS.indexOf('event');
+  if (!goal.starting_level) return STEPS.indexOf('level');
+
+  return STEPS.indexOf('confirm');
+}
+
 // One question per screen: event -> date -> starting level -> confirm. With an
-// existing goal it opens pre-filled and saves with PATCH.
+// existing goal it opens pre-filled on the summary and saves with PATCH.
 export function GoalScreen() {
   const c = useColors();
   const goBack = useGoBack('/(app)/progress');
@@ -55,31 +64,47 @@ export function GoalScreen() {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  // Bumped on every load and on leaving, so late responses can be told apart.
+  const visit = useRef(0);
+
   const load = useCallback(async () => {
+    const id = ++visit.current;
+    setLoading(true);
     setLoadError(false);
+    setSaved(null);
+    setError(null);
+    setConfirmingDelete(false);
     try {
       const goals = await goalsApi.listGoals();
+      if (id !== visit.current) return;
       // Same rule as Progress: the soonest active goal that is still ahead.
       const today = todayIso();
       const current =
         [...goals]
           .filter((g) => g.status === 'active' && g.target_date >= today)
           .sort((a, b) => a.target_date.localeCompare(b.target_date))[0] ?? null;
-      if (current) {
-        setExisting(current);
-        setEventType(current.event_type);
-        setDateText(formatDisplayDate(current.target_date));
-        setLevel(current.starting_level);
-      }
+      setExisting(current);
+      setEventType(current?.event_type ?? null);
+      setDateText(current ? formatDisplayDate(current.target_date) : '');
+      setLevel(current?.starting_level ?? null);
+      setStep(firstStep(current));
+      setLoading(false);
     } catch {
+      if (id !== visit.current) return;
       setLoadError(true);
-    } finally {
       setLoading(false);
     }
   }, []);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { load(); }, [load]);
+  // The screen stays mounted in the Tabs: every visit starts from the stored
+  // goal, never from the last saved notice or a goal that was deleted.
+  useFocusEffect(
+    useCallback(() => {
+      load();
+
+      return () => { visit.current += 1; };
+    }, [load]),
+  );
 
   const dateCheck = useMemo(() => (dateText ? checkDate(dateText) : null), [dateText]);
   const dateError =
@@ -95,12 +120,18 @@ export function GoalScreen() {
     setSaving(true);
     setError(null);
     const input = { event_type: eventType, target_date: iso, starting_level: level };
+    const id = visit.current;
     try {
       const goal = existing ? await goalsApi.updateGoal(existing.id, input) : await goalsApi.createGoal(input);
+      // Left meanwhile: a reload may have read the goal before this write.
+      if (id !== visit.current) {
+        await load();
+        return;
+      }
       setExisting(goal);
       setSaved(goal);
     } catch {
-      setError(t('goal.saveError'));
+      if (id === visit.current) setError(t('goal.saveError'));
     } finally {
       setSaving(false);
     }
@@ -110,10 +141,13 @@ export function GoalScreen() {
     if (!existing || deleting) return;
     setDeleting(true);
     setError(null);
+    const id = visit.current;
     try {
       await goalsApi.deleteGoal(existing.id);
-      goBack();
+      if (id === visit.current) goBack();
+      else await load();
     } catch {
+      if (id !== visit.current) return;
       setError(t('goal.deleteError'));
       setConfirmingDelete(false);
     } finally {
@@ -138,7 +172,7 @@ export function GoalScreen() {
     return (
       <View style={[styles.center, styles.centerPadded, { backgroundColor: c.background }]}>
         <Text style={[styles.question, { color: c.ink }]}>{t('goal.loadError')}</Text>
-        <Button label={t('goal.retry')} onPress={() => { setLoading(true); load(); }} />
+        <Button label={t('goal.retry')} onPress={load} />
       </View>
     );
   }

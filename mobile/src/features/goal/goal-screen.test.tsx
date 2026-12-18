@@ -1,11 +1,17 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Goal from '@/app/(app)/goal';
 import * as goalsApi from '@/api/goals';
 
 const mockBack = jest.fn();
+// Refocus: the screen is a Tabs route, so it stays mounted between visits.
+let mockRefocus: () => void = () => {};
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: mockBack, canGoBack: () => true, replace: jest.fn() }),
+  useFocusEffect: (callback: () => void | (() => void)) => {
+    mockRefocus = callback;
+    jest.requireActual('react').useEffect(callback, [callback]);
+  },
 }));
 jest.mock('@/api/goals');
 
@@ -27,7 +33,7 @@ function display(iso: string) {
   return `${d}/${m}/${y}`;
 }
 
-const viable = { status: 'viable', message: null, min_weeks_required: 12, weeks_available: 20 };
+const viable = { status: 'ok', message: null, min_weeks_required: 12, weeks_available: 20 };
 
 function goalFixture(overrides: Partial<goalsApi.Goal> = {}): goalsApi.Goal {
   return {
@@ -47,6 +53,10 @@ function goalFixture(overrides: Partial<goalsApi.Goal> = {}): goalsApi.Goal {
 
 function next() {
   fireEvent.press(screen.getByText('Siguiente'));
+}
+
+function back() {
+  fireEvent.press(screen.getByText('Atrás'));
 }
 
 describe('Goal screen (NUTRI-028)', () => {
@@ -100,7 +110,11 @@ describe('Goal screen (NUTRI-028)', () => {
 
     render(<Goal />);
 
-    fireEvent.press(await screen.findByLabelText('Maratón'));
+    await screen.findByText('Revisa tu objetivo');
+    back();
+    back();
+    back();
+    fireEvent.press(screen.getByLabelText('Maratón'));
     next();
     next();
     next();
@@ -118,10 +132,7 @@ describe('Goal screen (NUTRI-028)', () => {
 
     render(<Goal />);
 
-    await screen.findByText('¿Qué prueba quieres preparar?');
-    next();
-    next();
-    next();
+    await screen.findByText('Revisa tu objetivo');
     fireEvent.press(screen.getByText('Eliminar objetivo'));
     expect(mockDelete).not.toHaveBeenCalled();
     expect(screen.getByText('¿Eliminar este objetivo?')).toBeOnTheScreen();
@@ -143,10 +154,7 @@ describe('Goal screen (NUTRI-028)', () => {
 
     render(<Goal />);
 
-    await screen.findByText('¿Qué prueba quieres preparar?');
-    next();
-    next();
-    next();
+    await screen.findByText('Revisa tu objetivo');
     fireEvent.press(screen.getByText('Guardar objetivo'));
 
     expect(await screen.findByText(message)).toBeOnTheScreen();
@@ -163,12 +171,68 @@ describe('Goal screen (NUTRI-028)', () => {
 
     render(<Goal />);
 
-    await screen.findByText('¿Qué prueba quieres preparar?');
-    next();
-    next();
-    next();
+    await screen.findByText('Revisa tu objetivo');
     fireEvent.press(screen.getByText('Guardar objetivo'));
 
     expect(await screen.findByText('No pudimos guardar el objetivo. Inténtalo de nuevo.')).toBeOnTheScreen();
+  });
+
+  it('starts over from the stored goal when reopened after saving', async () => {
+    mockList.mockResolvedValue([goalFixture()]);
+    mockUpdate.mockResolvedValue(goalFixture());
+
+    render(<Goal />);
+
+    fireEvent.press(await screen.findByText('Guardar objetivo'));
+    await screen.findByText('Objetivo guardado');
+    await act(async () => mockRefocus());
+
+    expect(await screen.findByText('Revisa tu objetivo')).toBeOnTheScreen();
+    expect(screen.queryByText('Objetivo guardado')).toBeNull();
+  });
+
+  it('creates a new goal when reopened after deleting the previous one', async () => {
+    mockList.mockResolvedValueOnce([goalFixture()]).mockResolvedValue([]);
+    mockDelete.mockResolvedValue(undefined);
+    mockCreate.mockResolvedValue(goalFixture({ id: 'g2' }));
+    const date = inDays(90);
+
+    render(<Goal />);
+
+    fireEvent.press(await screen.findByText('Eliminar objetivo'));
+    fireEvent.press(screen.getByText('Sí, eliminar'));
+    await waitFor(() => expect(mockBack).toHaveBeenCalled());
+    await act(async () => mockRefocus());
+
+    expect(await screen.findByText('¿Qué prueba quieres preparar?')).toBeOnTheScreen();
+    expect(screen.getByLabelText('10 km')).not.toBeChecked();
+    fireEvent.press(screen.getByLabelText('5 km'));
+    next();
+    fireEvent.changeText(screen.getByLabelText('Fecha de la prueba'), display(date));
+    next();
+    fireEvent.press(screen.getByLabelText('Principiante'));
+    next();
+    expect(screen.queryByText('Eliminar objetivo')).toBeNull();
+    fireEvent.press(screen.getByText('Guardar objetivo'));
+
+    await waitFor(() => expect(mockCreate).toHaveBeenCalled());
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
+
+  it('asks for the level first when the stored goal has none', async () => {
+    mockList.mockResolvedValue([goalFixture({ starting_level: null })]);
+
+    render(<Goal />);
+
+    expect(await screen.findByText('¿Desde qué nivel partes?')).toBeOnTheScreen();
+  });
+
+  it('offers a retry when the goal cannot be loaded', async () => {
+    mockList.mockRejectedValueOnce(new Error('offline')).mockResolvedValue([goalFixture()]);
+
+    render(<Goal />);
+
+    fireEvent.press(await screen.findByText('Reintentar'));
+    expect(await screen.findByText('Revisa tu objetivo')).toBeOnTheScreen();
   });
 });

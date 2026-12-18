@@ -204,7 +204,11 @@ describe('Progress screen', () => {
     render(<Progress />);
 
     expect(await screen.findByText('Ahora: Fase de construcción')).toBeOnTheScreen();
-    fireEvent.press(screen.getByLabelText(/Ver o cambiar el objetivo/));
+    // The card's own texts (date, weeks, phase, warning) must reach screen
+    // readers, so no label may replace them.
+    const card = screen.getByHintText('Ver o cambiar el objetivo');
+    expect(card.props.accessibilityLabel).toBeUndefined();
+    fireEvent.press(card);
     expect(mockPush).toHaveBeenCalledWith('/(app)/goal');
   });
 
