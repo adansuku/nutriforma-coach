@@ -1,0 +1,32 @@
+# frozen_string_literal: true
+
+# Emails the password reset link (NUTRI-033) to the account of the submitted
+# email, if there is one. The token is created here and sent right away, so the
+# raw value never reaches Redis; the email address is kept out of the logs.
+class PasswordResetEmailJob < ApplicationJob
+  queue_as :default
+  self.log_arguments = false
+  # About ten minutes of retries: a reset link arriving days later is no use.
+  sidekiq_options retry: 5
+
+  # No second email while the last one is this recent.
+  COOLDOWN = 1.minute
+
+  def perform(email)
+    user = User.find_for_database_authentication(email: email)
+    return unless user
+
+    # One transaction for the token and the delivery: when the delivery fails,
+    # `reset_password_sent_at` rolls back and the cooldown does not swallow the
+    # retry. The row lock makes simultaneous requests send a single email.
+    user.with_lock do
+      user.send_reset_password_instructions unless recently_sent?(user)
+    end
+  end
+
+  private
+
+  def recently_sent?(user)
+    user.reset_password_sent_at.present? && user.reset_password_sent_at > COOLDOWN.ago
+  end
+end

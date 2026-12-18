@@ -11,6 +11,7 @@ Rails.application.routes.draw do
   devise_for :users,
     path: "v1/auth",
     path_names: { sign_in: "login", sign_out: "logout", registration: "register" },
+    skip: [ :passwords ], # HTML forms of Devise; the API has its own (NUTRI-033)
     controllers: {
       sessions: "v1/auth/sessions",
       registrations: "v1/auth/registrations"
@@ -193,6 +194,10 @@ Rails.application.routes.draw do
 
   # API pública de la app (contrato en docs/03-api). Versionada bajo /v1.
   namespace :v1 do
+    # Password recovery (NUTRI-033)
+    post "auth/password", to: "auth/passwords#create"
+    put "auth/password", to: "auth/passwords#update"
+
     get "users/me", to: "users#me"
     put "users/me/disclaimer", to: "users#disclaimer"
     get "users/me/export", to: "users#export"

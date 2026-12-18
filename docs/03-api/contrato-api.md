@@ -7,11 +7,11 @@ Endpoints que conectan la app (frontend) con el servidor (backend). **Stack cerr
 ## Convenciones
 
 - **Formato:** JSON en peticiones y respuestas.
-- **Autenticación:** token JWT en la cabecera `Authorization: Bearer <token>` en todos los endpoints salvo registro y login.
+- **Autenticación:** token JWT en la cabecera `Authorization: Bearer <token>` en todos los endpoints salvo registro, login, recuperación de contraseña (`/auth/password`, NUTRI-033) y las vistas previas de invitaciones (`GET /invitations/{token}` y `GET /client-invitations/{code}`).
 - **Base URL (ejemplo):** `https://api.nutriforma.app/v1`
 - **IDs:** `uuid`.
 - **Errores:** código HTTP estándar + cuerpo `{ "error": "mensaje" }`.
-  - `400` datos inválidos · `401` sin autenticar · `403` sin permiso · `404` no encontrado · `409` conflicto · `422` regla de negocio o validación · `500` error de servidor.
+  - `400` datos inválidos · `401` sin autenticar · `403` sin permiso · `404` no encontrado · `409` conflicto · `422` regla de negocio o validación · `429` demasiadas peticiones · `500` error de servidor.
   - Todos los mensajes salen de i18n (locale `es`). El `404` es siempre genérico (`"No encontrado"`): no revela el modelo ni el id buscado (NUTRI-043).
 - **Zona horaria (NUTRI-023):** cabecera opcional `X-Time-Zone: <IANA>` (p. ej.
   `Europe/Madrid`) en cualquier petición autenticada. Define "hoy" para el
@@ -103,6 +103,39 @@ Body:    { "user": { "email": "...", "password": "..." } }
 200:     { "user": { ...usuario } }        + cabecera Authorization: Bearer <token>
 401:     credenciales incorrectas
 ```
+
+### POST /auth/password (NUTRI-033)
+Pide el email para crear una contraseña nueva. Público. Vale para cualquier
+cuenta de usuario, deportista o entrenador (el staff usa `/admin/password`).
+```
+Body:    { "user": { "email": "..." } }
+202:     { "message": "Si el email tiene una cuenta, en unos minutos recibirás
+                       un enlace para crear una contraseña nueva." }
+429:     más de 10 peticiones por hora desde la misma IP (límite provisional)
+```
+- La respuesta es **siempre la misma**: con un email con cuenta, sin cuenta,
+  vacío o mal escrito, e incluso sin el objeto `user`. No revela si existe la
+  cuenta.
+- El email se envía en segundo plano, con un enlace a la app:
+  `<APP_WEB_URL>/reset-password?token=<token>` (en la app nativa,
+  `nutriforma://reset-password?token=<token>`). Caduca a las 6 horas y sirve
+  una sola vez. Pedir otro anula el anterior.
+- No se envía otro email si el último a esa cuenta tiene menos de 1 minuto; la
+  respuesta no cambia.
+
+### PUT /auth/password (NUTRI-033)
+Guarda la contraseña nueva con el token del enlace. Público.
+```
+Body:    { "user": { "reset_password_token": "...", "password": "..." } }
+204:     contraseña cambiada, sin body ni token JWT: el usuario inicia sesión después
+422:     token ausente, desconocido, ya usado o caducado
+         ("El enlace no es válido o ha caducado. Pide uno nuevo.", el mismo
+         mensaje para todos);
+         contraseña vacía, de menos de 6 o de más de 128 caracteres (su mensaje
+         de validación; el token sigue sirviendo)
+```
+Al cambiarla se cierran todas las sesiones: los JWT ya emitidos dejan de valer
+(`401`) y también la sesión web del panel del entrenador.
 
 ### GET /users/me
 Devuelve el usuario autenticado.
