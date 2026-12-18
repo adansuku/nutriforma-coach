@@ -110,10 +110,27 @@ RSpec.describe Rules::Compliance do
       expect(result([])[:streak]).to eq(0)
     end
 
-    it "does not look beyond the 8-week window" do
-      start = described_class.new(facts: [], today: today).window_start
-      facts = (start..today).map { |d| train(d, done: 1) }
-      expect(result(facts)[:streak]).to eq((today - start).to_i + 1)
+    it "keeps growing past the 8-week window, also when it slides on Monday" do
+      facts = (0..69).map { |n| train(monday - n, done: 1) }
+      expect(described_class.new(facts: facts.drop(1), today: monday - 1).call[:streak]).to eq(69)
+      expect(described_class.new(facts: facts, today: monday).call[:streak]).to eq(70)
+    end
+
+    it "is capped at STREAK_DAYS" do
+      facts = (0..described_class::STREAK_DAYS + 10).map { |n| train(today - n, done: 1) }
+      expect(result(facts)[:streak]).to eq(described_class::STREAK_DAYS)
+    end
+  end
+
+  describe "#streak_beyond_window?" do
+    def beyond?(facts) = described_class.new(facts: facts, today: today).streak_beyond_window?
+
+    it "is true without a missed day in the window (today pending included)" do
+      expect(beyond?([ train(monday, done: 1), train(today) ])).to be(true)
+    end
+
+    it "is false with a missed day in the window" do
+      expect(beyond?([ train(monday) ])).to be(false)
     end
   end
 

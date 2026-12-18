@@ -103,15 +103,17 @@ function barLabel(week: ComplianceWeek): string {
   const date = shortDate(week.week_start);
 
   return week.percent === null
-    ? t('compliance.weekNoPlan', { date })
+    ? t('compliance.weekNoDays', { date })
     : t('compliance.weekPercent', { date, percent: week.percent });
 }
 
-// Progress blocks: weekly % bars (last 8 weeks) and workouts done.
+// Progress blocks: weekly % bars (last 8 weeks) and workouts done. Nothing
+// when the request failed: the empty copy is only for a confirmed no-data.
 export function ComplianceBlocks({ compliance }: { compliance: Compliance | undefined }) {
   const c = useColors();
+  if (!compliance) return null;
 
-  if (!compliance?.has_data) {
+  if (!compliance.has_data) {
     return (
       <Card title={t('compliance.emptyTitle')}>
         <Text style={[styles.muted, { color: c.inkMuted }]}>{t('compliance.emptyBody')}</Text>

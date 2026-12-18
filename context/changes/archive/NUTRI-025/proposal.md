@@ -10,9 +10,9 @@ For each calendar date D (user's plan windows: `starts_on + (day-1)`; when plans
 - **No-plan day**: neither → `none` (neutral: doesn't count, doesn't break).
 - Today not yet fulfilled is `pending` (never breaks the streak). Dates after today are `future`. Past unfulfilled planned days are `missed`.
 
-Dates come from the plan (`starts_on + day - 1`), so completing late still counts for the planned day; completions of a plan that no longer exists are ignored.
+Dates come from the plan (`starts_on + day - 1`), so completing late still counts for the planned day; completions of a plan that no longer exists are ignored. A week regenerated in place (profile/injury change) keeps what was completed before: completions of replaced items count for their `plan_id` + `day`.
 
-**Streak** = consecutive `fulfilled` days ending today (or yesterday if today is `pending`); `none` days are transparent; a `missed` day stops it. Lookback is the 8-week window.
+**Streak** = consecutive `fulfilled` days ending today (or yesterday if today is `pending`); `none` days are transparent; a `missed` day stops it. It is not limited by the 8-week window (which slides every Monday); technical cap 365 days.
 
 **Weekly compliance** (ISO weeks Mon–Sun, last 8 incl. current): `percent = fulfilled / planned × 100` rounded, counting only planned days ≤ today (today counts only if fulfilled). `percent` is `null` when planned = 0 (no invented figures). `workouts_done`/`workouts_planned` = non-rest sessions completed/planned that week (planned = the whole week, done = completed).
 

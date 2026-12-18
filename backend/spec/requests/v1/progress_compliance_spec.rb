@@ -9,7 +9,8 @@ RSpec.describe "V1::Progress compliance", type: :request do
   let(:headers) { auth_header_for(user) }
   let(:today) { Date.new(2026, 12, 16) }
 
-  around { |example| travel_to(today.in_time_zone.change(hour: 12)) { example.run } }
+  before { travel_to(today.in_time_zone.change(hour: 12)) }
+  after { travel_back }
 
   it "requires authentication" do
     get "/v1/progress"
@@ -51,6 +52,12 @@ RSpec.describe "V1::Progress compliance", type: :request do
   it "is independent of from/to" do
     get "/v1/progress", params: { from: "2020-01-01", to: "2020-01-02" }, headers: headers
     expect(response.parsed_body["compliance"]["weeks"].last["week_start"]).to eq("2026-12-14")
+  end
+
+  it "uses the device's today (X-Time-Zone)" do
+    travel_to Time.utc(2026, 12, 20, 12) # Sunday in Madrid, already Monday in Kiritimati
+    get "/v1/progress", headers: headers.merge("X-Time-Zone" => "Pacific/Kiritimati")
+    expect(response.parsed_body["compliance"]["week"].first["date"]).to eq("2026-12-21")
   end
 
   it "does not expose other users' data" do

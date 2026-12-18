@@ -317,6 +317,27 @@ describe('Hoy screen', () => {
     expect(mockGenerateNutritionPlan).toHaveBeenCalled();
   });
 
+  it('shows the streak block of the plan just generated (NUTRI-025)', async () => {
+    const series = { weight: [], adherence: [], performance: [], energy: [] };
+    mockLatestTrainingPlan.mockResolvedValue(null);
+    mockLatestNutritionPlan.mockResolvedValue(null);
+    mockGenerateTrainingPlan.mockResolvedValue(trainingPlan);
+    mockGenerateNutritionPlan.mockResolvedValue(nutritionPlan);
+    mockGetProgress
+      .mockResolvedValueOnce({ ...series, compliance: { streak: 0, week: [], weeks: [], workouts_done: 0, has_data: false } })
+      .mockResolvedValue({
+        ...series,
+        compliance: {
+          streak: 0, week: [{ date: '2026-10-21', status: 'pending' }], weeks: [], workouts_done: 0, has_data: true,
+        },
+      });
+
+    render(<Hoy />);
+    fireEvent.press(await screen.findByText('Generar mi plan'));
+
+    expect(await screen.findByText('Tu racha')).toBeOnTheScreen();
+  });
+
   it('warns when some meals were left without a compatible recipe (NUTRI-067)', async () => {
     mockLatestTrainingPlan.mockResolvedValue(null);
     mockLatestNutritionPlan.mockResolvedValue(null);

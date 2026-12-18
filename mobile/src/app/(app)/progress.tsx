@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -87,18 +88,20 @@ export default function Progress() {
     const from = new Date();
     from.setDate(from.getDate() - range * 7);
     const [ms, s, gs] = await Promise.all([
-      measurementsApi.listMeasurements().catch(() => []),
+      // A failed refresh keeps what was on screen.
+      measurementsApi.listMeasurements().catch(() => null),
       measurementsApi.getProgress({ from: isoDate(from) }).catch(() => null),
-      goalsApi.listGoals().catch(() => []),
+      goalsApi.listGoals().catch(() => null),
     ]);
-    setMeasurements(ms);
-    setSeries(s);
-    setGoals(gs);
+    if (ms) setMeasurements(ms);
+    if (s) setSeries(s);
+    if (gs) setGoals(gs);
     setLoading(false);
   }, [range]);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { load(); }, [load]);
+  // On every focus: compliance changes when something is marked done in the
+  // plan, and the tab stays mounted.
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const parsedWeight = Number(weight.replace(',', '.'));
 

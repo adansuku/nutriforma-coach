@@ -196,8 +196,9 @@ Default propuesto, pendiente de validar con el socio experto (§5, punto 12). Im
 - **Sin plan**: `none`, neutro (ni cuenta ni rompe).
 - No cumplido: `missed` si es pasado, `pending` si es hoy (nunca rompe la racha), `future` si es posterior.
 - Completar tarde sigue contando para el día planificado; las completions de planes que ya no existen se ignoran.
+- **Semana regenerada in situ** (cambio de perfil o lesión): lo completado antes sigue contando para su plan y su día, aunque la sesión o la comida se haya recreado. Límite conocido: un día pasado que era de descanso y pasa a ser de entreno en la semana nueva se evalúa como día de entreno.
 
-**Racha**: días `fulfilled` consecutivos hasta hoy (o ayer si hoy está `pending`); los `none` son transparentes y un `missed` la corta. Ventana: 8 semanas.
+**Racha**: días `fulfilled` consecutivos hasta hoy (o ayer si hoy está `pending`); los `none` son transparentes y un `missed` la corta. No la limita la ventana de 8 semanas (tope técnico: 365 días).
 
 **Cumplimiento semanal** (semanas ISO lun–dom, últimas 8): `percent = días cumplidos / días planificados × 100`, redondeado, contando solo días planificados ≤ hoy (hoy solo si está cumplido). `percent = null` si no hay días planificados (no se inventan cifras).
 

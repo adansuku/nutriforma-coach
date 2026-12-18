@@ -91,6 +91,73 @@ RSpec.describe ComplianceQuery do
     expect(call).to include(workouts_done: 0, has_data: false)
   end
 
+  describe "week regenerated in place (profile or injury change)" do
+    it "keeps the days fulfilled before the sessions were recreated" do
+      plan = training_plan
+      old = (1..2).map { |day| create(:session, training_plan: plan, day: day).tap { |s| complete_on(s, day) } }
+      old.each(&:destroy!)
+      (1..3).each { |day| create(:session, training_plan: plan, day: day) }
+
+      result = call
+      expect(result[:week].first(3).map { |d| d[:status] }).to eq(%i[fulfilled fulfilled pending])
+      expect(result).to include(streak: 2, workouts_done: 2)
+    end
+
+    it "keeps a workout done on a day that is a rest day in the new week" do
+      plan = training_plan
+      create(:session, training_plan: plan, day: 1).tap { |s| complete_on(s, 1) }.destroy!
+      create(:session, training_plan: plan, day: 4)
+
+      expect(status_of(call, monday)).to eq(:fulfilled)
+      expect(call[:weeks].last).to include(workouts_planned: 2, workouts_done: 1)
+    end
+
+    it "counts a workout once when the recreated session is marked again" do
+      plan = training_plan
+      create(:session, training_plan: plan, day: 1).tap { |s| complete_on(s, 1) }.destroy!
+      create(:session, training_plan: plan, day: 1).tap { |s| complete_on(s, 1) }
+
+      expect(call[:weeks].last).to include(workouts_planned: 1, workouts_done: 1)
+    end
+
+    it "keeps the meals marked before they were recreated" do
+      plan = nutrition_plan
+      create_list(:meal, 2, nutrition_plan: plan, day: 1).each { |m| complete_on(m, 1, kind: "meal") }.each(&:destroy!)
+      create_list(:meal, 4, nutrition_plan: plan, day: 1)
+
+      expect(status_of(call, monday)).to eq(:fulfilled)
+    end
+
+    it "survives a real engine regeneration of the week" do
+      create(:profile, user: user)
+      create(:exercise)
+      plan = training_plan(week: 1)
+      create(:session, training_plan: plan, day: 1).tap { |s| complete_on(s, 1) }
+      GenerateTrainingPlan.new(user, week: 1).call
+
+      expect(status_of(call, monday)).to eq(:fulfilled)
+    end
+
+    def complete_on(item, day, kind: "session")
+      plan_id = kind == "session" ? item.training_plan_id : item.nutrition_plan_id
+      create(:completion, user: user, kind: kind, entity_id: item.id, plan_id: plan_id, day: day)
+    end
+  end
+
+  it "counts a completed session whose plan changed after it was marked (undone move)" do
+    session = create(:session, training_plan: training_plan, day: 1)
+    create(:completion, user: user, kind: "session", entity_id: session.id, plan_id: SecureRandom.uuid)
+    expect(status_of(call, monday)).to eq(:fulfilled)
+  end
+
+  it "counts a streak that started before the 8-week window" do
+    10.times do |n|
+      plan = training_plan(starts_on: monday - 7 * n, week: 10 - n)
+      create(:session, training_plan: plan, day: 1).tap { |s| complete(s) }
+    end
+    expect(call).to include(streak: 10, workouts_done: 8)
+  end
+
   it "ignores completions of other users on the same entity" do
     session = create(:session, training_plan: training_plan, day: 1)
     complete(session, owner: create(:user))

@@ -1,9 +1,16 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Progress from '@/app/(app)/progress';
 import * as goalsApi from '@/api/goals';
 import * as measurementsApi from '@/api/measurements';
 
+let mockRefocus: () => void = () => {};
+jest.mock('expo-router', () => ({
+  useFocusEffect: (callback: () => void) => {
+    mockRefocus = callback;
+    jest.requireActual('react').useEffect(callback, [callback]);
+  },
+}));
 jest.mock('@/api/measurements');
 jest.mock('@/api/goals');
 
@@ -144,9 +151,35 @@ describe('Progress screen', () => {
       expect(screen.getByText('80%')).toBeOnTheScreen();
       expect(screen.getByText('–')).toBeOnTheScreen();
       expect(screen.getByLabelText(/Semana del 26 de octubre: 80 %/)).toBeOnTheScreen();
-      expect(screen.getByLabelText(/Semana del 2 de noviembre: sin plan/)).toBeOnTheScreen();
+      expect(screen.getByLabelText(/Semana del 2 de noviembre: sin días que contar/)).toBeOnTheScreen();
       expect(screen.getByText('21 en las últimas 8 semanas')).toBeOnTheScreen();
       expect(screen.getByText('3 de 3 entrenos')).toBeOnTheScreen();
+    });
+
+    it('refreshes on focus and keeps the last data when the refresh fails', async () => {
+      const withDone = (workouts_done: number) => ({
+        ...emptySeries,
+        compliance: { streak: 1, week: [], weeks: [week('2026-11-02', 80, 1, 3)], workouts_done, has_data: true },
+      });
+      mockGetProgress.mockResolvedValueOnce(withDone(4)).mockResolvedValueOnce(withDone(5));
+      render(<Progress />);
+      expect(await screen.findByText('4 en las últimas 8 semanas')).toBeOnTheScreen();
+
+      await act(async () => mockRefocus());
+      expect(screen.getByText('5 en las últimas 8 semanas')).toBeOnTheScreen();
+
+      mockGetProgress.mockRejectedValueOnce(new Error('offline'));
+      await act(async () => mockRefocus());
+      expect(screen.getByText('5 en las últimas 8 semanas')).toBeOnTheScreen();
+    });
+
+    it('does not claim there is no data when the request fails', async () => {
+      mockGetProgress.mockRejectedValue(new Error('offline'));
+
+      render(<Progress />);
+
+      await screen.findByText('Registrar medida');
+      expect(screen.queryByText('Aún no hay cumplimiento que mostrar')).toBeNull();
     });
 
     it('shows an empty-state copy when has_data is false', async () => {

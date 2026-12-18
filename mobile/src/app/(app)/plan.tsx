@@ -158,6 +158,9 @@ export default function Hoy() {
       setTrainingRefusal(refusal);
       setNutrition(nutritionResult.value);
       setHasUnfilledMeals((nutritionResult.value.unfilled_meals?.length ?? 0) > 0);
+      // The new plan has its own week of planned days.
+      const progress = await measurementsApi.getProgress().catch(() => null);
+      setCompliance(progress?.compliance);
     } else {
       setError(t('hoy.generateError'));
     }

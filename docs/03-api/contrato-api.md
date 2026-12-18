@@ -728,13 +728,13 @@ Query:   ?from=2026-01-01&to=2026-03-01
 ```
 > Las series de microbiota (`fiber_per_day`, `plants_per_week`, fermentados) solo aparecen cuando hay dato. Ver `06-microbiota/`.
 
-**Racha y cumplimiento (NUTRI-025).** La respuesta incluye además la clave `compliance`, siempre sobre las últimas 8 semanas ISO hasta hoy (zona horaria de la aplicación), **independiente de `from`/`to`**. Regla provisional en `05-reglas/motor-reglas.md` §3.5.
+**Racha y cumplimiento (NUTRI-025).** La respuesta incluye además la clave `compliance`, siempre sobre las últimas 8 semanas ISO hasta hoy (según `X-Time-Zone`; sin cabecera, la zona de la aplicación), **independiente de `from`/`to`**. Regla provisional en `05-reglas/motor-reglas.md` §3.5.
 ```
 "compliance": {
-  "streak": 5,                       // días cumplidos seguidos hasta hoy (ayer si hoy está pending)
+  "streak": 5,                       // días cumplidos seguidos hasta hoy (ayer si hoy está pending); puede superar las 8 semanas (tope 365)
   "week": [ { "date": "2026-12-14", "status": "fulfilled|missed|pending|none|future" } ],  // 7, lun–dom actual
   "weeks": [ { "week_start": "2026-10-26", "planned_days": 5, "fulfilled_days": 4,
-               "percent": 80,        // null si planned_days = 0
+               "percent": 80,        // null si planned_days = 0 (solo cuenta días ya cerrados o cumplidos)
                "workouts_planned": 3, "workouts_done": 3 } ],  // 8, de la más antigua a la actual
   "workouts_done": 21,               // total de las 8 semanas
   "has_data": true                   // false si no hay ningún día planificado en la ventana

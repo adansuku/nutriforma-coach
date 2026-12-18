@@ -19,6 +19,9 @@ module Rules
   class Compliance
     MIN_MEALS = 2
     WEEKS = 8
+    # Cap of the streak: it outlives the WEEKS window (which slides a whole
+    # week every Monday, so it must never be what ends a streak).
+    STREAK_DAYS = 365
 
     def initialize(facts:, today:)
       @today = today
@@ -39,6 +42,17 @@ module Rules
     # First day of the window: Monday of the oldest of the WEEKS weeks.
     def window_start
       current_week_start - (WEEKS - 1) * 7
+    end
+
+    # Oldest date a streak can reach.
+    def streak_start
+      @today - (STREAK_DAYS - 1)
+    end
+
+    # No missed day in the window: the streak may have started before it, so
+    # older facts are needed to count it.
+    def streak_beyond_window?
+      (window_start..@today).none? { |date| status(date) == :missed }
     end
 
     def status(date)
@@ -97,7 +111,7 @@ module Rules
     def streak
       count = 0
       date = @today
-      while date >= window_start
+      while date >= streak_start
         case status(date)
         when :fulfilled then count += 1
         when :missed then break
