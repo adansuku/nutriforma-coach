@@ -10,9 +10,9 @@ module PlanExports
   # `include`, nothing planned, or a link that is not active.
   #
   # Up to 7 days it renders at once and comes back succeeded (or failed, the
-  # error reported). Longer, it comes back queued for PlanExportJob, which
-  # tells `requested_by` when it is ready; asking again for the same while it
-  # is on its way returns that one.
+  # error reported). Longer, it comes back queued for PlanExportJob (failed if
+  # the queue can't be reached), which tells `requested_by` when it is ready;
+  # asking again for the same while it is on its way returns that one.
   class Create
     def self.call(link:, requested_by:, from:, to:, include:)
       new(link: link, requested_by: requested_by,
@@ -40,9 +40,7 @@ module PlanExports
     rescue StandardError => e
       raise if export.nil?
 
-      Rails.logger.error("[PlanExports::Create] export=#{export.id} #{e.class}: #{e.message}")
-      Sentry.capture_exception(e, extra: { plan_export_id: export.id })
-      export.fail!("render_failed")
+      give_up(export, e)
     end
 
     # The link's lock makes two clicks at once get the same export.
@@ -53,6 +51,18 @@ module PlanExports
       end
       PlanExportJob.perform_later(created.id) if created
       export
+    rescue StandardError => e
+      raise if created.nil?
+
+      give_up(created, e)
+    end
+
+    # Left unfinished, an export nobody will render would be handed back to
+    # every new try until it goes stale.
+    def give_up(export, error)
+      Rails.logger.error("[PlanExports::Create] export=#{export.id} #{error.class}: #{error.message}")
+      Sentry.capture_exception(error, extra: { plan_export_id: export.id })
+      export.fail!("render_failed")
     end
 
     def attributes

@@ -77,6 +77,19 @@ RSpec.describe PlanExports::Create do
     end
   end
 
+  # The row is written before the job is queued: left as queued it would be
+  # handed back, with nobody to render it, to every new try for an hour.
+  it "comes back failed, reported and free to ask again when the job can't be queued" do
+    allow(PlanExportJob).to receive(:perform_later).and_raise(Errno::ECONNREFUSED)
+    expect(Sentry).to receive(:capture_exception).once.with(an_instance_of(Errno::ECONNREFUSED), hash_including(:extra))
+
+    first = export(to: "2027-01-10")
+    allow(PlanExportJob).to receive(:perform_later).and_call_original
+
+    expect(first).to have_attributes(status: "failed", error_code: "render_failed")
+    expect { expect(export(to: "2027-01-10")).not_to eq(first) }.to have_enqueued_job(PlanExportJob)
+  end
+
   it "comes back failed, and reported, when the render breaks" do
     allow(PlanPdf::Renderer).to receive(:call).and_raise(RuntimeError, "boom")
     expect(Sentry).to receive(:capture_exception).with(an_instance_of(RuntimeError), hash_including(:extra))
