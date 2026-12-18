@@ -13,7 +13,7 @@ module NotificationCatalog
   ].freeze
 
   # Notices of the coach. `message_new` is emitted by Messages::Send (NUTRI-060);
-  # `generation_done` has no emitter yet (no AI generation feature exists).
+  # `generation_done` by Ai::RunGeneration when an AI generation finishes (NUTRI-055).
   COACH_KINDS = %w[
     checkin_received session_completed session_skipped injury_reported client_inactive
     invitation_accepted message_new generation_done

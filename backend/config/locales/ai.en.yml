@@ -1,0 +1,53 @@
+# AI generation of library items (NUTRI-055): statuses, error codes,
+# rejection reasons and the brief's validation.
+en:
+  ai:
+    kinds:
+      exercise: "Exercises"
+      recipe: "Recipes"
+    statuses:
+      queued: "Queued"
+      running: "Generating"
+      succeeded: "Finished"
+      partial: "Partly finished"
+      failed: "Failed"
+    error_codes:
+      quota_exceeded: "The organization's monthly AI limit has been reached."
+      refused: "The AI declined the brief. Try rephrasing it."
+      invalid_output: "The AI returned no valid result. Try again."
+      client_error: "The AI service could not be reached. Try again later."
+    rejection_reasons:
+      invalid_item: "The result does not have the expected format."
+      invalid_name: "The name is missing or longer than 120 characters."
+      invalid_type: "The exercise type is not valid."
+      invalid_level: "The level is not valid."
+      sport_mismatch: "The sport does not match the brief."
+      invalid_metrics: "It uses metrics that do not belong to the sport."
+      invalid_servings: "Servings must be between 1 and 12."
+      invalid_instructions: "Instructions are missing or longer than 4000 characters."
+      invalid_ingredient_count: "It must have between 1 and 15 ingredients."
+      unknown_food: "It uses a food that is not in your library or that the brief excludes."
+      invalid_quantity: "Quantities must be between 1 and 1000 g."
+      allergen: "It contains an excluded allergen."
+      red_line: "It includes clinical content Nutriforma does not allow (diagnoses, low-FODMAP, curing diseases…)."
+      invalid_record: "It could not be saved to the library."
+  activemodel:
+    models:
+      ai/brief: "AI brief"
+    attributes:
+      ai/brief:
+        kind: "Type"
+        count: "Amount"
+        sport: "Sport"
+        level: "Level"
+        equipment: "Equipment"
+        goal: "Goal"
+        diet: "Diet"
+        excluded_allergens: "Excluded allergens"
+        meal_type: "Meal"
+        notes: "Notes"
+    errors:
+      models:
+        ai/brief:
+          unknown_values: "includes values that are not allowed: %{value}"
+          quota_exceeded: "Your organization has reached its monthly AI limit. It resets on the 1st."

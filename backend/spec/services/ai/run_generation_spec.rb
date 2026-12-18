@@ -1,0 +1,204 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe Ai::RunGeneration do
+  let(:organization) { create(:organization) }
+  let(:coach) { create(:membership, organization: organization, role: "coach").user }
+  let!(:foods) { Array.new(4) { |i| create(:food, name: "Alimento #{i}", allergens: []) } }
+
+  # A client answering `data` (or raising `error`) with fixed usage.
+  # `client_answering("items" => [...])` passes the answer as string-keyed options.
+  def client_answering(error: nil, **data)
+    Class.new do
+      define_method(:generate) do |request|
+        raise error if error
+
+        Ai::Response.new(data: data, input_tokens: 1000, output_tokens: 400, model: request.model)
+      end
+    end.new
+  end
+
+  def recipe(name, food_id: foods.first.id, grams: 100)
+    { "name" => name, "base_servings" => 1, "instructions" => "1. Mezcla.",
+      "ingredients" => [ { "food_id" => food_id, "quantity_g" => grams } ] }
+  end
+
+  def generation(**attributes)
+    create(:ai_generation, organization: organization, user: coach, count: 3, **attributes)
+  end
+
+  it "saves every valid item as a draft and succeeds" do
+    gen = generation
+    described_class.call(gen, client: client_answering("items" => [ recipe("A"), recipe("B"), recipe("C") ]))
+
+    expect(gen.reload).to have_attributes(status: "succeeded", error_code: nil, rejected: [])
+    expect(gen.started_at).to be_present
+    expect(gen.finished_at).to be_present
+    expect(gen.items.map(&:name)).to contain_exactly("A", "B", "C")
+    expect(gen.items).to all(have_attributes(status: "draft", organization_id: organization.id, created_by_id: coach.id))
+    expect(gen.items.first.ai_origin).to include("generation_id" => gen.id, "model" => "claude-haiku-5-5",
+                                                 "prompt_version" => Ai::Prompts::PROMPT_VERSION)
+  end
+
+  it "is partial when some items are rejected, listing why" do
+    gen = generation
+    items = [ recipe("Buena"), recipe("Cura el SII"), recipe("Inventada", food_id: SecureRandom.uuid) ]
+    described_class.call(gen, client: client_answering("items" => items))
+
+    expect(gen.reload.status).to eq("partial")
+    expect(gen.item_ids.size).to eq(1)
+    expect(gen.rejected).to eq([ { "index" => 1, "name" => "Cura el SII", "reasons" => %w[red_line] },
+                                 { "index" => 2, "name" => "Inventada", "reasons" => %w[unknown_food] } ])
+  end
+
+  it "is partial when the model returns fewer items, and ignores extra ones" do
+    fewer = generation
+    described_class.call(fewer, client: client_answering("items" => [ recipe("Sola") ]))
+    expect(fewer.reload).to have_attributes(status: "partial")
+
+    more = generation(count: 1)
+    described_class.call(more, client: client_answering("items" => [ recipe("1"), recipe("2") ]))
+    expect(more.reload).to have_attributes(status: "succeeded")
+    expect(more.item_ids.size).to eq(1)
+  end
+
+  it "fails with invalid_output when nothing is valid, still recording the usage" do
+    gen = generation
+    expect { described_class.call(gen, client: client_answering("items" => [ recipe("") ])) }
+      .to change(AiUsage, :count).by(1)
+
+    expect(gen.reload).to have_attributes(status: "failed", error_code: "invalid_output", item_ids: [])
+    expect(Recipe.count).to eq(0)
+  end
+
+  it "fails with invalid_output when the answer has no item list" do
+    gen = generation
+    described_class.call(gen, client: client_answering("nope" => true))
+
+    expect(gen.reload).to have_attributes(status: "failed", error_code: "invalid_output")
+  end
+
+  it "records the usage with its estimated cost" do
+    gen = generation
+    described_class.call(gen, client: client_answering("items" => [ recipe("A") ]))
+
+    expect(AiUsage.sole).to have_attributes(organization_id: organization.id, ai_generation_id: gen.id,
+                                            model: "claude-haiku-5-5", input_tokens: 1000, output_tokens: 400,
+                                            cost_usd: BigDecimal("0.0003"))
+  end
+
+  it "records an unknown model at cost 0 and logs it" do
+    gen = generation(model: "claude-unknown")
+    allow(Rails.logger).to receive(:warn)
+    described_class.call(gen, client: client_answering("items" => [ recipe("A") ]))
+
+    expect(AiUsage.sole.cost_usd).to eq(0)
+    expect(Rails.logger).to have_received(:warn).with(/no price for model "claude-unknown"/)
+  end
+
+  it "fails with refused on a refusal, recording the tokens spent" do
+    gen = generation
+    refusal = Ai::RefusedError.new("refused", input_tokens: 40, output_tokens: 2, model: "claude-haiku-5-5")
+    described_class.call(gen, client: client_answering(error: refusal))
+
+    expect(gen.reload).to have_attributes(status: "failed", error_code: "refused")
+    expect(AiUsage.sole).to have_attributes(input_tokens: 40, output_tokens: 2)
+  end
+
+  it "fails with client_error on an API error, with no usage" do
+    gen = generation
+    described_class.call(gen, client: client_answering(error: Ai::ClientError.new("down")))
+
+    expect(gen.reload).to have_attributes(status: "failed", error_code: "client_error")
+    expect(AiUsage.count).to eq(0)
+  end
+
+  it "never stays running after an unexpected exception" do
+    gen = generation
+    allow(Rails.error).to receive(:report)
+    described_class.call(gen, client: client_answering(error: RuntimeError.new("boom")))
+
+    expect(gen.reload).to have_attributes(status: "failed", error_code: "client_error")
+    expect(gen.finished_at).to be_present
+    expect(Rails.error).to have_received(:report).with(an_instance_of(RuntimeError), hash_including(handled: true))
+  end
+
+  it "fails with quota_exceeded when the quota ran out after queueing, without calling the AI" do
+    organization.update!(ai_monthly_token_limit: 10)
+    create(:ai_usage, organization: organization, input_tokens: 10, output_tokens: 0)
+    gen = generation
+    client = client_answering("items" => [])
+    allow(client).to receive(:generate)
+
+    described_class.call(gen, client: client)
+
+    expect(gen.reload).to have_attributes(status: "failed", error_code: "quota_exceeded")
+    expect(client).not_to have_received(:generate)
+  end
+
+  it "leaves a generation that is not queued untouched" do
+    gen = generation(status: "succeeded")
+
+    expect { described_class.call(gen, client: client_answering(error: RuntimeError.new)) }
+      .not_to(change { gen.reload.updated_at })
+  end
+
+  describe "generation_done notice" do
+    it "tells the coach who asked, once" do
+      gen = generation
+      described_class.call(gen, client: client_answering("items" => [ recipe("A") ]))
+
+      expect(coach.notices.sole).to have_attributes(kind: "generation_done", dedupe_key: "generation_done:#{gen.id}")
+      expect(coach.notices.sole.payload).to include("generation_id" => gen.id, "status" => "partial", "count" => 1,
+                                                    "generation_kind" => "recipe")
+    end
+
+    it "is also sent when the generation fails" do
+      described_class.call(generation, client: client_answering(error: Ai::ClientError.new("down")))
+
+      expect(coach.notices.sole.payload).to include("status" => "failed", "count" => 0)
+    end
+
+    it "is not sent for staff generations (no requesting user)" do
+      gen = create(:ai_generation, :global, count: 1)
+      described_class.call(gen, client: client_answering("items" => [ recipe("A") ]))
+
+      expect(Notice.count).to eq(0)
+    end
+  end
+
+  describe "staff (global) generations" do
+    it "creates global drafts with no author and computed macros" do
+      gen = create(:ai_generation, :global, count: 1)
+      described_class.call(gen, client: client_answering("items" => [ recipe("Global", grams: 200) ]))
+
+      recipe = Recipe.find(gen.reload.item_ids.sole)
+      expect(recipe).to have_attributes(organization_id: nil, created_by_id: nil, status: "draft",
+                                        kcal: 200, protein: 10.0, carbs: 30.0, fat: 4.0)
+      expect(recipe.recipe_foods.sole).to have_attributes(food_id: foods.first.id, quantity_g: 200)
+      expect(AiUsage.sole.organization_id).to be_nil
+    end
+
+    it "creates global exercise drafts" do
+      gen = create(:ai_generation, :global, :exercise, count: 2)
+      described_class.call(gen, client: Ai::FakeClient.new)
+
+      expect(gen.reload.status).to eq("succeeded")
+      expect(Exercise.where(id: gen.item_ids)).to all(have_attributes(organization_id: nil, sport: "strength",
+                                                                      level: "beginner", equipment: "gym",
+                                                                      status: "draft"))
+    end
+  end
+
+  it "creates organization exercise drafts with the fake client" do
+    gen = generation(kind: "exercise", count: 2, brief: { "sport" => "boxing", "level" => "beginner" })
+    described_class.call(gen, client: Ai::FakeClient.new)
+
+    exercises = Exercise.where(id: gen.reload.item_ids)
+    expect(exercises.size).to eq(2)
+    expect(exercises).to all(have_attributes(organization_id: organization.id, sport: "boxing", status: "draft"))
+    expect(exercises.flat_map(&:metrics) - Sport.metrics_for("boxing")).to be_empty
+    expect(exercises).to all(be_ai_generated)
+  end
+end

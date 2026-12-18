@@ -1,0 +1,53 @@
+# AI generation of library items (NUTRI-055): statuses, error codes,
+# rejection reasons and the brief's validation. Comments in English.
+es:
+  ai:
+    kinds:
+      exercise: "Ejercicios"
+      recipe: "Recetas"
+    statuses:
+      queued: "En cola"
+      running: "Generando"
+      succeeded: "Terminada"
+      partial: "Terminada en parte"
+      failed: "Fallida"
+    error_codes:
+      quota_exceeded: "Se ha alcanzado el límite mensual de IA de la organización."
+      refused: "La IA ha rechazado el encargo. Prueba a reformularlo."
+      invalid_output: "La IA no ha devuelto ningún resultado válido. Prueba de nuevo."
+      client_error: "No se ha podido contactar con el servicio de IA. Prueba más tarde."
+    rejection_reasons:
+      invalid_item: "El resultado no tiene el formato esperado."
+      invalid_name: "El nombre falta o supera los 120 caracteres."
+      invalid_type: "El tipo de ejercicio no es válido."
+      invalid_level: "El nivel no es válido."
+      sport_mismatch: "El deporte no coincide con el del encargo."
+      invalid_metrics: "Usa métricas que no corresponden al deporte."
+      invalid_servings: "Las raciones deben estar entre 1 y 12."
+      invalid_instructions: "Las instrucciones faltan o superan los 4000 caracteres."
+      invalid_ingredient_count: "Debe tener entre 1 y 15 ingredientes."
+      unknown_food: "Usa un alimento que no está en tu biblioteca o que el encargo excluye."
+      invalid_quantity: "Las cantidades deben estar entre 1 y 1000 g."
+      allergen: "Contiene un alérgeno excluido."
+      red_line: "Incluye contenido clínico que Nutriforma no permite (diagnósticos, low-FODMAP, curar enfermedades…)."
+      invalid_record: "No se ha podido guardar en la biblioteca."
+  activemodel:
+    models:
+      ai/brief: "Encargo a la IA"
+    attributes:
+      ai/brief:
+        kind: "Tipo"
+        count: "Cantidad"
+        sport: "Deporte"
+        level: "Nivel"
+        equipment: "Material"
+        goal: "Objetivo"
+        diet: "Dieta"
+        excluded_allergens: "Alérgenos excluidos"
+        meal_type: "Comida"
+        notes: "Notas"
+    errors:
+      models:
+        ai/brief:
+          unknown_values: "incluye valores no admitidos: %{value}"
+          quota_exceeded: "Tu organización ha alcanzado su límite mensual de IA. Se renueva el día 1."

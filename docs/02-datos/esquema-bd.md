@@ -550,6 +550,7 @@ Negocio del entrenador (NUTRI-043). Un entrenador autónomo es una organización
 |---|---|---|
 | id | uuid | PK |
 | name | string | not null, máx. 120 caracteres. Por defecto «Organización de <nombre o email>». Búsqueda sin acentos ni mayúsculas (`unaccent`) en el backoffice |
+| ai_monthly_token_limit | integer | nullable (NUTRI-055). Cuota mensual de tokens de IA (entrada + salida); null → el valor por defecto de `config/ai.yml` (`AI_MONTHLY_TOKEN_LIMIT`, 2 000 000, provisional) |
 | created_at / updated_at | timestamptz | |
 
 ### MEMBERSHIP
@@ -793,6 +794,43 @@ Auditoría del **modo soporte** (NUTRI-075): el staff abre el panel de una organ
 | created_at | timestamptz | not null (sin `updated_at`) |
 
 Índices: `[organization_id, created_at]` y `[admin_id]`.
+
+### AI_GENERATION
+Una generación con IA de ítems de biblioteca (NUTRI-055): un encargo (`Ai::Brief`) que `Ai::RunGeneration` convierte en `count` ejercicios o recetas **borrador**. `organization_id` nulo = generación del staff de contenido global. Ver `11-plataforma-entrenador/vision.md` §IA.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| organization_id | uuid | FK → ORGANIZATION, nullable (null = staff/global), `on_delete: cascade` |
+| user_id | uuid | FK → USER, nullable, `on_delete: nullify`. El entrenador que lo pidió (recibe el aviso `generation_done`) |
+| admin_id | uuid | FK → ADMIN, nullable, `on_delete: nullify`. El staff que lo pidió (contenido global o modo soporte) |
+| kind | string | not null, check: exercise / recipe |
+| count | integer | not null, default 5, check 1–10 |
+| brief | jsonb | not null, default `{}`. Encargo validado: sport, level, equipment (home/gym), goal (≤ 200), diet, excluded_allergens, meal_type, notes (≤ 500) |
+| status | string | not null, default `queued`, check: queued / running / succeeded / partial / failed |
+| model | string | modelo de Claude usado (`AI_MODEL`, por defecto `claude-haiku-5-5`) |
+| item_ids | uuid[] | not null, default `[]`. Borradores creados (`EXERCISE` o `RECIPE`) |
+| rejected | jsonb | not null, default `[]`. `[{ index, name, reasons[] }]`, motivos en `ai.rejection_reasons` |
+| error_code | string | nullable: quota_exceeded / refused / invalid_output / client_error |
+| started_at / finished_at | timestamptz | nullable |
+| created_at / updated_at | timestamptz | |
+
+Índices: `[organization_id, created_at]`, `[user_id]`, `[admin_id]`.
+
+### AI_USAGE
+Tokens y coste estimado de cada llamada a la IA (NUTRI-055); base de la cuota mensual por organización (`Ai::Quota`: suma de entrada + salida del mes natural). Las filas no se editan.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| organization_id | uuid | FK → ORGANIZATION, nullable (null = staff, sin cuota), `on_delete: cascade` |
+| ai_generation_id | uuid | FK → AI_GENERATION, nullable, `on_delete: nullify` (el coste se conserva) |
+| model | string | not null |
+| input_tokens / output_tokens | integer | not null, default 0 |
+| cost_usd | decimal(10,6) | not null, default 0. Según la tabla de precios de `config/ai.yml` (provisional); modelo sin precio → 0 |
+| created_at | timestamptz | not null (sin `updated_at`) |
+
+Índices: `[organization_id, created_at]`, `[ai_generation_id]`.
 
 ## Administración
 

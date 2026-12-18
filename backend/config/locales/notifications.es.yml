@@ -69,7 +69,7 @@ es:
       generation_done:
         label: "Generación terminada"
         title: "Generación terminada"
-        body: "Tu contenido generado está listo para revisar."
+        body: "Tu generación con IA ha terminado. Borradores listos para revisar: %{count}."
       daily_digest:
         label: "Resumen diario por email"
         title: "Resumen diario por email"

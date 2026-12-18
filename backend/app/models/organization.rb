@@ -11,6 +11,9 @@ class Organization < ApplicationRecord
   has_many :calendar_operations, dependent: :delete_all
   # Staff support mode audit (NUTRI-075); the FK also cascades.
   has_many :support_events, dependent: :delete_all
+  # AI generations and their usage (NUTRI-055); the FKs also cascade.
+  has_many :ai_generations, dependent: :delete_all
+  has_many :ai_usages, dependent: :delete_all
   # Private library (NUTRI-045). Never destroyed along with the organization:
   # items may be referenced by plans, so deleting an organization that still
   # owns library items is refused.
@@ -21,6 +24,8 @@ class Organization < ApplicationRecord
   has_many :blocks, dependent: :restrict_with_error
 
   validates :name, presence: true, length: { maximum: 120 }
+  # Monthly AI token quota override (NUTRI-055); nil → the default (Ai::Config).
+  validates :ai_monthly_token_limit, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
 
   # Roles that can have clients (NUTRI-044).
   COACH_ROLES = %w[owner coach].freeze
