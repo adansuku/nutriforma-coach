@@ -524,7 +524,49 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     Permiso `generate_ai`: propietario y entrenador, y el asistente solo borradores.
     Staff: `/admin/ai_review` genera contenido **global** y permite «Publicar» y
     «Descartar» cada borrador. Sin API `/v1` (contrato §11).
-  - Pendiente: bloques con IA (NUTRI-056), imágenes (NUTRI-057/058).
+  - Pendiente: imágenes (NUTRI-057/058). Los bloques con IA están en NUTRI-056 (abajo).
+
+- **Hecho en NUTRI-056** (generar bloques completos; valores provisionales en
+  `AUTOPILOT.md`, decisión en `context/decisions/ai-block-generation-plan.md`):
+  - **Tipos.** Entreno: sesión, semana y programa (`training_session`,
+    `training_week`, `training_program`). Dieta: día y semana (`nutrition_day`,
+    `nutrition_week`). Solo para organizaciones (no hay bloques globales): el staff
+    sigue generando ejercicios y recetas.
+  - **Encargo.** Deporte (obligatorio en entreno), objetivo, nivel, material, semanas
+    (programa, 2–16, por defecto 4), días por semana (1–7, por defecto 3), minutos por
+    sesión, zonas lesionadas, dieta y alérgenos excluidos, kcal diarias y comidas al
+    día (dieta), y notas.
+  - **Cliente opcional.** Con un cliente (vínculo activo dentro del alcance de quien
+    pide) se mezclan en el encargo sus lesiones, alergias, dieta, kcal del último plan
+    y, si faltan, deporte, nivel, material y días del perfil. **Su nombre y su email
+    nunca se envían al modelo.**
+  - **Candidatos de la biblioteca publicada.** La IA elige por id ejercicios
+    (deporte del encargo, sin los grupos musculares de las zonas lesionadas, regla
+    R11; en casa sin los de gimnasio) o recetas (sin alérgenos prohibidos y acordes a la
+    dieta) de la biblioteca **publicada**. Solo crea elementos nuevos si faltan (como
+    mucho 5), como borradores con las validaciones de NUTRI-055.
+  - **Reglas duras y blandas.** Duras: una fila se **descarta** si el elemento no existe,
+    carga una zona lesionada, lleva un alérgeno o no es de la dieta, tiene una pauta fuera
+    de rango o texto de línea roja (la generación queda «terminada en parte»); y la
+    generación **falla** (`invalid_output`) si queda vacía la raíz, una sesión o un día sin
+    filas, una semana sin huecos, o el programa no suma las semanas pedidas. Blandas
+    (**avisos**, se guarda igualmente y salen en «Revisar»): salto de volumen entre
+    semanas, series por encima del nivel, días por semana distintos del pedido y kcal a
+    más de un 5 % del objetivo.
+  - **Kcal.** Las raciones de cada día las **escala el backend** al objetivo; el modelo
+    no calcula calorías.
+  - **Resultado.** El árbol entero (sesiones o días, semanas y raíz) se guarda en una
+    transacción como **borrador** con `source: "ai"`. Las semanas y programas apuntan a
+    las sesiones, igual que los bloques manuales (una sesión se comparte entre semanas).
+  - **Modelo.** `AI_BLOCK_MODEL`, por defecto `claude-sonnet-5-5` *(provisional)*; los
+    ítems siguen con `AI_MODEL`. Sin API `/v1` (contrato §11).
+  - **Pantallas.** `/admin/panel/ai` con los tipos de bloque y el selector de cliente;
+    tarjeta del resultado con «Abrir en el editor», resumen y «Revisar: N diferencias con
+    el encargo»; botón «Generar con IA» en `/admin/panel/blocks`; etiqueta «IA» y aviso
+    «Generado con IA: revísalo antes de publicarlo» en la lista y el editor mientras es
+    borrador.
+  - Fuera de alcance: aplicarlo al calendario (se hace desde el calendario), métricas
+    por deporte en cada fila, regenerar o comparar versiones.
 
 ## Imágenes con API de pago *(default)*
 

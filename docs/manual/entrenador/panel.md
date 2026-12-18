@@ -64,7 +64,7 @@ organización (tu negocio) y debajo las secciones:
 | **Avisos** | Lo que hacen tus clientes, con el número de avisos sin leer, y tus preferencias de email. Ver [Avisos](avisos.md). |
 | **Calendario** | El calendario de cada cliente: aplicas bloques y planificas semanas. Ver [Calendario](calendario.md). |
 | **Mensajes** | Tus conversaciones con los clientes, con el número de mensajes sin leer. Ver [Mensajes](mensajes.md). |
-| **IA** | Pide a la IA borradores de ejercicios y recetas para tu biblioteca. Ver [Generar con IA](ia.md). |
+| **IA** | Pide a la IA borradores de ejercicios y recetas, o bloques completos (sesiones, programas, días de dieta). Ver [Generar con IA](ia.md). |
 | **Ajustes** | Tu organización, sus miembros y sus invitaciones. Ver [Ajustes](ajustes.md). |
 
 Abajo del todo ves tu nombre y tu rol, y **Cerrar sesión**.

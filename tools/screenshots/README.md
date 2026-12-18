@@ -142,6 +142,17 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      borradores. Esas dos capturas se hacen aparte, con `--only`, y sus
      borradores no deben estar al capturar las demás (la biblioteca los listaría).
 
+   - Bloques con IA (NUTRI-056): `entrenador-ia`, `entrenador-ia-bloques`,
+     `entrenador-ia-dieta`, `entrenador-ia-bloque-resultado`, `entrenador-bloques-ia`
+     y `entrenador-bloque-ia` necesitan generaciones terminadas de «Estudio Vidal
+     Trail»: una de recetas, un `training_program` de trail (con Javier Torres como
+     cliente) y un `nutrition_day`, creadas igual que las de NUTRI-055 (con
+     `ActiveJob::Base.queue_adapter = :inline` en el `runner` basta). Sus rutas no
+     llevan ids: `entrenador-bloque-ia` entra pulsando el nombre del programa
+     generado. Al terminar, borra las generaciones, sus `ai_usages`, los bloques
+     con `source: "ai"` y los borradores; si no, el resto de capturas de bloques y
+     biblioteca los enseñarían. Sin esas generaciones, esas seis capturas fallan.
+
    Guarda en `.state.json` los ids que usan las rutas dinámicas.
 5. `capture.mjs` entra con cada cuenta (por la pantalla de login real) y
    captura cada pantalla en escritorio (1440×900) y móvil (390×844, DPR 2), con

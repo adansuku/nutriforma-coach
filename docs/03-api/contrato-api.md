@@ -1301,6 +1301,12 @@ aparecen en esta biblioteca (`status: draft`, `ai_origin` informado) y se editan
 publican con los endpoints de arriba. Si algún día una integración lo necesita, se
 añadirá aquí.
 
+La **generación de bloques con IA** (sesiones, semanas y programas de entreno; días y
+semanas de dieta, NUTRI-056) tampoco tiene endpoints en `/v1` *(provisional)*: vive
+solo en `/admin/panel/ai` y en el botón «Generar con IA» de `/admin/panel/blocks`. El
+resultado es un árbol de bloques `draft` con `source: "ai"` que se edita y publica con
+los endpoints de bloques (§12).
+
 ---
 
 ## 12. Bloques del entrenador: entrenamiento (NUTRI-046) y dieta (NUTRI-047)

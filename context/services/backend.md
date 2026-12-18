@@ -844,6 +844,26 @@ Decision: `context/decisions/ai-generation-adapter-and-validation.md`.
   `entrenador-biblioteca-ia`, `staff-revision-ia*`. The screenshot run needs
   demo generations created by hand (see `tools/screenshots/README.md`).
 
+## AI generation of blocks (NUTRI-056)
+
+`ai_generations.kind` also takes `training_session|training_week|
+training_program|nutrition_day|nutrition_week` (`AiGeneration::BLOCK_KINDS`,
+count 1, organization only); new columns `block_id` (FK, nullify) and
+`warnings` (jsonb). Services in `app/services/ai/`: `BriefBlockFields` and
+`ClientFacts` (optional client, name/email never sent), `BlockContext` /
+`CandidateExercises` / `CandidateRecipes`, `Prompts::Blocks` (+ `BlockRules`,
+`BlockSchema`), `Validators::BlockPlan` (rows, tree, new items, warnings),
+`ScaleDay` (kcal), `SaveBlockPlan` (one transaction, `source: "ai"`, drafts),
+`FakeBlockPlan` for the fake client; `Config.model_for(kind)` (`AI_BLOCK_MODEL`,
+default `claude-sonnet-5-5`). Panel: block kinds and client select in
+`/admin/panel/ai`, «Generar con IA» on `/admin/panel/blocks`, «IA» badge on AI
+blocks. No `/v1`. Gotcha: staff form keeps item kinds only.
+Decision: `context/decisions/ai-block-generation-plan.md`.
+- Manual: `entrenador/ia.md` (section «Generar bloques con IA»); screens
+  `entrenador-ia-bloques`, `entrenador-ia-dieta`, `entrenador-ia-bloque-resultado`,
+  `entrenador-bloques-ia`, `entrenador-bloque-ia` need demo generations made by
+  hand (see `tools/screenshots/README.md`).
+
 ## Last update: 2026-12-18 — NUTRI-060 (coach-client messages)
 
 ## Session feedback and substitution lock (NUTRI-054)

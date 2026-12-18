@@ -651,7 +651,7 @@ Bloque reutilizable de una organización: una plantilla de sesión, semana o pro
 | description | text | máx. 2000 |
 | tags | string[] | not null, default `[]`; máx. 20, de hasta 40 caracteres, sin repetir |
 | status | string | draft / published, not null, default draft |
-| source | string | manual / plan / ai, not null, default manual. `plan` = guardado desde una sesión o un día de dieta de un cliente |
+| source | string | manual / plan / ai, not null, default manual. `plan` = guardado desde una sesión o un día de dieta de un cliente; `ai` = generado con IA (NUTRI-056, siempre en borrador al nacer) |
 | created_by_id | uuid | FK → USER, null, `on_delete: nullify`. Decide quién puede publicarlo o borrarlo |
 | copied_from_id | uuid | null, **sin FK**: el original de un duplicado puede borrarse |
 | source_session_id | uuid | null, **sin FK**: la sesión del plan de origen puede borrarse o regenerarse |
@@ -796,7 +796,7 @@ Auditoría del **modo soporte** (NUTRI-075): el staff abre el panel de una organ
 Índices: `[organization_id, created_at]` y `[admin_id]`.
 
 ### AI_GENERATION
-Una generación con IA de ítems de biblioteca (NUTRI-055): un encargo (`Ai::Brief`) que `Ai::RunGeneration` convierte en `count` ejercicios o recetas **borrador**. `organization_id` nulo = generación del staff de contenido global. Ver `11-plataforma-entrenador/vision.md` §IA.
+Una generación con IA (NUTRI-055 ítems de biblioteca, NUTRI-056 bloques): un encargo (`Ai::Brief`) que `Ai::RunGeneration` convierte en `count` ejercicios o recetas **borrador**, o en **un bloque** (con todo su árbol) también como borrador. `organization_id` nulo = generación del staff de contenido global. Ver `11-plataforma-entrenador/vision.md` §IA.
 
 | Campo | Tipo | Notas |
 |---|---|---|
@@ -804,18 +804,22 @@ Una generación con IA de ítems de biblioteca (NUTRI-055): un encargo (`Ai::Bri
 | organization_id | uuid | FK → ORGANIZATION, nullable (null = staff/global), `on_delete: cascade` |
 | user_id | uuid | FK → USER, nullable, `on_delete: nullify`. El entrenador que lo pidió (recibe el aviso `generation_done`) |
 | admin_id | uuid | FK → ADMIN, nullable, `on_delete: nullify`. El staff que lo pidió (contenido global o modo soporte) |
-| kind | string | not null, check: exercise / recipe |
-| count | integer | not null, default 5, check 1–10 |
-| brief | jsonb | not null, default `{}`. Encargo validado: sport, level, equipment (home/gym), goal (≤ 200), diet, excluded_allergens, meal_type, notes (≤ 500) |
+| kind | string | not null, check: `exercise`, `recipe` y, desde NUTRI-056, los bloques `training_session`, `training_week`, `training_program`, `nutrition_day`, `nutrition_week` (`AiGeneration::BLOCK_KINDS`; exigen organización: no hay bloques globales) |
+| count | integer | not null, default 5, check 1–10 (siempre 1 en los bloques) |
+| brief | jsonb | not null, default `{}`. Encargo validado: sport, level, equipment (home/gym), goal (≤ 200), diet, excluded_allergens, meal_type, notes (≤ 500). Con bloques añade weeks (2–16), days_per_week (1–7), session_minutes (15–240), injury_areas, kcal, meals_per_day (2–6) y client_id; los datos del cliente (lesiones, alergias, dieta, kcal) se mezclan en el encargo guardado, nunca su nombre o email |
 | status | string | not null, default `queued`, check: queued / running / succeeded / partial / failed |
-| model | string | modelo de Claude usado (`AI_MODEL`, por defecto `claude-haiku-5-5`) |
-| item_ids | uuid[] | not null, default `[]`. Borradores creados (`EXERCISE` o `RECIPE`) |
+| model | string | modelo de Claude usado (`AI_MODEL`, por defecto `claude-haiku-5-5`; los bloques usan `AI_BLOCK_MODEL`, por defecto `claude-sonnet-5-5`, provisional) |
+| item_ids | uuid[] | not null, default `[]`. Borradores creados (`EXERCISE` o `RECIPE`). En los bloques son solo los elementos **nuevos** de biblioteca que la IA tuvo que crear porque faltaban (máx. 5): ejercicios en los de entreno, recetas en los de dieta. Los bloques generados van en `block_id` |
+| block_id | uuid | FK → BLOCK, nullable, `on_delete: nullify` (NUTRI-056). El bloque raíz guardado (programa, semana, sesión, día…); si se elimina, la generación se conserva |
+| warnings | jsonb | not null, default `[]` (NUTRI-056). Reglas blandas incumplidas, `[{ code, params }]` (`volume_jump`, `sets_above_level`, `days_per_week_mismatch`, `kcal_off_target`); el bloque se guarda igualmente y la tarjeta los muestra en «Revisar» |
 | rejected | jsonb | not null, default `[]`. `[{ index, name, reasons[] }]`, motivos en `ai.rejection_reasons` |
 | error_code | string | nullable: quota_exceeded / refused / invalid_output / client_error / timed_out (sin terminar a los 30 min: `AiGenerationSweepJob`, cada 10 min) |
 | started_at / finished_at | timestamptz | nullable |
 | created_at / updated_at | timestamptz | |
 
-Índices: `[organization_id, created_at]`, `[user_id]`, `[admin_id]`.
+Índices: `[organization_id, created_at]`, `[user_id]`, `[admin_id]`, `[block_id]`.
+
+> **Bloques con IA (NUTRI-056):** el árbol entero (sesiones, días, semanas y raíz) se guarda en una transacción con `BLOCK.source = "ai"` y `status = draft`; `created_by` es quien lo pidió. Mientras sea `draft` el editor enseña la etiqueta «IA» y el aviso de revisión.
 
 ### AI_USAGE
 Tokens y coste estimado de cada llamada a la IA (NUTRI-055); base de la cuota mensual por organización (`Ai::Quota`: suma de entrada + salida del mes natural). Las filas no se editan.
