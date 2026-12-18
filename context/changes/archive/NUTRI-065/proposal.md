@@ -13,6 +13,6 @@
   block application, check-ins → process_checkin, messages, notices), not hand-made rows where a service exists.
 - Own library items (recipes/exercises), training and diet blocks, applied programs, pending check-ins
   for review, conversations/messages and notices.
-- Accounts documented in `README.dev.md` and the manual (coach chapter); screenshot tool accounts stay as is
-  (provisional accounts in `tools/screenshots/accounts.mjs` remain; demo accounts are listed in docs).
+- Accounts documented in `README.dev.md` and the manual (coach chapter); the panel overview captures use the demo owner
+  (the `manual.*` accounts remain for screens that need an exact state).
 - Fixed demo password `demopass123`, documented.
