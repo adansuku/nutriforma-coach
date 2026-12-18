@@ -1,7 +1,8 @@
 [
   { "name": "cliente-bienvenida", "app": "client", "path": "/welcome", "account": "anonymous", "waitFor": "Muévete, come y siéntete mejor.", "description": "Pantalla de bienvenida antes de crear la cuenta" },
   { "name": "cliente-acceso", "app": "client", "path": "/login", "account": "anonymous", "waitFor": "Entrar", "description": "Inicio de sesión" },
-  { "name": "cliente-onboarding", "app": "client", "path": "/onboarding", "account": "newcomer", "waitFor": "¿Cómo te defines?", "description": "Primer paso del formulario inicial" },
+  { "name": "cliente-aviso-medico", "app": "client", "path": "/onboarding", "account": "newcomer", "waitFor": "Antes de empezar", "description": "Aviso médico y exclusión por trastornos de la conducta alimentaria, antes del formulario inicial" },
+  { "name": "cliente-onboarding", "app": "client", "path": "/onboarding", "account": "newcomer", "clicks": ["He leído y entiendo este aviso.", "Confirmo que no tengo un trastorno de la conducta alimentaria.", "Continuar"], "waitFor": "¿Cómo te defines?", "description": "Primer paso del formulario inicial" },
   { "name": "cliente-onboarding-error", "app": "client", "path": "/onboarding", "account": "newcomer", "clicks": ["Hombre", "Siguiente", {"fill": "Edad", "value": "999"}], "waitFor": "Escribe tu edad como número entero", "description": "Formulario inicial con un valor fuera de rango y los valores que se aceptan" },
   { "name": "cliente-dieta", "app": "client", "path": "/edit-profile", "clicks": ["Sin lactosa"], "waitFor": "Preferencias de dieta", "height": 2300, "description": "Editar perfil, sección «Dieta y alergias»: «Sin lactosa» marcada, con el aviso del plan y «Guardar» (no se guarda)" },
   { "name": "cliente-alergias", "app": "client", "path": "/edit-profile", "clicks": ["Frutos secos"], "waitFor": "Alergias", "height": 2300, "description": "Editar perfil, sección «Dieta y alergias»: «Frutos secos» marcada, con «Guardar» y «Descartar» (no se guarda)" },
@@ -20,6 +21,7 @@
   { "name": "cliente-avisos-preferencias", "app": "client", "path": "/notification-preferences", "account": "planned", "waitFor": "Elige cómo quieres recibir cada aviso", "description": "Preferencias de avisos del deportista: un interruptor por tipo de aviso, en la app y por correo" },
   { "name": "cliente-progreso", "app": "client", "path": "/progress", "waitFor": "Progreso", "description": "Evolución de peso y objetivo" },
   { "name": "cliente-perfil", "app": "client", "path": "/profile", "waitFor": "Perfil", "description": "Perfil y ajustes" },
+  { "name": "cliente-aviso-legal", "app": "client", "path": "/legal", "waitFor": "Política de privacidad", "description": "Aviso legal y privacidad, desde Perfil" },
   { "name": "cliente-horario-comidas", "app": "client", "path": "/meal-times", "waitFor": "Guardar horario", "description": "Horario de comidas: las cuatro horas del día" },
   { "name": "cliente-editar-perfil", "app": "client", "path": "/edit-profile", "waitFor": "Datos personales", "height": 2100, "description": "Editar el perfil: una pantalla con sus cuatro secciones" },
   { "name": "cliente-lesiones", "app": "client", "path": "/injuries", "description": "Lesiones activas" },

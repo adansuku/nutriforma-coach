@@ -55,6 +55,10 @@ O en un fichero `.env` en `mobile/`:
 EXPO_PUBLIC_API_BASE=https://api.nutriforma.app
 ```
 
+Enlaces legales de la app (NUTRI-035), con valores provisionales por defecto:
+`EXPO_PUBLIC_TERMS_URL` (términos de uso) y `EXPO_PUBLIC_PRIVACY_URL` (política
+de privacidad).
+
 > Las variables `EXPO_PUBLIC_*` se inyectan en el bundle en tiempo de build;
 > si la cambias, reinicia Metro.
 

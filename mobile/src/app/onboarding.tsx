@@ -1,5 +1,5 @@
 import { Redirect, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { ProfileInput } from '@/api/profile';
 import { createProfile } from '@/api/profile';
@@ -9,6 +9,8 @@ import { useAuth } from '@/auth/context';
 import { TextButton } from '@/components/ui/text-button';
 import { Brand, Type } from '@/constants/theme';
 import { isCoachManaged } from '@/features/coach/invitation';
+import { DisclaimerGate } from '@/features/legal/disclaimer-gate';
+import { loadAcceptance, saveAcceptance } from '@/features/legal/legal';
 import { OnboardingWizard } from '@/features/onboarding/wizard';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
@@ -21,11 +23,21 @@ import { useColors } from '@/hooks/use-colors';
 export default function Onboarding() {
   const router = useRouter();
   const c = useColors();
-  const { user, refreshProfile, signOut } = useAuth();
+  const { user, loading: sessionLoading, refreshProfile, signOut } = useAuth();
   const coachManaged = isCoachManaged(user);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // null while the stored acceptance is read; the wizard waits for `true`.
+  const [accepted, setAccepted] = useState<boolean | null>(null);
+  const userId = user?.id ? String(user.id) : null;
 
+  useEffect(() => {
+    if (!userId) return;
+    loadAcceptance(userId).then((a) => setAccepted(Boolean(a)));
+  }, [userId]);
+
+  // Opened by URL without a session: nobody to ask, so never a blank screen.
+  if (!user && !sessionLoading) return <Redirect href="/login" />;
   if (user?.role === 'coach') return <Redirect href="/coach-web" />;
 
   // The way out for whoever signed in with the wrong account (NUTRI-106).
@@ -63,6 +75,23 @@ export default function Onboarding() {
     await refreshProfile();
     router.replace(unfilled ? '/(app)/plan?unfilled=1' : '/(app)/plan');
   };
+
+  const accept = async () => {
+    // A storage failure must not block the user: accepting is still explicit.
+    if (userId) await saveAcceptance(userId).catch(() => {});
+    setAccepted(true);
+  };
+
+  if (accepted === null) return <View style={{ flex: 1, backgroundColor: c.background }} />;
+  // The disclaimer comes before any plan exists (NUTRI-035).
+  if (!accepted) {
+    return (
+      <DisclaimerGate
+        onAccept={accept}
+        action={<TextButton label={t('profile.signOut')} tone="muted" onPress={leave} />}
+      />
+    );
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>

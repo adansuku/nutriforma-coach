@@ -37,7 +37,10 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      ejercicios de la sesión capturada, otra sesión entera (el check-in sale
      con «Has marcado 1») y las dos primeras comidas de hoy (`today_day` del plan).
    - `manual.nuevo@nutriforma.dev` (Pablo Ruiz): sin perfil, para capturar el
-     formulario inicial.
+     formulario inicial. Antes sale el aviso médico (NUTRI-035):
+     `cliente-aviso-medico` lo captura sin aceptar, `cliente-onboarding` lo acepta
+     y `cliente-onboarding-error` aprovecha esa aceptación (se guarda en el
+     navegador), así que con `--only` hay que pedir las tres juntas y en ese orden.
    - Plataforma del entrenador (NUTRI-043): `manual.entrenador@nutriforma.dev`
      (Marta Vidal) se registra con `role: "coach"` y es propietaria de
      «Estudio Vidal Trail»; invita a `manual.asistente@nutriforma.dev` (Diego

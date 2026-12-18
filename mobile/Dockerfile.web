@@ -2,7 +2,8 @@
 # Static web build of the Expo app (athlete app), served by nginx.
 # Build from the mobile/ directory:
 #   docker build -f Dockerfile.web --build-arg EXPO_PUBLIC_API_BASE=https://api.example.com -t nutriforma-web .
-# EXPO_PUBLIC_API_BASE is baked into the bundle at build time.
+# EXPO_PUBLIC_* values are baked into the bundle at build time. The legal URLs are
+# optional: empty keeps the defaults of src/features/legal/legal.ts.
 
 FROM node:22-alpine AS build
 WORKDIR /app
@@ -10,7 +11,11 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 ARG EXPO_PUBLIC_API_BASE
-ENV EXPO_PUBLIC_API_BASE=$EXPO_PUBLIC_API_BASE
+ARG EXPO_PUBLIC_TERMS_URL
+ARG EXPO_PUBLIC_PRIVACY_URL
+ENV EXPO_PUBLIC_API_BASE=$EXPO_PUBLIC_API_BASE \
+    EXPO_PUBLIC_TERMS_URL=$EXPO_PUBLIC_TERMS_URL \
+    EXPO_PUBLIC_PRIVACY_URL=$EXPO_PUBLIC_PRIVACY_URL
 RUN npx expo export --platform web
 
 FROM nginx:1.27-alpine

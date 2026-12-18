@@ -27,3 +27,20 @@ export async function clearToken(): Promise<void> {
     await SecureStore.deleteItemAsync(KEY);
   }
 }
+
+// Generic key/value helpers on the same backends (non-token data such as the
+// disclaimer acceptance, NUTRI-035).
+export async function saveItem(key: string, value: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    localStorage.setItem(key, value);
+  } else {
+    await SecureStore.setItemAsync(key, value);
+  }
+}
+
+export async function getItem(key: string): Promise<string | null> {
+  if (Platform.OS === 'web') {
+    return localStorage.getItem(key);
+  }
+  return SecureStore.getItemAsync(key);
+}

@@ -10,7 +10,8 @@ RSpec.describe "Kamal configuration" do
     "DEPLOY_HOST" => "192.0.2.10", "APP_HOST" => "api.example.com", "WEB_HOST" => "app.example.com",
     "KAMAL_IMAGE" => "owner/backend", "KAMAL_WEB_IMAGE" => "owner/web", "KAMAL_REGISTRY_USERNAME" => "owner"
   }
-  optional = %w[KAMAL_REGISTRY_SERVER MAILER_FROM SMTP_ADDRESS SMTP_PORT RAILS_LOG_LEVEL]
+  optional = %w[KAMAL_REGISTRY_SERVER MAILER_FROM SMTP_ADDRESS SMTP_PORT RAILS_LOG_LEVEL
+                EXPO_PUBLIC_TERMS_URL EXPO_PUBLIC_PRIVACY_URL]
 
   around do |example|
     previous = ENV.to_h.slice(*required.keys, *optional)
@@ -22,6 +23,17 @@ RSpec.describe "Kamal configuration" do
 
   def load_config(file)
     Kamal::Configuration.create_from(config_file: Rails.root.join("config", file), version: "test")
+  end
+
+  it "bakes the legal URLs into the web build when they are defined" do
+    ENV["EXPO_PUBLIC_TERMS_URL"] = "https://example.com/terms"
+    ENV["EXPO_PUBLIC_PRIVACY_URL"] = "https://example.com/privacy"
+
+    expect(load_config("deploy.web.yml").builder.args).to eq(
+      "EXPO_PUBLIC_API_BASE" => "https://api.example.com",
+      "EXPO_PUBLIC_TERMS_URL" => "https://example.com/terms",
+      "EXPO_PUBLIC_PRIVACY_URL" => "https://example.com/privacy"
+    )
   end
 
   { "undefined" => nil, "empty" => "" }.each do |label, value|

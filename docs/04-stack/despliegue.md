@@ -67,6 +67,7 @@ el mismo nombre.
 | `SMTP_ADDRESS`, `SMTP_PORT` (587), `SMTP_USERNAME`, `SMTP_PASSWORD` | vacío | envío de emails; sin `SMTP_ADDRESS` solo se escriben en el log |
 | `SENTRY_DSN` | vacío | monitorización de errores; sin DSN Sentry no se activa (`SENTRY_TRACES_SAMPLE_RATE`, 0.1, solo si se añade a `env.clear`) |
 | `RAILS_LOG_LEVEL` | `info` | nivel de log |
+| `EXPO_PUBLIC_TERMS_URL`, `EXPO_PUBLIC_PRIVACY_URL` | `https://nutriforma.app/terms` y `/privacy` (provisionales) | enlaces a los términos y a la política de privacidad en la app (NUTRI-035); se fijan al compilar la web. **Definirlas antes de lanzar** si las páginas están en otra dirección |
 | `ANTHROPIC_API_KEY` | vacío | generación de texto con IA (NUTRI-055/056) |
 | `FAL_KEY`, `OPENAI_API_KEY` | vacío | imágenes con fal.ai (por defecto) o OpenAI Images (NUTRI-057) |
 | `AI_MODEL`, `AI_BLOCK_MODEL`, `AI_MONTHLY_TOKEN_LIMIT` | `config/ai.yml` | modelos y tope mensual de la IA (añadir a `env.clear` si hace falta) |

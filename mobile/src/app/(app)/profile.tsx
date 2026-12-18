@@ -58,6 +58,10 @@ export default function Profile() {
       rows: [{ icon: 'medkit-outline', label: 'profile.injuries', onPress: () => router.push('/(app)/injuries') }],
     },
     {
+      title: 'profile.groupLegal',
+      rows: [{ icon: 'document-text-outline', label: 'profile.legal', onPress: () => router.push('/(app)/legal') }],
+    },
+    {
       title: 'profile.groupAccount',
       rows: [{ icon: 'log-out-outline', label: 'profile.signOut', onPress: doSignOut, danger: true }],
     },
