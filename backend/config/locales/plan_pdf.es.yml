@@ -20,6 +20,7 @@ es:
       training: "Plan de entreno"
       nutrition: "Plan de dieta"
     week: "Semana %{number}"
+    day_continued: "%{day} (continuación)"
     formats:
       day: "%A %-d de %B"
       date: "%-d de %B de %Y"

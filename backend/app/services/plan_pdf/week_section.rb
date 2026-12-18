@@ -47,12 +47,16 @@ module PlanPdf
       @canvas.rule(color: Canvas::INK, width: 0.8, gap: 5)
       notes.each { |note| @canvas.paragraph(note, color: Canvas::MUTED) }
       @canvas.move_down(3) if notes.any?
+      @canvas.continued_as(Format.t("day_continued", day: Format.day(day.date))) { draw_blocks(blocks) }
+      @canvas.move_down(6)
+    end
+
+    def draw_blocks(blocks)
       blocks.each do |block|
         @canvas.keep(block.lead_height)
         block.draw
         @canvas.move_down(8)
       end
-      @canvas.move_down(6)
     end
 
     def blocks_of(day)

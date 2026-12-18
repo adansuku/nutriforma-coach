@@ -30,6 +30,16 @@ module PlanPdf
       Fonts.register(@pdf)
       @pdf.fill_color(INK)
       @pdf.default_leading(1.5)
+      @pdf.on_page_create { draw_continuation }
+    end
+
+    # While the block draws, every page it runs on to says so at the top: a
+    # loose sheet must tell which day it belongs to.
+    def continued_as(text)
+      @continuation = Fonts.clean(text)
+      yield
+    ensure
+      @continuation = nil
     end
 
     def width = bounds.width
@@ -85,6 +95,17 @@ module PlanPdf
 
     def checkbox(**options)
       CheckboxCell.new(pdf, [ 0, cursor ], options)
+    end
+
+    private
+
+    # In the top margin: Prawn puts the cursor back after this callback, so
+    # nothing here can take room from the page's content.
+    def draw_continuation
+      return unless @continuation
+
+      pdf.formatted_text_box([ { text: @continuation, font: Fonts::TITLE, size: 11, color: MUTED } ],
+                             at: [ 0, bounds.top + 18 ], width: width, height: 14, overflow: :truncate)
     end
   end
 end

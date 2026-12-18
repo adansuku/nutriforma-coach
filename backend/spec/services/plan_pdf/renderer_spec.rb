@@ -49,6 +49,23 @@ RSpec.describe PlanPdf::Renderer do
     expect(text).to match(/Martes 15 de diciembre\s+Descanso\. Sin comidas planificadas\./)
   end
 
+  it "names the day again on every page it runs on to, and only there" do
+    long = padel_session(name: "Larga", day: 1)
+    45.times { |n| create(:session_exercise, session: long, exercise: create(:exercise, name: "Golpe #{n}"), sets: 3, reps: "10", position: n) }
+    meal(day: 1)
+    padel_session(name: "Corta", day: 3)
+
+    pages = pdf_page_texts(render)
+    continued = "Lunes 14 de diciembre (continuación)"
+
+    expect(pages.first).not_to include("continuación")
+    expect(pages.select { |text| text.include?("Golpe") }.drop(1)).to all(include(continued)).and(be_present)
+    expect(pages.find { |text| text.include?("Arroz con pollo") }).to include(continued)
+    expect(pages.join(" ")).not_to include("Miércoles 16 de diciembre (continuación)")
+    expect(pages.last).to include("Lista de la compra")
+    expect(pages.last).not_to include("continuación")
+  end
+
   it "numbers every page and dates the file" do
     padel_session
     meal
