@@ -162,8 +162,9 @@ entregas de notificación, favoritos, membresías, vínculos como entrenador o
 cliente (con su conversación y mensajes), asistencias, invitaciones enviadas y
 mensajes escritos. Lo que el usuario solo creó (ejercicios, recetas, alimentos,
 bloques, estilos de imagen, generaciones de IA/imagen, operaciones de calendario
-que ejecutó, invitaciones aceptadas o enviadas como invitador de un vínculo)
-conserva su fila con la referencia a `NULL`. Un spec recorre todas las FK hacia
+que ejecutó, invitaciones enviadas como invitador de un vínculo) conserva su fila
+con la referencia a `NULL`. También se borran las copias de su nombre o email en
+filas ajenas: la invitación de miembro que aceptó y los avisos a sus entrenadores. Un spec recorre todas las FK hacia
 `users` y comprueba que no quedan filas ni huérfanos.
 
 ### PROFILE

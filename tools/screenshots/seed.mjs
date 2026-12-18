@@ -54,7 +54,7 @@ function expectOk(res, what) {
 async function ensureAccount({ email, password, name }) {
   const login = await api('POST', '/auth/login', { body: { user: { email, password } } });
   if (login.status === 200 && login.token) return login.token;
-  const reg = await api('POST', '/auth/register', { body: { user: { email, password, name } } });
+  const reg = await api('POST', '/auth/register', { body: { user: { email, password, name, consent: true } } });
   expectOk(reg, `register ${email}`);
   if (!reg.token) throw new Error(`register ${email}: no token in the Authorization header`);
   console.log(`  created ${email}`);
@@ -128,7 +128,7 @@ async function ensureLogin({ email, password, name }, registerExtra = null) {
   const login = await api('POST', '/auth/login', { body: { user: { email, password } } });
   if (login.status === 200 && login.token) return { token: login.token, user: login.json.user, created: false };
   if (!registerExtra) return null;
-  const reg = await api('POST', '/auth/register', { body: { user: { email, password, name, ...registerExtra } } });
+  const reg = await api('POST', '/auth/register', { body: { user: { email, password, name, consent: true, ...registerExtra } } });
   expectOk(reg, `register ${email}`);
   if (!reg.token) throw new Error(`register ${email}: no token in the Authorization header`);
   console.log(`  created ${email}`);

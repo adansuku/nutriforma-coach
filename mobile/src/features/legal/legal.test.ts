@@ -67,8 +67,17 @@ describe('syncAcceptance', () => {
   });
 
   it('does nothing when the backend already has it', async () => {
-    expect(await syncAcceptance({ ...aUser, disclaimer_accepted_at: 'y' })).toBeNull();
+    expect(await syncAcceptance({ ...aUser, disclaimer_version: DISCLAIMER_VERSION, disclaimer_accepted_at: 'y' })).toBeNull();
     expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('pushes again when the backend only has an older version', async () => {
+    mockGet.mockResolvedValue(stored);
+    mockPush.mockResolvedValue(aUser);
+
+    await syncAcceptance({ ...aUser, disclaimer_version: DISCLAIMER_VERSION - 1, disclaimer_accepted_at: 'y' });
+
+    expect(mockPush).toHaveBeenCalledTimes(1);
   });
 
   it('does nothing without a local acceptance', async () => {

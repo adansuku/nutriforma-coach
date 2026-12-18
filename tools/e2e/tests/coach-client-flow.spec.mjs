@@ -76,6 +76,7 @@ test.describe('coach and client flow', () => {
     await app.getByPlaceholder('Tu nombre').fill(client.name);
     await app.getByPlaceholder('tu@email.com').fill(client.email);
     await app.locator('input[type="password"]').fill(PASSWORD);
+    await app.getByRole('checkbox', { name: /Acepto el tratamiento de mis datos/ }).click();
     await app.getByText('Crear cuenta', { exact: true }).last().click();
     // A brand-new account lands on the profile wizard.
     await expect(app).toHaveURL(/\/onboarding/);

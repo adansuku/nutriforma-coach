@@ -46,6 +46,7 @@ RSpec.describe "V1::Users", type: :request do
 
     it "returns 422 with an i18n error for a bad version or date" do
       [ { version: 0, accepted_at: accepted_at }, { version: "x", accepted_at: accepted_at },
+        { version: 99_999_999_999, accepted_at: accepted_at },
         { version: 1, accepted_at: "yesterday" }, { version: 1 } ].each do |params|
         put "/v1/users/me/disclaimer", params: params, headers: auth_header_for(user), as: :json
 
@@ -89,6 +90,29 @@ RSpec.describe "V1::Users", type: :request do
       expect(body["nutrition_plans"].first["meals"].size).to eq(1)
       expect([ body["checkins"], body["measurements"], body["completions"] ].map(&:size)).to eq([ 1, 1, 1 ])
       expect(response.body).not_to include("encrypted_password", "jti", user.jti)
+    end
+
+    it "includes messages, notices, preferences, favorites and only decided coach reviews" do
+      link = create(:coach_client, :active, client: user)
+      conversation = create(:conversation, coach_client: link)
+      create(:message, conversation: conversation, sender: user, body: "Mine")
+      create(:message, conversation: conversation, body: "From my coach")
+      create(:message, body: "Somebody else's")
+      create(:notice, user: user)
+      create(:notification_preference, user: user)
+      create(:library_favorite, user: user)
+      pending, decided = [ 1, 2 ].map { |week| create(:checkin, user: user, week: week) }
+      create(:checkin_review, checkin: pending, coach_client: link, notes: "engine proposal")
+      create(:checkin_review, checkin: decided, coach_client: link, status: "discarded", comment: "Keep going")
+
+      get "/v1/users/me/export", headers: auth_header_for(user)
+
+      body = response.parsed_body
+      expect(body["messages"].map { |m| [ m["body"], m["sent_by_me"] ] })
+        .to contain_exactly([ "Mine", true ], [ "From my coach", false ])
+      expect([ body["notices"], body["notification_preferences"], body["library_favorites"] ].map(&:size)).to eq([ 1, 1, 1 ])
+      expect(body["checkins"].map { |c| c["review"]&.fetch("comment") }).to eq([ nil, "Keep going" ])
+      expect(response.body).not_to include(link.code, "engine proposal")
     end
 
     it "returns a null profile for a user without one" do

@@ -51,10 +51,11 @@ export async function clearAcceptance(userId: string): Promise<void> {
   }
 }
 
-// Pushes the local acceptance when the backend has none. Returns the refreshed
+// Pushes the local acceptance when the backend has none, or only one of an
+// older version of the text. Returns the refreshed
 // user, or null when nothing was pushed (never throws).
 export async function syncAcceptance(user: User): Promise<User | null> {
-  if (user.disclaimer_accepted_at) return null;
+  if (user.disclaimer_accepted_at && (user.disclaimer_version ?? 0) >= DISCLAIMER_VERSION) return null;
   try {
     const local = await loadAcceptance(String(user.id));
     return local ? await saveDisclaimer(local) : null;

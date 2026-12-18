@@ -40,6 +40,14 @@ RSpec.describe "V1::Auth", type: :request do
       end
     end
 
+    it "returns 422 for a medical-notice version that is not a valid integer (NUTRI-034)" do
+      [ 0, 99_999_999_999, "x" ].each do |version|
+        expect { post "/v1/auth/register", params: { user: params[:user].merge(disclaimer_version: version) }, as: :json }
+          .not_to change(User, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+
     it "rejects a duplicate email" do
       create(:user, email: "new@test.com")
       post "/v1/auth/register", params: params, as: :json
