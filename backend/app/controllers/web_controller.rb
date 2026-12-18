@@ -33,6 +33,13 @@ class WebController < ActionController::Base
     @current_coach = request.env["warden"]&.user(:coach)
   end
 
+  # Scalar fields of the form object `key`. For public pages where a missing or
+  # malformed one (a string, a list) counts as empty instead of a 400.
+  def lenient_params(key, *fields)
+    object = params[key]
+    object.is_a?(ActionController::Parameters) ? object.permit(*fields) : {}
+  end
+
   # Logged-out admin screens (sign in, forgot/reset password) use the
   # backoffice look without the rail (NUTRI-069). Users' Devise controllers
   # under /v1/auth also inherit from here but only render JSON, so they keep

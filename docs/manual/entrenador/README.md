@@ -22,7 +22,7 @@ Las secciones que aún no están listas salen en el menú con la etiqueta
 ## Capítulos
 
 1. [Cómo crear tu cuenta o unirte a un equipo](alta.md)
-2. [Entrar en el panel y moverte por él](panel.md)
+2. [Entrar en el panel, recuperar la contraseña y moverte por él](panel.md)
 3. [Inicio: lo que necesita tu atención esta semana](inicio.md)
 4. [Tus clientes: invitar, buscar y ver su ficha](clientes.md)
 5. [Ajustes de la organización: miembros e invitaciones](ajustes.md)
@@ -35,6 +35,7 @@ Las secciones que aún no están listas salen en el menú con la etiqueta
 12. [Generar con IA: ejercicios, recetas y bloques](ia.md)
 13. [Estilos de imagen: cómo se verán las imágenes con IA](estilos-imagen.md)
 14. [Imágenes con IA de tus recetas y ejercicios](imagenes-ia.md)
+15. [Mi cuenta: tus datos, tu contraseña y tu privacidad](cuenta.md)
 
 ## Lo que viene
 

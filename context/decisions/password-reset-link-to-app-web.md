@@ -10,7 +10,7 @@ Users (JWT, app) had no way to recover a password (NUTRI-033). Open questions: w
 - A reset rotates `jti`, which revokes every JWT; the panel cookie falls with the password salt.
 
 ## Alternatives
-- **ERB page in the backend**: one more screen with another look, duplicating the app's. NUTRI-103 can still add one for `/admin`.
+- **ERB page in the backend**: one more screen with another look, duplicating the app's. NUTRI-103 added one only for organization members who ask from `/admin` (`/admin/reset_password`), because coaches no longer use the app.
 - **Only the native deep link**: mail clients strip custom schemes, and it fails without the app installed.
 - **Looking up the user in the controller + `deliver_later`**: response time reveals the account, and the raw token is written to Redis.
 - **Resend's HTTP API**: another dependency; its SMTP relay does the same job.

@@ -49,6 +49,21 @@ RSpec.describe PasswordResetMailer do
     end
   end
 
+  describe "#panel_reset_link" do
+    let(:web_url) { "https://app.test.com" }
+    let(:mail) { described_class.with(user: user, token: "a+b/c&d=").panel_reset_link }
+
+    it "is the same email with a link to the backoffice, not to the app" do
+      link = "http://example.com/admin/reset_password?token=a%2Bb%2Fc%26d%3D"
+
+      expect(mail.to).to eq([ "ana@test.com" ])
+      expect(mail.subject).to eq("Crea una contraseña nueva")
+      expect(mail.html_part.decoded).to include("href=\"#{link}\"", "caduca en 6 horas")
+      expect(mail.text_part.decoded).to include(link, "caduca en 6 horas")
+      expect(mail.text_part.decoded).not_to include("app.test.com")
+    end
+  end
+
   describe "sender" do
     it "is the same for the user's and the admin's reset emails, not Devise's placeholder" do
       admin_mail = Devise::Mailer.reset_password_instructions(create(:admin), "abc123")

@@ -9,6 +9,17 @@ En **Ajustes** ves el nombre de la organización, tu rol y sus miembros. Solo el
 
 ![Ajustes de la organización vistos por la propietaria](../img/entrenador-ajustes-desktop.png)
 
+## Cómo cambiar el nombre de la organización
+
+Solo lo hace el **propietario**.
+
+1. Pulsa **Ajustes** en el menú.
+2. En la tarjeta de la organización, cambia el **Nombre de la organización**.
+3. Pulsa **Guardar nombre**.
+
+El nuevo nombre aparece en el menú y en la lista de tus clientes y de tu equipo.
+No puede quedar vacío. Si no eres propietario, no ves el formulario.
+
 ## Estilos de imagen
 
 El propietario también ve la tarjeta **Estilos de imagen**, con el enlace

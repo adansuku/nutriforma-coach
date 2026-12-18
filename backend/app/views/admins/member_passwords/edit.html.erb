@@ -1,0 +1,38 @@
+<% content_for :title, t("backoffice.auth.reset_password.page_title") %>
+<% field = "w-full px-4 py-3 rounded-xl text-[15px] outline-none transition focus:ring-2 focus:ring-[var(--color-green)] aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-[var(--color-draft-text)]"
+   input_style = "background: var(--color-surface); color: var(--color-ink)"
+   label = "text-[13px] font-semibold"
+   order = %i[password password_confirmation]
+   link_class = "font-semibold rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-green)]" %>
+
+<h1 class="text-[28px] leading-tight font-extrabold tracking-tight"><%= t("backoffice.auth.reset_password.title") %></h1>
+<p class="mt-1.5 text-[15px]" style="color: var(--color-ink-muted)"><%= t("backoffice.auth.reset_password.subtitle") %></p>
+
+<%= render "admins/shared/form_errors", form: @form %>
+
+<%= form_with model: @form, scope: :reset_password, url: member_reset_password_path, method: :put,
+      class: "mt-6 flex flex-col gap-4" do |f| %>
+  <%= f.hidden_field :token %>
+
+  <div class="flex flex-col gap-1.5">
+    <%= f.label :password, t("backoffice.auth.reset_password.new_password"), class: label %>
+    <%= f.password_field :password, autocomplete: "new-password", required: true,
+          minlength: Devise.password_length.min, class: field, style: input_style,
+          **auth_field_state(@form, :password, order: order, hint_id: "password-hint") %>
+    <p id="password-hint" class="text-[13px]" style="color: var(--color-ink-muted)"><%= t("backoffice.auth.fields.password_hint", count: Devise.password_length.min) %></p>
+  </div>
+
+  <div class="flex flex-col gap-1.5">
+    <%= f.label :password_confirmation, t("backoffice.auth.reset_password.repeat_password"), class: label %>
+    <%= f.password_field :password_confirmation, autocomplete: "new-password", required: true,
+          class: field, style: input_style,
+          **auth_field_state(@form, :password_confirmation, order: order) %>
+  </div>
+
+  <%= f.submit t("backoffice.auth.reset_password.submit"), class: "btn-primary w-full justify-center mt-1" %>
+<% end %>
+
+<div class="mt-6 pt-5 flex justify-center text-[14px]" style="border-top: 1px solid var(--color-border)">
+  <%= link_to t("devise.shared.links.sign_in"), new_admin_session_path,
+        class: link_class, style: "color: var(--color-green-text)" %>
+</div>

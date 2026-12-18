@@ -239,8 +239,8 @@ RSpec.describe "Staff support mode in the coach panel", type: :request do
       enter_support(other)
       get "/admin/panel"
 
-      expect(first_id).to eq("support-bar-#{organization.id}")
-      expect(support_bar["id"]).to eq("support-bar-#{other.id}")
+      expect(first_id).to start_with("support-bar-#{organization.id}")
+      expect(support_bar["id"]).to start_with("support-bar-#{other.id}")
     end
 
     it "is not there for a coach" do

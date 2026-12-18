@@ -39,8 +39,12 @@ module Admins
 
     private
 
+    # Keeps the notice of the password recovery, which lands here (NUTRI-103).
     def redirect_signed_in_coach
-      redirect_to backoffice_panel_root_path if current_coach
+      return unless current_coach
+
+      flash.keep
+      redirect_to backoffice_panel_root_path
     end
 
     # Same lookup and checks as Devise's database strategy (stripped,

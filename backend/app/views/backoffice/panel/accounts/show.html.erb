@@ -1,0 +1,15 @@
+<%# «Mi cuenta» of an organization member (NUTRI-103): their data, password and
+    privacy. Locals: account and password_change, see AccountScreen. %>
+<% scope = "backoffice.panel.account" %>
+<% content_for :title, t("backoffice.panel.account.page_title") %>
+
+<div class="max-w-[760px]">
+  <%= render "backoffice/shared/flash" %>
+  <%= render "backoffice/panel/shared/page_header", title: t("#{scope}.title"), subtitle: t("#{scope}.subtitle") %>
+
+  <div class="flex flex-col gap-5">
+    <%= render "backoffice/panel/accounts/details", account: account %>
+    <%= render "backoffice/panel/accounts/password", user: password_change %>
+    <%= render "backoffice/panel/accounts/privacy", user: current_coach %>
+  </div>
+</div>

@@ -12,11 +12,15 @@ RSpec.describe "Member invitation on the web", type: :request do
   let(:path) { "/admin/invitations/#{invitation.token}" }
 
   def register(attributes = {})
-    post "#{path}/register", params: { invitation: { name: "Nuria", password: "password123" }.merge(attributes) }
+    post "#{path}/register", params: { invitation: { name: "Nuria", password: "password123", consent: "1" }.merge(attributes) }
   end
 
-  def login(password = "password123")
-    post "#{path}/sign_in", params: { invitation: { password: password } }
+  def login(password = "password123", **attributes)
+    post "#{path}/sign_in", params: { invitation: { password: password }.merge(attributes) }
+  end
+
+  def checkbox
+    Nokogiri::HTML(response.body).at("input[type=checkbox][name='invitation[consent]']")
   end
 
   def records
@@ -91,6 +95,23 @@ RSpec.describe "Member invitation on the web", type: :request do
       end
     end
 
+    it "requires the consent and saves it with the account" do
+      expect { register(consent: "0") }.not_to(change { records })
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(text).to include("Para continuar debes aceptar la política de privacidad.")
+      expect(checkbox["aria-invalid"]).to eq("true")
+
+      register
+
+      expect(User.find_by!(email: "nuevo@test.com").consented_at).to be_within(5.seconds).of(Time.current)
+    end
+
+    it "keeps the box checked when the form is refused for another reason" do
+      register(password: "123")
+
+      expect(checkbox["checked"]).to eq("checked")
+    end
+
     it "rejects a sign-in attempt" do
       expect { login }.not_to(change { records })
 
@@ -99,7 +120,7 @@ RSpec.describe "Member invitation on the web", type: :request do
   end
 
   context "with an account for the invited email" do
-    let!(:user) { create(:user, email: "nuevo@test.com") }
+    let!(:user) { create(:user, email: "nuevo@test.com", consented_at: 1.month.ago) }
 
     it "asks only for the password" do
       get path
@@ -107,6 +128,7 @@ RSpec.describe "Member invitation on the web", type: :request do
       expect(response).to have_http_status(:ok)
       expect(text).to include(t("sign_in_hint"))
       expect(response.body).not_to include('name="invitation[name]"')
+      expect(checkbox).to be_nil
     end
 
     it "signs in, accepts and opens the panel" do
@@ -132,6 +154,13 @@ RSpec.describe "Member invitation on the web", type: :request do
       expect(response).to redirect_to("/admin/sign_in")
     end
 
+    it "answers 422, not an error page, to a password with a null byte" do
+      expect { login("password123\u0000") }.not_to(change { records })
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(text).to include(t("wrong_password"))
+    end
+
     it "rejects registering again with the taken email" do
       expect { register }.not_to(change { records })
 
@@ -153,7 +182,10 @@ RSpec.describe "Member invitation on the web", type: :request do
   end
 
   context "when signed in with the invited email" do
-    let(:user) { create(:membership, user: create(:user, :coach, email: "nuevo@test.com")).user }
+    let(:consented_at) { Time.zone.local(2026, 1, 2) }
+    let(:user) do
+      create(:membership, user: create(:user, :coach, email: "nuevo@test.com", consented_at: consented_at)).user
+    end
 
     before { sign_in_coach(user) }
 
@@ -162,9 +194,79 @@ RSpec.describe "Member invitation on the web", type: :request do
       expect(response).to have_http_status(:ok)
       expect(text).to include(t("accept"))
 
+      expect(checkbox).to be_nil
+
       post "#{path}/accept"
 
       expect_joined(user)
+      expect(user.reload.consented_at).to eq(consented_at)
+    end
+
+    it "does not overwrite the consent the account already gave" do
+      post "#{path}/accept", params: { invitation: { consent: "1" } }
+
+      expect_joined(user)
+      expect(user.reload.consented_at).to eq(consented_at)
+    end
+
+    context "without a recorded consent" do
+      let(:consented_at) { nil }
+
+      it "requires it to accept and saves it" do
+        get path
+        expect(checkbox).to be_present
+
+        [ {}, { invitation: "x" }, { invitation: [ "1" ] }, { invitation: { consent: "0" } }, { invitation: { consent: { x: "1" } } } ].each do |params|
+          expect { post "#{path}/accept", params: params }.not_to(change { records })
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(text).to include("Para continuar debes aceptar la política de privacidad.")
+          expect(checkbox["aria-invalid"]).to eq("true")
+        end
+        expect(user.reload.consented_at).to be_nil
+
+        post "#{path}/accept", params: { invitation: { consent: "1" } }
+
+        expect_joined(user)
+        expect(user.reload.consented_at).to be_within(5.seconds).of(Time.current)
+      end
+    end
+  end
+
+  context "with an account that never gave its consent" do
+    let!(:user) { create(:user, email: "nuevo@test.com", consented_at: nil) }
+
+    it "requires it to sign in and accept, without signing in, and saves it" do
+      get path
+      expect(checkbox).to be_present
+
+      expect { login }.not_to(change { records })
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(text).to include("Para continuar debes aceptar la política de privacidad.")
+      get "/admin/panel"
+      expect(response).to redirect_to("/admin/sign_in")
+
+      login(consent: "1")
+
+      expect_joined(user)
+      expect(user.reload.consented_at).to be_within(5.seconds).of(Time.current)
+    end
+
+    it "saves nothing with a wrong password, and keeps the box checked" do
+      login("wrong-password", consent: "1")
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(checkbox["checked"]).to eq("checked")
+      expect(user.reload.consented_at).to be_nil
+    end
+
+    it "saves nothing on the existing account when someone posts the registration form" do
+      before = user.reload.attributes
+
+      expect { register }.not_to(change { records })
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(user.reload.attributes).to eq(before)
     end
   end
 
@@ -289,7 +391,7 @@ RSpec.describe "Member invitation on the web", type: :request do
 
     post "#{path}/register", params: {
       token: other.token, invitation_token: other.token,
-      invitation: { name: "Nuria", password: "password123", token: other.token,
+      invitation: { name: "Nuria", password: "password123", consent: "1", token: other.token,
                     invitation_token: other.token, organization_id: other.organization_id }
     }
 
@@ -387,6 +489,31 @@ RSpec.describe "Member invitation on the web", type: :request do
       end
     end
 
+    it "accepts the registration form as the page sends it" do
+      get path
+
+      post "#{path}/register", params: { authenticity_token: form_token("#{path}/register"),
+                                         invitation: { name: "Nuria", password: "password123", consent: "1" } }
+
+      expect_joined(User.find_by!(email: "nuevo@test.com"))
+    end
+
+    { "without the box when the consent is recorded" => [ 1.month.ago, {} ],
+      "with the box when it is not" => [ nil, { invitation: { consent: "1" } } ] }.each do |description, (consented_at, fields)|
+      it "accepts «Aceptar» as the page sends it, #{description}" do
+        user = create(:membership, user: create(:user, :coach, email: "nuevo@test.com", consented_at: consented_at)).user
+        get "/admin/sign_in"
+        post "/admin/sign_in", params: { authenticity_token: form_token("/admin/sign_in"),
+                                         admin: { email: user.email, password: "password123" } }
+        get path
+        expect(checkbox.present?).to be(consented_at.nil?)
+
+        post "#{path}/accept", params: { authenticity_token: form_token("#{path}/accept"), **fields }
+
+        expect_joined(user)
+      end
+    end
+
     it "rejects signing out to switch account without the authenticity token" do
       expect { delete "#{path}/session" }.not_to raise_error
 
@@ -394,7 +521,7 @@ RSpec.describe "Member invitation on the web", type: :request do
     end
 
     it "renews the session on sign-in through the invitation, so the old CSRF token is gone" do
-      create(:user, email: "nuevo@test.com")
+      create(:user, email: "nuevo@test.com", consented_at: 1.month.ago)
       get path
       token = form_token("#{path}/sign_in")
 

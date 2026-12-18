@@ -1,4 +1,5 @@
-# Public web onboarding (NUTRI-100): coach sign-up and member invitation.
+# Public web onboarding (NUTRI-100): coach sign-up and member invitation,
+# plus the page of the password link (NUTRI-103).
 es:
   activemodel:
     attributes:
@@ -6,8 +7,19 @@ es:
         name: "El nombre"
         email: "El email"
         password: "La contraseña"
+        # Opens the sentence that the consent error ends
+        consent: "Para continuar"
       coach_sign_up_form:
         organization_name: "El nombre de la organización"
+      member_password_form:
+        password: "La contraseña"
+        password_confirmation: "La contraseña repetida"
+    errors:
+      models:
+        account_form:
+          attributes:
+            consent:
+              accepted: "debes aceptar la política de privacidad."
   backoffice:
     auth:
       fields:
@@ -16,11 +28,27 @@ es:
         password: "Contraseña"
         password_hint: "Mínimo %{count} caracteres."
         organization_name: "Nombre de tu organización"
+        consent_html: "Acepto el tratamiento de mis datos según la %{link}."
+        privacy_policy: "política de privacidad"
       password_errors:
         too_short: "es demasiado corta (%{count} caracteres mínimo)"
         too_long: "es demasiado larga (%{count} caracteres máximo)"
+        invalid: "no es válida"
       sign_in:
         create_account: "Crear cuenta de entrenador"
+      # New password of an organization member, from the emailed link (NUTRI-103)
+      reset_password:
+        page_title: "Nueva contraseña · Nutriforma"
+        title: "Crea una contraseña nueva"
+        subtitle: "Elige una contraseña que no uses en otros sitios."
+        new_password: "Nueva contraseña"
+        repeat_password: "Repite la nueva contraseña"
+        submit: "Cambiar mi contraseña"
+        updated: "Tu contraseña se ha cambiado. Ya puedes iniciar sesión con ella."
+        unusable:
+          title: "Este enlace ya no sirve"
+          body: "Ha caducado, ya se ha usado o está incompleto. Pide uno nuevo."
+          ask_again: "Pedir otro enlace"
       sign_up:
         page_title: "Crear cuenta de entrenador · Nutriforma"
         title: "Crea tu cuenta"

@@ -59,11 +59,12 @@ module Admins
       @invitation = Invitation.find_by(token: params[:token])
       @visit = InvitationVisit.new(invitation: @invitation, viewer: current_coach)
       @state = @visit.state
-      @form = AccountForm.new
+      # «Aceptar» may come without any field: nothing to expect there.
+      @form = AccountForm.new(consent: lenient_params(:invitation, :consent)[:consent])
     end
 
     def account_params
-      params.expect(invitation: %i[name password])
+      params.expect(invitation: %i[name password consent])
     end
 
     # Same checks as Devise's database strategy.
@@ -72,11 +73,14 @@ module Admins
       return unless user
 
       password = params.expect(invitation: %i[password])[:password].to_s
-      user if user.valid_for_authentication? { user.valid_password?(password) }
+      user if user.valid_for_authentication? { CurrentPassword.matches?(user, password) }
     end
 
     def accept_as(user)
-      AcceptInvitation.new(user: user, invitation: @invitation).call
+      return consent_missing if @visit.asks_for_consent? && !@form.consent
+
+      consented_at = Time.current if @form.consent
+      AcceptInvitation.new(user: user, invitation: @invitation, consented_at: consented_at).call
       yield
     rescue ActiveRecord::RecordInvalid => e
       # The invitation changed since the page was loaded.
@@ -99,6 +103,11 @@ module Admins
 
     def wrong_password
       @form.errors.add(:password, t("backoffice.auth.invitation.wrong_password"))
+      render_retry
+    end
+
+    def consent_missing
+      @form.errors.add(:consent, :accepted)
       render_retry
     end
 

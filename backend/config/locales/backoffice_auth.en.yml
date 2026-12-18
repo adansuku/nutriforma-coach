@@ -1,4 +1,5 @@
-# Public web onboarding (NUTRI-100): coach sign-up and member invitation.
+# Public web onboarding (NUTRI-100): coach sign-up and member invitation,
+# plus the page of the password link (NUTRI-103).
 en:
   activemodel:
     attributes:
@@ -6,8 +7,19 @@ en:
         name: "Name"
         email: "Email"
         password: "Password"
+        # Opens the sentence that the consent error ends
+        consent: "To continue,"
       coach_sign_up_form:
         organization_name: "Organization name"
+      member_password_form:
+        password: "Password"
+        password_confirmation: "Repeated password"
+    errors:
+      models:
+        account_form:
+          attributes:
+            consent:
+              accepted: "you must accept the privacy policy."
   backoffice:
     auth:
       fields:
@@ -16,11 +28,27 @@ en:
         password: "Password"
         password_hint: "At least %{count} characters."
         organization_name: "Your organization's name"
+        consent_html: "I accept the processing of my data under the %{link}."
+        privacy_policy: "privacy policy"
       password_errors:
         too_short: "is too short (minimum is %{count} characters)"
         too_long: "is too long (maximum is %{count} characters)"
+        invalid: "is invalid"
       sign_in:
         create_account: "Create a coach account"
+      # New password of an organization member, from the emailed link (NUTRI-103)
+      reset_password:
+        page_title: "New password · Nutriforma"
+        title: "Create a new password"
+        subtitle: "Pick a password you don't use anywhere else."
+        new_password: "New password"
+        repeat_password: "Repeat the new password"
+        submit: "Change my password"
+        updated: "Your password has been changed. You can now sign in with it."
+        unusable:
+          title: "This link no longer works"
+          body: "It has expired, was already used or is incomplete. Ask for a new one."
+          ask_again: "Ask for another link"
       sign_up:
         page_title: "Create a coach account · Nutriforma"
         title: "Create your account"

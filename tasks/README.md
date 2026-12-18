@@ -128,7 +128,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-100 | Alta de entrenadores y aceptación de invitaciones de miembro en la web | backend (backoffice) | 🔴 alta | ✅ hecho (PR #53) · [done/](done/NUTRI-100-alta-entrenador-y-aceptar-invitacion-miembro-web.md) |
 | NUTRI-101 | Ficha del cliente: asignar asistentes y cambiar de entrenador | backend (backoffice) | 🟠 media | ✅ hecho (PR #58) · [done/](done/NUTRI-101-ficha-cliente-asignar-asistentes-y-entrenador.md) |
 | NUTRI-102 | Páginas de error 404 y 500 propias en `/admin` | backend | 🟠 media | ✅ hecho (PR #56) · [done/](done/NUTRI-102-paginas-error-404-500-admin.md) |
-| NUTRI-103 | Contraseña y cuenta propia del entrenador en la web | backend (backoffice) | 🟠 media | 📋 pendiente |
+| NUTRI-103 | Contraseña y cuenta propia del entrenador en la web | backend (backoffice) | 🟠 media | ✅ hecho (PR #89) · [done/](done/NUTRI-103-contrasena-y-cuenta-del-entrenador-web.md) |
 | NUTRI-104 | Backoffice: pulido de detalles en staff y panel | backend (backoffice) | 🟡 baja | ✅ hecho (PR #62) · [done/](done/NUTRI-104-backoffice-pulido-staff-y-panel.md) |
 | NUTRI-105 | App: «atrás» vuelve a Hoy, Enter no envía el acceso, título y textos del check-in | mobile | 🟠 media | ✅ hecho (PR #59) · [done/](done/NUTRI-105-app-navegacion-atras-y-login-teclado.md) |
 | NUTRI-106 | App: editar el perfil sin recorrer 13 pasos y poder salir del formulario inicial | mobile | 🟠 media | ✅ hecho (PR #60) · [done/](done/NUTRI-106-app-editar-perfil-por-secciones-y-salida-onboarding.md) |
@@ -164,12 +164,12 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > cimientos del entrenador (~~049~~, ~~043~~, ~~044~~, ~~045~~) → planificador (~~046~~, ~~047~~, ~~048~~) →
 > panel web en `/admin` (~~069 login~~, ~~071 textos del admin~~, ~~073 panel del entrenador~~, ~~074 borrar el panel de la app~~, ~~051 editor de entreno~~, ~~052 editor de dieta~~, ~~075 modo soporte del staff~~, ~~053 calendario~~) → cliente (~~054~~, ~~061~~) → comunicación (~~029~~, ~~059~~, ~~060~~) → IA
 > (~~055~~, ~~056~~, ~~057~~, ~~058~~ (PR #71), ~~025~~) → ~~resto del bloque 2 (025–028)~~ → ~~demo (065, 030)~~ → ~~e2e (066)~~ →
-> ~~despliegue preparado (064)~~ → ~~legal y cuenta (035, 034, 033)~~ → 103 **← siguiente** → 041, 042, 039, 040.
+> ~~despliegue preparado (064)~~ → ~~legal y cuenta (035, 034, 033)~~ → ~~103~~ (PR #89) → 041 **← siguiente** → 042, 040, 039.
 > ~~**NUTRI-068**~~ (CI del backend en verde, PR #29) iba delante de todo: desbloquea
 > la puerta de merge de los PR del backend. Pendientes de mantenimiento: NUTRI-070
 > (Ruby 3.4, antes del 2027-03-31) y NUTRI-072 (i18n y maquetación de la app), al final de la cola.
 > El orden de abajo es el histórico del 2026-10-25.
-> Bloque 5 (revisión QA del 2026-12-17): ~~100~~ (PR #53); ~~108~~ (PR #54); ~~102~~ (PR #56); ~~101~~ (PR #58); ~~105~~ (PR #59); ~~106~~ (PR #60); ~~107~~ (PR #61); ~~104~~ (PR #62); quedan 103 (**← siguiente** del bloque) y 109 (espera al experto).
+> Bloque 5 (revisión QA del 2026-12-17): ~~100~~ (PR #53); ~~108~~ (PR #54); ~~102~~ (PR #56); ~~101~~ (PR #58); ~~105~~ (PR #59); ~~106~~ (PR #60); ~~107~~ (PR #61); ~~104~~ (PR #62); ~~103~~ (PR #89); 109 queda aparcado (fuera de foco).
 
 Revisión 2026-10-25 (decisión de producto): **primero el nuevo UX**, después
 las funcionalidades que hacen la demo completa y vendible, y al final lo

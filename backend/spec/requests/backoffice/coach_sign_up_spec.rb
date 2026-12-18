@@ -5,7 +5,7 @@ require "rails_helper"
 # Public coach sign-up on the web (NUTRI-100).
 RSpec.describe "Coach sign-up in the backoffice", type: :request do
   let(:valid) do
-    { name: "Laura Gil", email: "laura@test.com", password: "password123", organization_name: "Club Norte" }
+    { name: "Laura Gil", email: "laura@test.com", password: "password123", organization_name: "Club Norte", consent: "1" }
   end
 
   def sign_up(attributes = {})
@@ -49,7 +49,10 @@ RSpec.describe "Coach sign-up in the backoffice", type: :request do
     { name: "" } => "El nombre no puede estar en blanco",
     { organization_name: " " } => "El nombre de la organización no puede estar en blanco",
     { organization_name: "a" * 121 } => "El nombre de la organización es demasiado largo",
-    { email: "nope" } => "El email no es válido"
+    { email: "nope" } => "El email no es válido",
+    { email: "a\0@test.com" } => "El email no es válido",
+    { name: "Laura\0" } => "El nombre no es válido",
+    { password: "pass\0word123" } => "La contraseña no es válida"
   }.each do |attributes, message|
     it "re-renders with «#{message}» and creates nothing" do
       expect { sign_up(attributes) }.not_to(change { records })
@@ -68,6 +71,53 @@ RSpec.describe "Coach sign-up in the backoffice", type: :request do
     expect(page.at("input[autofocus]")["id"]).to eq("sign_up_email")
     expect(page.css("input[aria-invalid=true]").map { |input| input["id"] }).to eq(%w[sign_up_email sign_up_password])
     expect(page.at("#sign_up_password")["aria-describedby"]).to eq("password-hint form-errors")
+  end
+
+  describe "the consent" do
+    it "asks for it with a link to the privacy policy in a new tab" do
+      get "/admin/sign_up"
+
+      page = Nokogiri::HTML(response.body)
+      checkbox = page.at("input[type=checkbox][name='sign_up[consent]']")
+      expect(checkbox["checked"]).to be_nil
+      label = page.at("label[for='#{checkbox['id']}']")
+      expect(label.text.squish).to eq("Acepto el tratamiento de mis datos según la política de privacidad.")
+      expect(label.at("a").to_h).to include("href" => LegalHelper::DEFAULT_PRIVACY_POLICY_URL,
+                                            "target" => "_blank", "rel" => "noopener")
+    end
+
+    it "saves when it was given" do
+      sign_up
+
+      expect(User.sole.consented_at).to be_within(5.seconds).of(Time.current)
+    end
+
+    [ "0", "", nil, "false", { "x" => "1" } ].each do |consent|
+      it "creates nothing without it (#{consent.inspect}) and says so on the field" do
+        expect { sign_up(consent: consent) }.not_to(change { records })
+
+        expect(response).to have_http_status(:unprocessable_content)
+        page = Nokogiri::HTML(response.body)
+        expect(page.at("#form-errors").text.squish).to eq("Para continuar debes aceptar la política de privacidad.")
+        expect(page.at("input[type=checkbox]").to_h)
+          .to include("aria-invalid" => "true", "aria-describedby" => "form-errors", "autofocus" => "autofocus")
+        expect(page.at("#sign_up_email")["value"]).to eq("laura@test.com")
+      end
+    end
+
+    it "creates nothing when the field is missing" do
+      expect { post "/admin/sign_up", params: { sign_up: valid.except(:consent) } }.not_to(change { records })
+
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "stays checked when the form is refused for another reason" do
+      sign_up(email: "nope")
+
+      checkbox = Nokogiri::HTML(response.body).at("input[type=checkbox]")
+      expect(checkbox["checked"]).to eq("checked")
+      expect(checkbox["aria-invalid"]).to be_nil
+    end
   end
 
   it "keeps the API wording of the password error untouched" do

@@ -34,11 +34,11 @@ RSpec.describe "Admin password recovery", type: :request do
     before { ActionMailer::Base.deliveries.clear }
 
     it "sends the reset e-mail in Spanish and redirects with a Spanish notice" do
-      post "/admin/password", params: { admin: { email: admin.email } }
+      perform_enqueued_jobs { post "/admin/password", params: { admin: { email: admin.email } } }
 
       expect(response).to redirect_to("/admin/sign_in")
       follow_redirect!
-      expect(response.body).to include(I18n.t("devise.passwords.send_instructions"))
+      expect(response.body).to include(I18n.t("password_reset.panel_requested"))
 
       mail = ActionMailer::Base.deliveries.last
       expect(mail.to).to eq([ admin.email ])
@@ -52,13 +52,14 @@ RSpec.describe "Admin password recovery", type: :request do
       expect(body).not_to include("Hello", "Someone has requested", "Change my password")
     end
 
-    it "re-renders in Spanish for an unknown e-mail" do
-      post "/admin/password", params: { admin: { email: "nobody@test.com" } }
+    # NUTRI-103: it used to say «Email no encontrado», which revealed the accounts.
+    it "answers an unknown e-mail the same way and sends nothing" do
+      perform_enqueued_jobs { post "/admin/password", params: { admin: { email: "nobody@test.com" } } }
 
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include(I18n.t("devise.shared.error_messages.title", count: 1))
-      expect(response.body).to include("Email no encontrado")
-      expect(response.body).not_to include("prohibited this")
+      expect(response).to redirect_to("/admin/sign_in")
+      follow_redirect!
+      expect(response.body).to include(I18n.t("password_reset.panel_requested"))
+      expect(response.body).not_to include("Email no encontrado")
       expect(ActionMailer::Base.deliveries).to be_empty
     end
   end
@@ -129,5 +130,69 @@ RSpec.describe "Admin password recovery", type: :request do
       expect(response).to redirect_to("/admin")
       expect(admin.reload.valid_password?("newpass123")).to be(true)
     end
+
+    it "answers 422, not an error page, to a null byte and keeps the link usable" do
+      put "/admin/password", params: { admin: { reset_password_token: token, password: "new\u0000pass123",
+                                                password_confirmation: "new\u0000pass123" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      page = Nokogiri::HTML(response.body)
+      expect(page.text).to include("no es válid")
+      expect(page.css("input[type=password]").pluck("value")).to all(be_nil)
+
+      put "/admin/password", params: { admin: { reset_password_token: page.at("#admin_reset_password_token")["value"],
+                                                password: "newpass123", password_confirmation: "newpass123" } }
+      expect(response).to redirect_to("/admin")
+    end
+
+    it "signs out the coach who was using this browser, as the sign-in does" do
+      sign_in_coach(create(:membership, :owner).user)
+
+      put "/admin/password", params: { admin: { reset_password_token: token, password: "newpass123",
+                                                password_confirmation: "newpass123" } }
+
+      expect(response).to redirect_to("/admin")
+      get "/admin/panel"
+      expect(response).to redirect_to("/admin")
+    end
+
+    it "keeps the coach's session when the new password is refused" do
+      sign_in_coach(create(:membership, :owner).user)
+
+      put "/admin/password", params: { admin: { reset_password_token: token, password: "abc", password_confirmation: "abc" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      get "/admin/panel"
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "does not accept a member's token, which stays usable on its own page" do
+      member = create(:membership, :owner).user
+      member_token = member.send(:set_reset_password_token)
+
+      put "/admin/password", params: { admin: { reset_password_token: member_token, password: "newpass123",
+                                                password_confirmation: "newpass123" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(member.reload.valid_password?("password123")).to be(true)
+      get "/admin/reset_password", params: { token: member_token }
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  it "does not bring back a support mode left open when the admin's session fell" do
+    organization = create(:organization)
+    sign_in admin, scope: :admin
+    post "/admin/organizations/#{organization.id}/support"
+    admin.update!(password: "changed-elsewhere")
+    get "/admin"
+    expect(response).to redirect_to("/admin/sign_in")
+    token = admin.send(:set_reset_password_token)
+
+    put "/admin/password", params: { admin: { reset_password_token: token, password: "newpass123",
+                                              password_confirmation: "newpass123" } }
+
+    get "/admin/panel"
+    expect(response).to redirect_to("/admin")
   end
 end

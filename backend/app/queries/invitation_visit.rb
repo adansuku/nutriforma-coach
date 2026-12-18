@@ -35,6 +35,12 @@ class InvitationVisit
     %i[accept sign_in].include?(state) && !invitee.coach?
   end
 
+  # An existing account without a recorded acceptance of the privacy policy has
+  # to give it to accept the invitation (NUTRI-103).
+  def asks_for_consent?
+    %i[accept sign_in].include?(state) && invitee.consented_at.nil?
+  end
+
   def viewer_member?
     !invitation.nil? && member?(viewer)
   end

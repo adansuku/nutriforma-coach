@@ -1,0 +1,20 @@
+<%# «Tus datos»: name and email (local: account). %>
+<% scope = "backoffice.panel.account.details"
+   errors = "backoffice.panel.account.errors"
+   first_invalid = panel_first_invalid(account, %i[name email current_password]) %>
+<section class="panel-card panel-reveal" aria-labelledby="account-details-title">
+  <h2 id="account-details-title" class="text-[17px] font-extrabold"><%= t("#{scope}.title") %></h2>
+  <%= form_with url: backoffice_panel_account_path, scope: :account, method: :patch, class: "mt-4 flex flex-col gap-4" do |f| %>
+    <%= render "backoffice/panel/shared/text_field", form: f, attribute: :name, label: t("#{scope}.name"),
+          error: panel_field_error(account, :name, scope: errors), focus: first_invalid == :name,
+          options: { value: account.name, required: true, autocomplete: "name" } %>
+    <%= render "backoffice/panel/shared/text_field", form: f, attribute: :email, type: :email_field, label: t("#{scope}.email"),
+          error: panel_field_error(account, :email, scope: errors), focus: first_invalid == :email,
+          options: { value: account.email, required: true, autocomplete: "email", spellcheck: false } %>
+    <%= render "backoffice/panel/shared/text_field", form: f, attribute: :current_password, type: :password_field,
+          label: t("#{scope}.current_password"), hint: t("#{scope}.current_password_hint"),
+          error: panel_field_error(account, :current_password, scope: errors), focus: first_invalid == :current_password,
+          options: { autocomplete: "current-password" } %>
+    <div><%= f.submit t("#{scope}.submit"), class: "btn-primary" %></div>
+  <% end %>
+</section>

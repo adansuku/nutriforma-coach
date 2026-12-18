@@ -1,8 +1,8 @@
 <%# Coach panel «Ajustes» (NUTRI-073): the organization and its team. Every
-    member sees it; only the owner (manage_members) gets the role selects, the
-    remove buttons, the pending invitations and the invite form. Rows patch
-    in place with Turbo Streams; without JavaScript every form posts and
-    comes back here. %>
+    member sees it; only the owner gets the form with its name, the role
+    selects, the remove buttons, the pending invitations and the invite form.
+    Rows patch in place with Turbo Streams; without JavaScript every form
+    posts and comes back here. %>
 <% content_for :title, t("backoffice.panel.settings.page_title") %>
 
 <div id="<%= Backoffice::Panel::SettingsScreen::SETTINGS_FLASH_ID %>" class="max-w-[880px]"><%= render "backoffice/shared/flash" %></div>
@@ -23,6 +23,9 @@
       <%= t("backoffice.panel.settings.your_role") %>
       <%= render "backoffice/shared/role_badge", role: current_role, scope: "organizations" %>
     </p>
+    <% if rename_organization? %>
+      <%= render "backoffice/panel/settings/organization_form", organization: @renamed_organization || current_organization %>
+    <% end %>
   </section>
 
   <%# Notification preferences (NUTRI-059) %>

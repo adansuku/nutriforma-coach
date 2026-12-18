@@ -88,6 +88,10 @@ env:
     SMTP_ADDRESS: "<%= ENV["SMTP_ADDRESS"] %>"
     SMTP_PORT: <%= ENV["SMTP_PORT"].presence || "587" %>
 
+    # Privacy policy linked from the web sign-up and «Mi cuenta» (NUTRI-103): the
+    # same page the app links to, so one secret sets both.
+    PRIVACY_POLICY_URL: <%= ENV["EXPO_PUBLIC_PRIVACY_URL"].presence || "https://nutriforma.app/privacy" %>
+
     # Logs: info level, one JSON object per line (lib/logging/json_formatter.rb).
     RAILS_LOG_LEVEL: <%= ENV["RAILS_LOG_LEVEL"].presence || "info" %>
     RAILS_LOG_FORMAT: json

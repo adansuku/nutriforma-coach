@@ -22,7 +22,7 @@ module Demo
     private
 
     def create_user(role)
-      User.create!(email: Accounts.team_email(role), password: Accounts::PASSWORD, role: "coach",
+      User.create!(email: Accounts.team_email(role), password: Accounts::PASSWORD, role: "coach", consented_at: Time.current,
                    name: I18n.t("demo.team.#{role}", locale: Accounts::LOCALE))
     end
 

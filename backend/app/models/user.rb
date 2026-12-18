@@ -107,6 +107,14 @@ class User < ApplicationRecord
     link.present? && !link.engine_plans
   end
 
+  # Like Devise's send_reset_password_instructions, with the link to the web
+  # backoffice instead of the app (NUTRI-103). Sent inline for the same reason
+  # as below.
+  def send_panel_reset_password_instructions
+    token = set_reset_password_token
+    PasswordResetMailer.with(user: self, token: token).panel_reset_link.deliver_now
+  end
+
   protected
 
   # Devise hook: the reset email is our own (NUTRI-033), because Devise's links

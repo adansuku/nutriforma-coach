@@ -14,20 +14,29 @@ class PasswordResetEmailJob < ApplicationJob
   COOLDOWN = 1.minute
 
   def perform(email)
-    user = User.find_for_database_authentication(email: email)
-    return unless user
+    account = account_for(email)
+    return unless account
 
     # One transaction for the token and the delivery: when the delivery fails,
     # `reset_password_sent_at` rolls back and the cooldown does not swallow the
     # retry. The row lock makes simultaneous requests send a single email.
-    user.with_lock do
-      user.send_reset_password_instructions unless recently_sent?(user)
+    account.with_lock do
+      deliver_to(account) unless recently_sent?(account)
     end
   end
 
   private
 
-  def recently_sent?(user)
-    user.reset_password_sent_at.present? && user.reset_password_sent_at > COOLDOWN.ago
+  # BackofficePasswordResetEmailJob changes these two.
+  def account_for(email)
+    User.find_for_database_authentication(email: email)
+  end
+
+  def deliver_to(account)
+    account.send_reset_password_instructions
+  end
+
+  def recently_sent?(account)
+    account.reset_password_sent_at.present? && account.reset_password_sent_at > COOLDOWN.ago
   end
 end

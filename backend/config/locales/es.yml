@@ -754,6 +754,14 @@ es:
         title: "Ajustes"
         subtitle: "El equipo de %{organization}."
         organization: "Organización"
+        organization_name: "Nombre de la organización"
+        organization_name_hint: "Lo ven tu equipo y tus clientes."
+        organization_name_submit: "Guardar nombre"
+        organization_name_errors:
+          name:
+            blank: "Escribe el nombre de la organización."
+            too_long: "El nombre es demasiado largo (%{count} caracteres máximo)."
+            invalid: "El nombre tiene caracteres no válidos."
         your_role: "Tu rol"
         members: "Miembros"
         member_you: "%{name} (tú)"
@@ -780,6 +788,7 @@ es:
         invitation_link: "Enlace de invitación"
         invitation_link_of: "enlace de invitación de %{email}"
         flash:
+          renamed: "La organización ahora se llama %{name}."
           role_changed: "%{name} ahora es %{role}."
           removed: "%{name} ya no forma parte del equipo."
           invited: "Invitación creada para %{email}."

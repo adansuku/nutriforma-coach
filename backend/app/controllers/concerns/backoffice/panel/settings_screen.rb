@@ -14,7 +14,7 @@ module Backoffice
       INVITATIONS_SECTION_ID = "member-invitations"
 
       included do
-        helper_method :manage_members?, :manage_image_styles?
+        helper_method :manage_members?, :manage_image_styles?, :rename_organization?
       end
 
       private
@@ -47,6 +47,13 @@ module Backoffice
         return @manage_image_styles if defined?(@manage_image_styles)
 
         @manage_image_styles = ImageStylePolicy.new(panel_actor, current_organization).index?
+      end
+
+      # configure_organization too: the form with the organization's name (NUTRI-103).
+      def rename_organization?
+        return @rename_organization if defined?(@rename_organization)
+
+        @rename_organization = OrganizationPolicy.new(panel_actor, current_organization).update?
       end
 
       # Success: a Turbo Stream that patches the screen in place (plus the
