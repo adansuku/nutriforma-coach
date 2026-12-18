@@ -272,6 +272,26 @@ always comes from the invitation). Both start the `:coach` web session through
 `Backoffice::CoachSignIn`, shared with the login: signs out staff, ends support
 mode, renews the session. Settings shows the invitation link (owner only).
 
+Web account (NUTRI-103, no `/v1` change). Recovery: `POST /admin/password`
+(`Admins::PasswordsController`) always answers the same 303 + neutral notice and
+enqueues `BackofficePasswordResetEmailJob` (subclass of `PasswordResetEmailJob`:
+`Admin` first → Devise's email and `/admin/password/edit`; else a `User` with a
+membership → `PasswordResetMailer#panel_reset_link`; an athlete gets nothing);
+10/hour per IP. Members set it in `GET|PUT /admin/reset_password`
+(`Admins::MemberPasswordsController`, `MemberPasswordForm` → `ResetPassword`; 410
+on an unusable token; success signs out this browser, no automatic sign-in).
+Consent: `AccountForm#consent` is required in both sign-ups → `consented_at`; an
+existing account accepting an invitation gives it only when it has none
+(`InvitationVisit#asks_for_consent?`, `AcceptInvitation(consented_at:)`). Policy
+link: `LegalHelper#privacy_policy_url` (`PRIVACY_POLICY_URL`). «Mi cuenta»
+`GET|PATCH /admin/panel/account` (`UpdateAccount`: a new email needs the current
+password), `PATCH …/account/password` (`ChangePassword`: rotates `jti`, other
+web sessions fall, this one is renewed), `GET …/account/export`
+(`ExportUserData` as a file); `PersonalScreen` sends support mode home. Rename:
+`PATCH /admin/panel/settings` (`RenameOrganization`, `OrganizationPolicy#update?`,
+audited in support mode). These services work on a copy of the record, so a
+refused value never reaches the menu.
+
 Coach panel (NUTRI-073, `/admin/panel/…`, `Backoffice::Panel::*`, helpers
 `backoffice_panel_*`): `/admin/sign_in` (`Admins::SessionsController`) tries
 `Admin` first, then a `User` with a valid password and ≥1 membership, signed
