@@ -41,8 +41,10 @@ class ProcessCheckin
 
   private
 
-  # NUTRI-029: inside the transaction, so a rollback leaves no notice.
+  # NUTRI-029: inside the transaction, so a rollback leaves no notice. The
+  # check-in just sent settles any "check-in pending" reminder still unread.
   def notify(checkin, review)
+    @user.notices.unread.where(kind: "checkin_pending").update_all(read_at: Time.current, updated_at: Time.current)
     if review
       create_notice("checkin_in_review", { checkin_id: checkin.id }, checkin)
     else

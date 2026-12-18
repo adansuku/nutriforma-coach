@@ -675,7 +675,7 @@ Solo del usuario autenticado; el aviso de otro usuario responde 404. El backend 
 Tipos y payload: `plan_generated` `{ week }` · `checkin_processed` `{ adjustment_id|null, rule, delta_kcal, delta_volume, notes }` · `checkin_in_review` `{ checkin_id }` · `checkin_reviewed` `{ status, comment, delta_kcal, delta_volume }` · `plan_adjusted_injury` `{}` · `checkin_pending` `{ week }`.
 
 ### GET /notices
-Los 50 últimos, del más reciente al más antiguo. Crea (una vez por semana) el aviso `checkin_pending` si pasó una semana desde el último check-in (o desde el perfil, sin check-ins) y es lo que ofrece `/checkins/prepare`.
+Los 50 últimos, del más reciente al más antiguo. Crea (una vez por semana) el aviso `checkin_pending` si pasó una semana desde el último check-in (o desde el perfil, sin check-ins) y es lo que ofrece `/checkins/prepare`. `POST /checkins` marca como leído el `checkin_pending` que siga sin leer.
 ```
 200:     { "unread_count": 2,
            "notices": [ { "id", "kind", "payload", "read_at": null, "created_at" } ] }

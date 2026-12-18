@@ -11,7 +11,6 @@ check-in: no tienes que acordarte de mirar cada pantalla.
 3. Los avisos sin leer llevan un punto. Cada uno dice qué ha pasado y cuándo
    («Hace 2 h», «Ayer»).
 
-
 Al volver a **Hoy**, el número de la campana se actualiza solo.
 
 Si no hay novedades, verás **Todo al día**.
@@ -31,7 +30,7 @@ Si no hay novedades, verás **Todo al día**.
 | **Check-in procesado** | Se ha revisado tu check-in. Si tu plan se ajustó, el aviso dice cuánto cambian las calorías y el volumen de entreno. | **Progreso** si hubo ajuste; si no, **Check-in** |
 | **Tu entrenador revisa tu check-in** | Tu entrenador está decidiendo los cambios. Te avisaremos cuando termine. | **Check-in** |
 | **Tu entrenador ha revisado tu check-in** | Ya hay decisión. Si te dejó un comentario, lo ves en el aviso. | **Check-in** |
-| **Toca hacer el check-in** | Esta semana aún no lo has enviado. | **Check-in** |
+| **Toca hacer el check-in** | Esta semana aún no lo has enviado. Al enviarlo, este aviso se marca como leído solo. | **Check-in** |
 
 Para saber qué decidió tu entrenador, mira
 [Cómo hacer el check-in semanal](check-in.md).
@@ -45,3 +44,4 @@ Si ves «No pudimos cargar tus avisos», pulsa **Reintentar**.
 
 ## En el ordenador
 
+La campana y la pantalla **Avisos** funcionan igual en el navegador.

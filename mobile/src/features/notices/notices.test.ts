@@ -60,4 +60,8 @@ describe('relativeDate', () => {
     expect(relativeDate('2026-12-17T09:00:00Z', now)).toBe('Ayer');
     expect(relativeDate('2026-12-14T12:00:00Z', now)).toBe('Hace 4 días');
   });
+
+  it('falls back to the full date after a month', () => {
+    expect(relativeDate('2026-10-05T12:00:00Z', now)).toBe('5 de octubre de 2026');
+  });
 });

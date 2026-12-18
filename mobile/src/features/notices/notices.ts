@@ -1,5 +1,6 @@
 import type { Href } from 'expo-router';
 import type { Notice } from '@/api/notices';
+import { MONTH_KEYS } from '@/features/hoy/hoy';
 import { t } from '@/i18n';
 
 type IconName = 'sparkles-outline' | 'medkit-outline' | 'checkmark-done-outline' | 'hourglass-outline' | 'chatbubble-ellipses-outline' | 'create-outline' | 'notifications-outline';
@@ -100,7 +101,7 @@ export function noticeRoute(notice: Notice): Href | null {
   }
 }
 
-// Relative date in words, falling back to the long date after a week.
+// Relative date in words, falling back to the full date after a month.
 export function relativeDate(iso: string, now: Date = new Date()): string {
   const then = new Date(iso);
   const minutes = Math.floor((now.getTime() - then.getTime()) / 60000);
@@ -111,5 +112,5 @@ export function relativeDate(iso: string, now: Date = new Date()): string {
   const days = Math.floor(hours / 24);
   if (days === 1) return t('notices.yesterday');
   if (days < 30) return t('notices.daysAgo', { count: days });
-  return then.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+  return t('notices.fullDate', { day: then.getDate(), month: t(MONTH_KEYS[then.getMonth()]), year: then.getFullYear() });
 }

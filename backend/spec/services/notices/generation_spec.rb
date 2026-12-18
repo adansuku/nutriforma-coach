@@ -42,6 +42,17 @@ RSpec.describe "Notice generation" do
                                                           payload: { "checkin_id" => checkin.id })
     end
 
+    it "marks an unread checkin_pending notice as read once the check-in is sent" do
+      profile = create(:profile)
+      pending = create(:notice, user: profile.user, kind: "checkin_pending", payload: { week: 1 },
+                                dedupe_key: "checkin_pending:1")
+
+      submit(profile.user, 1)
+
+      expect(pending.reload).to be_read
+      expect(profile.user.notices.unread.pluck(:kind)).to eq([ "checkin_processed" ])
+    end
+
     it "leaves no notice when the transaction rolls back" do
       profile = create(:profile)
       allow_any_instance_of(Checkin).to receive(:adjustment).and_raise(ActiveRecord::StatementInvalid) # rubocop:disable RSpec/AnyInstance
