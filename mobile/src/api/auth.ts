@@ -16,6 +16,10 @@ export type User = {
   // Active coach link (NUTRI-044). Optional so older payloads still parse.
   coach?: CoachLink | null;
   created_at?: string;
+  // GDPR consent and medical-notice acceptance (NUTRI-034), null until given.
+  consented_at?: string | null;
+  disclaimer_version?: number | null;
+  disclaimer_accepted_at?: string | null;
 };
 
 // `invitationCode` registers the user and accepts that client invitation in
@@ -26,9 +30,10 @@ export async function register(
   name: string,
   invitationCode?: string,
 ): Promise<User> {
+  // The sign-up form blocks submit without the privacy consent (NUTRI-034).
   const user = invitationCode
-    ? { email, password, name, invitation_code: invitationCode }
-    : { email, password, name };
+    ? { email, password, name, consent: true, invitation_code: invitationCode }
+    : { email, password, name, consent: true };
   const res = await request<{ user: User }>('/auth/register', {
     method: 'POST',
     auth: false,
@@ -56,4 +61,9 @@ export async function logout(): Promise<void> {
   } finally {
     await clearToken();
   }
+}
+
+// Syncs the medical-notice acceptance stored on the device (NUTRI-035).
+export async function saveDisclaimer(acceptance: { version: number; accepted_at: string }): Promise<User> {
+  return request<User>('/users/me/disclaimer', { method: 'PUT', body: acceptance });
 }

@@ -7,7 +7,7 @@ require "rails_helper"
 # shows up in the members list with their role.
 RSpec.describe "Coach onboarding", type: :request do
   def register(attrs)
-    post "/v1/auth/register", params: { user: { password: "password123" }.merge(attrs) }, as: :json
+    post "/v1/auth/register", params: { user: { password: "password123", consent: true }.merge(attrs) }, as: :json
     expect(response).to have_http_status(:created)
     [ response.parsed_body["user"], { "Authorization" => response.headers["Authorization"] } ]
   end
@@ -72,7 +72,7 @@ RSpec.describe "Coach onboarding", type: :request do
     register(email: "pablo@test.com", name: "Pablo", invitation_token: token)
 
     post "/v1/auth/register",
-         params: { user: { email: "intruder@test.com", password: "password123", invitation_token: token } }, as: :json
+         params: { user: { email: "intruder@test.com", password: "password123", consent: true, invitation_token: token } }, as: :json
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(User.exists?(email: "intruder@test.com")).to be(false)

@@ -4,7 +4,7 @@ require "rails_helper"
 
 RSpec.describe "V1::Auth", type: :request do
   describe "POST /v1/auth/register" do
-    let(:params) { { user: { email: "new@test.com", password: "password123", name: "New" } } }
+    let(:params) { { user: { email: "new@test.com", password: "password123", name: "New", consent: true } } }
 
     it "creates a user and returns it with a JWT" do
       post "/v1/auth/register", params: params, as: :json
@@ -13,6 +13,31 @@ RSpec.describe "V1::Auth", type: :request do
       expect(response.parsed_body.dig("user", "email")).to eq("new@test.com")
       expect(response.parsed_body.dig("user", "subscription")).to eq("free")
       expect(response.headers["Authorization"]).to be_present
+    end
+
+    it "records the consent and the optional medical-notice acceptance (NUTRI-034)" do
+      accepted = "2026-12-18T09:30:00Z"
+      post "/v1/auth/register",
+           params: { user: params[:user].merge(disclaimer_version: 1, disclaimer_accepted_at: accepted) }, as: :json
+
+      user = User.find_by!(email: "new@test.com")
+      expect(user.consented_at).to be_within(5.seconds).of(Time.current)
+      expect(user.disclaimer_version).to eq(1)
+      expect(user.disclaimer_accepted_at).to eq(Time.zone.parse(accepted))
+      expect(response.parsed_body["user"]).to include("disclaimer_version" => 1)
+      expect(response.parsed_body["user"]["consented_at"]).to be_present
+    end
+
+    it "returns 422 with an i18n message and creates nothing without consent (NUTRI-034)" do
+      [ nil, false, "false", "" ].each do |value|
+        user = params[:user].except(:consent)
+        user = user.merge(consent: value) unless value.nil?
+
+        expect { post "/v1/auth/register", params: { user: user }, as: :json }.not_to change(User, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["error"]).to eq(I18n.t("users.errors.consent_required"))
+      end
     end
 
     it "rejects a duplicate email" do
@@ -66,7 +91,8 @@ RSpec.describe "V1::Auth", type: :request do
       post "/v1/auth/register", params: params, as: :json
 
       expect(response.parsed_body["user"].keys)
-        .to contain_exactly("id", "email", "name", "role", "subscription", "memberships", "coach", "created_at")
+        .to contain_exactly("id", "email", "name", "role", "subscription", "memberships", "coach", "consented_at", "disclaimer_version",
+                          "disclaimer_accepted_at", "created_at")
       expect(response.parsed_body.dig("user", "coach")).to be_nil
     end
 

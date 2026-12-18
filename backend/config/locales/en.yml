@@ -328,6 +328,11 @@ en:
     roles:
       athlete: "Athlete"
       coach: "Coach"
+    errors:
+      consent_required: "You must accept the privacy policy to create the account"
+      wrong_password: "The password is not correct"
+      last_owner: "You are the only owner of an organization: transfer ownership or close it before deleting your account"
+      invalid_disclaimer: "The notice version or acceptance date is not valid"
   invitations:
     statuses:
       pending: "Pending"

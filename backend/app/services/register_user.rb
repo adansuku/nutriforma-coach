@@ -22,7 +22,8 @@ class RegisterUser
     ActiveRecord::Base.transaction do
       invitation = find_invitation
       client_invitation = find_client_invitation
-      user = User.create!(@params.slice(:email, :password, :name).merge(role: role_for(client_invitation)))
+      user = User.create!(@params.slice(:email, :password, :name, :consented_at, :disclaimer_version,
+                                        :disclaimer_accepted_at).merge(role: role_for(client_invitation)))
       CreateOrganization.new(owner: user, name: @params[:organization_name]).call if user.coach?
       AcceptInvitation.new(user: user, invitation: invitation).call if invitation
       AcceptClientInvitation.new(user: user, coach_client: client_invitation).call if client_invitation

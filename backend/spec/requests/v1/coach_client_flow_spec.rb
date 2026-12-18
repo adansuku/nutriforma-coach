@@ -39,7 +39,7 @@ RSpec.describe "Coach ↔ client flow", type: :request do
   it "a new client registers with the code" do
     code = invite(email: "luis@test.com")
 
-    post "/v1/auth/register", params: { user: { email: "luis@test.com", password: "password123", name: "Luis",
+    post "/v1/auth/register", params: { user: { email: "luis@test.com", password: "password123", name: "Luis", consent: true,
                                                 invitation_code: code } }, as: :json
     expect(response).to have_http_status(:created)
     client_id = response.parsed_body.dig("user", "id")

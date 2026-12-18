@@ -38,6 +38,9 @@ llegan con NUTRI-043 (plataforma del entrenador); `coach`, con NUTRI-044:
                      "role": "owner" | "coach" | "assistant" } ],
   "coach": { "id", "coach_name", "organization_name",
              "engine_plans": false, "since" } | null,
+  "consented_at": ISO8601 | null,
+  "disclaimer_version": int | null,
+  "disclaimer_accepted_at": ISO8601 | null,
   "created_at" }
 ```
 `role` es el tipo de cuenta: `athlete` (deportista, por defecto) o `coach`
@@ -57,13 +60,21 @@ Body:    { "user": { "email": "...", "password": "...", "name": "...",
                      "role": "athlete" | "coach",          (opcional, por defecto athlete)
                      "organization_name": "...",           (opcional, solo con role coach)
                      "invitation_token": "...",            (opcional)
-                     "invitation_code": "K7PX9QAM" } }     (opcional, NUTRI-044)
+                     "invitation_code": "K7PX9QAM",        (opcional, NUTRI-044)
+                     "consent": true,                      (obligatorio, NUTRI-034)
+                     "disclaimer_version": 1,              (opcional, NUTRI-034)
+                     "disclaimer_accepted_at": "ISO8601" } } (opcional, NUTRI-034)
 201:     { "user": { ...usuario } }        + cabecera Authorization: Bearer <token>
-422:     email repetido o inválido, contraseña corta, role distinto de athlete|coach,
+422:     sin `consent: true` ("Debes aceptar la política de privacidad para crear
+         la cuenta"; no se crea nada),
+         email repetido o inválido, contraseña corta, role distinto de athlete|coach,
          invitation_token desconocido, o invitación no aceptable (ver §9.3),
          invitation_code desconocido ("El código de invitación no es válido")
          o no aceptable (ver §10)
 ```
+- `consent: true` (NUTRI-034) es obligatorio y fija `consented_at`. La
+  aceptación del aviso médico (`disclaimer_version` + `disclaimer_accepted_at`)
+  que la app guardó antes de registrarse se envía aquí para no perderla.
 - `role: "coach"` crea, en la misma transacción, una **organización** con el
   usuario como `owner`. Nombre: `organization_name` o, si falta,
   «Organización de <nombre o email>».
@@ -78,8 +89,8 @@ Body:    { "user": { "email": "...", "password": "...", "name": "...",
 ### DELETE /auth/register
 Borra la cuenta autenticada (Devise). Se rechaza mientras el usuario sea el
 **último owner** de alguna organización (NUTRI-043): la organización debe
-conservar siempre un propietario. Cómo traspasar o cerrar la organización lo
-decidirá el borrado de cuenta RGPD (NUTRI-034).
+conservar siempre un propietario. La app usa `DELETE /users/me`, que hace el
+borrado completo RGPD (NUTRI-034).
 ```
 204:     cuenta borrada (con sus membresías)
 422:     "La organización debe tener al menos un propietario"
@@ -97,6 +108,41 @@ Body:    { "user": { "email": "...", "password": "..." } }
 Devuelve el usuario autenticado.
 ```
 200:     { ...usuario }
+```
+
+### PUT /users/me/disclaimer (NUTRI-034)
+Guarda la aceptación del aviso médico (la que la app guarda en local, NUTRI-035).
+```
+Body:    { "version": 1, "accepted_at": "2026-12-18T10:00:00Z" }
+200:     { ...usuario }
+422:     versión no entera positiva o fecha no ISO8601
+         ("La versión o la fecha de aceptación del aviso no son válidas")
+```
+
+### GET /users/me/export (NUTRI-034)
+Portabilidad RGPD: todos los datos del usuario autenticado. Nunca incluye el
+hash de contraseña, `jti` ni tokens.
+```
+200:     { "exported_at", "user": { id, email, name, role, subscription,
+                                    consented_at, disclaimer_version,
+                                    disclaimer_accepted_at, created_at },
+           "profile": { ...columnas, "injuries": [], "goals": [ { ..., "phases": [] } ] } | null,
+           "training_plans": [ { ...columnas, "sessions": [ { ..., "session_exercises": [ { ..., "exercise_name" } ] } ] } ],
+           "nutrition_plans": [ { ...columnas, "meals": [ { ..., "recipe_name" } ] } ],
+           "checkins": [ { ..., "adjustment": {} | null } ], "measurements": [],
+           "substitutions": [], "completions": [], "session_feedbacks": [],
+           "memberships": [ { ..., "organization_name" } ], "coach_links": [] }
+```
+
+### DELETE /users/me (NUTRI-034)
+Borra la cuenta del usuario autenticado de forma física e irreversible, con todos
+sus datos (ver `esquema-bd.md` → USER).
+```
+Body:    { "password": "..." }
+204:     cuenta borrada
+422:     contraseña ausente o incorrecta ("La contraseña no es correcta"), o el
+         usuario es el único propietario de una organización (debe traspasarla
+         o cerrarla antes)
 ```
 
 ---

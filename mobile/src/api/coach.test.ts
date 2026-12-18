@@ -143,7 +143,7 @@ describe('register with an invitation code', () => {
 
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(body).toEqual({
-      user: { email: 'a@b.c', password: 'secret123', name: 'Luis', invitation_code: 'K7PX9QAM' },
+      user: { email: 'a@b.c', password: 'secret123', name: 'Luis', consent: true, invitation_code: 'K7PX9QAM' },
     });
     expect(user.coach).toEqual(coachLink);
   });
@@ -153,5 +153,6 @@ describe('register with an invitation code', () => {
 
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(body.user).not.toHaveProperty('invitation_code');
+    expect(body.user.consent).toBe(true);
   });
 });

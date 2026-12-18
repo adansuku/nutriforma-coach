@@ -13,7 +13,9 @@ module V1
 
       # Sign in without touching the session (API-only + JWT).
       def create
-        user = RegisterUser.new(sign_up_params.merge(role: requested_role)).call
+        return render_consent_required unless consent_given?
+
+        user = RegisterUser.new(sign_up_params.merge(role: requested_role, consented_at: Time.current)).call
         sign_in(resource_name, user, store: false)
         render json: { user: UserSerializer.call(user) }, status: :created
       rescue ActiveRecord::RecordInvalid => e
@@ -22,9 +24,8 @@ module V1
 
       # DELETE /v1/auth/register (Devise account deletion) cascades to the
       # user's memberships: refuse it while the user is the last owner of an
-      # organization, which must always keep one (NUTRI-043). How to hand
-      # over or close the organization is decided by GDPR account deletion
-      # (NUTRI-034).
+      # organization, which must always keep one (NUTRI-043). The app uses
+      # DELETE /v1/users/me (NUTRI-034), which does the full GDPR erasure.
       def destroy
         last_owned = resource.memberships.includes(:organization).find(&:last_owner?)
         return super unless last_owned
@@ -35,9 +36,19 @@ module V1
 
       private
 
+      # GDPR consent (NUTRI-034) must be the explicit boolean true.
+      def consent_given?
+        ActiveModel::Type::Boolean.new.cast(params.require(:user)[:consent]) == true
+      end
+
+      def render_consent_required
+        render json: { error: I18n.t("users.errors.consent_required") }, status: :unprocessable_content
+      end
+
       def sign_up_params
         params.require(:user).permit(:email, :password, :name, :organization_name, :invitation_token,
-                                   :invitation_code)
+                                   :invitation_code,
+                                     :disclaimer_version, :disclaimer_accepted_at)
       end
 
       # Read as a plain value (never mass-assigned): RegisterUser only

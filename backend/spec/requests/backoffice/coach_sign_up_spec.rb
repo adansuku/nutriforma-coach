@@ -71,7 +71,7 @@ RSpec.describe "Coach sign-up in the backoffice", type: :request do
   end
 
   it "keeps the API wording of the password error untouched" do
-    post "/v1/auth/register", params: { user: { email: "api@test.com", password: "123" } }, as: :json
+    post "/v1/auth/register", params: { user: { email: "api@test.com", password: "123", consent: true } }, as: :json
 
     expect(response).to have_http_status(:unprocessable_content)
     expect(response.parsed_body["error"]).to include("es demasiado corto")

@@ -43,6 +43,7 @@ describe('login keyboard (NUTRI-105)', () => {
     expect(mockSignUp).not.toHaveBeenCalled();
 
     fireEvent.changeText(screen.getByLabelText('Contraseña'), 'secret123');
+    fireEvent.press(screen.getByRole('checkbox', { name: /Acepto el tratamiento de mis datos/ }));
     submitEditing('Contraseña');
 
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/'));

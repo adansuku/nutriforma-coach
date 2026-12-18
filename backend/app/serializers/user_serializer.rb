@@ -14,6 +14,9 @@ class UserSerializer
       subscription: user.subscription,
       memberships: memberships(user),
       coach: CoachClientSerializer.for_client(user.active_coach_link),
+      consented_at: user.consented_at&.iso8601,
+      disclaimer_version: user.disclaimer_version,
+      disclaimer_accepted_at: user.disclaimer_accepted_at&.iso8601,
       created_at: user.created_at.iso8601
     }
   end

@@ -151,6 +151,35 @@ dispositivo donde lo aceptaste verás también la fecha.
 
 ![Aviso legal y privacidad](../img/cliente-aviso-legal-mobile.png)
 
+### Privacidad y datos: descargar tus datos o eliminar tu cuenta
+
+En **Perfil** → **Aviso legal y privacidad** pulsa **Privacidad y datos**. Desde
+ahí controlas tus datos.
+
+![Privacidad y datos](../img/cliente-privacidad-datos-mobile.png)
+
+**Descargar mis datos**
+
+1. Pulsa **Descargar mis datos**.
+2. Se prepara un archivo JSON con todo lo que Nutriforma guarda de ti: perfil,
+   planes, check-ins, medidas y más. Compártelo o guárdalo desde el menú del
+   dispositivo.
+
+Si no se puede preparar, verás «No pudimos preparar la descarga. Inténtalo de nuevo.».
+
+**Eliminar mi cuenta**
+
+1. Pulsa **Eliminar mi cuenta**.
+2. Escribe tu **Contraseña** para confirmar.
+3. Pulsa **Sí, eliminar para siempre**. Con **Cancelar** no se borra nada.
+
+![Confirmar la eliminación de la cuenta](../img/cliente-eliminar-cuenta-mobile.png)
+
+Se borran tu cuenta y todos tus datos de forma definitiva y **no se puede
+deshacer**; la app cierra la sesión. Si la contraseña no es correcta, o si eres la
+última persona propietaria de un centro, no se elimina y verás el motivo: en ese
+caso, traspasa o cierra primero el centro.
+
 ## Cerrar sesión
 
 En **Perfil**, pulsa **Cerrar sesión**.
@@ -176,3 +205,7 @@ En **Perfil**, pulsa **Cerrar sesión**.
 ![Objetivo con fecha en el ordenador](../img/cliente-objetivo-desktop.png)
 
 ![Aviso legal y privacidad en el ordenador](../img/cliente-aviso-legal-desktop.png)
+
+![Privacidad y datos en el ordenador](../img/cliente-privacidad-datos-desktop.png)
+
+![Eliminar la cuenta en el ordenador](../img/cliente-eliminar-cuenta-desktop.png)

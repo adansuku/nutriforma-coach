@@ -148,7 +148,7 @@ RSpec.describe "V1::ClientInvitations", type: :request do
   end
 
   describe "POST /v1/auth/register with invitation_code" do
-    let(:params) { { user: { email: "luis@test.com", password: "password123", name: "Luis" } } }
+    let(:params) { { user: { email: "luis@test.com", password: "password123", name: "Luis", consent: true } } }
 
     it "registers an athlete who is already the coach's client" do
       post "/v1/auth/register", params: { user: params[:user].merge(invitation_code: link.code) }, as: :json

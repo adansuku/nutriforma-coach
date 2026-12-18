@@ -149,7 +149,22 @@ Cuenta y acceso. Separada del perfil a propósito: el perfil evoluciona sin toca
 | name | string | |
 | role | string | athlete / coach, not null, default athlete, con índice (NUTRI-043). Tipo de cuenta: `coach` es una cuenta profesional (se registró como entrenador o aceptó una invitación). Los roles dentro de un negocio viven en `MEMBERSHIP` |
 | subscription | string | free / pro / elite |
+| consented_at | timestamp | nullable (NUTRI-034). Cuándo aceptó la política de privacidad al registrarse en la API; las cuentas anteriores no lo tienen |
+| disclaimer_version | int | nullable (NUTRI-034). Versión del aviso médico aceptado (sincronizada desde la app, NUTRI-035) |
+| disclaimer_accepted_at | timestamp | nullable (NUTRI-034). Fecha de aceptación del aviso médico |
 | created_at | timestamp | |
+
+**Borrado de cuenta (NUTRI-034).** `DELETE /users/me` borra el `USER` de forma
+física, en una transacción, y con él todo lo que depende: perfil (lesiones,
+objetivos, fases), planes (sesiones, ejercicios, comidas), check-ins (ajuste y
+revisión), medidas, sustituciones, completados, feedback, avisos, preferencias y
+entregas de notificación, favoritos, membresías, vínculos como entrenador o
+cliente (con su conversación y mensajes), asistencias, invitaciones enviadas y
+mensajes escritos. Lo que el usuario solo creó (ejercicios, recetas, alimentos,
+bloques, estilos de imagen, generaciones de IA/imagen, operaciones de calendario
+que ejecutó, invitaciones aceptadas o enviadas como invitador de un vínculo)
+conserva su fila con la referencia a `NULL`. Un spec recorre todas las FK hacia
+`users` y comprueba que no quedan filas ni huérfanos.
 
 ### PROFILE
 Datos del formulario inicial. Base de toda la personalización.
