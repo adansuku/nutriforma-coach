@@ -62,7 +62,7 @@ RSpec.describe Demo::SeedCoachOrganization do
         expect(client.measurements.count).to eq(6)
         expect(client.measurements.minimum(:date)).to be <= Date.current - 35
         expect(client.completions.where(kind: "session")).to be_present
-        expect(client.checkins.count).to be >= 5
+        expect(client.checkins.count).to be >= 3
       end
       expect(Adjustment.count).to be_positive
       expect(SessionFeedback.where(skipped: true)).to be_present
@@ -114,6 +114,16 @@ RSpec.describe Demo::SeedCoachOrganization do
     expect(counts).to eq(first)
     expect(User.where(email: Demo::Accounts.all_emails).pluck(:email).sort).to eq(emails)
     expect(Organization.where(name: Demo::Accounts.organization_name).count).to eq(1)
+  end
+
+  it "raises the inactivity notice the daily job would, once" do
+    described_class.call
+    notices = Notice.where(kind: "client_inactive")
+    quiet = User.find_by!(email: Demo::Accounts.client_email(:hyrox))
+
+    expect(notices.sole.payload).to include("client_id" => quiet.id, "days" => be >= 8)
+    expect(quiet.checkins.maximum(:date)).to be <= Date.current - 8
+    expect { ClientInactivityJob.perform_now }.not_to change(notices, :count)
   end
 
   it "never touches other users, organizations or the catalog" do
@@ -185,6 +195,57 @@ RSpec.describe Demo::ClearCoachOrganization do
     expect(User.find(other.id)).to be_present
     expect(Recipe.global.published).to be_present
     expect(Exercise.where.not(organization_id: nil)).to be_empty
+  end
+
+  describe "after the demo has been used" do
+    let(:organization) { Organization.find_by!(name: Demo::Accounts.organization_name) }
+
+    before { Demo::SeedCoachOrganization.call }
+
+    # Joins through the pending invitation (or a new one) and gets a week of
+    # the demo library in the calendar.
+    def join_and_plan(email)
+      user = create(:user, email: email)
+      link = organization.coach_clients.invited.find_by(email: email) ||
+             InviteClient.new(organization: organization, invited_by: organization.memberships.owners.first.user,
+                              email: email).call
+      link = AcceptClientInvitation.new(user: user, coach_client: link).call
+      Calendar::ApplyBlock.new(organization: organization, coach_client: link, performed_by: link.coach,
+                               block: organization.blocks.find_by!(kind: "training_week", sport: "boxing"),
+                               starts_on: Date.current.beginning_of_week, until_on: nil).call
+      user
+    end
+
+    it "removes private foods, a renamed organization and the invited client's account", :aggregate_failures do
+      food = create(:food, organization: organization)
+      invited = join_and_plan(Demo::Accounts.pending_invitation_email)
+      id = organization.id
+      organization.update!(name: "Renamed in the demo")
+
+      described_class.new.call
+
+      expect(Organization.exists?(id)).to be(false)
+      expect(Food.exists?(food.id)).to be(false)
+      expect(User.exists?(invited.id)).to be(false)
+    end
+
+    it "leaves alone another organization with the same name" do
+      twin = create(:membership, :owner, organization: create(:organization, name: organization.name)).organization
+
+      described_class.new.call
+
+      expect(Organization.where(name: twin.name)).to contain_exactly(twin)
+    end
+
+    it "refuses, removing nothing, when someone outside the demo has its library in their plan", :aggregate_failures do
+      outsider = join_and_plan("outsider@example.com")
+
+      expect { described_class.new.call }.to raise_error(Demo::Error, /outsider@example\.com/)
+
+      expect(outsider.training_plans.count).to be_positive
+      expect(organization.reload.blocks).to be_present
+      expect(User.where(email: Demo::Accounts.seeded_emails).count).to eq(9)
+    end
   end
 
   it "does nothing when there is no demo data" do

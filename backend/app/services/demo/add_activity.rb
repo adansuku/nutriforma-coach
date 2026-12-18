@@ -57,7 +57,7 @@ module Demo
       @timeline.at(@timeline.now - 5.hours)
       @clients.each do |definition, client|
         notify_injury(definition, client) if definition[:injury]
-        notify_inactive(definition, client) if definition[:quiet_days]
+        notify_inactive(client) if definition[:quiet_days]
       end
     end
 
@@ -66,13 +66,19 @@ module Demo
     end
 
     def notify_injury(definition, client)
-      Notify.call(user: client.link.coach, kind: "injury_reported", dedupe_key: "injury_reported:#{client.user.id}",
-                  payload: payload(client).merge(area: definition[:injury]))
+      injury = client.user.profile.injuries.find_by!(area: definition[:injury])
+      Notify.call(user: client.link.coach, kind: "injury_reported", dedupe_key: "injury_reported:#{injury.id}",
+                  payload: payload(client).merge(injury_id: injury.id, area: injury.area))
     end
 
-    def notify_inactive(definition, client)
-      Notify.call(user: client.link.coach, kind: "client_inactive", dedupe_key: "client_inactive:#{client.user.id}",
-                  payload: payload(client).merge(days: definition[:quiet_days]))
+    # Same key as ClientInactivityJob (the day of the last activity), so the
+    # daily job does not raise a second notice for the same episode.
+    def notify_inactive(client)
+      last_on = [ client.user.completions, client.user.session_feedbacks, client.user.checkins ]
+                .filter_map { |rows| rows.maximum(:created_at) }.max.to_date
+      Notify.call(user: client.link.coach, kind: "client_inactive",
+                  dedupe_key: "client_inactive:#{client.user.id}:#{last_on}",
+                  payload: payload(client).merge(days: (@timeline.today - last_on).to_i))
     end
 
     # Older notices read, recent ones unread: the list shows both states.

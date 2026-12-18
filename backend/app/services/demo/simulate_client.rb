@@ -33,6 +33,8 @@ module Demo
       (1..FULL_WEEKS).each do |number|
         weigh_in(number)
         live_week(number)
+        next if start_of(number) + 6 > last_active_day && @definition[:quiet_days]
+
         submit_checkin(number)
         decide(number)
       end

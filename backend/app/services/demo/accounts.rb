@@ -2,8 +2,8 @@
 
 module Demo
   # Fixed identities of the demo coach organization (NUTRI-065). Every demo
-  # row is keyed by one of these emails (or by the organization name), which
-  # is how a re-run finds and rebuilds only its own data.
+  # row hangs from one of these emails, which is how a re-run finds and
+  # rebuilds only its own data.
   module Accounts
     DOMAIN = "demo.nutriforma.dev"
     PASSWORD = "demopass123"
@@ -67,9 +67,24 @@ module Demo
       email(PENDING_INVITATION)
     end
 
-    # Every email the seed creates; nothing else is ever deleted.
+    def team_emails
+      TEAM.keys.map { |role| team_email(role) }
+    end
+
+    # The invited client has no account after the seed, but signing up with
+    # that email and accepting the invitation is part of the demo.
+    def client_emails
+      CLIENTS.map { |c| client_email(c[:key]) } + [ pending_invitation_email ]
+    end
+
+    # Every demo email; no other user is ever deleted.
     def all_emails
-      TEAM.keys.map { |role| team_email(role) } + CLIENTS.map { |c| client_email(c[:key]) }
+      team_emails + client_emails
+    end
+
+    # The accounts that can sign in right after the seed.
+    def seeded_emails
+      all_emails - [ pending_invitation_email ]
     end
 
     def organization_name

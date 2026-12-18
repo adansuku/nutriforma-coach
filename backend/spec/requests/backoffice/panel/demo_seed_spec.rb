@@ -83,7 +83,7 @@ RSpec.describe "Coach panel with the demo organization", type: :request do
   def expect_client_files
     sign_in_as("owner")
 
-    %i[boxing hyrox].each do |key|
+    %i[boxing trail].each do |key|
       link = CoachClient.find_by!(client: User.find_by!(email: Demo::Accounts.client_email(key)))
       get "/admin/panel/clients/#{link.id}"
       expect(response).to have_http_status(:ok)

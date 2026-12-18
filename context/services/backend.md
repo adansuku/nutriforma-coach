@@ -951,7 +951,10 @@ quota does not count images. Decision: `context/decisions/item-images-drafts-and
   athletes `client.{trail,running,strength,boxing,padel,hyrox}@demo.nutriforma.dev`;
   password `demopass123` (`Demo::Accounts::PASSWORD`).
 - Idempotent. `Demo::Guard` blocks it in production unless `APP_ENV=staging`.
-  `clear` removes only the demo org and `@demo.nutriforma.dev` users.
+  `clear` removes only the orgs owned by owner@ (never matched by name) and the
+  fixed demo emails, incl. `invited.client@` (the pending invitation). It raises
+  `Demo::Error` and removes nothing when a non-demo user has the demo library in a plan.
 - The solo-athlete demo account is left to NUTRI-030.
 - Docs: `README.dev.md`, `docs/manual/entrenador/panel.md` ("Probar el panel con datos de demo");
-  no new screens, so no screenshots.
+  `tools/screenshots/run.sh` runs `demo:seed` and captures the panel's overview
+  screens as `demoOwner`; the `manual.*` accounts stay for exact-state screens.

@@ -8,8 +8,7 @@ namespace :demo do
     result = Demo::SeedCoachOrganization.call
     puts "demo:seed - #{result.organization.name} (#{result.clients.size} clients)"
     puts "Password for every demo account: #{Demo::Accounts::PASSWORD}"
-    (Demo::Accounts::TEAM.keys.map { |role| Demo::Accounts.team_email(role) } +
-     Demo::Accounts.all_emails.last(Demo::Accounts::CLIENTS.size)).each { |email| puts "  #{email}" }
+    Demo::Accounts.seeded_emails.each { |email| puts "  #{email}" }
   end
 
   desc "Remove only the demo organization and demo users (never runs in production)"

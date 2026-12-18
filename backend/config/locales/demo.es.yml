@@ -5,12 +5,12 @@ es:
   demo:
     errors:
       blocked_in_production: "demo:seed está bloqueado en producción: solo se ejecuta en desarrollo, staging y test."
+      library_in_use: "No se ha borrado nada: la biblioteca de la demo está en los planes de clientes que no son de demo (%{emails})."
     organization_name: "Nutriforma Demo Coaching"
     team:
       owner: "Elena Marín"
       coach: "Pablo Ibáñez"
       assistant: "Marta Soler"
-    pending_invitation_note: "Invitación pendiente de aceptar"
     clients:
       trail:
         name: "Laura Vidal"
@@ -81,7 +81,7 @@ es:
         breakfast: "Desayuno de avena y fruta"
         training_day: "Día de entreno (alto en hidratos)"
         rest_day: "Día de descanso"
-        week: "Semana de nutrición para deporte de equipo"
+        week: "Semana de nutrición para deportistas"
       descriptions:
         week: "Bloque de ejemplo para las demos del panel."
     notes:
