@@ -1,0 +1,115 @@
+# Content of the demo coach organization (NUTRI-065, `bin/rails demo:seed`).
+# User-visible demo text lives here, never in the seed code. Names, messages
+# and block titles are fictional.
+es:
+  demo:
+    errors:
+      blocked_in_production: "demo:seed está bloqueado en producción: solo se ejecuta en desarrollo, staging y test."
+    organization_name: "Nutriforma Demo Coaching"
+    team:
+      owner: "Elena Marín"
+      coach: "Pablo Ibáñez"
+      assistant: "Marta Soler"
+    pending_invitation_note: "Invitación pendiente de aceptar"
+    clients:
+      trail:
+        name: "Laura Vidal"
+        event_type: "trail"
+      boxing:
+        name: "Diego Ramos"
+      padel:
+        name: "Carla Núñez"
+      strength:
+        name: "Sofía Peña"
+      running:
+        name: "Marcos Gil"
+        event_type: "10k"
+      hyrox:
+        name: "Javier Cortés"
+    library:
+      exercises:
+        hill_repeats:
+          name: "Cuestas de 2 minutos con bajada trotando"
+          instructions: "Calienta 15 minutos.\nSube 2 minutos a ritmo fuerte pero controlado.\nBaja trotando y repite."
+        bulgarian_split:
+          name: "Sentadilla búlgara con pausa"
+          instructions: "Pie trasero apoyado en un banco.\nBaja controlando 3 segundos.\nPausa de 1 segundo abajo y sube."
+        combo_bag:
+          name: "Combinación jab-cruzado-gancho en saco"
+          instructions: "Guardia alta y rotación de cadera.\nTres golpes seguidos y salida lateral.\nDescansa entre rondas."
+        shadow_rounds:
+          name: "Rondas de sombra con desplazamientos"
+          instructions: "Rondas de 3 minutos moviéndote por el ring.\nCambia de ritmo cada 30 segundos."
+        bandeja_wall:
+          name: "Bandeja y víbora contra la pared"
+          instructions: "Coloca el cuerpo de lado.\nGolpea alto y con efecto.\nRecupera la posición tras cada golpe."
+        sled_push:
+          name: "Empuje de trineo 50 m"
+          instructions: "Cuerpo inclinado y pasos cortos.\nEmpuja sin parar hasta la marca."
+      recipes:
+        carb_bowl:
+          name: "Bol de arroz, pollo y verduras (pre-entreno)"
+          instructions: "Cuece el arroz.\nSalta el pollo con verduras.\nMezcla y aliña con aceite de oliva."
+        recovery_oats:
+          name: "Avena de recuperación con plátano y chía"
+          instructions: "Cuece la avena con leche.\nAñade plátano en rodajas y chía."
+        fish_dinner:
+          name: "Merluza con patata y espinacas"
+          instructions: "Hornea la patata en rodajas.\nCocina la merluza a la plancha.\nSirve sobre las espinacas."
+        lentil_stew:
+          name: "Estofado de lentejas del entrenador"
+          instructions: "Sofríe cebolla y zanahoria.\nAñade las lentejas cocidas y un poco de caldo.\nCocina 10 minutos."
+    blocks:
+      sessions:
+        trail_hills: "Trail: cuestas y técnica"
+        strength_lower: "Fuerza de tren inferior"
+        boxing_technique: "Boxeo: técnica en saco"
+        boxing_sparring: "Boxeo: sombra y rounds"
+        padel_technique: "Pádel: golpes de fondo y red"
+        padel_conditioning: "Pádel: movilidad y chispa"
+        hyrox_simulation: "Hyrox: simulación parcial"
+        hyrox_strength: "Hyrox: fuerza y trineo"
+      weeks:
+        boxing: "Semana de boxeo (4 días)"
+        padel: "Semana de pádel (3 días)"
+        hyrox: "Semana de Hyrox (4 días)"
+      programs:
+        boxing: "Programa de boxeo de 8 semanas"
+        padel: "Programa de pádel de 8 semanas"
+        hyrox: "Programa Hyrox de 8 semanas"
+      nutrition:
+        breakfast: "Desayuno de avena y fruta"
+        training_day: "Día de entreno (alto en hidratos)"
+        rest_day: "Día de descanso"
+        week: "Semana de nutrición para deporte de equipo"
+      descriptions:
+        week: "Bloque de ejemplo para las demos del panel."
+    notes:
+      applied: "Ajuste aplicado tal cual: buen momento para subir carga."
+      modified: "He suavizado el ajuste: la semana ha sido pesada."
+      discarded: "Mantenemos el plan de esta semana, vas bien."
+    checkin:
+      discomfort: "Molestia leve en la rodilla al bajar cuestas"
+    feedback:
+      done: "Buenas sensaciones"
+      tough: "Se me hizo pesada, dormí poco"
+      skipped: "Viaje de trabajo, no pude entrenar"
+    messages:
+      trail:
+        - { from: client, body: "Hola Pablo, esta semana me noto con más energía en las cuestas." }
+        - { from: coach, body: "Genial, Laura. Mantén el ritmo y cuida la rodilla en las bajadas." }
+        - { from: client, body: "Gracias. ¿Puedo mover el largo del domingo al sábado?" }
+      boxing:
+        - { from: coach, body: "Diego, esta semana subimos a seis rounds en el saco." }
+        - { from: client, body: "Perfecto, ¿y la sombra la dejo igual?" }
+        - { from: assistant, body: "Igual, y apunta cómo notas el hombro después de los rounds." }
+      padel:
+        - { from: client, body: "Hola, el jueves tengo torneo. ¿Cambio algo de la comida del miércoles?" }
+        - { from: assistant, body: "Te movemos más hidratos al miércoles. Mira el calendario." }
+      strength:
+        - { from: client, body: "Hoy he llegado a las 5 repeticiones en la búlgara con más peso." }
+      running:
+        - { from: client, body: "Pablo, ¿puedo cambiar el rodaje del martes? Tengo reunión." }
+      hyrox:
+        - { from: client, body: "¿Hacemos simulación completa antes de la competición?" }
+        - { from: client, body: "Te dejo mis tiempos de la última simulación parcial." }
