@@ -241,9 +241,12 @@ devuelve `[]`. `type` ∈ `strength`, `cardio`, `mobility`, `technique`.
 ejercicio (p. ej. boxeo: `rounds`, `work_seconds`, `rest_seconds`) y es
 siempre un subconjunto de las `metrics` de su deporte.
 
+**NUTRI-026**: el detalle (`GET /exercises/{id}` y `GET /recipes/{id}`) incluye
+`instructions` (texto, un paso por línea, `null` si no hay). Los listados no lo llevan.
+
 ### GET /exercises/{id}
 ```
-200:     { ...exercise }
+200:     { ...exercise, "instructions": "Paso 1\nPaso 2" | null }
 404:     no es global publicado ni está en una sesión de un plan del usuario
 ```
 
@@ -261,7 +264,7 @@ Query:   ?tags=vegetarian,gluten_free&kcal_max=600
 
 ### GET /recipes/{id}
 ```
-200:     { ...recipe, "base_servings",
+200:     { ...recipe, "base_servings", "instructions": "Paso 1\nPaso 2" | null,
              "foods": [ { "food": {...}, "quantity_g", "note" } ] }
 404:     no es global publicada ni está en una comida de un plan del usuario
 ```
@@ -1177,7 +1180,7 @@ DELETE /organizations/{organization_id}/library/{kind}/{id}/favorite   quitar fa
 **Elemento (JSON).** Campos de su catálogo más los de la biblioteca:
 ```
 Ejercicio: { "id", "name", "type", "muscle_group", "equipment", "sport", "level",
-             "metrics", "video_url", "image_url", "image_origin", "image_credit", ...comunes }
+             "metrics", "video_url", "instructions", "image_url", "image_origin", "image_credit", ...comunes }
 Receta:    { "id", "name", "base_servings", "instructions", "kcal", "protein", "carbs",
              "fat", "fiber_g", "tags", "image_url", "image_origin", "image_credit",
              "allergens", ...comunes }
@@ -1232,7 +1235,7 @@ Cualquier miembro. Una receta incluye sus `foods`.
 Crea un elemento privado de la organización, con `created_by_id` = yo.
 ```
 Body ejercicio: { "name", "type", "muscle_group", "equipment", "sport", "level",
-                  "metrics": [...], "video_url", "image_url", "image_credit", "status" }
+                  "metrics": [...], "video_url", "instructions", "image_url", "image_credit", "status" }
 Body receta:    { "name", "base_servings", "instructions", "tags": [...],
                   "image_url", "image_credit", "status",
                   "foods": [ { "food_id": "uuid", "quantity_g": 80, "note": "en copos" } ] }

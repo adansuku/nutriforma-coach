@@ -270,6 +270,7 @@ Catálogo (biblioteca) de ejercicios. Se rellena una vez; el generador tira de a
 | metrics | string[] | cómo se pauta (p. ej. boxeo: rounds, work_seconds, rest_seconds); ⊆ `metrics` de su deporte; default `[]` |
 | level | string | beginner / intermediate / advanced |
 | video_url | string | demostración |
+| instructions | text, nullable | pasos del ejercicio, uno por línea (NUTRI-026) |
 | image_url | string | imagen del ejercicio (generada por IA con plantilla de marca; ver §Imágenes) |
 | status | string | draft / published (el generador solo usa `published`) |
 | ai_origin | jsonb | null si es manual; si lo generó IA: `{ generation_id, model, prompt_version, generated_at }` |

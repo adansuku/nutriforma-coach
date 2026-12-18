@@ -7,4 +7,9 @@ class ExerciseSerializer
   def self.call(exercise)
     FIELDS.index_with { |field| exercise.public_send(field) }
   end
+
+  # The detail view adds the how-to steps.
+  def self.detail(exercise)
+    call(exercise).merge(instructions: exercise.instructions)
+  end
 end

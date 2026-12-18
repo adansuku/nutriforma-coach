@@ -27,7 +27,7 @@ RSpec.describe "V1::LibraryExercises", type: :request do
 
       expect(response).to have_http_status(:created)
       json = response.parsed_body
-      expect(json.keys).to match_array(%w[id name type muscle_group equipment sport level metrics video_url image_url
+      expect(json.keys).to match_array(%w[id name type muscle_group equipment sport level metrics video_url instructions image_url
                                           image_origin image_credit status organization_id created_by_id
                                           copied_from_id origin favorite updated_at])
       expect(json).to include("name" => "Jab-cross", "type" => "technique", "metrics" => %w[rounds],

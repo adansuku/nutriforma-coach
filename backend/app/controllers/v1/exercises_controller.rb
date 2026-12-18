@@ -13,7 +13,7 @@ module V1
 
     def show
       exercise = Exercise.global.published.or(Exercise.where(id: own_exercise_ids)).find(params[:id])
-      render json: ExerciseSerializer.call(exercise), status: :ok
+      render json: ExerciseSerializer.detail(exercise), status: :ok
     end
 
     private

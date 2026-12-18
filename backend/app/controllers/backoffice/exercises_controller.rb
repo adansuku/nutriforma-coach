@@ -61,7 +61,7 @@ module Backoffice
     def exercise_params
       permitted = params.require(:exercise).permit(
         :name, :type, :muscle_group, :equipment, :sport, :level,
-        :video_url, :image_url, :image_origin, :image_credit, :status, metrics: []
+        :video_url, :instructions, :image_url, :image_origin, :image_credit, :status, metrics: []
       )
       permitted[:metrics] = permitted[:metrics].compact_blank if permitted.key?(:metrics)
       permitted

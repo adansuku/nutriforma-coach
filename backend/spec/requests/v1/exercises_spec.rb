@@ -83,6 +83,28 @@ RSpec.describe "V1::Exercises", type: :request do
       expect(response.parsed_body["id"]).to eq(exercise.id)
     end
 
+    it "includes the instructions in the detail" do
+      exercise = create(:exercise, instructions: "Step one\nStep two")
+      get "/v1/exercises/#{exercise.id}", headers: headers
+
+      expect(response.parsed_body["instructions"]).to eq("Step one\nStep two")
+    end
+
+    it "returns nil instructions when there are none" do
+      exercise = create(:exercise, instructions: nil)
+      get "/v1/exercises/#{exercise.id}", headers: headers
+
+      expect(response.parsed_body).to have_key("instructions")
+      expect(response.parsed_body["instructions"]).to be_nil
+    end
+
+    it "keeps the list free of instructions" do
+      create(:exercise, instructions: "Hidden")
+      get "/v1/exercises", headers: headers
+
+      expect(response.parsed_body.first).not_to have_key("instructions")
+    end
+
     it "returns 404 for a draft exercise" do
       exercise = create(:exercise, :draft)
       get "/v1/exercises/#{exercise.id}", headers: headers
