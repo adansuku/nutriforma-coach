@@ -249,7 +249,7 @@ async function ensureCoachClients(ownerToken, orgId, assistantUserId, previousSt
   );
   const injuryCreatedOn = await ensureCoachedClientData(client.token, previousState);
 
-  return { clientInvitationCode: open.code, coachedClientLinkId: link.id, invitedClientLinkId: athleteInvitation.id, injuryCreatedOn };
+  return { clientInvitationCode: open.code, coachedClientLinkId: link.id, coachedClientUserId: link.client.id, invitedClientLinkId: athleteInvitation.id, injuryCreatedOn };
 }
 
 // The «Invitar cliente» capture creates a code-only invitation on every run.
@@ -663,7 +663,7 @@ export async function seed() {
 
   console.log(`Seeding the clients of ${ACCOUNTS.coach.email}`);
   const previousState = JSON.parse(await readFile(STATE_FILE, 'utf8').catch(() => '{}'));
-  const { clientInvitationCode, coachedClientLinkId, invitedClientLinkId, injuryCreatedOn } = await ensureCoachClients(
+  const { clientInvitationCode, coachedClientLinkId, coachedClientUserId, invitedClientLinkId, injuryCreatedOn } = await ensureCoachClients(
     ownerToken,
     organizationId,
     assistantUserId,
@@ -689,6 +689,7 @@ export async function seed() {
     accountInvitationToken,
     clientInvitationCode,
     coachedClientLinkId,
+    coachedClientUserId,
     invitedClientLinkId,
     injuryCreatedOn,
     sessionBlockId,

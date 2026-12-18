@@ -19,6 +19,9 @@ La ficha muestra:
 
 - El nombre, el email, la suscripción actual y el tipo de cuenta: **Atleta** o
   **Entrenador**.
+- **Entrenador**: si es cliente activo de un entrenador, la organización, quién lo
+  lleva, el estado y desde cuándo. Si no, pone «No es cliente activo de ningún
+  entrenador.».
 - **Perfil**: objetivo, deporte, nivel, días por semana, minutos por sesión y
   material. Si aún no lo ha rellenado, lo indica.
 - **Organizaciones**: los negocios de entrenador a los que pertenece y su rol en
@@ -27,6 +30,17 @@ La ficha muestra:
 - **Últimos check-ins**: semana, peso, energía, hambre y adherencia.
 
 ![Ficha de un usuario y su suscripción](../img/staff-usuario-desktop.png)
+
+### Saber quién entrena a un usuario
+
+1. Abre su ficha y mira la tarjeta **Entrenador**, la primera.
+2. Pulsa el nombre de la **organización** para abrir su ficha (y, desde ahí,
+   [su panel](modo-soporte.md)), o el del entrenador para ver su cuenta.
+
+La tarjeta solo enseña la relación activa: las invitaciones sin aceptar y las
+relaciones ya terminadas no salen.
+
+![Ficha de un cliente con la tarjeta de su entrenador](../img/staff-usuario-cliente-desktop.png)
 
 ## 3. Cambiar la suscripción
 

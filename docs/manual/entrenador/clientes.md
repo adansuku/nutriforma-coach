@@ -145,8 +145,8 @@ Ves el bloque **Equipo** en solo lectura, sin selectores ni botones.
 ## La ficha de una invitación pendiente
 
 Si abres a alguien que está **Invitado**, verás **Invitación pendiente** con el
-código y los enlaces, cada uno con su botón **Copiar**, para volver a
-compartirlos. Debajo pone quién puede aceptarla y cuándo caduca. Su perfil y su
+código y el enlace a la app (más el enlace web, si está configurado), cada uno
+con su botón **Copiar**, para volver a compartirlos. Debajo pone quién puede aceptarla y cuándo caduca. Su perfil y su
 progreso aparecerán cuando acepte.
 
 ![Ficha de una invitación pendiente](../img/entrenador-ficha-invitado-desktop.png)
