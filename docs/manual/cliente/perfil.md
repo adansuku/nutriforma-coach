@@ -151,6 +151,12 @@ En **Perfil**, pulsa **Cerrar sesión**.
 
 ![Perfil en el ordenador](../img/cliente-perfil-desktop.png)
 
+## Aviso legal y privacidad
+
+En **Perfil** → **Aviso legal y privacidad** puedes volver a leer el aviso
+médico, ver cuándo lo aceptaste y abrir los **Términos de uso** y la **Política de
+privacidad**.
+
 ![Editar el perfil en el ordenador](../img/cliente-editar-perfil-desktop.png)
 
 ![Deportes en el ordenador](../img/cliente-deporte-desktop.png)

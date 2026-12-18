@@ -23,7 +23,22 @@ pasa al campo siguiente y, en la contraseña, entra o crea la cuenta.
 
 ![Inicio de sesión](../img/cliente-acceso-mobile.png)
 
-## 3. Rellenar el formulario inicial
+## 3. Leer y aceptar el aviso
+
+Antes de la primera pregunta aparece **Antes de empezar**: Nutriforma es una
+herramienta de bienestar y educación nutricional, no un servicio médico, y no es
+apta para personas con trastornos de la conducta alimentaria.
+
+1. Lee el aviso.
+2. Marca **He leído y entiendo este aviso** y **Confirmo que no tengo un trastorno
+   de la conducta alimentaria**. Hasta marcar las dos, **Continuar** no se activa.
+3. Pulsa **Continuar**.
+
+Debajo tienes los enlaces a los **Términos de uso** y a la **Política de
+privacidad**. Más tarde puedes volver a leerlo todo en **Perfil** → **Aviso legal
+y privacidad**.
+
+## 4. Rellenar el formulario inicial
 
 La primera vez que entras, la app te hace unas preguntas para preparar tu plan. Es
 una pregunta por pantalla; arriba ves en qué paso estás («Paso 1 de 13»).

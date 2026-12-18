@@ -36,6 +36,7 @@ export default function AppLayout() {
       <Tabs.Screen name="notices" options={{ href: null }} />
       <Tabs.Screen name="notification-preferences" options={{ href: null }} />
       <Tabs.Screen name="meal-times" options={{ href: null }} />
+      <Tabs.Screen name="legal" options={{ href: null }} />
     </Tabs>
   );
 }
