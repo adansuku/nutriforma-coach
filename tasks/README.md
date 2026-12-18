@@ -112,7 +112,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-053 | Calendario del cliente en el panel web (aplicar bloques) | backend (backoffice) | 🔴 crítica | ✅ hecho (PR #57) · [done/](done/NUTRI-053-calendario-cliente-ui.md) |
 | NUTRI-075 | El staff abre el panel de cualquier organización (modo soporte) | backend (backoffice) | 🟠 alta | ✅ hecho (PR #52) · [done/](done/NUTRI-075-staff-abre-panel-organizacion.md) |
 | NUTRI-054 | El cliente ve y sigue el plan de su entrenador | mobile+backend | 🔴 alta | ✅ hecho (PR #63) · [done/](done/NUTRI-054-cliente-plan-entrenador.md) |
-| NUTRI-055 | IA: generar ejercicios y recetas para la biblioteca | backend (+ backoffice) | 🟠 alta | 📋 pendiente |
+| NUTRI-055 | IA: generar ejercicios y recetas para la biblioteca | backend (+ backoffice) | 🟠 alta | ✅ hecho (PR #68) · [done/](done/NUTRI-055-ia-generar-items.md) |
 | NUTRI-056 | IA: generar sesiones, días de dieta, semanas y programas | backend (+ backoffice) | 🟠 alta | 📋 pendiente |
 | NUTRI-057 | Panel de estilos de imagen (proveedor, modelo, prompt base) | backend (+ backoffice) | 🟠 alta | 📋 pendiente |
 | NUTRI-058 | Generar imágenes de recetas y ejercicios con el estilo elegido | backend (+ backoffice) + mobile | 🟠 alta | 📋 pendiente |
@@ -156,7 +156,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > orden real en `factory/queue.txt`) ejecuta: ~~022~~ → ~~063 (manual)~~ → ~~023~~ → ~~024~~ → ~~067~~ →
 > cimientos del entrenador (~~049~~, ~~043~~, ~~044~~, ~~045~~) → planificador (~~046~~, ~~047~~, ~~048~~) →
 > panel web en `/admin` (~~069 login~~, ~~071 textos del admin~~, ~~073 panel del entrenador~~, ~~074 borrar el panel de la app~~, ~~051 editor de entreno~~, ~~052 editor de dieta~~, ~~075 modo soporte del staff~~, ~~053 calendario~~) → cliente (~~054~~, ~~061~~) → comunicación (~~029~~, ~~059~~, ~~060~~) → IA
-> (055–058) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
+> (~~055~~, 056 **← siguiente**, 057, 058) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
 > despliegue preparado (064) → legal y cuenta (035, 034, 033) → 041, 042, 039, 040.
 > ~~**NUTRI-068**~~ (CI del backend en verde, PR #29) iba delante de todo: desbloquea
 > la puerta de merge de los PR del backend. Pendientes de mantenimiento: NUTRI-070

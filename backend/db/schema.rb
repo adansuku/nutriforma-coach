@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_150100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_160200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -39,6 +39,42 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_150100) do
     t.datetime "reset_password_sent_at"
     t.datetime "remember_created_at"
     t.index ["reset_password_token"], name: "index_admins_on_reset_password_token", unique: true
+  end
+
+  create_table "ai_generations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organization_id"
+    t.uuid "user_id"
+    t.uuid "admin_id"
+    t.string "kind", null: false
+    t.integer "count", default: 5, null: false
+    t.jsonb "brief", default: {}, null: false
+    t.string "status", default: "queued", null: false
+    t.string "model"
+    t.uuid "item_ids", default: [], null: false, array: true
+    t.jsonb "rejected", default: [], null: false
+    t.string "error_code"
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["admin_id"], name: "index_ai_generations_on_admin_id"
+    t.index ["organization_id", "created_at"], name: "index_ai_generations_on_organization_id_and_created_at"
+    t.index ["user_id"], name: "index_ai_generations_on_user_id"
+    t.check_constraint "count >= 1 AND count <= 10", name: "ai_generations_count_check"
+    t.check_constraint "kind::text = ANY (ARRAY['exercise'::character varying, 'recipe'::character varying]::text[])", name: "ai_generations_kind_check"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'succeeded'::character varying, 'partial'::character varying, 'failed'::character varying]::text[])", name: "ai_generations_status_check"
+  end
+
+  create_table "ai_usages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organization_id"
+    t.uuid "ai_generation_id"
+    t.string "model", null: false
+    t.integer "input_tokens", default: 0, null: false
+    t.integer "output_tokens", default: 0, null: false
+    t.decimal "cost_usd", precision: 10, scale: 6, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.index ["ai_generation_id"], name: "index_ai_usages_on_ai_generation_id"
+    t.index ["organization_id", "created_at"], name: "index_ai_usages_on_organization_id_and_created_at"
   end
 
   create_table "block_exercises", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -440,6 +476,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_150100) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "ai_monthly_token_limit"
   end
 
   create_table "phases", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -640,6 +677,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_150100) do
   end
 
   add_foreign_key "adjustments", "checkins"
+  add_foreign_key "ai_generations", "admins", on_delete: :nullify
+  add_foreign_key "ai_generations", "organizations", on_delete: :cascade
+  add_foreign_key "ai_generations", "users", on_delete: :nullify
+  add_foreign_key "ai_usages", "ai_generations", on_delete: :nullify
+  add_foreign_key "ai_usages", "organizations", on_delete: :cascade
   add_foreign_key "block_exercises", "blocks", on_delete: :cascade
   add_foreign_key "block_exercises", "exercises"
   add_foreign_key "block_recipes", "blocks", on_delete: :cascade

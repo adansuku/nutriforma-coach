@@ -18,7 +18,7 @@ no tengas que revisar cada ficha. Los recibes por tres vías, y tú eliges cuál
 | **Cliente inactivo** | Un cliente activo lleva 5 días sin registrar entrenos ni check-in. |
 | **Invitación aceptada** | Alguien acepta tu invitación y ya es cliente tuyo. |
 | **Mensaje nuevo** | Un cliente te escribe (ver [Mensajes](mensajes.md)). Solo llega uno por conversación hasta que la abres. |
-| **Generación terminada** | Todavía no se envía: la IA llega más adelante. |
+| **Generación terminada** | Tu generación con IA ha terminado y tiene borradores listos (ver [Generar con IA](ia.md)). |
 
 Los reciben los entrenadores y los miembros de una organización, solo de los
 clientes que les corresponden.

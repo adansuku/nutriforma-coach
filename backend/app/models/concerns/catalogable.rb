@@ -24,6 +24,8 @@ module Catalogable
     scope :published, -> { where(status: "published") }
     scope :draft, -> { where(status: "draft") }
     scope :global, -> { where(organization_id: nil) }
+    # Created by AI (NUTRI-055), whatever its review status.
+    scope :ai_generated, -> { where.not(ai_origin: nil) }
     # What an organization's library shows: the published global catalog
     # plus every item of its own, whatever its status.
     scope :library_for, lambda { |organization|

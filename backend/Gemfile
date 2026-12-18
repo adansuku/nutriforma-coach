@@ -62,6 +62,9 @@ gem "stimulus-rails"
 # Payments
 gem "stripe"
 
+# AI generation of library items (NUTRI-055), behind Ai::Client
+gem "anthropic"
+
 # Error monitoring
 gem "sentry-ruby"
 gem "sentry-rails"

@@ -64,7 +64,7 @@ organización (tu negocio) y debajo las secciones:
 | **Avisos** | Lo que hacen tus clientes, con el número de avisos sin leer, y tus preferencias de email. Ver [Avisos](avisos.md). |
 | **Calendario** | El calendario de cada cliente: aplicas bloques y planificas semanas. Ver [Calendario](calendario.md). |
 | **Mensajes** | Tus conversaciones con los clientes, con el número de mensajes sin leer. Ver [Mensajes](mensajes.md). |
-| **IA** | Lleva la etiqueta **Próximamente**. Al abrirla ves qué hará cuando esté lista. |
+| **IA** | Pide a la IA borradores de ejercicios y recetas para tu biblioteca. Ver [Generar con IA](ia.md). |
 | **Ajustes** | Tu organización, sus miembros y sus invitaciones. Ver [Ajustes](ajustes.md). |
 
 Abajo del todo ves tu nombre y tu rol, y **Cerrar sesión**.
@@ -74,13 +74,6 @@ Abajo del todo ves tu nombre y tu rol, y **Cerrar sesión**.
 En una pantalla mediana (una tablet, o una ventana estrecha), el menú se queda a
 la izquierda pero solo con los iconos. Deja el ratón sobre un icono para ver su
 nombre.
-
-### Las secciones «Próximamente»
-
-IA aún no está lista. Si la abres, verás qué hará y el
-botón **Volver al inicio**.
-
-![Sección IA, todavía en preparación](../img/entrenador-proximamente-desktop.png)
 
 ## Si ves «No encontramos esta página»
 

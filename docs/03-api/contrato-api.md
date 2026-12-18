@@ -1291,6 +1291,16 @@ organización). Ambos son idempotentes. Cualquier miembro.
 404:     no soy miembro, o el elemento no está en la biblioteca de la organización
 ```
 
+### Generación con IA: sin endpoints `/v1` (NUTRI-055, provisional)
+
+La generación de ejercicios y recetas con IA **no tiene endpoints en `/v1`**. Las
+pantallas del entrenador viven en `/admin` (`/admin/panel/ai`, «Generar con IA» en la
+biblioteca) y la revisión del staff en `/admin/ai_review`; ambas usan los servicios
+`Ai::*` directamente, y la app es solo del deportista. Los borradores que crea la IA
+aparecen en esta biblioteca (`status: draft`, `ai_origin` informado) y se editan y
+publican con los endpoints de arriba. Si algún día una integración lo necesita, se
+añadirá aquí.
+
 ---
 
 ## 12. Bloques del entrenador: entrenamiento (NUTRI-046) y dieta (NUTRI-047)

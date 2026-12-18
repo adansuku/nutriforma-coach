@@ -26,14 +26,14 @@ RSpec.describe "Backoffice navigation by role", type: :request do
       get "/admin/panel"
     end
 
-    it "shows the coach nav: every section, with «Próximamente» on the unbuilt ones" do
+    it "shows the coach nav: every section, none «Próximamente» any more (NUTRI-055)" do
       expect(nav_hrefs).to include(
         "/admin/panel", "/admin/panel/clients", "/admin/panel/settings",
         "/admin/panel/calendar", "/admin/panel/library/exercises", "/admin/panel/blocks",
         "/admin/panel/messages", "/admin/panel/ai"
       )
       coach_sections.each { |key| expect(response.body).to include(I18n.t("backoffice.panel.nav.#{key}")) }
-      expect(response.body).to include(I18n.t("backoffice.panel.nav.coming_soon_tag"))
+      expect(response.body).not_to include(I18n.t("backoffice.panel.nav.coming_soon_tag"))
     end
 
     it "shows none of the staff items nor the staff search" do
@@ -65,8 +65,8 @@ RSpec.describe "Backoffice navigation by role", type: :request do
       messages = page.at_css("nav a[href='/admin/panel/messages'][title]")
       expect(messages["title"]).to eq(I18n.t("backoffice.panel.nav.messages"))
       ai = page.at_css("nav a[href='/admin/panel/ai'][title]")
-      expect(ai["title"]).to eq(I18n.t("backoffice.panel.nav.coming_soon_label", section: "IA"))
-      # Built in NUTRI-053: no longer «Próximamente»
+      # Built in NUTRI-053 (calendar) and NUTRI-055 (AI): no longer «Próximamente»
+      expect(ai["title"]).to eq(I18n.t("backoffice.panel.nav.ai"))
       calendar = page.at_css("nav a[href='/admin/panel/calendar'][title]")
       expect(calendar["title"]).to eq(I18n.t("backoffice.panel.nav.calendar"))
     end

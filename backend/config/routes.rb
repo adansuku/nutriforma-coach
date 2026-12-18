@@ -48,7 +48,15 @@ Rails.application.routes.draw do
       # Staff opens the organization's coach panel in support mode (NUTRI-075)
       post :support, on: :member, to: "support_sessions#create"
     end
+    # AI review (NUTRI-055): global generations launched by staff and the
+    # queue of global AI drafts with quick publish / discard.
     get "ai_review", to: "ai_review#index"
+    post "ai_review/generations", to: "ai_review#generate", as: :ai_review_generations
+    get "ai_review/generations/:id", to: "ai_review#generation", as: :ai_review_generation
+    patch "ai_review/:kind/:id/publish", to: "ai_review#publish", as: :publish_ai_review_item,
+                                         constraints: { kind: /recipes|exercises/ }
+    delete "ai_review/:kind/:id", to: "ai_review#destroy", as: :ai_review_item,
+                                  constraints: { kind: /recipes|exercises/ }
     get "search", to: "search#index"
   end
 
@@ -140,9 +148,8 @@ Rails.application.routes.draw do
         post :scale
       end
     end
-    # Sections not built yet: a «Próximamente» page each
-    get ":section", to: "coming_soon#show", as: :coming_soon,
-                    constraints: { section: /ai/ }
+    # AI generation of library drafts (NUTRI-055); each card polls `show`
+    resources :ai_generations, path: "ai", only: %i[index create show]
   end
 
   # API pública de la app (contrato en docs/03-api). Versionada bajo /v1.

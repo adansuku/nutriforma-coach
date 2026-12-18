@@ -32,6 +32,7 @@ Las secciones que aún no están listas salen en el menú con la etiqueta
 9. [Revisar los check-ins de tus clientes](checkins.md)
 10. [Avisos: qué hacen tus clientes y cómo te enteras](avisos.md)
 11. [Mensajes: habla con tus clientes desde el panel](mensajes.md)
+12. [Generar ejercicios y recetas con IA](ia.md)
 
 ## Lo que viene
 
@@ -39,7 +40,7 @@ Las secciones que aún no están listas salen en el menú con la etiqueta
 |---|---|
 | Alimentos propios | Crear tus propios alimentos en la biblioteca para usarlos en tus recetas. |
 | Planificar la dieta | Montar los días de comidas viendo calorías y macros frente al objetivo del cliente. |
-| Generar con IA | Crear ejercicios, recetas, sesiones o programas desde una descripción, siempre como borrador que tú revisas. |
+| Generar bloques con IA | Crear sesiones, días de dieta o programas desde una descripción, siempre como borrador que tú revisas. |
 | Estilo de las imágenes | Elegir el estilo con el que se generan las fotos de recetas y ejercicios. |
 
 Lo que ve tu cliente en su app está en el [manual del cliente](../cliente/README.md),

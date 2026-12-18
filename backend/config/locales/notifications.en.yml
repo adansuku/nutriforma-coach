@@ -69,7 +69,7 @@ en:
       generation_done:
         label: "Generation done"
         title: "Generation finished"
-        body: "Your generated content is ready for review."
+        body: "Your AI generation has finished. Drafts ready to review: %{count}."
       daily_digest:
         label: "Daily email summary"
         title: "Daily email summary"

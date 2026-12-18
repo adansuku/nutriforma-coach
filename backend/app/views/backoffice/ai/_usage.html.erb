@@ -1,0 +1,19 @@
+<%# Monthly AI usage (NUTRI-055): tokens used this month against the
+    organization's limit, with a bar; without a limit (staff, global
+    content) only what was used. %>
+<% scope = "backoffice.ai.usage" %>
+<% used = number_with_delimiter(quota.used) %>
+<% text = quota.unlimited? ? t("#{scope}.unlimited", used: used) : t("#{scope}.limited", used: used, limit: number_with_delimiter(quota.limit)) %>
+<div id="ai-usage" class="ai-usage<%= ' ai-usage-exceeded' if quota.exceeded? %>">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+    <span id="ai-usage-label" class="text-[12px] font-bold uppercase tracking-wide" style="color: var(--color-ink-muted)"><%= t("#{scope}.label") %></span>
+    <span class="text-[13.5px] font-semibold tabular-nums"><%= text %></span>
+  </div>
+  <% unless quota.unlimited? %>
+    <% percent = ai_quota_percent(quota) %>
+    <div class="ai-usage-track mt-2" role="progressbar" aria-labelledby="ai-usage-label"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= percent %>" aria-valuetext="<%= text %>">
+      <span class="ai-usage-bar" style="width: <%= percent %>%"></span>
+    </div>
+  <% end %>
+</div>

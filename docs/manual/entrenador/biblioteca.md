@@ -53,6 +53,9 @@ suyos. Con el filtro **Favoritos** ves solo esos.
 
 ## Cómo crear un ejercicio propio
 
+> ¿Prefieres que te lo prepare la IA? El botón **Generar con IA**, arriba a la
+> derecha, abre [Generar con IA](ia.md): te deja borradores para revisar.
+
 1. En **Biblioteca**, pulsa **Nuevo ejercicio**.
 2. En **Datos del ejercicio**, escribe el **Nombre** y elige el **Deporte**,
    el **Tipo**, el **Grupo muscular**, el **Nivel** y el **Material** (Casa o

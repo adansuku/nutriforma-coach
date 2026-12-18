@@ -370,7 +370,7 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     - **Rutas** `/admin/panel/…` (módulo `Backoffice::Panel`, helpers
       `backoffice_panel_*`): inicio, `clients` (lista, `new`, ficha, archivar o
       revocar), `settings` (miembros, roles, invitaciones) y `calendar`, `library`,
-      `blocks`, `messages` y `ai` como «Próximamente». Un entrenador que abre una
+      `blocks`, `messages` y `ai` (hoy «Próximamente»; desde NUTRI-055 es «Generar con IA»). Un entrenador que abre una
       ruta del staff vuelve a `/admin/panel`; el staff que abre `/admin/panel`
       vuelve a `/admin`, salvo en modo soporte (abajo).
     - **Alta e invitaciones en la web (NUTRI-100).** Páginas públicas, sin JWT:
@@ -494,6 +494,37 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
   declarados.
 - El uso se registra en `ai_usages` (organización, tokens, coste estimado) y hay una
   cuota por organización.
+
+- **Hecho en NUTRI-055** (generar ejercicios y recetas; valores provisionales en
+  `AUTOPILOT.md`, decisión en `context/decisions/ai-generation-adapter-and-validation.md`):
+  - **Adaptador.** `Ai::Client` con `Ai::AnthropicClient` (gema `anthropic`, salida
+    estructurada con esquema JSON) y `Ai::FakeClient` (test y desarrollo sin
+    `ANTHROPIC_API_KEY`). Modelo en `AI_MODEL`, por defecto `claude-haiku-5-5`.
+    Tabla de precios en `backend/config/ai.yml` *(provisional)*: modelo sin precio →
+    coste 0 y aviso en el log.
+  - **Validación.** Nada se guarda sin validar la salida (tipos, niveles, métricas del
+    deporte, longitudes). Las recetas se montan **solo con alimentos candidatos de la
+    biblioteca**, ya filtrados por los alérgenos excluidos y por sin gluten / sin
+    lactosa; la IA devuelve `food_id` y gramos, y los macros los calcula el backend.
+    La etiqueta vegetariana/vegana se toma del encargo *(provisional: los alimentos
+    no tienen etiqueta de dieta)*. Líneas rojas clínicas en el prompt y con
+    `Ai::RedLines`, que rechaza el texto con diagnósticos, low-FODMAP, curar, etc.
+  - **Estados** de la generación: `queued`, `running`, `succeeded`, `partial` (algún
+    ítem rechazado), `failed` (`quota_exceeded`, `refused`, `invalid_output`,
+    `client_error`, `timed_out` si a los 30 min sigue sin terminar). Los ítems
+    rechazados se guardan con su motivo.
+  - **Cuota** mensual de tokens por organización: 2 000 000 por defecto
+    (`AI_MONTHLY_TOKEN_LIMIT`, *provisional*) y `organizations.ai_monthly_token_limit`
+    para cambiarla; sin interfaz para editarla todavía. El staff no tiene límite,
+    pero se registra su uso. Se comprueba al pedir y otra vez en el job.
+  - **Aviso** `generation_done` al entrenador que lo pidió cuando termina.
+  - **Pantallas.** Panel `/admin/panel/ai` (formulario, medidor de uso, últimas 20
+    generaciones, refresco cada 3 s mientras corre) y botón «Generar con IA» en las
+    dos pestañas de la biblioteca; los borradores llevan la etiqueta «IA».
+    Permiso `generate_ai`: propietario y entrenador, y el asistente solo borradores.
+    Staff: `/admin/ai_review` genera contenido **global** y permite «Publicar» y
+    «Descartar» cada borrador. Sin API `/v1` (contrato §11).
+  - Pendiente: bloques con IA (NUTRI-056), imágenes (NUTRI-057/058).
 
 ## Imágenes con API de pago *(default)*
 

@@ -1,0 +1,18 @@
+<%# One global generation's card (NUTRI-055), polled as a Turbo Frame from
+    the staff AI page; opened directly, a page with a way back. %>
+<% scope = "backoffice.ai_review" %>
+<% content_for :title, t("#{scope}.generation.page_title", title: ai_generation_title(@generation)) %>
+
+<% unless turbo_frame_request? %>
+  <%= link_to backoffice_ai_review_path, class: "panel-back inline-flex items-center gap-1.5 text-[14px] font-semibold mb-4",
+        style: "color: var(--color-ink-muted)" do %>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    <%= t("#{scope}.generation.back") %>
+  <% end %>
+  <h1 class="text-[32px] md:text-[40px] leading-tight font-extrabold tracking-tight mb-8"><%= ai_generation_title(@generation) %></h1>
+  <div id="ai-generation-announcer" class="sr-only" role="status" aria-live="polite"></div>
+<% end %>
+
+<div class="max-w-[640px]">
+  <%= render "backoffice/ai/generation", generation: @generation, items: @items.fetch(@generation.id, []), area: :staff %>
+</div>
