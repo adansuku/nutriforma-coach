@@ -1,0 +1,23 @@
+<%# One notice of the coach. Locals: notice, linkable (ids of the client links the coach can open). %>
+<% scope = "backoffice.panel.notices" %>
+<% text = NoticeText.new(notice.kind, notice.payload) %>
+<% link_id = notice.payload["coach_client_id"] %>
+<% row = "panel-row flex items-start gap-3 px-2 py-3 rounded-xl" %>
+<% content = capture do %>
+  <span class="mt-1.5 w-2.5 h-2.5 rounded-full shrink-0"
+        style="background: <%= notice.read? ? 'transparent' : 'var(--color-green-text)' %>"
+        <% unless notice.read? %>role="img" aria-label="<%= t("#{scope}.unread_dot") %>"<% end %>></span>
+  <span class="flex-1 min-w-0">
+    <span class="block text-[15px] <%= notice.read? ? 'font-medium' : 'font-bold' %> break-words"><%= text.title %></span>
+    <span class="block text-[13.5px] break-words" style="color: var(--color-ink-muted)"><%= text.body %></span>
+  </span>
+  <time datetime="<%= notice.created_at.iso8601 %>" class="text-[12.5px] shrink-0 tabular-nums"
+        style="color: var(--color-ink-muted)"><%= panel_date(notice.created_at) %></time>
+<% end %>
+<li id="<%= dom_id(notice) %>">
+  <% if linkable.include?(link_id) %>
+    <%= link_to content, backoffice_panel_client_path(link_id), class: row %>
+  <% else %>
+    <div class="<%= row %>"><%= content %></div>
+  <% end %>
+</li>

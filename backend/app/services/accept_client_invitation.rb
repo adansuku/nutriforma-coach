@@ -18,6 +18,7 @@ class AcceptClientInvitation
       @link.lock!
       check!
       @link.update!(client: @user, status: "active", accepted_at: Time.current)
+      notify_coach
       @link
     rescue ActiveRecord::RecordNotUnique
       # A concurrent acceptance gave the user an active coach first.
@@ -26,6 +27,12 @@ class AcceptClientInvitation
   end
 
   private
+
+  # NUTRI-059: the coach learns their invitation was accepted.
+  def notify_coach
+    Notify.call(user: @link.coach, kind: "invitation_accepted", dedupe_key: "invitation_accepted:#{@link.id}",
+                payload: { coach_client_id: @link.id, client_id: @user.id, client_name: @user.name.presence || @user.email })
+  end
 
   def coach_still_in_organization?
     @link.organization.memberships.exists?(user_id: @link.coach_id, role: Organization::COACH_ROLES)

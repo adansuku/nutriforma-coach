@@ -25,6 +25,19 @@
     </p>
   </section>
 
+  <%# Notification preferences (NUTRI-059) %>
+  <% unless support_mode? %>
+    <section class="bg-white rounded-[22px] p-5 md:p-6 flex flex-wrap items-center gap-4" style="border: 1px solid var(--color-border)"
+             aria-labelledby="settings-notifications-title">
+      <div class="min-w-0 flex-1">
+        <h2 id="settings-notifications-title" class="text-[17px] font-extrabold"><%= t("backoffice.panel.settings.notifications") %></h2>
+        <p class="text-[14px] mt-1" style="color: var(--color-ink-muted)"><%= t("backoffice.panel.settings.notifications_hint") %></p>
+      </div>
+      <%= link_to t("backoffice.panel.settings.notifications_link"), backoffice_panel_notification_preferences_path,
+            class: "px-5 py-2.5 rounded-full text-[14.5px] font-bold", style: "background: var(--color-green-soft); color: var(--color-green-text)" %>
+    </section>
+  <% end %>
+
   <%# Members %>
   <section aria-labelledby="settings-members-title">
     <h2 id="settings-members-title" class="text-[17px] font-extrabold mb-3"><%= t("backoffice.panel.settings.members") %></h2>

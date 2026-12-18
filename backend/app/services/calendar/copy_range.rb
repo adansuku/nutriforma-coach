@@ -47,7 +47,10 @@ module Calendar
 
     def call
       ensure_client!(@organization, @coach_client)
-      with_client_lock(@organization, @coach_client, rollback: @dry_run) { write }
+      result = with_client_lock(@organization, @coach_client, rollback: @dry_run) { write }
+      # NUTRI-059: after the lock's transaction, never for a dry run.
+      Notify::ToClient.call(link: @coach_client, kind: "plan_assigned", dedupe_key: "plan_assigned:#{result.operation.id}") if result.operation
+      result
     end
 
     private

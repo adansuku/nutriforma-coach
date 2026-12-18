@@ -1,13 +1,12 @@
 # frozen_string_literal: true
 
 # An in-app notice of one athlete (NUTRI-029). The backend stores the kind and
-# a payload; the client owns the texts. Created only through Notices::Create.
+# a payload; the client owns the texts. Created only through Notices::Create (or Notify, which
+# also honours the user's preferences and sends the email).
 # See docs/02-datos/esquema-bd.md → NOTICE.
 class Notice < ApplicationRecord
-  KINDS = %w[
-    plan_generated checkin_processed checkin_in_review checkin_reviewed
-    plan_adjusted_injury checkin_pending
-  ].freeze
+  # Athlete kinds (NUTRI-029) and the coach ones (NUTRI-059); see NotificationCatalog.
+  KINDS = NotificationCatalog::NOTICE_KINDS
   LIST_LIMIT = 50
 
   belongs_to :user

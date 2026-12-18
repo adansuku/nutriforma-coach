@@ -30,14 +30,18 @@ Rails.application.configure do
   # api_only apps disable this by default).
   config.public_file_server.enabled = true
 
-  # Don't care if the mailer can't send.
+  # Don't care if the mailer can't send. Emails open in the browser through
+  # letter_opener (NUTRI-059); inside Docker there is no browser, so the
+  # message files land in tmp/letter_opener (and the log).
   config.action_mailer.raise_delivery_errors = false
+  config.action_mailer.delivery_method = :letter_opener
+  config.action_mailer.perform_deliveries = true
 
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
 
   # Set localhost to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
+  config.action_mailer.default_url_options = { host: "localhost", port: 5002 }
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log

@@ -41,7 +41,10 @@ module Calendar
 
       checks = BlockChecks.new(profile: client.profile, recipes: expansion.recipes, sports: expansion.sports)
       checks.refuse_blocked! unless @dry_run
-      with_client_lock(@organization, @coach_client, rollback: @dry_run) { write(expansion, checks) }
+      result = with_client_lock(@organization, @coach_client, rollback: @dry_run) { write(expansion, checks) }
+      # NUTRI-059: after the lock's transaction, never for a dry run.
+      Notify::ToClient.call(link: @coach_client, kind: "plan_assigned", dedupe_key: "plan_assigned:#{result.operation.id}") if result.operation
+      result
     end
 
     private

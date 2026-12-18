@@ -44,6 +44,8 @@ gem "rails-i18n"
 
 # Background jobs
 gem "sidekiq"
+# Recurring jobs: daily digest and inactivity check (NUTRI-059)
+gem "sidekiq-cron"
 gem "redis"
 # connection_pool 3.x requires Ruby 3.4+; pin to 2.x for Ruby 3.3 compatibility
 gem "connection_pool", "~> 2.5"
@@ -63,6 +65,11 @@ gem "stripe"
 # Error monitoring
 gem "sentry-ruby"
 gem "sentry-rails"
+
+group :development do
+  # Opens outgoing emails in the browser instead of sending them (NUTRI-059)
+  gem "letter_opener"
+end
 
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"

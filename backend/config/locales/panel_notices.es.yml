@@ -1,0 +1,40 @@
+# Coach panel: notices and notification preferences (NUTRI-059).
+es:
+  backoffice:
+    panel:
+      nav:
+        notices: "Avisos"
+        notices_unread:
+          one: "Avisos (1 sin leer)"
+          other: "Avisos (%{count} sin leer)"
+      settings:
+        notifications: "Avisos"
+        notifications_hint: "Elige qué avisos recibes y por qué canal: en el panel, por email o en el móvil."
+        notifications_link: "Preferencias de avisos"
+      notices:
+        page_title: "Avisos · Nutriforma"
+        title: "Avisos"
+        subtitle: "Lo que hacen tus clientes, en un solo sitio."
+        unread:
+          zero: "Todo al día"
+          one: "1 aviso sin leer"
+          other: "%{count} avisos sin leer"
+        unread_dot: "Sin leer"
+        read_all: "Marcar todo como leído"
+        all_read: "Todos los avisos están marcados como leídos."
+        preferences: "Preferencias"
+        empty: "Todavía no tienes avisos. Aparecerán cuando tus clientes envíen un check-in o completen sus sesiones."
+      notification_preferences:
+        page_title: "Preferencias de avisos · Nutriforma"
+        title: "Preferencias de avisos"
+        subtitle: "Elige por qué canal recibes cada aviso."
+        kind: "Aviso"
+        channels:
+          in_app: "En el panel"
+          email: "Email"
+          push: "Móvil"
+        toggle: "%{kind} por %{channel}"
+        push_note: "Los avisos al móvil se activarán más adelante: de momento solo se guarda tu elección."
+        save: "Guardar"
+        back: "Volver a los avisos"
+        saved: "Preferencias guardadas."

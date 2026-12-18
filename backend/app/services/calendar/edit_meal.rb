@@ -36,6 +36,9 @@ module Calendar
       check_servings!
       warnings = check_recipe!
       @meal.update!(@attributes) if @attributes.any?
+      # NUTRI-059: at most one notice per meal and hour (point edits come in bursts).
+      Notify::ToClient.call(link: @coach_client, kind: "plan_updated",
+                            dedupe_key: "plan_updated:meal:#{@meal.id}:#{Time.current.to_i / 3600}")
       Result.new(meal: @meal.reload, warnings: warnings)
     end
 

@@ -1,0 +1,82 @@
+# Texts of notifications: emails and the coach panel (NUTRI-059). Comments in English.
+es:
+  notifications:
+    kinds:
+      plan_generated:
+        label: "Plan generado"
+        title: "Tu plan está listo"
+        body: "Hemos generado tu plan de la semana."
+      checkin_processed:
+        label: "Check-in procesado"
+        title: "Check-in procesado"
+        body: "Hemos ajustado tu plan con tu check-in."
+      checkin_in_review:
+        label: "Check-in en revisión"
+        title: "Tu entrenador revisa tu check-in"
+        body: "Tu check-in está en revisión por tu entrenador."
+      checkin_reviewed:
+        label: "Check-in revisado"
+        title: "Tu check-in ha sido revisado"
+        body: "Tu entrenador ha revisado tu check-in."
+      plan_adjusted_injury:
+        label: "Plan ajustado por lesión"
+        title: "Plan ajustado por una lesión"
+        body: "Hemos adaptado tu plan a tu lesión."
+      checkin_pending:
+        label: "Check-in pendiente"
+        title: "Toca tu check-in semanal"
+        body: "Tu check-in de la semana %{week} está pendiente."
+      plan_assigned:
+        label: "Plan asignado"
+        title: "Tu entrenador te ha asignado un plan"
+        body: "%{coach} ha añadido entrenos o comidas a tu calendario."
+      plan_updated:
+        label: "Plan actualizado"
+        title: "Tu entrenador ha cambiado tu plan"
+        body: "%{coach} ha modificado tu calendario."
+      coach_comment:
+        label: "Comentario del entrenador"
+        title: "Comentario de tu entrenador"
+        body: "%{coach} dice: %{comment}"
+      message_new:
+        label: "Mensaje nuevo"
+        title: "Mensaje nuevo"
+        body: "Tienes un mensaje nuevo."
+      checkin_received:
+        label: "Check-in recibido"
+        title: "%{client} ha enviado su check-in"
+        body: "Revisa el check-in de la semana %{week} de %{client}."
+      session_completed:
+        label: "Sesión completada"
+        title: "%{client} ha completado una sesión"
+        body: "%{client} ha completado «%{session}»."
+      session_skipped:
+        label: "Sesión saltada"
+        title: "%{client} ha saltado una sesión"
+        body: "%{client} no ha hecho «%{session}»."
+      injury_reported:
+        label: "Lesión comunicada"
+        title: "%{client} ha comunicado una lesión"
+        body: "%{client} ha indicado una molestia o lesión: %{area}."
+      client_inactive:
+        label: "Cliente inactivo"
+        title: "%{client} lleva días sin actividad"
+        body: "%{client} no ha registrado actividad en %{days} días."
+      invitation_accepted:
+        label: "Invitación aceptada"
+        title: "%{client} ha aceptado tu invitación"
+        body: "%{client} ya es cliente tuyo."
+      generation_done:
+        label: "Generación terminada"
+        title: "Generación terminada"
+        body: "Tu contenido generado está listo para revisar."
+      daily_digest:
+        label: "Resumen diario por email"
+        title: "Resumen diario por email"
+        body: "Un correo cada mañana con los avisos sin leer del día anterior."
+    digest:
+      subject: "Tienes %{count} aviso(s) sin leer"
+      title: "Tus avisos de las últimas 24 horas"
+    mailer:
+      open_panel: "Abrir el panel"
+      preferences: "Cambiar mis preferencias de avisos"

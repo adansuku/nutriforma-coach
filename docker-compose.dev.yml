@@ -40,3 +40,26 @@ services:
     tty: true
     depends_on:
       - web
+
+  # Sidekiq worker — runs background jobs (emails, plan regeneration) and the
+  # recurring ones (daily digest, inactivity; sidekiq-cron). NUTRI-059.
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    command: bundle exec sidekiq
+    environment:
+      RAILS_ENV: development
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_USER: nutriforma
+      DATABASE_PASSWORD: nutriforma
+      DATABASE_NAME: nutriforma_development
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./backend:/rails
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy

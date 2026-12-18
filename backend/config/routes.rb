@@ -95,6 +95,11 @@ Rails.application.routes.draw do
     resources :checkins, only: %i[index show update]
     resources :memberships, only: %i[update destroy]
     resources :invitations, only: %i[create destroy]
+    # The coach's notices and notification preferences (NUTRI-059)
+    resources :notices, only: :index do
+      post :read_all, on: :collection
+    end
+    resource :notification_preferences, only: %i[show update]
     # Switch the active organization (users with several memberships)
     resource :organization, only: :update
     # Staff leaves support mode (NUTRI-075)
@@ -185,6 +190,8 @@ Rails.application.routes.draw do
     get "notices", to: "notices#index"
     put "notices/read_all", to: "notices#read_all"
     put "notices/:id/read", to: "notices#read"
+    # Notification preferences by kind and channel (NUTRI-059)
+    resource :notification_preferences, only: %i[show update]
     resources :measurements, only: %i[index create]
     resource :progress, only: :show, controller: "progress"
 

@@ -1,0 +1,33 @@
+<% scope = "backoffice.panel.notices" %>
+<% content_for :title, t("#{scope}.page_title") %>
+
+<%= render "backoffice/shared/flash" %>
+<%= render "backoffice/panel/shared/page_header", title: t("#{scope}.title"), subtitle: t("#{scope}.subtitle") %>
+
+<div class="flex flex-col gap-5 max-w-[860px]">
+  <section id="notices" class="panel-card panel-reveal" aria-labelledby="notices-title">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+      <h2 id="notices-title" class="text-[16px] font-bold">
+        <%= t("#{scope}.unread", count: @unread_count) %>
+      </h2>
+      <div class="flex items-center gap-4">
+        <%= link_to t("#{scope}.preferences"), backoffice_panel_notification_preferences_path,
+              class: "text-[14px] font-semibold underline underline-offset-2", style: "color: var(--color-green-text)" %>
+        <% if @unread_count.positive? %>
+          <%= button_to t("#{scope}.read_all"), read_all_backoffice_panel_notices_path, method: :post,
+                class: "text-[14px] font-semibold px-4 py-2 rounded-full border-0 cursor-pointer",
+                style: "background: var(--color-green-soft); color: var(--color-green-text)" %>
+        <% end %>
+      </div>
+    </div>
+
+    <% if @notices.any? %>
+      <ul class="flex flex-col -mx-2">
+        <%= render partial: "backoffice/panel/notices/notice", collection: @notices, as: :notice,
+              locals: { linkable: @linkable_clients } %>
+      </ul>
+    <% else %>
+      <p class="text-[14px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.empty") %></p>
+    <% end %>
+  </section>
+</div>

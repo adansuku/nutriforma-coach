@@ -19,6 +19,7 @@ class User < ApplicationRecord
   has_many :completions, dependent: :destroy
   has_many :session_feedbacks, dependent: :delete_all
   has_many :notices, dependent: :delete_all
+  has_many :notification_preferences, dependent: :delete_all
   # Library favorites (NUTRI-045), per user. Library items and blocks
   # (NUTRI-046) the user created keep existing with `created_by_id` nulled
   # by the FK.
@@ -60,6 +61,12 @@ class User < ApplicationRecord
 
   def coach?
     role == "coach"
+  end
+
+  # Whether the user gets the coach's notification kinds: a coach account or a
+  # member of an organization (NUTRI-059).
+  def coach_notifications?
+    coach? || memberships.exists?
   end
 
   # Role of the user's membership in `organization` (owner | coach |
