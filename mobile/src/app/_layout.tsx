@@ -18,7 +18,7 @@ import { PageTitle } from '@/components/page-title';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // Root layout: wraps the app in the auth provider. The (app) group is
-// protected; the login screen and the join/[code] invitation link are public.
+// protected; the login and password screens and the join/[code] invitation link are public.
 // Redirection lives in the group's layout (and in coach-web) based on session state.
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -45,6 +45,10 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="welcome" />
             <Stack.Screen name="login" />
+            {/* Password recovery (NUTRI-033). Public: reset-password is the link of the email
+                (web /reset-password?token=..., nutriforma://reset-password?token=...). */}
+            <Stack.Screen name="forgot-password" />
+            <Stack.Screen name="reset-password" />
             <Stack.Screen name="onboarding" />
             {/* Client invitation deep link (nutriforma://join/<code>, web /join/<code>).
                 Public on purpose: it must work logged out. */}

@@ -1,0 +1,6 @@
+<h1 style="font-size:20px;margin:0 0 12px"><%= t("password_reset.mailer.title") %></h1>
+<p style="font-size:15px;line-height:1.5;margin:0 0 20px"><%= t("password_reset.mailer.body") %></p>
+<p style="margin:0 0 20px"><%= link_to t("password_reset.mailer.action"), @reset_url,
+      style: "display:inline-block;padding:10px 18px;border-radius:999px;background:#1f7a4d;color:#ffffff;text-decoration:none;font-weight:600" %></p>
+<p style="font-size:15px;line-height:1.5;margin:0 0 20px"><%= t("password_reset.mailer.expiry", count: @expiry_hours) %></p>
+<p style="font-size:12px;color:#66726b;margin:0"><%= t("password_reset.mailer.ignore") %></p>

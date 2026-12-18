@@ -23,6 +23,15 @@ Reutiliza `tools/screenshots/serve.mjs` para servir `mobile/dist`.
 `tests/access.spec.mjs`: comprobaciones sueltas de acceso (panel sin sesión,
 contraseña incorrecta, deportista sin organización, API sin token).
 
+`tests/password-recovery.spec.mjs`: un deportista olvida la contraseña, pide el
+enlace desde el login, lo abre en otro navegador, pone una nueva y entra con ella.
+La contraseña y la sesión anteriores dejan de valer y el enlace no sirve dos veces.
+El token en claro solo existe en el email, así que `lib/reset-link.mjs` ejecuta
+`lib/reset-link.rb` con `rails runner` en el backend de la suite: genera el email
+real en memoria y lee su enlace. No hay nada de esto en la aplicación, y el script
+solo funciona en desarrollo y test y con cuentas `e2e.*`. La petición de la pantalla
+se comprueba hasta el `202`; que de ahí sale el email lo cubre RSpec.
+
 ## Ejecutar
 
 Requisitos: backend en marcha (`bin/dev up -d`, Rails en `:5002`) y la web exportada
@@ -46,6 +55,7 @@ Variables de entorno:
 | `E2E_API_BASE` | `http://localhost:5002` | Backend (API y `/admin`) |
 | `E2E_CLIENT_BASE` | `http://localhost:8091` | Web de Expo |
 | `E2E_RUN_ID` | aleatorio | Sufijo de los emails y nombres de la ejecución |
+| `E2E_RAILS_RUNNER` | `bin/dev exec … web bin/rails runner` | Comando (desde la raíz del repo) para ejecutar Ruby en el backend de la suite |
 | `E2E_SKIP_WEBSERVER` | vacío | No levantar el servidor de `mobile/dist` |
 
 ## Datos de prueba
@@ -61,5 +71,6 @@ una organización «Estudio E2E <runid>». Nunca toca las cuentas de demo ni usa
   (`bin/rails server -p 5002`). La web exportada con `EXPO_PUBLIC_API_BASE` apuntando a él.
 - CORS: en test, `CORS_ORIGINS` debe incluir el origen de la web (`http://localhost:8091`).
 - `APP_WEB_URL` es opcional (solo añade el «Enlace web» a la invitación).
+- `E2E_RAILS_RUNNER: cd backend && bin/rails runner`, porque allí Rails no corre en Docker.
 - Ningún paso necesita Sidekiq: el check-in de un cliente con entrenador queda
   «pendiente de revisión» y la decisión aplica los cambios al calendario en línea.

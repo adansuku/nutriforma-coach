@@ -14,7 +14,7 @@ Android también sirven el botón y el gesto de «atrás».
 
 ## Capítulos
 
-1. [Primeros pasos: crear la cuenta y el formulario inicial](primeros-pasos.md)
+1. [Primeros pasos: crear la cuenta, recuperar la contraseña y el formulario inicial](primeros-pasos.md)
 2. [Hoy: tu entreno y tus comidas del día](hoy.md)
 3. [Cómo hacer el check-in semanal](check-in.md)
 4. [Cómo ver tu progreso y registrar una medida](progreso.md)

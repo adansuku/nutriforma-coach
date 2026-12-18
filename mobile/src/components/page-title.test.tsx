@@ -43,6 +43,8 @@ describe('PageTitle', () => {
   it('builds «<screen> · Nutriforma», ignoring groups', () => {
     expect(pageTitle(['(app)', 'plan'])).toBe('Hoy · Nutriforma');
     expect(pageTitle(['join', '[code]'])).toBe('Invitación · Nutriforma');
+    expect(pageTitle(['forgot-password'])).toBe('Recuperar contraseña · Nutriforma');
+    expect(pageTitle(['reset-password'])).toBe('Nueva contraseña · Nutriforma');
     expect(pageTitle(['unknown'])).toBe('Nutriforma');
   });
 

@@ -30,7 +30,7 @@ responde 200. Postgres y Redis no exponen puertos: solo se ven por la red Docker
 3. **Registry de imágenes**: p. ej. `ghcr.io` con un token (PAT con `write:packages`).
 4. **Clave SSH de despliegue**: par de claves; la pública en `~/.ssh/authorized_keys` del VPS y la
    privada en el secreto `SSH_PRIVATE_KEY`.
-5. **SMTP** (opcional pero necesario para que lleguen emails): proveedor (Brevo, Postmark, SES...)
+5. **SMTP** (obligatorio: sin él nadie recibe el email de recuperar contraseña y no puede recuperar su cuenta): proveedor (Brevo, Postmark, SES...)
    con host, puerto, usuario y contraseña, y un remitente verificado (`MAILER_FROM`).
 6. **Sentry** (opcional): proyecto Rails en sentry.io y su DSN.
 7. **Claves de IA** (opcionales): `ANTHROPIC_API_KEY`, `FAL_KEY`, `OPENAI_API_KEY`.
@@ -64,9 +64,9 @@ el mismo nombre.
 |---|---|---|
 | `KAMAL_REGISTRY_SERVER` | `ghcr.io` | servidor del registry |
 | `MAILER_FROM` | `Nutriforma <no-reply@nutriforma.app>` | remitente de los emails |
-| `SMTP_ADDRESS`, `SMTP_PORT` (587), `SMTP_USERNAME`, `SMTP_PASSWORD` | vacío | envío de emails; sin `SMTP_ADDRESS` solo se escriben en el log |
+| `SMTP_ADDRESS`, `SMTP_PORT` (587), `SMTP_USERNAME`, `SMTP_PASSWORD` | vacío | envío de emails (recuperar contraseña, avisos); **sin `SMTP_ADDRESS` solo se escriben en el log y nadie puede recuperar su cuenta** |
 | `SENTRY_DSN` | vacío | monitorización de errores; sin DSN Sentry no se activa (`SENTRY_TRACES_SAMPLE_RATE`, 0.1, solo si se añade a `env.clear`) |
-| `RAILS_LOG_LEVEL` | `info` | nivel de log |
+| `RAILS_LOG_LEVEL` | `info` | nivel de log. **No usar `debug` en producción**: registra el cuerpo de los emails, incluido el enlace de recuperar contraseña |
 | `EXPO_PUBLIC_TERMS_URL`, `EXPO_PUBLIC_PRIVACY_URL` | `https://nutriforma.app/terms` y `/privacy` (provisionales) | enlaces a los términos y a la política de privacidad en la app (NUTRI-035); se fijan al compilar la web. **Definirlas antes de lanzar** si las páginas están en otra dirección |
 | `ANTHROPIC_API_KEY` | vacío | generación de texto con IA (NUTRI-055/056) |
 | `FAL_KEY`, `OPENAI_API_KEY` | vacío | imágenes con fal.ai (por defecto) o OpenAI Images (NUTRI-057) |
@@ -74,8 +74,15 @@ el mismo nombre.
 | `DEVISE_JWT_SECRET_KEY` | `secret_key_base` | firma de los JWT; `deploy.yml` no la pasa: para usar una propia, añadirla a `env.secret` y a `.kamal/secrets` (nunca vacía) |
 
 Fijadas en `deploy.yml` (no hay que darlas): `DATABASE_HOST=backend-db`, `DATABASE_PORT=5432`,
-`REDIS_URL=redis://backend-redis:6379/0`, `CORS_ORIGINS` y `APP_WEB_URL` (= `https://WEB_HOST`),
+`REDIS_URL=redis://backend-redis:6379/0`, `CORS_ORIGINS` y `APP_WEB_URL` (= `https://WEB_HOST`; además es el origen del enlace del email de recuperar contraseña),
 `RAILS_LOG_FORMAT=json`.
+
+**Enlace de recuperar contraseña (NUTRI-033):** lleva un token de un solo uso en la
+query string (`/reset-password?token=...`). El nginx de la web ya está configurado para
+no registrarla, pero **el proxy que haya delante de la web (Traefik/kamal-proxy, CDN,
+balanceador) sí registra las query strings** por defecto: revisar que no se guarden o
+se rotan con poca retención. Con `RAILS_LOG_LEVEL=debug` el token también aparece en
+el log de Rails, en el cuerpo del email.
 
 Las claves opcionales quedan vacías si no se definen (`.kamal/secrets` usa `X=$X`): Kamal no
 falla y la app usa el cliente o proveedor de prueba (el panel de estilos indica «Proveedor de

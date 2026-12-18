@@ -81,7 +81,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | **3 · Más adelante (aparcados)** | | | | |
 | NUTRI-031 | Despliegue con Kamal (staging) | chore | 🟡 baja | ⏸ aparcado (VPS y credenciales de Kamal) |
 | NUTRI-032 | Demo accesible para clientes (web/instalable + staging) | mobile+infra | 🟠 media | ⏸ aparcado (depende de NUTRI-031) |
-| NUTRI-033 | Recuperación de contraseña | backend+mobile | 🔴 alta para lanzar | 📋 pendiente |
+| NUTRI-033 | Recuperación de contraseña | backend+mobile | 🔴 alta para lanzar | ✅ hecho (PR #88) · [done/](done/NUTRI-033-recuperar-contrasena.md) |
 | NUTRI-034 | GDPR: borrar cuenta, exportar, consentimiento | backend+mobile | 🔴 alta para lanzar | ✅ hecho (PR #81) · [done/](done/NUTRI-034-gdpr-cuenta-datos.md) |
 | NUTRI-035 | Disclaimers médicos y legales en la app | mobile | 🔴 alta para lanzar | ✅ hecho (PR #80) · [done/](done/NUTRI-035-disclaimers-legal-app.md) |
 | NUTRI-036 | Suscripciones con Stripe | backend | 🟡 baja | ⏸ aparcado (cuenta y claves de Stripe) |
@@ -163,8 +163,8 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > orden real en `factory/queue.txt`) ejecuta: ~~022~~ → ~~063 (manual)~~ → ~~023~~ → ~~024~~ → ~~067~~ →
 > cimientos del entrenador (~~049~~, ~~043~~, ~~044~~, ~~045~~) → planificador (~~046~~, ~~047~~, ~~048~~) →
 > panel web en `/admin` (~~069 login~~, ~~071 textos del admin~~, ~~073 panel del entrenador~~, ~~074 borrar el panel de la app~~, ~~051 editor de entreno~~, ~~052 editor de dieta~~, ~~075 modo soporte del staff~~, ~~053 calendario~~) → cliente (~~054~~, ~~061~~) → comunicación (~~029~~, ~~059~~, ~~060~~) → IA
-> (~~055~~, ~~056~~, ~~057~~, ~~058~~ (PR #71), 025 **← siguiente**) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
-> despliegue preparado (064) → legal y cuenta (035, 034, 033) → 041, 042, 039, 040.
+> (~~055~~, ~~056~~, ~~057~~, ~~058~~ (PR #71), ~~025~~) → ~~resto del bloque 2 (025–028)~~ → ~~demo (065, 030)~~ → ~~e2e (066)~~ →
+> ~~despliegue preparado (064)~~ → ~~legal y cuenta (035, 034, 033)~~ → 103 **← siguiente** → 041, 042, 039, 040.
 > ~~**NUTRI-068**~~ (CI del backend en verde, PR #29) iba delante de todo: desbloquea
 > la puerta de merge de los PR del backend. Pendientes de mantenimiento: NUTRI-070
 > (Ruby 3.4, antes del 2027-03-31) y NUTRI-072 (i18n y maquetación de la app), al final de la cola.
@@ -201,7 +201,7 @@ completa en el bloque 2.
 
 ### 3 · Más adelante (aparcados)
 11. **NUTRI-031** — staging → **NUTRI-032** — demo por enlace.
-12. Legal y cuenta (imprescindible para lanzar): **NUTRI-033** → **034** → **035**.
+12. Legal y cuenta (imprescindible para lanzar): ~~**NUTRI-033**~~ (PR #88) · ~~**034**~~ · ~~**035**~~.
 13. Cobro y stores: **NUTRI-036** (Stripe) → **NUTRI-037** (stores).
 14. Resto: NUTRI-038 (push), 039 (PDF/jobs), 040 (manual admin), 041, 042 (perfil).
 
@@ -229,7 +229,7 @@ para poder lanzar, en orden:
 1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ · ~~NUTRI-009~~ · ~~NUTRI-006~~ · ~~NUTRI-019~~ (hechos)
 
 **No se puede lanzar sin esto (legal/cuenta):**
-4. NUTRI-033 (recuperar contraseña) · 5. ~~NUTRI-034~~ (GDPR, hecho) · 6. ~~NUTRI-035~~ (disclaimers, hecho)
+4. ~~NUTRI-033~~ (recuperar contraseña, hecho; necesita una cuenta SMTP en producción) · 5. ~~NUTRI-034~~ (GDPR, hecho) · 6. ~~NUTRI-035~~ (disclaimers, hecho)
 
 **Salir a producción y stores:**
 7. NUTRI-031 (Kamal/producción) · 8. NUTRI-037 (build + stores) · 9. NUTRI-036 (Stripe, para cobrar)

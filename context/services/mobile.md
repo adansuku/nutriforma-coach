@@ -7,6 +7,9 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 ## Routes (expo-router, file-based, typed routes on)
 - `src/app/_layout.tsx` — root: loads Barlow fonts, then wraps in `AuthProvider`
 - `src/app/login.tsx` — public
+- `src/app/forgot-password.tsx`, `src/app/reset-password.tsx` (`?token=`, landing of
+  the reset email) — public (NUTRI-033). They share `features/auth/auth-shell.tsx`
+  with login; a reset calls `endSession()` (local only, the server revoked the JWT)
 - `src/app/index.tsx` — entry gate → welcome / coach notice `/coach-web`
   (`role: coach`, no profile needed) / onboarding / app (see gate decision)
 - `src/app/onboarding.tsx` — medical disclaimer gate (NUTRI-035), then the new-user profile wizard; auto-generates plans then → plan

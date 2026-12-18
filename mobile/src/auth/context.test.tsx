@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { AuthProvider, useAuth } from './context';
 import * as authApi from '@/api/auth';
 import { getProfile } from '@/api/profile';
-import { getToken } from '@/api/storage';
+import { clearToken, getToken } from '@/api/storage';
 import { syncAcceptance } from '@/features/legal/legal';
 
 jest.mock('@/api/auth', () => ({
@@ -13,7 +13,7 @@ jest.mock('@/api/auth', () => ({
   logout: jest.fn(),
 }));
 jest.mock('@/api/profile', () => ({ getProfile: jest.fn() }));
-jest.mock('@/api/storage', () => ({ getToken: jest.fn() }));
+jest.mock('@/api/storage', () => ({ getToken: jest.fn(), clearToken: jest.fn() }));
 jest.mock('@/features/legal/legal', () => ({ syncAcceptance: jest.fn().mockResolvedValue(null) }));
 
 const mockMe = authApi.me as jest.Mock;
@@ -177,5 +177,29 @@ describe('AuthProvider disclaimer sync (NUTRI-034)', () => {
 
     expect(syncAcceptance).toHaveBeenCalledWith(aUser);
     expect(result.current.user).toEqual(aUser);
+  });
+});
+
+describe('AuthProvider endSession (NUTRI-033)', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it.each([
+    ['clears the token and the user without calling the server', () => Promise.resolve()],
+    ['still signs out when the token cannot be cleared', () => Promise.reject(new Error('keychain'))],
+  ])('%s', async (_name, clear) => {
+    mockGetToken.mockResolvedValue('tok');
+    mockMe.mockResolvedValue(aUser);
+    mockGetProfile.mockResolvedValue({ id: 'p1' });
+    (clearToken as jest.Mock).mockImplementationOnce(clear);
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.user).toEqual(aUser);
+
+    await act(() => result.current.endSession());
+
+    expect(clearToken).toHaveBeenCalledTimes(1);
+    expect(authApi.logout).not.toHaveBeenCalled();
+    expect(result.current.user).toBeNull();
+    expect(result.current.hasProfile).toBeNull();
   });
 });

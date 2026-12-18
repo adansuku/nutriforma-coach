@@ -9,6 +9,8 @@ export const PAGE_TITLE_KEYS: Record<string, Key> = {
   '+not-found': 'pagetitle.notFound',
   welcome: 'pagetitle.welcome',
   login: 'pagetitle.login',
+  'forgot-password': 'pagetitle.forgotPassword',
+  'reset-password': 'pagetitle.resetPassword',
   onboarding: 'pagetitle.onboarding',
   'join/[code]': 'pagetitle.join',
   'coach-web': 'pagetitle.coachWeb',

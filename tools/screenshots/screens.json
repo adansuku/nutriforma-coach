@@ -1,6 +1,8 @@
 [
   { "name": "cliente-bienvenida", "app": "client", "path": "/welcome", "account": "anonymous", "waitFor": "Muévete, come y siéntete mejor.", "description": "Pantalla de bienvenida antes de crear la cuenta" },
   { "name": "cliente-acceso", "app": "client", "path": "/login", "account": "anonymous", "waitFor": "Entrar", "description": "Inicio de sesión" },
+  { "name": "cliente-recuperar-contrasena", "app": "client", "path": "/forgot-password", "account": "anonymous", "waitFor": "Enviar enlace", "description": "Recuperar contraseña: campo de email y botón para enviar el enlace" },
+  { "name": "cliente-nueva-contrasena", "app": "client", "path": "/reset-password?token=ejemplo", "account": "anonymous", "waitFor": "Guardar contraseña", "description": "Crear una contraseña nueva desde el enlace del email" },
   { "name": "cliente-aviso-medico", "app": "client", "path": "/onboarding", "account": "newcomer", "waitFor": "Antes de empezar", "description": "Aviso médico y exclusión por trastornos de la conducta alimentaria, antes del formulario inicial" },
   { "name": "cliente-onboarding", "app": "client", "path": "/onboarding", "account": "newcomer", "clicks": ["He leído y entiendo este aviso.", "Confirmo que no tengo un trastorno de la conducta alimentaria.", "Continuar"], "waitFor": "¿Cómo te defines?", "description": "Primer paso del formulario inicial" },
   { "name": "cliente-onboarding-error", "app": "client", "path": "/onboarding", "account": "newcomer", "clicks": ["Hombre", "Siguiente", {"fill": "Edad", "value": "999"}], "waitFor": "Escribe tu edad como número entero", "description": "Formulario inicial con un valor fuera de rango y los valores que se aceptan" },

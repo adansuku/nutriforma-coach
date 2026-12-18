@@ -106,4 +106,13 @@ class User < ApplicationRecord
     link = active_coach_link
     link.present? && !link.engine_plans
   end
+
+  protected
+
+  # Devise hook: the reset email is our own (NUTRI-033), because Devise's links
+  # to an HTML form that users don't have. Sent inline: an enqueued delivery
+  # would write the raw token to Redis.
+  def send_reset_password_instructions_notification(token)
+    PasswordResetMailer.with(user: self, token: token).reset_link.deliver_now
+  end
 end
