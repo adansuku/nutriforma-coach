@@ -30,6 +30,40 @@ IA e imágenes (NUTRI-055/056/057), claves opcionales:
 - Para usar una real, expórtala en tu shell o ponla en un .env en la raíz del repo (ignorado por git) y recrea los contenedores: bin/dev up -d web worker. Los trabajos se ejecutan en el worker, que también recibe las claves.
 - Las imágenes subidas y generadas (Active Storage) se guardan en backend/storage, dentro del código montado, así que sobreviven a los reinicios; están en .gitignore.
 
+Datos de demo para enseñar el producto (NUTRI-065):
+
+bin/dev exec web bin/rails demo:seed    # crea la organización «Nutriforma Demo Coaching» con equipo, clientes y actividad
+bin/dev exec web bin/rails demo:clear   # borra solo la organización y los usuarios de demo
+
+- demo:seed es idempotente: puedes lanzarlo otra vez y deja la demo como nueva, sin duplicar nada. demo:clear solo toca los datos de demo, nunca el resto de la BD.
+- Contraseña de todas las cuentas: demopass123. Emails (todos @demo.nutriforma.dev):
+
+┌───────────────────┬───────────────────────────────────────────────┐
+│ Cuenta            │ Quién es                                      │
+├───────────────────┼───────────────────────────────────────────────┤
+│ owner@            │ Elena Marín, propietaria                      │
+├───────────────────┼───────────────────────────────────────────────┤
+│ coach@            │ Pablo Ibáñez, entrenador                      │
+├───────────────────┼───────────────────────────────────────────────┤
+│ assistant@        │ Marta Soler, asistente                        │
+├───────────────────┼───────────────────────────────────────────────┤
+│ client.trail@     │ deportista de trail                           │
+├───────────────────┼───────────────────────────────────────────────┤
+│ client.running@   │ deportista de running                         │
+├───────────────────┼───────────────────────────────────────────────┤
+│ client.strength@  │ deportista de fuerza                          │
+├───────────────────┼───────────────────────────────────────────────┤
+│ client.boxing@    │ deportista de boxeo                           │
+├───────────────────┼───────────────────────────────────────────────┤
+│ client.padel@     │ deportista de pádel                           │
+├───────────────────┼───────────────────────────────────────────────┤
+│ client.hyrox@     │ deportista de Hyrox                           │
+└───────────────────┴───────────────────────────────────────────────┘
+
+- El equipo entra en http://localhost:5002/admin y los deportistas en la app (Expo).
+- En producción no se ejecuta (falla con un error); en staging sí, con APP_ENV=staging.
+- La cuenta de deportista solo, sin entrenador, no está aquí: llega con NUTRI-030.
+
 2. App móvil / web (Expo)
 
 cd mobile

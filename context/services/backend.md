@@ -942,3 +942,16 @@ quota does not count images. Decision: `context/decisions/item-images-drafts-and
 - Athlete plan payloads add `skipped`, `feedback`, exercise `prescription`
   (translated strings) and meal `kcal` (× servings). The coach sees feedback on
   the client file («Sesiones recientes») and the calendar.
+
+## Demo data (NUTRI-065)
+
+- `bin/rails demo:seed` / `demo:clear` (`lib/tasks/demo.rake`, `app/services/demo/`,
+  texts in `config/locales/demo.es.yml`). Builds the org "Nutriforma Demo Coaching":
+  owner@ (Elena Marín), coach@ (Pablo Ibáñez), assistant@ (Marta Soler) and six
+  athletes `client.{trail,running,strength,boxing,padel,hyrox}@demo.nutriforma.dev`;
+  password `demopass123` (`Demo::Accounts::PASSWORD`).
+- Idempotent. `Demo::Guard` blocks it in production unless `APP_ENV=staging`.
+  `clear` removes only the demo org and `@demo.nutriforma.dev` users.
+- The solo-athlete demo account is left to NUTRI-030.
+- Docs: `README.dev.md`, `docs/manual/entrenador/panel.md` ("Probar el panel con datos de demo");
+  no new screens, so no screenshots.
