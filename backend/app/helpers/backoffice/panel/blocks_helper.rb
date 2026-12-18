@@ -35,7 +35,9 @@ module Backoffice
         close: '<path d="M6 6l12 12M18 6L6 18"/>',
         edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
         back: '<path d="M15 6l-6 6 6 6"/>',
-        notes: '<path d="M5 6h14M5 12h14M5 18h9"/>'
+        notes: '<path d="M5 6h14M5 12h14M5 18h9"/>',
+        document: '<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h4"/>',
+        download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'
       }.freeze
 
       # Metrics of a sport for the editor, nil without one (every base column).

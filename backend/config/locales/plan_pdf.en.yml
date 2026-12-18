@@ -1,0 +1,112 @@
+# Printed plan and its exports (NUTRI-039): the PDF's own words and the
+# messages of a request that can't be printed. Comments in English.
+en:
+  plan_pdf:
+    errors:
+      invalid_dates: "The dates are not valid: use the format YYYY-MM-DD."
+      to_before_from: "The end date can't be before the start date."
+      range_too_long: "The PDF can cover at most %{max_days} days."
+      invalid_include: "Choose what to include: everything, only training or only the diet."
+      nothing_planned: "There is nothing planned on those dates."
+      client_not_active: "The client has no active link with you: their plan can't be exported."
+    # Why an export failed (PlanExport::ERROR_CODES)
+    export_errors:
+      render_failed: "The PDF could not be generated. Try again."
+      timed_out: "The PDF took too long. Try again."
+      nothing_planned: "There is nothing planned on those dates any more."
+      client_not_active: "The client is no longer linked: their plan can't be exported."
+    title:
+      all: "Training and diet plan"
+      training: "Training plan"
+      nutrition: "Diet plan"
+    week: "Week %{number}"
+    day_continued: "%{day} (continued)"
+    formats:
+      day: "%A %-d %B"
+      date: "%-d %B %Y"
+      range_start:
+        same_month: "%-d"
+        same_year: "%-d %B"
+        other: "%-d %B %Y"
+    # Non-breaking spaces, so a line never ends between a number and its unit
+    units:
+      g: "%{value}\u00A0g"
+      kg: "%{value}\u00A0kg"
+      kcal: "%{value}\u00A0kcal"
+      minutes: "%{value}\u00A0min"
+      seconds: "%{value}\u00A0s"
+    macros:
+      protein: "P\u00A0%{value}"
+      carbs: "C\u00A0%{value}"
+      fat: "F\u00A0%{value}"
+    header:
+      dates: "Dates"
+      days:
+        one: "1 day"
+        other: "%{count} days"
+      coach: "Coach"
+      goal: "Goal"
+      event: "Dated goal"
+      event_on: "%{event}, %{date}"
+      legend: "P: protein · C: carbs · F: fat, in grams."
+    empty:
+      rest: "Rest."
+      training: "No training planned."
+      nutrition: "No meals planned."
+      week: "Nothing planned this week."
+    # Engine session types without a label in sports.session_types
+    session_types:
+      mixed: "Mixed"
+      rest: "Rest"
+    session:
+      untitled: "Session"
+      notes: "Notes:"
+      intensity: "Intensity:"
+      intensity_value: "%{label} (%{zone}, RPE %{min}-%{max}). %{description}"
+    exercise:
+      headers:
+        name: "Exercise"
+        volume: "Sets and reps"
+        details: "Details"
+        rest: "Rest"
+      sets_reps: "%{sets}\u00A0×\u00A0%{reps}"
+      sets:
+        one: "1 set"
+        other: "%{count} sets"
+      reps: "%{reps}\u00A0reps"
+    guide:
+      headers:
+        step: "Part"
+        minutes: "Time"
+        description: "What to do"
+    meal_types:
+      breakfast: "Breakfast"
+      lunch: "Lunch"
+      snack: "Snack"
+      dinner: "Dinner"
+      other: "Other meal"
+    meal:
+      headers:
+        meal: "Meal"
+        recipe: "Dish and ingredients"
+        macros: "Energy and macros"
+      servings:
+        one: "1 serving"
+        other: "%{value} servings"
+      note: "Note:"
+      no_kcal: "No kcal data"
+      # Inline markup of the PDF; the interpolated value arrives escaped.
+      excluded_html: "<b>Not included:</b> contains %{allergens} (declared allergen)."
+    totals:
+      label: "Day total"
+      target: "Target: %{values}"
+      incomplete: "Incomplete total: some recipe lacks data."
+      excluded: "Meals not included are left out."
+    shopping:
+      title: "Shopping list"
+      hint: "Quantities for each week's meals."
+      no_quantity: "to taste"
+      unlisted: "Recipes without detailed ingredients:"
+    footer:
+      generated: "Generated on %{date}"
+      page: "Page %{page} of %{total}"

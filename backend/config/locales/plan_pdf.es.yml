@@ -1,0 +1,112 @@
+# Printed plan and its exports (NUTRI-039): the PDF's own words and the
+# messages of a request that can't be printed. Comments in English.
+es:
+  plan_pdf:
+    errors:
+      invalid_dates: "Las fechas no son válidas: usa el formato AAAA-MM-DD."
+      to_before_from: "La fecha final no puede ser anterior a la inicial."
+      range_too_long: "El PDF puede abarcar como mucho %{max_days} días."
+      invalid_include: "Elige qué incluir: todo, solo el entreno o solo la dieta."
+      nothing_planned: "No hay nada planificado en esas fechas."
+      client_not_active: "El cliente no tiene un vínculo activo contigo: no se puede exportar su plan."
+    # Why an export failed (PlanExport::ERROR_CODES)
+    export_errors:
+      render_failed: "No se ha podido generar el PDF. Inténtalo de nuevo."
+      timed_out: "El PDF ha tardado demasiado. Inténtalo de nuevo."
+      nothing_planned: "Ya no hay nada planificado en esas fechas."
+      client_not_active: "El cliente ya no está vinculado: no se puede exportar su plan."
+    title:
+      all: "Plan de entreno y dieta"
+      training: "Plan de entreno"
+      nutrition: "Plan de dieta"
+    week: "Semana %{number}"
+    day_continued: "%{day} (continuación)"
+    formats:
+      day: "%A %-d de %B"
+      date: "%-d de %B de %Y"
+      range_start:
+        same_month: "%-d"
+        same_year: "%-d de %B"
+        other: "%-d de %B de %Y"
+    # Non-breaking spaces, so a line never ends between a number and its unit
+    units:
+      g: "%{value}\u00A0g"
+      kg: "%{value}\u00A0kg"
+      kcal: "%{value}\u00A0kcal"
+      minutes: "%{value}\u00A0min"
+      seconds: "%{value}\u00A0s"
+    macros:
+      protein: "P\u00A0%{value}"
+      carbs: "HC\u00A0%{value}"
+      fat: "G\u00A0%{value}"
+    header:
+      dates: "Fechas"
+      days:
+        one: "1 día"
+        other: "%{count} días"
+      coach: "Entrenador"
+      goal: "Objetivo"
+      event: "Objetivo con fecha"
+      event_on: "%{event}, %{date}"
+      legend: "P: proteínas · HC: hidratos · G: grasas, en gramos."
+    empty:
+      rest: "Descanso."
+      training: "Sin entreno planificado."
+      nutrition: "Sin comidas planificadas."
+      week: "Nada planificado esta semana."
+    # Engine session types without a label in sports.session_types
+    session_types:
+      mixed: "Mixta"
+      rest: "Descanso"
+    session:
+      untitled: "Sesión"
+      notes: "Notas:"
+      intensity: "Intensidad:"
+      intensity_value: "%{label} (%{zone}, RPE %{min}-%{max}). %{description}"
+    exercise:
+      headers:
+        name: "Ejercicio"
+        volume: "Series y reps"
+        details: "Detalle"
+        rest: "Descanso"
+      sets_reps: "%{sets}\u00A0×\u00A0%{reps}"
+      sets:
+        one: "1 serie"
+        other: "%{count} series"
+      reps: "%{reps}\u00A0rep."
+    guide:
+      headers:
+        step: "Parte"
+        minutes: "Tiempo"
+        description: "Qué hacer"
+    meal_types:
+      breakfast: "Desayuno"
+      lunch: "Comida"
+      snack: "Merienda"
+      dinner: "Cena"
+      other: "Otra toma"
+    meal:
+      headers:
+        meal: "Toma"
+        recipe: "Plato e ingredientes"
+        macros: "Energía y macros"
+      servings:
+        one: "1 ración"
+        other: "%{value} raciones"
+      note: "Nota:"
+      no_kcal: "Sin datos de kcal"
+      # Inline markup of the PDF; the interpolated value arrives escaped.
+      excluded_html: "<b>No incluida:</b> contiene %{allergens} (alérgeno declarado)."
+    totals:
+      label: "Total del día"
+      target: "Objetivo: %{values}"
+      incomplete: "Total incompleto: a alguna receta le faltan datos."
+      excluded: "Sin contar las comidas no incluidas."
+    shopping:
+      title: "Lista de la compra"
+      hint: "Cantidades para las comidas de cada semana."
+      no_quantity: "al gusto"
+      unlisted: "Recetas sin ingredientes detallados:"
+    footer:
+      generated: "Generado el %{date}"
+      page: "Página %{page} de %{total}"

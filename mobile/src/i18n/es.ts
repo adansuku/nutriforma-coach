@@ -36,6 +36,15 @@ export const es = {
   'hoy.upcomingTitle': 'Tu plan empieza el {date}',
   'hoy.upcomingBody': 'Ese día verás aquí tu entreno y tus comidas.',
 
+  'pdf.openAction': 'Abrir PDF de la semana',
+  'pdf.openHint': 'Se abre en otra pestaña, listo para imprimir.',
+  'pdf.shareAction': 'Compartir PDF de la semana',
+  'pdf.shareHint': 'Abre el menú para enviarlo, guardarlo o imprimirlo.',
+  'pdf.fileTitle': 'Mi semana en Nutriforma',
+  'pdf.preparing': 'Preparando el PDF…',
+  'pdf.ready': 'Tu PDF está listo. Si no se abre aquí, búscalo en tus descargas.',
+  'pdf.error': 'No pudimos preparar el PDF. Inténtalo de nuevo.',
+
   'messages.title': 'Mensajes',
   'messages.entryLabel': 'Mensajes con tu entrenador',
   'messages.entryLabelUnread': 'Mensajes con tu entrenador, {count} sin leer',

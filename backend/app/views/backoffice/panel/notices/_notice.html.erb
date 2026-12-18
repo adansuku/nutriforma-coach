@@ -1,7 +1,9 @@
-<%# One notice of the coach. Locals: notice, linkable (ids of the client links the coach can open). %>
+<%# One notice of the coach. Locals: notice, linkable (ids of the client links the coach can open),
+    exports (ids of the PDF exports of the list that still exist). It opens the client's file, or the PDF it tells about. %>
 <% scope = "backoffice.panel.notices" %>
 <% text = NoticeText.new(notice.kind, notice.payload) %>
 <% link_id = notice.payload["coach_client_id"] %>
+<% export_id = notice.payload["plan_export_id"] %>
 <% row = "panel-row flex items-start gap-3 px-2 py-3 rounded-xl" %>
 <% content = capture do %>
   <span class="mt-1.5 w-2.5 h-2.5 rounded-full shrink-0"
@@ -16,7 +18,8 @@
 <% end %>
 <li id="<%= dom_id(notice) %>">
   <% if linkable.include?(link_id) %>
-    <%= link_to content, backoffice_panel_client_path(link_id), class: row %>
+    <% path = exports.include?(export_id) ? backoffice_panel_client_plan_export_path(link_id, export_id) : backoffice_panel_client_path(link_id) %>
+    <%= link_to content, path, class: row %>
   <% else %>
     <div class="<%= row %>"><%= content %></div>
   <% end %>

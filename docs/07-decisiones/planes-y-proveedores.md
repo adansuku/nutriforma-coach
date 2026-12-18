@@ -52,7 +52,7 @@ ningún límite aplicado**. NUTRI-036 los introduce.
 |---|---|---|---|
 | Email transaccional | **Resend**, a través de su relay SMTP | Buena entregabilidad y plan gratuito suficiente. El código usa SMTP genérico (Action Mailer), así que vale cualquier proveedor SMTP (Resend, Brevo, Postmark, SES) sin cambiar código | `SMTP_ADDRESS` (`smtp.resend.com`), `SMTP_PORT`, `SMTP_USERNAME` (`resend`), `SMTP_PASSWORD` (API key), `MAILER_FROM` |
 | Push | **Expo Notifications** (EAS) | Ya estamos en Expo; evita montar FCM/APNs a mano y funciona en dev builds | `expo-notifications` + `EAS_PROJECT_ID` |
-| PDF del plan | **Grover** (HTML→PDF) | El plan es maquetación densa; HTML+CSS da control de saltos y tipografía que Prawn no da sin pelear | Job de Sidekiq, plantilla en `app/views/pdf/` |
+| PDF del plan | **Prawn** (NUTRI-039; antes se previó Grover) | Chromium + Node suman ~1 GB a la imagen, complican la CI y ponen un navegador por exportación en un único VPS; la maquetación se escribe en Ruby | Exportación corta en la petición, larga en `PlanExportJob`; `app/services/plan_pdf/`, fuentes en `app/assets/fonts/pdf/` |
 | Pagos | **Stripe** Checkout + Billing Portal + webhooks | Suscripciones, cupones y facturas sin construir nada | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, price IDs por entorno |
 | Hosting | **Kamal 2 + VPS Hetzner CX22** (Docker) | Ya está en el stack; un solo servidor para web + worker + Postgres gestionado o contenedor | `deploy.yml`, secretos en `.kamal/secrets` |
 | Tiendas | **EAS Build/Submit** | Build reproducible y envío a App Store/Play sin Xcode local | cuentas de Apple Developer y Google Play (coste anual) |

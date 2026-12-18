@@ -4,7 +4,7 @@
                           («Duplicar semana», «Copiar semana a…», «Borrador
                           del motor»), «Deshacer» and «Bloques» (the side
                           panel's drawer below 1536 px) for who may write;
-                          «Historial» for every reader;
+                          «Historial» and «Exportar PDF» for every reader;
       :calendar_aside   → the saved blocks side panel (who may write). %>
 <% scope = "backoffice.panel.calendar.actions" %>
 <% context = calendar_path_params %>
@@ -55,6 +55,10 @@
         class: "calendar-action", data: panel_calendar_dialog_target do %>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
     <%= t("#{scope}.history") %>
+  <% end %>
+  <%= link_to new_backoffice_panel_client_plan_export_path(coach_client, context), id: "calendar-export-link",
+        class: "calendar-action", data: panel_calendar_dialog_target do %>
+    <%= block_icon(:document) %><%= t("backoffice.panel.plan_exports.button") %>
   <% end %>
   <% if calendar_writable? %>
     <button type="button" class="calendar-action 2xl:hidden" id="calendar-blocks-button" aria-controls="calendar-aside" aria-expanded="false"

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_233000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -590,6 +590,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_220000) do
     t.index ["goal_id"], name: "index_phases_on_goal_id"
   end
 
+  create_table "plan_exports", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "coach_client_id", null: false
+    t.uuid "requested_by_id"
+    t.date "starts_on", null: false
+    t.date "ends_on", null: false
+    t.string "content", default: "all", null: false
+    t.string "status", default: "queued", null: false
+    t.string "error_code"
+    t.datetime "finished_at"
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["coach_client_id", "created_at"], name: "index_plan_exports_on_coach_client_id_and_created_at"
+    t.index ["expires_at"], name: "index_plan_exports_on_expires_at"
+    t.index ["requested_by_id"], name: "index_plan_exports_on_requested_by_id"
+    t.check_constraint "content::text = ANY (ARRAY['all'::character varying, 'training'::character varying, 'nutrition'::character varying]::text[])", name: "plan_exports_content_check"
+    t.check_constraint "ends_on >= starts_on", name: "plan_exports_range_check"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'succeeded'::character varying, 'failed'::character varying]::text[])", name: "plan_exports_status_check"
+  end
+
   create_table "profiles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.integer "age"
@@ -847,6 +867,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_220000) do
   add_foreign_key "nutrition_plans", "blocks", column: "source_block_id", on_delete: :nullify
   add_foreign_key "nutrition_plans", "users"
   add_foreign_key "phases", "goals"
+  add_foreign_key "plan_exports", "coach_clients", on_delete: :cascade
+  add_foreign_key "plan_exports", "users", column: "requested_by_id", on_delete: :nullify
   add_foreign_key "profiles", "users"
   add_foreign_key "recipe_foods", "foods"
   add_foreign_key "recipe_foods", "recipes"

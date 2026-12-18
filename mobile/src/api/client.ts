@@ -31,10 +31,10 @@ export function deviceTimeZone(): string | null {
   }
 }
 
-// Core request helper. Adds JSON headers, the device time zone, the bearer
-// token, and captures a refreshed token from the Authorization response header
-// (devise-jwt).
-export async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+// Shared by every request: adds the JSON headers, the device time zone and the
+// bearer token, captures a refreshed token from the Authorization response
+// header (devise-jwt) and turns an error status into an ApiError.
+async function send(path: string, opts: RequestOptions = {}): Promise<Response> {
   const { method = 'GET', body, auth = true } = opts;
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   const timeZone = deviceTimeZone();
@@ -55,11 +55,22 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
   const authHeader = res.headers.get('Authorization');
   if (authHeader) await saveToken(authHeader);
 
-  if (res.status === 204) return undefined as T;
-
-  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
     throw new ApiError(res.status, (data as { error?: string }).error ?? 'Error de red');
   }
-  return data as T;
+
+  return res;
+}
+
+export async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  const res = await send(path, opts);
+  if (res.status === 204) return undefined as T;
+
+  return (await res.json().catch(() => ({}))) as T;
+}
+
+/** GET of a binary body (a PDF). Errors are still JSON, so they throw ApiError. */
+export async function requestBinary(path: string): Promise<ArrayBuffer> {
+  return (await send(path)).arrayBuffer();
 }

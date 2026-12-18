@@ -1,4 +1,4 @@
-import { request } from './client';
+import { request, requestBinary } from './client';
 
 // Completion state (NUTRI-024). Optional so payloads from before the backend
 // shipped it still parse; a missing value reads as "not done".
@@ -208,4 +208,17 @@ export async function getNutritionPlan(id: string): Promise<NutritionPlan> {
 
 export async function generateNutritionPlan(): Promise<NutritionPlan> {
   return request<NutritionPlan>('/nutrition-plans/generate', { method: 'POST', body: {} });
+}
+
+/** Inclusive dates, "YYYY-MM-DD"; the API takes seven days at most. */
+export type PlanRange = { from: string; to: string };
+
+/**
+ * A4 PDF with the training, the meals and the shopping list of the range
+ * (NUTRI-039). Without a range the API uses the current week.
+ */
+export async function getPlanPdf(range: PlanRange | null): Promise<ArrayBuffer> {
+  const dates = range ? `from=${range.from}&to=${range.to}&` : '';
+
+  return requestBinary(`/plans/pdf?${dates}include=all`);
 }

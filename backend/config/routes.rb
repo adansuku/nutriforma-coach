@@ -97,6 +97,10 @@ Rails.application.routes.draw do
       # with that card as the anchor of the message being written.
       resource :conversation, only: %i[show create]
       resources :assistants, only: %i[create destroy], controller: "client_assistants"
+      # The client's plan as a PDF (NUTRI-039): dialog, status card and file
+      resources :plan_exports, only: %i[new create show] do
+        get :download, on: :member
+      end
       # The client's calendar (NUTRI-053): week / month view and its
       # operations over Calendar::* (apply / copy / engine draft go through a
       # dry-run preview in a dialog before `confirm`).
@@ -234,6 +238,9 @@ Rails.application.routes.draw do
     resources :nutrition_plans, path: "nutrition-plans", only: %i[index show] do
       post :generate, on: :collection
     end
+
+    # The plan as a PDF to print or share (NUTRI-039)
+    get "plans/pdf", to: "plan_pdfs#show", as: :plan_pdf
 
     # Sustituciones (sobrescriben la fila del plan y registran el evento)
     post "session-exercises/:id/substitute", to: "session_exercises#substitute"

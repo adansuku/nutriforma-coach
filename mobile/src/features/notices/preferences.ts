@@ -23,6 +23,7 @@ const COACH_ONLY_KINDS = new Set([
   'client_inactive',
   'invitation_accepted',
   'generation_done',
+  'plan_export_ready',
   'daily_digest',
 ]);
 

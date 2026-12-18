@@ -63,6 +63,39 @@ RSpec.describe RegenerateWeeklyPlansJob do
     end
   end
 
+  describe "retries (NUTRI-039)" do
+    it "keeps planning the week after its check-in when a newer one arrived before the retry" do
+      profile = create(:profile)
+      GenerateNutritionPlan.new(profile.user, week: 1).call
+      checkin = create(:checkin, user: profile.user, week: 1)
+      allow(GenerateTrainingPlan).to receive(:new).and_raise(Errno::ECONNRESET)
+      described_class.perform_now(profile.user.id, checkin_id: checkin.id)
+      create(:checkin, user: profile.user, week: 2)
+      allow(GenerateTrainingPlan).to receive(:new).and_call_original
+
+      perform_enqueued_jobs
+
+      expect(profile.user.nutrition_plans.pluck(:week)).to contain_exactly(1, 2)
+      expect(profile.user.training_plans.pluck(:week)).to contain_exactly(2)
+    end
+
+    it "retries a failure and reports it once when it never works" do
+      user = create(:profile).user
+      allow(GenerateNutritionPlan).to receive(:new).and_raise(Errno::ECONNRESET)
+      expect(Sentry).to receive(:capture_exception)
+        .once.with(an_instance_of(Errno::ECONNRESET), hash_including(tags: { job: "RegenerateWeeklyPlansJob" }))
+
+      perform_enqueued_jobs { described_class.perform_later(user.id) }
+
+      expect(GenerateNutritionPlan).to have_received(:new).exactly(5).times
+      expect(user.notices.where(kind: "plan_generated")).to be_empty
+    end
+
+    it "drops the job of a deleted account without retrying" do
+      expect { described_class.perform_now(SecureRandom.uuid) }.not_to have_enqueued_job
+    end
+  end
+
   describe "reason: profile_changed (NUTRI-023 calendar)" do
     include ActiveSupport::Testing::TimeHelpers
 

@@ -967,7 +967,7 @@ quota does not count images. Decision: `context/decisions/item-images-drafts-and
   `entrenador-imagenes-*` / `staff-imagenes-*` need demo drafts made by hand
   (`tools/screenshots/README.md`).
 
-## Last update: 2026-12-18 — NUTRI-058 (item images)
+## Last update: 2026-12-18 — NUTRI-039 (plan PDF and bounded job retries)
 
 ## Session feedback and substitution lock (NUTRI-054)
 
@@ -997,3 +997,36 @@ quota does not count images. Decision: `context/decisions/item-images-drafts-and
 - Docs: `README.dev.md`, `docs/manual/entrenador/panel.md` ("Probar el panel con datos de demo");
   `tools/screenshots/run.sh` runs `demo:seed` and captures the panel's overview
   screens as `demoOwner`; the `manual.*` accounts stay for exact-state screens.
+
+## Plan PDF and job retries (NUTRI-039)
+
+- `PlanPdf::Request.parse!` (dates, `include` = all|training|nutrition, `max_days`) ->
+  `PlanPdf::Document.call(client:, request:)` (reads AR, plain data: header, days,
+  meals, totals, shopping list) -> `PlanPdf::Renderer.call(document)` (Prawn, A4, no AR;
+  Barlow in `app/assets/fonts/pdf/`). Errors are `PlanPdf::Error` (texts in
+  `plan_pdf.{es,en}.yml`); nothing planned in the range is an error, no file.
+- Overlap: per date and kind the covering plan is the latest `starts_on`, then `created_at`;
+  engine items of the others are left out, coach items never. A meal with one of the
+  client's allergens is printed as "not included: contains X" and left out of totals and
+  shopping list.
+- `GET /v1/plans/pdf` (`V1::PlanPdfsController`, `PlanPdfPolicy`): 7 days at most, defaults
+  to the current week in `X-Time-Zone`, 422 with `{ error }`.
+- Panel: `Backoffice::Panel::PlanExportsController` (`new`, `create`, `show`, `download`;
+  `PlanExportForm`), up to 92 days, policy `ClientCalendarPolicy#show?` through
+  `ClientCalendarScope` (assistant included; link scoped first -> 404). `PlanExports::Create`
+  renders inline up to `PlanExport::INLINE_DAYS` (7), otherwise enqueues `PlanExportJob`;
+  `PlanExports::Render` fills the Active Storage `file`. Served with `send_data` after the
+  policy check and `no_store`, never a signed blob URL. Table `plan_exports`
+  (`docs/02-datos/esquema-bd.md`), expires after 7 days.
+- `PlanExportJob` notifies the requester with `plan_export_ready` (coach only, in-app on, email
+  off; none in support mode or if access was lost). `PlanExportSweepJob`, cron daily 04:00
+  Europe/Madrid: destroys expired exports (and files) and fails stuck ones (`timed_out`, 1 h).
+- `BoundedRetries` (`app/jobs/concerns/`): `retry_on StandardError`, polynomial wait, 5
+  attempts, then log + `Sentry.capture_exception` and `on_retries_exhausted`; `RecordNotFound`
+  is discarded. Included by `RegenerateWeeklyPlansJob` (which now takes `checkin_id:` from
+  `ProcessCheckin`, so a late retry keeps its week), `PlanExportJob`, `PlanExportSweepJob`.
+- Gems: `prawn` 2.4 (pinned by `bigdecimal`/`ttfunk`), `prawn-table`, `matrix`; rebuild dev
+  images (`bin/dev build`). Decision: `context/decisions/plan-pdf-with-prawn.md`.
+- Gotcha: exports made by the screenshots tool are real rows; delete them after a run.
+- Manual: `entrenador/calendario.md` (Exportar PDF), `cliente/hoy.md`; screens
+  `entrenador-exportar-pdf*`, `entrenador-pdf-plan`, `cliente-hoy-pdf`.

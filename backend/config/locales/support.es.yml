@@ -43,3 +43,4 @@ es:
           membership: "Miembro"
           invitation: "Invitación"
           organization: "Organización"
+          plan_export: "PDF del plan"

@@ -70,6 +70,10 @@ es:
         label: "Generación terminada"
         title: "Generación terminada"
         body: "Tu generación con IA ha terminado. Borradores listos para revisar: %{count}."
+      plan_export_ready:
+        label: "PDF del plan listo"
+        title: "El PDF de %{client} está listo"
+        body: "Ya puedes descargar el plan de %{client}. Estará disponible 7 días."
       daily_digest:
         label: "Resumen diario por email"
         title: "Resumen diario por email"

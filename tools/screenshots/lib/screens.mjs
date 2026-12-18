@@ -1,5 +1,6 @@
 // Pure helpers for the declarative screen list (screens.json).
 // No Playwright or filesystem access here, so they are unit-testable.
+import { parsePdfSpec } from './pdf-page.mjs';
 
 export const APPS = ['client', 'staff'];
 export const VIEWPORTS = {
@@ -9,10 +10,11 @@ export const VIEWPORTS = {
 // Who is signed in when the screen is captured. The web /admin takes staff
 // accounts and organization members (NUTRI-073): `coach` (owner of the demo
 // organization) and `assistant` sign in there and land on /admin/panel, like
-// `demoOwner`, the owner of the `demo:seed` organization (NUTRI-065).
+// `demoOwner`, the owner of the `demo:seed` organization (NUTRI-065), and
+// `demoCoach`, its coach Pablo Ibáñez, who has the client Carla Núñez.
 export const ACCOUNTS = {
   client: ['athlete', 'newcomer', 'coached', 'planned', 'anonymous'],
-  staff: ['admin', 'coach', 'assistant', 'demoOwner', 'anonymous'],
+  staff: ['admin', 'coach', 'assistant', 'demoOwner', 'demoCoach', 'anonymous'],
 };
 
 const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -63,6 +65,11 @@ export function parseScreens(raw) {
     if (s.height !== undefined && (!Number.isInteger(s.height) || s.height < 200 || s.height > 4000)) {
       errors.push(`${where}: height must be an integer between 200 and 4000`);
     }
+    if (s.scrollTo !== undefined && (typeof s.scrollTo !== 'string' || s.scrollTo === '')) {
+      errors.push(`${where}: scrollTo must be a non-empty string`);
+    }
+    const pdf = parsePdfSpec(s.pdf);
+    errors.push(...pdf.errors.map((e) => `${where}: ${e}`));
     return {
       name: s.name,
       app: s.app,
@@ -73,6 +80,8 @@ export function parseScreens(raw) {
       clicks: s.clicks ?? [],
       fullPage: s.fullPage ?? false,
       height: s.height ?? null,
+      scrollTo: s.scrollTo ?? null,
+      pdf: pdf.spec,
       description: s.description ?? '',
     };
   });
