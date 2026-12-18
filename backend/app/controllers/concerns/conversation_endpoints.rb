@@ -68,7 +68,7 @@ module ConversationEndpoints
   end
 
   def thread
-    conversation.messages.includes(:sender, :session, :meal, conversation: :coach_client)
+    conversation.messages.for_thread
   end
 
   def newer_than(time)

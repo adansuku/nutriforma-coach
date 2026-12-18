@@ -40,8 +40,10 @@ module Backoffice
 
       private
 
+      # An invitation without client yet has no conversation (404, as the API).
       def link
-        @link ||= policy_scope(current_organization.coach_clients).includes(:client, :coach).find(params[:client_id])
+        @link ||= policy_scope(current_organization.coach_clients).where(status: %w[active archived])
+                                                                  .includes(:client, :coach).find(params[:client_id])
       end
 
       def conversation
@@ -64,8 +66,7 @@ module Backoffice
       # The latest messages, oldest first.
       def thread_messages
         @thread_messages ||= if conversation.persisted?
-          conversation.messages.includes(:sender, :session, :meal, conversation: :coach_client)
-                      .reorder(created_at: :desc, id: :desc).limit(THREAD_LIMIT).to_a.reverse
+          conversation.messages.for_thread.reorder(created_at: :desc, id: :desc).limit(THREAD_LIMIT).to_a.reverse
         else
           []
         end

@@ -54,6 +54,14 @@ RSpec.describe "Coach panel messages", type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
+    it "answers 404 for an invitation without client yet" do
+      invited = create(:coach_client, organization: organization, coach: owner)
+      sign_in_coach(owner)
+
+      get "/admin/panel/clients/#{invited.id}/conversation"
+      expect(response).to have_http_status(:not_found)
+    end
+
     it "redirects a visitor to the login" do
       get path
 

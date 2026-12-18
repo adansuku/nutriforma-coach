@@ -17,6 +17,10 @@ class Message < ApplicationRecord
   validate :image_url_is_https
   validate :single_anchor
 
+  # Everything a thread renders (sender, link, anchor with its plan date and
+  # recipe title) in a fixed number of queries.
+  scope :for_thread, -> { includes(:sender, { session: :training_plan }, { meal: %i[nutrition_plan recipe] }, conversation: :coach_client) }
+
   private
 
   # Provisional: no storage service exists, so an attachment is an https URL.

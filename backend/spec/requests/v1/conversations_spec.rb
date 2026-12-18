@@ -71,6 +71,25 @@ RSpec.describe "V1::Conversations", type: :request do
         .to eq("type" => "meal", "id" => meal.id, "date" => "2026-12-14", "title" => meal.recipe.name)
     end
 
+    it "loads the anchors' plans and recipes without one query per message" do
+      nutrition_plan = create(:nutrition_plan, user: client, starts_on: Date.new(2026, 12, 14))
+      3.times do |i|
+        say(conversation, coach, "Session #{i}", session_id: create(:session, training_plan: plan, day: i + 1).id)
+        say(conversation, coach, "Meal #{i}", meal_id: create(:meal, nutrition_plan: nutrition_plan, day: i + 1).id)
+      end
+      tables = []
+      callback = lambda do |*, payload|
+        tables << Regexp.last_match(1) if payload[:sql] =~ /\ASELECT .* FROM "(training_plans|nutrition_plans|recipes)"/
+      end
+
+      ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+        get "/v1/conversation/messages", headers: headers
+      end
+
+      expect(response.parsed_body["messages"].map { |m| m["anchor"]["date"] }).to all(be_present)
+      expect(tables.tally).to eq("training_plans" => 1, "nutrition_plans" => 1, "recipes" => 1)
+    end
+
     it "polls with the after cursor" do
       first = say(conversation, coach, "one")
       say(conversation, coach, "two")
