@@ -179,4 +179,20 @@ RSpec.describe "Admin password recovery", type: :request do
       expect(response).to have_http_status(:ok)
     end
   end
+
+  it "does not bring back a support mode left open when the admin's session fell" do
+    organization = create(:organization)
+    sign_in admin, scope: :admin
+    post "/admin/organizations/#{organization.id}/support"
+    admin.update!(password: "changed-elsewhere")
+    get "/admin"
+    expect(response).to redirect_to("/admin/sign_in")
+    token = admin.send(:set_reset_password_token)
+
+    put "/admin/password", params: { admin: { reset_password_token: token, password: "newpass123",
+                                              password_confirmation: "newpass123" } }
+
+    get "/admin/panel"
+    expect(response).to redirect_to("/admin")
+  end
 end

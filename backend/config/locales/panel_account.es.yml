@@ -8,6 +8,7 @@ es:
         page_title: "Mi cuenta · Nutriforma"
         title: "Mi cuenta"
         subtitle: "Tus datos de acceso al panel y a la app."
+        too_many_updates: "Has hecho demasiados intentos. Vuelve a probar dentro de una hora."
         details:
           title: "Tus datos"
           name: "Nombre"

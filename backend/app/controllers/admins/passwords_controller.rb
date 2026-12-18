@@ -16,12 +16,17 @@ module Admins
       redirect_to new_admin_session_path, status: :see_other, notice: t("password_reset.panel_requested")
     end
 
-    # Devise signs the admin in, so a coach using this browser is signed out,
-    # as in Admins::SessionsController.
+    # Devise signs the admin in, so a coach using this browser is signed out and
+    # a support mode left open is forgotten, as in Admins::SessionsController.
     def update
       return refuse_null_byte if lenient_params(:admin, :password)[:password].to_s.include?("\0")
 
-      super { |admin| warden.logout(:coach) if admin.errors.empty? }
+      super do |admin|
+        next if admin.errors.any?
+
+        warden.logout(:coach)
+        session.delete(Backoffice::SupportSession::KEY)
+      end
     end
 
     private

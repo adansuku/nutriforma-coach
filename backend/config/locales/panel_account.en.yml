@@ -8,6 +8,7 @@ en:
         page_title: "My account · Nutriforma"
         title: "My account"
         subtitle: "Your sign-in details for the panel and the app."
+        too_many_updates: "Too many attempts. Try again in an hour."
         details:
           title: "Your details"
           name: "Name"

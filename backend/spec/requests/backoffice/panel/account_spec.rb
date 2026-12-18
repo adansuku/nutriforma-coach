@@ -4,6 +4,8 @@ require "rails_helper"
 
 # «Mi cuenta» of an organization member in the coach panel (NUTRI-103).
 RSpec.describe "Coach panel account", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:organization) { create(:organization, name: "Club Norte") }
   let(:coach) { create(:user, :coach, name: "Laura Gil", email: "laura@club.test") }
   let(:path) { "/admin/panel/account" }
@@ -433,6 +435,35 @@ RSpec.describe "Coach panel account", type: :request do
 
       expect(page.css("a[href='#{path}']")).to be_empty
       expect(page.css("nav").text).to include("Sara Staff", I18n.t("backoffice.support.account_role"))
+    end
+  end
+
+  # The test env uses a null store, captured when the class loads: send its
+  # counter to a real one.
+  {
+    "password" => Backoffice::Panel::AccountPasswordsController,
+    "details" => Backoffice::Panel::AccountsController
+  }.each do |form, controller|
+    it "limits the attempts of the #{form} form per account, also with the right password" do
+      store = ActiveSupport::Cache::MemoryStore.new
+      allow(controller.cache_store).to receive(:increment) { |*args, **options| store.increment(*args, **options) }
+      create(:membership, organization: organization, user: coach)
+      sign_in_coach(coach)
+      submit = lambda do |current|
+        form == "password" ? change_password(current_password: current) : update_account(email: "nuevo@club.test", current_password: current)
+      end
+
+      freeze_time do
+        20.times { submit.call("equivocada") }
+        expect(response).to have_http_status(:unprocessable_content)
+
+        expect { submit.call("password123") }.not_to(change { coach.reload.attributes })
+        expect(response).to redirect_to(path)
+        follow_redirect!
+        expect(response.body).to include(I18n.t("backoffice.panel.account.too_many_updates"))
+      end
+
+      travel(61.minutes) { expect { submit.call("password123") }.to(change { coach.reload.attributes }) }
     end
   end
 end
