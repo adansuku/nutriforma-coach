@@ -73,7 +73,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-024 | Marcar como hecho (entreno, ejercicios, comidas) + kcal consumidas | backend+mobile | 🟠 media | ✅ hecho (PR #31) · [done/](done/NUTRI-024-marcar-como-hecho.md) |
 | NUTRI-025 | Racha y cumplimiento en Progreso | backend+mobile | 🟡 baja-media | ✅ hecho (PR #72) · [done/](done/NUTRI-025-racha-cumplimiento.md) |
 | NUTRI-026 | Detalle de receta y de ejercicio en la app | mobile | 🟠 media | ✅ hecho (PR #73) · [done/](done/NUTRI-026-detalle-receta-ejercicio.md) |
-| NUTRI-027 | Ampliar el catálogo para que los planes tengan variedad | backend | 🟠 media-alta | 📋 pendiente |
+| NUTRI-027 | Ampliar el catálogo para que los planes tengan variedad | backend | 🟠 media-alta | ✅ hecho (PR #74) · [done/](done/NUTRI-027-ampliar-catalogo.md) |
 | NUTRI-028 | Objetivo con fecha en la app | mobile | 🟠 media | 📋 pendiente |
 | NUTRI-029 | Avisos dentro de la app | backend+mobile | 🟡 baja-media | ✅ hecho (PR #65) · [done/](done/NUTRI-029-avisos-en-app.md) |
 | NUTRI-030 | Usuario y datos de demo listos para enseñar | backend | 🔴 alta | 📋 pendiente |
@@ -188,7 +188,7 @@ completa en el bloque 2.
 5. ~~**NUTRI-021** — cerrar el bucle semanal.~~
 6. ~~**NUTRI-022** — dieta y alergias.~~ ‖ ~~**NUTRI-023** — día real del plan + horario de comidas.~~
 7. ~~**NUTRI-024** — marcar como hecho.~~ → ~~**NUTRI-025** — racha y cumplimiento.~~
-8. ~~**NUTRI-026** — detalle de receta/ejercicio.~~ ‖ **NUTRI-027** — ampliar catálogo.
+8. ~~**NUTRI-026** — detalle de receta/ejercicio.~~ ‖ ~~**NUTRI-027** — ampliar catálogo.~~ (PR #74)
 9. **NUTRI-028** — objetivo con fecha en la app (NUTRI-013 ya hecho). ‖ ~~**NUTRI-029** — avisos.~~
 10. **NUTRI-030** — datos de demo (la demo se enseña en local).
 
