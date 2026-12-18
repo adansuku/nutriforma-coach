@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as authApi from '@/api/auth';
 import { getProfile } from '@/api/profile';
-import { getToken } from '@/api/storage';
+import { clearToken, getToken } from '@/api/storage';
 import { syncAcceptance } from '@/features/legal/legal';
 
 // hasProfile: true/false once known, null while unknown (e.g. network error).
@@ -12,6 +12,8 @@ type AuthState = {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, name: string, invitationCode?: string) => Promise<void>;
   signOut: () => Promise<void>;
+  // Local only, never fails: for a session the server has already ended.
+  endSession: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   // Re-reads /users/me (e.g. after accepting or leaving a coach).
   refreshUser: () => Promise<void>;
@@ -83,6 +85,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const endSession = useCallback(async () => {
+    try {
+      await clearToken();
+    } catch {
+      // The server rejects the leftover token, so the next start drops it.
+    }
+    setUser(null);
+    setHasProfile(null);
+  }, []);
+
   const value = useMemo(
     () => ({
       user,
@@ -91,10 +103,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signIn,
       signUp,
       signOut,
+      endSession,
       refreshProfile: loadProfileFlag,
       refreshUser,
     }),
-    [user, hasProfile, loading, signIn, signUp, signOut, loadProfileFlag, refreshUser],
+    [user, hasProfile, loading, signIn, signUp, signOut, endSession, loadProfileFlag, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
