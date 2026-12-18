@@ -57,6 +57,8 @@ en:
           skipped: "Skipped"
           rpe: "RPE %{value}"
           commented: "With a comment from the client"
+          view_feedback: "View feedback"
+          view_feedback_named: "View feedback of %{name}"
         meal:
           servings:
             one: "%{value} serving"

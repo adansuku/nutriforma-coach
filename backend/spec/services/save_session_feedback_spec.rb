@@ -40,6 +40,15 @@ RSpec.describe SaveSessionFeedback do
     expect(feedback).to have_attributes(rpe: nil, comment: nil)
   end
 
+  it "keeps an auto-completed session automatic, so unchecking an exercise reopens it" do
+    exercises.each { |row| toggle(row, true) }
+
+    save("done", rpe: 6)
+    toggle(exercises.first, false)
+
+    expect(session_completion).to be_nil
+  end
+
   it "skips: removes the session completion, keeps exercise marks and ignores the rpe" do
     exercises.each { |row| toggle(row, true) }
 

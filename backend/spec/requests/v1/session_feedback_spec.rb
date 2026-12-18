@@ -92,6 +92,15 @@ RSpec.describe "V1 session feedback", type: :request do
       expect(response).to have_http_status(:not_found)
       expect(SessionFeedback.count).to eq(1)
     end
+
+    it "is 401 without a token and keeps the feedback" do
+      put_feedback(status: "done", rpe: 8)
+
+      delete "/v1/sessions/#{session.id}/feedback", as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect([ SessionFeedback.count, Completion.count ]).to eq([ 1, 1 ])
+    end
   end
 
   describe "the plans" do

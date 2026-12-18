@@ -57,6 +57,8 @@ es:
           skipped: "Omitida"
           rpe: "RPE %{value}"
           commented: "Con comentario del cliente"
+          view_feedback: "Ver comentarios"
+          view_feedback_named: "Ver comentarios de %{name}"
         meal:
           servings:
             one: "%{value} ración"

@@ -545,12 +545,9 @@ export default function TrainingDetail() {
                   disabled={inFlight.has(sessionKey)}
                   onPress={() => {
                     revealEnd.current = true;
-                    setSkip((value) => ({
-                      sessionId: session.id,
-                      comment: value.sessionId === session.id ? value.comment : (session.feedback?.comment ?? ''),
-                      open: true,
-                      error: null,
-                    }));
+                    // Seeded from the saved comment, never from an old draft: sending a
+                    // stale one would erase or bring back a comment.
+                    setSkip({ sessionId: session.id, comment: session.feedback?.comment ?? '', open: true, error: null });
                   }}
                 />
               ) : null}

@@ -70,6 +70,44 @@ RSpec.describe "allow_substitutions propagation" do
     expect([ from_session, from_day ].map(&:allow_substitutions)).to eq([ false, false ])
   end
 
+  it "copies it from a standalone meal block" do
+    meal_source = recipe_block(organization, "meal", [ { recipe: create(:recipe), meal_type: "lunch" } ],
+                               allow_substitutions: false)
+
+    apply(meal_source)
+
+    expect(meals.pluck(:allow_substitutions)).to eq([ false ])
+  end
+
+  it "takes the diet block's current value on reapply" do
+    operation = apply(day_source).operation
+    day_source.update!(allow_substitutions: true)
+
+    Calendar::ReapplyOperation.new(organization: organization, coach_client: link, operation: operation,
+                                   performed_by: coach).call
+
+    expect(meals.pluck(:allow_substitutions)).to eq([ true ])
+  end
+
+  it "is kept by a scaled copy of a diet block" do
+    copy = Blocks::ScaleBlock.call(day_source, user: coach, target_kcal: 2000)
+
+    expect(copy.id).not_to eq(day_source.id)
+    expect(copy.allow_substitutions).to be(false)
+  end
+
+  it "comes back on a meal with an undone removal" do
+    apply(day_source)
+    travel 1.minute
+    open_day = recipe_block(organization, "nutrition_day", [ { recipe: create(:recipe), meal_type: "lunch" } ])
+    apply(open_day)
+    expect(meals.pluck(:allow_substitutions)).to eq([ true ])
+
+    Calendar::UndoOperation.new(organization: organization, coach_client: link, performed_by: coach).call
+
+    expect(meals.pluck(:allow_substitutions)).to eq([ false ])
+  end
+
   it "comes back with an undone removal" do
     apply(session_source)
     travel 1.minute

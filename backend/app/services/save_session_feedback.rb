@@ -53,7 +53,11 @@ class SaveSessionFeedback
     raise ActiveRecord::RecordInvalid, feedback
   end
 
+  # Only when pending: commenting on an auto-completed session must not turn
+  # it into a manual one (unchecking an exercise still reopens it).
   def complete!
+    return if @user.completions.exists?(kind: "session", entity_id: @session.id)
+
     ToggleCompletion.new(@user, record: @session, completed: true).call
   end
 

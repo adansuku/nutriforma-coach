@@ -103,6 +103,7 @@ RSpec.describe "Coach panel session feedback and substitution lock", type: :requ
       expect(card(session).text).to include("Omitida", "Con comentario del cliente")
       expect(card(done).text).to include("RPE 6")
       expect(card(done).text).not_to include("Omitida")
+      expect(card(done).at_css("a.calendar-feedback-link")["href"]).to include("/sessions/#{done.id}/edit")
     end
   end
 

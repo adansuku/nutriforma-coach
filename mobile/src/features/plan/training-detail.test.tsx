@@ -510,5 +510,17 @@ describe('Training detail', () => {
       expect(screen.getByDisplayValue('Gripe')).toBeOnTheScreen();
       expect(screen.queryByText('Marcada como no hecha')).toBeNull();
     });
+
+    it('seeds the skip form from the saved comment, not from an old draft', async () => {
+      load({ feedback: { rpe: null, comment: 'Guardado antes' } });
+      render(<TrainingDetail />);
+
+      fireEvent.press(await screen.findByText('No la he hecho'));
+      fireEvent.changeText(screen.getByLabelText('Comentario (opcional)'), 'Borrador viejo');
+      fireEvent.press(screen.getByText('Cancelar'));
+      fireEvent.press(await screen.findByText('No la he hecho'));
+
+      expect(screen.getByDisplayValue('Guardado antes')).toBeOnTheScreen();
+    });
   });
 });
