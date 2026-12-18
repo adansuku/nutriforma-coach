@@ -139,6 +139,31 @@ RSpec.describe Checkins::DecideReview do
       expect(sets.reload.sets).to eq(5)
     end
 
+    it "includes today + 7 and leaves today + 8 alone" do
+      last = create(:meal, nutrition_plan: nutrition, day: 8, type: "snack", servings: 2.0)
+      beyond = create(:meal, nutrition_plan: nutrition, day: 9, servings: 2.0)
+      far = create(:session, training_plan: training, day: 9, duration_minutes: 40)
+
+      decide
+
+      expect([ last.reload.servings, beyond.reload.servings, far.reload.duration_minutes ]).to eq([ 1.8, 2.0, 40 ])
+    end
+
+    it "stacks repeated adjustments and undoes them one at a time" do
+      original = values
+      decide
+      first = values
+      decide(pending_review(link, week: 2))
+
+      expect(meal.reload.servings).to eq(1.62)
+
+      undo = -> { Calendar::UndoOperation.new(organization: link.organization, coach_client: link).call }
+      undo.call
+      expect(values).to eq(first)
+      undo.call
+      expect(values).to eq(original)
+    end
+
     it "writes no operation when there is nothing in the next 7 days" do
       result = described_class.new(review: review, action: "apply", decided_by: nil, today: today + 30).call
 

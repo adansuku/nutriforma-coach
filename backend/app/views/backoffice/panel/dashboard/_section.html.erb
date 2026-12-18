@@ -1,6 +1,6 @@
 <%# A list of the coach's home: rows linking to the client's file, or to
     row[:path]. Optional local: more ({ label:, path: }). %>
-<section id="<%= id %>" class="panel-card panel-reveal" aria-labelledby="<%= id %>-title" style="--reveal-delay: <%= delay %>ms">
+<section id="<%= id %>" class="panel-card panel-reveal min-w-0" aria-labelledby="<%= id %>-title" style="--reveal-delay: <%= delay %>ms">
   <div class="flex items-center justify-between gap-3 mb-3">
     <h2 id="<%= id %>-title" class="text-[16px] font-bold"><%= title %></h2>
     <% if rows.any? %>

@@ -410,4 +410,19 @@ describe('Checkin screen', () => {
 
     expect(screen.getByText('Tu plan sigue igual')).toBeTruthy();
   });
+
+  it('drops the pending message after leaving the coach', async () => {
+    mockCreateCheckin.mockResolvedValue({ checkin: { id: 'ck2', week: 3 }, adjustment: null, review });
+
+    render(<Checkin />);
+    await reachDigestStep();
+    fireEvent.press(screen.getByText('Saltar este paso'));
+    expect(await screen.findByText('Tu entrenador lo revisará')).toBeTruthy();
+
+    // Unlinked: the API now returns the same check-in with no review.
+    mockListCheckins.mockResolvedValue([{ id: 'ck2', week: 3, review: null }]);
+    await act(async () => mockFocus?.());
+
+    expect(screen.queryByText('Tu entrenador lo revisará')).toBeNull();
+  });
 });

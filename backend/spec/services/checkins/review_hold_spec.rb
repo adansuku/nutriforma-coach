@@ -55,6 +55,31 @@ RSpec.describe ProcessCheckin, "with a coach" do
     expect(CheckinReview.count).to eq(0)
   end
 
+  describe "deciding after a newer check-in replaced the pending one" do
+    include ActiveJob::TestHelper
+
+    before { seed_catalog! }
+
+    it "refuses the old review and plans the week after the new check-in from the last plan" do
+      link = coached_link(engine_plans: true)
+      previous = GenerateNutritionPlan.new(link.client, week: 1).call
+      old = submit(link.client, 1).last
+      current = submit(link.client, 2).last
+      current.update!(rule: "R2", delta_kcal: -10)
+      decide = lambda do |review|
+        Checkins::DecideReview.new(review: review, action: "apply", decided_by: link.coach, today: Date.current).call
+      end
+
+      expect { decide.call(old) }.to raise_error(Checkins::DecideReview::Error) { |e| expect(e.code).to eq("not_pending") }
+
+      perform_enqueued_jobs { decide.call(current) }
+
+      plans = link.client.nutrition_plans.order(:week)
+      expect(plans.map(&:week)).to eq([ 1, 3 ])
+      expect(plans.last.target_kcal).to be < previous.target_kcal
+    end
+  end
+
   describe "unlinking" do
     it "discards the pending review and regenerates for the now solo athlete" do
       link = coached_link(engine_plans: true)

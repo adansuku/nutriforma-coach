@@ -48,9 +48,14 @@ module Backoffice
           counts = result.counts.slice(:meals, :sessions, :nutrition_plans).reject { |_name, count| count.zero? }
           summary = counts.map { |name, count| t("#{key}.counts.#{name}", count: count) }.to_sentence
           t("#{key}.calendar_adjusted", summary: summary)
-        when :nothing_to_change then t("#{key}.#{result.adjustment ? 'nothing_to_change' : 'no_change'}")
+        # A rule with no figures (injury, digestion) changes nothing, whatever the plan.
+        when :nothing_to_change then t("#{key}.#{changes_figures?(result.adjustment) ? 'nothing_to_change' : 'no_change'}")
         else t("#{key}.discarded")
         end
+      end
+
+      def changes_figures?(adjustment)
+        adjustment.present? && (adjustment.delta_kcal.to_i != 0 || adjustment.delta_volume.to_f != 0)
       end
 
       # A check-in answer: "4 de 5", or the labels of the digestive questions.

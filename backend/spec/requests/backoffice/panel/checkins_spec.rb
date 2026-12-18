@@ -234,6 +234,36 @@ RSpec.describe "Coach panel check-ins", type: :request do
       expect(response.body).to include("no hay plan que cambiar en los próximos 7 días")
     end
 
+    it "says the plan does not change for a proposal with no figures (injury)" do
+      review.update!(rule: "R11", delta_kcal: 0, delta_volume: 0, notes: "Cuidado con la rodilla")
+      plan = create(:nutrition_plan, user: client, starts_on: Date.current + 1)
+      create(:meal, nutrition_plan: plan, day: 1, servings: 1.0)
+
+      decide("apply")
+
+      follow_redirect!
+      expect(response.body).to include("su plan no cambia")
+      expect(response.body).not_to include("no hay plan que cambiar")
+    end
+
+    it "shows the adjustment in the calendar history and undoes it from the panel" do
+      plan = create(:nutrition_plan, user: client, target_kcal: 2000, starts_on: Date.current + 1)
+      meal = create(:meal, nutrition_plan: plan, day: 1, servings: 2.0)
+      decide("apply")
+
+      get "/admin/panel/clients/#{link.id}/calendar/operations"
+      expect(response.body).to include("Ajuste semanal", "1 elemento ajustado")
+
+      post "/admin/panel/clients/#{link.id}/calendar/undo"
+
+      expect(response).to have_http_status(:see_other)
+      follow_redirect!
+      expect(response.body).to include("Ajuste semanal deshecho")
+      expect([ meal.reload.servings, plan.reload.target_kcal ]).to eq([ 2.0, 2000 ])
+      get path
+      expect(page.at("#review-outcome").text).to include("se deshizo")
+    end
+
     it "says nothing changes on discard" do
       decide("discard")
 

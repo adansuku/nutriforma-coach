@@ -190,9 +190,12 @@ export default function Checkin() {
   const outcome = result ?? (existingCheckin ? { checkin: existingCheckin, adjustment: existingAdjustment } : null);
 
   if (outcome) {
-    // The refetched list is fresher than what was loaded or returned on submit.
-    const fresh = latestCheckin?.id === outcome.checkin.id ? latestCheckin.review : null;
-    const review = fresh ?? result?.review ?? existingCheckin?.review ?? null;
+    // The refetched list is fresher than what was loaded or returned on submit,
+    // also when it no longer has a review (the athlete left the coach).
+    const review =
+      latestCheckin?.id === outcome.checkin.id
+        ? (latestCheckin.review ?? null)
+        : (result?.review ?? existingCheckin?.review ?? null);
 
     return <Result outcome={outcome} review={review} nutritionPlan={nutritionPlan} />;
   }
