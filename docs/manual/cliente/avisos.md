@@ -11,7 +11,6 @@ check-in: no tienes que acordarte de mirar cada pantalla.
 3. Los avisos sin leer llevan un punto. Cada uno dice qué ha pasado y cuándo
    («Hace 2 h», «Ayer»).
 
-![Avisos de una cliente con entrenador](../img/cliente-avisos-mobile.png)
 
 Al volver a **Hoy**, el número de la campana se actualiza solo.
 
@@ -46,4 +45,3 @@ Si ves «No pudimos cargar tus avisos», pulsa **Reintentar**.
 
 ## En el ordenador
 
-![Avisos en el ordenador](../img/cliente-avisos-desktop.png)

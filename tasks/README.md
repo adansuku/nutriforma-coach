@@ -75,7 +75,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-026 | Detalle de receta y de ejercicio en la app | mobile | 🟠 media | 📋 pendiente |
 | NUTRI-027 | Ampliar el catálogo para que los planes tengan variedad | backend | 🟠 media-alta | 📋 pendiente |
 | NUTRI-028 | Objetivo con fecha en la app | mobile | 🟠 media | 📋 pendiente |
-| NUTRI-029 | Avisos dentro de la app | backend+mobile | 🟡 baja-media | 📋 pendiente |
+| NUTRI-029 | Avisos dentro de la app | backend+mobile | 🟡 baja-media | ✅ hecho (PR #65) · [done/](done/NUTRI-029-avisos-en-app.md) |
 | NUTRI-030 | Usuario y datos de demo listos para enseñar | backend | 🔴 alta | 📋 pendiente |
 | NUTRI-067 | Selector cerrado de dieta y alergias en la app | mobile | 🔴 alta | ✅ hecho (PR #39) · [done/](done/NUTRI-067-selector-dieta-alergias-mobile.md) |
 | **3 · Más adelante (aparcados)** | | | | |
@@ -189,7 +189,7 @@ completa en el bloque 2.
 6. ~~**NUTRI-022** — dieta y alergias.~~ ‖ ~~**NUTRI-023** — día real del plan + horario de comidas.~~
 7. ~~**NUTRI-024** — marcar como hecho.~~ → **NUTRI-025** — racha y cumplimiento (desbloqueado).
 8. **NUTRI-026** — detalle de receta/ejercicio. ‖ **NUTRI-027** — ampliar catálogo.
-9. **NUTRI-028** — objetivo con fecha en la app (NUTRI-013 ya hecho). ‖ **NUTRI-029** — avisos.
+9. **NUTRI-028** — objetivo con fecha en la app (NUTRI-013 ya hecho). ‖ ~~**NUTRI-029** — avisos.~~
 10. **NUTRI-030** — datos de demo (la demo se enseña en local).
 
 ### 3 · Más adelante (aparcados)
