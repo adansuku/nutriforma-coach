@@ -192,9 +192,13 @@ Crea el perfil tras el formulario inicial. Uno por usuario.
 ```
 Body:    { "age", "sex", "weight", "height", "body_fat_pct", "goal",
            "sport", "level", "days_per_week", "session_minutes", "equipment",
-           "diet_prefs", "allergies" }
+           "diet_prefs", "allergies", "food_aversions" }
 201:     { "id", ...profile }
 ```
+`food_aversions` (NUTRI-041, opcional): texto libre con los alimentos que no
+le gustan al deportista, máx. 1000 caracteres (más → `422`). Se recorta y un
+valor en blanco se guarda como `null`. Se devuelve en el perfil y lo ve el
+entrenador en la ficha del cliente; de momento no filtra el generador.
 `diet_prefs` y `allergies` son **arrays de valores cerrados** (NUTRI-022):
 dieta ∈ `vegetarian`, `vegan`, `gluten_free`, `lactose_free`; alergias ∈
 `huevo`, `lactosa`, `frutos_secos`, `marisco`, `gluten`. Un valor fuera de

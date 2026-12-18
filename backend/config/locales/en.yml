@@ -504,6 +504,7 @@ en:
             title: "Diet and allergies"
             diet_label: "Diet"
             allergy_label: "Allergies"
+            aversions_label: "Foods they dislike"
             none: "None"
           weight:
             title: "Weight trend"

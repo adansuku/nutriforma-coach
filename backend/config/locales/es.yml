@@ -93,6 +93,7 @@ es:
       profile:
         diet_prefs: "Dieta"
         allergies: "Alergias"
+        food_aversions: "Las aversiones"
         sport: "Deporte"
         meal_times: "El horario de comidas"
       exercise:
@@ -634,6 +635,7 @@ es:
             title: "Dieta y alergias"
             diet_label: "Dieta"
             allergy_label: "Alergias"
+            aversions_label: "Alimentos que no le gustan"
             none: "Ninguna"
           weight:
             title: "Evolución del peso"

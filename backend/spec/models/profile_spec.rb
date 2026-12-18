@@ -7,6 +7,26 @@ RSpec.describe Profile, type: :model do
     expect(build(:profile)).to be_valid
   end
 
+  describe "food_aversions (NUTRI-041)" do
+    it "strips whitespace and keeps inner line breaks" do
+      profile = create(:profile, food_aversions: "  no me gusta el hígado\ni el brócoli \n")
+
+      expect(profile.reload.food_aversions).to eq("no me gusta el hígado\ni el brócoli")
+    end
+
+    it "normalizes blank to nil" do
+      expect(create(:profile, food_aversions: "  \n ").reload.food_aversions).to be_nil
+    end
+
+    it "accepts 1000 characters and rejects 1001" do
+      expect(build(:profile, food_aversions: "a" * 1000)).to be_valid
+
+      profile = build(:profile, food_aversions: "a" * 1001)
+      expect(profile).not_to be_valid
+      expect(profile.errors.details[:food_aversions]).to include(a_hash_including(error: :too_long))
+    end
+  end
+
   it "accepts several diet_prefs at once (e.g. vegan and gluten_free)" do
     expect(build(:profile, diet_prefs: %w[vegan gluten_free])).to be_valid
   end

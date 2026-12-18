@@ -4,7 +4,7 @@
 class ProfileSerializer
   FIELDS = %i[
     id user_id age sex weight height body_fat_pct goal sport level
-    days_per_week session_minutes equipment diet_prefs allergies
+    days_per_week session_minutes equipment diet_prefs allergies food_aversions
   ].freeze
 
   # meal_times: the full schedule (defaults + the profile's overrides).

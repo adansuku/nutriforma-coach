@@ -136,6 +136,35 @@ RSpec.describe "V1::Profiles", type: :request do
       end.to have_enqueued_job(RegenerateWeeklyPlansJob).with(user.id, reason: "profile_changed")
     end
 
+    context "with food_aversions (NUTRI-041)" do
+      before { create(:profile, user: user) }
+
+      it "stores and returns the free text" do
+        put "/v1/profiles", params: { profile: { food_aversions: "  Sin hígado\nni coliflor " } },
+                            headers: headers, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body["food_aversions"]).to eq("Sin hígado\nni coliflor")
+        get "/v1/profiles/me", headers: headers
+        expect(response.parsed_body["food_aversions"]).to eq("Sin hígado\nni coliflor")
+      end
+
+      it "clears it when sent blank" do
+        user.profile.update!(food_aversions: "pescado")
+        put "/v1/profiles", params: { profile: { food_aversions: "" } }, headers: headers, as: :json
+
+        expect(response.parsed_body["food_aversions"]).to be_nil
+      end
+
+      it "rejects more than 1000 characters with a localized 422" do
+        put "/v1/profiles", params: { profile: { food_aversions: "a" * 1001 } }, headers: headers, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["error"]).to start_with("Las aversiones")
+        expect(user.profile.reload.food_aversions).to be_nil
+      end
+    end
+
     context "with diet_prefs and allergies (NUTRI-022)" do
       before { create(:profile, user: user) }
 

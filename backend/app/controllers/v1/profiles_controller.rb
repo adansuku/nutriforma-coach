@@ -35,7 +35,7 @@ module V1
     def profile_params
       params.require(:profile).permit(
         :age, :sex, :weight, :height, :body_fat_pct, :goal, :sport, :level,
-        :days_per_week, :session_minutes, :equipment, diet_prefs: [], allergies: [],
+        :days_per_week, :session_minutes, :equipment, :food_aversions, diet_prefs: [], allergies: [],
         meal_times: {}
       )
     end
