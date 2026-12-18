@@ -91,6 +91,8 @@ Rails.application.routes.draw do
     # «Calendario» in the nav: pick a client to open their calendar
     get "calendar", to: "calendars#index", as: :calendar
     get "settings", to: "settings#show", as: :settings
+    # Check-in inbox and the coach's decision on each one (NUTRI-061)
+    resources :checkins, only: %i[index show update]
     resources :memberships, only: %i[update destroy]
     resources :invitations, only: %i[create destroy]
     # Switch the active organization (users with several memberships)

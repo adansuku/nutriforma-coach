@@ -1,0 +1,10 @@
+<%# Status of a check-in review (NUTRI-061). Local: review. %>
+<% styles = {
+  "proposed"   => "background: var(--color-draft-bg); color: var(--color-draft-text)",
+  "applied"    => "background: var(--color-green-soft); color: var(--color-green-text)",
+  "modified"   => "background: var(--color-green-soft); color: var(--color-green-text)",
+  "discarded"  => "background: var(--color-surface); color: var(--color-ink-muted)",
+  "superseded" => "background: var(--color-surface); color: var(--color-ink-muted)"
+} %>
+<span class="text-[11.5px] font-bold px-3 py-[5px] rounded-full whitespace-nowrap"
+      style="<%= styles[review.status] %>"><%= t("backoffice.panel.checkins.status.#{review.status}") %></span>

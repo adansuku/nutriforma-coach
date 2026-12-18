@@ -4,7 +4,8 @@ module Backoffice
   # Navigation of the shared backoffice shell (NUTRI-073). The items depend
   # on who is signed in (`backoffice_area`): staff see the catalog and users,
   # organization members see the coach panel. Each item is a Hash with
-  # :key, :path, :label, :active, :coming_soon and :badge.
+  # :key, :path, :label, :active, :coming_soon, :badge and :badge_label
+  # (accessible name when the badge matters).
   module NavHelper
     # Stroke icons (24x24 viewBox), drawn inline so they inherit currentColor.
     ICONS = {
@@ -14,6 +15,7 @@ module Backoffice
       exercises: '<path d="M3 12h3M18 12h3M6 8v8M18 8v8M9 12h6"/>',
       users: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
       organizations: '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5M9 10h.01M15 10h.01"/>',
+      checkins: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 2 0 0 1 6 0M9 13l2 2 4-4"/>',
       ai_review: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
       clients: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
       calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -73,6 +75,7 @@ module Backoffice
       [
         nav_item(:home, backoffice_panel_root_path, t("backoffice.panel.nav.home"), controller_name == "dashboard"),
         nav_item(:clients, backoffice_panel_clients_path, t("backoffice.panel.nav.clients"), controller_name == "clients"),
+        checkins_nav_item,
         nav_item(:calendar, backoffice_panel_calendar_path, t("backoffice.panel.nav.calendar"),
                  CALENDAR_CONTROLLER.match?(controller_name)),
         nav_item(:library, backoffice_panel_library_exercises_path, t("backoffice.panel.nav.library"),
@@ -85,13 +88,28 @@ module Backoffice
       ]
     end
 
+    def checkins_nav_item
+      pending = pending_checkin_reviews_count
+      nav_item(:checkins, backoffice_panel_checkins_path, t("backoffice.panel.nav.checkins"),
+               controller_name == "checkins", badge: pending,
+                                              badge_label: (t("backoffice.panel.nav.checkins_pending", count: pending) if pending.positive?))
+    end
+
+    # Pending reviews of the clients in reach (NUTRI-061). Memoized: the shell
+    # renders the nav twice (rail and mobile menu).
+    def pending_checkin_reviews_count
+      @pending_checkin_reviews_count ||=
+        CheckinInboxQuery.new(coach_links: policy_scope(current_organization.coach_clients)).pending_count
+    end
+
     def coming_soon_item(section)
       nav_item(section.to_sym, backoffice_panel_coming_soon_path(section), t("backoffice.panel.nav.#{section}"),
                controller_name == "coming_soon" && params[:section] == section, coming_soon: true)
     end
 
-    def nav_item(key, path, label, active, badge: 0, coming_soon: false)
-      { key: key, path: path, label: label, active: active, badge: badge.to_i, coming_soon: coming_soon }
+    def nav_item(key, path, label, active, badge: 0, coming_soon: false, badge_label: nil)
+      { key: key, path: path, label: label, active: active, badge: badge.to_i, coming_soon: coming_soon,
+        badge_label: badge_label }
     end
   end
 end

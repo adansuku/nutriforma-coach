@@ -1,0 +1,29 @@
+<%# One review of the inbox. Locals: review. %>
+<% scope = "backoffice.panel.checkins" %>
+<% name = panel_client_name(review.coach_client) %>
+<% checkin = review.checkin %>
+<% sep = t("backoffice.panel.common.separator") %>
+<li id="<%= dom_id(review) %>">
+  <%= link_to backoffice_panel_checkin_path(review), class: "panel-row flex flex-wrap sm:flex-nowrap items-center gap-3 px-2 py-3 rounded-xl" do %>
+    <%= render "backoffice/panel/shared/avatar", name: name, size: 40 %>
+    <span class="flex-1 min-w-0">
+      <span class="block font-semibold text-[15px] truncate"><%= name %></span>
+      <span class="block text-[13px] break-words" style="color: var(--color-ink-muted)">
+        <%= [(t("backoffice.panel.dashboard.checkins.week", week: checkin.week) if checkin.week),
+             panel_date(checkin.date || checkin.created_at),
+             (t("backoffice.panel.dashboard.checkins.adherence", value: checkin.adherence) if checkin.adherence)].compact.join(sep) %>
+      </span>
+      <span class="block text-[13px] font-semibold break-words">
+        <% if review.proposed? %>
+          <%= panel_proposal_summary(review) %>
+        <% else %>
+          <%= t("#{scope}.decided.by_on", name: panel_decider(review), date: panel_date(review.decided_at)) %>
+        <% end %>
+      </span>
+    </span>
+    <span class="flex items-center gap-2 ml-[52px] sm:ml-0">
+      <%= render "backoffice/panel/checkins/status_badge", review: review %>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="panel-row-chevron w-4 h-4 shrink-0 hidden sm:block" aria-hidden="true" style="color: var(--color-ink-muted)"><path d="M9 6l6 6-6 6"/></svg>
+    </span>
+  <% end %>
+</li>

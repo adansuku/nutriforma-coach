@@ -17,6 +17,18 @@ module Backoffice
         end
       end
 
+      # Pending reviews (NUTRI-061): each row opens its review.
+      def panel_review_rows(reviews)
+        reviews.map do |review|
+          checkin = review.checkin
+          dashboard_row(review.coach_client, [
+            (t("backoffice.panel.dashboard.checkins.week", week: checkin.week) if checkin.week),
+            panel_date(checkin.date),
+            t("backoffice.panel.checkins.status.proposed")
+          ]).merge(path: backoffice_panel_checkin_path(review))
+        end
+      end
+
       # Sessions carry `client_id` (the plan owner) and `on_date`.
       def panel_skipped_session_rows(sessions, active_links)
         sessions.map do |session|

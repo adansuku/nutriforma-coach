@@ -118,6 +118,8 @@
     <section class="panel-card panel-reveal" style="--reveal-delay: 130ms" aria-labelledby="ficha-checkins">
       <h2 id="ficha-checkins" class="text-[16px] font-bold mb-2"><%= t("#{scope}.checkins.title") %></h2>
       <% if checkins.any? %>
+        <%# Only the reviews of this link: an older one belongs to another coach. %>
+        <% reviews = CheckinReview.where(coach_client_id: @link.id, checkin_id: checkins.map(&:id)).index_by(&:checkin_id) %>
         <ul class="flex flex-col">
           <% checkins.each do |checkin| %>
             <li class="py-2.5 border-t first:border-t-0" style="border-color: var(--color-border)">
@@ -131,6 +133,14 @@
                       (t("backoffice.panel.dashboard.checkins.energy", value: checkin.energy) if checkin.energy)
                     ].compact.join(sep).presence || t("backoffice.shared.none") %>
               </p>
+              <% if (review = reviews[checkin.id]) %>
+                <p class="flex flex-wrap items-center gap-2 mt-1.5">
+                  <%= render "backoffice/panel/checkins/status_badge", review: review %>
+                  <%= link_to t(review.proposed? && policy(review).decide? ? "backoffice.panel.checkins.review_link" : "backoffice.panel.checkins.view_link"),
+                        backoffice_panel_checkin_path(review), class: "panel-link text-[13.5px] font-bold",
+                        "aria-label": t("backoffice.panel.checkins.view_week", week: checkin.week) %>
+                </p>
+              <% end %>
             </li>
           <% end %>
         </ul>

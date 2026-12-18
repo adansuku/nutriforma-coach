@@ -1,0 +1,14 @@
+<%# What the client answered in this check-in. %>
+<% scope = "backoffice.panel.checkins.values" %>
+<section class="panel-card panel-reveal" aria-labelledby="checkin-values" style="--reveal-delay: 40ms">
+  <h2 id="checkin-values" class="text-[16px] font-bold mb-2"><%= t("#{scope}.title") %></h2>
+  <dl class="grid sm:grid-cols-2 sm:gap-x-8">
+    <% %i[weight adherence workouts_done energy hunger sleep rpe performance digest_bloating digest_transit].each do |field| %>
+      <%= render "backoffice/panel/clients/fact", label: t("#{scope}.labels.#{field}"), value: panel_checkin_value(@checkin, field) %>
+    <% end %>
+  </dl>
+  <div class="pt-3 border-t" style="border-color: var(--color-border)">
+    <p class="text-[13.5px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.labels.discomfort") %></p>
+    <p class="text-[14.5px] font-semibold whitespace-pre-line break-words"><%= @checkin.discomfort.presence || t("#{scope}.no_discomfort") %></p>
+  </div>
+</section>
