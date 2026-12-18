@@ -365,6 +365,41 @@ RSpec.describe "Coach panel AI generation", type: :request do
       expect(page.css("a[href^='#{base}?kind=']")).to be_empty
     end
 
+    # Test-engineer audit (NUTRI-055): the drafts follow the library rules.
+    it "never publishes an assistant's AI drafts for the assistant, while the owner can" do
+      generation = create(:ai_generation, :exercise, organization: organization, user: assistant, count: 1)
+      Ai::RunGeneration.call(generation, client: Ai::FakeClient.new)
+      exercise = Exercise.find(generation.reload.item_ids.sole)
+      expect(exercise).to have_attributes(status: "draft", created_by_id: assistant.id)
+
+      sign_in_coach(assistant)
+      patch "/admin/panel/library/exercises/#{exercise.id}", params: { exercise: { status: "published" } }
+      expect(response).to have_http_status(:forbidden)
+      expect(exercise.reload.status).to eq("draft")
+
+      sign_in_coach(owner)
+      patch "/admin/panel/library/exercises/#{exercise.id}", params: { exercise: { name: exercise.name, status: "published" } }
+      expect(exercise.reload.status).to eq("published")
+    end
+
+    it "keeps an organization's AI drafts out of another organization's library (404)" do
+      generation = create(:ai_generation, organization: organization, user: coach, count: 1)
+      create(:food, name: "Arroz", allergens: [])
+      Ai::RunGeneration.call(generation, client: Ai::FakeClient.new)
+      recipe = Recipe.find(generation.reload.item_ids.sole)
+      outsider = create(:membership, :owner, organization: other_organization).user
+      sign_in_coach(outsider)
+
+      get "/admin/panel/library/recipes"
+      expect(response.body).not_to include(recipe.name)
+
+      get "/admin/panel/library/recipes/#{recipe.id}/edit"
+      expect(response).to have_http_status(:not_found)
+
+      get "#{base}/#{generation.id}"
+      expect(response).to have_http_status(:not_found)
+    end
+
     it "marks AI drafts with the IA badge in the lists and their edit page" do
       ai_recipe = create(:recipe, :draft, organization: organization, name: "Crema IA", ai_origin: { "model" => "fake" })
       create(:recipe, :draft, organization: organization, name: "Crema manual")

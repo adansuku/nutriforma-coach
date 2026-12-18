@@ -36,6 +36,19 @@ RSpec.describe Ai::Validators do
     it "rejects something that is not an object" do
       expect(validator.call("nope").reasons).to eq(%w[invalid_item])
     end
+
+    # Test-engineer audit (NUTRI-055).
+    it "rejects metrics that are not a list and red lines in the muscle group" do
+      expect(validator.call(item.merge("metrics" => "sets")).reasons).to eq(%w[invalid_metrics])
+      expect(validator.call(item.merge("muscle_group" => "Diagnóstico lumbar")).reasons).to eq(%w[red_line])
+    end
+
+    it "keeps the model's equipment only when the brief sets none and it is a known one" do
+      free = described_class.new(sport: "strength", allowed_metrics: %w[sets reps])
+
+      expect(free.call(item).attributes[:equipment]).to eq("gym")
+      expect(free.call(item.merge("equipment" => "spaceship")).attributes[:equipment]).to be_nil
+    end
   end
 
   describe Ai::Validators::Recipe do
@@ -81,6 +94,23 @@ RSpec.describe Ai::Validators do
 
       expect(strict.call(item.merge("ingredients" => [ { "food_id" => "f1", "quantity_g" => 50 } ])).reasons)
         .to eq(%w[allergen])
+    end
+
+    # Test-engineer audit (NUTRI-055): the model's types are never coerced.
+    it "rejects quantities and servings given as strings, and ingredient rows that are not objects" do
+      as_text = [ { "food_id" => "f1", "quantity_g" => "150" } ]
+      expect(validator.call(item.merge("ingredients" => as_text)).reasons).to eq(%w[invalid_quantity])
+      expect(validator.call(item.merge("base_servings" => "2")).reasons).to eq(%w[invalid_servings])
+      mixed = [ { "food_id" => "f1", "quantity_g" => 10 }, "f2" ]
+      expect(validator.call(item.merge("ingredients" => mixed)).reasons).to eq(%w[invalid_ingredient_count])
+      expect(validator.call(item.merge("ingredients" => "f1")).reasons).to eq(%w[invalid_ingredient_count])
+    end
+
+    it "lists every reason of an item at once, red lines in the name included" do
+      bad = item.merge("name" => "Batido que cura el SIBO", "base_servings" => 0,
+                       "ingredients" => [ { "food_id" => "zzz", "quantity_g" => 5000 } ])
+
+      expect(validator.call(bad).reasons).to contain_exactly("invalid_servings", "red_line", "unknown_food", "invalid_quantity")
     end
   end
 end

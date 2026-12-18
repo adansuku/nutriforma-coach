@@ -48,6 +48,18 @@ RSpec.describe Ai::StartGeneration do
     expect(generation).to have_attributes(user: nil, admin: admin, organization: organization)
   end
 
+  # Test-engineer audit (NUTRI-055): support mode spends the organization's quota.
+  it "applies the organization's quota to staff in support mode" do
+    organization.update!(ai_monthly_token_limit: 100)
+    create(:ai_usage, organization: organization, input_tokens: 60, output_tokens: 40)
+    actor = SupportActor.new(admin: create(:admin), organization: organization)
+
+    result = described_class.call(organization: organization, user: actor, brief_params: params)
+
+    expect(result.error).to eq(:quota_exceeded)
+    expect(AiGeneration.count).to eq(0)
+  end
+
   it "lets staff generate global content without a quota" do
     admin = create(:admin)
 

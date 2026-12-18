@@ -59,4 +59,40 @@ RSpec.describe Ai::AnthropicClient do
 
     expect { client.generate(request) }.to raise_error(Ai::ClientError) { |e| expect(e.code).to eq("client_error") }
   end
+
+  # Test-engineer audit (NUTRI-055).
+  it "keeps the tokens of a truncated answer, so its usage is billed" do
+    allow(messages).to receive(:create)
+      .and_return(message(content: [ block(:text, '{"items":[') ], stop_reason: :max_tokens, input: 800, output: 16_000))
+
+    expect { client.generate(request) }.to raise_error(Ai::InvalidOutputError) { |error|
+      expect([ error.input_tokens, error.output_tokens, error.model, error.billed? ])
+        .to eq([ 800, 16_000, "claude-haiku-5-5", true ])
+    }
+  end
+
+  it "raises InvalidOutputError when the answer has no text block" do
+    allow(messages).to receive(:create).and_return(message(content: [ block(:thinking) ]))
+
+    expect { client.generate(request) }.to raise_error(Ai::InvalidOutputError) { |e| expect(e.input_tokens).to eq(900) }
+  end
+
+  [ Anthropic::Errors::RateLimitError, Anthropic::Errors::OverloadedError,
+    Anthropic::Errors::AuthenticationError ].each do |error_class|
+    it "wraps #{error_class.name.demodulize} (HTTP status error) in an unbilled ClientError" do
+      error = error_class.new(url: URI("https://api.anthropic.com"), status: 429, headers: {}, body: nil,
+                              request: nil, response: nil, message: "nope")
+      allow(messages).to receive(:create).and_raise(error)
+
+      expect { client.generate(request) }.to raise_error(Ai::ClientError) { |e| expect(e).not_to be_billed }
+    end
+  end
+
+  it "falls back to the requested model when the answer names none" do
+    answer = message(content: [ block(:text, '{"items":[]}') ])
+    answer.model = nil
+    allow(messages).to receive(:create).and_return(answer)
+
+    expect(client.generate(request).model).to eq("claude-haiku-5-5")
+  end
 end

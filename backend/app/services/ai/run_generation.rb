@@ -22,17 +22,29 @@ module Ai
     end
 
     def call
-      return @generation unless @generation.status == "queued"
+      return @generation unless claim
 
-      @generation.update!(status: "running", started_at: Time.current)
-      Quota.new(@generation.organization).exceeded? ? finish("failed", "quota_exceeded") : generate
+      generate
       notify
       @generation
     end
 
     private
 
+    # queued → running in one conditional UPDATE, so a duplicate job delivery
+    # (or a stale in-memory copy) never runs the generation twice.
+    def claim
+      now = Time.current
+      claimed = AiGeneration.where(id: @generation.id, status: "queued")
+                            .update_all(status: "running", started_at: now, updated_at: now)
+      @generation.reload if claimed == 1
+      claimed == 1
+    end
+
+    # The quota check sits inside the rescue too: nothing leaves it running.
     def generate
+      return finish("failed", "quota_exceeded") if Quota.new(@generation.organization).exceeded?
+
       task = Task.new(@generation)
       response = @client.generate(task.request)
       record_usage(response.model, response.input_tokens, response.output_tokens)

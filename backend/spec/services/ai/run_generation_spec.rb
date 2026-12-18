@@ -201,4 +201,103 @@ RSpec.describe Ai::RunGeneration do
     expect(exercises.flat_map(&:metrics) - Sport.metrics_for("boxing")).to be_empty
     expect(exercises).to all(be_ai_generated)
   end
+
+  # Test-engineer audit (NUTRI-055): boundaries not pinned above.
+  describe "nothing outside the candidate foods is ever saved" do
+    let(:other_organization) { create(:organization) }
+
+    it "rejects another organization's private food, a draft food and a gluten food in a gluten-free brief" do
+      foreign = create(:food, :private_item, organization: other_organization, name: "Ajeno", allergens: [])
+      draft = create(:food, name: "Borrador", status: "draft", allergens: [])
+      gluten = create(:food, name: "Pan", allergens: %w[gluten])
+      gen = generation(brief: { "diet" => %w[gluten_free], "excluded_allergens" => [] })
+      items = [ recipe("Ajena", food_id: foreign.id), recipe("Borrador", food_id: draft.id),
+                recipe("Con pan", food_id: gluten.id) ]
+
+      expect { described_class.call(gen, client: client_answering("items" => items)) }.not_to change(Recipe, :count)
+
+      expect(gen.reload).to have_attributes(status: "failed", error_code: "invalid_output", item_ids: [])
+      expect(gen.rejected.pluck("reasons")).to all(eq(%w[unknown_food]))
+      expect(RecipeFood.where(food_id: [ foreign.id, draft.id, gluten.id ])).to be_empty
+    end
+
+    it "keeps staff (global) generations to the global published catalog" do
+      private_food = create(:food, :private_item, organization: organization, name: "Privado", allergens: [])
+      gen = create(:ai_generation, :global, count: 2)
+      items = [ recipe("Global"), recipe("Privada", food_id: private_food.id) ]
+
+      described_class.call(gen, client: client_answering("items" => items))
+
+      expect(gen.reload.status).to eq("partial")
+      expect(gen.rejected).to eq([ { "index" => 1, "name" => "Privada", "reasons" => %w[unknown_food] } ])
+      expect(Recipe.find(gen.item_ids.sole).foods).to eq([ foods.first ])
+    end
+
+    it "rejects exercises of another sport or with metrics the sport does not track" do
+      gen = generation(kind: "exercise", count: 3, brief: { "sport" => "strength" })
+      base = { "type" => "strength", "level" => "beginner", "sport" => "strength", "metrics" => %w[sets reps] }
+      items = [ base.merge("name" => "Válido"), base.merge("name" => "Boxeo", "sport" => "boxing"),
+                base.merge("name" => "Rondas", "metrics" => %w[rounds]) ]
+
+      described_class.call(gen, client: client_answering("items" => items))
+
+      expect(gen.reload).to have_attributes(status: "partial")
+      expect(Exercise.find(gen.item_ids.sole).name).to eq("Válido")
+      expect(gen.rejected).to eq([ { "index" => 1, "name" => "Boxeo", "reasons" => %w[sport_mismatch] },
+                                   { "index" => 2, "name" => "Rondas", "reasons" => %w[invalid_metrics] } ])
+    end
+  end
+
+  it "fails with invalid_output on a malformed (but billed) answer, recording its usage" do
+    gen = generation
+    truncated = Ai::InvalidOutputError.new("truncated", input_tokens: 700, output_tokens: 16_000, model: "claude-haiku-5-5")
+    described_class.call(gen, client: client_answering(error: truncated))
+
+    expect(gen.reload).to have_attributes(status: "failed", error_code: "invalid_output")
+    expect(AiUsage.sole).to have_attributes(organization_id: organization.id, input_tokens: 700, output_tokens: 16_000)
+  end
+
+  it "never limits a staff (global) generation, however much was spent" do
+    create(:ai_usage, organization: nil, input_tokens: 50_000_000, output_tokens: 0)
+    gen = create(:ai_generation, :global, count: 1)
+
+    described_class.call(gen, client: client_answering("items" => [ recipe("Global") ]))
+
+    expect(gen.reload.status).to eq("succeeded")
+  end
+
+  it "never stays running when the quota check itself raises" do
+    gen = generation
+    allow(Rails.error).to receive(:report)
+    allow(Ai::Quota).to receive(:new).and_raise(ActiveRecord::ConnectionNotEstablished, "db gone")
+
+    described_class.call(gen, client: client_answering("items" => [ recipe("A") ]))
+
+    expect(gen.reload).to have_attributes(status: "failed", error_code: "client_error")
+    expect(gen.finished_at).to be_present
+  end
+
+  it "does not run again a generation another worker already claimed (stale queued copy)" do
+    gen = generation
+    AiGeneration.where(id: gen.id).update_all(status: "running", started_at: Time.current)
+    client = client_answering("items" => [ recipe("A") ])
+    allow(client).to receive(:generate).and_call_original
+
+    described_class.call(gen, client: client)
+
+    expect(client).not_to have_received(:generate)
+    expect(gen.reload.status).to eq("running")
+    expect(AiUsage.count).to eq(0)
+  end
+
+  it "leaves a running generation untouched (duplicate job delivery)" do
+    gen = generation(status: "running")
+    client = client_answering("items" => [ recipe("A") ])
+    allow(client).to receive(:generate).and_call_original
+
+    described_class.call(gen, client: client)
+
+    expect(client).not_to have_received(:generate)
+    expect(gen.reload).to have_attributes(status: "running", item_ids: [])
+  end
 end
