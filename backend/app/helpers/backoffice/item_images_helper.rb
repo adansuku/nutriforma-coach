@@ -104,7 +104,7 @@ module Backoffice
     # Drafts waiting for review: the badge of «Borradores de imagen».
     def pending_image_drafts_count
       @pending_image_drafts_count ||= begin
-        scope = ImageGeneration.pending_review.where(status: "succeeded")
+        scope = ImageGeneration.reviewable
         item_image_organization ? scope.for_organization(item_image_organization).count : scope.global.count
       end
     end

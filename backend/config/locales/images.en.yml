@@ -32,6 +32,8 @@ en:
               https_url: "must be a valid https URL"
             active:
               one_active: "is already set on another style of this kind"
+            base:
+              in_use: "can't be deleted: there are recipe or exercise images made with it"
             reference_images:
               too_many: "allow at most %{count} images"
               content_type: "must be PNG, JPEG or WebP"

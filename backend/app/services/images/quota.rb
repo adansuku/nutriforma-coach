@@ -19,6 +19,13 @@ module Images
       Provider.choice(style.provider, env: env).cost_usd(style.model)
     end
 
+    # The quota with the organization's row locked until the surrounding
+    # transaction ends, so two generations started at once cannot both take
+    # the last of the budget.
+    def self.lock(organization)
+      new(organization && Organization.lock.find(organization.id))
+    end
+
     def unlimited?
       @organization.nil?
     end

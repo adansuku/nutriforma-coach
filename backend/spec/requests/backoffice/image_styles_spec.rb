@@ -109,6 +109,17 @@ RSpec.describe "Staff image styles", type: :request do
       expect(response).to redirect_to(base)
     end
 
+    it "keeps a global style that drew item images, with the reason" do
+      style = create(:image_style, :global, name: "En uso")
+      create(:image_generation, :pending_draft, image_style: style, organization: nil)
+
+      expect { delete "#{base}/#{style.id}" }.not_to change(ImageStyle, :count)
+
+      expect(response).to redirect_to("#{base}/#{style.id}/edit")
+      follow_redirect!
+      expect(page.at_css("[role=alert]").text).to include(I18n.t("backoffice.image_styles.flash.in_use", name: "En uso"))
+    end
+
     it "shows the error when a preview is already running" do
       style = create(:image_style, :global)
       create(:image_generation, image_style: style, organization: nil, status: "queued")

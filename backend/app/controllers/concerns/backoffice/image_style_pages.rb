@@ -35,7 +35,7 @@ module Backoffice
     def load_edit_page(style)
       @stored_style = style.errors.any? || style.changed? ? ImageStyle.find(style.id) : style
       @reference_images = @stored_style.reference_images_attachments.includes(:blob).order(:created_at).to_a
-      @previews = @stored_style.image_generations.recent.includes(:sample).with_attached_image.limit(PREVIEWS_SIZE).to_a
+      @previews = @stored_style.image_generations.previews.recent.includes(:sample).with_attached_image.limit(PREVIEWS_SIZE).to_a
       @samples = sample_scope(@stored_style).order(:name, :id).limit(SAMPLES_SIZE).pluck(:name, :id)
       @choice = Images::Provider.choice(@stored_style.provider)
     end
@@ -66,10 +66,19 @@ module Backoffice
     def last_previews(styles)
       return {} if styles.empty?
 
-      ImageGeneration.where(image_style_id: styles.map(&:id), status: "succeeded")
+      ImageGeneration.previews.where(image_style_id: styles.map(&:id), status: "succeeded")
                      .select("DISTINCT ON (image_generations.image_style_id) image_generations.*")
                      .order(:image_style_id, created_at: :desc, id: :desc)
                      .with_attached_image.index_by(&:image_style_id)
+    end
+
+    # Deletes a style; one that drew item images is kept, and the page says so.
+    def destroy_style(style, index_path:, edit_path:)
+      if style.destroy
+        redirect_to index_path, status: :see_other, notice: t("backoffice.image_styles.flash.destroyed", name: style.name)
+      else
+        redirect_to edit_path, status: :see_other, alert: t("backoffice.image_styles.flash.in_use", name: style.name)
+      end
     end
 
     # «Se usa ahora»: the style each item kind would use (ImageStyle.effective_for).

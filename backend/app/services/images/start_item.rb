@@ -72,7 +72,7 @@ module Images
       generation = @item.with_lock do
         if ImageGeneration.for_items.for_item(@item).unfinished.exists?
           error = :generation_in_progress
-        elsif !Quota.new(@item.organization).can_afford?(1, unit_cost: unit_cost)
+        elsif !Quota.lock(@item.organization).can_afford?(1, unit_cost: unit_cost)
           error = :quota_exceeded
         else
           ImageGeneration.create!(**attributes(style, choice, unit_cost))

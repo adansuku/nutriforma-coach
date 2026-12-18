@@ -340,6 +340,33 @@ RSpec.describe "Coach panel image styles", type: :request do
     end
   end
 
+  describe "with item images of the style (NUTRI-058)" do
+    let(:style) { create(:image_style, organization: organization, name: "En uso") }
+    let!(:item_image) { create(:image_generation, :pending_draft, image_style: style, estimated_cost_usd: "0.04") }
+
+    before { sign_in_coach(owner) }
+
+    it "keeps them out of the previews, the thumbnails and the previews' cost" do
+      get base
+      expect(page.at_css("#image-styles-monthly-cost").text).not_to include("0,04")
+      expect(page.css("#image-styles img")).to be_empty
+
+      get "#{base}/#{style.id}/edit"
+      expect(page.at_css("##{ActionView::RecordIdentifier.dom_id(item_image)}")).to be_nil
+
+      get "#{base}/#{style.id}/previews/#{item_image.id}"
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "refuses to delete it and says to deactivate it instead" do
+      expect { delete "#{base}/#{style.id}" }.not_to change(ImageStyle, :count)
+
+      expect(response).to redirect_to("#{base}/#{style.id}/edit")
+      follow_redirect!
+      expect(page.at_css("[role=alert]").text).to include(t("backoffice.image_styles.flash.in_use", name: "En uso"))
+    end
+  end
+
   describe "previews" do
     let(:style) { create(:image_style, organization: organization) }
     let!(:recipe) { create(:recipe, :private_item, organization: organization, name: "Tostada") }

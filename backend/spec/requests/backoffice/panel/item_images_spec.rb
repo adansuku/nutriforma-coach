@@ -129,6 +129,18 @@ RSpec.describe "Coach panel item images", type: :request do
     end
   end
 
+  it "leaves the drafts of a deleted item out of the drafts screen and its badge" do
+    gone = draft_for(recipe)
+    kept = draft_for(exercise)
+    recipe.destroy!
+    sign_in_coach(owner)
+
+    get "#{base}/images"
+
+    expect(frame_for(gone)).to be_nil
+    expect(frame_for(kept)).to be_present
+  end
+
   describe "POST /admin/panel/library/:kind/:item_id/images" do
     it "queues a draft for the owner, leaves the item untouched and lands on the item's panel" do
       sign_in_coach(owner)

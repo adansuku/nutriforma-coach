@@ -23,6 +23,10 @@ class ImageStyle < ApplicationRecord
 
   belongs_to :organization, optional: true
   belongs_to :created_by, class_name: "User", optional: true
+  # A style that drew item images (NUTRI-058) cannot be deleted: it would take
+  # their files with it (approved ones are live `image_url`s) and their cost
+  # out of the month's budget. Before the has_many, whose destroy comes after.
+  before_destroy :refuse_with_item_images, unless: :destroyed_by_association
   # Destroyed one by one so their preview images are purged too.
   has_many :image_generations, dependent: :destroy
   has_many_attached :reference_images
@@ -69,6 +73,13 @@ class ImageStyle < ApplicationRecord
   end
 
   private
+
+  def refuse_with_item_images
+    return unless image_generations.for_items.where.not(status: "failed").exists?
+
+    errors.add(:base, :in_use)
+    throw :abort
+  end
 
   def model_of_provider
     return if errors.include?(:provider)

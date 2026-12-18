@@ -84,7 +84,7 @@ module Backoffice
     private
 
     def pending_drafts
-      image_generations.pending_review.where(status: "succeeded")
+      image_generations.reviewable
     end
 
     def in_flight

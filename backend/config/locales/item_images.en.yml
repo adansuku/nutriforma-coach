@@ -103,7 +103,9 @@ en:
           other: "Approve the batch (%{count})"
         approve_batch_confirm: "The drafts of this batch (%{count}) will be approved and replace the current images. Continue?"
         approving: "Approving…"
-        batch: "Batch of %{date} · %{count} drafts"
+        batch:
+          one: "Batch of %{date} · %{count} draft"
+          other: "Batch of %{date} · %{count} drafts"
         loose: "Single images"
         truncated: "Showing %{shown} of %{total} drafts. Review these and reload to see the rest."
         empty:

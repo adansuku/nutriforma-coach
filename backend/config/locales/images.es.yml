@@ -33,6 +33,8 @@ es:
               https_url: "debe ser una URL https válida"
             active:
               one_active: "ya lo tiene otro estilo de este tipo"
+            base:
+              in_use: "no se puede eliminar: hay imágenes de recetas o ejercicios hechas con él"
             reference_images:
               too_many: "admiten como máximo %{count} imágenes"
               content_type: "deben ser PNG, JPEG o WebP"

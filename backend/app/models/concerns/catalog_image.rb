@@ -49,6 +49,8 @@ module CatalogImage
 
   def image_url_is_https
     return if image_url.blank? || trusted_image_url || image_url.match?(HTTPS_URL)
+    # An unchanged URL was accepted when it was set (an approved one, above).
+    return unless image_url_changed?
 
     errors.add(:image_url, :invalid_url)
   end

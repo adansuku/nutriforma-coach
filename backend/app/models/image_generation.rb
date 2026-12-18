@@ -51,6 +51,13 @@ class ImageGeneration < ApplicationRecord
   scope :previews, -> { where(purpose: "preview") }
   scope :for_items, -> { where(purpose: "item") }
   scope :pending_review, -> { where(purpose: "item", review_status: "pending") }
+  # Drafts someone can still review: an item deleted meanwhile takes its own out.
+  scope :reviewable, lambda {
+    pending_review.where(status: "succeeded").where(
+      "(sample_type = 'Recipe' AND EXISTS (SELECT 1 FROM recipes WHERE recipes.id = image_generations.sample_id)) OR " \
+      "(sample_type = 'Exercise' AND EXISTS (SELECT 1 FROM exercises WHERE exercises.id = image_generations.sample_id))"
+    )
+  }
   scope :for_item, ->(item) { where(sample_type: item.class.name, sample_id: item.id) }
   scope :in_month, ->(time = Time.current) { where(created_at: time.all_month) }
 

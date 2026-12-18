@@ -8,7 +8,9 @@ module Images
   # The sample must match the style's item kind and be within reach: the
   # organization's library (`library_for`) for an organization style, the
   # global catalog for a global style; otherwise `sample_not_found`. Only one
-  # preview of a style runs at a time (`preview_in_progress`). The
+  # preview of a style runs at a time (`preview_in_progress`), and it needs
+  # room in the organization's monthly image budget (`quota_exceeded`,
+  # Images::Quota, NUTRI-058; staff have none). The
   # generation stores the provider and model actually used (Images::Provider
   # .choice: the fake without a key), the built prompt, the negative prompt,
   # aspect ratio, seed (the style's, or a random one so it can be repeated;
@@ -17,9 +19,9 @@ module Images
   #
   # `actor`: the coach (User), staff in support mode (SupportActor → its
   # admin) or a staff Admin. → Result: `generation` (nil on error), `error`
-  # (nil, :sample_not_found or :preview_in_progress) and `error_message`.
+  # (nil or one of ERRORS) and `error_message`.
   class StartPreview
-    ERRORS = %i[sample_not_found preview_in_progress].freeze
+    ERRORS = %i[sample_not_found preview_in_progress quota_exceeded].freeze
 
     Result = Data.define(:generation, :error) do
       def success?
@@ -47,12 +49,17 @@ module Images
       sample = find_sample
       return failure(:sample_not_found) unless sample
 
+      error = nil
       generation = @style.with_lock do
-        next if @style.image_generations.unfinished.exists?
-
-        ImageGeneration.create!(**attributes(sample))
+        if @style.image_generations.previews.unfinished.exists?
+          error = :preview_in_progress
+        elsif !Quota.lock(@style.organization).can_afford?(1, unit_cost: Quota.unit_cost(@style, env: @env))
+          error = :quota_exceeded
+        else
+          ImageGeneration.create!(**attributes(sample))
+        end
       end
-      return failure(:preview_in_progress) unless generation
+      return failure(error) if error
 
       ImagePreviewJob.perform_later(generation.id)
       Result.new(generation: generation, error: nil)

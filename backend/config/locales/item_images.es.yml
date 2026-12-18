@@ -103,7 +103,9 @@ es:
           other: "Aprobar el lote (%{count})"
         approve_batch_confirm: "Se aprobarán los borradores de este lote (%{count}) y sustituirán las imágenes actuales. ¿Continuar?"
         approving: "Aprobando…"
-        batch: "Lote del %{date} · %{count} borradores"
+        batch:
+          one: "Lote del %{date} · %{count} borrador"
+          other: "Lote del %{date} · %{count} borradores"
         loose: "Imágenes sueltas"
         truncated: "Se muestran %{shown} de %{total} borradores. Revisa estos y recarga para ver el resto."
         empty:
@@ -135,7 +137,7 @@ es:
         style: "Estilo: %{name}"
         capped: "Cada lote admite como máximo %{cap}. Quedarán %{count} para lanzar después."
         skipped_quota:
-          one: "El presupuesto mensual solo alcanza para dejar fuera %{count} de los que tocaban."
+          one: "El presupuesto mensual no alcanza para %{count} de los que tocaban: se deja fuera."
           other: "El presupuesto mensual no alcanza para %{count} de los que tocaban: se dejan fuera."
         none: "No hay elementos sin foto y sin imagen en marcha que cumplan los filtros."
         drafts_note: "Los resultados aparecen en «Borradores de imagen». Nada cambia hasta que apruebes."
