@@ -161,6 +161,19 @@ Los entrenos que marcas cuentan en tu check-in de la semana.
 Si no hay conexión, el check vuelve a como estaba y la app te avisa: «No pudimos
 guardar el cambio. Revisa tu conexión e inténtalo de nuevo».
 
+### Ver cómo se hace un ejercicio
+
+1. En la sesión, pulsa **Ver cómo** junto al ejercicio.
+2. Verás el **Músculo** que trabaja, el **Material**, lo que te toca **Hoy**
+   (series y repeticiones) y, en **Cómo se hace**, los pasos numerados.
+3. Si el ejercicio tiene vídeo, pulsa **Ver vídeo** para abrirlo.
+4. Pulsa la flecha de arriba para volver a la sesión.
+
+Desde aquí también puedes pulsar **Cambiar**. Si el ejercicio aún no tiene pasos,
+verás «Sin instrucciones todavía».
+
+![Detalle de un ejercicio con la pauta de hoy y los pasos](../img/cliente-ejercicio-mobile.png)
+
 ### Cambiar un ejercicio que te molesta
 
 1. Pulsa **Cambiar** junto al ejercicio.
@@ -199,9 +212,22 @@ Para quitarla, pulsa otra vez el círculo.
    compra o adelantar una comida.
 
 Si un día no tiene comidas, verás «No hay comidas planificadas este día».
-Cada vez que vuelves a **Comida del día**, se abre de nuevo en el día de hoy.
+Cada vez que entras en **Comida del día** desde **Hoy**, se abre en el día de hoy.
 
 ![Comida del día después de elegir el sábado en el selector](../img/cliente-comidas-otro-dia-mobile.png)
+
+### Ver la receta de una comida
+
+1. Pulsa **Ver receta** bajo la foto de la comida.
+2. Arriba están tus raciones y las calorías y macros **Por ración**.
+3. En **Ingredientes**, las cantidades ya están calculadas para tus raciones.
+4. En **Preparación**, los pasos numerados y en letra grande. Si la receta aún no
+   los tiene, verás «Sin instrucciones todavía».
+5. Pulsa la flecha de arriba para volver al mismo día.
+
+Desde aquí también puedes pulsar **Cambiar** para elegir otra receta.
+
+![Receta con sus ingredientes y la preparación](../img/cliente-receta-mobile.png)
 
 ### Cambiar una comida
 

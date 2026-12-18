@@ -12,6 +12,7 @@ class RecipeSerializer
   def self.detail(recipe)
     list(recipe).merge(
       base_servings: recipe.base_servings,
+      instructions: recipe.instructions,
       fiber_g: recipe.fiber_g,
       image_url: recipe.image_url,
       foods: recipe.recipe_foods.map do |rf|

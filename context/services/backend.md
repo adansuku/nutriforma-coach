@@ -43,6 +43,7 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   **global published only** (NUTRI-045: a private library item is 404 here,
   unless it sits in the user's own plan — NUTRI-048, `show` only);
   the list payload includes `image_url` (NUTRI-014) so plan cards can show photos.
+  `show` adds `instructions` (one step per line, nullable) to both (NUTRI-026).
   Exercises also carry `metrics` (NUTRI-049); `?sport=` accepts any sport
   key, an unknown one returns `[]`.
   `GET /v1/recipes` excludes recipes forbidden by the user's profile

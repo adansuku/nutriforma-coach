@@ -1,4 +1,4 @@
-import { listExercises } from './exercises';
+import { getExercise, listExercises } from './exercises';
 import { getToken } from './storage';
 
 jest.mock('./storage', () => ({
@@ -48,5 +48,15 @@ describe('exercises api', () => {
     const [url] = fetchMock.mock.calls[0];
     expect(url).toContain('/v1/exercises?');
     expect(url).toContain('muscle_group=legs');
+  });
+
+  it('getExercise GETs /exercises/:id', async () => {
+    const detail = { id: '1', name: 'Sentadilla', instructions: 'Baja\nSube' };
+    fetchMock.mockResolvedValue(mockResponse(detail));
+
+    const result = await getExercise('1');
+
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/v1\/exercises\/1$/);
+    expect(result).toEqual(detail);
   });
 });

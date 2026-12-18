@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ApiError } from '@/api/client';
 import * as completionsApi from '@/api/completions';
 import * as plansApi from '@/api/plans';
@@ -41,6 +41,7 @@ type MacroField = 'protein' | 'carbs' | 'fat';
 
 export default function NutritionDetail() {
   const c = useColors();
+  const router = useRouter();
   const { id, day: dayParam } = useLocalSearchParams<{ id: string; day?: string }>();
 
   const [plan, setPlan] = useState<plansApi.NutritionPlan | null | undefined>(undefined);
@@ -231,6 +232,26 @@ export default function NutritionDetail() {
                       ? t('nutrition.proteinAmount', { grams: formatNumber(meal.recipe.protein) })
                       : t('nutrition.servings', { count: String(servings).replace('.', ',') })}
                   </Text>
+                  <Pressable
+                    onPress={() => {
+                      // Back from the recipe returns to this day, not to today.
+                      router.setParams({ day: String(day) });
+                      router.push({
+                        pathname: '/(app)/recipe/[id]',
+                        params: {
+                          id: meal.recipe.id,
+                          mealId: meal.id,
+                          servings: String(servings),
+                          allowChange: String(!locked),
+                        },
+                      });
+                    }}
+                    accessibilityRole="link"
+                    accessibilityLabel={`${t('nutrition.viewRecipe')}: ${meal.recipe.name}`}
+                    style={styles.linkTarget}
+                  >
+                    <Text style={[styles.link, { color: c.greenText }]}>{t('nutrition.viewRecipe')}</Text>
+                  </Pressable>
                   {locked ? null : (
                     <Pressable onPress={() => openChange(meal)} accessibilityRole="button" style={styles.linkTarget}>
                       <Text style={[styles.link, { color: c.greenText }]}>{t('common.change')}</Text>
@@ -294,7 +315,7 @@ const styles = StyleSheet.create({
   barLabel: Type.secondaryStrong,
   meals: { gap: Spacing.three },
   meal: { gap: Spacing.one, marginTop: Spacing.two },
-  mealRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
+  mealRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   mealMeta: { flex: 1 },
   link: Type.secondaryStrong,
   linkTarget: { minHeight: 48, justifyContent: 'center' },

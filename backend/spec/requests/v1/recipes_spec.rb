@@ -68,5 +68,17 @@ RSpec.describe "V1::Recipes", type: :request do
       expect(response.parsed_body["foods"].first["food"]["name"]).to eq("Lentil")
       expect(response.parsed_body["foods"].first["quantity_g"]).to eq(80.0)
     end
+
+    it "includes the instructions (present and nil)" do
+      with = create(:recipe, instructions: "Chop\nCook")
+      without = create(:recipe, instructions: nil)
+
+      get "/v1/recipes/#{with.id}", headers: headers
+      expect(response.parsed_body["instructions"]).to eq("Chop\nCook")
+
+      get "/v1/recipes/#{without.id}", headers: headers
+      expect(response.parsed_body).to have_key("instructions")
+      expect(response.parsed_body["instructions"]).to be_nil
+    end
   end
 end

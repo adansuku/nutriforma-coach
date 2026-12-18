@@ -238,6 +238,13 @@ RSpec.describe "Coach panel exercise library", type: :request do
       expect(response.body).to include(t("flash.created", name: "Remo con barra"))
     end
 
+    it "saves the instructions" do
+      sign_in_coach(coach)
+      post base, params: { exercise: attributes.merge(instructions: "Pull\nRelease") }
+
+      expect(Exercise.find_by!(name: "Remo con barra").instructions).to eq("Pull\nRelease")
+    end
+
     it "creates a draft for an assistant that sends no status" do
       sign_in_coach(assistant)
       post base, params: { exercise: attributes.except(:status) }

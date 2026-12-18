@@ -87,6 +87,11 @@
       <%= f.select :muscle_group, muscle_group_options,
             { include_blank: t("backoffice.shared.none") }, class: field, style: si %>
     </div>
+    <div class="<%= wrap %> mt-4">
+      <%= f.label :instructions, t("backoffice.exercises.form.instructions"), class: label %>
+      <%= f.text_area :instructions, rows: 5, class: field, style: si, placeholder: t("backoffice.exercises.form.instructions_hint") %>
+      <p class="text-[12.5px]" style="color: var(--color-ink-muted)"><%= t("backoffice.exercises.form.instructions_hint") %></p>
+    </div>
     <fieldset class="<%= wrap %> mt-4">
       <legend class="<%= label %> mb-1.5"><%= t("backoffice.exercises.form.metrics") %></legend>
       <p class="text-[12.5px] mb-1.5" style="color: var(--color-ink-muted)"><%= t("backoffice.exercises.form.metrics_hint") %></p>

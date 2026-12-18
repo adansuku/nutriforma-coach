@@ -16,7 +16,7 @@ module Backoffice
     # Scope first (another organization's item or a global draft → 404), then
     # authorize with LibraryItemPolicy (→ 403 page).
     class LibraryExercisesController < BaseController
-      PERMITTED = [ :name, :type, :muscle_group, :equipment, :sport, :level, :video_url, :image_url,
+      PERMITTED = [ :name, :type, :muscle_group, :equipment, :sport, :level, :video_url, :instructions, :image_url,
                     :status, { metrics: [] } ].freeze
       FILTERS = [ :q, :status, :origin, :favorites, *::Library::ExercisesQuery::EXACT_FILTERS ].freeze
 

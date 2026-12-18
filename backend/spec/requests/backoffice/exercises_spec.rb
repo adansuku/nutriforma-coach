@@ -28,6 +28,17 @@ RSpec.describe "Backoffice exercises — sports", type: :request do
     expect(Exercise.find_by!(name: "Saco 1-2-3").metrics).to eq(%w[rounds work_seconds rest_seconds])
   end
 
+  it "shows the instructions field and saves it" do
+    get "/admin/exercises/new"
+    expect(response.body).to include('name="exercise[instructions]"', "Un paso por línea.")
+
+    post "/admin/exercises", params: { exercise: {
+      name: "Remo", type: "strength", sport: "strength", status: "draft", instructions: "Pull\nRelease"
+    } }
+
+    expect(Exercise.find_by!(name: "Remo").instructions).to eq("Pull\nRelease")
+  end
+
   it "rejects metrics that don't belong to the sport" do
     post "/admin/exercises", params: { exercise: {
       name: "Saco watts", type: "technique", sport: "boxing", status: "draft", metrics: %w[power_watts]

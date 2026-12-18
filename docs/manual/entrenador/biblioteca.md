@@ -66,9 +66,11 @@ suyos. Con el filtro **Favoritos** ves solo esos.
 4. En **Imagen y vídeo**, pega si quieres la **URL de la imagen** (un enlace
    `https`): verás la foto al lado. Sin imagen se muestran las iniciales. La
    **URL del vídeo** es opcional (YouTube, Vimeo…).
-5. Elige el **Estado**: **Borrador** mientras lo preparas o **Publicado**
+5. En **Instrucciones**, escribe cómo se hace, un paso por línea. Tu cliente los
+   ve numerados en la app, al pulsar **Ver cómo** en su sesión.
+6. Elige el **Estado**: **Borrador** mientras lo preparas o **Publicado**
    cuando está listo para el equipo.
-6. Pulsa **Crear ejercicio**. Vuelves a la biblioteca con el aviso de que se
+7. Pulsa **Crear ejercicio**. Vuelves a la biblioteca con el aviso de que se
    ha creado (por ejemplo, «Bajada excéntrica a cajón» se ha creado.).
 
 ![Formulario para crear un ejercicio propio](../img/entrenador-ejercicio-nuevo-desktop.png)

@@ -163,6 +163,11 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   per meal, «Hecha ·» when done). NUTRI-023: `DaySelector`
   (`src/features/nutrition/day-selector.tsx`, L–D pills in plan order, dot on
   today) under the header; defaults to `today_day` or day 1.
+- `(app)/recipe/[id].tsx`, `(app)/exercise/[id].tsx` (NUTRI-026) — how to do it,
+  opened from «Ver receta» / «Ver cómo» (meal/session row passed as params).
+  Grams = `quantity_g × servings / base_servings`; `instructionSteps` splits the
+  text into steps and drops typed markers («1. »). Content is keyed by the params
+  because the routes stay mounted; a substitution goes back to the list screen.
 - `(app)/meal-times.tsx` — «Horario de comidas» (NUTRI-023), from Perfil › Mis
   datos: four HH:MM fields (`src/features/meal-times/`), saves only
   `meal_times` (no regeneration).

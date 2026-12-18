@@ -986,6 +986,8 @@ es:
         name_placeholder: "p. ej. Sentadilla goblet"
         image_url: "URL de la imagen"
         video_url: "URL del vídeo"
+        instructions: "Instrucciones"
+        instructions_hint: "Un paso por línea."
         image_origin: "Origen de la imagen"
         image_origin_stock: "Banco (Unsplash)"
         image_origin_own: "Propia"

@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -12,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
-import { useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ApiError } from '@/api/client';
 import * as completionsApi from '@/api/completions';
 import * as exercisesApi from '@/api/exercises';
@@ -62,6 +62,7 @@ type RowProps = {
 function ExerciseRow(props: RowProps) {
   const { item, index, isCurrent, busy, canChange, notesTitle, onChange, onToggle, onLayoutY } = props;
   const c = useColors();
+  const router = useRouter();
   const done = isDone(item);
   const notes = item.notes?.trim();
   const prescription = (item.prescription ?? [])
@@ -97,6 +98,25 @@ function ExerciseRow(props: RowProps) {
             {notes}
           </Text>
         ) : null}
+        <Pressable
+          onPress={() =>
+            router.push({
+              pathname: '/(app)/exercise/[id]',
+              params: {
+                id: item.exercise.id,
+                sessionExerciseId: item.session_exercise_id,
+                sets: item.sets !== null ? String(item.sets) : '',
+                reps: item.reps ?? '',
+                allowChange: String(canChange),
+              },
+            })
+          }
+          accessibilityRole="link"
+          accessibilityLabel={`${t('training.viewHow')}: ${item.exercise.name}`}
+          style={styles.linkTarget}
+        >
+          <Text style={[styles.link, { color: c.greenText }]}>{t('training.viewHow')}</Text>
+        </Pressable>
       </View>
       {canChange ? (
         <Pressable onPress={onChange} accessibilityRole="button" style={styles.linkTarget}>
@@ -150,8 +170,13 @@ export default function TrainingDetail() {
     setPlan(data);
   }, [id]);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { load(); }, [load]);
+  // The route stays mounted in the Tabs: refetch on every focus so a change
+  // made from the exercise detail shows up when coming back.
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
 
   const session = plan?.sessions.find((item) => item.id === String(sessionId)) ?? null;
   const exercises = session?.exercises ?? [];

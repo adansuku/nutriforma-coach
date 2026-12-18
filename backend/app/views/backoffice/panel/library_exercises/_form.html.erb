@@ -133,6 +133,14 @@
     </div>
   </section>
 
+  <section class="panel-card panel-reveal flex flex-col gap-1.5" style="--reveal-delay: 110ms">
+    <%= f.label :instructions, t("#{scope}.instructions"), class: label %>
+    <%= f.text_area :instructions, rows: 6, placeholder: t("#{scope}.instructions_placeholder"),
+          class: "#{field} resize-y leading-relaxed", style: field_style, aria: error_attrs.call(:instructions, "exercise-instructions-hint") %>
+    <p id="exercise-instructions-hint" class="<%= hint %>" style="color: var(--color-ink-muted)"><%= t("#{scope}.instructions_hint") %></p>
+    <%= field_error.call(:instructions) %>
+  </section>
+
   <section class="panel-card panel-reveal flex flex-col gap-1.5" style="--reveal-delay: 120ms">
     <% if @can_set_status %>
       <%= f.label :status, t("#{scope}.status"), class: label %>

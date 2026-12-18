@@ -7,7 +7,7 @@
 # See docs/03-api/contrato-api.md → Library.
 class LibraryItemSerializer
   KIND_FIELDS = {
-    "Exercise" => %i[id name type muscle_group equipment sport level metrics video_url
+    "Exercise" => %i[id name type muscle_group equipment sport level metrics video_url instructions
                      image_url image_origin image_credit],
     "Recipe" => %i[id name base_servings instructions kcal protein carbs fat fiber_g tags
                    image_url image_origin image_credit],
