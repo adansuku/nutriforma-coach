@@ -42,6 +42,19 @@ RSpec.describe "GET /v1/plans/pdf", type: :request do
     expect_error("nothing_planned")
   end
 
+  it "turns the week at the athlete's own midnight" do
+    create(:session, training_plan: create(:training_plan, user: user, starts_on: monday + 7, week: 2), name: "Semana nueva")
+    madrid = { "X-Time-Zone" => "Europe/Madrid" }
+
+    travel_to(Time.utc(2026, 12, 20, 22, 59, 59))
+    get_pdf(headers: madrid)
+    expect(pdf_text(response.body)).to include("Mi sesión", "Generado el 20 de diciembre de 2026")
+
+    travel_to(Time.utc(2026, 12, 20, 23))
+    get_pdf(headers: madrid)
+    expect(pdf_text(response.body)).to include("Semana nueva", "21 – 27 de diciembre de 2026", "Generado el 21 de diciembre de 2026")
+  end
+
   it "prints the dates and the part asked for" do
     get_pdf(from: "2026-12-14", to: "2026-12-14", include: "training")
 

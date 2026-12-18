@@ -16,8 +16,10 @@ Reutiliza `tools/screenshots/serve.mjs` para servir `mobile/dist`.
 5. Los aplica al calendario del cliente (diálogo «Aplicar bloque», vista previa y confirmar).
 6. El cliente ve la sesión y la comida de hoy y marca el entreno como hecho;
    el entrenador ve el check de «hecho» en el calendario.
-7. El cliente envía el check-in semanal.
-8. El entrenador lo ve en la bandeja de check-ins, lo revisa (aplica y comenta)
+7. El entrenador exporta la semana en PDF desde el calendario y lo descarga; el
+   cliente abre el suyo desde la app.
+8. El cliente envía el check-in semanal.
+9. El entrenador lo ve en la bandeja de check-ins, lo revisa (aplica y comenta)
    y el cliente ve su comentario en la app.
 
 `tests/access.spec.mjs`: comprobaciones sueltas de acceso (panel sin sesión,

@@ -35,6 +35,18 @@ RSpec.describe "V1::Checkins weekly regeneration", type: :request do
     end
   end
 
+  it "answers before any plan is generated: that is the job's work (NUTRI-039)" do
+    profile = create(:profile, user: user)
+
+    expect do
+      post "/v1/checkins", params: { checkin: { week: 1, weight: profile.weight, energy: 3, hunger: 3, sleep: 3, adherence: 5 } },
+                           headers: headers, as: :json
+    end.to have_enqueued_job(RegenerateWeeklyPlansJob).once
+
+    expect(response).to have_http_status(:created)
+    expect(user.training_plans.count + user.nutrition_plans.count).to eq(0)
+  end
+
   it "regenerates the training plan excluding a newly declared injury zone without waiting for a check-in" do
     profile = create(:profile, user: user, equipment: "gym")
     GenerateTrainingPlan.new(user, week: 1).call

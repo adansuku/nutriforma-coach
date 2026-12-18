@@ -79,6 +79,18 @@ RSpec.describe RegenerateWeeklyPlansJob do
       expect(profile.user.training_plans.pluck(:week)).to contain_exactly(2)
     end
 
+    it "retries a failure and reports it once when it never works" do
+      user = create(:profile).user
+      allow(GenerateNutritionPlan).to receive(:new).and_raise(Errno::ECONNRESET)
+      expect(Sentry).to receive(:capture_exception)
+        .once.with(an_instance_of(Errno::ECONNRESET), hash_including(tags: { job: "RegenerateWeeklyPlansJob" }))
+
+      perform_enqueued_jobs { described_class.perform_later(user.id) }
+
+      expect(GenerateNutritionPlan).to have_received(:new).exactly(5).times
+      expect(user.notices.where(kind: "plan_generated")).to be_empty
+    end
+
     it "drops the job of a deleted account without retrying" do
       expect { described_class.perform_now(SecureRandom.uuid) }.not_to have_enqueued_job
     end

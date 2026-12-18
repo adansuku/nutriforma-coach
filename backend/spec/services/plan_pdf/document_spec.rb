@@ -113,6 +113,23 @@ RSpec.describe PlanPdf::Document do
       expect(day(content, monday + 2).training.sessions.map(&:name)).to contain_exactly("Del entrenador", "Motor nueva")
     end
 
+    it "does the same with the meals, also in the totals and the shopping list" do
+      old = nutrition_plan
+      stale, own, current = [ 100, 200, 300 ].map do |kcal|
+        recipe_with({ create(:food, name: "Comida #{kcal}") => 50 }, name: "Plato #{kcal}", kcal: kcal)
+      end
+      create(:meal, nutrition_plan: old, day: 3, recipe: stale)
+      create(:meal, nutrition_plan: old, day: 3, recipe: own, origin: "coach")
+      create(:meal, nutrition_plan: create(:nutrition_plan, user: client, starts_on: monday + 2, week: 2), day: 1, recipe: current)
+
+      content = document(include: "nutrition")
+      nutrition = day(content, monday + 2).nutrition
+
+      expect(nutrition.meals.map(&:recipe)).to contain_exactly("Plato 200", "Plato 300")
+      expect(nutrition.totals.kcal).to eq(500.0)
+      expect(content.weeks.sole.shopping.items.map(&:name)).to eq([ "Comida 200", "Comida 300" ])
+    end
+
     it "breaks a tie on the start date by the latest created" do
       create(:meal, nutrition_plan: nutrition_plan(created_at: 1.day.ago), recipe: create(:recipe, name: "Vieja"))
       create(:meal, nutrition_plan: nutrition_plan(week: 2, target_kcal: 1900), recipe: create(:recipe, name: "Nueva"))

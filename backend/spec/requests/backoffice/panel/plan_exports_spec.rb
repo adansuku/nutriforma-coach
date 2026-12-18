@@ -74,6 +74,17 @@ RSpec.describe "Coach panel plan exports", type: :request do
       end
     end
 
+    it "is closed to staff without support mode, and 404 in the support mode of another organization" do
+      plan_week
+      export
+      sign_in create(:admin), scope: :admin
+      expect do
+        requests.each { |request| request.call && expect(response).to(redirect_to("/admin")) }
+        post "/admin/organizations/#{create(:organization).id}/support"
+        requests.each { |request| request.call && expect(response).to(have_http_status(:not_found)) }
+      end.not_to change(PlanExport, :count)
+    end
+
     it "is 404 for an export of another client, also one within reach" do
       mine = create(:coach_client, :active, organization: organization, coach: coach)
       sign_in_coach(coach)
