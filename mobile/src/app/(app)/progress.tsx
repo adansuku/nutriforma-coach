@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -21,7 +21,7 @@ import { PhotoCard } from '@/components/ui/photo-card';
 import { Radius, Spacing, Type } from '@/constants/theme';
 import { formatWeight } from '@/features/checkin/format';
 import { ComplianceBlocks } from '@/features/progress/compliance';
-import { goalEventLabel } from '@/features/progress/labels';
+import { goalEventLabel, goalPhaseLabel } from '@/features/progress/labels';
 import { LineChart } from '@/features/progress/line-chart';
 import { formatNumber, longDate } from '@/features/hoy/hoy';
 import { t, type Key } from '@/i18n';
@@ -71,6 +71,7 @@ function describeSeries(
 
 export default function Progress() {
   const c = useColors();
+  const router = useRouter();
 
   const [range, setRange] = useState<(typeof RANGES)[number]>(12);
   const [measurements, setMeasurements] = useState<measurementsApi.Measurement[]>([]);
@@ -205,7 +206,11 @@ export default function Progress() {
         <Button label={t('progress.register')} onPress={openForm} fullWidth />
 
         {goal ? (
-          <View>
+          <Pressable
+            onPress={() => router.push('/(app)/goal')}
+            accessibilityRole="button"
+            accessibilityLabel={`${goalEventLabel(goal.event_type)}. ${t('progress.goalOpen')}`}
+          >
             <PhotoCard
               imageUrl={null}
               title={goalEventLabel(goal.event_type)}
@@ -223,14 +228,20 @@ export default function Progress() {
                     : t('progress.goalWeeks', { weeks: goal.viability.weeks_available })}
                 </Text>
               )}
+              {goal.current_phase ? (
+                <Text style={[styles.bodyStrong, { color: c.greenText }]}>
+                  {t('progress.goalPhase', { phase: goalPhaseLabel(goal.current_phase.phase_type) })}
+                </Text>
+              ) : null}
               {goal.viability.message ? (
                 <Text style={[styles.muted, { color: c.inkMuted }]}>{goal.viability.message}</Text>
               ) : null}
             </View>
-          </View>
+          </Pressable>
         ) : (
           <Card title={t('progress.noGoalTitle')}>
             <Text style={[styles.muted, { color: c.inkMuted }]}>{t('progress.noGoalBody')}</Text>
+            <Button label={t('progress.noGoalAction')} onPress={() => router.push('/(app)/goal')} fullWidth />
           </Card>
         )}
 

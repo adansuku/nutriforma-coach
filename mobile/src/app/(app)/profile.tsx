@@ -37,6 +37,7 @@ export default function Profile() {
       title: 'profile.groupData',
       rows: [
         { icon: 'person-outline', label: 'profile.edit', onPress: () => router.push('/(app)/edit-profile') },
+        { icon: 'flag-outline', label: 'profile.goal', onPress: () => router.push('/(app)/goal') },
         { icon: 'time-outline', label: 'profile.mealTimes', onPress: () => router.push('/(app)/meal-times') },
         { icon: 'notifications-outline', label: 'profile.notifications', onPress: () => router.push('/(app)/notification-preferences') },
       ],
