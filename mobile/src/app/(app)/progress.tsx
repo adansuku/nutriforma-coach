@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -19,6 +20,7 @@ import { Field } from '@/components/ui/field';
 import { PhotoCard } from '@/components/ui/photo-card';
 import { Radius, Spacing, Type } from '@/constants/theme';
 import { formatWeight } from '@/features/checkin/format';
+import { ComplianceBlocks } from '@/features/progress/compliance';
 import { goalEventLabel } from '@/features/progress/labels';
 import { LineChart } from '@/features/progress/line-chart';
 import { formatNumber, longDate } from '@/features/hoy/hoy';
@@ -27,7 +29,7 @@ import { useColors } from '@/hooks/use-colors';
 
 const RANGES = [4, 8, 12] as const;
 
-const SERIES: { key: keyof measurementsApi.ProgressSeries; label: Key }[] = [
+const SERIES: { key: Exclude<keyof measurementsApi.ProgressSeries, 'compliance'>; label: Key }[] = [
   { key: 'weight', label: 'progress.weight' },
   { key: 'adherence', label: 'progress.adherence' },
   { key: 'performance', label: 'progress.performance' },
@@ -86,18 +88,20 @@ export default function Progress() {
     const from = new Date();
     from.setDate(from.getDate() - range * 7);
     const [ms, s, gs] = await Promise.all([
-      measurementsApi.listMeasurements().catch(() => []),
+      // A failed refresh keeps what was on screen.
+      measurementsApi.listMeasurements().catch(() => null),
       measurementsApi.getProgress({ from: isoDate(from) }).catch(() => null),
-      goalsApi.listGoals().catch(() => []),
+      goalsApi.listGoals().catch(() => null),
     ]);
-    setMeasurements(ms);
-    setSeries(s);
-    setGoals(gs);
+    if (ms) setMeasurements(ms);
+    if (s) setSeries(s);
+    if (gs) setGoals(gs);
     setLoading(false);
   }, [range]);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { load(); }, [load]);
+  // On every focus: compliance changes when something is marked done in the
+  // plan, and the tab stays mounted.
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const parsedWeight = Number(weight.replace(',', '.'));
 
@@ -229,6 +233,8 @@ export default function Progress() {
             <Text style={[styles.muted, { color: c.inkMuted }]}>{t('progress.noGoalBody')}</Text>
           </Card>
         )}
+
+        <ComplianceBlocks compliance={series?.compliance} />
 
         {SERIES.map((item) => {
           const points = series?.[item.key] ?? [];

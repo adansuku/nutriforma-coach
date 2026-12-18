@@ -48,7 +48,7 @@ class ClientOverviewQuery
   def progress
     return EMPTY_PROGRESS unless @client
 
-    ProgressQuery.new(@client).call(from: @today - PROGRESS_WEEKS.weeks, to: @today)
+    ProgressQuery.new(@client).call(from: @today - PROGRESS_WEEKS.weeks, to: @today, compliance: false)
   end
 
   def recent_sessions

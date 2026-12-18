@@ -23,11 +23,34 @@ export type ProgressPoint = { date: string; value: number };
 // Mirrors the real GET /progress response — only these 4 series exist today
 // (the API contract doc also lists microbiota series that ProgressQuery
 // doesn't implement yet).
+export type ComplianceStatus = 'fulfilled' | 'missed' | 'pending' | 'none' | 'future';
+
+export type ComplianceDay = { date: string; status: ComplianceStatus };
+
+export type ComplianceWeek = {
+  week_start: string;
+  planned_days: number;
+  fulfilled_days: number;
+  percent: number | null; // null when nothing was planned: never an invented figure
+  workouts_planned: number;
+  workouts_done: number;
+};
+
+// NUTRI-025: streak and weekly compliance of the last 8 weeks.
+export type Compliance = {
+  streak: number;
+  week: ComplianceDay[]; // current Mon-Sun
+  weeks: ComplianceWeek[]; // oldest -> newest
+  workouts_done: number;
+  has_data: boolean;
+};
+
 export type ProgressSeries = {
   weight: ProgressPoint[];
   adherence: ProgressPoint[];
   performance: ProgressPoint[];
   energy: ProgressPoint[];
+  compliance?: Compliance;
 };
 
 export async function listMeasurements(): Promise<Measurement[]> {

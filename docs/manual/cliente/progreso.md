@@ -11,10 +11,33 @@ La pestaña **Progreso** te enseña cómo evolucionas semana a semana.
      medida.
    - Tu objetivo con fecha y las semanas que quedan. Si aún no tienes uno, verás «Aún
      no tienes un objetivo con fecha».
+   - **Cumplimiento semanal**: una barra por cada una de las últimas 8 semanas con
+     el porcentaje de días cumplidos. Si una semana no tiene días que contar (no había
+     plan o acaba de empezar), aparece un guion.
+   - **Entrenos completados**: los entrenos que has hecho en las últimas 8 semanas y,
+     por semana, cuántos has hecho de los que tocaban (por ejemplo, «3 de 3 entrenos»).
    - Las gráficas de **Peso**, **Adherencia**, **Rendimiento** y **Energía** (las tres
      últimas salen de tus check-ins).
 
 ![Pestaña Progreso](../img/cliente-progreso-mobile.png)
+
+Si no has tenido ningún día planificado en las últimas 8 semanas, en lugar de los bloques de
+cumplimiento verás **Aún no hay cumplimiento que mostrar**. El cumplimiento siempre
+muestra las últimas 8 semanas, aunque cambies el periodo de arriba.
+
+### Qué cuenta como día cumplido
+
+Este criterio es provisional y puede cambiar.
+
+- **Día de entreno**: lo cumples cuando completas todas las sesiones del día. Las
+  comidas no cuentan.
+- **Día de descanso**: lo cumples cuando marcas al menos 2 comidas como hechas (todas,
+  si tu plan trae menos de 2).
+- **Día sin plan**: no cuenta ni rompe tu racha.
+- **Hoy** no cumplido todavía no rompe la racha. Un día pasado sin cumplir sí la corta.
+- Si marcas algo tarde, cuenta para el día en que estaba planificado.
+- Si cambias tu perfil o tus lesiones y tu semana se vuelve a generar, lo que ya habías
+  hecho sigue contando.
 
 ## 2. Registra una medida
 

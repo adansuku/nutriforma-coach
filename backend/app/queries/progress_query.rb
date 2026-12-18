@@ -1,22 +1,27 @@
 # frozen_string_literal: true
 
 # Builds the time series for the progress screen (docs/03-api → /progress):
-# weight, adherence, performance, energy from check-ins and measurements.
+# weight, adherence, performance, energy from check-ins and measurements,
+# plus the streak and weekly compliance (ComplianceQuery, NUTRI-025).
 class ProgressQuery
   def initialize(user)
     @user = user
   end
 
-  def call(from: nil, to: nil)
+  def call(from: nil, to: nil, compliance: true)
     checkins = filter(@user.checkins, from, to).order(:date)
     measurements = filter(@user.measurements, from, to).order(:date)
 
-    {
+    result = {
       weight: series(measurements, :date, :weight),
       adherence: series(checkins, :date, :adherence),
       performance: series(checkins, :date, :performance),
       energy: series(checkins, :date, :energy)
     }
+    # Always the last 8 weeks, independent of from/to. Skipped by callers
+    # that only need the series (the coach's client overview).
+    result[:compliance] = ComplianceQuery.new(@user).call if compliance
+    result
   end
 
   private

@@ -186,6 +186,22 @@ check-in. Ver `context/decisions/incremental-weekly-adjustment.md`.
 
 ---
 
+### 3.5 Racha y cumplimiento (NUTRI-025) — PROVISIONAL
+
+Default propuesto, pendiente de validar con el socio experto (§5, punto 12). Implementado en `Rules::Compliance` (PORO puro) y `ComplianceQuery`; se expone en `GET /progress` → `compliance`.
+
+**Día cumplido** (fecha = `starts_on + day − 1` del plan; si hay planes solapados manda el de `starts_on` más reciente):
+- **Día de entreno**: hay ≥ 1 sesión no `rest`. Cumplido si **todas** están completadas. Las comidas no cuentan (el entreno es el compromiso).
+- **Día de descanso/nutrición**: sin sesión no `rest` pero con comidas. Cumplido con ≥ 2 comidas completadas (todas si hay menos de 2).
+- **Sin plan**: `none`, neutro (ni cuenta ni rompe).
+- No cumplido: `missed` si es pasado, `pending` si es hoy (nunca rompe la racha), `future` si es posterior.
+- Completar tarde sigue contando para el día planificado; las completions de planes que ya no existen se ignoran.
+- **Semana regenerada in situ** (cambio de perfil o lesión): lo completado antes sigue contando para su plan y su día, aunque la sesión o la comida se haya recreado. Límite conocido: un día pasado que era de descanso y pasa a ser de entreno en la semana nueva se evalúa como día de entreno.
+
+**Racha**: días `fulfilled` consecutivos hasta hoy (o ayer si hoy está `pending`); los `none` son transparentes y un `missed` la corta. No la limita la ventana de 8 semanas (tope técnico: 365 días).
+
+**Cumplimiento semanal** (semanas ISO lun–dom, últimas 8): `percent = días cumplidos / días planificados × 100`, redondeado, contando solo días planificados ≤ hoy (hoy solo si está cumplido). `percent = null` si no hay días planificados (no se inventan cifras).
+
 ## 4. Generación de entrenamiento
 
 ### 4.1 Carrera (trail y asfalto)
@@ -333,3 +349,4 @@ Cada punto tiene un default propuesto arriba; el experto confirma o cambia:
 9. **Criterios de derivación (red flags)** — dolor persistente, síntomas de RED-S, pérdida >1,5 %/sem no buscada, digestión crónica baja: cuándo el motor deja de ajustar y recomienda profesional. Relevante también legalmente.
 10. **Plan general para deportes sin reglas (§4.4)** — ¿vale la plantilla de fuerza para un deportista sin entrenador de boxeo, pádel, natación…, o hay deportes en los que es preferible no generar nada?
 11. **Sesiones de carrera (§4.1.1)** — ¿reparto de calentamiento y vuelta a la calma (33 % y 17 %, 5–10 min)? ¿Zonas y RPE por formato (Z2 3–4, Z3 5–6, Z4 7–8)? ¿Tempo en base y series en el resto, también sin fase y para principiantes? ¿Series, recuperaciones y tempo máximo por nivel? ¿Recorte al 60 % en `taper`? ¿Mínimo de 10 min para dar guía? ¿Deben suavizarse las carreras con fatiga (R7), descarga (R8) o lesión (R11)? Hoy la guía no tiene en cuenta los check-ins (NUTRI-109).
+12. **Racha y cumplimiento (§3.5)** — ¿Qué es un día cumplido? Hoy: entreno = todas las sesiones hechas; día sin entreno = ≥ 2 comidas marcadas. ¿Basta con 2 comidas o hay que exigir un porcentaje? ¿Los días de descanso sin comidas deben contar o ser neutros? ¿Una semana con pocos días planificados debe mostrar el porcentaje?

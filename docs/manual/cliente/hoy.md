@@ -13,6 +13,9 @@ En **Hoy** encontrarás, de arriba abajo:
 
 - El saludo con la fecha y, a la derecha, la campana de **Avisos** con el número de
   avisos sin leer (ver [Avisos](avisos.md)).
+- **Tu racha**: los días seguidos que llevas cumpliendo tu plan (por ejemplo,
+  «5 días seguidos»; si la racha es 0, no se muestra la cifra) y, debajo, los siete días de la semana, de lunes a domingo.
+  Solo aparece si tienes plan con días planificados. Mira [Qué cuenta como día cumplido](progreso.md#qué-cuenta-como-día-cumplido).
 - **Entreno de hoy**: el nombre de la sesión (si no tiene, el tipo, por ejemplo
   «Fuerza» o «Carrera de calidad»), con su duración. Cuando ya lo has hecho,
   aparece **Entreno completado** y el botón cambia a **Ver entreno**. Si hoy no
@@ -33,6 +36,10 @@ En **Hoy** encontrarás, de arriba abajo:
 
 Las horas de las comidas salen de tu horario. Para cambiarlas, mira
 [Cómo cambiar el horario de comidas](perfil.md#cómo-cambiar-el-horario-de-comidas).
+
+Cada día de **Tu racha** lleva un símbolo además del color: ✓ cumplido, ✕ no
+cumplido, círculo con borde verde hoy si aún está pendiente, círculo vacío si está por
+venir y un guion si ese día no tenías plan. Hoy pendiente no corta la racha.
 
 ### Cuando tu semana ha terminado
 

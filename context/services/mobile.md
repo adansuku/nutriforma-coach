@@ -79,7 +79,7 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
 - `injuries.ts` — `listInjuries()`, `createInjury(input)`, `deleteInjury(id)`
 - `measurements.ts` — `listMeasurements()`, `createMeasurement(input)` (body
   wrapped as `{ measurement: input }`), `getProgress({ from?, to? })` →
-  `ProgressSeries` (`weight`, `adherence`, `performance`, `energy`)
+  `ProgressSeries` (`weight`, `adherence`, `performance`, `energy`, `compliance` — NUTRI-025: streak, Mon-Sun `week`, 8 `weeks`; rendered by `features/progress/compliance.tsx`: `StreakBlock` in Hoy, `ComplianceBlocks` in Progress)
 - `storage.ts` — `saveToken`, `getToken`, `clearToken` (SecureStore native,
   localStorage web, key `nutriforma.jwt`)
 

@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Hoy from '@/app/(app)/plan';
 import * as checkinsApi from '@/api/checkins';
+import * as measurementsApi from '@/api/measurements';
 import * as plansApi from '@/api/plans';
 import { ApiError } from '@/api/client';
 
@@ -17,12 +18,14 @@ let mockUser: Record<string, unknown> = { name: 'Ada' };
 jest.mock('@/auth/context', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/api/plans');
 jest.mock('@/api/checkins');
+jest.mock('@/api/measurements');
 
 const mockLatestTrainingPlan = plansApi.latestTrainingPlan as jest.Mock;
 const mockLatestNutritionPlan = plansApi.latestNutritionPlan as jest.Mock;
 const mockGenerateTrainingPlan = plansApi.generateTrainingPlan as jest.Mock;
 const mockGenerateNutritionPlan = plansApi.generateNutritionPlan as jest.Mock;
 const mockListCheckins = checkinsApi.listCheckins as jest.Mock;
+const mockGetProgress = measurementsApi.getProgress as jest.Mock;
 
 // Fixed calendar (NUTRI-023): the plan starts on Monday 2026-10-19 and today
 // is Wednesday 2026-10-21, so the backend answers today_day = 3. Only Date is
@@ -142,6 +145,43 @@ describe('Hoy screen', () => {
     mockLatestTrainingPlan.mockResolvedValue(trainingPlan);
     mockLatestNutritionPlan.mockResolvedValue(nutritionPlan);
     mockListCheckins.mockResolvedValue([]);
+    mockGetProgress.mockResolvedValue({ weight: [], adherence: [], performance: [], energy: [] });
+  });
+
+  it('shows the streak and the week dots with text equivalents (NUTRI-025)', async () => {
+    mockGetProgress.mockResolvedValue({
+      weight: [], adherence: [], performance: [], energy: [],
+      compliance: {
+        streak: 5,
+        week: [
+          { date: '2026-10-19', status: 'fulfilled' },
+          { date: '2026-10-20', status: 'missed' },
+          { date: '2026-10-21', status: 'pending' },
+          { date: '2026-10-22', status: 'future' },
+          { date: '2026-10-23', status: 'future' },
+          { date: '2026-10-24', status: 'none' },
+          { date: '2026-10-25', status: 'future' },
+        ],
+        weeks: [], workouts_done: 0, has_data: true,
+      },
+    });
+
+    render(<Hoy />);
+
+    expect(await screen.findByText('5 días seguidos')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/lunes: cumplido, martes: no cumplido, miércoles: pendiente hoy/)).toBeOnTheScreen();
+  });
+
+  it('hides the streak block when there is no compliance data', async () => {
+    mockGetProgress.mockResolvedValue({
+      weight: [], adherence: [], performance: [], energy: [],
+      compliance: { streak: 0, week: [], weeks: [], workouts_done: 0, has_data: false },
+    });
+
+    render(<Hoy />);
+
+    await screen.findByText('Hola, Ada');
+    expect(screen.queryByText('Tu racha')).toBeNull();
   });
 
   it('shows the workout and the meals of the real day (Wednesday = day 3)', async () => {
@@ -275,6 +315,27 @@ describe('Hoy screen', () => {
     await waitFor(() => expect(screen.getAllByText('Entreno de hoy').length).toBeGreaterThan(0));
     expect(mockGenerateTrainingPlan).toHaveBeenCalled();
     expect(mockGenerateNutritionPlan).toHaveBeenCalled();
+  });
+
+  it('shows the streak block of the plan just generated (NUTRI-025)', async () => {
+    const series = { weight: [], adherence: [], performance: [], energy: [] };
+    mockLatestTrainingPlan.mockResolvedValue(null);
+    mockLatestNutritionPlan.mockResolvedValue(null);
+    mockGenerateTrainingPlan.mockResolvedValue(trainingPlan);
+    mockGenerateNutritionPlan.mockResolvedValue(nutritionPlan);
+    mockGetProgress
+      .mockResolvedValueOnce({ ...series, compliance: { streak: 0, week: [], weeks: [], workouts_done: 0, has_data: false } })
+      .mockResolvedValue({
+        ...series,
+        compliance: {
+          streak: 0, week: [{ date: '2026-10-21', status: 'pending' }], weeks: [], workouts_done: 0, has_data: true,
+        },
+      });
+
+    render(<Hoy />);
+    fireEvent.press(await screen.findByText('Generar mi plan'));
+
+    expect(await screen.findByText('Tu racha')).toBeOnTheScreen();
   });
 
   it('warns when some meals were left without a compatible recipe (NUTRI-067)', async () => {
