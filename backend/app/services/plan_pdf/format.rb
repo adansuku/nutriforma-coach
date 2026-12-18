@@ -18,11 +18,17 @@ module PlanPdf
                                                            strip_insignificant_zeros: true)
     end
 
-    # «120 g», «2,5 g» under 10 g, «1,25 kg» from a kilo.
+    # «120 g», «2,5 g» under 10 g, «0,04 g» of a spice, «1,25 kg» from a kilo.
     def grams(value)
       return t("units.kg", value: number(value / 1000.0, precision: 2)) if value.round >= 1000
 
-      t("units.g", value: number(value, precision: value < 10 ? 1 : 0))
+      t("units.g", value: number(value, precision: grams_precision(value)))
+    end
+
+    def grams_precision(value)
+      return 0 if value >= 10
+
+      value < 0.1 ? 2 : 1
     end
 
     def kcal(value) = t("units.kcal", value: number(value))

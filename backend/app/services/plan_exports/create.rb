@@ -12,7 +12,8 @@ module PlanExports
   # Up to 7 days it renders at once and comes back succeeded (or failed, the
   # error reported). Longer, it comes back queued for PlanExportJob (failed if
   # the queue can't be reached), which tells `requested_by` when it is ready;
-  # asking again for the same while it is on its way returns that one.
+  # asking again for the same before it starts returns that one (once it
+  # is running it may have read the plan before its last change).
   class Create
     def self.call(link:, requested_by:, from:, to:, include:)
       new(link: link, requested_by: requested_by,
@@ -47,7 +48,7 @@ module PlanExports
     def enqueue
       created = nil
       export = @link.with_lock do
-        PlanExport.pending.where(attributes).order(:created_at).last || (created = PlanExport.create!(attributes))
+        PlanExport.pending.where(status: "queued", **attributes).order(:created_at).last || (created = PlanExport.create!(attributes))
       end
       PlanExportJob.perform_later(created.id) if created
       export

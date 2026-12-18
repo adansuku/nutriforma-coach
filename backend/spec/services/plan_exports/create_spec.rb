@@ -43,6 +43,13 @@ RSpec.describe PlanExports::Create do
     expect(export(to: "2027-01-10", requested_by: nil)).not_to eq(first)
   end
 
+  it "makes a new one when the last is already rendering: it may have read the plan before its last change" do
+    first = export(to: "2027-01-10")
+    first.update!(status: "running")
+
+    expect { expect(export(to: "2027-01-10")).not_to eq(first) }.to have_enqueued_job(PlanExportJob)
+  end
+
   it "makes a new one when the last finished or got stuck" do
     first = export(to: "2027-01-10")
     first.fail!("render_failed")
