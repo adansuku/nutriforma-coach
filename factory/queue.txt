@@ -82,7 +82,6 @@ NUTRI-033
 NUTRI-103 after=NUTRI-033,NUTRI-100
 NUTRI-041
 NUTRI-042
-NUTRI-039
 NUTRI-040
 
 # Maintenance
@@ -93,6 +92,9 @@ NUTRI-072
 # coaches, not a runners' app. Content first, then the design pass on top of it.
 NUTRI-114
 NUTRI-115 after=NUTRI-114
+# Printable plan (owner, 2026-12-18): after the multisport demo, so the PDF is
+# checked with gym, padel and trail clients.
+NUTRI-039 after=NUTRI-053,NUTRI-054,NUTRI-115
 
 # App design and usability pass (owner, 2026-12-18): polish the light visual
 # system v2 across every athlete screen, once no queued ticket adds app screens.

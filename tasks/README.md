@@ -87,7 +87,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-036 | Suscripciones con Stripe | backend | 🟡 baja | ⏸ aparcado (cuenta y claves de Stripe) |
 | NUTRI-037 | Build y publicación en stores (EAS) | mobile/infra | 🟡 baja-media | ⏸ aparcado (cuentas de Apple/Google) |
 | NUTRI-038 | Push: recordatorio de check-in | mobile+backend | 🟡 baja-media | ⏸ aparcado (credenciales de EAS/push) |
-| NUTRI-039 | PDF de planes + jobs Sidekiq | backend | 🟡 baja | 📋 pendiente |
+| NUTRI-039 | Exportar e imprimir el plan en PDF (panel y app) + jobs Sidekiq | backend (+ backoffice) + mobile | 🟠 media | 📋 pendiente |
 | NUTRI-040 | Manual interno en el admin | backend | 🟡 baja | 📋 pendiente |
 | NUTRI-041 | Perfil: aversiones alimentarias en texto libre | backend+mobile | 🟡 baja | 📋 pendiente |
 | NUTRI-042 | Perfil: objetivo secundario / prueba física específica | backend+mobile | 🟡 baja | 📋 pendiente |
