@@ -1310,8 +1310,17 @@ los endpoints de bloques (§12).
 Los **estilos de imagen y sus vistas previas** (NUTRI-057) tampoco tienen endpoints en
 `/v1` *(provisional)*: las pantallas de `/admin/panel/settings/image_styles` (propietario) y
 `/admin/image_styles` (staff, estilos globales) usan los servicios `Images::*` directamente.
-Las imágenes generadas se guardan en Active Storage y no se exponen por la API. Si NUTRI-058
-las enlaza a recetas y ejercicios, lo hará con `image_url` en los endpoints de arriba.
+Las imágenes generadas se guardan en Active Storage y no se exponen por la API.
+
+La **generación de imágenes de recetas y ejercicios** (NUTRI-058) tampoco tiene endpoints en
+`/v1` *(provisional)*: solo se genera, revisa y aprueba desde `/admin` (panel: `/admin/panel/library/images`,
+la acción por lotes de las listas y el panel «Imagen con IA» de cada ficha; staff: `/admin/item_images`
+para el catálogo global) con los servicios `Images::StartItem`, `StartBatch`, `Approve` y `Discard`.
+El resultado es un borrador: la receta o el ejercicio no cambia hasta que se aprueba. El
+deportista no ve ninguna novedad en el contrato: al aprobar, el elemento recibe `image_url`
+(URL absoluta y permanente del fichero guardado), `image_origin: "ai"` e `image_credit` («IA ·
+proveedor modelo»), y `GET /v1/recipes/:id` y `GET /v1/exercises/:id` (y los planes que los
+incluyen) devuelven ese `image_url` como cualquier otro. Un borrador sin aprobar nunca sale por la API.
 
 ---
 

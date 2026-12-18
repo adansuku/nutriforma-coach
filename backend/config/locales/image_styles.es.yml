@@ -146,4 +146,5 @@ es:
         created: "Estilo «%{name}» creado. Genera una vista previa para probarlo."
         updated: "Estilo «%{name}» guardado."
         destroyed: "Estilo «%{name}» eliminado."
+        in_use: "No se puede eliminar «%{name}»: hay imágenes de recetas o ejercicios hechas con él. Desactívalo para dejar de usarlo."
         preview_started: "Vista previa en marcha. Aparecerá aquí en unos segundos."

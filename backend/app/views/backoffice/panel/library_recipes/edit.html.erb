@@ -37,4 +37,5 @@
   </div>
 </div>
 
+<%= render "backoffice/images/item_panel", item: @recipe if item_images_visible?(@recipe) %>
 <%= render "backoffice/panel/library_recipes/form", recipe: @recipe, rows: @ingredient_rows %>

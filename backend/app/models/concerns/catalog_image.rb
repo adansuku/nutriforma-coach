@@ -15,6 +15,10 @@ module CatalogImage
   HTTPS_URL = %r{\Ahttps://[^\s/]+(/\S*)?\z}
 
   included do
+    # Set by Images::Approve (NUTRI-058) for the URL of an image stored by the
+    # app itself: absolute and permanent, but plain http in development/test.
+    attr_accessor :trusted_image_url
+
     before_validation :normalize_image_metadata
 
     validates :image_origin, inclusion: { in: IMAGE_ORIGINS }, allow_blank: true
@@ -44,7 +48,9 @@ module CatalogImage
   end
 
   def image_url_is_https
-    return if image_url.blank? || image_url.match?(HTTPS_URL)
+    return if image_url.blank? || trusted_image_url || image_url.match?(HTTPS_URL)
+    # An unchanged URL was accepted when it was set (an approved one, above).
+    return unless image_url_changed?
 
     errors.add(:image_url, :invalid_url)
   end

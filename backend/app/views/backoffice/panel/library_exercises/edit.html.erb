@@ -38,4 +38,5 @@
   </div>
 </div>
 
+<%= render "backoffice/images/item_panel", item: @exercise if item_images_visible?(@exercise) %>
 <%= render "backoffice/panel/library_exercises/form", exercise: @exercise %>

@@ -29,6 +29,15 @@ RSpec.describe CatalogImage do
       expect(record.errors[:image_origin]).to be_present
     end
 
+    it "accepts a plain http URL only when flagged as the app's own stored image (NUTRI-058)" do
+      record = build(factory, image_url: "http://localhost:5002/rails/active_storage/blobs/redirect/x/a.png",
+                              image_origin: "ai")
+      expect(record).not_to be_valid
+
+      record.trusted_image_url = true
+      expect(record).to be_valid
+    end
+
     it "rejects non-https URLs" do
       record.image_url = "http://example.test/a.jpg"
       record.image_origin = "own"

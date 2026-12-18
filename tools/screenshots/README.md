@@ -162,6 +162,18 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      nombre de un estilo que **no** sea el activo (el activo también sale en «Se usa ahora»).
      Al terminar, borra las vistas previas, los estilos y los blobs de Active Storage.
 
+   - Imágenes de elementos (NUTRI-058): `entrenador-imagenes-ficha`, `entrenador-imagenes-lote`,
+     `entrenador-imagenes-borradores` y `staff-imagenes-borradores` necesitan estilos y borradores
+     de demo, y el seed no los crea (no hay API `/v1`). Con `bin/dev up -d worker` levantado (o
+     `ActiveJob::Base.queue_adapter = :inline` en el `runner`): estilos con proveedor `fake` para
+     recetas y ejercicios de «Estudio Vidal Trail» (`Gimnasio en luz natural` para ejercicios) y
+     globales, tres recetas propias sin foto, un borrador (`Images::StartItem`) del ejercicio
+     «Bajada excéntrica a cajón», un lote (`Images::StartBatch` con `ids:`) de dos de esas recetas y
+     un borrador de «Bowl de garbanzos y kale» como staff; la tercera receta y «Avena nocturna…»
+     quedan para el resumen del lote. Si el CSS de `/admin` sale sin estilos en el panel, ejecuta
+     `bin/dev exec web bin/rails tailwindcss:build`. Al terminar, borra las generaciones, sus
+     `ai_usages`, los estilos, las recetas extra y los blobs de Active Storage.
+
    Guarda en `.state.json` los ids que usan las rutas dinámicas.
 5. `capture.mjs` entra con cada cuenta (por la pantalla de login real) y
    captura cada pantalla en escritorio (1440×900) y móvil (390×844, DPR 2), con

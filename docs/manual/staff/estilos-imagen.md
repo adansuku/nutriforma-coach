@@ -8,8 +8,8 @@ Cualquier persona del staff con sesión puede gestionarlos. Para cómo funciona 
 campo, la vista previa y el coste, ver el
 [manual del entrenador](../entrenador/estilos-imagen.md): el formulario es el mismo.
 
-> Por ahora solo se crean y prueban estilos; generar imágenes para el catálogo llegará
-> en una próxima versión.
+> Con un estilo global activo puedes generar las imágenes del catálogo: mira
+> [Imágenes con IA del catálogo](imagenes-ia.md).
 
 ## La lista
 
@@ -28,7 +28,7 @@ Pulsa **Estilos de imagen** en el menú.
 1. **Nuevo estilo**, rellena el formulario y **Crear estilo**.
 2. Abre el estilo y, en **Vista previa**, elige una receta o un ejercicio del
    **catálogo global**, mira el **Coste estimado** y pulsa **Generar vista previa**.
-3. **Guardar cambios** para editarlo; **Eliminar** lo borra con sus vistas previas.
+3. **Guardar cambios** para editarlo; **Eliminar** lo borra con sus vistas previas. Si ya hay imágenes de recetas o ejercicios hechas con él no se puede eliminar: quítale **Activo**.
 
 ![Editar un estilo global con su vista previa](../img/staff-estilos-imagen-editar-desktop.png)
 

@@ -32,6 +32,8 @@ en:
               https_url: "must be a valid https URL"
             active:
               one_active: "is already set on another style of this kind"
+            base:
+              in_use: "can't be deleted: there are recipe or exercise images made with it"
             reference_images:
               too_many: "allow at most %{count} images"
               content_type: "must be PNG, JPEG or WebP"
@@ -62,8 +64,24 @@ en:
     error_codes:
       provider_error: "The image provider could not generate the image. Try again later."
       sample_missing: "The sample item no longer exists."
-      timed_out: "The preview did not finish in time. Try again."
+      timed_out: "The image did not finish in time. Try again."
+    review_statuses:
+      pending: "Pending review"
+      approved: "Approved"
+      discarded: "Discarded"
+    # Credit line stored on an item when an AI image is approved (NUTRI-058).
+    credit: "AI · %{provider} %{model}"
     # Images::StartPreview refusals.
     errors:
       sample_not_found: "Pick a sample item of your library of the same kind as the style."
       preview_in_progress: "A preview of this style is already running. Wait for it to finish."
+      # Images::StartItem / StartBatch / Approve / Discard refusals (NUTRI-058).
+      forbidden: "You are not allowed to do this with AI images."
+      item_not_found: "The item no longer exists."
+      invalid_kind: "Pick recipes or exercises."
+      no_style: "There is no active image style for this kind of item yet."
+      invalid_note: "The variation note can be at most 200 characters long."
+      generation_in_progress: "An image of this item is already running. Wait for it to finish."
+      quota_exceeded: "You have reached the monthly AI image budget."
+      not_reviewable: "This image draft is no longer pending review."
+      item_invalid: "The image could not be saved on the item."

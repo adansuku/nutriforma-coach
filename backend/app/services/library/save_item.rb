@@ -7,8 +7,10 @@ module Library
   #   - create: the item belongs to the organization, `created_by` is the user,
   #     and it starts as `draft` unless a status is given;
   #   - foods: `source` is always "own";
-  #   - exercises/recipes: a submitted `image_url` is the coach's own photo
-  #     (`image_origin: "own"`);
+  #   - exercises/recipes: a new `image_url` is the coach's own photo
+  #     (`image_origin: "own"`, without the old photo's credit unless one is
+  #     given); the same one resubmitted by the form keeps its origin, so an
+  #     approved AI image (NUTRI-058) stays `ai`;
   #   - recipes: `ingredients` (when given, even empty) replace the recipe's
   #     foods, which must be in the organization's library; the per-serving
   #     macros are always recomputed from them (RecomputeRecipeMacros);
@@ -47,7 +49,14 @@ module Library
     def assign
       @item.assign_attributes(@attributes)
       @item.source = "own" if @item.is_a?(Food)
-      @item.image_origin = "own" if @item.respond_to?(:image_origin) && @attributes[:image_url].present?
+      assign_own_image if @item.respond_to?(:image_origin) && @attributes[:image_url].present?
+    end
+
+    def assign_own_image
+      return unless @item.image_url_changed?
+
+      @item.image_origin = "own"
+      @item.image_credit = nil unless @attributes.key?(:image_credit)
     end
 
     def after_save

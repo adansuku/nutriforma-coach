@@ -6,6 +6,8 @@
 class AiUsage < ApplicationRecord
   belongs_to :organization, optional: true
   belongs_to :ai_generation, optional: true
+  # Image usage (NUTRI-058): 0 tokens, only the cost.
+  belongs_to :image_generation, optional: true
 
   validates :model, presence: true
   validates :input_tokens, :output_tokens, numericality: { only_integer: true, greater_than_or_equal_to: 0 }

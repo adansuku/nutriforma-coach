@@ -19,7 +19,7 @@ module Backoffice
       @styles = ImageStyle.global.recent.to_a
       @last_previews = last_previews(@styles)
       @effective = effective_styles(nil)
-      @monthly_cost = ImageGeneration.monthly_cost_usd(nil)
+      @monthly_cost = ImageGeneration.previews.monthly_cost_usd(nil)
     end
 
     def new
@@ -54,9 +54,7 @@ module Backoffice
 
     def destroy
       style = ImageStyle.global.find(params[:id])
-      style.destroy!
-      redirect_to backoffice_image_styles_path, status: :see_other,
-                                                notice: t("backoffice.image_styles.flash.destroyed", name: style.name)
+      destroy_style(style, index_path: backoffice_image_styles_path, edit_path: edit_backoffice_image_style_path(style))
     end
   end
 end

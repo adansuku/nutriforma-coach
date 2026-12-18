@@ -1,0 +1,5 @@
+<%# «Borradores de imagen» (staff, NUTRI-058): see backoffice/images/_item_drafts_page. %>
+<% content_for :title, t("backoffice.item_images.drafts.page_title") %>
+
+<%= render "backoffice/shared/flash" %>
+<%= render "backoffice/images/item_drafts_page", drafts: @drafts, total: @total, in_flight: @in_flight, area: :staff %>

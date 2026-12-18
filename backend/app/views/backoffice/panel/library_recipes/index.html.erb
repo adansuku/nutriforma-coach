@@ -7,6 +7,7 @@
   <%= render "backoffice/panel/shared/page_header", title: t("#{scope}.title"),
         subtitle: t("#{rscope}.subtitle", organization: current_organization.name) %>
   <div class="flex flex-wrap items-center gap-2 mb-6 md:mt-2">
+    <%= render "backoffice/images/item_list_actions", kind: "recipe", filters: @filters, area: :panel %>
     <% if ai_can_generate? %>
       <%= link_to backoffice_panel_ai_generations_path(kind: "recipe"), class: "library-duplicate ai-generate-link" do %>
         <%= nav_icon(:ai, classes: "w-4 h-4 shrink-0") %>

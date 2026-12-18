@@ -12,9 +12,12 @@
       <%= t("backoffice.recipes.subtitle") %>
     </p>
   </div>
-  <%= link_to new_backoffice_recipe_path, class: "btn-primary shrink-0 whitespace-nowrap" do %>
-    <span class="text-[19px] leading-none">＋</span> <%= t("backoffice.recipes.new") %>
-  <% end %>
+  <div class="flex flex-wrap items-center gap-2">
+    <%= render "backoffice/images/item_list_actions", kind: "recipe", filters: { filter: @filter }.compact_blank, area: :staff %>
+    <%= link_to new_backoffice_recipe_path, class: "btn-primary shrink-0 whitespace-nowrap" do %>
+      <span class="text-[19px] leading-none">＋</span> <%= t("backoffice.recipes.new") %>
+    <% end %>
+  </div>
 </header>
 
 <% filters = [[t("backoffice.recipes.filters.all"), nil], [t("backoffice.recipes.filters.published"), "published"],

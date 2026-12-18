@@ -16,6 +16,12 @@ RSpec.describe Organization, type: :model do
   it { is_expected.to have_many(:image_styles).dependent(:destroy) }
   it { is_expected.to validate_presence_of(:name) }
 
+  it "validates the monthly image budget override (NUTRI-058): nil or non-negative" do
+    expect(build(:organization, image_monthly_budget_usd: nil)).to be_valid
+    expect(build(:organization, image_monthly_budget_usd: 0)).to be_valid
+    expect(build(:organization, image_monthly_budget_usd: -1)).not_to be_valid
+  end
+
   it "destroys its image styles and their previews with it (NUTRI-057)" do
     organization = create(:organization)
     style = create(:image_style, organization: organization)

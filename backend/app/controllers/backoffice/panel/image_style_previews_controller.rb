@@ -25,7 +25,7 @@ module Backoffice
 
       def show
         @style = find_style
-        @generation = @style.image_generations.find(params[:id])
+        @generation = @style.image_generations.previews.find(params[:id])
         render_preview_card
       end
 

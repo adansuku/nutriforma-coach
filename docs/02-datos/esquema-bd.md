@@ -552,6 +552,7 @@ Negocio del entrenador (NUTRI-043). Un entrenador autónomo es una organización
 | id | uuid | PK |
 | name | string | not null, máx. 120 caracteres. Por defecto «Organización de <nombre o email>». Búsqueda sin acentos ni mayúsculas (`unaccent`) en el backoffice |
 | ai_monthly_token_limit | integer | nullable (NUTRI-055). Cuota mensual de tokens de IA (entrada + salida); null → el valor por defecto de `config/ai.yml` (`AI_MONTHLY_TOKEN_LIMIT`, 2 000 000, provisional) |
+| image_monthly_budget_usd | decimal(10,2) | nullable (NUTRI-058). Presupuesto mensual de imágenes con IA en **dólares** (no tokens); null → `monthly_budget_usd` de `config/images.yml` (`IMAGES_MONTHLY_BUDGET_USD`, 5,00, provisional). El staff y el catálogo global no tienen límite |
 | created_at / updated_at | timestamptz | |
 
 ### MEMBERSHIP
@@ -830,12 +831,13 @@ Tokens y coste estimado de cada llamada a la IA (NUTRI-055); base de la cuota me
 | id | uuid | PK |
 | organization_id | uuid | FK → ORGANIZATION, nullable (null = staff, sin cuota), `on_delete: cascade` |
 | ai_generation_id | uuid | FK → AI_GENERATION, nullable, `on_delete: nullify` (el coste se conserva) |
+| image_generation_id | uuid | FK → IMAGE_GENERATION, nullable, `on_delete: nullify` (NUTRI-058: el gasto de una imagen; con ella `model` es `proveedor/modelo` y los tokens 0, así que no cuenta para la cuota de tokens) |
 | model | string | not null |
 | input_tokens / output_tokens | integer | not null, default 0 |
 | cost_usd | decimal(10,6) | not null, default 0. Según la tabla de precios de `config/ai.yml` (provisional); modelo sin precio → 0 |
 | created_at | timestamptz | not null (sin `updated_at`) |
 
-Índices: `[organization_id, created_at]`, `[ai_generation_id]`.
+Índices: `[organization_id, created_at]`, `[ai_generation_id]`, `[image_generation_id]`.
 
 ### IMAGE_STYLE
 Estilo de imagen con IA (NUTRI-057): proveedor, modelo, prompts, encuadre, referencias, LoRA/URL de estilo y semilla, para que las imágenes de IA (NUTRI-058) compartan identidad visual. `organization_id` nulo = estilo global del staff. **Como mucho uno `active` por ámbito (organización o global) y `item_kind`** (provisional): al guardar uno como activo, `Images::SaveStyle` desactiva el anterior en la misma transacción. `ImageStyle.effective_for(organization, item_kind)` devuelve el activo de la organización, si no el global activo, si no nada.
@@ -862,7 +864,7 @@ Adjuntos (Active Storage): `reference_images` (PNG/JPEG/WebP, ≤ 5 MB cada una,
 Índices: `[organization_id]`, `[created_by_id]`, únicos parciales `[organization_id, item_kind] WHERE active AND organization_id IS NOT NULL` y `[item_kind] WHERE active AND organization_id IS NULL`.
 
 ### IMAGE_GENERATION
-Una generación de imagen de un estilo (NUTRI-057): hoy solo vistas previas sobre un elemento de muestra de la biblioteca; NUTRI-058 la reutiliza. `provider` y `model` son los **realmente usados** (el proveedor de prueba `fake` si falta la clave). `Images::StartPreview` → `ImagePreviewJob` → `Images::RunPreview`.
+Una generación de imagen de un estilo. Sirve a dos usos (`purpose`): la **vista previa** de un estilo sobre un elemento de muestra (NUTRI-057: `Images::StartPreview` → `ImagePreviewJob` → `Images::RunPreview`) y la **imagen de un elemento** de la biblioteca (NUTRI-058: `Images::StartItem` / `StartBatch` → `ImageItemJob` → `Images::RunGeneration`), cuyo `sample` es el elemento al que irá la imagen. `provider` y `model` son los **realmente usados** (el proveedor de prueba `fake` si falta la clave). Una generación `item` terminada queda como **borrador** (`review_status: pending`) y no toca el elemento hasta que `Images::Approve` la aprueba.
 
 | Campo | Tipo | Notas |
 |---|---|---|
@@ -881,9 +883,17 @@ Una generación de imagen de un estilo (NUTRI-057): hoy solo vistas previas sobr
 | error_code | string | nullable: provider_error / sample_missing / timed_out (sin terminar a los 30 min: `AiGenerationSweepJob`) |
 | estimated_cost_usd | decimal(10,4) | not null, default 0. Precio por imagen de `config/images.yml` (provisional) |
 | started_at / finished_at | timestamptz | nullable |
+| purpose | string | not null, default `preview`, check: preview / item (NUTRI-058) |
+| batch_id | uuid | nullable. Agrupa las generaciones de una acción por lotes (sin tabla propia) |
+| review_status | string | nullable, check: pending / approved / discarded. Null en las vistas previas; las `item` terminadas pasan a `pending` |
+| variation_note | string(200) | nullable. Nota del entrenador que se añade al prompt al generar o regenerar con una variación |
+| attempts | integer | not null, default 0. Reintentos por fallo transitorio del proveedor (2 más, 30 s entre ellos; luego `failed`) |
+| reviewed_at | timestamptz | nullable. Cuándo se aprobó o descartó |
 | created_at / updated_at | timestamptz | |
 
-Adjuntos (Active Storage): `image` (la imagen generada). Índices: `[image_style_id, created_at]`, `[organization_id, created_at]`, `[sample_type, sample_id]`, `[user_id]`, `[admin_id]`.
+Adjuntos (Active Storage): `image` (la imagen generada). Índices: `[image_style_id, created_at]`, `[organization_id, created_at]`, `[sample_type, sample_id]`, `[sample_type, sample_id, review_status]`, `[batch_id]`, `[user_id]`, `[admin_id]`.
+
+> **Imágenes de elementos (NUTRI-058):** al **aprobar** un borrador, `Images::Approve` guarda en el `RECIPE`/`EXERCISE` la URL absoluta y permanente del fichero (`image_url`, `rails_blob_url`), `image_origin = "ai"` e `image_credit`, marca la generación `approved` y descarta los otros borradores pendientes de ese elemento. La imagen anterior no se borra: queda su generación y su fichero. Por eso un `IMAGE_STYLE` con imágenes de elementos (no fallidas) **no se puede eliminar**, solo desactivar. Cada generación terminada escribe además una fila en `AI_USAGE` (coste en USD, 0 tokens).
 
 > **Active Storage (NUTRI-057):** tablas `active_storage_blobs`, `active_storage_attachments` y `active_storage_variant_records` con ids uuid (también `record_id`). Disco en desarrollo y test; en producción disco local sobre un volumen de Kamal hasta tener un bucket S3 (provisional). Sin análisis ni variantes (no hay gema de imagen).
 

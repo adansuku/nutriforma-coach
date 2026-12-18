@@ -42,4 +42,8 @@ RSpec.describe Images::Config do
       expect(described_class.models_for(provider)).to include(described_class.default_model(provider))
     end
   end
+
+  it "has a default monthly image budget in USD (NUTRI-058)" do
+    expect(described_class.monthly_budget_usd).to eq(BigDecimal("5"))
+  end
 end

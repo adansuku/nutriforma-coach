@@ -24,6 +24,8 @@ module Library
       copy = @source.dup
       copy.assign_attributes(organization: @organization, created_by: @user, copied_from_id: @source.id,
                              status: "draft", ai_origin: nil)
+      # The source's photo was accepted already (an approved AI image is http in development).
+      copy.trusted_image_url = true if copy.respond_to?(:trusted_image_url=)
       ActiveRecord::Base.transaction do
         copy.save!
         copy_ingredients(copy) if copy.is_a?(Recipe)

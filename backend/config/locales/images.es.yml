@@ -33,6 +33,8 @@ es:
               https_url: "debe ser una URL https válida"
             active:
               one_active: "ya lo tiene otro estilo de este tipo"
+            base:
+              in_use: "no se puede eliminar: hay imágenes de recetas o ejercicios hechas con él"
             reference_images:
               too_many: "admiten como máximo %{count} imágenes"
               content_type: "deben ser PNG, JPEG o WebP"
@@ -63,8 +65,24 @@ es:
     error_codes:
       provider_error: "El proveedor de imágenes no ha podido generar la imagen. Prueba más tarde."
       sample_missing: "El elemento de muestra ya no existe."
-      timed_out: "La vista previa no ha terminado a tiempo. Prueba de nuevo."
+      timed_out: "La imagen no ha terminado a tiempo. Prueba de nuevo."
+    review_statuses:
+      pending: "Pendiente de revisar"
+      approved: "Aprobada"
+      discarded: "Descartada"
+    # Credit line stored on an item when an AI image is approved (NUTRI-058).
+    credit: "IA · %{provider} %{model}"
     # Images::StartPreview refusals.
     errors:
       sample_not_found: "Elige un elemento de muestra de tu biblioteca del mismo tipo que el estilo."
       preview_in_progress: "Ya hay una vista previa de este estilo en marcha. Espera a que termine."
+      # Images::StartItem / StartBatch / Approve / Discard refusals (NUTRI-058).
+      forbidden: "No tienes permiso para esta acción con imágenes de IA."
+      item_not_found: "El elemento ya no existe."
+      invalid_kind: "Elige recetas o ejercicios."
+      no_style: "Aún no hay un estilo de imagen activo para este tipo de elemento."
+      invalid_note: "La nota de variación admite como máximo 200 caracteres."
+      generation_in_progress: "Ya hay una imagen de este elemento en marcha. Espera a que termine."
+      quota_exceeded: "Has alcanzado el presupuesto mensual de imágenes de IA."
+      not_reviewable: "Este borrador de imagen ya no está pendiente de revisión."
+      item_invalid: "No se ha podido guardar la imagen en el elemento."

@@ -18,6 +18,7 @@ El menú de la izquierda está siempre visible: buscador, **Inicio**, **Recetas*
 6. [Catálogo: recetas, alimentos y ejercicios](catalogo.md)
 7. [Revisar el contenido generado con IA](revision-ia.md)
 8. [Estilos de imagen globales](estilos-imagen.md)
+9. [Imágenes con IA del catálogo](imagenes-ia.md)
 
 > Este manual de uso no es el manual interno del panel (NUTRI-040), que vive dentro
 > del propio panel.

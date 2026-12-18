@@ -146,4 +146,5 @@ en:
         created: "Style “%{name}” created. Generate a preview to try it."
         updated: "Style “%{name}” saved."
         destroyed: "Style “%{name}” deleted."
+        in_use: "“%{name}” can't be deleted: there are recipe or exercise images made with it. Deactivate it to stop using it."
         preview_started: "Preview started. It will show up here in a few seconds."

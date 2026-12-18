@@ -524,7 +524,7 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     Permiso `generate_ai`: propietario y entrenador, y el asistente solo borradores.
     Staff: `/admin/ai_review` genera contenido **global** y permite «Publicar» y
     «Descartar» cada borrador. Sin API `/v1` (contrato §11).
-  - Los estilos de imagen están hechos en NUTRI-057 (abajo); las imágenes de cada ítem quedan para NUTRI-058. Los bloques con IA están en NUTRI-056 (abajo).
+  - Los estilos de imagen están hechos en NUTRI-057 (abajo); las imágenes de cada ítem están hechas en NUTRI-058 (abajo). Los bloques con IA están en NUTRI-056 (abajo).
 
 - **Hecho en NUTRI-056** (generar bloques completos; valores provisionales en
   `AUTOPILOT.md`, decisión en `context/decisions/ai-block-generation-plan.md`):
@@ -608,6 +608,38 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
     `/admin/image_styles` (globales, mismas pantallas compartidas).
   - **Almacenamiento.** Active Storage en disco; en producción, un volumen de Kamal hasta
     tener un bucket S3 *(provisional)*. Worker de Sidekiq en producción para el job.
+
+
+- **Hecho en NUTRI-058** (imágenes con IA de recetas y ejercicios; valores provisionales en
+  `AUTOPILOT.md`, decisión en `context/decisions/item-images-drafts-and-usd-budget.md`):
+  - **Sin API `/v1`.** Se genera y revisa solo desde `/admin`: panel «Imagen con IA» en la ficha
+    de cada receta y ejercicio, acción por lotes «Generar imágenes de los que no tienen foto»
+    en las listas (respeta los filtros) y pantalla «Borradores de imagen». Entrenador, propietario
+    y asistente del panel (`/admin/panel/library/images`) y staff para el catálogo global
+    (`/admin/item_images`). La app del deportista no cambia: ya pinta el `image_url`.
+  - **Todo es borrador.** Cada resultado es una `image_generation` con `purpose: item` y
+    `review_status: pending`; el elemento no cambia. **Aprobar** (quien puede editar ese
+    elemento: el asistente no sobre uno publicado) guarda `image_url` permanente, `image_origin:
+    "ai"` y el crédito «IA · proveedor modelo»; **Descartar** conserva la imagen que había.
+    **Regenerar con una variación** añade una nota (hasta 200 caracteres) al prompt. También
+    «Aprobar todos» y aprobar un lote.
+  - **Estilo.** El que da `ImageStyle.effective_for` (el de la organización, si no el global);
+    sin estilo no se genera.
+  - **Lotes.** Máximo 50 por lote *(provisional)* y solo elementos sin foto y sin imagen en marcha
+    ni borrador pendiente. Antes de confirmar se enseñan los que se generarán, el coste
+    estimado y el presupuesto que queda.
+  - **Presupuesto en dólares** *(provisional)*: 5,00 USD al mes por organización
+    (`organizations.image_monthly_budget_usd`, o `IMAGES_MONTHLY_BUDGET_USD`), sumando lo
+    encolado, en marcha y terminado del mes natural, vistas previas de estilos incluidas. Sin
+    presupuesto no se encola nada (tampoco vistas previas). Es
+    independiente de la cuota de tokens. El gasto se anota también en `ai_usages`
+    (`image_generation_id`, 0 tokens). El staff no tiene límite.
+  - **Reintentos.** Un fallo transitorio del proveedor se reintenta 2 veces (30 s); después, fallida.
+  - **Tablas.** Columnas nuevas en `image_generations` (`purpose`, `batch_id`, `review_status`,
+    `variation_note`, `attempts`, `reviewed_at`), `ai_usages.image_generation_id` y
+    `organizations.image_monthly_budget_usd`. Detalle en `docs/02-datos/esquema-bd.md`.
+  - Fuera de alcance: subir una imagen propia, editar o recortar, y enviar las imágenes de
+    referencia del estilo al proveedor.
 
 ## Imágenes con API de pago *(default)*
 

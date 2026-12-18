@@ -886,7 +886,44 @@ Decision: `context/decisions/image-provider-adapter-and-styles.md`.
 - Manual: `entrenador/estilos-imagen.md`, `staff/estilos-imagen.md`; demo
   styles for the screenshots are made by hand (`tools/screenshots/README.md`).
 
-## Last update: 2026-12-18 — NUTRI-057 (image styles)
+## Item images with AI (NUTRI-058)
+
+Builds on the styles above. `image_generations` gains `purpose`
+(`preview`|`item`), `batch_id`, `review_status` (null for previews; `pending`,
+`approved`, `discarded`), `variation_note` (≤ 200), `attempts`, `reviewed_at`;
+`sample` (Recipe/Exercise) is the target item. `ai_usages.image_generation_id`
+and `organizations.image_monthly_budget_usd` are new. Services in
+`app/services/images/`: `StartItem` (one generation, optional variation note,
+fresh random seed when the style has none), `StartBatch` (`.estimate` /
+`.call`; items of the list's filter with no `image_url`, no unfinished
+generation and no pending draft; `CAP` 50; stops when the budget runs out),
+`RunGeneration` (shared with `RunPreview`; never raises; stores the PNG and
+writes the `ai_usages` row via `RecordUsage`), `Approve` (sets `image_url` to
+the permanent `rails_blob_url`, `image_origin: "ai"`, `image_credit`, discards
+the other pending drafts; the old image is never deleted), `Discard`, `Quota`
+(budget in USD: `ImageGeneration.monthly_cost_usd` of queued + running +
+succeeded vs `image_monthly_budget_usd` or `Images::Config.monthly_budget_usd`;
+no organization = unlimited), `Access` (generate = `generate_ai` matrix cell,
+assistant only drafts; review = `LibraryItemPolicy#update?`, staff only global
+items). `ImageItemJob` retries a transient `ProviderError` 2 times (30 s, via
+`attempts`) then fails; `AiGenerationSweepJob` times out stale ones. Query
+objects in `app/queries/images/`. Screens (no `/v1`): item panel «Imagen con
+IA», batch action of the library lists and «Borradores de imagen», in the panel
+(`/admin/panel/library/images`, `.../:kind/images/batch/new`) and staff
+(`/admin/item_images`, `/admin/:kind/images/batch/new`), over partials in
+`app/views/backoffice/images/_item_*` and locale `item_images.{es,en}.yml`.
+A style with item images cannot be destroyed
+(`ImageStyle#refuse_with_item_images`), only deactivated. Style screens read
+`image_generations.previews`, never all of them; `ImageGeneration.reviewable` is
+what the drafts screens list. Gotchas: `rails_blob_url` needs `action_mailer.default_url_options` host; the
+athlete API needs no change (`image_url` was already serialized); Sidekiq
+`worker` must be up in dev or generations stay `queued`; the `AI_MONTHLY_TOKEN_LIMIT`
+quota does not count images. Decision: `context/decisions/item-images-drafts-and-usd-budget.md`.
+- Manual: `entrenador/imagenes-ia.md`, `staff/imagenes-ia.md`; screens
+  `entrenador-imagenes-*` / `staff-imagenes-*` need demo drafts made by hand
+  (`tools/screenshots/README.md`).
+
+## Last update: 2026-12-18 — NUTRI-058 (item images)
 
 ## Session feedback and substitution lock (NUTRI-054)
 

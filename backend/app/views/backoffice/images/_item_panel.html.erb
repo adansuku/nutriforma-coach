@@ -1,0 +1,127 @@
+<%# «Imagen con IA» panel of an exercise or recipe edit screen (NUTRI-058),
+    coach panel and staff alike: the current image (kept until a draft is
+    approved), what a generation runs with and costs, the form to generate
+    (with an optional note) and the item's latest generations, each polling
+    while it runs. Locals: item. %>
+<% panel = item_image_panel(item) %>
+<% area = item_image_area %>
+<% scope = "backoffice.item_images.panel" %>
+<% image_url = item.image_url_in_database %>
+<% busy = panel.busy? %>
+<% organization = panel.item.organization %>
+<section id="item-image-panel" class="panel-card panel-reveal flex flex-col gap-5 mb-6" style="--reveal-delay: 40ms"
+         aria-labelledby="item-image-title">
+  <%# Status changes of the polling cards are read out here (polite). %>
+  <div id="ai-generation-announcer" class="sr-only" role="status" aria-live="polite"></div>
+  <div class="flex items-start gap-3">
+    <span class="w-10 h-10 rounded-xl grid place-items-center shrink-0" style="background: var(--color-green-soft); color: var(--color-green-text)">
+      <%= nav_icon(:ai, classes: "w-5 h-5") %>
+    </span>
+    <div class="min-w-0">
+      <h2 id="item-image-title" class="text-[18px] font-bold"><%= t("#{scope}.title") %></h2>
+      <p class="text-[13.5px] mt-0.5" style="color: var(--color-ink-muted)"><%= t("#{scope}.subtitle") %></p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-[200px_minmax(0,1fr)] gap-5">
+    <figure class="flex flex-col gap-2 m-0" data-item-image-current>
+      <div class="rounded-2xl overflow-hidden aspect-[4/3] grid place-items-center" style="background: var(--color-surface)">
+        <% if image_url.present? %>
+          <%= image_tag image_url, alt: t("#{scope}.current_alt", name: item.name_in_database), loading: "lazy",
+                class: "w-full h-full object-cover" %>
+        <% else %>
+          <span class="grid place-items-center" style="color: var(--color-ink-muted)" aria-hidden="true">
+            <%= nav_icon(:image, classes: "w-8 h-8 opacity-60") %>
+          </span>
+        <% end %>
+      </div>
+      <figcaption class="text-[12.5px]" style="color: var(--color-ink-muted)">
+        <span class="block font-bold uppercase tracking-wide text-[11.5px]"><%= t("#{scope}.current") %></span>
+        <% if image_url.present? %>
+          <%= item.image_credit_in_database.presence || t("#{scope}.origin.#{item.image_origin_in_database.presence || 'own'}", default: "") %>
+        <% else %>
+          <%= t("#{scope}.no_image") %>
+        <% end %>
+      </figcaption>
+    </figure>
+
+    <div class="flex flex-col gap-4 min-w-0">
+      <% if panel.style %>
+        <dl class="image-preview-facts">
+          <div>
+            <dt><%= t("#{scope}.style") %></dt>
+            <dd data-item-image-style><%= panel.style.name %></dd>
+          </div>
+          <div>
+            <dt><%= t("#{scope}.runs_with") %></dt>
+            <dd><%= image_provider_model(panel.choice.used, panel.choice.model_for(panel.style.model)) %></dd>
+          </div>
+          <div>
+            <dt><%= t("#{scope}.cost") %></dt>
+            <dd class="tabular-nums"><%= t("backoffice.image_styles.preview.per_image", cost: image_usd(panel.unit_cost)) %></dd>
+          </div>
+          <div>
+            <dt><%= t("#{scope}.budget") %></dt>
+            <dd class="tabular-nums" data-item-image-budget>
+              <%= organization ? t("#{scope}.budget_left", amount: image_usd(panel.quota.remaining)) : t("#{scope}.unlimited") %>
+            </dd>
+          </div>
+        </dl>
+        <% if panel.choice.fallback? %>
+          <p class="image-provider-fallback" role="note"><%= panel.choice.fallback_message %></p>
+        <% end %>
+      <% end %>
+
+      <% if panel.style.nil? %>
+        <p class="ai-muted-note" id="item-image-no-style" data-item-image-no-style>
+          <%= t("#{scope}.no_style.#{area}", kind: image_kind_label(panel.kind)) %>
+          <%= link_to t("#{scope}.no_style_link"), image_styles_path_for(area), class: "font-semibold underline underline-offset-2" %>
+        </p>
+      <% elsif panel.can_generate? %>
+        <%= form_with url: create_item_image_path_for(item, area), scope: :image, method: :post, id: "item-image-form",
+              class: "flex flex-col gap-3" do |f| %>
+          <div class="flex flex-col gap-1.5">
+            <%= f.label :note, t("#{scope}.note_label"), class: "text-[13.5px] font-bold" %>
+            <%= f.text_field :note, maxlength: ImageGeneration::VARIATION_NOTE_MAX, autocomplete: "off",
+                  placeholder: t("#{scope}.note_placeholder"), disabled: busy,
+                  aria: { describedby: "item-image-note-hint" },
+                  class: "w-full px-4 py-3 rounded-xl text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)] disabled:opacity-60",
+                  style: "background: var(--color-surface); color: var(--color-ink)" %>
+            <p id="item-image-note-hint" class="text-[12.5px]" style="color: var(--color-ink-muted)">
+              <%= t("#{scope}.note_hint", max: ImageGeneration::VARIATION_NOTE_MAX) %>
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <%= f.button type: "submit", disabled: busy, class: "btn-primary border-0 justify-center disabled:opacity-60 disabled:cursor-not-allowed",
+                  data: { turbo_submits_with: t("#{scope}.submitting") } do %>
+              <%= nav_icon(:ai, classes: "w-[18px] h-[18px]") %>
+              <%= panel.generations.any? ? t("#{scope}.submit_again") : t("#{scope}.submit") %>
+            <% end %>
+            <% if busy %>
+              <span class="text-[13px] font-semibold" style="color: var(--color-ink-muted)" data-item-image-busy><%= t("#{scope}.busy") %></span>
+            <% end %>
+          </div>
+        <% end %>
+      <% else %>
+        <p class="ai-muted-note" data-item-image-no-access>
+          <%= panel.generate_reach? ? t("#{scope}.only_drafts") : t("#{scope}.no_access") %>
+        </p>
+      <% end %>
+    </div>
+  </div>
+
+  <div>
+    <h3 class="text-[12px] font-bold uppercase tracking-wide mb-2" style="color: var(--color-ink-muted)">
+      <%= t("#{scope}.history", count: Images::ItemPanel::GENERATIONS_SIZE) %>
+    </h3>
+    <% if panel.generations.any? %>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3" id="item-images">
+        <% panel.generations.each do |generation| %>
+          <li><%= render "backoffice/images/item_generation", generation: generation, area: area, context: :item %></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="ai-muted-note" id="item-images-empty"><%= t("#{scope}.empty") %></p>
+    <% end %>
+  </div>
+</section>

@@ -115,7 +115,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-055 | IA: generar ejercicios y recetas para la biblioteca | backend (+ backoffice) | 🟠 alta | ✅ hecho (PR #68) · [done/](done/NUTRI-055-ia-generar-items.md) |
 | NUTRI-056 | IA: generar sesiones, días de dieta, semanas y programas | backend (+ backoffice) | 🟠 alta | ✅ hecho (PR #69) · [done/](done/NUTRI-056-ia-generar-bloques.md) |
 | NUTRI-057 | Panel de estilos de imagen (proveedor, modelo, prompt base) | backend (+ backoffice) | 🟠 alta | ✅ hecho (PR #70) · [done/](done/NUTRI-057-panel-estilos-imagen.md) |
-| NUTRI-058 | Generar imágenes de recetas y ejercicios con el estilo elegido | backend (+ backoffice) + mobile | 🟠 alta | 📋 pendiente |
+| NUTRI-058 | Generar imágenes de recetas y ejercicios con el estilo elegido | backend (+ backoffice) + mobile | 🟠 alta | ✅ hecho (PR #71) · [done/](done/NUTRI-058-generar-imagenes-items.md) |
 | NUTRI-059 | Notificaciones del entrenador, email y preferencias | backend (+ backoffice) + mobile | 🟠 media-alta | ✅ hecho (PR #66) · [done/](done/NUTRI-059-notificaciones-entrenador-email.md) |
 | NUTRI-060 | Mensajes entrenador ↔ cliente | backend (+ backoffice) + mobile | 🟠 media | ✅ hecho (PR #67) · [done/](done/NUTRI-060-mensajes-entrenador-cliente.md) |
 | NUTRI-061 | Revisión de check-ins y ajustes por el entrenador | backend (+ backoffice) + mobile | 🟠 alta | ✅ hecho (PR #64) · [done/](done/NUTRI-061-revision-checkins-entrenador.md) |
@@ -156,7 +156,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > orden real en `factory/queue.txt`) ejecuta: ~~022~~ → ~~063 (manual)~~ → ~~023~~ → ~~024~~ → ~~067~~ →
 > cimientos del entrenador (~~049~~, ~~043~~, ~~044~~, ~~045~~) → planificador (~~046~~, ~~047~~, ~~048~~) →
 > panel web en `/admin` (~~069 login~~, ~~071 textos del admin~~, ~~073 panel del entrenador~~, ~~074 borrar el panel de la app~~, ~~051 editor de entreno~~, ~~052 editor de dieta~~, ~~075 modo soporte del staff~~, ~~053 calendario~~) → cliente (~~054~~, ~~061~~) → comunicación (~~029~~, ~~059~~, ~~060~~) → IA
-> (~~055~~, ~~056~~, ~~057~~, 058 **← siguiente**) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
+> (~~055~~, ~~056~~, ~~057~~, ~~058~~ (PR #71), 025 **← siguiente**) → resto del bloque 2 (025–028) → demo (065, 030) → e2e (066) →
 > despliegue preparado (064) → legal y cuenta (035, 034, 033) → 041, 042, 039, 040.
 > ~~**NUTRI-068**~~ (CI del backend en verde, PR #29) iba delante de todo: desbloquea
 > la puerta de merge de los PR del backend. Pendientes de mantenimiento: NUTRI-070

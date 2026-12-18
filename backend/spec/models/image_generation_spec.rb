@@ -54,4 +54,46 @@ RSpec.describe ImageGeneration do
     expect(described_class.monthly_cost_usd(organization, now: now)).to eq(BigDecimal("0.075"))
     expect(described_class.monthly_cost_usd(nil, now: now)).to eq(BigDecimal("0.063"))
   end
+
+  describe "item images (NUTRI-058)" do
+    it "defaults to a preview without review status, and accepts item generations" do
+      generation = create(:image_generation)
+
+      expect(generation).to have_attributes(purpose: "preview", review_status: nil, attempts: 0, batch_id: nil)
+      expect(generation).not_to be_item
+      expect(build(:image_generation, :item)).to be_valid
+      expect(build(:image_generation, :item)).to be_item
+    end
+
+    it "validates purpose, review status and the variation note length" do
+      expect(build(:image_generation, purpose: "avatar")).not_to be_valid
+      expect(build(:image_generation, review_status: "done")).not_to be_valid
+      described_class::REVIEW_STATUSES.each { |status| expect(build(:image_generation, :item, review_status: status)).to be_valid }
+      expect(build(:image_generation, variation_note: "x" * 200)).to be_valid
+      expect(build(:image_generation, variation_note: "x" * 201)).not_to be_valid
+    end
+
+    it "scopes previews, items, pending drafts and the generations of one item" do
+      style = create(:image_style)
+      recipe = create(:recipe)
+      preview = create(:image_generation, image_style: style, sample: recipe)
+      item = create(:image_generation, :item, image_style: style, sample: recipe)
+      pending = create(:image_generation, :pending_draft, image_style: style, sample: recipe)
+      create(:image_generation, :item, image_style: style, review_status: "approved", status: "succeeded")
+
+      expect(described_class.previews).to contain_exactly(preview)
+      expect(described_class.for_items).to include(item, pending)
+      expect(described_class.pending_review).to contain_exactly(pending)
+      expect(described_class.for_item(recipe)).to contain_exactly(preview, item, pending)
+    end
+
+    it "keeps the cost rows when destroyed (nullify)" do
+      generation = create(:image_generation, :item)
+      usage = create(:ai_usage, image_generation: generation, organization: generation.organization)
+
+      generation.destroy!
+
+      expect(usage.reload.image_generation_id).to be_nil
+    end
+  end
 end
