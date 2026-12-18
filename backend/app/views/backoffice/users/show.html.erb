@@ -76,6 +76,10 @@
           <dd class="font-semibold"><%= v.presence || t("backoffice.shared.none") %></dd>
         <% end %>
       </dl>
+      <div class="mt-4 text-[14px]">
+        <p style="color: var(--color-ink-muted)"><%= t("backoffice.users.show.food_aversions") %></p>
+        <p id="profile-food-aversions" class="mt-1 font-semibold whitespace-pre-line break-words"><%= @profile.food_aversions.presence || t("backoffice.shared.none") %></p>
+      </div>
     <% else %>
       <p style="color: var(--color-ink-muted)"><%= t("backoffice.users.show.profile_empty") %></p>
     <% end %>

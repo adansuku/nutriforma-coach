@@ -1059,6 +1059,7 @@ es:
         days_per_week: "Días/semana"
         session_minutes: "Min/sesión"
         equipment: "Material"
+        food_aversions: "Alimentos que no le gustan"
         recent_checkins_title: "Últimos check-ins"
         checkins_empty: "Sin check-ins todavía."
         week: "Semana"

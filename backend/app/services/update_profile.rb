@@ -8,10 +8,11 @@
 #   feeds the generators changed and a plan already exists. The meal
 #   schedule does not change what is planned, only when it is shown, so a
 #   meal_times-only edit never regenerates (nor does an edit that changes
-#   nothing).
+#   nothing). `food_aversions` (NUTRI-041) is informative: the generators do
+#   not read it, so it never regenerates either.
 class UpdateProfile
   # Fields that do not affect plan generation.
-  NON_GENERATION_FIELDS = %w[meal_times updated_at].freeze
+  NON_GENERATION_FIELDS = %w[meal_times food_aversions updated_at].freeze
 
   def initialize(profile, attributes)
     @profile = profile

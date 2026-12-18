@@ -175,6 +175,12 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, head
           />
         )}
 
+        {current.optional && (
+          <Text style={[styles.help, { color: c.inkMuted }]}>
+            {t(current.multi ? 'onboarding.multiHelp' : 'onboarding.optionalHelp')}
+          </Text>
+        )}
+
         {current.key === 'allergies' && (
           <Field
             label={t('onboarding.aversionsLabel')}
@@ -185,12 +191,6 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, head
             maxLength={FOOD_AVERSIONS_MAX}
             autoCapitalize="sentences"
           />
-        )}
-
-        {current.optional && (
-          <Text style={[styles.help, { color: c.inkMuted }]}>
-            {t(current.multi ? 'onboarding.multiHelp' : 'onboarding.optionalHelp')}
-          </Text>
         )}
       </ScrollView>
 

@@ -33,7 +33,8 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
   generation field changed, NUTRI-021/NUTRI-023 — not `POST`, the first-time
   profile creation that drives the user-initiated "generate my plan" action).
   NUTRI-041: `food_aversions` (free text, max 1000, blank -> nil), shown to staff
-  in the client ficha; it does not filter the generator.
+  in the client ficha and in `/admin/users/:id`; it does not filter the
+  generator, so editing it alone never regenerates (`UpdateProfile`).
   NUTRI-023: `meal_times` — the profile stores only overrides (jsonb), the API
   returns the full schedule (`Meal::DEFAULT_TIMES`, PROVISIONAL, + overrides);
   `PATCH` merges partially, a `null` meal drops its override; unknown key or

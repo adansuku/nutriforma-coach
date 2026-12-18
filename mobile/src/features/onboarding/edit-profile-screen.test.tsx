@@ -109,6 +109,8 @@ describe('Edit profile screen (NUTRI-106)', () => {
     expect(input.props.value).toBe('Coliflor');
     expect(input.props.maxLength).toBe(1000);
     fireEvent.changeText(input, 'Coliflor y pepino');
+    // Aversions alone do not regenerate the week, so the notice would be false.
+    expect(screen.queryByText(PLAN_NOTICE)).toBeNull();
     await press('Guardar Dieta y alergias');
 
     expect(mockUpdateProfile).toHaveBeenCalledWith({ food_aversions: 'Coliflor y pepino' });
