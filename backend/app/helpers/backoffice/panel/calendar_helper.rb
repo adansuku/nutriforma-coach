@@ -21,7 +21,13 @@ module Backoffice
       def panel_calendar_range_label(range)
         return l(range.date, format: t("#{SCOPE}.formats.month")).upcase_first if range.month?
 
-        from, to = range.from, range.to
+        panel_calendar_dates_label(range.from, range.to)
+      end
+
+      # «15 – 21 de diciembre de 2026», the years and months once when they match.
+      def panel_calendar_dates_label(from, to)
+        return panel_calendar_full_date(from) if from == to
+
         kind = if from.month == to.month then "same_month"
         elsif from.year == to.year then "same_year"
         else "other"

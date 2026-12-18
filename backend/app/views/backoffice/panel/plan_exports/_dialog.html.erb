@@ -1,0 +1,21 @@
+<%# Shell of the export views: the calendar dialog's frame and, opened as a
+    whole page (a notice, no Turbo), a card with the way back to the client's
+    file. The live region stays outside the polled card. Takes a block. %>
+<% scope = "backoffice.panel.plan_exports" %>
+<% name = panel_client_name(coach_client) %>
+<% content_for :title, t("#{scope}.page_title", name: name) %>
+<% page = !turbo_frame_request? %>
+<% if page %>
+  <%= link_to backoffice_panel_client_path(coach_client), class: "panel-back inline-flex items-center gap-1.5 text-[13.5px] font-semibold mb-4",
+        style: "color: var(--color-ink-muted)" do %>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    <%= t("backoffice.panel.calendar.back_to_client", name: name) %>
+  <% end %>
+<% end %>
+<%= tag.div(class: ("panel-reveal max-w-[560px] rounded-[22px] border border-[var(--color-border)] bg-white overflow-hidden" if page)) do %>
+  <%= turbo_frame_tag Backoffice::Panel::CalendarOperationFlow::DIALOG_FRAME, class: "block" do %>
+    <%= render "backoffice/panel/client_calendars/dialog_header", title: t("#{scope}.title"), subtitle: name, closable: !page %>
+    <div id="ai-generation-announcer" class="sr-only" role="status" aria-live="polite"></div>
+    <%= yield %>
+  <% end %>
+<% end %>

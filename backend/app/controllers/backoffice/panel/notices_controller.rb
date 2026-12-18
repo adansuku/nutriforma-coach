@@ -15,6 +15,7 @@ module Backoffice
         @notices = policy_scope(Notice).for_coach.latest.limit(Notice::LIST_LIMIT).to_a
         @unread_count = policy_scope(Notice).for_coach.unread.count
         @linkable_clients = linkable_clients(@notices)
+        @plan_exports = plan_exports(@notices)
       end
 
       def read_all
@@ -37,6 +38,13 @@ module Backoffice
       def linkable_clients(notices)
         ids = notices.filter_map { |notice| notice.payload["coach_client_id"] }.uniq
         policy_scope(current_organization.coach_clients).where(id: ids).pluck(:id).to_set
+      end
+
+      # Exports of the payloads that the sweep has not deleted yet (NUTRI-039);
+      # a notice about a deleted one goes to the client's file.
+      def plan_exports(notices)
+        ids = notices.filter_map { |notice| notice.payload["plan_export_id"] }
+        ids.empty? ? Set.new : PlanExport.where(id: ids, coach_client_id: @linkable_clients).pluck(:id).to_set
       end
     end
   end

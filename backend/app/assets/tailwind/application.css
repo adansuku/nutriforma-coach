@@ -765,12 +765,14 @@ body {
   .calendar-option-title { @apply block text-[14px] font-bold; }
   .calendar-option-hint { @apply block text-[12.5px] leading-snug; color: var(--color-ink-muted); }
   /* Shown only when they apply: the «Hasta…» date, a meal block's type,
-     the typed copy dates. */
+     the typed copy or export dates. */
   .calendar-until-field,
   .calendar-meal-type-field,
+  .calendar-period-field,
   .calendar-dates-field { display: none; }
   .calendar-form:has(input[name="range"][value="until"]:checked) .calendar-until-field { display: block; }
   .calendar-form:has(option[data-kind="meal"]:checked) .calendar-meal-type-field { display: flex; }
+  .calendar-form:has(input[name="period"][value="custom"]:checked) .calendar-period-field,
   .calendar-form:has(input[name="target_mode"][value="dates"]:checked) .calendar-dates-field { display: grid; }
 
   .calendar-preview-heading { @apply text-[12px] font-extrabold uppercase tracking-[0.08em] mb-2; color: var(--color-ink-muted); }
