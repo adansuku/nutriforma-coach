@@ -2,19 +2,20 @@
 service: backend
 
 # Name of the container image.
-image: your-user/backend
+# Deployment values come from the ENV of whoever runs kamal (see
+# docs/04-stack/despliegue.md); nothing real is written in this file.
+image: <%= ENV.fetch("KAMAL_IMAGE") %>
 
-# Deploy to these servers.
+# Deploy to these servers (one VPS runs everything: web, Sidekiq, Postgres, Redis).
 servers:
   web:
-    - 192.168.0.1
+    - <%= ENV.fetch("DEPLOY_HOST") %>
   # Sidekiq worker: runs Active Job (image previews, AI generations, emails)
-  # and the sidekiq-cron schedule (config/initializers/sidekiq_cron.rb). Needed
-  # in production; enabled with the real servers and Redis (NUTRI-064).
-  # job:
-  #   hosts:
-  #     - 192.168.0.1
-  #   cmd: bundle exec sidekiq
+  # and the sidekiq-cron schedule (config/initializers/sidekiq_cron.rb).
+  job:
+    hosts:
+      - <%= ENV.fetch("DEPLOY_HOST") %>
+    cmd: bundle exec sidekiq
 
 # Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
 # Remove this section when using multiple web servers and ensure you terminate SSL at your load balancer.
@@ -22,13 +23,18 @@ servers:
 # Note: If using Cloudflare, set encryption mode in SSL/TLS setting to "Full" to enable CF-to-app encryption.
 proxy:
   ssl: true
-  host: app.example.com
+  host: <%= ENV.fetch("APP_HOST") %>
+  # kamal-proxy only routes to a container once /up answers 200.
+  healthcheck:
+    path: /up
+    interval: 3
+    timeout: 5
 
 # Credentials for your image host.
 registry:
   # Specify the registry server, if you're not using Docker Hub
-  # server: registry.digitalocean.com / ghcr.io / ...
-  username: your-user
+  server: <%= ENV.fetch("KAMAL_REGISTRY_SERVER", "ghcr.io") %>
+  username: <%= ENV.fetch("KAMAL_REGISTRY_USERNAME") %>
 
   # Always use an access token rather than real password when possible.
   password:
@@ -38,6 +44,11 @@ registry:
 env:
   secret:
     - RAILS_MASTER_KEY
+    - BACKEND_DATABASE_PASSWORD
+    # Optional (see .kamal/secrets): empty when unset.
+    - SMTP_USERNAME
+    - SMTP_PASSWORD
+    - SENTRY_DSN
     # Optional AI keys. .kamal/secrets defines them from the local ENV and
     # they stay empty when unset, so kamal never fails on them; an empty key
     # makes the app fall back to its fake client/provider (the image style
@@ -49,24 +60,33 @@ env:
     - OPENAI_API_KEY
   clear:
     # Jobs run in Sidekiq (config/application.rb), not Solid Queue: see the
-    # commented `job` role above. No SOLID_QUEUE_IN_PUMA (gem not installed).
+    # `job` role above.
 
-    # Public host of the links in emails (NUTRI-059); keep it equal to proxy.host.
-    APP_HOST: app.example.com
+    # Public host of the links in emails (NUTRI-059); equal to proxy.host.
+    APP_HOST: <%= ENV.fetch("APP_HOST") %>
 
-    # Public origin of the athlete web app. The coach panel shows the full
-    # web join link of a client invitation only when it is set (NUTRI-073).
-    # APP_WEB_URL: https://app.example.com
+    # Origin of the web build (config/deploy.web.yml): allowed by CORS and used
+    # for the client invitation link in the coach panel (NUTRI-073).
+    CORS_ORIGINS: https://<%= ENV.fetch("WEB_HOST") %>
+    APP_WEB_URL: https://<%= ENV.fetch("WEB_HOST") %>
+
+    # Postgres and Redis accessories below, reached by name over the kamal
+    # Docker network (<service>-<accessory>).
+    DATABASE_HOST: backend-db
+    DATABASE_PORT: 5432
+    REDIS_URL: redis://backend-redis:6379/0
+
+    # Emails (NUTRI-059). Without SMTP_ADDRESS they are only written to the log.
+    MAILER_FROM: <%= ENV.fetch("MAILER_FROM", "Nutriforma <no-reply@nutriforma.app>") %>
+    SMTP_ADDRESS: <%= ENV.fetch("SMTP_ADDRESS", "") %>
+    SMTP_PORT: <%= ENV.fetch("SMTP_PORT", "587") %>
+
+    # Logs: info level, one JSON object per line (lib/logging/json_formatter.rb).
+    RAILS_LOG_LEVEL: <%= ENV.fetch("RAILS_LOG_LEVEL", "info") %>
+    RAILS_LOG_FORMAT: json
 
     # Set number of cores available to the application on each server (default: 1).
     # WEB_CONCURRENCY: 2
-
-    # Match this to any external database server to configure Active Record correctly
-    # Use backend-db for a db accessory server on same machine via local kamal docker network.
-    # DB_HOST: 192.168.0.2
-
-    # Log everything from Rails
-    # RAILS_LOG_LEVEL: debug
 
 # Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
 # "bin/kamal logs -r job" will tail logs from the first server in the job section.
@@ -107,26 +127,24 @@ builder:
 # ssh:
 #   user: app
 
-# Use accessory services (secrets come from .kamal/secrets).
-# accessories:
-#   db:
-#     image: mysql:8.0
-#     host: 192.168.0.2
-#     # Change to 3306 to expose port to the world instead of just local network.
-#     port: "127.0.0.1:3306:3306"
-#     env:
-#       clear:
-#         MYSQL_ROOT_HOST: '%'
-#       secret:
-#         - MYSQL_ROOT_PASSWORD
-#     files:
-#       - config/mysql/production.cnf:/etc/mysql/my.cnf
-#       - db/production.sql:/docker-entrypoint-initdb.d/setup.sql
-#     directories:
-#       - data:/var/lib/mysql
-#   redis:
-#     image: redis:7.0
-#     host: 192.168.0.2
-#     port: 6379
-#     directories:
-#       - data:/data
+# Postgres and Redis on the same VPS, not exposed outside the kamal network.
+# Boot them once with `kamal accessory boot all` (or `kamal setup`). Data lives in
+# <service>_db/data and <service>_redis/data on the host: back it up.
+accessories:
+  db:
+    image: postgres:16
+    host: <%= ENV.fetch("DEPLOY_HOST") %>
+    env:
+      clear:
+        POSTGRES_USER: backend
+        POSTGRES_DB: backend_production
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data
+  redis:
+    image: redis:7
+    host: <%= ENV.fetch("DEPLOY_HOST") %>
+    cmd: redis-server --appendonly yes
+    directories:
+      - data:/data

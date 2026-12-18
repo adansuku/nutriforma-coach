@@ -9,6 +9,9 @@ fi
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   ./bin/rails db:prepare
+  # Idempotent: fills icons, session types and metrics of the sports catalog,
+  # which the CreateSports migration inserts without them (NUTRI-049).
+  ./bin/rails catalog:sports
 fi
 
 exec "${@}"

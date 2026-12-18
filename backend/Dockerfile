@@ -46,6 +46,10 @@ COPY . .
 # Precompile bootsnap code for faster boot times
 RUN bundle exec bootsnap precompile app/ lib/
 
+# Precompile assets (Tailwind CSS + Propshaft) for the admin and the coach panel.
+# SECRET_KEY_BASE_DUMMY lets Rails boot without the real credentials.
+RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
+
 
 
 
