@@ -98,10 +98,52 @@ RSpec.describe "Coach panel organization rename", type: :request do
     end
   end
 
-  it "sends anonymous visitors to the sign-in" do
-    rename("Club Sur")
+  it "follows the role in the active organization, for an owner who is only a coach in another one" do
+    other = create(:organization, name: "Ajena")
+    create(:membership, :owner, organization: other)
+    create(:membership, organization: other, user: owner, role: "coach")
+    sign_in_coach(owner)
+    patch "/admin/panel/organization", params: { organization_id: other.id }
 
-    expect(response).to redirect_to("/admin/sign_in")
+    get path
+    expect(form).to be_nil
+    rename("Club Sur")
+    expect(response).to have_http_status(:forbidden)
+
+    patch "/admin/panel/organization", params: { organization_id: organization.id }
+    rename("Club Sur")
+    expect(response).to redirect_to(path)
+    expect([ organization, other ].map { |record| record.reload.name }).to eq([ "Club Sur", "Ajena" ])
+  end
+
+  it "sends anonymous visitors to the sign-in, with an app token (JWT) too" do
+    [ {}, auth_header_for(owner), auth_header_for(create(:user)) ].each do |headers|
+      patch path, params: { organization: { name: "Club Sur" } }, headers: headers
+
+      expect(response).to redirect_to("/admin/sign_in")
+    end
+    expect(organization.reload.name).to eq("Club Norte")
+  end
+
+  context "with forgery protection on" do
+    before do
+      sign_in_coach(owner)
+      ActionController::Base.allow_forgery_protection = true
+    end
+
+    after { ActionController::Base.allow_forgery_protection = false }
+
+    it "needs the authenticity token of its form" do
+      rename("Club Sur")
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(organization.reload.name).to eq("Club Norte")
+
+      get path
+      token = form.ancestors("form").first.at_css("input[name=authenticity_token]")["value"]
+      patch path, params: { authenticity_token: token, organization: { name: "Club Sur" } }
+      expect(response).to redirect_to(path)
+      expect(organization.reload.name).to eq("Club Sur")
+    end
   end
 
   context "when signed in as staff" do
@@ -118,6 +160,12 @@ RSpec.describe "Coach panel organization rename", type: :request do
 
     context "with support mode open" do
       before { post "/admin/organizations/#{organization.id}/support" }
+
+      it "shows the form" do
+        get path
+
+        expect(form["value"]).to eq("Club Norte")
+      end
 
       it "renames it, leaving the event" do
         expect { rename("Club Sur") }.to change(SupportEvent, :count).by(1)
@@ -146,6 +194,9 @@ RSpec.describe "Coach panel organization rename", type: :request do
       it "leaves no event when refused or when the name stays the same" do
         expect { rename(" ") }.not_to change(SupportEvent, :count)
         expect(page.at_css(".support-bar").text).to include("Club Norte")
+        expect { rename("Z" * 121) }.not_to change(SupportEvent, :count)
+        expect(page.at_css(".support-bar").text).to include("Club Norte")
+        expect(page.text).not_to include("ZZ")
         expect { rename("Club Norte") }.not_to change(SupportEvent, :count)
         expect(response).to redirect_to(path)
       end

@@ -16,7 +16,23 @@ module Admins
       redirect_to new_admin_session_path, status: :see_other, notice: t("password_reset.panel_requested")
     end
 
+    # Devise signs the admin in, so a coach using this browser is signed out,
+    # as in Admins::SessionsController.
+    def update
+      return refuse_null_byte if lenient_params(:admin, :password)[:password].to_s.include?("\0")
+
+      super { |admin| warden.logout(:coach) if admin.errors.empty? }
+    end
+
     private
+
+    # bcrypt raises on it. The token is not used.
+    def refuse_null_byte
+      self.resource = resource_class.new(lenient_params(:admin, :reset_password_token))
+      resource.errors.add(:password, :invalid)
+      set_minimum_password_length
+      render :edit, status: :unprocessable_content
+    end
 
     def submitted_email
       lenient_params(:admin, :email)[:email]

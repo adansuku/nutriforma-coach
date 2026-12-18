@@ -110,6 +110,63 @@ RSpec.describe "New password of an organization member", type: :request do
       expect_unusable
       expect(coach.reload.valid_password?("newpass123")).to be(true)
     end
+
+    it "is the first link once a second one is sent" do
+      first = emailed_token
+      second = travel(PasswordResetEmailJob::COOLDOWN + 1.second) { emailed_token }
+
+      reset(first)
+      expect_unusable
+
+      reset(second)
+      expect(response).to redirect_to("/admin/sign_in")
+    end
+
+    it "is a staff token, also for the app's API, and it stays usable on its own page" do
+      admin = create(:admin, email: "staff@test.com")
+      token = admin.send(:set_reset_password_token)
+
+      get "/admin/reset_password", params: { token: token }
+      expect_unusable
+      reset(token)
+      expect_unusable
+      put "/v1/auth/password", params: { user: { reset_password_token: token, password: "newpass123" } }, as: :json
+      expect(response).to have_http_status(:unprocessable_content)
+
+      expect(admin.reload.valid_password?("newpass123")).to be(false)
+      get "/admin/password/edit", params: { reset_password_token: token }
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  # A member has one account and one live token, whoever emailed the link.
+  describe "the app's link and the panel's" do
+    def api_reset(token)
+      put "/v1/auth/password", params: { user: { reset_password_token: token, password: "apppass123" } }, as: :json
+    end
+
+    def app_token
+      perform_enqueued_jobs { post "/v1/auth/password", params: { user: { email: coach.email } }, as: :json }
+      ActionMailer::Base.deliveries.last.text_part.body.to_s[%r{/reset-password\?token=(\S+)}, 1]
+    end
+
+    it "can't be used twice, once on each side" do
+      token = app_token
+      reset(token)
+      expect(response).to redirect_to("/admin/sign_in")
+      api_reset(token)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(coach.reload.valid_password?("newpass123")).to be(true)
+
+      travel(PasswordResetEmailJob::COOLDOWN + 1.second) do
+        token = emailed_token
+        api_reset(token)
+        expect(response).to have_http_status(:no_content)
+        reset(token)
+        expect_unusable
+      end
+      expect(coach.reload.valid_password?("apppass123")).to be(true)
+    end
   end
 
   describe "a refused password" do
@@ -241,6 +298,25 @@ RSpec.describe "New password of an organization member", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(coach.reload.valid_password?("oldpass123")).to be(true)
+    end
+
+    # The page sets its own Referrer-Policy: the Origin must still pass.
+    it "accepts the form as the browser sends it, and refuses another site's" do
+      get "/admin/reset_password", params: { token: coach.send(:set_reset_password_token) }
+      form = page.at("main form")
+      fields = {
+        _method: "put", authenticity_token: form.at("input[name=authenticity_token]")["value"],
+        reset_password: { token: form.at("#reset_password_token")["value"],
+                          password: "newpass123", password_confirmation: "newpass123" }
+      }
+
+      post form["action"], params: fields, headers: { "Origin" => "https://evil.test" }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(coach.reload.valid_password?("oldpass123")).to be(true)
+
+      post form["action"], params: fields, headers: { "Origin" => "http://www.example.com" }
+      expect(response).to redirect_to("/admin/sign_in")
+      expect(coach.reload.valid_password?("newpass123")).to be(true)
     end
   end
 end

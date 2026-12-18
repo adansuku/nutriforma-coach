@@ -66,6 +66,41 @@ RSpec.describe "Admin password recovery request", type: :request do
     expect(response.body).to include(notice)
   end
 
+  it "sends signed-in staff to the dashboard, whatever the email, and enqueues nothing" do
+    create(:admin, email: "staff@test.com")
+    sign_in create(:admin), scope: :admin
+
+    answers = %w[staff@test.com nobody@test.com].map do |email|
+      expect { ask(email) }.not_to have_enqueued_job
+      answer
+    end
+
+    expect(response).to redirect_to("/admin")
+    expect(answers.uniq.size).to eq(1)
+  end
+
+  context "with forgery protection on" do
+    around do |example|
+      ActionController::Base.allow_forgery_protection = true
+      example.run
+    ensure
+      ActionController::Base.allow_forgery_protection = false
+    end
+
+    it "needs the authenticity token of its form" do
+      expect { ask("staff@test.com") }.not_to have_enqueued_job
+      expect(response).to have_http_status(:unprocessable_content)
+
+      get "/admin/password/new"
+      form = Nokogiri::HTML(response.body).at("main form")
+      expect do
+        post form["action"], params: { authenticity_token: form.at("input[name=authenticity_token]")["value"],
+                                       admin: { email: "staff@test.com" } }
+      end.to have_enqueued_job(BackofficePasswordResetEmailJob)
+      expect(response).to redirect_to("/admin/sign_in")
+    end
+  end
+
   describe "rate limit" do
     let(:store) { ActiveSupport::Cache::MemoryStore.new }
 

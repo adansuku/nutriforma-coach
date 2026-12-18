@@ -73,6 +73,19 @@ RSpec.describe "Coach panel account", type: :request do
         get path
         expect(page.css("a[aria-current=page]").pluck("href").uniq).to eq([ path ])
       end
+
+      it "changes the email and the password, and downloads their own data" do
+        update_account(email: "nueva@club.test", current_password: "password123")
+        expect(response).to redirect_to(path)
+        change_password
+        expect(response).to redirect_to(path)
+        expect(coach.reload).to have_attributes(email: "nueva@club.test")
+        expect(coach.valid_password?("nueva-clave")).to be(true)
+
+        get "/admin/panel/account/export"
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body.dig("user", "email")).to eq("nueva@club.test")
+      end
     end
   end
 
@@ -88,6 +101,21 @@ RSpec.describe "Coach panel account", type: :request do
 
         expect(response).to redirect_to(path)
         expect(coach.reload.email).to eq("nueva@club.test")
+      end
+
+      it "signs in with the new email only from then on, without closing any session" do
+        headers = auth_header_for(coach)
+
+        update_account(email: "nueva@club.test", current_password: "password123")
+
+        get path
+        expect(response).to have_http_status(:ok)
+        get "/v1/users/me", headers: headers
+        expect(response).to have_http_status(:ok)
+        delete "/admin/sign_out"
+        post "/admin/sign_in", params: { admin: { email: "laura@club.test", password: "password123" } }
+        expect(response).to have_http_status(:unprocessable_content)
+        sign_in_coach(coach.reload)
       end
 
       it "asks for the current password to change the email, keeping what was typed" do
@@ -163,6 +191,24 @@ RSpec.describe "Coach panel account", type: :request do
         post "/admin/sign_in", params: { admin: { email: coach.email, password: "password123" } }
         expect(response).to have_http_status(:unprocessable_content)
         sign_in_coach(coach, password: "nueva-clave")
+      end
+
+      it "leaves useless a recovery link asked for before" do
+        token = coach.send(:set_reset_password_token)
+
+        change_password
+
+        get "/admin/reset_password", params: { token: token }
+        expect(response).to have_http_status(:gone)
+      end
+
+      it "keeps the JWTs when the change is refused" do
+        headers = auth_header_for(coach)
+
+        change_password(current_password: "wrong-one")
+
+        get "/v1/users/me", headers: headers
+        expect(response).to have_http_status(:ok)
       end
 
       it "revokes the JWTs issued before" do
@@ -287,6 +333,73 @@ RSpec.describe "Coach panel account", type: :request do
     every_route.each do |verb, url, params|
       public_send(verb, url, params: params)
       expect(response).to redirect_to("/admin/sign_in"), "#{verb} #{url}"
+    end
+  end
+
+  it "takes an app token (JWT) for an anonymous visitor: a member's and an athlete's" do
+    create(:membership, :owner, organization: organization, user: coach)
+
+    [ coach, create(:user) ].each do |user|
+      before = user.reload.attributes
+      every_route.each do |verb, url, params|
+        public_send(verb, url, params: params, headers: auth_header_for(user))
+        expect(response).to redirect_to("/admin/sign_in"), "#{verb} #{url}"
+      end
+      expect(user.reload.attributes).to eq(before)
+    end
+  end
+
+  it "signs out from every route whoever lost their last organization, changing nothing" do
+    create(:membership, :owner, organization: organization)
+    membership = create(:membership, organization: organization, user: coach)
+    sign_in_coach(coach)
+    membership.destroy!
+    before = coach.reload.attributes
+
+    every_route.each do |verb, url, params|
+      public_send(verb, url, params: params)
+      expect(response).to redirect_to("/admin/sign_in"), "#{verb} #{url}"
+    end
+    expect(coach.reload.attributes).to eq(before)
+  end
+
+  context "with forgery protection on" do
+    before do
+      create(:membership, :owner, organization: organization, user: coach)
+      sign_in_coach(coach)
+      ActionController::Base.allow_forgery_protection = true
+    end
+
+    after { ActionController::Base.allow_forgery_protection = false }
+
+    def authenticity_token(action)
+      page.at_css("form[action='#{action}'] input[name=authenticity_token]")["value"]
+    end
+
+    it "refuses both forms without the authenticity token, changing nothing" do
+      before = coach.reload.attributes
+
+      every_route.reject { |verb, _, _| verb == :get }.each do |verb, url, params|
+        public_send(verb, url, params: params)
+        expect(response).to have_http_status(:unprocessable_content), "#{verb} #{url}"
+      end
+      expect(coach.reload.attributes).to eq(before)
+    end
+
+    it "accepts both forms as sent by the page, also after the session is renewed" do
+      get path
+      old_token = authenticity_token(password_path)
+      password = { current_password: "password123", password: "nueva-clave", password_confirmation: "nueva-clave" }
+      patch password_path, params: { authenticity_token: old_token, account_password: password }
+      expect(response).to redirect_to(path)
+
+      details = { account: { name: "Laura Nueva", email: coach.email } }
+      patch path, params: { authenticity_token: old_token, **details }
+      expect(response).to have_http_status(:unprocessable_content)
+      get path
+      patch path, params: { authenticity_token: authenticity_token(path), **details }
+      expect(response).to redirect_to(path)
+      expect(coach.reload.name).to eq("Laura Nueva")
     end
   end
 

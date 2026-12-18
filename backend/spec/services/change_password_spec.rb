@@ -26,6 +26,14 @@ RSpec.describe ChangePassword do
     expect(user.jti).not_to eq(old_jti)
   end
 
+  it "drops a pending recovery link" do
+    user.send(:set_reset_password_token)
+
+    change
+
+    expect(user.reload.reset_password_token).to be_nil
+  end
+
   it "changes nothing when the jti can't be rotated" do
     allow(User).to receive(:revoke_jwt).and_raise(ActiveRecord::StatementInvalid)
 

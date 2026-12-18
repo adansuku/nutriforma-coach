@@ -130,5 +130,53 @@ RSpec.describe "Admin password recovery", type: :request do
       expect(response).to redirect_to("/admin")
       expect(admin.reload.valid_password?("newpass123")).to be(true)
     end
+
+    it "answers 422, not an error page, to a null byte and keeps the link usable" do
+      put "/admin/password", params: { admin: { reset_password_token: token, password: "new\u0000pass123",
+                                                password_confirmation: "new\u0000pass123" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      page = Nokogiri::HTML(response.body)
+      expect(page.text).to include("no es válid")
+      expect(page.css("input[type=password]").pluck("value")).to all(be_nil)
+
+      put "/admin/password", params: { admin: { reset_password_token: page.at("#admin_reset_password_token")["value"],
+                                                password: "newpass123", password_confirmation: "newpass123" } }
+      expect(response).to redirect_to("/admin")
+    end
+
+    it "signs out the coach who was using this browser, as the sign-in does" do
+      sign_in_coach(create(:membership, :owner).user)
+
+      put "/admin/password", params: { admin: { reset_password_token: token, password: "newpass123",
+                                                password_confirmation: "newpass123" } }
+
+      expect(response).to redirect_to("/admin")
+      get "/admin/panel"
+      expect(response).to redirect_to("/admin")
+    end
+
+    it "keeps the coach's session when the new password is refused" do
+      sign_in_coach(create(:membership, :owner).user)
+
+      put "/admin/password", params: { admin: { reset_password_token: token, password: "abc", password_confirmation: "abc" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      get "/admin/panel"
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "does not accept a member's token, which stays usable on its own page" do
+      member = create(:membership, :owner).user
+      member_token = member.send(:set_reset_password_token)
+
+      put "/admin/password", params: { admin: { reset_password_token: member_token, password: "newpass123",
+                                                password_confirmation: "newpass123" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(member.reload.valid_password?("password123")).to be(true)
+      get "/admin/reset_password", params: { token: member_token }
+      expect(response).to have_http_status(:ok)
+    end
   end
 end

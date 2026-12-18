@@ -73,7 +73,7 @@ module Admins
       return unless user
 
       password = params.expect(invitation: %i[password])[:password].to_s
-      user if user.valid_for_authentication? { user.valid_password?(password) }
+      user if user.valid_for_authentication? { CurrentPassword.matches?(user, password) }
     end
 
     def accept_as(user)

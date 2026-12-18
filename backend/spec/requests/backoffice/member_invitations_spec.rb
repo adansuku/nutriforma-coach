@@ -154,6 +154,13 @@ RSpec.describe "Member invitation on the web", type: :request do
       expect(response).to redirect_to("/admin/sign_in")
     end
 
+    it "answers 422, not an error page, to a password with a null byte" do
+      expect { login("password123\u0000") }.not_to(change { records })
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(text).to include(t("wrong_password"))
+    end
+
     it "rejects registering again with the taken email" do
       expect { register }.not_to(change { records })
 
@@ -251,6 +258,15 @@ RSpec.describe "Member invitation on the web", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(checkbox["checked"]).to eq("checked")
       expect(user.reload.consented_at).to be_nil
+    end
+
+    it "saves nothing on the existing account when someone posts the registration form" do
+      before = user.reload.attributes
+
+      expect { register }.not_to(change { records })
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(user.reload.attributes).to eq(before)
     end
   end
 
@@ -470,6 +486,31 @@ RSpec.describe "Member invitation on the web", type: :request do
         end.not_to(change { records })
 
         expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+
+    it "accepts the registration form as the page sends it" do
+      get path
+
+      post "#{path}/register", params: { authenticity_token: form_token("#{path}/register"),
+                                         invitation: { name: "Nuria", password: "password123", consent: "1" } }
+
+      expect_joined(User.find_by!(email: "nuevo@test.com"))
+    end
+
+    { "without the box when the consent is recorded" => [ 1.month.ago, {} ],
+      "with the box when it is not" => [ nil, { invitation: { consent: "1" } } ] }.each do |description, (consented_at, fields)|
+      it "accepts «Aceptar» as the page sends it, #{description}" do
+        user = create(:membership, user: create(:user, :coach, email: "nuevo@test.com", consented_at: consented_at)).user
+        get "/admin/sign_in"
+        post "/admin/sign_in", params: { authenticity_token: form_token("/admin/sign_in"),
+                                         admin: { email: user.email, password: "password123" } }
+        get path
+        expect(checkbox.present?).to be(consented_at.nil?)
+
+        post "#{path}/accept", params: { authenticity_token: form_token("#{path}/accept"), **fields }
+
+        expect_joined(user)
       end
     end
 
