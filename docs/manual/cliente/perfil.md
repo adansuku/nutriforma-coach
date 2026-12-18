@@ -108,6 +108,11 @@ Al registrar una lesión, tu plan de entreno evita los ejercicios que cargan esa
 La lesión aparece en la lista y se aplica la próxima vez que se genere tu plan.
 Cuando ya estés bien, pulsa **Eliminar** junto a ella.
 
+## Preferencias de avisos
+
+En **Perfil**, pulsa **Preferencias de avisos** para elegir qué avisos recibes en la
+app y por correo. Se explica en [Avisos](avisos.md#cómo-elegir-qué-avisos-recibes).
+
 ## Cerrar sesión
 
 En **Perfil**, pulsa **Cerrar sesión**.

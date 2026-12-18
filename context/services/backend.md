@@ -777,7 +777,37 @@ Nutriforma». Texts in `config/locales/support.*.yml`. See
 - Screenshots seed: the coach decision has no API, so `tools/screenshots/seed.mjs`
   posts the /admin form (cookie + CSRF) to decide Nuria Gil's check-in.
 
-## Last update: 2026-12-18 — NUTRI-061 (coach review of check-ins)
+## Notifications: Notify, mailer and jobs (NUTRI-059)
+
+- `Notify.call(user:, kind:, payload:, dedupe_key:)` is the only emission point.
+  Per channel it reads `NotificationPreference` (table `notification_preferences`,
+  absent row = default from the PORO `NotificationCatalog`): in_app ->
+  `Notices::Create` (idempotent by `dedupe_key`), email -> `NoticeMailer`
+  (`deliver_later`), push -> `Notify::PushChannel` (hook, no-op until NUTRI-038).
+  A repeated call with the same `dedupe_key` sends no email/push.
+- `Notify::ToCoach` / `Notify::ToClient` resolve the recipients (coach, org
+  members that reach the client) for the services that emit: `ProcessCheckin`,
+  `SaveSessionFeedback`, `InjuriesController`, `AcceptClientInvitation`,
+  `Calendar::*`, `Checkins::DecideReview`, `RegenerateWeeklyPlansJob`.
+- Coach kinds: `checkin_received`, `session_completed`, `session_skipped`,
+  `injury_reported`, `client_inactive`, `invitation_accepted`; `message_new` and
+  `generation_done` have no emitter yet. `NoticeText` renders title/body for the
+  panel and the emails (`config/locales/notifications.{es,en}.yml`).
+- Jobs (`config/initializers/sidekiq_cron.rb`): `CoachDailyDigestJob` 08:00
+  Europe/Madrid (one email with the unread notices of the last 24 h, only if
+  `daily_digest` email is on) and `ClientInactivityJob` (daily; 5 days with no
+  completion or check-in; dedupe per client per day).
+- Mail: `letter_opener` in development (`backend/tmp/letter_opener`); production
+  by ENV `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`,
+  `MAILER_FROM`, `APP_HOST`; without `SMTP_ADDRESS` the email is only logged.
+- API: `GET/PUT /v1/notification_preferences` (all-or-nothing PUT, 422 on unknown
+  kind/channel). Panel: `/admin/panel/notices` (list, read all) and
+  `/admin/panel/notification_preferences` (kind x channel table, also linked from
+  Ajustes); nav badge with unread count. i18n `panel_notices.{es,en}.yml`.
+- Manual: `entrenador/avisos.md`, `cliente/avisos.md`; screens
+  `entrenador-avisos`, `entrenador-avisos-preferencias`, `cliente-avisos-preferencias`.
+
+## Last update: 2026-12-18 — NUTRI-059 (coach notifications)
 
 ## Session feedback and substitution lock (NUTRI-054)
 
