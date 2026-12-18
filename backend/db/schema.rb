@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -367,6 +367,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_110000) do
     t.index ["user_id"], name: "index_memberships_on_user_id"
   end
 
+  create_table "notices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "kind", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.string "dedupe_key"
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "dedupe_key"], name: "index_notices_on_user_id_and_dedupe_key", unique: true
+    t.index ["user_id", "read_at"], name: "index_notices_on_user_id_and_read_at"
+  end
+
   create_table "nutrition_plans", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.date "starts_on"
@@ -550,7 +562,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_110000) do
     t.datetime "created_at", null: false
     t.index ["admin_id"], name: "index_support_events_on_admin_id"
     t.index ["organization_id", "created_at"], name: "index_support_events_on_organization_id_and_created_at"
-    t.check_constraint "action::text = ANY (ARRAY['enter'::character varying, 'exit'::character varying, 'create'::character varying, 'update'::character varying, 'destroy'::character varying]::text[])", name: "support_events_action_check"
+    t.check_constraint "action::text = ANY (ARRAY['enter'::character varying::text, 'exit'::character varying::text, 'create'::character varying::text, 'update'::character varying::text, 'destroy'::character varying::text])", name: "support_events_action_check"
   end
 
   create_table "training_plans", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -629,6 +641,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_110000) do
   add_foreign_key "measurements", "users"
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
+  add_foreign_key "notices", "users", on_delete: :cascade
   add_foreign_key "nutrition_plans", "blocks", column: "source_block_id", on_delete: :nullify
   add_foreign_key "nutrition_plans", "users"
   add_foreign_key "phases", "goals"

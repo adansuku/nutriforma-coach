@@ -26,6 +26,7 @@ class ProcessCheckin
       supersede_pending_reviews
       review = open_review(checkin, link, proposal) if link
       persist_adjustment(checkin, proposal) unless link
+      notify(checkin, review)
       [ checkin, checkin.adjustment, review ]
     end
 
@@ -39,6 +40,29 @@ class ProcessCheckin
   end
 
   private
+
+  # NUTRI-029: inside the transaction, so a rollback leaves no notice. The
+  # check-in just sent settles any "check-in pending" reminder still unread.
+  def notify(checkin, review)
+    @user.notices.unread.where(kind: "checkin_pending").update_all(read_at: Time.current, updated_at: Time.current)
+    if review
+      create_notice("checkin_in_review", { checkin_id: checkin.id }, checkin)
+    else
+      adjustment = checkin.adjustment
+      create_notice("checkin_processed", adjustment_payload(adjustment), checkin)
+    end
+  end
+
+  def adjustment_payload(adjustment)
+    return { adjustment_id: nil, rule: nil, delta_kcal: nil, delta_volume: nil, notes: nil } unless adjustment
+
+    { adjustment_id: adjustment.id, rule: adjustment.rule, delta_kcal: adjustment.delta_kcal,
+      delta_volume: adjustment.delta_volume, notes: adjustment.notes }
+  end
+
+  def create_notice(kind, payload, checkin)
+    Notices::Create.new(user: @user, kind: kind, payload: payload, dedupe_key: "#{kind}:#{checkin.id}").call
+  end
 
   def lock_coach_link
     link = @user.active_coach_link

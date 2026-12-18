@@ -20,6 +20,7 @@ export const PAGE_TITLE_KEYS: Record<string, Key> = {
   injuries: 'pagetitle.injuries',
   coach: 'pagetitle.coach',
   'meal-times': 'pagetitle.mealTimes',
+  notices: 'pagetitle.notices',
   'training/[id]': 'pagetitle.training',
   'nutrition/[id]': 'pagetitle.nutrition',
 };
