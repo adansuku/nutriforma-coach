@@ -34,3 +34,9 @@ builder:
   args:
     # Public API origin baked into the bundle (EXPO_PUBLIC_API_BASE).
     EXPO_PUBLIC_API_BASE: https://<%= ENV.fetch("APP_HOST") %>
+    # Optional legal links of the app (NUTRI-035); undefined keeps its defaults.
+<% %w[EXPO_PUBLIC_TERMS_URL EXPO_PUBLIC_PRIVACY_URL].each do |name| %>
+<% if ENV[name].present? %>
+    <%= name %>: <%= ENV[name] %>
+<% end %>
+<% end %>
