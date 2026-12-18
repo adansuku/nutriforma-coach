@@ -65,3 +65,19 @@ describe('relativeDate', () => {
     expect(relativeDate('2026-10-05T12:00:00Z', now)).toBe('5 de octubre de 2026');
   });
 });
+
+describe('coach notice kinds (NUTRI-059)', () => {
+  const base = { id: 'n', payload: {}, read_at: null, created_at: '2026-12-18T10:00:00Z' };
+
+  it('texts plan_assigned, plan_updated and coach_comment', () => {
+    expect(noticeText({ ...base, kind: 'plan_assigned' }).title).toBe('Tu entrenador te ha asignado un plan');
+    expect(noticeText({ ...base, kind: 'plan_updated' }).title).toBe('Tu entrenador ha actualizado tu plan');
+    expect(noticeText({ ...base, kind: 'coach_comment', payload: { comment: 'Bien!' } }).body).toBe('Te dice: Bien!');
+    expect(noticeText({ ...base, kind: 'coach_comment' }).body).toBe('Tu entrenador te ha dejado un comentario.');
+  });
+
+  it('routes plan notices to the plan', () => {
+    expect(noticeRoute({ ...base, kind: 'plan_assigned' })).toBe('/(app)/plan');
+    expect(noticeRoute({ ...base, kind: 'coach_comment' })).toBeNull();
+  });
+});

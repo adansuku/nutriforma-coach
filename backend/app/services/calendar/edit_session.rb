@@ -42,10 +42,17 @@ module Calendar
         @session.update!(@attributes) if @attributes.any?
         replace_exercises(rows) if rows
       end
+      notify_client
       @session.reload
     end
 
     private
+
+    # NUTRI-059: at most one notice per session and hour (point edits come in bursts).
+    def notify_client
+      Notify::ToClient.call(link: @coach_client, kind: "plan_updated",
+                            dedupe_key: "plan_updated:session:#{@session.id}:#{Time.current.to_i / 3600}")
+    end
 
     def check_sport!
       return unless @attributes.key?(:sport)

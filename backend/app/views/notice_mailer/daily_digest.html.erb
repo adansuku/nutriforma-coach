@@ -1,0 +1,9 @@
+<h1 style="font-size:20px;margin:0 0 12px"><%= t("notifications.digest.title") %></h1>
+<ul style="padding-left:18px;margin:0 0 20px">
+  <% @notices.each do |notice| %>
+    <li style="font-size:15px;line-height:1.5;margin-bottom:8px"><strong><%= notice[:title] %></strong><br><%= notice[:body] %></li>
+  <% end %>
+</ul>
+<p style="margin:0 0 20px"><%= link_to t("notifications.mailer.open_panel"), @panel_url,
+      style: "display:inline-block;padding:10px 18px;border-radius:999px;background:#1f7a4d;color:#ffffff;text-decoration:none;font-weight:600" %></p>
+<p style="font-size:12px;color:#66726b;margin:0"><%= link_to t("notifications.mailer.preferences"), @preferences_url, style: "color:#66726b" %></p>

@@ -51,6 +51,14 @@ class ProcessCheckin
       adjustment = checkin.adjustment
       create_notice("checkin_processed", adjustment_payload(adjustment), checkin)
     end
+    notify_coach(checkin)
+  end
+
+  # NUTRI-059: the coach of a coached client learns of the check-in (in-app and
+  # email per their preferences); nothing for a solo athlete.
+  def notify_coach(checkin)
+    Notify::ToCoach.call(client: @user, kind: "checkin_received", payload: { checkin_id: checkin.id, week: checkin.week },
+                         dedupe_key: "checkin_received:#{checkin.id}")
   end
 
   def adjustment_payload(adjustment)
@@ -61,7 +69,7 @@ class ProcessCheckin
   end
 
   def create_notice(kind, payload, checkin)
-    Notices::Create.new(user: @user, kind: kind, payload: payload, dedupe_key: "#{kind}:#{checkin.id}").call
+    Notify.call(user: @user, kind: kind, payload: payload, dedupe_key: "#{kind}:#{checkin.id}")
   end
 
   def lock_coach_link

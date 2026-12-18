@@ -70,10 +70,10 @@ RSpec.describe "Notice generation" do
       described_class.new(review: review, action: "apply", decided_by: link.coach, today: Date.new(2026, 1, 12),
                           comment: "Bien").call
 
-      expect(link.client.notices.sole).to have_attributes(kind: "checkin_reviewed",
-                                                          dedupe_key: "checkin_reviewed:#{review.id}")
-      expect(link.client.notices.sole.payload).to include("status" => "applied", "comment" => "Bien",
-                                                          "delta_kcal" => -10)
+      # The comment is also its own notice (coach_comment, NUTRI-059).
+      reviewed = link.client.notices.find_by!(kind: "checkin_reviewed")
+      expect(reviewed.dedupe_key).to eq("checkin_reviewed:#{review.id}")
+      expect(reviewed.payload).to include("status" => "applied", "comment" => "Bien", "delta_kcal" => -10)
     end
 
     it "notices a discard with null deltas" do

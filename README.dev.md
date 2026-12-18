@@ -20,6 +20,11 @@ bin/dev logs -f web muestra los logs y bin/dev down lo para todo.
 
 Postgres queda en el puerto 5433 y Redis en el 6381 del host, para no chocar con otras apps.
 
+Emails y tareas en segundo plano (NUTRI-059):
+- El servicio worker (Sidekiq) envía los emails y lanza las tareas diarias (resumen del entrenador y clientes inactivos, con sidekiq-cron). bin/dev up -d lo levanta; tras cambiar el Gemfile, bin/dev build web worker.
+- En desarrollo los emails no salen: letter_opener los guarda como HTML en backend/tmp/letter_opener (y en el log).
+- En producción se configuran por ENV: SMTP_ADDRESS, SMTP_PORT (587 por defecto), SMTP_USERNAME, SMTP_PASSWORD, MAILER_FROM (remitente, por defecto Nutriforma <no-reply@nutriforma.app>) y APP_HOST (host público de los enlaces del email). Sin SMTP_ADDRESS el email solo se escribe en el log.
+
 2. App móvil / web (Expo)
 
 cd mobile

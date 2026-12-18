@@ -3,7 +3,7 @@ import type { Notice } from '@/api/notices';
 import { MONTH_KEYS } from '@/features/hoy/hoy';
 import { t } from '@/i18n';
 
-type IconName = 'sparkles-outline' | 'medkit-outline' | 'checkmark-done-outline' | 'hourglass-outline' | 'chatbubble-ellipses-outline' | 'create-outline' | 'notifications-outline';
+type IconName = 'sparkles-outline' | 'medkit-outline' | 'checkmark-done-outline' | 'hourglass-outline' | 'chatbubble-ellipses-outline' | 'create-outline' | 'clipboard-outline' | 'chatbubble-outline' | 'notifications-outline';
 
 function num(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -66,6 +66,17 @@ export function noticeText(notice: Notice): NoticeText {
         title: t('notices.checkin_pending.title'),
         body: week !== null ? t('notices.checkin_pending.body', { week }) : t('notices.checkin_pending.bodyNoWeek'),
       };
+    case 'plan_assigned':
+      return { title: t('notices.plan_assigned.title'), body: t('notices.plan_assigned.body') };
+    case 'plan_updated':
+      return { title: t('notices.plan_updated.title'), body: t('notices.plan_updated.body') };
+    case 'coach_comment': {
+      const comment = str(p.comment);
+      return {
+        title: t('notices.coach_comment.title'),
+        body: comment ? t('notices.coach_comment.bodyComment', { comment }) : t('notices.coach_comment.body'),
+      };
+    }
     default:
       return { title: t('notices.generic.title'), body: t('notices.generic.body') };
   }
@@ -79,6 +90,9 @@ export function noticeIcon(kind: string): IconName {
     case 'checkin_in_review': return 'hourglass-outline';
     case 'checkin_reviewed': return 'chatbubble-ellipses-outline';
     case 'checkin_pending': return 'create-outline';
+    case 'plan_assigned':
+    case 'plan_updated': return 'clipboard-outline';
+    case 'coach_comment': return 'chatbubble-outline';
     default: return 'notifications-outline';
   }
 }
@@ -88,6 +102,8 @@ export function noticeRoute(notice: Notice): Href | null {
   switch (notice.kind) {
     case 'plan_generated':
     case 'plan_adjusted_injury':
+    case 'plan_assigned':
+    case 'plan_updated':
       return '/(app)/plan';
     case 'checkin_processed':
       // With an adjustment, the evolution is the most useful place to look.

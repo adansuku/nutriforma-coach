@@ -1,0 +1,52 @@
+<%# Notification preferences of the coach (NUTRI-059): kind × channel. Each cell
+    is a checkbox preceded by a hidden 0, so an unchecked box is sent too. %>
+<% scope = "backoffice.panel.notification_preferences" %>
+<% content_for :title, t("#{scope}.page_title") %>
+
+<%= render "backoffice/shared/flash" %>
+<%= render "backoffice/panel/shared/page_header", title: t("#{scope}.title"), subtitle: t("#{scope}.subtitle") %>
+
+<%= form_with url: backoffice_panel_notification_preferences_path, method: :put, class: "max-w-[860px]" do %>
+  <section class="panel-card panel-reveal overflow-x-auto" aria-labelledby="preferences-title">
+    <h2 id="preferences-title" class="sr-only"><%= t("#{scope}.title") %></h2>
+    <table class="w-full text-[14.5px]">
+      <thead>
+        <tr class="text-left text-[12px] font-bold uppercase tracking-wide" style="color: var(--color-ink-muted)">
+          <th scope="col" class="py-2 pr-3"><%= t("#{scope}.kind") %></th>
+          <% NotificationCatalog::CHANNELS.each do |channel| %>
+            <th scope="col" class="py-2 px-3 text-center"><%= t("#{scope}.channels.#{channel}") %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @kinds.each do |kind| %>
+          <tr class="border-t" style="border-color: var(--color-border)">
+            <th scope="row" class="py-3 pr-3 text-left font-semibold"><%= t("notifications.kinds.#{kind}.label") %></th>
+            <% NotificationCatalog::CHANNELS.each do |channel| %>
+              <td class="py-3 px-3 text-center">
+                <% if kind == NotificationCatalog::DIGEST_KIND && channel != "email" %>
+                  <span aria-hidden="true" style="color: var(--color-ink-muted)">–</span>
+                <% else %>
+                  <% name = "preferences[#{kind}][#{channel}]" %>
+                  <%= hidden_field_tag name, "0", id: nil %>
+                  <%= check_box_tag name, "1", @preferences.dig(kind, channel), id: "pref_#{kind}_#{channel}",
+                        class: "w-5 h-5 cursor-pointer accent-[var(--color-green)]",
+                        "aria-label": t("#{scope}.toggle", kind: t("notifications.kinds.#{kind}.label"),
+                                                           channel: t("#{scope}.channels.#{channel}")) %>
+                <% end %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p class="text-[13px] mt-4" style="color: var(--color-ink-muted)"><%= t("#{scope}.push_note") %></p>
+  </section>
+
+  <div class="mt-5 flex items-center gap-4">
+    <%= submit_tag t("#{scope}.save"), class: "px-6 py-3 rounded-full text-[15px] font-bold border-0 cursor-pointer text-white",
+          style: "background: var(--color-green-text)" %>
+    <%= link_to t("#{scope}.back"), backoffice_panel_notices_path, class: "text-[14px] font-semibold underline underline-offset-2",
+          style: "color: var(--color-ink-muted)" %>
+  </div>
+<% end %>

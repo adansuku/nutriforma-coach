@@ -15,6 +15,8 @@ Al volver a **Hoy**, el número de la campana se actualiza solo.
 
 Si no hay novedades, verás **Todo al día**.
 
+![Avisos de una clienta con plan de su entrenadora](../img/cliente-avisos-mobile.png)
+
 ## Cómo abrir un aviso
 
 1. Pulsa el aviso. Se marca como leído y la app te lleva a la pantalla que
@@ -30,6 +32,9 @@ Si no hay novedades, verás **Todo al día**.
 | **Check-in procesado** | Se ha revisado tu check-in. Si tu plan se ajustó, el aviso dice cuánto cambian las calorías y el volumen de entreno. | **Progreso** si hubo ajuste; si no, **Check-in** |
 | **Tu entrenador revisa tu check-in** | Tu entrenador está decidiendo los cambios. Te avisaremos cuando termine. | **Check-in** |
 | **Tu entrenador ha revisado tu check-in** | Ya hay decisión. Si te dejó un comentario, lo ves en el aviso. | **Check-in** |
+| **Tu entrenador te ha asignado un plan** | Tu entrenador ha preparado tu plan. | **Hoy** |
+| **Tu entrenador ha actualizado tu plan** | Hay cambios en tu plan. | **Hoy** |
+| **Comentario de tu entrenador** | Tu entrenador te ha dejado un comentario; lo ves en el aviso. | **Check-in** |
 | **Toca hacer el check-in** | Esta semana aún no lo has enviado. Al enviarlo, este aviso se marca como leído solo. | **Check-in** |
 
 Para saber qué decidió tu entrenador, mira
@@ -38,10 +43,27 @@ Para saber qué decidió tu entrenador, mira
 Si un día ves **Novedad**, es un aviso general: al pulsarlo solo se marca como
 leído.
 
+## Cómo elegir qué avisos recibes
+
+1. En **Avisos**, pulsa **Preferencias de avisos**. También puedes ir desde
+   **Perfil**, en **Preferencias de avisos**.
+2. Cada tipo de aviso tiene dos interruptores: **En la app** y **Por correo**.
+   Actívalos o apágalos; el cambio se guarda al momento.
+3. Para volver, pulsa la flecha de arriba a la izquierda.
+
+![Preferencias de avisos en el móvil](../img/cliente-avisos-preferencias-mobile.png)
+
+Al empezar, todos los avisos salen en la app. Por correo solo recibes los que
+vienen de tu entrenador (plan asignado, comentarios y mensajes). Si un cambio no
+se guarda, la pantalla lo avisa y el interruptor vuelve a su sitio: inténtalo de
+nuevo.
+
 ## Si no carga
 
 Si ves «No pudimos cargar tus avisos», pulsa **Reintentar**.
 
 ## En el ordenador
 
-La campana y la pantalla **Avisos** funcionan igual en el navegador.
+La campana, la pantalla **Avisos** y las preferencias funcionan igual en el navegador.
+
+![Preferencias de avisos en el ordenador](../img/cliente-avisos-preferencias-desktop.png)

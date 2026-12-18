@@ -208,7 +208,16 @@ superseded, with the coach comment. The check-in screen shows it on top for the
 latest check-in (refetched on tab focus, since the tab stays mounted) and in the
 result after sending. `review` is null for solo athletes: nothing changes for them.
 
-## Last update: 2026-12-18 — NUTRI-061 (coach review of check-ins)
+## Notice preferences (NUTRI-059)
+
+`src/app/(app)/notification-preferences.tsx` (route `/(app)/notification-preferences`,
+`api/notification-preferences.ts`, `features/notices/preferences.ts`): one card
+per kind with two switches, «En la app» and «Por correo» (push has none until
+NUTRI-038). Optimistic save, rolled back with an alert on error. Reached from
+Avisos («Preferencias de avisos») and from Perfil. New notice kinds
+`plan_assigned`, `plan_updated`, `coach_comment` in `features/notices/notices.ts`.
+
+## Last update: 2026-12-18 — NUTRI-059 (coach notifications)
 
 ## Coach plan and feedback (NUTRI-054)
 

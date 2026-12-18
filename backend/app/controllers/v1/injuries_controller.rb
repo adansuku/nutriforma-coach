@@ -14,6 +14,8 @@ module V1
     def create
       authorize profile, :update?, policy_class: ProfilePolicy
       injury = profile.injuries.create!(injury_params)
+      Notify::ToCoach.call(client: current_user, kind: "injury_reported", dedupe_key: "injury_reported:#{injury.id}",
+                           payload: { injury_id: injury.id, area: injury.area })
       enqueue_regeneration
       render json: InjurySerializer.call(injury), status: :created
     end

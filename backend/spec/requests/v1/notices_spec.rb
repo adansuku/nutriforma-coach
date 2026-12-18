@@ -28,6 +28,16 @@ RSpec.describe "V1 notices", type: :request do
       expect(body["notices"].first.keys).to contain_exactly("id", "kind", "payload", "read_at", "created_at")
     end
 
+    it "leaves out the notices of the user as a coach (NUTRI-059)" do
+      athlete = create(:notice, user: user, kind: "plan_assigned")
+      create(:notice, user: user, kind: "checkin_received")
+
+      get "/v1/notices", headers: headers
+
+      expect(response.parsed_body["notices"].pluck("id")).to eq([ athlete.id ])
+      expect(response.parsed_body["unread_count"]).to eq(1)
+    end
+
     it "caps the list at 50" do
       create_list(:notice, 52, user: user)
 

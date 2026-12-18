@@ -98,7 +98,7 @@ class RegenerateWeeklyPlansJob < ApplicationJob
   def notice(user, kind, payload, dedupe_key)
     return unless @generated
 
-    Notices::Create.new(user: user, kind: kind, payload: payload, dedupe_key: dedupe_key).call
+    Notify.call(user: user, kind: kind, payload: payload, dedupe_key: dedupe_key)
   end
 
   def skip_coach_plans(user)

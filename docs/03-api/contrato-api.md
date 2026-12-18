@@ -675,7 +675,7 @@ Solo del usuario autenticado; el aviso de otro usuario responde 404. El backend 
 Tipos y payload: `plan_generated` `{ week }` · `checkin_processed` `{ adjustment_id|null, rule, delta_kcal, delta_volume, notes }` · `checkin_in_review` `{ checkin_id }` · `checkin_reviewed` `{ status, comment, delta_kcal, delta_volume }` · `plan_adjusted_injury` `{}` · `checkin_pending` `{ week }`.
 
 ### GET /notices
-Los 50 últimos, del más reciente al más antiguo. Crea (una vez por semana) el aviso `checkin_pending` si pasó una semana desde el último check-in (o desde el perfil, sin check-ins) y es lo que ofrece `/checkins/prepare`. `POST /checkins` marca como leído el `checkin_pending` que siga sin leer.
+Los 50 últimos, del más reciente al más antiguo. Crea (una vez por semana) el aviso `checkin_pending` si pasó una semana desde el último check-in (o desde el perfil, sin check-ins) y es lo que ofrece `/checkins/prepare`. `POST /checkins` marca como leído el `checkin_pending` que siga sin leer. Solo tipos del deportista (NUTRI-059): los avisos del usuario como entrenador se ven en el panel `/admin` y no cuentan en `unread_count`; `PUT /notices/read_all` tampoco los marca.
 ```
 200:     { "unread_count": 2,
            "notices": [ { "id", "kind", "payload", "read_at": null, "created_at" } ] }
@@ -690,6 +690,29 @@ Los 50 últimos, del más reciente al más antiguo. Crea (una vez por semana) el
 ### PUT /notices/read_all
 ```
 200:     { "unread_count": 0 }
+```
+
+### Preferencias de avisos (NUTRI-059)
+Cada usuario decide, por tipo de aviso y canal (`in_app`, `email`, `push`), qué recibe. Sin fila guardada rige el valor por defecto: `in_app` activo; `email` activo en los tipos del entrenador, en el resumen diario y en `plan_assigned`, `coach_comment` y `message_new` del deportista; `push` apagado (solo el gancho hasta NUTRI-038). El punto de emisión único es `Notify`.
+Tipos del deportista: los de NUTRI-029 más `plan_assigned` `{ coach_id, coach_name }` · `plan_updated` `{ coach_id, coach_name }` · `coach_comment` `{ comment, coach_id, coach_name, checkin_id }` · `message_new` (sin emisor aún).
+Tipos del entrenador (los reciben cuentas de entrenador y miembros de una organización): `checkin_received` `{ client_id, client_name, coach_client_id, checkin_id, week }` · `session_completed` / `session_skipped` `{ ..., session_id, session_name, rpe }` · `injury_reported` `{ ..., injury_id, area }` · `client_inactive` `{ ..., days }` · `invitation_accepted` `{ coach_client_id, client_id, client_name }` · `message_new` y `generation_done` (sin emisor aún) · `daily_digest` (solo preferencia: email diario a las 08:00 con los avisos sin leer de las últimas 24 h).
+Los avisos del entrenador son filas de `notices` de su usuario: `GET /notices` no cambia y el panel `/admin/panel/notices` los muestra.
+
+### GET /notification_preferences
+```
+200:     { "preferences": [ { "kind": "plan_assigned",
+                              "channels": { "in_app": true, "email": true, "push": false } } ] }
+         Tipos del deportista para todos, más los del entrenador (y daily_digest)
+         si el usuario es entrenador o miembro de una organización. Valores por defecto resueltos.
+         La app del deportista oculta los tipos del entrenador (se gestionan en /admin).
+401:     sin token
+```
+
+### PUT /notification_preferences
+```
+Body:    { "preferences": [ { "kind", "channel", "enabled": true } ] }
+200:     igual que GET (guarda todas las entradas o ninguna)
+422:     kind o channel desconocido, enabled no booleano o cuerpo mal formado
 ```
 
 ### GET /progress

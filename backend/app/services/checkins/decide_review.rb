@@ -101,8 +101,19 @@ module Checkins
     def notify_client(adjustment)
       payload = { status: @review.status, comment: @review.comment, delta_kcal: adjustment&.delta_kcal,
                   delta_volume: adjustment&.delta_volume }
-      Notices::Create.new(user: @review.checkin.user, kind: "checkin_reviewed", payload: payload,
-                          dedupe_key: "checkin_reviewed:#{@review.id}").call
+      client = @review.checkin.user
+      Notify.call(user: client, kind: "checkin_reviewed", payload: payload, dedupe_key: "checkin_reviewed:#{@review.id}")
+      notify_comment(client)
+    end
+
+    # NUTRI-059: a comment of the coach is also its own notice (email by default).
+    def notify_comment(client)
+      return unless @review.comment
+
+      coach = @review.coach_client.coach
+      Notify.call(user: client, kind: "coach_comment", dedupe_key: "coach_comment:#{@review.id}",
+                  payload: { comment: @review.comment, coach_id: coach.id, coach_name: coach.name.presence || coach.email,
+                             checkin_id: @review.checkin_id })
     end
 
     def record_adjustment

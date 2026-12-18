@@ -24,11 +24,20 @@ class SaveSessionFeedback
       feedback = build_feedback
       @status == "done" ? complete! : uncomplete!
       feedback.save!
+      notify_coach(feedback)
       feedback
     end
   end
 
   private
+
+  # NUTRI-059: the coach hears of a completed or skipped session. Once per
+  # session and outcome: saving the feedback again sends nothing new.
+  def notify_coach(feedback)
+    kind = feedback.skipped ? "session_skipped" : "session_completed"
+    Notify::ToCoach.call(client: @user, kind: kind, dedupe_key: "#{kind}:#{@session.id}",
+                         payload: { session_id: @session.id, session_name: @session.name, rpe: feedback.rpe })
+  end
 
   # Validated before anything else is written.
   def build_feedback
