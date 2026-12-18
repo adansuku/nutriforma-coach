@@ -192,13 +192,17 @@ Crea el perfil tras el formulario inicial. Uno por usuario.
 ```
 Body:    { "age", "sex", "weight", "height", "body_fat_pct", "goal",
            "sport", "level", "days_per_week", "session_minutes", "equipment",
-           "diet_prefs", "allergies", "food_aversions" }
+           "diet_prefs", "allergies", "food_aversions", "secondary_goal" }
 201:     { "id", ...profile }
 ```
 `food_aversions` (NUTRI-041, opcional): texto libre con los alimentos que no
 le gustan al deportista, máx. 1000 caracteres (más → `422`). Se recorta y un
 valor en blanco se guarda como `null`. Se devuelve en el perfil y lo ve el
 entrenador en la ficha del cliente; de momento no filtra el generador.
+`secondary_goal` (NUTRI-042, opcional): texto libre con un objetivo secundario
+independiente de `goal`, máx. 1000 caracteres (más → `422`). Se recorta y un valor
+en blanco se guarda como `null`. Se devuelve en el perfil y lo ve el entrenador en
+la ficha del cliente; no filtra el generador.
 `diet_prefs` y `allergies` son **arrays de valores cerrados** (NUTRI-022):
 dieta ∈ `vegetarian`, `vegan`, `gluten_free`, `lactose_free`; alergias ∈
 `huevo`, `lactosa`, `frutos_secos`, `marisco`, `gluten`. Un valor fuera de
@@ -237,7 +241,7 @@ Body:    { ...campos a modificar }
 cambia solo la cena y conserva el resto de cambios guardados; una comida a
 `null` vuelve a su hora por defecto. Solo se regenera la semana activa
 (ver §6 «Regeneración fuera del check-in») si cambió algún campo que usa el
-generador: un cambio solo de `meal_times` o de `food_aversions` (o una petición
+generador: un cambio solo de `meal_times`, `food_aversions` o `secondary_goal` (o una petición
 sin cambios) no regenera.
 
 ### Lesiones
@@ -714,7 +718,7 @@ Al decidir (el deportista lo ve al volver a pedir `GET /checkins`):
 ### Regeneración fuera del check-in (NUTRI-021)
 `POST /profiles/injuries`, `DELETE /profiles/injuries/:id` y
 `PUT /profiles` (solo si ya existe algún plan y cambió algún campo que usa el
-generador; no por `meal_times` — NUTRI-023 — ni `food_aversions` — NUTRI-041) encolan el mismo job con un
+generador; no por `meal_times` — NUTRI-023 — ni `food_aversions` — NUTRI-041 — ni `secondary_goal` — NUTRI-042) encolan el mismo job con un
 `reason` distinto: regeneran la **semana activa actual** en el momento
 (sin esperar al próximo check-in), no crean una semana nueva. Una lesión
 nueva/eliminada solo afecta al `TRAINING_PLAN` (exclusión de grupo

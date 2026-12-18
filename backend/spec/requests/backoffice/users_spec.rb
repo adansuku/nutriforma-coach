@@ -27,6 +27,20 @@ RSpec.describe "Backoffice users", type: :request do
         .to eq("Sin hígado\nni <b>coliflor</b>")
     end
 
+    it "shows the secondary goal, escaped, or a placeholder (NUTRI-042)" do
+      create(:profile, user: target_user, secondary_goal: "10k <b>rápido</b>")
+      sign_in create(:admin, role: "operator"), scope: :admin
+
+      get "/admin/users/#{target_user.id}"
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("#profile-secondary-goal").text).to eq("10k <b>rápido</b>")
+      target_user.profile.update!(secondary_goal: nil)
+      get "/admin/users/#{target_user.id}"
+      expect(Nokogiri::HTML(response.body).at_css("#profile-secondary-goal").text)
+        .to eq(I18n.t("backoffice.shared.none"))
+    end
+
     it "shows a placeholder when there are no food aversions (NUTRI-041)" do
       create(:profile, user: target_user)
       sign_in create(:admin, role: "operator"), scope: :admin

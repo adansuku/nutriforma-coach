@@ -165,6 +165,34 @@ RSpec.describe "V1::Profiles", type: :request do
       end
     end
 
+    context "with secondary_goal (NUTRI-042)" do
+      before { create(:profile, user: user) }
+
+      it "stores and returns the free text" do
+        put "/v1/profiles", params: { profile: { secondary_goal: "  Correr un 10k\ny ganar fuerza " } },
+                            headers: headers, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body["secondary_goal"]).to eq("Correr un 10k\ny ganar fuerza")
+        get "/v1/profiles/me", headers: headers
+        expect(response.parsed_body["secondary_goal"]).to eq("Correr un 10k\ny ganar fuerza")
+      end
+
+      it "clears it when sent blank" do
+        user.profile.update!(secondary_goal: "10k")
+        put "/v1/profiles", params: { profile: { secondary_goal: "" } }, headers: headers, as: :json
+
+        expect(response.parsed_body["secondary_goal"]).to be_nil
+      end
+
+      it "rejects more than 1000 characters with a localized 422" do
+        put "/v1/profiles", params: { profile: { secondary_goal: "a" * 1001 } }, headers: headers, as: :json
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(user.profile.reload.secondary_goal).to be_nil
+      end
+    end
+
     context "with diet_prefs and allergies (NUTRI-022)" do
       before { create(:profile, user: user) }
 
