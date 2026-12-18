@@ -4,6 +4,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import * as checkinsApi from '@/api/checkins';
 import { ApiError } from '@/api/client';
+import * as measurementsApi from '@/api/measurements';
 import * as messagesApi from '@/api/messages';
 import * as noticesApi from '@/api/notices';
 import * as plansApi from '@/api/plans';
@@ -33,6 +34,7 @@ import {
 import { isCoachManaged } from '@/features/coach/invitation';
 import { MessagesButton } from '@/features/messages/messages-button';
 import { NoticeBell } from '@/features/notices/notice-bell';
+import { StreakBlock } from '@/features/progress/compliance';
 import { CoachTag } from '@/features/plan/coach-tag';
 import { isDone, isSkipped } from '@/features/plan/completion';
 import { t } from '@/i18n';
@@ -102,9 +104,10 @@ export default function Hoy() {
   // refused the training plan (422, NUTRI-108).
   const [trainingRefusal, setTrainingRefusal] = useState<string | null>(null);
 
+  const [compliance, setCompliance] = useState<measurementsApi.Compliance | undefined>();
   const hasCoach = Boolean(user?.coach);
   const load = useCallback(async () => {
-    const [trainingPlan, nutritionPlan, checkins, notices, conversation] = await Promise.all([
+    const [trainingPlan, nutritionPlan, checkins, notices, conversation, progress] = await Promise.all([
       plansApi.latestTrainingPlan().catch(() => null),
       plansApi.latestNutritionPlan().catch(() => null),
       checkinsApi.listCheckins().catch(() => []),
@@ -112,9 +115,12 @@ export default function Hoy() {
       noticesApi.listNotices().catch(() => null),
       // 404 without a coach link: no entry point.
       hasCoach ? messagesApi.getConversation().catch(() => null) : null,
+      // Streak only: a failure just hides the block.
+      measurementsApi.getProgress().catch(() => null),
     ]);
     if (notices) setUnreadNotices(notices.unread_count);
     if (conversation) setUnreadMessages(conversation.unread_count);
+    setCompliance(progress?.compliance);
     setTraining(trainingPlan);
     setNutrition(nutritionPlan);
     setLastCheckin(checkins[0] ?? null);
@@ -195,6 +201,8 @@ export default function Hoy() {
         ) : null}
         <NoticeBell unreadCount={unreadNotices} onPress={() => router.push('/(app)/notices')} />
       </View>
+
+      {hasPlan && <StreakBlock compliance={compliance} />}
 
       {hasPlan && hasUnfilledMeals && (
         <Reveal>

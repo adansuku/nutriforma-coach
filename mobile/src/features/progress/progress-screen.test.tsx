@@ -121,4 +121,44 @@ describe('Progress screen', () => {
     });
     await waitFor(() => expect(mockListMeasurements).toHaveBeenCalledTimes(2));
   });
+
+  describe('compliance (NUTRI-025)', () => {
+    const week = (start: string, percent: number | null, done: number, planned: number) => ({
+      week_start: start, planned_days: percent === null ? 0 : 5, fulfilled_days: 0, percent,
+      workouts_planned: planned, workouts_done: done,
+    });
+
+    it('shows the weekly bars (dash when nothing was planned) and the workouts done', async () => {
+      mockGetProgress.mockResolvedValue({
+        ...emptySeries,
+        compliance: {
+          streak: 2, week: [],
+          weeks: [week('2026-10-26', 80, 3, 3), week('2026-11-02', null, 0, 0)],
+          workouts_done: 21, has_data: true,
+        },
+      });
+
+      render(<Progress />);
+
+      expect(await screen.findByText('Cumplimiento semanal')).toBeOnTheScreen();
+      expect(screen.getByText('80%')).toBeOnTheScreen();
+      expect(screen.getByText('–')).toBeOnTheScreen();
+      expect(screen.getByLabelText(/Semana del 26 de octubre: 80 %/)).toBeOnTheScreen();
+      expect(screen.getByLabelText(/Semana del 2 de noviembre: sin plan/)).toBeOnTheScreen();
+      expect(screen.getByText('21 en las últimas 8 semanas')).toBeOnTheScreen();
+      expect(screen.getByText('3 de 3 entrenos')).toBeOnTheScreen();
+    });
+
+    it('shows an empty-state copy when has_data is false', async () => {
+      mockGetProgress.mockResolvedValue({
+        ...emptySeries,
+        compliance: { streak: 0, week: [], weeks: [], workouts_done: 0, has_data: false },
+      });
+
+      render(<Progress />);
+
+      expect(await screen.findByText('Aún no hay cumplimiento que mostrar')).toBeOnTheScreen();
+      expect(screen.queryByText('Cumplimiento semanal')).toBeNull();
+    });
+  });
 });

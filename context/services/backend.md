@@ -673,6 +673,10 @@ Nutriforma». Texts in `config/locales/support.*.yml`. See
   `NutritionTargets`), `Snapshot` (dump/restore with original ids),
   `ClientLock` (row lock on the link; `dry_run` = savepoint rollback).
 - Queries: `ExercisesQuery`, `RecipesQuery`, `ProgressQuery`,
+  `ComplianceQuery` (NUTRI-025 — builds per-day facts from plans + completions
+  and feeds the pure `Rules::Compliance`; merged by `ProgressQuery` as
+  `compliance`, always the last 8 ISO weeks, independent of `from`/`to`;
+  provisional rule in `motor-reglas.md` §3.5),
   `BackofficeSearchQuery`, `DayIntakeQuery` (NUTRI-024 — consumed vs target
   per plan day from the **current** recipe of marked meals × servings),
   `Library::ItemsQuery` + `Library::ExercisesQuery/RecipesQuery/FoodsQuery`
