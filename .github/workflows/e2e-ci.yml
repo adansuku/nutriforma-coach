@@ -40,6 +40,8 @@ jobs:
       REDIS_URL: redis://127.0.0.1:6381/0
       CORS_ORIGINS: http://localhost:8091
       E2E_API_BASE: http://localhost:5002
+      # Reads the link of the password reset email (tools/e2e/lib/reset-link.mjs).
+      E2E_RAILS_RUNNER: cd backend && bin/rails runner
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
