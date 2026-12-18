@@ -1,0 +1,48 @@
+<% scope = "backoffice.panel.messages" %>
+<% content_for :title, t("#{scope}.page_title") %>
+
+<%= render "backoffice/shared/flash" %>
+<%= render "backoffice/panel/shared/page_header", title: t("#{scope}.title"), subtitle: t("#{scope}.subtitle") %>
+
+<section id="messages-inbox" class="panel-card panel-reveal max-w-[860px]" aria-labelledby="messages-inbox-title">
+  <h2 id="messages-inbox-title" class="sr-only"><%= t("#{scope}.title") %></h2>
+  <% if @rows.any? %>
+    <ul class="flex flex-col -mx-2">
+      <% @rows.each do |conversation| %>
+        <% link = conversation.coach_client %>
+        <% name = panel_client_name(link) %>
+        <% unread = @unread.fetch(conversation.id, 0) %>
+        <% last = @last_messages[conversation.id] %>
+        <li id="<%= dom_id(conversation) %>">
+          <%= link_to backoffice_panel_client_conversation_path(link), class: "panel-row flex items-center gap-3 px-2 py-3 rounded-xl",
+                aria: { label: (unread.positive? ? t("#{scope}.row_unread", name: name, count: unread) : nil) } do %>
+            <%= render "backoffice/panel/shared/avatar", name: name, size: 40 %>
+            <span class="flex-1 min-w-0">
+              <span class="flex flex-wrap items-center gap-x-2">
+                <span class="block <%= unread.positive? ? 'font-extrabold' : 'font-semibold' %> text-[15px] truncate"><%= name %></span>
+                <% if link.archived? %>
+                  <span class="text-[11.5px] font-bold px-2 py-0.5 rounded-full" style="background: var(--color-surface); color: var(--color-ink-muted)"><%= t("#{scope}.archived") %></span>
+                <% end %>
+              </span>
+              <% if last %>
+                <span class="block text-[13px] truncate" style="color: var(--color-ink-muted)">
+                  <%= last.sender_id == link.client_id ? "" : t("#{scope}.you_prefix") %><%= last.body %>
+                </span>
+              <% end %>
+            </span>
+            <span class="flex flex-col items-end gap-1 shrink-0">
+              <time class="text-[12px] tabular-nums" style="color: var(--color-ink-muted)" datetime="<%= conversation.last_message_at.iso8601 %>"><%= panel_date(conversation.last_message_at) %></time>
+              <% if unread.positive? %>
+                <span class="grid min-w-5 h-5 px-1.5 rounded-full place-items-center text-[12px] font-bold tabular-nums"
+                      style="background: var(--color-draft-bg); color: var(--color-draft-text)" aria-hidden="true"><%= unread %></span>
+              <% end %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-[14px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.empty") %></p>
+    <%= link_to t("#{scope}.empty_cta"), backoffice_panel_clients_path, class: "panel-link text-[14px] font-semibold inline-block mt-2" %>
+  <% end %>
+</section>

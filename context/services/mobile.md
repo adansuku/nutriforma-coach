@@ -217,7 +217,15 @@ NUTRI-038). Optimistic save, rolled back with an alert on error. Reached from
 Avisos («Preferencias de avisos») and from Perfil. New notice kinds
 `plan_assigned`, `plan_updated`, `coach_comment` in `features/notices/notices.ts`.
 
-## Last update: 2026-12-18 — NUTRI-059 (coach notifications)
+## Messages (NUTRI-060)
+
+`src/app/(app)/messages.tsx` (`features/messages/`, `api/messages.ts`): thread with
+polling (`use-thread.ts`, every `poll_interval_seconds`), composer, anchored chip
+(«Sobre tu entreno») that opens the session or meal, read-only when the link ended.
+`MessagesButton` with unread badge in the Hoy header, shown only with a coach.
+Notice kind `message_new` opens the screen.
+
+## Last update: 2026-12-18 — NUTRI-060 (coach-client messages)
 
 ## Coach plan and feedback (NUTRI-054)
 

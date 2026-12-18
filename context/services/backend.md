@@ -807,7 +807,23 @@ Nutriforma». Texts in `config/locales/support.*.yml`. See
 - Manual: `entrenador/avisos.md`, `cliente/avisos.md`; screens
   `entrenador-avisos`, `entrenador-avisos-preferencias`, `cliente-avisos-preferencias`.
 
-## Last update: 2026-12-18 — NUTRI-059 (coach notifications)
+## Coach-client messages (NUTRI-060)
+
+One `conversations` row per `coach_clients` link, `messages` with an optional
+`session_id` / `meal_id` anchor; read state is `coach_read_at` / `client_read_at`
+on the conversation. Services in `app/services/messages/` (send, read) emit the
+`message_new` notice (deduped per conversation). API: client `/v1/conversation`,
+coach `/v1/organizations/:org/clients/:id/conversation`, inbox
+`/v1/organizations/:org/conversations` (contract section 15). Panel:
+`/admin/panel/messages`, `/admin/panel/clients/:id/conversation` (`?session_id=` /
+`?meal_id=`), Stimulus `message_poll`, «Comentar» in calendar cards. Gotcha: after
+adding Tailwind classes run `bin/dev exec web bin/rails tailwindcss:build`, or the
+thread renders unstyled in dev.
+- Manual: `entrenador/mensajes.md`, `cliente/mensajes.md`; screens
+  `entrenador-mensajes*`, `cliente-mensajes`. The screenshot seed creates the
+  conversation for Nuria Gil (follow-ups capped at 8 messages).
+
+## Last update: 2026-12-18 — NUTRI-060 (coach-client messages)
 
 ## Session feedback and substitution lock (NUTRI-054)
 

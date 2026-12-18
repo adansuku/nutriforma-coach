@@ -20,6 +20,8 @@ class CoachClient < ApplicationRecord
   belongs_to :invited_by, class_name: "User", optional: true, inverse_of: :sent_client_invitations
   has_many :coach_client_assistants, dependent: :destroy
   has_many :assistants, through: :coach_client_assistants
+  # The 1:1 conversation of the link (NUTRI-060); history stays with the link.
+  has_one :conversation, dependent: :destroy
 
   # Staff in support mode (NUTRI-075) invite with no User behind: the link
   # has no inviter (the SupportEvent records the admin).

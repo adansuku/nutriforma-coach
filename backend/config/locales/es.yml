@@ -784,7 +784,6 @@ es:
         note: "Estamos preparándolo: aparecerá aquí en cuanto esté listo."
         back: "Volver al inicio"
         sections:
-          messages: "Conversaciones con tus clientes desde el panel, sin salir de su ficha."
           ai: "Un asistente que te propone sesiones, recetas e imágenes con el estilo de tu marca, siempre con tu revisión."
       forbidden:
         page_title: "Sin permiso · Nutriforma"

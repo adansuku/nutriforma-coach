@@ -654,7 +654,6 @@ en:
         note: "We're working on it: it will show up here as soon as it's ready."
         back: "Back to home"
         sections:
-          messages: "Conversations with your clients from the panel, without leaving their file."
           ai: "An assistant that suggests sessions, recipes and images in your brand's style, always with your review."
       forbidden:
         page_title: "Not allowed · Nutriforma"

@@ -33,7 +33,7 @@ module Backoffice
       open_panel: '<path d="M7 17L17 7M9 7h8v8"/>'
     }.freeze
 
-    COMING_SOON_SECTIONS = %w[messages ai].freeze
+    COMING_SOON_SECTIONS = %w[ai].freeze
     # «Calendario» stays active on the client chooser and on every page of a
     # client's calendar (NUTRI-053).
     CALENDAR_CONTROLLER = /\A(client_)?calendar/
@@ -83,7 +83,7 @@ module Backoffice
         nav_item(:library, backoffice_panel_library_exercises_path, t("backoffice.panel.nav.library"),
                  LIBRARY_CONTROLLERS.include?(controller_name)),
         nav_item(:blocks, backoffice_panel_blocks_path, t("backoffice.panel.nav.blocks"), controller_name == "blocks"),
-        coming_soon_item("messages"),
+        messages_nav_item,
         coming_soon_item("ai"),
         nav_item(:settings, backoffice_panel_settings_path, t("backoffice.panel.nav.settings"),
                  controller_name == "settings")
@@ -95,6 +95,24 @@ module Backoffice
       nav_item(:checkins, backoffice_panel_checkins_path, t("backoffice.panel.nav.checkins"),
                controller_name == "checkins", badge: pending,
                                               badge_label: (t("backoffice.panel.nav.checkins_pending", count: pending) if pending.positive?))
+    end
+
+    # Unread messages of the clients in reach as a badge (NUTRI-060).
+    def messages_nav_item
+      unread = unread_messages_count
+      nav_item(:messages, backoffice_panel_messages_path, t("backoffice.panel.nav.messages"),
+               %w[messages conversations].include?(controller_name), badge: unread,
+               badge_label: (t("backoffice.panel.nav.messages_unread", count: unread) if unread.positive?))
+    end
+
+    def unread_messages_count
+      @unread_messages_count ||= message_inbox_query.unread_total
+    end
+
+    # Shared with the inbox page, which reads its rows from the same query.
+    def message_inbox_query
+      @message_inbox_query ||= ConversationInboxQuery.new(conversations: policy_scope(Conversation),
+                                                          organization: current_organization)
     end
 
     # The coach's unread notices as a badge (NUTRI-059).

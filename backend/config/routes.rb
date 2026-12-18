@@ -61,6 +61,9 @@ Rails.application.routes.draw do
       # «Equipo» of the client's file (NUTRI-101): change the coach (owner)
       # and add / remove assistants (:id is the assistant's user id).
       resource :coach, only: :update, controller: "client_coaches"
+      # The client's conversation (NUTRI-060); ?session_id= / ?meal_id= open it
+      # with that card as the anchor of the message being written.
+      resource :conversation, only: %i[show create]
       resources :assistants, only: %i[create destroy], controller: "client_assistants"
       # The client's calendar (NUTRI-053): week / month view and its
       # operations over Calendar::* (apply / copy / engine draft go through a
@@ -93,6 +96,8 @@ Rails.application.routes.draw do
     get "settings", to: "settings#show", as: :settings
     # Check-in inbox and the coach's decision on each one (NUTRI-061)
     resources :checkins, only: %i[index show update]
+    # Message inbox (NUTRI-060); each thread is the client's conversation
+    get "messages", to: "messages#index", as: :messages
     resources :memberships, only: %i[update destroy]
     resources :invitations, only: %i[create destroy]
     # The coach's notices and notification preferences (NUTRI-059)
@@ -137,7 +142,7 @@ Rails.application.routes.draw do
     end
     # Sections not built yet: a «Próximamente» page each
     get ":section", to: "coming_soon#show", as: :coming_soon,
-                    constraints: { section: /messages|ai/ }
+                    constraints: { section: /ai/ }
   end
 
   # API pública de la app (contrato en docs/03-api). Versionada bajo /v1.
@@ -206,6 +211,12 @@ Rails.application.routes.draw do
           put "assistants/:user_id", action: :add_assistant, as: :assistant
           delete "assistants/:user_id", action: :remove_assistant
         end
+        # Coach-side conversation with the client (NUTRI-060)
+        resource :conversation, only: :show, controller: "organization_client_conversations" do
+          get :messages
+          post :messages, action: :create_message
+          put :read
+        end
         # The client's calendar: apply blocks, copy, move, undo… (NUTRI-048)
         resource :calendar, only: :show, controller: "client_calendars" do
           post :apply
@@ -222,6 +233,8 @@ Rails.application.routes.draw do
           resources :meals, only: %i[update destroy], controller: "client_calendar_meals"
         end
       end
+      # Inbox of the coach side (NUTRI-060)
+      resources :conversations, only: :index, controller: "organization_conversations"
       # Private library of the organization + the global catalog (NUTRI-045)
       { exercises: "library_exercises", recipes: "library_recipes", foods: "library_foods" }.each do |kind, controller|
         resources kind, path: "library/#{kind}", as: "library_#{kind}", controller: controller,
@@ -245,6 +258,12 @@ Rails.application.routes.draw do
           get :schedule, to: "block_schedules#show"
         end
       end
+    end
+    # The client's conversation with their coach (NUTRI-060)
+    resource :conversation, only: :show do
+      get :messages
+      post :messages, action: :create_message
+      put :read
     end
     get "invitations/:token", to: "invitations#show", as: :invitation
     post "invitations/:token/accept", to: "invitations#accept", as: :accept_invitation

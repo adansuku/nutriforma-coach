@@ -63,7 +63,9 @@ RSpec.describe "Backoffice navigation by role", type: :request do
       link = page.at_css("nav a[href='/admin/panel/clients'][title]")
       expect(link["aria-label"]).to eq(I18n.t("backoffice.panel.nav.clients"))
       messages = page.at_css("nav a[href='/admin/panel/messages'][title]")
-      expect(messages["title"]).to eq(I18n.t("backoffice.panel.nav.coming_soon_label", section: "Mensajes"))
+      expect(messages["title"]).to eq(I18n.t("backoffice.panel.nav.messages"))
+      ai = page.at_css("nav a[href='/admin/panel/ai'][title]")
+      expect(ai["title"]).to eq(I18n.t("backoffice.panel.nav.coming_soon_label", section: "IA"))
       # Built in NUTRI-053: no longer «Próximamente»
       calendar = page.at_css("nav a[href='/admin/panel/calendar'][title]")
       expect(calendar["title"]).to eq(I18n.t("backoffice.panel.nav.calendar"))

@@ -3,7 +3,7 @@ import type { Notice } from '@/api/notices';
 import { MONTH_KEYS } from '@/features/hoy/hoy';
 import { t } from '@/i18n';
 
-type IconName = 'sparkles-outline' | 'medkit-outline' | 'checkmark-done-outline' | 'hourglass-outline' | 'chatbubble-ellipses-outline' | 'create-outline' | 'clipboard-outline' | 'chatbubble-outline' | 'notifications-outline';
+type IconName = 'sparkles-outline' | 'medkit-outline' | 'checkmark-done-outline' | 'hourglass-outline' | 'chatbubble-ellipses-outline' | 'create-outline' | 'clipboard-outline' | 'chatbubble-outline' | 'notifications-outline' | 'mail-unread-outline';
 
 function num(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -77,6 +77,8 @@ export function noticeText(notice: Notice): NoticeText {
         body: comment ? t('notices.coach_comment.bodyComment', { comment }) : t('notices.coach_comment.body'),
       };
     }
+    case 'message_new':
+      return { title: t('notices.message_new.title'), body: t('notices.message_new.body') };
     default:
       return { title: t('notices.generic.title'), body: t('notices.generic.body') };
   }
@@ -93,6 +95,7 @@ export function noticeIcon(kind: string): IconName {
     case 'plan_assigned':
     case 'plan_updated': return 'clipboard-outline';
     case 'coach_comment': return 'chatbubble-outline';
+    case 'message_new': return 'mail-unread-outline';
     default: return 'notifications-outline';
   }
 }
@@ -112,6 +115,8 @@ export function noticeRoute(notice: Notice): Href | null {
     case 'checkin_in_review':
     case 'checkin_pending':
       return '/(app)/checkin';
+    case 'message_new':
+      return '/(app)/messages';
     default:
       return null;
   }

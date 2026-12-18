@@ -120,7 +120,9 @@ RSpec.describe "Coach panel client calendar operations", type: :request do
       expect(card.at_css("input[type=date][name=to_date]")["value"]).to eq("2026-12-21")
       done = page.at_css("li#session_#{session_b.id}")
       expect(done["draggable"]).to be_nil
-      expect(done.at_css(".calendar-item-actions")).to be_nil
+      # only «Comentar» (NUTRI-060), no move controls
+      expect(done.at_css(".calendar-item-move, form")).to be_nil
+      expect(done.css(".calendar-item-actions a").map { |a| a["data-calendar-item-comment"] }).to eq([ "" ])
     end
 
     it "shows an assistant only the history" do

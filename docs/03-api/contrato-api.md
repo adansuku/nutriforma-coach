@@ -694,8 +694,8 @@ Los 50 últimos, del más reciente al más antiguo. Crea (una vez por semana) el
 
 ### Preferencias de avisos (NUTRI-059)
 Cada usuario decide, por tipo de aviso y canal (`in_app`, `email`, `push`), qué recibe. Sin fila guardada rige el valor por defecto: `in_app` activo; `email` activo en los tipos del entrenador, en el resumen diario y en `plan_assigned`, `coach_comment` y `message_new` del deportista; `push` apagado (solo el gancho hasta NUTRI-038). El punto de emisión único es `Notify`.
-Tipos del deportista: los de NUTRI-029 más `plan_assigned` `{ coach_id, coach_name }` · `plan_updated` `{ coach_id, coach_name }` · `coach_comment` `{ comment, coach_id, coach_name, checkin_id }` · `message_new` (sin emisor aún).
-Tipos del entrenador (los reciben cuentas de entrenador y miembros de una organización): `checkin_received` `{ client_id, client_name, coach_client_id, checkin_id, week }` · `session_completed` / `session_skipped` `{ ..., session_id, session_name, rpe }` · `injury_reported` `{ ..., injury_id, area }` · `client_inactive` `{ ..., days }` · `invitation_accepted` `{ coach_client_id, client_id, client_name }` · `message_new` y `generation_done` (sin emisor aún) · `daily_digest` (solo preferencia: email diario a las 08:00 con los avisos sin leer de las últimas 24 h).
+Tipos del deportista: los de NUTRI-029 más `plan_assigned` `{ coach_id, coach_name }` · `plan_updated` `{ coach_id, coach_name }` · `coach_comment` `{ comment, coach_id, coach_name, checkin_id }` · `message_new` `{ conversation_id, message_id, coach_client_id, coach_id, coach_name, session_id, meal_id }` (NUTRI-060, lo emite `Messages::Send`).
+Tipos del entrenador (los reciben cuentas de entrenador y miembros de una organización): `checkin_received` `{ client_id, client_name, coach_client_id, checkin_id, week }` · `session_completed` / `session_skipped` `{ ..., session_id, session_name, rpe }` · `injury_reported` `{ ..., injury_id, area }` · `client_inactive` `{ ..., days }` · `invitation_accepted` `{ coach_client_id, client_id, client_name }` · `message_new` `{ conversation_id, message_id, coach_client_id, client_id, client_name }` (NUTRI-060) · `generation_done` (sin emisor aún) · `daily_digest` (solo preferencia: email diario a las 08:00 con los avisos sin leer de las últimas 24 h).
 Los avisos del entrenador son filas de `notices` de su usuario: `GET /notices` no cambia y el panel `/admin/panel/notices` los muestra.
 
 ### GET /notification_preferences
@@ -2174,6 +2174,41 @@ Reglas que siguen vigentes en la web *(defaults provisionales, `AUTOPILOT.md`)*.
 
 Cómo se ve cada pantalla: `docs/manual/entrenador/inicio.md` y
 `docs/manual/entrenador/clientes.md`.
+
+---
+
+## 15. Mensajes entrenador ↔ cliente (NUTRI-060)
+
+Una conversación 1:1 por vínculo (`COACH_CLIENT`), con mensajes de texto (máx. 2000), una imagen opcional por URL `https` *(provisional: aún no hay servicio de almacenamiento)* y un ancla opcional a una sesión **o** una comida del cliente. Se actualiza por sondeo: el cliente repite `GET …/messages?after=` cada `poll_interval_seconds` (15 s, provisional); Action Cable queda como mejora futura. La conversación se crea al primer uso en un vínculo activo y se queda como histórico al archivarlo (solo lectura).
+
+**Permisos** (`ConversationPolicy`): el cliente lee y escribe en la conversación de su vínculo activo (sin vínculo activo → `404`). Lado entrenador: leer = `view_client_data` (owner todos, coach los suyos, assistant los asignados, también con el vínculo archivado); escribir y marcar leído = `assign_plans` (owner y el coach del cliente; el assistant `403`). Fuera de alcance (otro coach, otra organización, invitación sin cliente) → `404`; vínculo archivado al escribir → `403`.
+
+### Lado del cliente
+- `GET /conversation` → conversación (forma abajo).
+- `GET /conversation/messages?after=<ISO8601>&limit=` → `{ messages: [Message], unread_count, read_only, poll_interval_seconds }`. Con `after` devuelve los posteriores (más antiguo primero, máx. 100); sin él, los últimos `limit` (50 por defecto, máx. 100), también en orden cronológico. `after` mal formado → `422`.
+- `POST /conversation/messages` `{ body, image_url?, session_id?, meal_id? }` (también envuelto en `message`) → `201` `Message`. `422` si el cuerpo está vacío o pasa de 2000, la imagen no es `https`, el ancla no es del cliente o se envían los dos anclajes.
+- `PUT /conversation/read` → `{ unread_count: 0, read_at }`; marca leído para el lado del cliente y lee sus avisos `message_new` de la conversación.
+
+### Lado del entrenador
+Mismos cuatro endpoints bajo `/organizations/{organization_id}/clients/{client_id}/conversation` (`{client_id}` es el id del `COACH_CLIENT`). El lado entrenador comparte un único «leído» (`coach_read_at`) entre el owner y el coach; el aviso `message_new` va al coach del cliente.
+
+`GET /organizations/{organization_id}/conversations` → bandeja: `{ conversations: [Conversation], unread_count }`, solo las conversaciones con mensajes de los clientes al alcance (`view_client_data`), de la más reciente a la más antigua, con `last_message` y el `unread_count` del lado entrenador.
+
+### Formas
+```json
+// Conversation
+{ "id": "uuid|null", "coach_client_id": "uuid", "status": "active|archived", "read_only": false,
+  "coach": { "id": "uuid", "name": "…" }, "client": { "id": "uuid", "name": "…" },
+  "last_message_at": "ISO8601|null", "last_message": { "body": "…(140)", "from": "client", "created_at": "…" },
+  "unread_count": 2, "poll_interval_seconds": 15 }
+// Message
+{ "id": "uuid", "conversation_id": "uuid", "from": "coach|client", "mine": true,
+  "sender": { "id": "uuid", "name": "…" }, "body": "…", "image_url": null,
+  "session_id": "uuid|null", "meal_id": "uuid|null",
+  "anchor": { "type": "session|meal", "id": "uuid", "date": "YYYY-MM-DD|null", "title": "…" },
+  "created_at": "ISO8601 (µs)" }
+```
+`last_message` solo aparece en la bandeja (en el resto es `null`). `anchor` es `null` sin ancla o si la sesión/comida se borró después (p. ej. al regenerar el plan; el mensaje se conserva con `session_id`/`meal_id` a `null`). `title` es el nombre de la sesión o de la receta de la comida.
 
 ---
 

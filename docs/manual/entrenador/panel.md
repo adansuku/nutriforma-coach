@@ -63,7 +63,8 @@ organización (tu negocio) y debajo las secciones:
 | **Check-ins** | La bandeja de check-ins por revisar, con el número de pendientes. Ver [Revisar los check-ins](checkins.md). |
 | **Avisos** | Lo que hacen tus clientes, con el número de avisos sin leer, y tus preferencias de email. Ver [Avisos](avisos.md). |
 | **Calendario** | El calendario de cada cliente: aplicas bloques y planificas semanas. Ver [Calendario](calendario.md). |
-| **Mensajes**, **IA** | Llevan la etiqueta **Próximamente**. Al abrirlas ves qué harán cuando estén listas. |
+| **Mensajes** | Tus conversaciones con los clientes, con el número de mensajes sin leer. Ver [Mensajes](mensajes.md). |
+| **IA** | Lleva la etiqueta **Próximamente**. Al abrirla ves qué hará cuando esté lista. |
 | **Ajustes** | Tu organización, sus miembros y sus invitaciones. Ver [Ajustes](ajustes.md). |
 
 Abajo del todo ves tu nombre y tu rol, y **Cerrar sesión**.
@@ -76,10 +77,10 @@ nombre.
 
 ### Las secciones «Próximamente»
 
-Mensajes e IA aún no están listas. Si abres una, verás qué hará y el
+IA aún no está lista. Si la abres, verás qué hará y el
 botón **Volver al inicio**.
 
-![Sección Mensajes, todavía en preparación](../img/entrenador-proximamente-desktop.png)
+![Sección IA, todavía en preparación](../img/entrenador-proximamente-desktop.png)
 
 ## Si ves «No encontramos esta página»
 

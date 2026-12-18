@@ -35,6 +35,7 @@ Si no hay novedades, verás **Todo al día**.
 | **Tu entrenador te ha asignado un plan** | Tu entrenador ha preparado tu plan. | **Hoy** |
 | **Tu entrenador ha actualizado tu plan** | Hay cambios en tu plan. | **Hoy** |
 | **Comentario de tu entrenador** | Tu entrenador te ha dejado un comentario; lo ves en el aviso. | **Check-in** |
+| **Mensaje de tu entrenador** | Tienes mensajes nuevos. | **Mensajes** |
 | **Toca hacer el check-in** | Esta semana aún no lo has enviado. Al enviarlo, este aviso se marca como leído solo. | **Check-in** |
 
 Para saber qué decidió tu entrenador, mira

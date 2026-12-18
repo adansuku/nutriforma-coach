@@ -35,7 +35,12 @@
   <% if calendar_writable? && !item.completed %>
     <%= render "backoffice/panel/client_calendars/item_actions", type: "session", record: session, date: date,
           label: panel_session_label(session), position: local_assigns[:position], last: local_assigns[:last] %>
-  <% elsif calendar_writable? && (item.rpe || item.comment?) %>
+  <% elsif panel_can_comment?(coach_client) %>
+    <div class="calendar-item-actions">
+      <%= render "backoffice/panel/client_calendars/comment_action", type: "session", record: session, label: panel_session_label(session) %>
+    </div>
+  <% end %>
+  <% if calendar_writable? && item.completed && (item.rpe || item.comment?) %>
     <%# A done card has no actions: still open the page with the full feedback. %>
     <%= link_to t("#{scope}.view_feedback"), edit_backoffice_panel_client_calendar_session_path(coach_client, session, calendar_path_params),
           class: "calendar-feedback-link mt-1 inline-block text-[11.5px] font-bold underline", style: "color: var(--color-green-text)",

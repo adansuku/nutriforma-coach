@@ -31,6 +31,7 @@ Las secciones que aún no están listas salen en el menú con la etiqueta
 8. [Calendario: planificar a un cliente con tus bloques](calendario.md)
 9. [Revisar los check-ins de tus clientes](checkins.md)
 10. [Avisos: qué hacen tus clientes y cómo te enteras](avisos.md)
+11. [Mensajes: habla con tus clientes desde el panel](mensajes.md)
 
 ## Lo que viene
 
@@ -40,7 +41,6 @@ Las secciones que aún no están listas salen en el menú con la etiqueta
 | Planificar la dieta | Montar los días de comidas viendo calorías y macros frente al objetivo del cliente. |
 | Generar con IA | Crear ejercicios, recetas, sesiones o programas desde una descripción, siempre como borrador que tú revisas. |
 | Estilo de las imágenes | Elegir el estilo con el que se generan las fotos de recetas y ejercicios. |
-| Mensajes | Hablar con tus clientes desde el panel. |
 
 Lo que ve tu cliente en su app está en el [manual del cliente](../cliente/README.md),
 sobre todo en [Tu entrenador](../cliente/entrenador.md).

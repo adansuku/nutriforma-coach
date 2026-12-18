@@ -1,0 +1,49 @@
+# Coach panel: messages with the clients (NUTRI-060).
+es:
+  backoffice:
+    panel:
+      nav:
+        messages_unread:
+          one: "Mensajes (1 sin leer)"
+          other: "Mensajes (%{count} sin leer)"
+      messages:
+        page_title: "Mensajes · Nutriforma"
+        title: "Mensajes"
+        subtitle: "Conversaciones con tus clientes, la más reciente primero."
+        empty: "Todavía no hay conversaciones. Escribe a un cliente desde su ficha o comenta una sesión o comida de su calendario."
+        empty_cta: "Ir a Clientes"
+        row_unread:
+          one: "%{name}: 1 mensaje sin leer"
+          other: "%{name}: %{count} mensajes sin leer"
+        archived: "Archivado"
+        you_prefix: "Equipo: "
+        client_link: "Mensajes"
+        client_link_unread:
+          one: "Mensajes (1 sin leer)"
+          other: "Mensajes (%{count} sin leer)"
+        thread_page_title: "Mensajes con %{name} · Nutriforma"
+        thread_label: "Conversación con %{name}"
+        back: "Volver a Mensajes"
+        client_file: "Ver ficha del cliente"
+        archived_notice: "Este cliente está archivado: puedes releer la conversación, pero ya no se puede escribir."
+        readonly: "Tu rol puede leer esta conversación, pero no escribir en ella."
+        support_readonly: "En modo soporte solo puedes leer las conversaciones."
+        thread_empty: "Aún no hay mensajes. Escribe el primero."
+        from_client: "Cliente"
+        time: "%{date}, %{time}"
+        image: "Ver imagen adjunta"
+        anchor:
+          session: "Sesión"
+          meal: "Comida"
+        anchor_link: "Ir al día en el calendario: %{label}"
+        commenting: "Comentando: %{label}"
+        remove_anchor: "Quitar"
+        body_label: "Mensaje"
+        body_placeholder: "Escribe tu mensaje…"
+        attach_image: "Adjuntar una imagen"
+        image_label: "Enlace de la imagen (https)"
+        shortcut_hint: "Ctrl + Intro para enviar"
+        send: "Enviar"
+        comment:
+          action: "Comentar"
+          named: "Comentar %{name}"

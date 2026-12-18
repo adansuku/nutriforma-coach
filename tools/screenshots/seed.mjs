@@ -783,6 +783,7 @@ async function ensurePlannedClient(ownerToken, orgId, blocks) {
 
   const training = expectOk(await api('GET', '/training-plans', { token: client.token }), 'list training plans');
   const nutrition = expectOk(await api('GET', '/nutrition-plans', { token: client.token }), 'list nutrition plans');
+  await ensureConversation(ownerToken, client.token, orgId, link.id, session.id);
   return {
     planLinkId: link.id,
     planSessionId: session.id,
@@ -793,6 +794,43 @@ async function ensurePlannedClient(ownerToken, orgId, blocks) {
     planSkippedTrainingPlanId: past[1].training_plan_id,
     planNutritionPlanId: nutrition[0].id,
   };
+}
+
+// NUTRI-060: a conversation between the coach and the planned client. The
+// coach comments on today's session (anchored); the client answers. Reruns
+// keep one message unread on each side (the captures mark threads as read),
+// so the inbox, the file button and the app badge always have a number.
+const CONVERSATION = [
+  { from: 'coach', body: 'He visto que la sesión de hoy te cuadra bien. Empieza ligera y sube el peso solo si la técnica sale limpia.', anchor: true },
+  { from: 'client', body: 'Perfecto, gracias. Hoy llego con buenas piernas.' },
+];
+const MAX_DEMO_MESSAGES = 8;
+const FOLLOW_UPS = {
+  coach: 'Cuando termines, cuéntame qué tal ha ido.',
+  client: 'Una duda: ¿puedo cambiar la carrera de mañana a la tarde?',
+};
+
+async function ensureConversation(ownerToken, clientToken, orgId, linkId, sessionId) {
+  const coachPath = `/organizations/${orgId}/clients/${linkId}/conversation`;
+  const send = async (from, body, anchorSessionId) =>
+    expectOk(
+      await api('POST', `${from === 'coach' ? coachPath : '/conversation'}/messages`, {
+        token: from === 'coach' ? ownerToken : clientToken,
+        body: { body, ...(anchorSessionId ? { session_id: anchorSessionId } : {}) },
+      }),
+      'send message',
+    );
+  let coachSide = expectOk(await api('GET', coachPath, { token: ownerToken }), 'read conversation');
+  if (!coachSide.last_message_at) {
+    console.log('  starting the coach-client conversation');
+    for (const m of CONVERSATION) await send(m.from, m.body, m.anchor ? sessionId : null);
+  }
+  coachSide = expectOk(await api('GET', coachPath, { token: ownerToken }), 'read conversation');
+  // Follow-ups are capped so the demo thread does not grow on every run.
+  const thread = expectOk(await api('GET', '/conversation/messages?limit=100', { token: clientToken }), 'read messages');
+  if (thread.messages.length >= MAX_DEMO_MESSAGES) return;
+  if (coachSide.unread_count === 0) await send('client', FOLLOW_UPS.client);
+  if (thread.unread_count === 0) await send('coach', FOLLOW_UPS.coach);
 }
 
 export async function seed() {

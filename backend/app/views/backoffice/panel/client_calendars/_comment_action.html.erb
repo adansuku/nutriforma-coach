@@ -1,0 +1,10 @@
+<%# «Comentar» of a card (NUTRI-060): opens the client's conversation with the
+    card as the anchor of the message. Only for who may write messages.
+    Locals: type ("session" | "meal"), record, label. %>
+<% if panel_can_comment?(coach_client) %>
+  <% scope = "backoffice.panel.messages.comment" %>
+  <%= link_to panel_comment_path(coach_client, type, record), class: "calendar-item-btn",
+        title: t("#{scope}.action"), aria: { label: t("#{scope}.named", name: label) }, data: { calendar_item_comment: "" } do %>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+  <% end %>
+<% end %>
