@@ -9,7 +9,7 @@ module V1
   class ClientCalendarSessionsController < BaseController
     include ClientCalendarScope
 
-    ATTRIBUTES = %i[name type duration_minutes notes sport].freeze
+    ATTRIBUTES = %i[name type duration_minutes notes sport allow_substitutions].freeze
     EXERCISE_FIELDS = [ :exercise_id, :sets, :reps, :rpe, :rest_seconds, :duration_seconds, :distance_m, :intensity,
                         :rounds, :notes, { metrics: {} } ].freeze
 

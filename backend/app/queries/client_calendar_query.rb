@@ -29,6 +29,11 @@ class ClientCalendarQuery
                                     entity_id: sessions.map(&:id) + meals.map(&:id)).pluck(:entity_id).to_set
   end
 
+  # { session_id => SessionFeedback } of the sessions (NUTRI-054).
+  def feedbacks
+    @feedbacks ||= SessionFeedback.by_session(@client.id, sessions.map(&:id))
+  end
+
   def undo_available?
     CalendarOperation.where(organization: @organization, client: @client).not_undone.exists?
   end

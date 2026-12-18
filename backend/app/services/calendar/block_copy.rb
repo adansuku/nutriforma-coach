@@ -26,7 +26,8 @@ module Calendar
       SessionDraft.new(
         date: date,
         attributes: { type: @block.session_type, name: @block.name, sport: @block.sport || @root.sport,
-                      notes: @block.description, source_block_id: @block.id },
+                      notes: @block.description, source_block_id: @block.id,
+                      allow_substitutions: @block.allow_substitutions },
         exercises: @block.block_exercises.map { |row| exercise(row) }
       )
     end
@@ -37,7 +38,8 @@ module Calendar
         raise Error, :meal_type_required if type.nil?
 
         MealDraft.new(date: date, attributes: { recipe_id: row.recipe_id, servings: row.servings, type: type,
-                                                time: row.time, notes: row.notes, source_block_id: @block.id })
+                                                time: row.time, notes: row.notes, source_block_id: @block.id,
+                                                allow_substitutions: @block.allow_substitutions })
       end
     end
 

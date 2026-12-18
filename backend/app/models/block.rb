@@ -45,6 +45,7 @@ class Block < ApplicationRecord
   validates :name, presence: true, length: { maximum: MAX_NAME_LENGTH }
   validates :description, length: { maximum: 2000 }
   validates :kind, inclusion: { in: KINDS }
+  validates :allow_substitutions, inclusion: { in: [ true, false ] }
   validates :status, inclusion: { in: STATUSES }
   validates :source, inclusion: { in: SOURCES }
   validates :version, numericality: { only_integer: true, greater_than: 0 }

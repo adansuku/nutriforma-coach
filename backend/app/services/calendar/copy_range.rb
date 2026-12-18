@@ -26,10 +26,10 @@ module Calendar
 
     MAX_SPAN_DAYS = 28
     MAX_TARGETS = 12
-    SESSION_COLUMNS = %w[type name sport notes duration_minutes origin source_block_id].freeze
+    SESSION_COLUMNS = %w[type name sport notes duration_minutes origin source_block_id allow_substitutions].freeze
     EXERCISE_COLUMNS = %w[exercise_id position sets reps rpe rest_seconds duration_seconds distance_m rounds intensity
                           notes metrics].freeze
-    MEAL_COLUMNS = %w[recipe_id servings type time notes origin source_block_id].freeze
+    MEAL_COLUMNS = %w[recipe_id servings type time notes origin source_block_id allow_substitutions].freeze
 
     def initialize(organization:, coach_client:, performed_by:, from:, to:, targets:, scope: nil, mode: nil,
                    dry_run: false)

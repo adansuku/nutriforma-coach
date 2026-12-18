@@ -20,7 +20,7 @@ module Backoffice
       include CalendarOperationFlow
       include CalendarItemEditing
 
-      ATTRIBUTES = %w[recipe_id servings type time notes].freeze
+      ATTRIBUTES = %w[recipe_id servings type time notes allow_substitutions].freeze
       SEARCH_LIMIT = 8
 
       before_action :authorize_write!, :ensure_active_client!, :refuse_engine_plans!
@@ -75,7 +75,7 @@ module Backoffice
       def form_values
         record = @calendar_record
         { recipe_id: record.recipe_id, servings: record.servings || 1.0, type: record.type, time: record.time,
-          notes: record.notes }
+          notes: record.notes, allow_substitutions: record.allow_substitutions }
       end
 
       # The current recipe, the one chosen before a refusal and, with `q`,

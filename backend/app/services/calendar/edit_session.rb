@@ -6,7 +6,7 @@ module Calendar
   # its `origin` and `source_block_id` (trace of where it came from).
   #
   #   attributes → any of name, type (Session::ALL_TYPES), duration_minutes,
-  #                notes, sport (a catalog sport);
+  #                notes, sport (a catalog sport), allow_substitutions;
   #   exercises  → nil keeps them; an Array replaces the whole list with
   #                rows { exercise_id, sets, reps, rpe, rest_seconds,
   #                duration_seconds, distance_m, intensity, rounds, notes,
@@ -20,7 +20,7 @@ module Calendar
   class EditSession
     include ClientLock
 
-    ATTRIBUTES = %i[name type duration_minutes notes sport].freeze
+    ATTRIBUTES = %i[name type duration_minutes notes sport allow_substitutions].freeze
     EXERCISE_FIELDS = %i[exercise_id sets reps rpe rest_seconds duration_seconds distance_m intensity rounds notes
                          metrics].freeze
 

@@ -18,6 +18,20 @@
   <% if meta.any? %>
     <p class="text-[12px] leading-snug mt-0.5" style="color: var(--color-ink-muted)"><%= meta.join(t("backoffice.panel.common.separator")) %></p>
   <% end %>
+  <% if item.skipped? || item.rpe || item.comment? %>
+    <p class="mt-1 flex flex-wrap items-center gap-1.5 text-[11.5px] font-bold" style="color: var(--color-ink-muted)">
+      <% if item.skipped? %>
+        <span class="calendar-skipped px-2 py-0.5 rounded-full" style="background: var(--color-draft-bg); color: var(--color-draft-text)"><%= t("#{scope}.skipped") %></span>
+      <% end %>
+      <% if item.rpe %><span class="calendar-rpe tabular-nums"><%= t("#{scope}.rpe", value: item.rpe) %></span><% end %>
+      <% if item.comment? %>
+        <span class="calendar-comment inline-flex" title="<%= t("#{scope}.commented") %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+          <span class="sr-only"><%= t("#{scope}.commented") %></span>
+        </span>
+      <% end %>
+    </p>
+  <% end %>
   <% if calendar_writable? && !item.completed %>
     <%= render "backoffice/panel/client_calendars/item_actions", type: "session", record: session, date: date,
           label: panel_session_label(session), position: local_assigns[:position], last: local_assigns[:last] %>

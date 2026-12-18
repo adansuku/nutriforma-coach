@@ -8,7 +8,7 @@ module V1
   class ClientCalendarMealsController < BaseController
     include ClientCalendarScope
 
-    ATTRIBUTES = %i[recipe_id servings type time notes].freeze
+    ATTRIBUTES = %i[recipe_id servings type time notes allow_substitutions].freeze
 
     def update
       authorize_write!

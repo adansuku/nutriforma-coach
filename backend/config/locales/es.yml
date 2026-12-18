@@ -52,6 +52,10 @@ es:
     # Attribute names used in user-facing validation messages (full_messages),
     # so a 422 body never leaks the English column name.
     attributes:
+      # Athlete's session feedback (NUTRI-054)
+      session_feedback:
+        rpe: "El RPE"
+        comment: "El comentario"
       # Admin sign-in and password screens (NUTRI-069)
       admin:
         email: "Email"
@@ -170,6 +174,8 @@ es:
         position: "La posición"
     errors:
       messages:
+        invalid_status: "El estado debe ser «done» (hecha) o «skipped» (omitida)"
+        substitutions_locked: "Tu entrenador no permite cambiar ejercicios o recetas aquí"
         invalid_url: "debe ser una URL https válida"
         unknown_values: "incluye valores no admitidos: %{value}"
       models:
@@ -380,6 +386,9 @@ es:
       pace: "Ritmo"
       heart_rate_zone: "Zona de pulso"
       power_watts: "Potencia (W)"
+  # Prescription items of a session exercise (NUTRI-054)
+  prescription:
+    intensity: "Intensidad"
   # Engine run sessions explained to the athlete (NUTRI-107)
   run_guide:
     minutes:

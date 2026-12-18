@@ -6,7 +6,8 @@
 # meal's date + time ("HH:MM": the meal's own time, NUTRI-048, else the
 # owner's meal schedule). Meals are ordered by day, then time, then their
 # position. NUTRI-048: origin and source_block_id of the plan; origin,
-# notes and servings of each meal.
+# notes and servings of each meal. NUTRI-054: each meal's kcal (recipe ×
+# servings) and allow_substitutions.
 class NutritionPlanSerializer
   # Day-less / type-less rows sort last.
   LAST = 99
@@ -48,8 +49,13 @@ class NutritionPlanSerializer
   def self.meal(meal, calendar, times, completions)
     { id: meal.id, day: meal.day, date: PlanCalendarSerializer.date(calendar, meal.day),
       time: time_of(meal, times), type: meal.type, servings: meal.servings, notes: meal.notes, origin: meal.origin,
+      allow_substitutions: meal.allow_substitutions, kcal: kcal(meal),
       recipe: RecipeSerializer.list(meal.recipe),
       **CompletionSerializer.state(completions, meal.id) }
   end
-  private_class_method :meal_times, :ordered_meals, :time_of, :meal
+  # nil when the recipe has no kcal (nil servings count as 1).
+  def self.kcal(meal)
+    meal.recipe.kcal && DayIntakeQuery.meal_macros(meal)[:kcal].round
+  end
+  private_class_method :meal_times, :ordered_meals, :time_of, :meal, :kcal
 end

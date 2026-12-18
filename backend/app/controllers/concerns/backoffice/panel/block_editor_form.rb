@@ -18,7 +18,7 @@ module Backoffice
     module BlockEditorForm
       extend ActiveSupport::Concern
 
-      ATTRIBUTES = %i[kind name description sport session_type status tags].freeze
+      ATTRIBUTES = %i[kind name description sport session_type status tags allow_substitutions].freeze
       EXERCISE_COLUMNS = %w[exercise_id sets reps rest_seconds rounds distance_m intensity notes].freeze
       EXERCISE_FIELDS = [ *EXERCISE_COLUMNS.map(&:to_sym), :duration, :duration_unit, { metrics: {} } ].freeze
       SLOT_FIELDS = %i[child_block_id day_offset].freeze

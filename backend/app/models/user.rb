@@ -17,6 +17,7 @@ class User < ApplicationRecord
   has_many :measurements, dependent: :destroy
   has_many :substitutions, dependent: :destroy
   has_many :completions, dependent: :destroy
+  has_many :session_feedbacks, dependent: :delete_all
   # Library favorites (NUTRI-045), per user. Library items and blocks
   # (NUTRI-046) the user created keep existing with `created_by_id` nulled
   # by the FK.

@@ -11,11 +11,12 @@ module Blocks
   #     it (a `rest` or `mixed` session has none);
   #   - one exercise per session exercise, in its order, with sets, reps
   #     and rest_seconds, and `rpe` as `metrics.rpe` when the sport allows it;
+  #   - allow_substitutions from `attributes`, else the session's;
   #   - source "plan" and `source_session_id`.
   # Goes through Blocks::SaveBlock.create, so its rules and errors apply (an
   # exercise no longer in the organization's library → 422).
   class SaveFromSession
-    ATTRIBUTES = %i[name description tags status sport].freeze
+    ATTRIBUTES = %i[name description tags status sport allow_substitutions].freeze
 
     def self.call(organization:, user:, session:, attributes:)
       new(organization: organization, user: user, session: session, attributes: attributes).call
@@ -30,9 +31,9 @@ module Blocks
 
     def call
       sport = @attributes[:sport].presence || client_sport
-      SaveBlock.create(organization: @organization, user: @user,
-                       attributes: @attributes.merge(kind: "training_session", sport: sport,
-                                                     session_type: session_type_for(sport)),
+      attributes = { allow_substitutions: @session.allow_substitutions }
+                   .merge(@attributes, kind: "training_session", sport: sport, session_type: session_type_for(sport))
+      SaveBlock.create(organization: @organization, user: @user, attributes: attributes,
                        exercises: exercise_rows(sport), source: "plan", source_session_id: @session.id)
     end
 

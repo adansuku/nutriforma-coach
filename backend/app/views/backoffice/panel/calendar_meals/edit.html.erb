@@ -78,6 +78,9 @@
       <textarea id="calendar-meal-notes" name="notes" rows="2" maxlength="1000" class="block-input resize-y"><%= @values[:notes] %></textarea>
     </div>
 
+    <%= render "backoffice/panel/shared/allow_substitutions", name: "allow_substitutions", id: "calendar-meal-allow-substitutions",
+          checked: ActiveModel::Type::Boolean.new.cast(@values[:allow_substitutions]) %>
+
     <footer class="calendar-dialog-footer">
       <% unless completed %>
         <button type="submit" form="calendar-meal-delete" class="btn-danger mr-auto inline-flex items-center gap-1.5">

@@ -46,6 +46,10 @@
   </p>
 </header>
 
+<% if @feedback && (@feedback.skipped || @feedback.rpe || @feedback.comment) %>
+  <%= render "backoffice/panel/calendar_sessions/feedback", feedback: @feedback, completed: completed %>
+<% end %>
+
 <%= form_with url: backoffice_panel_client_calendar_session_path(coach_client, record), method: :patch, scope: :block,
       id: "calendar-session-form", class: "block-editor",
       data: { controller: "block-editor",
@@ -109,6 +113,10 @@
         <textarea name="block[notes]" id="calendar-session-notes" rows="2" maxlength="2000" class="block-input resize-y"
                   placeholder="<%= t("#{scope}.notes_placeholder") %>"><%= record.notes %></textarea>
       </label>
+      <div class="md:col-span-2 xl:col-span-4">
+        <%= render "backoffice/panel/shared/allow_substitutions", name: "block[allow_substitutions]",
+              id: "calendar-session-allow-substitutions", checked: record.allow_substitutions %>
+      </div>
     </div>
   </section>
 

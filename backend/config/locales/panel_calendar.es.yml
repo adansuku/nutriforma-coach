@@ -5,8 +5,19 @@
 es:
   backoffice:
     panel:
+      # NUTRI-054: coach's lock on substitutions and the client's feedback
+      allow_substitutions:
+        label: "El cliente puede cambiar ejercicios/recetas"
+      session_states:
+        done: "Hecha"
+        skipped: "Omitida"
+        pending: "Pendiente"
       clients:
         show:
+          recent_sessions:
+            title: "Sesiones recientes"
+            empty: "Sin sesiones hechas, omitidas o comentadas en los últimos 14 días."
+            rpe: "RPE %{value}"
           # Entry point on an active client's file
           calendar: "Calendario"
       calendar:
@@ -43,6 +54,9 @@ es:
             one: "1 ejercicio"
             other: "%{count} ejercicios"
           completed: "Completada por el cliente"
+          skipped: "Omitida"
+          rpe: "RPE %{value}"
+          commented: "Con comentario del cliente"
         meal:
           servings:
             one: "%{value} ración"
@@ -293,6 +307,9 @@ es:
           rest: "Descanso"
         # Point edit of a session (its own page)
         session_edit:
+          feedback:
+            title: "Lo que cuenta el cliente"
+            rpe: "RPE %{value}"
           page_title: "Editar «%{name}» · Nutriforma"
           back: "Calendario de %{name}"
           eyebrow: "Sesión del calendario"

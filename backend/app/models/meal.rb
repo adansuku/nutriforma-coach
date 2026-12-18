@@ -30,6 +30,7 @@ class Meal < ApplicationRecord
 
   normalizes :time, with: ->(value) { value.to_s.strip.presence }
 
+  validates :allow_substitutions, inclusion: { in: [ true, false ] }
   validates :type, inclusion: { in: TYPES }, allow_nil: true
   validates :time, format: { with: TIME_FORMAT }, allow_nil: true
   validates :notes, length: { maximum: 1000 }

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_180100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_100100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -102,6 +102,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_180100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.jsonb "target"
+    t.boolean "allow_substitutions", default: true, null: false
     t.index ["created_by_id"], name: "index_blocks_on_created_by_id"
     t.index ["organization_id", "kind"], name: "index_blocks_on_organization_id_and_kind"
     t.index ["tags"], name: "index_blocks_on_tags", using: :gin
@@ -315,6 +316,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_180100) do
     t.text "notes"
     t.integer "position", default: 0, null: false
     t.uuid "calendar_operation_id"
+    t.boolean "allow_substitutions", default: true, null: false
     t.index ["calendar_operation_id"], name: "index_meals_on_calendar_operation_id"
     t.index ["nutrition_plan_id"], name: "index_meals_on_nutrition_plan_id"
     t.index ["recipe_id"], name: "index_meals_on_recipe_id"
@@ -458,6 +460,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_180100) do
     t.index ["session_id"], name: "index_session_exercises_on_session_id"
   end
 
+  create_table "session_feedbacks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "session_id", null: false
+    t.uuid "plan_id", null: false
+    t.boolean "skipped", default: false, null: false
+    t.integer "rpe"
+    t.text "comment"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "session_id"], name: "index_session_feedbacks_on_user_id_and_session_id", unique: true
+    t.check_constraint "rpe >= 1 AND rpe <= 10", name: "session_feedbacks_rpe_range"
+  end
+
   create_table "sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "training_plan_id", null: false
     t.integer "day"
@@ -472,6 +487,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_180100) do
     t.text "notes"
     t.integer "position", default: 0, null: false
     t.uuid "calendar_operation_id"
+    t.boolean "allow_substitutions", default: true, null: false
     t.index ["calendar_operation_id"], name: "index_sessions_on_calendar_operation_id"
     t.index ["source_block_id"], name: "index_sessions_on_source_block_id"
     t.index ["training_plan_id"], name: "index_sessions_on_training_plan_id"
@@ -598,6 +614,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_180100) do
   add_foreign_key "recipes", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "session_exercises", "exercises"
   add_foreign_key "session_exercises", "sessions"
+  add_foreign_key "session_feedbacks", "users"
   add_foreign_key "sessions", "blocks", column: "source_block_id", on_delete: :nullify
   add_foreign_key "sessions", "calendar_operations", on_delete: :nullify
   add_foreign_key "sessions", "training_plans"
