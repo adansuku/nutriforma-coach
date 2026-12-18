@@ -5,7 +5,7 @@ require "rails"
 require "active_model/railtie"
 require "active_job/railtie"
 require "active_record/railtie"
-# require "active_storage/engine"
+require "active_storage/engine"
 require "action_controller/railtie"
 require "action_mailer/railtie"
 # require "action_mailbox/engine"
@@ -64,8 +64,13 @@ module Backend
     config.i18n.available_locales = %i[es en]
     config.i18n.load_path += Dir[Rails.root.join("config/locales/**/*.{rb,yml}")]
 
-    # NOTA: Active Storage está desactivado en el bootstrap (se generó con
-    # --skip-active-storage). Se reactivará en la fase de seguimiento, cuando
-    # se implementen fotos de progreso y PDFs (requiere sus migraciones).
+    # Active Storage (NUTRI-057): image style references and AI image
+    # previews. No image processing gem (vips/mini_magick) is installed, so
+    # blobs are never analyzed or previewed and variants are disabled: the
+    # images are shown as stored. The service is picked per environment
+    # (config/storage.yml).
+    config.active_storage.analyzers = []
+    config.active_storage.previewers = []
+    config.active_storage.variant_processor = :disabled
   end
 end

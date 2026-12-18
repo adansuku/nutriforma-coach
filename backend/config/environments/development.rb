@@ -26,6 +26,9 @@ Rails.application.configure do
   # Change to :null_store to avoid any caching.
   config.cache_store = :memory_store
 
+  # Active Storage files go to storage/ (config/storage.yml).
+  config.active_storage.service = :local
+
   # Serve static files (needed by Propshaft to deliver the Avo admin assets;
   # api_only apps disable this by default).
   config.public_file_server.enabled = true

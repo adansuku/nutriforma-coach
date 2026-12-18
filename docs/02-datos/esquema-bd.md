@@ -134,6 +134,7 @@ Mensaje de una conversación (NUTRI-060, tabla `messages`, sin `updated_at`: no 
 - `BLOCK` (semana, programa o semana de nutrición) N—N `BLOCK` (a través de `BLOCK_SLOT`: padre → hijo en un `day_offset`). La composición es por referencia y forma un grafo sin ciclos de hasta 4 niveles
 - `TRAINING_PLAN`, `NUTRITION_PLAN`, `SESSION` y `MEAL` N—0..1 `BLOCK` como `source_block` (NUTRI-048: el bloque del que se copiaron; `on_delete: nullify`)
 - `SUPPORT_EVENT` N—1 `ADMIN` y N—1 `ORGANIZATION` (NUTRI-075: auditoría del modo soporte; el recurso tocado va en `resource_type` + `resource_id`, sin FK)
+- `IMAGE_STYLE` N—0..1 `ORGANIZATION` (null = global) y 1—N `IMAGE_GENERATION` (NUTRI-057); `IMAGE_GENERATION` N—1 `RECIPE`/`EXERCISE` como `sample` (polimórfica, sin FK)
 - `ORGANIZATION` 1—N `CALENDAR_OPERATION` (NUTRI-048): N—1 `USER` como `client`, N—0..1 `USER` como `performed_by`, N—0..1 `BLOCK` y N—0..1 `CALENDAR_OPERATION` como `reapplied_from`. `SESSION` y `MEAL` N—0..1 `CALENDAR_OPERATION` (la operación que las escribió)
 
 ## Entidades
@@ -835,6 +836,56 @@ Tokens y coste estimado de cada llamada a la IA (NUTRI-055); base de la cuota me
 | created_at | timestamptz | not null (sin `updated_at`) |
 
 Índices: `[organization_id, created_at]`, `[ai_generation_id]`.
+
+### IMAGE_STYLE
+Estilo de imagen con IA (NUTRI-057): proveedor, modelo, prompts, encuadre, referencias, LoRA/URL de estilo y semilla, para que las imágenes de IA (NUTRI-058) compartan identidad visual. `organization_id` nulo = estilo global del staff. **Como mucho uno `active` por ámbito (organización o global) y `item_kind`** (provisional): al guardar uno como activo, `Images::SaveStyle` desactiva el anterior en la misma transacción. `ImageStyle.effective_for(organization, item_kind)` devuelve el activo de la organización, si no el global activo, si no nada.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| organization_id | uuid | FK → ORGANIZATION, nullable (null = global/staff), `on_delete: cascade` |
+| created_by_id | uuid | FK → USER, nullable, `on_delete: nullify` |
+| name | string(80) | not null, 1–80 |
+| item_kind | string | not null, check: `recipe`, `exercise` |
+| provider | string | not null, default `fal`: `fal` / `openai` / `fake` (`config/images.yml`) |
+| model | string | not null; debe estar en la lista del proveedor (`Images::Config.models_for`) |
+| base_prompt | text | not null, ≤ 2000 |
+| negative_prompt | text | nullable, ≤ 1000 |
+| aspect_ratio | string | not null, default `16:9`, check: `16:9`, `4:3`, `1:1`, `3:4`, `9:16` |
+| style_url | string(500) | nullable, https. Pesos LoRA (solo `fal-ai/flux-lora`) o referencia de estilo |
+| seed | integer | nullable, 0–2147483647 |
+| active | boolean | not null, default false |
+| created_at / updated_at | timestamptz | |
+
+Adjuntos (Active Storage): `reference_images` (PNG/JPEG/WebP, ≤ 5 MB cada una, máx. 4; se guardan, aún no se envían al proveedor, provisional).
+
+Índices: `[organization_id]`, `[created_by_id]`, únicos parciales `[organization_id, item_kind] WHERE active AND organization_id IS NOT NULL` y `[item_kind] WHERE active AND organization_id IS NULL`.
+
+### IMAGE_GENERATION
+Una generación de imagen de un estilo (NUTRI-057): hoy solo vistas previas sobre un elemento de muestra de la biblioteca; NUTRI-058 la reutiliza. `provider` y `model` son los **realmente usados** (el proveedor de prueba `fake` si falta la clave). `Images::StartPreview` → `ImagePreviewJob` → `Images::RunPreview`.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| image_style_id | uuid | FK → IMAGE_STYLE, not null, `on_delete: cascade` |
+| organization_id | uuid | FK → ORGANIZATION, nullable (null = staff/global), `on_delete: cascade` |
+| user_id | uuid | FK → USER, nullable, `on_delete: nullify` (el entrenador que la lanzó) |
+| admin_id | uuid | FK → ADMIN, nullable, `on_delete: nullify` (staff: estilo global o modo soporte) |
+| sample_type / sample_id | string / uuid | not null, polimórfica sin FK: `Recipe` / `Exercise`. Si se borra, la ejecución falla con `sample_missing` |
+| provider / model | string | not null, los realmente usados |
+| prompt | text | not null. Prompt base + «Subject:» (solo texto de catálogo, nunca datos personales) + encuadre (`Images::PromptBuilder`) |
+| negative_prompt | text | nullable |
+| aspect_ratio | string | not null |
+| seed | integer | nullable. La del estilo o una aleatoria; null si el proveedor la ignora (OpenAI) |
+| status | string | not null, default `queued`, check: queued / running / succeeded / failed |
+| error_code | string | nullable: provider_error / sample_missing / timed_out (sin terminar a los 30 min: `AiGenerationSweepJob`) |
+| estimated_cost_usd | decimal(10,4) | not null, default 0. Precio por imagen de `config/images.yml` (provisional) |
+| started_at / finished_at | timestamptz | nullable |
+| created_at / updated_at | timestamptz | |
+
+Adjuntos (Active Storage): `image` (la imagen generada). Índices: `[image_style_id, created_at]`, `[organization_id, created_at]`, `[sample_type, sample_id]`, `[user_id]`, `[admin_id]`.
+
+> **Active Storage (NUTRI-057):** tablas `active_storage_blobs`, `active_storage_attachments` y `active_storage_variant_records` con ids uuid (también `record_id`). Disco en desarrollo y test; en producción disco local sobre un volumen de Kamal hasta tener un bucket S3 (provisional). Sin análisis ni variantes (no hay gema de imagen).
 
 ## Administración
 

@@ -10,11 +10,39 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_180100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
   enable_extension "unaccent"
+
+  create_table "active_storage_attachments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.uuid "record_id", null: false
+    t.uuid "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
 
   create_table "adjustments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "checkin_id", null: false
@@ -333,6 +361,59 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_170000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["profile_id"], name: "index_goals_on_profile_id"
+  end
+
+  create_table "image_generations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "image_style_id", null: false
+    t.uuid "organization_id"
+    t.uuid "user_id"
+    t.uuid "admin_id"
+    t.string "sample_type", null: false
+    t.uuid "sample_id", null: false
+    t.string "provider", null: false
+    t.string "model", null: false
+    t.text "prompt", null: false
+    t.text "negative_prompt"
+    t.string "aspect_ratio", null: false
+    t.integer "seed"
+    t.string "status", default: "queued", null: false
+    t.string "error_code"
+    t.decimal "estimated_cost_usd", precision: 10, scale: 4, default: "0.0", null: false
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["admin_id"], name: "index_image_generations_on_admin_id"
+    t.index ["image_style_id", "created_at"], name: "index_image_generations_on_image_style_id_and_created_at"
+    t.index ["organization_id", "created_at"], name: "index_image_generations_on_organization_id_and_created_at"
+    t.index ["sample_type", "sample_id"], name: "index_image_generations_on_sample_type_and_sample_id"
+    t.index ["user_id"], name: "index_image_generations_on_user_id"
+    t.check_constraint "sample_type::text = ANY (ARRAY['Recipe'::character varying, 'Exercise'::character varying]::text[])", name: "image_generations_sample_type_check"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'succeeded'::character varying, 'failed'::character varying]::text[])", name: "image_generations_status_check"
+  end
+
+  create_table "image_styles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "organization_id"
+    t.uuid "created_by_id"
+    t.string "name", limit: 80, null: false
+    t.string "item_kind", null: false
+    t.string "provider", default: "fal", null: false
+    t.string "model", null: false
+    t.text "base_prompt", null: false
+    t.text "negative_prompt"
+    t.string "aspect_ratio", default: "16:9", null: false
+    t.string "style_url", limit: 500
+    t.integer "seed"
+    t.boolean "active", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_image_styles_on_created_by_id"
+    t.index ["item_kind"], name: "index_image_styles_one_active_global", unique: true, where: "(active AND (organization_id IS NULL))"
+    t.index ["organization_id", "item_kind"], name: "index_image_styles_one_active_per_organization", unique: true, where: "(active AND (organization_id IS NOT NULL))"
+    t.index ["organization_id"], name: "index_image_styles_on_organization_id"
+    t.check_constraint "aspect_ratio::text = ANY (ARRAY['16:9'::character varying, '4:3'::character varying, '1:1'::character varying, '3:4'::character varying, '9:16'::character varying]::text[])", name: "image_styles_aspect_ratio_check"
+    t.check_constraint "item_kind::text = ANY (ARRAY['recipe'::character varying, 'exercise'::character varying]::text[])", name: "image_styles_item_kind_check"
+    t.check_constraint "seed IS NULL OR seed >= 0", name: "image_styles_seed_check"
   end
 
   create_table "injuries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -679,6 +760,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_170000) do
     t.index ["role"], name: "index_users_on_role"
   end
 
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "adjustments", "checkins"
   add_foreign_key "ai_generations", "admins", on_delete: :nullify
   add_foreign_key "ai_generations", "blocks", on_delete: :nullify
@@ -717,6 +800,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_170000) do
   add_foreign_key "foods", "organizations"
   add_foreign_key "foods", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "goals", "profiles"
+  add_foreign_key "image_generations", "admins", on_delete: :nullify
+  add_foreign_key "image_generations", "image_styles", on_delete: :cascade
+  add_foreign_key "image_generations", "organizations", on_delete: :cascade
+  add_foreign_key "image_generations", "users", on_delete: :nullify
+  add_foreign_key "image_styles", "organizations", on_delete: :cascade
+  add_foreign_key "image_styles", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "injuries", "profiles"
   add_foreign_key "invitations", "organizations"
   add_foreign_key "invitations", "users", column: "accepted_by_id"

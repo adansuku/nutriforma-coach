@@ -1,0 +1,32 @@
+# AI image providers of image styles (NUTRI-057), read by Images::Config.
+#
+# Per provider:
+#   key_env: environment variable with its API key. Without it (and always
+#     in test) the fake provider is used instead (Images::Provider).
+#   default_model: model of a new style.
+#   supports_seed: whether the provider honours a seed (OpenAI ignores it).
+#   models: model id → price in USD per generated image.
+#     PROVISIONAL: copied from the public price lists on 2026-12-18 (OpenAI:
+#     gpt-image-1, medium quality, landscape); review before billing.
+shared:
+  providers:
+    fal:
+      key_env: FAL_KEY
+      default_model: fal-ai/flux-lora
+      supports_seed: true
+      models:
+        fal-ai/flux-lora: 0.035
+        fal-ai/flux/dev: 0.025
+        fal-ai/flux-pro/v1.1: 0.04
+    openai:
+      key_env: OPENAI_API_KEY
+      default_model: gpt-image-1
+      supports_seed: false
+      models:
+        gpt-image-1: 0.063
+    fake:
+      key_env:
+      default_model: fake-v1
+      supports_seed: true
+      models:
+        fake-v1: 0
