@@ -76,7 +76,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-027 | Ampliar el catálogo para que los planes tengan variedad | backend | 🟠 media-alta | ✅ hecho (PR #74) · [done/](done/NUTRI-027-ampliar-catalogo.md) |
 | NUTRI-028 | Objetivo con fecha en la app | mobile | 🟠 media | ✅ hecho (PR #75) · [done/](done/NUTRI-028-objetivo-fecha-app.md) |
 | NUTRI-029 | Avisos dentro de la app | backend+mobile | 🟡 baja-media | ✅ hecho (PR #65) · [done/](done/NUTRI-029-avisos-en-app.md) |
-| NUTRI-030 | Usuario y datos de demo listos para enseñar | backend | 🔴 alta | 📋 pendiente |
+| NUTRI-030 | Usuario y datos de demo listos para enseñar | backend | 🔴 alta | ✅ hecho (PR #77) · [done/](done/NUTRI-030-datos-demo.md) |
 | NUTRI-067 | Selector cerrado de dieta y alergias en la app | mobile | 🔴 alta | ✅ hecho (PR #39) · [done/](done/NUTRI-067-selector-dieta-alergias-mobile.md) |
 | **3 · Más adelante (aparcados)** | | | | |
 | NUTRI-031 | Despliegue con Kamal (staging) | chore | 🟡 baja | ⏸ aparcado (VPS y credenciales de Kamal) |
@@ -190,7 +190,7 @@ completa en el bloque 2.
 7. ~~**NUTRI-024** — marcar como hecho.~~ → ~~**NUTRI-025** — racha y cumplimiento.~~
 8. ~~**NUTRI-026** — detalle de receta/ejercicio.~~ ‖ ~~**NUTRI-027** — ampliar catálogo.~~ (PR #74)
 9. ~~**NUTRI-028** — objetivo con fecha en la app.~~ (PR #75) ‖ ~~**NUTRI-029** — avisos.~~
-10. **NUTRI-030** — datos de demo (la demo se enseña en local).
+10. ~~**NUTRI-030** — datos de demo (la demo se enseña en local).~~ (PR #77)
 
 ### 3 · Más adelante (aparcados)
 11. **NUTRI-031** — staging → **NUTRI-032** — demo por enlace.
