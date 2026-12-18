@@ -10,7 +10,7 @@ import { Reveal } from '@/components/ui/reveal';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Radius, Spacing, Type } from '@/constants/theme';
 import { clearAcceptance } from '@/features/legal/legal';
-import { shareExport } from '@/features/privacy/share-export';
+import { clearExports, shareExport } from '@/features/privacy/share-export';
 import { useColors } from '@/hooks/use-colors';
 import { t } from '@/i18n';
 
@@ -53,6 +53,7 @@ export default function PrivacyScreen() {
     }
     // The account is gone: wipe what the device kept and end the session
     // (the server-side logout fails for a deleted user, which is fine).
+    clearExports();
     if (user?.id) await clearAcceptance(String(user.id));
     await signOut().catch(() => {});
     router.replace('/welcome');

@@ -37,6 +37,16 @@ para el staff:
   menú): nombre, email y cambio de contraseña pidiendo la actual.
 - En Ajustes, el propietario puede cambiar el nombre de la organización
   (`OrganizationPolicy#update?`).
+- **Consentimiento RGPD en el alta web** (pendiente detectado en la revisión de
+  NUTRI-034, PR #84): el alta de entrenador (`/admin/sign_up`) y el registro de
+  un miembro invitado (`/admin/invitations/:token`) piden la misma casilla
+  obligatoria que la app, con enlace a la política de privacidad, y guardan
+  `users.consented_at`. Sin la casilla, el formulario muestra el error en el
+  campo y no crea la cuenta. Un usuario que ya existe y acepta una invitación
+  con su cuenta no vuelve a consentir si ya tiene `consented_at`.
+- «Mi cuenta» muestra la fecha del consentimiento y enlaza a la exportación de
+  datos y a la baja de NUTRI-034, o explica cómo pedirlas si allí solo existen
+  en la app.
 - Manual del entrenador y capturas.
 
 ### Fuera
@@ -52,4 +62,7 @@ para el staff:
   contraseña actual incorrecta ve el error en el campo.
 - El propietario renombra la organización y el nombre nuevo aparece en el menú;
   un entrenador o asistente no ve la opción (403 si fuerza la petición).
+- Crear una cuenta de entrenador o de miembro invitado en la web sin marcar el
+  consentimiento no crea la cuenta; marcándolo, el usuario queda con
+  `consented_at`. Specs de request de los dos formularios.
 - Tests en verde, textos vía i18n (`es`).

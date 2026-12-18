@@ -23,8 +23,9 @@ export function expectOk(res, what) {
   throw new Error(`${what} failed (HTTP ${res.status}): ${JSON.stringify(res.json)}`);
 }
 
+// Sends the GDPR consent the API requires (NUTRI-034).
 export async function register(user) {
-  const res = await api('POST', '/auth/register', { body: { user } });
+  const res = await api('POST', '/auth/register', { body: { user: { consent: true, ...user } } });
   expectOk(res, `register ${user.email}`);
   if (!res.token) throw new Error(`register ${user.email}: no token in the Authorization header`);
   return { token: res.token, user: res.json.user };

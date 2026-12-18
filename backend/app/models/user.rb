@@ -54,6 +54,11 @@ class User < ApplicationRecord
   SUBSCRIPTIONS = %w[free pro elite].freeze
   validates :subscription, inclusion: { in: SUBSCRIPTIONS }
 
+  # Medical-notice acceptance (NUTRI-034): within the column's 4-byte integer,
+  # so a bad value is a 422 and not a database range error.
+  DISCLAIMER_VERSIONS = (1..2_147_483_647)
+  validates :disclaimer_version, numericality: { only_integer: true, in: DISCLAIMER_VERSIONS }, allow_nil: true
+
   # `coach` marks a professional account (registered as a coach or joined an
   # organization through an invitation). Both values are self-assignable at
   # registration; organization roles live in Membership.
