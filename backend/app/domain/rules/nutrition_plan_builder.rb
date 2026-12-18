@@ -20,11 +20,17 @@ module Rules
     # Rough share of daily calories per slot.
     SLOT_SHARE = { "breakfast" => 0.25, "lunch" => 0.35, "dinner" => 0.30, "snack" => 0.10 }.freeze
     DAYS = (1..7).freeze
+    # NUTRI-027 (provisional default): kcal-equivalent cost of serving a recipe
+    # again in the same week. Big enough that a slightly-off-target but unused
+    # recipe wins over repeating the closest one, small enough that the slot's
+    # calorie target still decides among similarly fitting recipes.
+    REPEAT_PENALTY_KCAL = 120
 
     def initialize(macro_targets, recipes, config: Config.default)
       @targets = macro_targets
       @recipes = recipes
       @config = config
+      @uses = Hash.new(0)
     end
 
     def call
@@ -44,16 +50,30 @@ module Rules
     def meals_for_day(day)
       MEAL_SLOTS.map do |slot|
         target = @targets.kcal * SLOT_SHARE[slot]
-        recipe = closest_recipe(target)
+        recipe = pick_recipe(slot, target)
         next UnfilledMeal.new(day:, type: slot) if recipe.nil?
 
+        @uses[recipe.id] += 1
         PlannedMeal.new(day:, type: slot, recipe_id: recipe.id)
       end
     end
 
-    # Recipe whose kcal is closest to the slot target.
-    def closest_recipe(target_kcal)
-      @recipes.min_by { |r| (r.kcal.to_i - target_kcal).abs }
+    # Recipes that fit the slot: tagged with it, or with no meal-slot tag at
+    # all (those fit any slot, like Library::RecipesQuery `meal_type`).
+    def fitting(slot)
+      @recipes.select do |r|
+        meal_tags = Array(r.tags) & Meal::TYPES
+        meal_tags.empty? || meal_tags.include?(slot)
+      end
+    end
+
+    # Recipe whose kcal is closest to the slot target, penalised for each time
+    # it was already served this week so the week has variety. Ties keep the
+    # catalog order, so the result is deterministic.
+    def pick_recipe(slot, target_kcal)
+      fitting(slot).min_by.with_index do |r, i|
+        [ (r.kcal.to_i - target_kcal).abs + (REPEAT_PENALTY_KCAL * @uses[r.id]), i ]
+      end
     end
   end
 end

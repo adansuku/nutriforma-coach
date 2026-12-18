@@ -24,6 +24,32 @@ RSpec.describe "Rules plan builders" do
        RecipeStub.new(id: "c", kcal: 700, tags: []) ]
     end
 
+    # NUTRI-027
+    it "only offers a recipe in the slots its meal tags allow, untagged ones fit any" do
+      lunch_only = RecipeStub.new(id: "lunch", kcal: 700, tags: %w[lunch])
+      any = RecipeStub.new(id: "any", kcal: 100, tags: [])
+      draft = described_class.new(targets, [ lunch_only, any ]).call
+
+      breakfast_ids = draft.meals.select { |m| m.type == "breakfast" }.map(&:recipe_id)
+      expect(breakfast_ids.uniq).to eq(%w[any])
+      expect(draft.meals.select { |m| m.type == "lunch" }.map(&:recipe_id)).to include("lunch")
+    end
+
+    it "spreads a slot's recipes over the week instead of repeating the closest one" do
+      lunches = Array.new(4) { |i| RecipeStub.new(id: "l#{i}", kcal: 700 - (i * 20), tags: %w[lunch]) }
+      draft = described_class.new(targets, lunches).call
+
+      counts = draft.meals.select { |m| m.type == "lunch" }.map(&:recipe_id).tally
+      expect(counts.values.max).to be <= 2
+      expect(counts.size).to eq(4)
+    end
+
+    it "still picks the same recipes for the same input" do
+      lunches = Array.new(4) { |i| RecipeStub.new(id: "l#{i}", kcal: 700 - (i * 20), tags: %w[lunch]) }
+      first = described_class.new(targets, lunches).call.meals
+      expect(described_class.new(targets, lunches).call.meals).to eq(first)
+    end
+
     it "creates meals for all 7 days" do
       draft = described_class.new(targets, recipes).call
       expect(draft.meals.map(&:day).uniq).to match_array((1..7).to_a)
