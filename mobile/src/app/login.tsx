@@ -3,6 +3,8 @@ import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/auth/context';
+import { Check } from '@/features/legal/disclaimer-gate';
+import { LegalLinks } from '@/features/legal/legal-links';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Brand, Radius, Type } from '@/constants/theme';
@@ -24,6 +26,7 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [consent, setConsent] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const emailRef = useRef<TextInput>(null);
@@ -33,6 +36,10 @@ export default function Login() {
 
   const submit = async () => {
     if (inFlight.current) return;
+    if (mode === 'register' && !consent) {
+      setError(t('login.consentRequired'));
+      return;
+    }
     inFlight.current = true;
     setError(null);
     setLoading(true);
@@ -86,9 +93,16 @@ export default function Login() {
           <Field label={t('login.email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder={t('login.emailPlaceholder')} ref={emailRef} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} />
           <Field label={t('login.password')} value={password} onChangeText={setPassword} secureTextEntry ref={passwordRef} returnKeyType="go" onSubmitEditing={submit} />
 
+          {mode === 'register' && (
+            <View style={styles.consent}>
+              <Check label={t('login.consent')} checked={consent} onPress={() => { setConsent(!consent); setError(null); }} />
+              <LegalLinks />
+            </View>
+          )}
+
           {error && <Text style={styles.error}>{error}</Text>}
 
-          <Button label={mode === 'login' ? t('login.signIn') : t('login.signUp')} onPress={submit} loading={loading} fullWidth />
+          <Button label={mode === 'login' ? t('login.signIn') : t('login.signUp')} onPress={submit} loading={loading} disabled={mode === 'register' && !consent} fullWidth />
 
           <Text
             style={[styles.switch, { color: Brand.greenText }]}
@@ -115,6 +129,7 @@ const styles = StyleSheet.create({
   error: { ...Type.secondaryStrong, color: Brand.danger },
   switch: { ...Type.secondaryStrong, textAlign: 'center', marginTop: 4 },
   notice: { ...Type.secondary, textAlign: 'center', marginTop: 12 },
+  consent: { gap: 4 },
   invitation: { borderRadius: Radius.md, padding: 14, gap: 2 },
   invitationCode: Type.secondaryStrong,
   invitationText: Type.secondary,

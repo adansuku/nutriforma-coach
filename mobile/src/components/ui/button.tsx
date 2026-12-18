@@ -7,7 +7,7 @@ type Props = {
   onPress: () => void;
   /** Accessible name when the visible label repeats on screen; start it with `label`. */
   accessibilityLabel?: string;
-  variant?: 'primary' | 'secondary' | 'tertiary';
+  variant?: 'primary' | 'secondary' | 'tertiary' | 'danger';
   loading?: boolean;
   disabled?: boolean;
   fullWidth?: boolean;
@@ -32,6 +32,7 @@ export function Button({
     primary: { background: c.green, text: c.onGreen },
     secondary: { background: c.ink, text: c.background },
     tertiary: { background: c.surface, text: c.ink },
+    danger: { background: c.danger, text: c.background },
   }[variant];
 
   return (

@@ -9,7 +9,7 @@ import { LegalLinks } from './legal-links';
 
 type CheckProps = { label: string; checked: boolean; onPress: () => void };
 
-function Check({ label, checked, onPress }: CheckProps) {
+export function Check({ label, checked, onPress }: CheckProps) {
   const c = useColors();
 
   return (

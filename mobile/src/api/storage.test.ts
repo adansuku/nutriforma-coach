@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import { saveToken, getToken, clearToken, saveItem, getItem } from './storage';
+import { saveToken, getToken, clearToken, saveItem, getItem, removeItem } from './storage';
 
 jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn(),
@@ -93,5 +93,21 @@ describe('storage', () => {
       expect(await getItem('other')).toBe('v2');
       expect(SecureStore.getItemAsync).toHaveBeenCalledWith('other');
     });
+  });
+});
+
+describe('removeItem', () => {
+  it('removes from SecureStore on native', async () => {
+    setPlatform('ios');
+    await removeItem('k');
+    expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('k');
+  });
+
+  it('removes from localStorage on web', async () => {
+    setPlatform('web');
+    const store = installLocalStorage();
+    store.set('k', 'v');
+    await removeItem('k');
+    expect(store.has('k')).toBe(false);
   });
 });

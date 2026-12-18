@@ -44,3 +44,11 @@ export async function getItem(key: string): Promise<string | null> {
   }
   return SecureStore.getItemAsync(key);
 }
+
+export async function removeItem(key: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    localStorage.removeItem(key);
+  } else {
+    await SecureStore.deleteItemAsync(key);
+  }
+}

@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context';
 import * as authApi from '@/api/auth';
 import { getProfile } from '@/api/profile';
 import { getToken } from '@/api/storage';
+import { syncAcceptance } from '@/features/legal/legal';
 
 jest.mock('@/api/auth', () => ({
   me: jest.fn(),
@@ -13,6 +14,7 @@ jest.mock('@/api/auth', () => ({
 }));
 jest.mock('@/api/profile', () => ({ getProfile: jest.fn() }));
 jest.mock('@/api/storage', () => ({ getToken: jest.fn() }));
+jest.mock('@/features/legal/legal', () => ({ syncAcceptance: jest.fn().mockResolvedValue(null) }));
 
 const mockMe = authApi.me as jest.Mock;
 const mockGetProfile = getProfile as jest.Mock;
@@ -145,5 +147,35 @@ describe('AuthProvider coach link (NUTRI-044)', () => {
 
     expect(result.current.user).toBeNull();
     expect(result.current.hasProfile).toBeNull();
+  });
+});
+
+describe('AuthProvider disclaimer sync (NUTRI-034)', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('adopts the user returned by the sync after restoring the session', async () => {
+    mockGetToken.mockResolvedValue('tok');
+    mockMe.mockResolvedValue(aUser);
+    mockGetProfile.mockResolvedValue({ id: 'p1' });
+    const synced = { ...aUser, disclaimer_accepted_at: '2026-12-18T10:00:00Z' };
+    (syncAcceptance as jest.Mock).mockResolvedValueOnce(synced);
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await waitFor(() => expect(result.current.user).toEqual(synced));
+    expect(syncAcceptance).toHaveBeenCalledWith(aUser);
+  });
+
+  it('syncs after sign-in too', async () => {
+    mockGetToken.mockResolvedValue(null);
+    (authApi.login as jest.Mock).mockResolvedValue(aUser);
+    mockGetProfile.mockResolvedValue({ id: 'p1' });
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    await act(() => result.current.signIn('a@b.c', 'pw'));
+
+    expect(syncAcceptance).toHaveBeenCalledWith(aUser);
+    expect(result.current.user).toEqual(aUser);
   });
 });

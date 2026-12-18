@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import * as authApi from '@/api/auth';
 import { getProfile } from '@/api/profile';
 import { getToken } from '@/api/storage';
+import { syncAcceptance } from '@/features/legal/legal';
 
 // hasProfile: true/false once known, null while unknown (e.g. network error).
 type AuthState = {
@@ -33,12 +34,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // Brings the backend's record of the medical notice up to date with the one
+  // stored on this device (NUTRI-034). Never blocks or fails the session.
+  const adopt = useCallback(async (loaded: authApi.User) => {
+    setUser((await syncAcceptance(loaded)) ?? loaded);
+  }, []);
+
   useEffect(() => {
     (async () => {
       const token = await getToken();
       if (token) {
         try {
-          setUser(await authApi.me());
+          await adopt(await authApi.me());
           await loadProfileFlag();
         } catch {
           setUser(null);
@@ -46,12 +53,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       setLoading(false);
     })();
-  }, [loadProfileFlag]);
+  }, [loadProfileFlag, adopt]);
 
   const signIn = useCallback(async (email: string, password: string) => {
-    setUser(await authApi.login(email, password));
+    await adopt(await authApi.login(email, password));
     await loadProfileFlag();
-  }, [loadProfileFlag]);
+  }, [loadProfileFlag, adopt]);
 
   const signUp = useCallback(
     async (email: string, password: string, name: string, invitationCode?: string) => {
