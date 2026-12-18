@@ -95,6 +95,18 @@ RSpec.describe Images::SaveStyle do
       expect(ActiveStorage::Attachment.where(id: removed.id)).to be_empty
     end
 
+    it "never removes another style's image, whatever attachment ids come in" do
+      foreign = create(:image_style, organization: create(:organization), reference_images: [ png_upload("ajena.png") ])
+      foreign_attachment = foreign.reference_images.attachments.sole
+      style = save(reference_images: [ png_upload("a.png") ]).style
+
+      expect(save(style.reload, remove_reference_image_ids: [ foreign_attachment.id ])).to be_success
+
+      expect(ActiveStorage::Attachment.where(id: foreign_attachment.id)).to exist
+      expect(foreign.reload.reference_images.map { |image| image.filename.to_s }).to eq([ "ajena.png" ])
+      expect(style.reload.reference_images.count).to eq(1)
+    end
+
     it "keeps the images untouched when nothing is uploaded or removed" do
       style = save(reference_images: [ png_upload("a.png") ]).style
 

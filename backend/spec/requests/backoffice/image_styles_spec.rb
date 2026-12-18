@@ -150,5 +150,22 @@ RSpec.describe "Staff image styles", type: :request do
     expect { delete "#{base}/#{style.id}" }.not_to change(ImageStyle, :count)
     get "#{base}/#{style.id}/edit"
     expect(response).to redirect_to("/admin/panel")
+    expect { patch "#{base}/#{style.id}", params: { image_style: { name: "Cambio" } } }
+      .not_to(change { style.reload.name })
+    expect { post "#{base}/#{style.id}/previews", params: { preview: { sample_id: create(:exercise).id } } }
+      .not_to change(ImageGeneration, :count)
+    get "#{base}/#{style.id}/previews/#{create(:image_generation, image_style: style).id}"
+    expect(response).to redirect_to("/admin/panel")
+  end
+
+  it "keeps a style created by staff global, whatever organization the form claims" do
+    sign_in admin, scope: :admin
+
+    post base, params: { image_style: style_params.merge(organization_id: organization.id) }
+    style = ImageStyle.last
+    expect(style).to have_attributes(organization_id: nil, created_by_id: nil)
+
+    patch "#{base}/#{style.id}", params: { image_style: { organization_id: organization.id } }
+    expect(style.reload.organization_id).to be_nil
   end
 end

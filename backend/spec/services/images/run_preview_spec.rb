@@ -68,6 +68,28 @@ RSpec.describe Images::RunPreview do
     expect(generation.reload).to have_attributes(status: "failed", error_code: "sample_missing")
   end
 
+  it "calls the provider once when the same generation is run twice (a duplicated job)" do
+    provider = instance_double(Images::FalProvider)
+    allow(provider).to receive(:generate)
+      .and_return(Images::Result.new(bytes: png_bytes, content_type: "image/png", seed: nil))
+    stale_copy = ImageGeneration.find(generation.id)
+
+    described_class.call(generation, provider: provider)
+    described_class.call(stale_copy, provider: provider)
+
+    expect(provider).to have_received(:generate).once
+    expect(generation.reload).to have_attributes(status: "succeeded", error_code: nil)
+    expect(ActiveStorage::Attachment.where(record: generation, name: "image").count).to eq(1)
+  end
+
+  it "still fails the generation, without raising, when saving the outcome breaks" do
+    allow(generation).to receive(:update!).and_raise(ActiveRecord::StatementInvalid, "connection lost")
+
+    expect { described_class.call(generation) }.not_to raise_error
+    expect(ImageGeneration.find(generation.id))
+      .to have_attributes(status: "failed", error_code: "provider_error", finished_at: be_present)
+  end
+
   it "leaves a generation that is no longer queued as it is" do
     generation.update!(status: "failed", error_code: "timed_out")
 

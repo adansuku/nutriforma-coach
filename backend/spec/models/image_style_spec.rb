@@ -131,6 +131,17 @@ RSpec.describe ImageStyle do
       expect(described_class.effective_for(organization, :recipe)).to eq(own)
       expect(described_class.effective_for(organization, "exercise")).to be_nil
     end
+
+    it "never picks another organization's active style, for an organization or for the global scope" do
+      foreign = create(:image_style, :active, organization: create(:organization))
+
+      expect(described_class.effective_for(organization, "recipe")).to be_nil
+      expect(described_class.effective_for(nil, "recipe")).to be_nil
+
+      global = create(:image_style, :global, :active)
+      expect(described_class.effective_for(organization, "recipe")).to eq(global)
+      expect(described_class.effective_for(foreign.organization, "recipe")).to eq(foreign)
+    end
   end
 
   describe "scopes" do

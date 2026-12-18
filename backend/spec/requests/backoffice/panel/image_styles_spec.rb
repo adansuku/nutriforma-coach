@@ -204,6 +204,34 @@ RSpec.describe "Coach panel image styles", type: :request do
       get base
       expect(response).to redirect_to("/admin/sign_in")
     end
+
+    it "keeps an athlete (no membership) out of every action" do
+      style = create(:image_style, organization: organization)
+      athlete = create(:user)
+      post "/admin/sign_in", params: { admin: { email: athlete.email, password: "password123" } }
+
+      [ base, "#{base}/new", "#{base}/#{style.id}/edit",
+        "#{base}/#{style.id}/previews/#{create(:image_generation, image_style: style).id}" ].each do |path|
+        get path
+        expect(response).to redirect_to("/admin/sign_in"), path
+      end
+      expect { post base, params: { image_style: style_params } }.not_to change(ImageStyle, :count)
+      expect { post "#{base}/#{style.id}/previews", params: { preview: { sample_id: create(:recipe).id } } }
+        .not_to change(ImageGeneration, :count)
+      expect { delete "#{base}/#{style.id}" }.not_to change(ImageStyle, :count)
+    end
+
+    it "never lets the form move a style to another organization or change its author" do
+      sign_in_coach(owner)
+
+      post base, params: { image_style: style_params.merge(organization_id: other_organization.id, created_by_id: coach.id) }
+      style = ImageStyle.last
+      expect(style).to have_attributes(organization: organization, created_by: owner)
+
+      patch "#{base}/#{style.id}", params: { image_style: { organization_id: other_organization.id, created_by_id: coach.id } }
+      expect(style.reload).to have_attributes(organization: organization, created_by: owner)
+      expect(ImageStyle.where(organization: other_organization)).to be_empty
+    end
   end
 
   describe "Ajustes" do
@@ -433,6 +461,27 @@ RSpec.describe "Coach panel image styles", type: :request do
 
       expect { delete "#{base}/#{style.id}" }.to change(SupportEvent, :count).by(1)
       expect(last_event).to have_attributes(action: "destroy", resource_id: style.id)
+    end
+
+    it "reaches only the supported organization's styles: another one's and the global ones are 404" do
+      [ create(:image_style, organization: other_organization), create(:image_style, :global) ].each do |style|
+        generation = create(:image_generation, image_style: style)
+
+        get "#{base}/#{style.id}/edit"
+        expect(response).to have_http_status(:not_found)
+        patch "#{base}/#{style.id}", params: { image_style: { name: "Soporte" } }
+        expect(response).to have_http_status(:not_found)
+        expect { delete "#{base}/#{style.id}" }.not_to change(ImageStyle, :count)
+        expect(response).to have_http_status(:not_found)
+        expect { post "#{base}/#{style.id}/previews", params: { preview: { sample_id: create(:recipe).id } } }
+          .not_to change(ImageGeneration, :count)
+        expect(response).to have_http_status(:not_found)
+        get "#{base}/#{style.id}/previews/#{generation.id}"
+        expect(response).to have_http_status(:not_found)
+        expect(style.reload.name).not_to eq("Soporte")
+      end
+      # Only the «enter» of the support session: nothing written, nothing audited.
+      expect(SupportEvent.pluck(:action)).to eq([ "enter" ])
     end
   end
 end
