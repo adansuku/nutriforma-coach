@@ -83,7 +83,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-032 | Demo accesible para clientes (web/instalable + staging) | mobile+infra | 🟠 media | ⏸ aparcado (depende de NUTRI-031) |
 | NUTRI-033 | Recuperación de contraseña | backend+mobile | 🔴 alta para lanzar | 📋 pendiente |
 | NUTRI-034 | GDPR: borrar cuenta, exportar, consentimiento | backend+mobile | 🔴 alta para lanzar | 📋 pendiente |
-| NUTRI-035 | Disclaimers médicos y legales en la app | mobile | 🔴 alta para lanzar | 📋 pendiente |
+| NUTRI-035 | Disclaimers médicos y legales en la app | mobile | 🔴 alta para lanzar | ✅ hecho (PR #80) · [done/](done/NUTRI-035-disclaimers-legal-app.md) |
 | NUTRI-036 | Suscripciones con Stripe | backend | 🟡 baja | ⏸ aparcado (cuenta y claves de Stripe) |
 | NUTRI-037 | Build y publicación en stores (EAS) | mobile/infra | 🟡 baja-media | ⏸ aparcado (cuentas de Apple/Google) |
 | NUTRI-038 | Push: recordatorio de check-in | mobile+backend | 🟡 baja-media | ⏸ aparcado (credenciales de EAS/push) |
@@ -222,7 +222,7 @@ para poder lanzar, en orden:
 1. ~~NUTRI-004~~ · ~~NUTRI-003~~ · ~~NUTRI-007~~ · ~~NUTRI-008~~ · ~~NUTRI-009~~ · ~~NUTRI-006~~ · ~~NUTRI-019~~ (hechos)
 
 **No se puede lanzar sin esto (legal/cuenta):**
-4. NUTRI-033 (recuperar contraseña) · 5. NUTRI-034 (GDPR: borrar/exportar/consentimiento) · 6. NUTRI-035 (disclaimers)
+4. NUTRI-033 (recuperar contraseña) · 5. NUTRI-034 (GDPR: borrar/exportar/consentimiento) · 6. ~~NUTRI-035~~ (disclaimers, hecho)
 
 **Salir a producción y stores:**
 7. NUTRI-031 (Kamal/producción) · 8. NUTRI-037 (build + stores) · 9. NUTRI-036 (Stripe, para cobrar)
