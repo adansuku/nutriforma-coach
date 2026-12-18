@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import NutritionDetail from '@/app/(app)/nutrition/[id]';
+import { ApiError } from '@/api/client';
 import * as completionsApi from '@/api/completions';
 import * as plansApi from '@/api/plans';
 import * as recipesApi from '@/api/recipes';
@@ -312,5 +313,41 @@ describe('Nutrition detail', () => {
       expect(screen.getByRole('checkbox', { name: 'Cena · 21:00: Salmón con verduras' })).not.toBeChecked();
       expect(screen.getByText('0 / 2 340')).toBeOnTheScreen();
     });
+  });
+
+  it('shows coach notes, served kcal and no «Cambiar» on a locked meal (NUTRI-054)', async () => {
+    mockGetNutritionPlan.mockResolvedValue({
+      ...plan,
+      meals: [
+        {
+          ...plan.meals[0],
+          origin: 'coach',
+          notes: 'Sin salsa.',
+          servings: '1.5',
+          kcal: 1275,
+          allow_substitutions: false,
+        },
+      ],
+    });
+
+    render(<NutritionDetail />);
+
+    expect(await screen.findByText('De tu entrenador')).toBeOnTheScreen();
+    expect(screen.getByText('Notas de tu entrenador')).toBeOnTheScreen();
+    expect(screen.getByText('Sin salsa.')).toBeOnTheScreen();
+    expect(screen.getByText(/1 275 kcal · 1,5 raciones/)).toBeOnTheScreen();
+    expect(screen.getByText('La receta de esta comida no se puede cambiar.')).toBeOnTheScreen();
+    expect(screen.queryByText('Cambiar')).toBeNull();
+  });
+
+  it('shows the server message when a meal substitution is refused (NUTRI-054)', async () => {
+    mockSubstitute.mockRejectedValue(new ApiError(422, 'Esta comida está fijada'));
+    render(<NutritionDetail />);
+
+    fireEvent.press((await screen.findAllByText('Cambiar'))[0]);
+    fireEvent.press(await screen.findByText('Tortilla de espinacas'));
+    fireEvent.press(screen.getByText('Confirmar cambio'));
+
+    expect(await screen.findByText('Esta comida está fijada')).toBeOnTheScreen();
   });
 });

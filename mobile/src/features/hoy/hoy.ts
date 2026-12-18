@@ -115,20 +115,23 @@ export function weekOverview(plans: (TrainingPlan | NutritionPlan | null)[]): We
 }
 
 /**
- * Session of a plan day, or null when that day is a rest day. The backend's
- * `days` decides (explicit `rest` and `session_id`); older payloads fall back
- * to the session numbered with that day.
+ * Sessions of a plan day, in order; empty on a rest day. The backend's `days`
+ * decides (explicit `rest`, `session_ids`); older payloads carry only
+ * `session_id` or no `days` at all.
  */
-export function sessionForDay(plan: TrainingPlan | null, day: number | null): TrainingSession | null {
-  if (!plan || day === null) return null;
+export function sessionsForDay(plan: TrainingPlan | null, day: number | null): TrainingSession[] {
+  if (!plan || day === null) return [];
   const entry = plan.days?.find((item) => item.day === day);
-  if (entry) {
-    if (entry.rest || !entry.session_id) return null;
+  if (!entry) return plan.sessions.filter((session) => session.day === day);
+  if (entry.rest) return [];
+  const ids = entry.session_ids?.length ? entry.session_ids : entry.session_id ? [entry.session_id] : [];
 
-    return plan.sessions.find((session) => session.id === entry.session_id) ?? null;
-  }
+  return ids.flatMap((id) => plan.sessions.find((session) => session.id === id) ?? []);
+}
 
-  return plan.sessions.find((session) => session.day === day) ?? null;
+/** First session of a plan day, or null when that day is a rest day. */
+export function sessionForDay(plan: TrainingPlan | null, day: number | null): TrainingSession | null {
+  return sessionsForDay(plan, day)[0] ?? null;
 }
 
 /** Meals of a plan day, by time of day ("08:00" < "14:00"), then by slot. */
@@ -200,7 +203,12 @@ export function formatNumber(value: number): string {
 }
 
 export function plannedKcal(meals: NutritionPlan['meals']): number {
-  return meals.reduce((total, meal) => total + meal.recipe.kcal, 0);
+  return meals.reduce((total, meal) => total + mealKcal(meal), 0);
+}
+
+/** The backend's kcal of the served portions; older payloads: the recipe's. */
+export function mealKcal(meal: PlannedMeal): number {
+  return meal.kcal ?? meal.recipe.kcal;
 }
 
 /**
@@ -244,7 +252,11 @@ export function sessionTitle(session: Pick<TrainingSession, 'name' | 'type'>): s
   return session.name?.trim() || sessionLabel(session.type);
 }
 
-export function workoutMeta(minutes: number, exercises: number): string {
+export function workoutMeta(minutes: number | null, exercises: number): string {
+  // A coach session may have no duration: never paint «0 min».
+  if (minutes === null) {
+    return exercises === 1 ? t('hoy.workoutExercisesOne') : t('hoy.workoutExercises', { count: exercises });
+  }
   // Run sessions have no exercises; only the duration applies.
   if (exercises === 0) return t('hoy.workoutDuration', { minutes });
   if (exercises === 1) return t('hoy.workoutMetaOne', { minutes });

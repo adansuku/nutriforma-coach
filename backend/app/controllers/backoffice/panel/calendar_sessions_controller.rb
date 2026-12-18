@@ -23,7 +23,7 @@ module Backoffice
       include CalendarItemEditing
       include BlockEditorForm
 
-      SESSION_ATTRIBUTES = %w[name type sport duration_minutes notes].freeze
+      SESSION_ATTRIBUTES = %w[name type sport duration_minutes notes allow_substitutions].freeze
 
       before_action :authorize_write!, :ensure_active_client!, :refuse_engine_plans!
       before_action :load_session
@@ -119,6 +119,7 @@ module Backoffice
         @rows = rows
         @errors = errors
         @sports = Sport.active.ordered.to_a
+        @feedback = SessionFeedback.find_by(user_id: coach_client.client_id, session_id: @calendar_record.id)
         render :edit, status: status
       end
     end

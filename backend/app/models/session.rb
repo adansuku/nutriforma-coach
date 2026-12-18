@@ -21,6 +21,7 @@ class Session < ApplicationRecord
   ALL_TYPES = (TYPES | Sport::SESSION_TYPES).freeze
   MAX_NAME_LENGTH = Block::MAX_NAME_LENGTH
 
+  validates :allow_substitutions, inclusion: { in: [ true, false ] }
   validates :type, inclusion: { in: ALL_TYPES }, allow_nil: true
   validates :name, length: { maximum: MAX_NAME_LENGTH }
   validates :notes, length: { maximum: 2000 }

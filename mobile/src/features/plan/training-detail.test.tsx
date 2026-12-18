@@ -2,7 +2,9 @@ import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import TrainingDetail from '@/app/(app)/training/[id]';
 import * as completionsApi from '@/api/completions';
+import { ApiError } from '@/api/client';
 import * as exercisesApi from '@/api/exercises';
+import * as feedbackApi from '@/api/feedback';
 import * as plansApi from '@/api/plans';
 import * as substitutionsApi from '@/api/substitutions';
 
@@ -15,6 +17,7 @@ jest.mock('@/api/plans');
 jest.mock('@/api/exercises');
 jest.mock('@/api/substitutions');
 jest.mock('@/api/completions');
+jest.mock('@/api/feedback');
 
 const mockGetTrainingPlan = plansApi.getTrainingPlan as jest.Mock;
 const mockListExercises = exercisesApi.listExercises as jest.Mock;
@@ -23,6 +26,9 @@ const mockCompleteExercise = completionsApi.completeExercise as jest.Mock;
 const mockUncompleteExercise = completionsApi.uncompleteExercise as jest.Mock;
 const mockCompleteSession = completionsApi.completeSession as jest.Mock;
 const mockUncompleteSession = completionsApi.uncompleteSession as jest.Mock;
+
+const mockSaveFeedback = feedbackApi.saveSessionFeedback as jest.Mock;
+const mockDeleteFeedback = feedbackApi.deleteSessionFeedback as jest.Mock;
 
 const AT = '2026-12-16T10:00:00Z';
 
@@ -362,6 +368,159 @@ describe('Training detail', () => {
       ).toBeOnTheScreen();
       expect(screen.getByText('Marcar entreno como hecho')).toBeOnTheScreen();
       expect(screen.queryByText('Entreno completado')).toBeNull();
+    });
+  });
+
+  describe('coach plan and feedback (NUTRI-054)', () => {
+    const coach = { ...session, origin: 'coach', allow_substitutions: true, skipped: false, feedback: null };
+    const load = (changes: object = {}) =>
+      mockGetTrainingPlan.mockResolvedValue({ ...plan, sessions: [{ ...coach, ...changes }] });
+    const done = {
+      completed: true,
+      completed_at: AT,
+      exercises: session.exercises.map((item) => ({ ...item, completed: true, completed_at: AT })),
+    };
+    const answer = (changes: object) => ({
+      session_id: 's1',
+      completed: false,
+      completed_at: null,
+      skipped: false,
+      feedback: null,
+      ...changes,
+    });
+
+    it('shows the coach tag, notes and prescription', async () => {
+      load({
+        notes: 'Calienta bien.',
+        exercises: [
+          {
+            ...session.exercises[0],
+            notes: 'Baja despacio.',
+            prescription: [{ key: 'rpe', label: 'RPE', value: '6' }],
+          },
+          { ...session.exercises[1], reps: null, prescription: [{ key: 'sets', label: 'Series', value: '3' }] },
+        ],
+      });
+      render(<TrainingDetail />);
+
+      expect(await screen.findByText('De tu entrenador')).toBeOnTheScreen();
+      expect(screen.getByText('Notas de tu entrenador')).toBeOnTheScreen();
+      expect(screen.getByText('Calienta bien.')).toBeOnTheScreen();
+      expect(screen.getByText(/Baja despacio\./)).toBeOnTheScreen();
+      expect(screen.getByText('RPE: 6')).toBeOnTheScreen();
+      expect(screen.getByText('Series: 3')).toBeOnTheScreen();
+      expect(screen.getByText('Descanso 60 s')).toBeOnTheScreen();
+    });
+
+    it('hides «Cambiar» with a hint when the session is locked', async () => {
+      load({ allow_substitutions: false });
+      render(<TrainingDetail />);
+
+      expect(await screen.findByText(/están fijados/)).toBeOnTheScreen();
+      expect(screen.queryByText('Cambiar')).toBeNull();
+    });
+
+    it('shows the server message when a substitution is refused', async () => {
+      load();
+      mockSubstitute.mockRejectedValue(new ApiError(422, 'Tu entrenador no permite este cambio'));
+      render(<TrainingDetail />);
+
+      fireEvent.press((await screen.findAllByText('Cambiar'))[0]);
+      fireEvent.press(await screen.findByText('Prensa'));
+      fireEvent.press(screen.getByText('Confirmar cambio'));
+
+      expect(await screen.findByText('Tu entrenador no permite este cambio')).toBeOnTheScreen();
+    });
+
+    it('saves RPE and comment of a done session', async () => {
+      load(done);
+      mockSaveFeedback.mockResolvedValue(
+        answer({ completed: true, completed_at: AT, feedback: { rpe: 7, comment: 'Duro' } }),
+      );
+      render(<TrainingDetail />);
+
+      fireEvent.press(await screen.findByRole('radio', { name: 'Esfuerzo 7 de 10' }));
+      expect(screen.getByRole('radio', { name: 'Esfuerzo 7 de 10' })).toBeChecked();
+      fireEvent.changeText(screen.getByLabelText('Comentario (opcional)'), ' Duro ');
+      fireEvent.press(screen.getByText('Guardar valoración'));
+
+      expect(await screen.findByText('Guardado')).toBeOnTheScreen();
+      expect(mockSaveFeedback).toHaveBeenCalledWith('s1', { status: 'done', rpe: 7, comment: 'Duro' });
+    });
+
+    it('shows the error and keeps what was typed when saving fails', async () => {
+      load(done);
+      mockSaveFeedback.mockRejectedValue(new ApiError(422, 'El comentario es demasiado largo'));
+      render(<TrainingDetail />);
+
+      fireEvent.changeText(await screen.findByLabelText('Comentario (opcional)'), 'x');
+      fireEvent.press(screen.getByText('Guardar valoración'));
+
+      expect(await screen.findByText('El comentario es demasiado largo')).toBeOnTheScreen();
+      expect(screen.getByDisplayValue('x')).toBeOnTheScreen();
+      expect(screen.queryByText('Guardado')).toBeNull();
+    });
+
+    it('keeps the comment and clears the RPE after unmarking', async () => {
+      mockGetTrainingPlan.mockResolvedValue({
+        ...plan,
+        sessions: [{ ...coach, completed: true, exercises: [], feedback: { rpe: 8, comment: 'Bien' } }],
+      });
+      mockUncompleteSession.mockResolvedValue({ session_id: 's1', completed: false, completed_at: null });
+      mockCompleteSession.mockResolvedValue({ session_id: 's1', completed: true, completed_at: AT });
+      render(<TrainingDetail />);
+
+      expect(await screen.findByRole('radio', { name: 'Esfuerzo 8 de 10' })).toBeChecked();
+      fireEvent.press(screen.getByText('Desmarcar entreno'));
+      fireEvent.press(await screen.findByText('Marcar entreno como hecho'));
+
+      expect(await screen.findByDisplayValue('Bien')).toBeOnTheScreen();
+      expect(screen.getByRole('radio', { name: 'Esfuerzo 8 de 10' })).not.toBeChecked();
+    });
+
+    it('skips a pending session with a comment and undoes it', async () => {
+      load();
+      mockSaveFeedback.mockResolvedValue(answer({ skipped: true, feedback: { rpe: null, comment: 'Gripe' } }));
+      mockDeleteFeedback.mockResolvedValue(answer({}));
+      render(<TrainingDetail />);
+
+      fireEvent.press(await screen.findByText('No la he hecho'));
+      fireEvent.changeText(screen.getByLabelText('Comentario (opcional)'), 'Gripe');
+      fireEvent.press(screen.getByText('Marcar como no hecha'));
+
+      expect(await screen.findByText('Marcada como no hecha')).toBeOnTheScreen();
+      expect(screen.getByText('Gripe')).toBeOnTheScreen();
+      expect(mockSaveFeedback).toHaveBeenCalledWith('s1', { status: 'skipped', comment: 'Gripe' });
+
+      fireEvent.press(await screen.findByText('Deshacer'));
+      expect(await screen.findByText('No la he hecho')).toBeOnTheScreen();
+      expect(mockDeleteFeedback).toHaveBeenCalledWith('s1');
+    });
+
+    it('rolls a failed skip back and keeps the comment', async () => {
+      load();
+      mockSaveFeedback.mockRejectedValue(new Error('offline'));
+      render(<TrainingDetail />);
+
+      fireEvent.press(await screen.findByText('No la he hecho'));
+      fireEvent.changeText(screen.getByLabelText('Comentario (opcional)'), 'Gripe');
+      fireEvent.press(screen.getByText('Marcar como no hecha'));
+
+      expect(await screen.findByText(/No pudimos guardar el cambio/)).toBeOnTheScreen();
+      expect(screen.getByDisplayValue('Gripe')).toBeOnTheScreen();
+      expect(screen.queryByText('Marcada como no hecha')).toBeNull();
+    });
+
+    it('seeds the skip form from the saved comment, not from an old draft', async () => {
+      load({ feedback: { rpe: null, comment: 'Guardado antes' } });
+      render(<TrainingDetail />);
+
+      fireEvent.press(await screen.findByText('No la he hecho'));
+      fireEvent.changeText(screen.getByLabelText('Comentario (opcional)'), 'Borrador viejo');
+      fireEvent.press(screen.getByText('Cancelar'));
+      fireEvent.press(await screen.findByText('No la he hecho'));
+
+      expect(screen.getByDisplayValue('Guardado antes')).toBeOnTheScreen();
     });
   });
 });

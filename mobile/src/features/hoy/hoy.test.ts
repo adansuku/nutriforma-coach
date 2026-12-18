@@ -311,3 +311,10 @@ describe('intakeForDay', () => {
     expect(intakeForDay(null, 1)).toBeNull();
   });
 });
+
+describe('workoutMeta without a duration', () => {
+  it('shows only the exercises', () => {
+    expect(workoutMeta(null, 4)).toBe('4 ejercicios');
+    expect(workoutMeta(null, 1)).toBe('1 ejercicio');
+  });
+});

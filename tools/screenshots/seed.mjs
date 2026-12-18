@@ -234,7 +234,15 @@ async function ensureCoachClients(ownerToken, orgId, assistantUserId, previousSt
   }
   await ensureProfile(client.token);
 
-  const athleteInvitation = await ensureClientInvitation(ownerToken, orgId, athlete.email);
+  // Someone may have accepted it by hand in this dev DB: then there is no
+  // pending one to show and the link is left as it is.
+  const everyClient = expectOk(await api('GET', `/organizations/${orgId}/clients?status=active`, { token: ownerToken }), 'list clients');
+  let athleteInvitation = null;
+  if (everyClient.some((l) => l.client?.email === athlete.email)) {
+    console.warn(`  warning: ${athlete.email} is already a client: «entrenador-ficha-invitado» and «cliente-entrenador-codigo» cannot show the pending invitation`);
+  } else {
+    athleteInvitation = await ensureClientInvitation(ownerToken, orgId, athlete.email);
+  }
   const open = await ensureClientInvitation(ownerToken, orgId);
   await revokeSurplusCodeInvitations(ownerToken, orgId, open.id);
 
@@ -249,7 +257,7 @@ async function ensureCoachClients(ownerToken, orgId, assistantUserId, previousSt
   );
   const injuryCreatedOn = await ensureCoachedClientData(client.token, previousState);
 
-  return { clientInvitationCode: open.code, coachedClientLinkId: link.id, coachedClientUserId: link.client.id, invitedClientLinkId: athleteInvitation.id, injuryCreatedOn };
+  return { clientInvitationCode: open.code, coachedClientLinkId: link.id, coachedClientUserId: link.client.id, invitedClientLinkId: athleteInvitation?.id ?? previousState.invitedClientLinkId, injuryCreatedOn };
 }
 
 // The «Invitar cliente» capture creates a code-only invitation on every run.
@@ -468,7 +476,7 @@ async function ensureCoachBlocks(token, orgId) {
   const programSlots = Array.from({ length: PROGRAM_BLOCK.repeat }, (_, i) => ({ child_block_id: week.id, day_offset: 7 * i }));
   const program = await ensureBlock('training_program', PROGRAM_BLOCK.name, { tags: ['base'], slots: programSlots });
 
-  return { sessionBlockId: sessions['Fuerza A'].id, weekBlockId: week.id, programBlockId: program.id };
+  return { runBlockId: sessions['Carrera suave'].id, sessionBlockId: sessions['Fuerza A'].id, weekBlockId: week.id, programBlockId: program.id };
 }
 
 // Own recipe of the demo organization (NUTRI-052), built from global foods
@@ -626,6 +634,84 @@ async function ensureCoachNutrition(token, orgId) {
   };
 }
 
+// Client with a coach plan (NUTRI-054), through the public API only: Nuria Gil
+// joins Marta Vidal, gets last and this week of «Semana base», today's
+// «Fuerza A» (locked, with a note) plus a second session, this week of the
+// diet block (today's lunch locked, with a note) and reports on the three
+// sessions before today (two done with RPE and comment, one skipped). Each
+// run only fills what is missing; the feedback PUTs are idempotent.
+async function ensurePlannedClient(ownerToken, orgId, blocks) {
+  const { planned } = ACCOUNTS;
+  let client = await ensureLogin(planned);
+  if (!client?.user.coach) {
+    const invitation = expectOk(await api('POST', `/organizations/${orgId}/clients`, { token: ownerToken, body: {} }), 'invite the planned client');
+    if (!client) client = await ensureLogin(planned, { invitation_code: invitation.code });
+    else expectOk(await api('POST', `/client-invitations/${invitation.code}/accept`, { token: client.token }), 'accept client invitation');
+  }
+  await ensureProfile(client.token);
+  const active = expectOk(await api('GET', `/organizations/${orgId}/clients?status=active`, { token: ownerToken }), 'list clients');
+  const link = active.find((l) => l.client?.email === planned.email);
+  if (!link) throw new Error(`${planned.email} is not an active client of ${ACCOUNTS.coach.email}`);
+
+  const calendar = `/organizations/${orgId}/clients/${link.id}/calendar`;
+  const today = isoToday();
+  const monday = isoDate(mondayOf(new Date()));
+  const range = async () =>
+    expectOk(await api('GET', `${calendar}?from=${shiftDate(monday, -7)}&to=${shiftDate(monday, 6)}`, { token: ownerToken }), 'read calendar').days;
+  const apply = async (blockId, startsOn, mode = 'replace') =>
+    expectOk(await api('POST', `${calendar}/apply`, { token: ownerToken, body: { block_id: blockId, starts_on: startsOn, mode } }), 'apply block');
+
+  let days = await range();
+  for (const start of [shiftDate(monday, -7), monday]) {
+    const week = days.filter((d) => d.date >= start && d.date <= shiftDate(start, 6));
+    if (!week.some((d) => d.sessions.length)) await apply(blocks.weekBlockId, start);
+  }
+  if (!days.some((d) => d.date >= monday && d.meals.length)) await apply(blocks.nutritionWeekBlockId, monday);
+
+  days = await range();
+  const sessionsToday = () => days.find((d) => d.date === today).sessions;
+  if (!sessionsToday().some((s) => s.name === 'Fuerza A')) {
+    await apply(blocks.sessionBlockId, today, 'append');
+    days = await range();
+  }
+  if (sessionsToday().length < 2) {
+    await apply(blocks.runBlockId, today, 'append');
+    days = await range();
+  }
+  const session = sessionsToday().find((s) => s.name === 'Fuerza A');
+  const note = 'Hoy prioriza la técnica. Si algo molesta, para y cuéntamelo.';
+  expectOk(await api('PATCH', `${calendar}/sessions/${session.id}`, { token: ownerToken, body: { notes: note, allow_substitutions: false } }), 'edit session');
+  const meals = days.find((d) => d.date === today).meals;
+  const lunch = meals.find((m) => m.type === 'lunch') ?? meals[0];
+  expectOk(
+    await api('PATCH', `${calendar}/meals/${lunch.id}`, { token: ownerToken, body: { notes: 'Tómala un par de horas antes de entrenar.', allow_substitutions: false } }),
+    'edit meal',
+  );
+
+  const past = days.filter((d) => d.date < today).flatMap((d) => d.sessions).slice(-3).reverse();
+  const reports = [
+    { status: 'done', rpe: 7, comment: 'Buenas sensaciones. La última serie me ha costado.' },
+    { status: 'skipped', comment: 'Salí tarde del trabajo y no llegué.' },
+    { status: 'done', rpe: 5, comment: 'Suave y sin molestias.' },
+  ];
+  for (const [i, body] of reports.entries()) {
+    expectOk(await api('PUT', `/sessions/${past[i].id}/feedback`, { token: client.token, body }), 'session feedback');
+  }
+
+  const training = expectOk(await api('GET', '/training-plans', { token: client.token }), 'list training plans');
+  const nutrition = expectOk(await api('GET', '/nutrition-plans', { token: client.token }), 'list nutrition plans');
+  return {
+    planLinkId: link.id,
+    planSessionId: session.id,
+    planDoneSessionId: past[0].id,
+    planSkippedSessionId: past[1].id,
+    planTrainingPlanId: session.training_plan_id ?? training[0].id,
+    planDoneTrainingPlanId: past[0].training_plan_id,
+    planSkippedTrainingPlanId: past[1].training_plan_id,
+    planNutritionPlanId: nutrition[0].id,
+  };
+}
+
 export async function seed() {
   const up = await fetch(`${API_BASE}/up`).catch(() => null);
   if (!up || up.status !== 200) {
@@ -671,8 +757,16 @@ export async function seed() {
   );
 
   console.log(`Seeding the library and blocks of ${ACCOUNTS.coach.email}`);
-  const { sessionBlockId, weekBlockId, programBlockId } = await ensureCoachBlocks(ownerToken, organizationId);
+  const { runBlockId, sessionBlockId, weekBlockId, programBlockId } = await ensureCoachBlocks(ownerToken, organizationId);
   const nutritionIds = await ensureCoachNutrition(ownerToken, organizationId);
+
+  console.log(`Seeding the client with a coach plan ${ACCOUNTS.planned.email}`);
+  const plannedIds = await ensurePlannedClient(ownerToken, organizationId, {
+    weekBlockId,
+    sessionBlockId,
+    runBlockId,
+    nutritionWeekBlockId: nutritionIds.nutritionWeekBlockId,
+  });
 
   console.log('Clearing the demo calendar of the coached client (NUTRI-053)');
   await clearCoachedCalendar(ownerToken, organizationId, coachedClientLinkId);
@@ -697,6 +791,7 @@ export async function seed() {
     programBlockId,
     thisMonday: isoDate(mondayOf(new Date())),
     ...nutritionIds,
+    ...plannedIds,
   };
   await writeFile(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
   return state;

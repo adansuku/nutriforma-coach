@@ -79,6 +79,10 @@ en:
       block_required: "Choose the block to apply"
   activerecord:
     attributes:
+      # Athlete's session feedback (NUTRI-054)
+      session_feedback:
+        rpe: "The RPE"
+        comment: "The comment"
       # Admin sign-in and password screens (NUTRI-069)
       admin:
         email: "Email"
@@ -189,6 +193,8 @@ en:
         position: "The position"
     errors:
       messages:
+        invalid_status: "The status must be «done» or «skipped»"
+        substitutions_locked: "Your coach doesn't allow swapping exercises or recipes here"
         unknown_values: "includes values that are not allowed: %{value}"
       # Coach platform (NUTRI-043)
       models:
@@ -794,6 +800,9 @@ en:
       pace: "Pace"
       heart_rate_zone: "Heart rate zone"
       power_watts: "Power (W)"
+  # Prescription items of a session exercise (NUTRI-054)
+  prescription:
+    intensity: "Intensity"
   # Engine run sessions explained to the athlete (NUTRI-107)
   run_guide:
     minutes:

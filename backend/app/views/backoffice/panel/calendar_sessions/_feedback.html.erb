@@ -1,0 +1,14 @@
+<%# What the client reported about the session (NUTRI-054), in full.
+    Locals: feedback, completed. %>
+<% scope = "backoffice.panel.calendar.session_edit.feedback" %>
+<% state = completed ? "done" : (feedback.skipped ? "skipped" : "pending") %>
+<section class="panel-card mb-4" id="calendar-session-feedback" aria-labelledby="calendar-session-feedback-title">
+  <h2 id="calendar-session-feedback-title" class="text-[16px] font-bold mb-2"><%= t("#{scope}.title") %></h2>
+  <p class="text-[14px] font-semibold">
+    <%= [t("backoffice.panel.session_states.#{state}"),
+         (t("#{scope}.rpe", value: feedback.rpe) if completed && feedback.rpe)].compact.join(t("backoffice.panel.common.separator")) %>
+  </p>
+  <% if feedback.comment %>
+    <p class="text-[14.5px] mt-1.5 whitespace-pre-line break-words"><%= feedback.comment %></p>
+  <% end %>
+</section>

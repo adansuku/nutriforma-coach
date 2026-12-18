@@ -9,6 +9,9 @@
 # ActiveRecord::RecordNotFound (→ 404), so an athlete can never pull a
 # coach's private content into their plan.
 #
+# NUTRI-054: a session or meal the coach locked (`allow_substitutions`
+# false) raises ActiveRecord::RecordInvalid (→ 422) and writes nothing.
+#
 # NUTRI-022 (meal only): rejects a replacement recipe that violates the
 # user's diet/allergies — a safety net on top of GET /recipes already
 # excluding forbidden options, in case a client sends a recipe_id it
@@ -26,6 +29,7 @@ class ApplySubstitution
   end
 
   def call
+    reject_locked!
     replacement = find_replacement!
     ActiveRecord::Base.transaction do
       reject_forbidden_meal!(replacement)
@@ -42,6 +46,13 @@ class ApplySubstitution
 
   def exercise?
     @kind == "exercise"
+  end
+
+  def reject_locked!
+    return if (exercise? ? @record.session : @record).allow_substitutions
+
+    @record.errors.add(:base, :substitutions_locked)
+    raise ActiveRecord::RecordInvalid, @record
   end
 
   def find_replacement!

@@ -14,6 +14,24 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 6. **Administración** — `ADMIN` (superadmin/staff interno; ver §Administración), `SUPPORT_EVENT` (auditoría del modo soporte, NUTRI-075)
 7. **Plataforma del entrenador** (MVP 4, NUTRI-043/044/045/046/047) — `ORGANIZATION`, `MEMBERSHIP`, `INVITATION`, `COACH_CLIENT`, `COACH_CLIENT_ASSISTANT`, `LIBRARY_FAVORITE` (la biblioteca privada vive en las tablas de catálogo, ver §Biblioteca privada), `BLOCK`, `BLOCK_EXERCISE`, `BLOCK_RECIPE`, `BLOCK_SLOT` (bloques reutilizables)
 
+### SESSION_FEEDBACK
+Valoración del deportista sobre una sesión de su plan (NUTRI-054, tabla `session_feedbacks`). «Hecha» no vive aquí: es la `COMPLETION` de la sesión. Una sesión está **omitida** cuando `skipped` es true y no está completada. Como en `COMPLETION`, `session_id` **no tiene FK**, para que la fila sobreviva a la regeneración del plan.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| user_id | uuid | FK → USER, not null (se borra con el usuario) |
+| session_id | uuid | not null, sin FK |
+| plan_id | uuid | training_plan_id de la sesión, not null, sin FK |
+| skipped | boolean | not null, default false |
+| rpe | integer | null; 1 a 10 (restricción `session_feedbacks_rpe_range`) |
+| comment | text | null; máx. 1000 |
+| created_at / updated_at | timestamptz | |
+
+Índice único `[user_id, session_id]`.
+
+Reglas: completar la sesión por cualquier vía pone `skipped` a false; quitarle la `COMPLETION` borra el `rpe` y conserva el comentario; omitirla borra la `COMPLETION` de la sesión (las marcas de ejercicios se quedan). Una sesión omitida no queda protegida cuando el entrenador reemplaza (solo lo completado).
+
 ## Relaciones
 
 - `USER` 1—1 `PROFILE`
@@ -30,6 +48,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 - `CHECKIN` 1—0..1 `ADJUSTMENT`
 - `SUBSTITUTION` N—1 `USER` (evento de sustitución de ejercicio o comida)
 - `COMPLETION` N—1 `USER` (evento de "marcar como hecho" un ejercicio, una sesión o una comida; sin FK a la fila del plan)
+- `SESSION_FEEDBACK` N—1 `USER` (NUTRI-054; una por sesión, sin FK a la fila del plan)
 - `ORGANIZATION` N—N `USER` (a través de `MEMBERSHIP`, con rol `owner` / `coach` / `assistant`; una membresía por usuario y organización)
 - `ORGANIZATION` 1—N `INVITATION`
 - `INVITATION` N—0..1 `USER` como `invited_by` (quien invita; nulo si fue el staff en modo soporte, NUTRI-075) y N—0..1 `USER` como `accepted_by` (quien la aceptó)
@@ -268,6 +287,7 @@ Sesión (día) dentro de un plan de entreno.
 | origin | string | not null, default `engine`; como `TRAINING_PLAN.origin` (NUTRI-048) |
 | source_block_id | uuid | FK → BLOCK, null, `on_delete: nullify`: el bloque de sesión copiado (NUTRI-048) |
 | calendar_operation_id | uuid | FK → CALENDAR_OPERATION, null, `on_delete: nullify`: la operación que la escribió (NUTRI-048) |
+| allow_substitutions | boolean | not null, default true (NUTRI-054): si el cliente puede cambiar los ejercicios de la sesión. `true` mantiene el comportamiento anterior (provisional) |
 
 ### SESSION_EXERCISE
 Tabla intermedia N-N entre sesión y ejercicio, con la prescripción concreta.
@@ -326,6 +346,7 @@ Comida concreta dentro de un plan de nutrición, asociada a una receta.
 | origin | string | not null, default `engine`; como `TRAINING_PLAN.origin` (NUTRI-048) |
 | source_block_id | uuid | FK → BLOCK, null, `on_delete: nullify`: el bloque de comida o día de nutrición copiado (NUTRI-048) |
 | calendar_operation_id | uuid | FK → CALENDAR_OPERATION, null, `on_delete: nullify` (NUTRI-048) |
+| allow_substitutions | boolean | not null, default true (NUTRI-054): si el cliente puede cambiar la receta |
 
 La fecha de una comida no se guarda: sale de
 `NUTRITION_PLAN.starts_on + (day - 1)`; la hora es su `time` o, si es nula,
@@ -533,6 +554,7 @@ Bloque reutilizable de una organización: una plantilla de sesión, semana o pro
 | source_session_id | uuid | null, **sin FK**: la sesión del plan de origen puede borrarse o regenerarse |
 | version | integer | not null, default 1. Sube en 1 con cada edición; la API lo usa como bloqueo optimista opcional (409) |
 | target | jsonb | null (NUTRI-052). Objetivo nutricional de una comida, un día o una semana de nutrición: `{ "kcal": 2400, "protein": 150.0, "carbs": 250.0, "fat": 70.0 }`, cada clave opcional (kcal entero de 100 a 10 000; gramos de 0 a 1 000 con un decimal). En una semana es por día. Solo en los tipos de dieta (en uno de entrenamiento es un error); se normaliza y valida en el modelo (`Nutrition::BlockTarget`). Escalar el bloque fija `kcal` al objetivo y escala los macros |
+| allow_substitutions | boolean | not null, default true (NUTRI-054). Se usa en los tipos hoja (`training_session`, `meal`, `nutrition_day`) y se copia a `SESSION` / `MEAL` al aplicar, copiar, reaplicar, duplicar y guardar como bloque |
 | created_at / updated_at | timestamptz | |
 
 Índices: `[organization_id, kind]`, GIN `[tags]`, `[created_by_id]`.

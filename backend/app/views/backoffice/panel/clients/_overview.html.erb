@@ -113,6 +113,8 @@
       <% end %>
     </section>
 
+    <%= render "backoffice/panel/clients/recent_sessions", sessions: @overview.recent_sessions %>
+
     <section class="panel-card panel-reveal" style="--reveal-delay: 130ms" aria-labelledby="ficha-checkins">
       <h2 id="ficha-checkins" class="text-[16px] font-bold mb-2"><%= t("#{scope}.checkins.title") %></h2>
       <% if checkins.any? %>

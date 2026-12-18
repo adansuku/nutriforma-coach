@@ -1,11 +1,13 @@
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { ApiError } from '@/api/client';
 import * as completionsApi from '@/api/completions';
 import * as plansApi from '@/api/plans';
 import * as recipesApi from '@/api/recipes';
 import * as substitutionsApi from '@/api/substitutions';
 import { CheckButton } from '@/components/ui/check-button';
+import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { PhotoCard } from '@/components/ui/photo-card';
 import { ProgressBar } from '@/components/ui/progress-bar';
@@ -18,12 +20,14 @@ import {
   formatNumber,
   intakeForDay,
   mealHeading,
+  mealKcal,
   mealsForDay,
   planDays,
   plannedKcal,
   planToday,
 } from '@/features/hoy/hoy';
 import { DaySelector } from '@/features/nutrition/day-selector';
+import { CoachTag } from '@/features/plan/coach-tag';
 import { isDone, withDayIntake, withMealState } from '@/features/plan/completion';
 import { useInFlight } from '@/features/plan/use-in-flight';
 import { tagLabel } from '@/features/plan/labels';
@@ -135,8 +139,9 @@ export default function NutritionDetail() {
       await load();
       setSheetOpen(false);
       setActive(null);
-    } catch {
-      setError(t('common.changeError'));
+    } catch (e) {
+      // A locked meal answers 422 with the reason, already translated.
+      setError(e instanceof ApiError && e.status === 422 ? e.message : t('common.changeError'));
     } finally {
       setBusy(false);
     }
@@ -196,7 +201,12 @@ export default function NutritionDetail() {
               <Text style={[styles.body, { color: c.inkMuted }]}>{t('nutrition.dayEmpty')}</Text>
             ) : null}
 
-            {meals.map((meal) => (
+            {meals.map((meal) => {
+              const servings = Number(meal.servings ?? 1);
+              const notes = meal.notes?.trim();
+              const locked = meal.allow_substitutions === false;
+
+              return (
               <View key={meal.id} style={styles.meal}>
                 <PhotoCard
                   imageUrl={meal.recipe.image_url}
@@ -204,6 +214,7 @@ export default function NutritionDetail() {
                   chipLabel={mealHeading(meal)}
                   height={180}
                 />
+                {meal.origin === 'coach' ? <CoachTag /> : null}
                 <View style={styles.mealRow}>
                   <CheckButton
                     checked={isDone(meal)}
@@ -213,13 +224,25 @@ export default function NutritionDetail() {
                   />
                   <Text style={[styles.muted, styles.mealMeta, { color: c.inkMuted }]}>
                     {isDone(meal) ? `${t('nutrition.mealDone')} · ` : ''}
-                    {formatNumber(meal.recipe.kcal)} {t('common.kcal')} ·{' '}
-                    {t('nutrition.proteinAmount', { grams: formatNumber(meal.recipe.protein) })}
+                    {formatNumber(mealKcal(meal))} {t('common.kcal')} ·{' '}
+                    {servings === 1
+                      ? t('nutrition.proteinAmount', { grams: formatNumber(meal.recipe.protein) })
+                      : t('nutrition.servings', { count: String(servings).replace('.', ',') })}
                   </Text>
-                  <Pressable onPress={() => openChange(meal)} accessibilityRole="button" style={styles.linkTarget}>
-                    <Text style={[styles.link, { color: c.greenText }]}>{t('common.change')}</Text>
-                  </Pressable>
+                  {locked ? null : (
+                    <Pressable onPress={() => openChange(meal)} accessibilityRole="button" style={styles.linkTarget}>
+                      <Text style={[styles.link, { color: c.greenText }]}>{t('common.change')}</Text>
+                    </Pressable>
+                  )}
                 </View>
+                {locked ? (
+                  <Text style={[styles.muted, { color: c.inkMuted }]}>{t('nutrition.locked')}</Text>
+                ) : null}
+                {notes ? (
+                  <Card title={meal.origin === 'coach' ? t('plan.coachNotes') : t('training.notes')}>
+                    <Text style={[styles.body, { color: c.inkMuted }]}>{notes}</Text>
+                  </Card>
+                ) : null}
                 {failedMealId === meal.id ? (
                   <Text
                     style={[styles.error, { color: c.danger }]}
@@ -237,7 +260,8 @@ export default function NutritionDetail() {
                   </View>
                 )}
               </View>
-            ))}
+              );
+            })}
           </Reveal>
         </ScrollView>
       )}

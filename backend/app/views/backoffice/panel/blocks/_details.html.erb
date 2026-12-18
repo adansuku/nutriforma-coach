@@ -88,6 +88,12 @@
       <textarea name="block[description]" rows="2" maxlength="2000" placeholder="<%= t("#{scope}.description_placeholder") %>"
                 class="block-input resize-y"><%= @block.description %></textarea>
     </label>
+    <% if @block.session? || @block.recipe_leaf? %>
+      <div class="md:col-span-2 xl:col-span-4">
+        <%= render "backoffice/panel/shared/allow_substitutions", name: "block[allow_substitutions]",
+              id: "block-allow-substitutions", checked: @block.allow_substitutions %>
+      </div>
+    <% end %>
   </div>
   <% if session %>
     <p class="text-[12.5px] mt-3" style="color: var(--color-ink-muted)"><%= t("#{scope}.sport_hint") %></p>

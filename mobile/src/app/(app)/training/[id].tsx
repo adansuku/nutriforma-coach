@@ -1,10 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useLocalSearchParams } from 'expo-router';
+import { ApiError } from '@/api/client';
 import * as completionsApi from '@/api/completions';
 import * as exercisesApi from '@/api/exercises';
+import * as feedbackApi from '@/api/feedback';
 import * as plansApi from '@/api/plans';
 import * as substitutionsApi from '@/api/substitutions';
 import { Button } from '@/components/ui/button';
@@ -13,9 +25,12 @@ import { CheckButton } from '@/components/ui/check-button';
 import { Chip } from '@/components/ui/chip';
 import { PhotoCard } from '@/components/ui/photo-card';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { TextButton } from '@/components/ui/text-button';
 import { Radius, Spacing, Type } from '@/constants/theme';
+import { CoachTag } from '@/features/plan/coach-tag';
 import {
   isDone,
+  isSkipped,
   pendingExercises,
   withExerciseState,
   withSessionState,
@@ -23,6 +38,7 @@ import {
 import { useInFlight } from '@/features/plan/use-in-flight';
 import { EXERCISE_REASONS } from '@/features/plan/substitution-reasons';
 import { equipmentLabel, intensityLabel } from '@/features/plan/labels';
+import { FeedbackForm, SkipForm } from '@/features/plan/session-feedback';
 import { SessionGuide } from '@/features/plan/session-guide';
 import { Alternative, SubstitutionSheet } from '@/features/plan/substitution-sheet';
 import { sessionTitle } from '@/features/hoy/hoy';
@@ -34,6 +50,8 @@ type RowProps = {
   index: number;
   isCurrent: boolean;
   busy: boolean;
+  canChange: boolean;
+  notesTitle: string;
   onChange: () => void;
   onToggle: () => void;
   onLayoutY: (y: number) => void;
@@ -41,9 +59,26 @@ type RowProps = {
 
 // One numbered exercise: name, sets, «Cambiar» and the big done check. The
 // exercise in progress is tinted and tagged «Ahora».
-function ExerciseRow({ item, index, isCurrent, busy, onChange, onToggle, onLayoutY }: RowProps) {
+function ExerciseRow(props: RowProps) {
+  const { item, index, isCurrent, busy, canChange, notesTitle, onChange, onToggle, onLayoutY } = props;
   const c = useColors();
   const done = isDone(item);
+  const notes = item.notes?.trim();
+  const prescription = (item.prescription ?? [])
+    .map(({ label, value }) => t('training.prescriptionItem', { label, value }))
+    .join(' · ');
+  // `prescription` never repeats sets, reps and rest, so they are written here.
+  const volume =
+    item.sets !== null && item.reps !== null
+      ? item.rest_seconds !== null
+        ? t('training.setsRest', { sets: item.sets, reps: item.reps, seconds: item.rest_seconds })
+        : t('training.sets', { sets: item.sets, reps: item.reps })
+      : [
+          item.reps !== null ? t('training.reps', { reps: item.reps }) : null,
+          item.rest_seconds !== null ? t('training.rest', { seconds: item.rest_seconds }) : null,
+        ]
+          .filter(Boolean)
+          .join(' · ');
 
   return (
     <View
@@ -54,20 +89,33 @@ function ExerciseRow({ item, index, isCurrent, busy, onChange, onToggle, onLayou
       <View style={styles.rowBody}>
         {isCurrent ? <Chip label={t('training.now')} selected /> : null}
         <Text style={[styles.rowTitle, { color: done ? c.inkMuted : c.ink }]}>{item.exercise.name}</Text>
-        {item.sets !== null && item.reps !== null ? (
-          <Text style={[styles.muted, { color: c.inkMuted }]}>
-            {item.rest_seconds !== null
-              ? t('training.setsRest', { sets: item.sets, reps: item.reps, seconds: item.rest_seconds })
-              : t('training.sets', { sets: item.sets, reps: item.reps })}
+        {volume ? <Text style={[styles.muted, { color: c.inkMuted }]}>{volume}</Text> : null}
+        {prescription ? <Text style={[styles.muted, { color: c.inkMuted }]}>{prescription}</Text> : null}
+        {notes ? (
+          <Text style={[styles.muted, { color: c.ink }]}>
+            <Text style={styles.link}>{notesTitle}: </Text>
+            {notes}
           </Text>
         ) : null}
       </View>
-      <Pressable onPress={onChange} accessibilityRole="button" style={styles.linkTarget}>
-        <Text style={[styles.link, { color: c.greenText }]}>{t('common.change')}</Text>
-      </Pressable>
+      {canChange ? (
+        <Pressable onPress={onChange} accessibilityRole="button" style={styles.linkTarget}>
+          <Text style={[styles.link, { color: c.greenText }]}>{t('common.change')}</Text>
+        </Pressable>
+      ) : null}
       <CheckButton checked={done} label={item.exercise.name} busy={busy} onPress={onToggle} />
     </View>
   );
+}
+
+// The fields a session write may change, to roll it back.
+function snapshot(session: plansApi.TrainingSession) {
+  return {
+    completed: isDone(session),
+    completed_at: session.completed_at ?? null,
+    skipped: session.skipped,
+    feedback: session.feedback,
+  };
 }
 
 export default function TrainingDetail() {
@@ -86,6 +134,16 @@ export default function TrainingDetail() {
   const scrollRef = useRef<ScrollView>(null);
   const listOffset = useRef(0);
   const rowOffsets = useRef<Record<string, number>>({});
+  // Feedback (NUTRI-054). Keyed by session: the route stays mounted.
+  const [skip, setSkip] = useState<{ sessionId: string; comment: string; open: boolean; error: string | null }>({
+    sessionId: '',
+    comment: '',
+    open: false,
+    error: null,
+  });
+  const [commentFocused, setCommentFocused] = useState(false);
+  // Set when a card appears below the fold and must be scrolled into view.
+  const revealEnd = useRef(false);
 
   const load = useCallback(async () => {
     const data = await plansApi.getTrainingPlan(String(id)).catch(() => null);
@@ -107,6 +165,10 @@ export default function TrainingDetail() {
   const sessionKey = session ? `session:${session.id}` : '';
   const guide = session?.guide ?? null;
   const notes = session?.notes?.trim() || null;
+  const sessionSkipped = isSkipped(session);
+  const canChange = session?.allow_substitutions !== false;
+  const notesTitle = session?.origin === 'coach' ? t('plan.coachNotes') : t('training.notes');
+  const skipping = skip.open && skip.sessionId === session?.id && !sessionDone;
   // Only tiles with data: an unknown value is left out, never painted as «—».
   const metrics = [
     session?.duration_minutes != null
@@ -133,6 +195,8 @@ export default function TrainingDetail() {
       const result = next
         ? await completionsApi.completeExercise(itemId)
         : await completionsApi.uncompleteExercise(itemId);
+      // Finishing the last exercise opens the feedback card: bring it in view.
+      if (result.session.completed && !sessionDone) revealEnd.current = true;
       setPlan((value) => {
         if (!value) return value;
         const updated = withExerciseState(value, itemId, {
@@ -156,7 +220,8 @@ export default function TrainingDetail() {
   const toggleSession = async (next: boolean) => {
     if (!session || !start(sessionKey)) return;
     const sessionId = session.id;
-    const previous = { completed: isDone(session), completed_at: session.completed_at ?? null };
+    const previous = snapshot(session);
+    if (next) revealEnd.current = true;
     setCompletionError(null);
     setPlan((value) => value && withSessionState(value, sessionId, { completed: next, completed_at: null }));
     try {
@@ -172,6 +237,65 @@ export default function TrainingDetail() {
     } finally {
       finish(sessionKey);
     }
+  };
+
+  const failureMessage = (e: unknown) =>
+    e instanceof ApiError && e.status === 422 ? e.message : t('common.completionError');
+
+  // Optimistic write of the session state; rolls back and reports on failure.
+  const writeFeedback = async (
+    optimistic: { completed: boolean; skipped: boolean; feedback: plansApi.SessionFeedback | null },
+    send: (sessionId: string) => Promise<feedbackApi.SessionFeedbackState>,
+  ): Promise<string | null> => {
+    if (!session || !start(sessionKey)) return t('common.completionError');
+    const sessionId = session.id;
+    const previous = snapshot(session);
+    setCompletionError(null);
+    setPlan(
+      (value) =>
+        value && withSessionState(value, sessionId, { completed_at: previous.completed_at, ...optimistic }),
+    );
+    try {
+      const { completed, completed_at, skipped, feedback } = await send(sessionId);
+      setPlan((value) => value && withSessionState(value, sessionId, { completed, completed_at, skipped, feedback }));
+      return null;
+    } catch (e) {
+      setPlan((value) => value && withSessionState(value, sessionId, previous));
+      return failureMessage(e);
+    } finally {
+      finish(sessionKey);
+    }
+  };
+
+  const saveFeedback = (feedback: plansApi.SessionFeedback) =>
+    writeFeedback({ completed: true, skipped: false, feedback }, (target) =>
+      feedbackApi.saveSessionFeedback(target, { status: 'done', ...feedback }),
+    );
+
+  const confirmSkip = async () => {
+    if (!session) return;
+    const comment = skip.comment.trim() || null;
+    setCommentFocused(false);
+    setSkip((value) => ({ ...value, open: false, error: null }));
+    const failure = await writeFeedback(
+      { completed: false, skipped: true, feedback: { rpe: null, comment } },
+      (target) => feedbackApi.saveSessionFeedback(target, { status: 'skipped', comment }),
+    );
+    if (failure) setSkip((value) => ({ ...value, open: true, error: failure }));
+  };
+
+  const undoSkip = async () => {
+    const failure = await writeFeedback(
+      { completed: false, skipped: false, feedback: null },
+      feedbackApi.deleteSessionFeedback,
+    );
+    if (failure) setCompletionError(failure);
+  };
+
+  const scrollToEnd = () => scrollRef.current?.scrollToEnd({ animated: !reduceMotion });
+  const commentFocus = {
+    onFocus: () => setCommentFocused(true),
+    onBlur: () => setCommentFocused(false),
   };
 
   // Brings the next pending exercise into view and tells screen readers.
@@ -225,8 +349,9 @@ export default function TrainingDetail() {
       await load();
       setSheetOpen(false);
       setActive(null);
-    } catch {
-      setError(t('common.changeError'));
+    } catch (e) {
+      // A locked session answers 422 with the reason, already translated.
+      setError(e instanceof ApiError && e.status === 422 ? e.message : t('common.changeError'));
     } finally {
       setBusy(false);
     }
@@ -244,13 +369,28 @@ export default function TrainingDetail() {
           <Text style={[styles.body, { color: c.inkMuted }]}>{t('training.notFound')}</Text>
         </View>
       ) : (
-        <>
-          <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
+        <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
+          <ScrollView
+            ref={scrollRef}
+            contentContainerStyle={styles.container}
+            keyboardShouldPersistTaps="handled"
+            // The keyboard shrinks the list: keep the comment field in view.
+            onLayout={() => {
+              if (commentFocused) scrollToEnd();
+            }}
+            onContentSizeChange={() => {
+              if (!revealEnd.current) return;
+              revealEnd.current = false;
+              scrollToEnd();
+            }}
+          >
             <PhotoCard
               imageUrl={exercises[0]?.exercise.image_url ?? null}
               title={sessionTitle(session)}
               height={180}
             />
+
+            {session.origin === 'coach' ? <CoachTag /> : null}
 
             {metrics.length > 0 ? (
               <View style={styles.metrics}>
@@ -266,7 +406,7 @@ export default function TrainingDetail() {
             {guide ? <SessionGuide guide={guide} /> : null}
 
             {notes ? (
-              <Card title={t('training.notes')}>
+              <Card title={notesTitle}>
                 <Text style={[styles.body, { color: c.inkMuted }]}>{notes}</Text>
               </Card>
             ) : null}
@@ -289,6 +429,8 @@ export default function TrainingDetail() {
                     index={index}
                     isCurrent={!sessionDone && current?.session_exercise_id === item.session_exercise_id}
                     busy={inFlight.has(`exercise:${item.session_exercise_id}`)}
+                    canChange={canChange}
+                    notesTitle={notesTitle}
                     onChange={() => openChange(item)}
                     onToggle={() => toggleExercise(item, !isDone(item))}
                     onLayoutY={(y) => {
@@ -296,62 +438,122 @@ export default function TrainingDetail() {
                     }}
                   />
                 ))}
-                <Text style={[styles.tip, { color: c.inkMuted }]}>{t('training.tip')}</Text>
+                <Text style={[styles.tip, { color: c.inkMuted }]}>
+                  {canChange ? t('training.tip') : t('training.locked')}
+                </Text>
               </View>
             ) : !guide && !notes ? (
               <Text style={[styles.body, { color: c.inkMuted }]}>{t('training.noExercises')}</Text>
             ) : null}
+
+            {sessionDone ? (
+              <FeedbackForm
+                key={session.id}
+                saved={session.feedback}
+                busy={inFlight.has(sessionKey)}
+                onSave={saveFeedback}
+                {...commentFocus}
+              />
+            ) : skipping ? (
+              <SkipForm
+                comment={skip.comment}
+                error={skip.error}
+                busy={inFlight.has(sessionKey)}
+                onChange={(comment) => setSkip((value) => ({ ...value, comment }))}
+                onConfirm={confirmSkip}
+                onCancel={() => {
+                  setCommentFocused(false);
+                  setSkip((value) => ({ ...value, open: false, error: null }));
+                }}
+                {...commentFocus}
+              />
+            ) : null}
           </ScrollView>
 
-          {/* Sticky footer: the next action stays in reach while the list scrolls. */}
-          <View style={[styles.footer, { backgroundColor: c.background, borderTopColor: c.border }]}>
-            {completionError ? (
-              <Text
-                style={[styles.error, { color: c.danger }]}
-                accessibilityRole="alert"
-                accessibilityLiveRegion="polite"
-              >
-                {completionError}
-              </Text>
-            ) : null}
-            {sessionDone ? (
-              <>
-                <View style={[styles.done, { backgroundColor: c.greenSoft }]} accessible accessibilityRole="summary">
-                  <Ionicons name="checkmark-circle" size={28} color={c.green} />
-                  <View style={styles.rowBody}>
-                    <Text style={[styles.rowTitle, { color: c.greenText }]}>{t('training.sessionDone')}</Text>
-                    <Text style={[styles.muted, { color: c.inkMuted }]}>{t('training.sessionDoneBody')}</Text>
+          {/* Sticky footer: the next action stays in reach while the list scrolls.
+              Hidden while a form needs the room (its actions are inside). */}
+          {skipping || (commentFocused && Platform.OS !== 'web') ? null : (
+            <View style={[styles.footer, { backgroundColor: c.background, borderTopColor: c.border }]}>
+              {completionError ? (
+                <Text
+                  style={[styles.error, { color: c.danger }]}
+                  accessibilityRole="alert"
+                  accessibilityLiveRegion="polite"
+                >
+                  {completionError}
+                </Text>
+              ) : null}
+              {sessionDone ? (
+                <>
+                  <View style={[styles.done, { backgroundColor: c.greenSoft }]} accessible accessibilityRole="summary">
+                    <Ionicons name="checkmark-circle" size={28} color={c.green} />
+                    <View style={styles.rowBody}>
+                      <Text style={[styles.rowTitle, { color: c.greenText }]}>{t('training.sessionDone')}</Text>
+                      <Text style={[styles.muted, { color: c.inkMuted }]}>{t('training.sessionDoneBody')}</Text>
+                    </View>
                   </View>
-                </View>
+                  <Button
+                    label={t('training.unmarkSession')}
+                    variant="tertiary"
+                    loading={inFlight.has(sessionKey)}
+                    onPress={() => toggleSession(false)}
+                    fullWidth
+                  />
+                </>
+              ) : sessionSkipped ? (
+                <>
+                  <View style={[styles.done, { backgroundColor: c.surface }]} accessible accessibilityRole="summary">
+                    <Ionicons name="close-circle-outline" size={28} color={c.inkMuted} />
+                    <View style={styles.rowBody}>
+                      <Text style={[styles.rowTitle, { color: c.ink }]}>{t('feedback.skippedTitle')}</Text>
+                      {session.feedback?.comment ? (
+                        <Text style={[styles.muted, { color: c.inkMuted }]}>{session.feedback.comment}</Text>
+                      ) : null}
+                    </View>
+                  </View>
+                  <Button
+                    label={t('feedback.undo')}
+                    variant="tertiary"
+                    loading={inFlight.has(sessionKey)}
+                    onPress={undoSkip}
+                    fullWidth
+                  />
+                </>
+              ) : current ? (
                 <Button
-                  label={t('training.unmarkSession')}
-                  variant="tertiary"
-                  loading={inFlight.has(sessionKey)}
-                  onPress={() => toggleSession(false)}
+                  label={
+                    upcoming
+                      ? t('training.next', { name: upcoming.exercise.name })
+                      : t('training.finish', { name: current.exercise.name })
+                  }
+                  loading={inFlight.has(`exercise:${current.session_exercise_id}`)}
+                  onPress={advance}
                   fullWidth
                 />
-              </>
-            ) : current ? (
-              <Button
-                label={
-                  upcoming
-                    ? t('training.next', { name: upcoming.exercise.name })
-                    : t('training.finish', { name: current.exercise.name })
-                }
-                loading={inFlight.has(`exercise:${current.session_exercise_id}`)}
-                onPress={advance}
-                fullWidth
-              />
-            ) : (
-              <Button
-                label={t('training.markSession')}
-                loading={inFlight.has(sessionKey)}
-                onPress={() => toggleSession(true)}
-                fullWidth
-              />
-            )}
-          </View>
-        </>
+              ) : (
+                <Button
+                  label={t('training.markSession')}
+                  loading={inFlight.has(sessionKey)}
+                  onPress={() => toggleSession(true)}
+                  fullWidth
+                />
+              )}
+              {!sessionDone && !sessionSkipped ? (
+                <TextButton
+                  label={t('feedback.skip')}
+                  tone="muted"
+                  disabled={inFlight.has(sessionKey)}
+                  onPress={() => {
+                    revealEnd.current = true;
+                    // Seeded from the saved comment, never from an old draft: sending a
+                    // stale one would erase or bring back a comment.
+                    setSkip({ sessionId: session.id, comment: session.feedback?.comment ?? '', open: true, error: null });
+                  }}
+                />
+              ) : null}
+            </View>
+          )}
+        </KeyboardAvoidingView>
       )}
 
       <SubstitutionSheet

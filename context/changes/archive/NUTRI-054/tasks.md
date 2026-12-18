@@ -1,0 +1,5 @@
+- [x] Backend: migration, model, feedback service + endpoints, substitution lock, serializers, specs
+- [x] Web /admin: editor checkboxes, client file section, calendar card/edit, specs
+- [x] App: Hoy, session screen, meal screen, api types, Jest tests
+- [x] Test audit + full gates
+- [x] Docs: esquema, contrato, manual + screenshots

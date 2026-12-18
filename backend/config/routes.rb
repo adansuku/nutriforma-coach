@@ -168,6 +168,8 @@ Rails.application.routes.draw do
     delete "session-exercises/:id/completion", to: "session_exercises#uncomplete"
     put "sessions/:id/completion", to: "sessions#complete"
     delete "sessions/:id/completion", to: "sessions#uncomplete"
+    put "sessions/:id/feedback", to: "session_feedbacks#update"
+    delete "sessions/:id/feedback", to: "session_feedbacks#destroy"
     put "meals/:id/completion", to: "meals#complete"
     delete "meals/:id/completion", to: "meals#uncomplete"
     resources :substitutions, only: :index

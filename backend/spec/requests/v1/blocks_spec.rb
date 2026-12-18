@@ -82,7 +82,8 @@ RSpec.describe "V1::Blocks", type: :request do
 
       expect(body.keys).to match_array(%w[id kind name description sport session_type tags status target source
                                           organization_id created_by_id copied_from_id source_session_id version
-                                          items_count nutrition created_at updated_at length_days exercises])
+                                          items_count nutrition created_at updated_at length_days exercises
+                                         allow_substitutions])
       expect(body).to include("kind" => "training_session", "status" => "draft", "source" => "manual", "version" => 1,
                               "nutrition" => nil, "target" => nil,
                               "organization_id" => organization.id, "created_by_id" => coach.id, "items_count" => 2,

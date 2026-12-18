@@ -475,4 +475,36 @@ describe('Hoy screen', () => {
       expect(screen.queryByText('No pudimos generar el plan. Inténtalo de nuevo.')).toBeNull();
     });
   });
+
+  it('lists every session of today with the coach tag and the skipped state (NUTRI-054)', async () => {
+    mockLatestTrainingPlan.mockResolvedValue({
+      ...trainingPlan,
+      days: trainingPlan.days.map((day) => (day.day === 3 ? { ...day, session_ids: ['s2', 's3'] } : day)),
+      sessions: [
+        ...trainingPlan.sessions,
+        { ...trainingPlan.sessions[1], id: 's3', name: 'Movilidad', origin: 'coach', skipped: true },
+      ],
+    });
+
+    render(<Hoy />);
+
+    expect(await screen.findByLabelText('Entreno de hoy, Carrera, pendiente')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Entreno de hoy, Movilidad, no hecho')).toBeOnTheScreen();
+    expect(screen.getByText('De tu entrenador')).toBeOnTheScreen();
+    expect(screen.getByText('No la has hecho')).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByRole('button', { name: 'Ver entreno: Movilidad' }));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/(app)/training/[id]', params: { id: 't1', sessionId: 's3' } });
+  });
+
+  it('shows the served kcal of a meal when the backend sends them (NUTRI-054)', async () => {
+    mockLatestNutritionPlan.mockResolvedValue({
+      ...nutritionPlan,
+      meals: nutritionPlan.meals.map((meal) => (meal.id === 'm1' ? { ...meal, kcal: 1275 } : meal)),
+    });
+
+    render(<Hoy />);
+
+    expect(await screen.findByText('1 275 kcal')).toBeOnTheScreen();
+  });
 });

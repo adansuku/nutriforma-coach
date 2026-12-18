@@ -7,7 +7,7 @@ module Calendar
   #
   #   attributes → any of recipe_id (published global or of the
   #                organization), servings (> 0), type, time ("HH:MM"),
-  #                notes.
+  #                notes, allow_substitutions.
   # A new recipe holding an allergen the client declared is refused; one
   # that misses the client's diet is written with a warning
   # (Calendar::BlockChecks, same rules as applying a block).
@@ -19,7 +19,7 @@ module Calendar
   class EditMeal
     include ClientLock
 
-    ATTRIBUTES = %i[recipe_id servings type time notes].freeze
+    ATTRIBUTES = %i[recipe_id servings type time notes allow_substitutions].freeze
     Result = Data.define(:meal, :warnings)
 
     def initialize(organization:, coach_client:, meal:, attributes: {})

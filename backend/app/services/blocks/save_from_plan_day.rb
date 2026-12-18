@@ -10,13 +10,15 @@ module Blocks
   #   - one recipe row per meal of `day` (1..7), ordered by the client's
   #     meal time, with its recipe, servings (nil → 1), meal_type = the
   #     meal's type and time = the client's resolved time for that type;
+  #   - allow_substitutions from `attributes`, else true only when every
+  #     meal of the day allows it;
   #   - source "plan".
   # A day outside 1..7 (`base` plan_day_outside_week) or without meals
   # (`recipes` empty_plan_day) is ActiveRecord::RecordInvalid (→ 422). Goes
   # through Blocks::SaveBlock.create, so its rules and errors apply (a
   # recipe no longer in the organization's library → 422).
   class SaveFromPlanDay
-    ATTRIBUTES = %i[name description tags status sport].freeze
+    ATTRIBUTES = %i[name description tags status sport allow_substitutions].freeze
     DAYS = (1..7)
 
     def self.call(organization:, user:, plan:, day:, attributes:)
@@ -36,7 +38,9 @@ module Blocks
       fail_with(:recipes, :empty_plan_day) if meals.empty?
 
       SaveBlock.create(organization: @organization, user: @user,
-                       attributes: @attributes.merge(kind: "nutrition_day", sport: @attributes[:sport].presence || profile&.sport),
+                       attributes: { allow_substitutions: meals.all?(&:allow_substitutions) }
+                                     .merge(@attributes, kind: "nutrition_day",
+                                                         sport: @attributes[:sport].presence || profile&.sport),
                        recipes: recipe_rows, source: "plan")
     end
 

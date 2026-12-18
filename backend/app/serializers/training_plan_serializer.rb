@@ -8,6 +8,8 @@
 # several sessions (`session_ids`, by position; `session_id` is the first);
 # a session carries its name, sport, notes, position and origin, and each
 # exercise every prescription column.
+# NUTRI-054: each session's skipped / feedback / allow_substitutions and each
+# exercise's `prescription` (see PrescriptionSerializer).
 # NUTRI-107: `guide` explains an engine run (see RunSessionGuideSerializer).
 class TrainingPlanSerializer
   EXERCISE_FIELDS = %i[sets reps rpe rest_seconds position duration_seconds distance_m intensity rounds notes
@@ -22,9 +24,20 @@ class TrainingPlanSerializer
     calendar = PlanCalendarSerializer.calendar(plan)
     sessions = plan.sessions.includes(session_exercises: :exercise).to_a
     guides = RunSessionGuideSerializer.new(plan)
+    feedbacks = SessionFeedback.by_session(plan.user_id, sessions.map(&:id))
+    prescriptions = prescriptions_by_sport(sessions)
     list(plan)
       .merge(PlanCalendarSerializer.detail(calendar, days: training_days(calendar, sessions)))
-      .merge(sessions: sessions.map { |s| session(s, calendar, completions, guides) })
+      .merge(sessions: sessions.map do |s|
+        session(s, calendar, completions, guides, feedbacks, prescriptions.fetch(s.sport))
+      end)
+  end
+
+  # { sport => PrescriptionSerializer }, the sports loaded in one query.
+  def self.prescriptions_by_sport(sessions)
+    keys = sessions.map(&:sport).uniq
+    metrics = Sport.where(key: keys.compact).pluck(:key, :metrics).to_h
+    keys.index_with { |key| PrescriptionSerializer.new(key.present? ? metrics.fetch(key, Sport::METRICS) : nil) }
   end
 
   # The calendar's days with session_id (first of the day) and session_ids.
@@ -37,22 +50,26 @@ class TrainingPlanSerializer
     end
   end
 
-  def self.session(session, calendar, completions, guides)
+  def self.session(session, calendar, completions, guides, feedbacks, prescription)
+    completion = CompletionSerializer.state(completions, session.id)
     {
       id: session.id, day: session.day, date: PlanCalendarSerializer.date(calendar, session.day),
       type: session.type, duration_minutes: session.duration_minutes,
       name: session.name, sport: session.sport, notes: session.notes, position: session.position,
       origin: session.origin,
       guide: guides.call(session, date: calendar&.date_for(session.day)),
-      **CompletionSerializer.state(completions, session.id),
-      exercises: session.session_exercises.map { |se| exercise(se, completions) }
+      allow_substitutions: session.allow_substitutions,
+      **completion,
+      **SessionFeedbackSerializer.state(feedbacks, session.id, completed: completion[:completed]),
+      exercises: session.session_exercises.map { |se| exercise(se, completions, prescription) }
     }
   end
 
-  def self.exercise(session_exercise, completions)
+  def self.exercise(session_exercise, completions, prescription)
     { session_exercise_id: session_exercise.id, exercise: ExerciseSerializer.call(session_exercise.exercise) }
       .merge(EXERCISE_FIELDS.index_with { |field| session_exercise.public_send(field) })
       .merge(CompletionSerializer.state(completions, session_exercise.id))
+      .merge(prescription: prescription.call(session_exercise))
   end
-  private_class_method :training_days, :session, :exercise
+  private_class_method :training_days, :session, :exercise, :prescriptions_by_sport
 end

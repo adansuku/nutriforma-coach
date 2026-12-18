@@ -237,6 +237,14 @@ El **Objetivo diario** se compara con esa media.
 
 ![Editor de la semana «Semana de dieta base»](../img/entrenador-bloque-dieta-semana-desktop.png)
 
+## Fijar los ejercicios o las recetas
+
+En el editor de una sesión, una comida o un día de dieta, desmarca **El cliente
+puede cambiar ejercicios/recetas** si quieres que tu cliente no pueda usar
+**Cambiar**. Por defecto está marcada. Se aplica a lo que pongas en el calendario
+desde entonces; lo que ya estaba se cambia [en el
+calendario](calendario.md#impedir-que-el-cliente-cambie-ejercicios-o-recetas).
+
 ## Guardar sin perder nada
 
 - Mientras tengas cambios sin guardar, abajo verás **Cambios sin guardar**.

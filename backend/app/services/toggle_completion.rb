@@ -11,6 +11,9 @@
 # the session (source "auto"); unmarking an exercise only removes that
 # session completion if it was "auto" (a manual one stays). Marking a session
 # by hand never touches its exercises.
+#
+# Feedback (NUTRI-054): completing a session, by any path, resets `skipped`;
+# removing its completion clears the RPE and keeps the comment.
 class ToggleCompletion
   KIND_BY_CLASS = { "SessionExercise" => "exercise", "Session" => "session", "Meal" => "meal" }.freeze
 
@@ -26,7 +29,7 @@ class ToggleCompletion
   # Returns the Completion when marked, nil when unmarked.
   def call
     ActiveRecord::Base.transaction do
-      lock_session! if @kind == "exercise"
+      lock_session! unless @kind == "meal"
       @completed ? mark : unmark
     end
   end
@@ -35,9 +38,19 @@ class ToggleCompletion
 
   def mark
     completion = find_or_create(@kind, @record.id, attributes_for_record)
-    claim_auto_session!(completion) if @kind == "session"
+    session_done!(completion) if @kind == "session"
     auto_complete_session! if @kind == "exercise"
     completion
+  end
+
+  def session_done!(completion)
+    claim_auto_session!(completion)
+    update_feedback(@record.id, skipped: false)
+  end
+
+  def update_feedback(session_id, attributes)
+    SessionFeedback.where(user_id: @user.id, session_id: session_id)
+                   .update_all(attributes.merge(updated_at: Time.current))
   end
 
   # A manual mark on a session that was auto-completed takes ownership of it,
@@ -48,16 +61,20 @@ class ToggleCompletion
 
   def unmark
     @user.completions.where(kind: @kind, entity_id: @record.id).destroy_all
-    if @kind == "exercise"
-      @user.completions.where(kind: "session", entity_id: @record.session_id, source: "auto").destroy_all
-    end
+    update_feedback(@record.id, rpe: nil) if @kind == "session"
+    reopen_auto_session! if @kind == "exercise"
     nil
+  end
+
+  def reopen_auto_session!
+    removed = @user.completions.where(kind: "session", entity_id: @record.session_id, source: "auto").destroy_all
+    update_feedback(@record.session_id, rpe: nil) if removed.any?
   end
 
   # Serializes concurrent marks of exercises of the same session, so the
   # "last pending exercise" check cannot be missed by two parallel requests.
   def lock_session!
-    @record.session.lock!
+    (@kind == "exercise" ? @record.session : @record).lock!
   end
 
   def auto_complete_session!
@@ -67,6 +84,7 @@ class ToggleCompletion
     return unless done == exercise_ids.size
 
     find_or_create("session", session.id, session_attributes(session).merge(source: "auto"))
+    update_feedback(session.id, skipped: false)
   end
 
   # find first (the common idempotent repeat), then create_or_find_by! which

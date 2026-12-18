@@ -58,6 +58,20 @@ algunas comidas**. Esas comidas no aparecen en tu plan.
 Si tu plan empieza otro día, verás **Tu plan empieza el …** con la fecha. Ese día
 aparecerán aquí tu entreno y tus comidas.
 
+### Si tu plan lo prepara tu entrenador
+
+Las sesiones y comidas que ha puesto llevan la etiqueta **De tu entrenador**. Si
+hoy tienes varias sesiones, aparecen todas, cada una con su botón **Empezar
+entreno**, y las comidas enseñan sus calorías.
+
+![Hoy con dos sesiones puestas por el entrenador](../img/cliente-hoy-plan-mobile.png)
+
+Al abrir una sesión verás **Notas de tu entrenador** y, en cada ejercicio, su
+pauta (por ejemplo, «Intensidad: 75 % 1RM · RPE: 8») y sus indicaciones. Si ha
+fijado los ejercicios, no aparece **Cambiar** y se te avisa.
+
+![Sesión del entrenador con notas, pauta y ejercicios fijados](../img/cliente-entreno-plan-mobile.png)
+
 ## 2. Haz el entreno del día y márcalo
 
 1. En **Hoy**, pulsa **Empezar entreno**.
@@ -74,6 +88,31 @@ derecha. Encima de la lista ves cuántos llevas (por ejemplo, «2 de 5 ejercicio
 hechos»).
 
 ![Sesión de entreno con dos ejercicios hechos y el botón Siguiente](../img/cliente-entreno-mobile.png)
+
+### Cómo contar qué tal ha ido
+
+1. Cuando el entreno queda completado, baja hasta **¿Cómo ha ido?**.
+2. Toca un número del 1 al 10 en **Esfuerzo percibido (RPE)**: 1 es muy suave y
+   10 el máximo que puedes.
+3. Si quieres, escribe un **Comentario**.
+4. Pulsa **Guardar valoración**.
+
+Las dos cosas son opcionales. Si tienes entrenador, las verá.
+
+![Valoración de una sesión hecha con esfuerzo y comentario](../img/cliente-entreno-valorar-mobile.png)
+
+### Si no has hecho una sesión
+
+1. Abre la sesión y pulsa **No la he hecho**.
+2. Si quieres, explica por qué en **Comentario**.
+3. Pulsa **Marcar como no hecha**.
+
+![Aviso para marcar una sesión como no hecha](../img/cliente-entreno-omitir-mobile.png)
+
+La sesión queda como **Marcada como no hecha**. Con **Deshacer** vuelve a estar
+pendiente.
+
+![Sesión marcada como no hecha con el botón Deshacer](../img/cliente-entreno-omitida-mobile.png)
 
 ### Cómo hacer una sesión de carrera
 
@@ -121,6 +160,8 @@ guardar el cambio. Revisa tu conexión e inténtalo de nuevo».
 3. Si quieres, escribe el **Motivo (opcional)**.
 4. Pulsa **Confirmar cambio**, o **Cancelar** para dejarlo como estaba.
 
+Si tu entrenador ha fijado la sesión, no verás **Cambiar**.
+
 Si no hay ejercicios parecidos, la app te avisa con «No hay alternativas disponibles».
 
 ## 3. Consulta tus comidas y márcalas
@@ -159,6 +200,11 @@ Cada vez que vuelves a **Comida del día**, se abre de nuevo en el día de hoy.
 Funciona igual que con los ejercicios: pulsa **Cambiar** bajo la receta, elige una
 alternativa y pulsa **Confirmar cambio**. Si ya la habías marcado, las calorías del
 día se recalculan con la receta nueva.
+
+En las comidas de tu entrenador verás sus notas y las raciones. Si ha fijado la
+receta, no aparece **Cambiar**.
+
+![Comida del entrenador con nota y receta fijada](../img/cliente-comida-plan-mobile.png)
 
 ## En el ordenador
 

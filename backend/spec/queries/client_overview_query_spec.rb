@@ -97,4 +97,34 @@ RSpec.describe ClientOverviewQuery do
       expect_empty(query)
     end
   end
+
+  describe "recent sessions (NUTRI-054)" do
+    it "costs the same queries for one session as for several" do
+      plan = create(:training_plan, user: client, starts_on: today - 6)
+      count = lambda do
+        queries = 0
+        counter = ->(*, payload) { queries += 1 unless payload[:name] == "SCHEMA" }
+        overview = query
+        ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { overview.recent_sessions }
+        queries
+      end
+      add = lambda do |day|
+        session = create(:session, training_plan: plan, day: day)
+        create(:session_feedback, user: client, session_id: session.id, skipped: true)
+      end
+
+      add.call(1)
+      one = count.call
+      (2..5).each { |day| add.call(day) }
+
+      expect(count.call).to eq(one)
+      expect(query.recent_sessions.map(&:state)).to eq([ :skipped ] * 5)
+    end
+
+    it "is empty for a link that is not active" do
+      link.update!(status: "archived", archived_at: Time.current)
+
+      expect(query.recent_sessions).to eq([])
+    end
+  end
 end

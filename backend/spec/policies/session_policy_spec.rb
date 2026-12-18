@@ -9,9 +9,11 @@ RSpec.describe SessionPolicy do
 
   describe "as the owner" do
     it { expect(described_class.new(owner, session).complete?).to be true }
+    it { expect(described_class.new(owner, session).feedback?).to be true }
   end
 
   describe "as another user" do
     it { expect(described_class.new(other, session).complete?).to be false }
+    it { expect(described_class.new(other, session).feedback?).to be false }
   end
 end

@@ -102,6 +102,14 @@ su entreno y su dieta con tus bloques. Ver [Calendario](calendario.md).
 
 Para volver a la lista, pulsa **Volver a clientes**.
 
+### Cómo revisar las sesiones recientes
+
+En la ficha de un cliente activo, **Sesiones recientes** reúne los últimos 14
+días: las sesiones hechas, las omitidas y las que tienen comentario, con la
+fecha, el estado, el esfuerzo (RPE, de 1 a 10) y lo que ha escrito.
+
+![Ficha con las sesiones recientes del cliente](../img/entrenador-ficha-sesiones-desktop.png)
+
 ## Equipo del cliente: entrenador y asistentes
 
 En la ficha de un cliente **activo**, el bloque **Equipo** dice quién lo lleva:

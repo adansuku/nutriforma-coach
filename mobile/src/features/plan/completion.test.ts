@@ -90,3 +90,23 @@ describe('completion helpers', () => {
     expect(replaced.intake_by_day?.[0].consumed.kcal).toBe(0);
   });
 });
+
+describe('skipped state and feedback (NUTRI-054)', () => {
+  const planWith = (session: object) =>
+    ({ id: 't1', sessions: [{ id: 's1', exercises: [], ...session }] }) as unknown as TrainingPlan;
+
+  it('clears skipped when the session is done', () => {
+    const next = withSessionState(planWith({ skipped: true }), 's1', { completed: true, completed_at: null });
+
+    expect(next.sessions[0].skipped).toBe(false);
+  });
+
+  it('keeps the comment and clears the rpe when unmarked', () => {
+    const next = withSessionState(planWith({ completed: true, feedback: { rpe: 8, comment: 'Bien' } }), 's1', {
+      completed: false,
+      completed_at: null,
+    });
+
+    expect(next.sessions[0].feedback).toEqual({ rpe: null, comment: 'Bien' });
+  });
+});

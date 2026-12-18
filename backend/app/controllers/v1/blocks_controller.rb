@@ -18,14 +18,15 @@ module V1
   class BlocksController < BaseController
     include OrganizationBlocks
 
-    PERMITTED = [ :kind, :name, :description, :sport, :session_type, :status, { tags: [] } ].freeze
+    PERMITTED = [ :kind, :name, :description, :sport, :session_type, :status, :allow_substitutions, { tags: [] } ].freeze
     EXERCISE_FIELDS = [ :exercise_id, :sets, :reps, :duration_seconds, :distance_m, :intensity, :rest_seconds,
                         :rounds, :notes, { metrics: {} } ].freeze
     RECIPE_FIELDS = %i[recipe_id servings meal_type time notes].freeze
     SLOT_FIELDS = %i[child_block_id day_offset].freeze
     # Accept flat bodies as well as `{ "block": { ... } }`.
     wrap_parameters :block, include: %i[kind name description sport session_type tags status target exercises recipes
-                                        slots version session_id nutrition_plan_id day target_kcal in_place]
+                                        slots version session_id nutrition_plan_id day target_kcal in_place
+                                        allow_substitutions]
 
     rescue_from Blocks::StaleVersion, with: :stale_version
 

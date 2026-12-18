@@ -9,7 +9,7 @@
 # See docs/03-api/contrato-api.md §12.
 class BlockSerializer
   SUMMARY_FIELDS = %i[id kind name description sport session_type tags status target source organization_id
-                      created_by_id copied_from_id source_session_id version].freeze
+                      created_by_id copied_from_id source_session_id version allow_substitutions].freeze
   EXERCISE_ROW_FIELDS = %i[id position sets reps duration_seconds distance_m intensity rest_seconds rounds notes
                            metrics].freeze
   EXERCISE_FIELDS = %i[id name type muscle_group sport image_url].freeze

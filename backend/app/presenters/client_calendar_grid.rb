@@ -23,8 +23,11 @@ class ClientCalendarGrid
   Day = Data.define(:date, :sessions, :meals, :kcal, :kcal_complete, :deviation) do
     def empty? = sessions.empty? && meals.empty?
   end
-  SessionItem = Data.define(:record, :completed) do
+  SessionItem = Data.define(:record, :completed, :feedback) do
     def exercise_count = record.session_exercises.size
+    def skipped? = !completed && feedback&.skipped == true
+    def rpe = (feedback&.rpe if completed)
+    def comment? = feedback&.comment.present?
   end
   MealItem = Data.define(:record, :completed, :time, :kcal)
 
@@ -58,7 +61,9 @@ class ClientCalendarGrid
   private
 
   def build_day(date)
-    sessions = @filter == "nutrition" ? [] : sessions_by_date.fetch(date, []).map { |s| SessionItem.new(s, completed?(s)) }
+    sessions = @filter == "nutrition" ? [] : sessions_by_date.fetch(date, []).map do |s|
+      SessionItem.new(s, completed?(s), @query.feedbacks[s.id])
+    end
     meals = @filter == "training" ? [] : meals_on(date)
     kcal = meals.empty? ? nil : meals.sum { |meal| meal.kcal.to_f }.round
     Day.new(date: date, sessions: sessions, meals: meals, kcal: kcal, kcal_complete: meals.none? { |m| m.kcal.nil? },

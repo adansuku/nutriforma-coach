@@ -201,3 +201,10 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   message, any other error the i18n one — `diet-allergies-closed-values`.
 
 ## Last update: 2026-12-17 — NUTRI-106 (edit profile by sections, onboarding sign-out and range messages)
+
+## Coach plan and feedback (NUTRI-054)
+
+Hoy lists every session of the day; the session screen shows coach notes and
+`prescription`, RPE + comment once done and «No la he hecho»
+(`api/feedback.ts`, `features/plan/session-feedback.tsx`). «Cambiar» is hidden
+when `allow_substitutions` is false. Meal kcal come from the backend.

@@ -751,3 +751,13 @@ Nutriforma». Texts in `config/locales/support.*.yml`. See
   (unused free-text field) — see `context/decisions/data-define-shared-factory-for-defaults.md`.
 
 ## Last update: 2026-12-17 — NUTRI-101 (client file team: coach and assistants from /admin/panel)
+
+## Session feedback and substitution lock (NUTRI-054)
+
+- `PUT|DELETE /v1/sessions/:id/feedback` (owner only, else 404):
+  `SaveSessionFeedback` / `ClearSessionFeedback` over `session_feedbacks`.
+- Sessions and meals carry `allow_substitutions` (copied from the block);
+  `ApplySubstitution` answers 422 when locked. Contract §`docs/03-api`.
+- Athlete plan payloads add `skipped`, `feedback`, exercise `prescription`
+  (translated strings) and meal `kcal` (× servings). The coach sees feedback on
+  the client file («Sesiones recientes») and the calendar.
