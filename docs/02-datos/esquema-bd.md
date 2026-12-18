@@ -12,7 +12,7 @@ Modelo de datos del MVP 1 de Nutriforma. **Stack cerrado:** PostgreSQL + Active 
 4. **Nutrición** — `NUTRITION_PLAN`, `MEAL`
 5. **Seguimiento** — `CHECKIN`, `ADJUSTMENT`, `MEASUREMENT`, `SUBSTITUTION`, `COMPLETION`, `NOTICE`, `NOTIFICATION_PREFERENCE`, `NOTIFICATION_DELIVERY`
 6. **Administración** — `ADMIN` (superadmin/staff interno; ver §Administración), `SUPPORT_EVENT` (auditoría del modo soporte, NUTRI-075)
-7. **Plataforma del entrenador** (MVP 4, NUTRI-043/044/045/046/047) — `ORGANIZATION`, `MEMBERSHIP`, `INVITATION`, `COACH_CLIENT`, `COACH_CLIENT_ASSISTANT`, `CONVERSATION`, `MESSAGE` (NUTRI-060), `LIBRARY_FAVORITE` (la biblioteca privada vive en las tablas de catálogo, ver §Biblioteca privada), `BLOCK`, `BLOCK_EXERCISE`, `BLOCK_RECIPE`, `BLOCK_SLOT` (bloques reutilizables)
+7. **Plataforma del entrenador** (MVP 4, NUTRI-043/044/045/046/047) — `ORGANIZATION`, `MEMBERSHIP`, `INVITATION`, `COACH_CLIENT`, `COACH_CLIENT_ASSISTANT`, `CONVERSATION`, `MESSAGE` (NUTRI-060), `PLAN_EXPORT` (NUTRI-039), `LIBRARY_FAVORITE` (la biblioteca privada vive en las tablas de catálogo, ver §Biblioteca privada), `BLOCK`, `BLOCK_EXERCISE`, `BLOCK_RECIPE`, `BLOCK_SLOT` (bloques reutilizables)
 
 ### NOTICE
 Aviso dentro de la app del deportista (NUTRI-029, tabla `notices`). Solo guarda el tipo y un payload; los textos viven en el cliente. Se crea con `Notices::Create`; desde NUTRI-059 el punto de emisión es `Notify`, que respeta las preferencias y envía además el email (y el gancho de push de NUTRI-038).
@@ -125,6 +125,7 @@ Mensaje de una conversación (NUTRI-060, tabla `messages`, sin `updated_at`: no 
 - `INVITATION` N—0..1 `USER` como `invited_by` (quien invita; nulo si fue el staff en modo soporte, NUTRI-075) y N—0..1 `USER` como `accepted_by` (quien la aceptó)
 - `ORGANIZATION` 1—N `COACH_CLIENT` (NUTRI-044): N—1 `USER` como `coach`, N—0..1 `USER` como `client` (nulo mientras es invitación) y N—0..1 `USER` como `invited_by`. Un `USER` tiene como mucho un `COACH_CLIENT` `active` como cliente
 - `COACH_CLIENT` 1—0..1 `CONVERSATION` (NUTRI-060) 1—N `MESSAGE`, cada uno N—1 `USER` como `sender` y N—0..1 `SESSION` / `MEAL` como ancla
+- `COACH_CLIENT` 1—N `PLAN_EXPORT` (NUTRI-039; se borran con el vínculo) y cada una N—0..1 `USER` como `requested_by`
 - `COACH_CLIENT` N—N `USER` como asistentes (a través de `COACH_CLIENT_ASSISTANT`)
 - `ORGANIZATION` 1—N `EXERCISE`, `RECIPE`, `FOOD` (NUTRI-045, opcional: `organization_id` nulo = catálogo global). Cada uno N—0..1 `USER` como `created_by` y apunta opcionalmente a su original con `copied_from_id` (sin FK)
 - `USER` 1—N `LIBRARY_FAVORITE` → `EXERCISE` / `RECIPE` / `FOOD` (polimórfica: `item_type` + `item_id`, sin FK)
@@ -814,6 +815,24 @@ Auditoría del **modo soporte** (NUTRI-075): el staff abre el panel de una organ
 | created_at | timestamptz | not null (sin `updated_at`) |
 
 Índices: `[organization_id, created_at]` y `[admin_id]`.
+
+### PLAN_EXPORT
+PDF del plan de un cliente pedido desde el panel del entrenador (NUTRI-039, tabla `plan_exports`). Hasta 7 días se genera en la misma petición; más largo, `PlanExportJob` y aviso `plan_export_ready`. El fichero va en Active Storage (`file`) y se sirve desde el controlador tras comprobar la política, nunca con URL firmada. `PlanExportSweepJob` (cada día a las 04:00, Europe/Madrid) borra las caducadas con su fichero y marca como `failed` (`timed_out`) las que llevan más de 1 h sin terminar.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| coach_client_id | uuid | FK → COACH_CLIENT, not null, `on_delete: cascade` |
+| requested_by_id | uuid | FK → USER, nullable, `on_delete: nullify`. Nulo si lo pidió el staff en modo soporte |
+| starts_on / ends_on | date | not null, check `ends_on >= starts_on`; máx. 92 días (validado en `PlanPdf::Request`) |
+| content | string | not null, default `all`, check: `all` / `training` / `nutrition` |
+| status | string | not null, default `queued`, check: `queued` / `running` / `succeeded` / `failed` |
+| error_code | string | nullable: `render_failed` / `timed_out` / `nothing_planned` / `client_not_active` |
+| finished_at | timestamptz | nullable |
+| expires_at | timestamptz | not null; creación + 7 días. «Caducada» se deriva de esta fecha, no es un estado |
+| created_at / updated_at | timestamptz | |
+
+Índices: `[coach_client_id, created_at]`, `[expires_at]`, `[requested_by_id]`.
 
 ### AI_GENERATION
 Una generación con IA (NUTRI-055 ítems de biblioteca, NUTRI-056 bloques): un encargo (`Ai::Brief`) que `Ai::RunGeneration` convierte en `count` ejercicios o recetas **borrador**, o en **un bloque** (con todo su árbol) también como borrador. `organization_id` nulo = generación del staff de contenido global. Ver `11-plataforma-entrenador/vision.md` §IA.

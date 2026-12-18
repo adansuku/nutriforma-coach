@@ -728,6 +728,7 @@ el check-in ni por estos cambios (NUTRI-044, §10.4).
 La «semana actual» es el primer plan del orden de la lista (empezados primero,
 por fecha; NUTRI-048), y el motor nunca sobrescribe un plan con `origin` distinto
 de `engine`: el job lo salta y `POST …/generate` con ese `week` → `409`.
+El job reintenta hasta 5 veces con espera creciente (≈ 3 s, 18 s, 1,5 min y 4,5 min) y, agotadas, registra el error y lo envía a Sentry sin segundo ciclo de reintentos de Sidekiq (NUTRI-039, `BoundedRetries`). `ProcessCheckin` le pasa `checkin_id`, así que un reintento tardío regenera la misma semana (`checkin.week + 1`). `POST …/generate` sigue siendo síncrono.
 
 ### GET /checkins
 Historial de check-ins. Cada elemento lleva `review` (ver arriba).
@@ -789,7 +790,7 @@ Los 50 últimos, del más reciente al más antiguo. Crea (una vez por semana) el
 ### Preferencias de avisos (NUTRI-059)
 Cada usuario decide, por tipo de aviso y canal (`in_app`, `email`, `push`), qué recibe. Sin fila guardada rige el valor por defecto: `in_app` activo; `email` activo en los tipos del entrenador, en el resumen diario y en `plan_assigned`, `coach_comment` y `message_new` del deportista; `push` apagado (solo el gancho hasta NUTRI-038). El punto de emisión único es `Notify`.
 Tipos del deportista: los de NUTRI-029 más `plan_assigned` `{ coach_id, coach_name }` · `plan_updated` `{ coach_id, coach_name }` · `coach_comment` `{ comment, coach_id, coach_name, checkin_id }` · `message_new` `{ conversation_id, message_id, coach_client_id, coach_id, coach_name, session_id, meal_id }` (NUTRI-060, lo emite `Messages::Send`).
-Tipos del entrenador (los reciben cuentas de entrenador y miembros de una organización): `checkin_received` `{ client_id, client_name, coach_client_id, checkin_id, week }` · `session_completed` / `session_skipped` `{ ..., session_id, session_name, rpe }` · `injury_reported` `{ ..., injury_id, area }` · `client_inactive` `{ ..., days }` · `invitation_accepted` `{ coach_client_id, client_id, client_name }` · `message_new` `{ conversation_id, message_id, coach_client_id, client_id, client_name }` (NUTRI-060) · `generation_done` (sin emisor aún) · `daily_digest` (solo preferencia: email diario a las 08:00 con los avisos sin leer de las últimas 24 h).
+Tipos del entrenador (los reciben cuentas de entrenador y miembros de una organización): `checkin_received` `{ client_id, client_name, coach_client_id, checkin_id, week }` · `session_completed` / `session_skipped` `{ ..., session_id, session_name, rpe }` · `injury_reported` `{ ..., injury_id, area }` · `client_inactive` `{ ..., days }` · `invitation_accepted` `{ coach_client_id, client_id, client_name }` · `message_new` `{ conversation_id, message_id, coach_client_id, client_id, client_name }` (NUTRI-060) · `generation_done` (sin emisor aún) · `plan_export_ready` `{ client_id, client_name, coach_client_id, plan_export_id }` (NUTRI-039: un PDF largo del panel está listo; solo entrenador, `in_app` activo y `email` apagado por defecto) · `daily_digest` (solo preferencia: email diario a las 08:00 con los avisos sin leer de las últimas 24 h).
 Los avisos del entrenador son filas de `notices` de su usuario: `GET /notices` no cambia y el panel `/admin/panel/notices` los muestra.
 
 ### GET /notification_preferences
@@ -837,15 +838,39 @@ Query:   ?from=2026-01-01&to=2026-03-01
 
 ---
 
-## 8. Exportar a PDF
+## 8. Exportar a PDF (NUTRI-039)
 
-### GET /training-plans/{id}/pdf
-Devuelve el plan de entrenamiento en PDF (o una URL de descarga).
+Los endpoints antiguos `GET /training-plans/{id}/pdf` y `GET /nutrition-plans/{id}/pdf` no existen: el PDF es **un solo documento A4** (entreno, dieta y lista de la compra) de un rango de fechas.
 
-### GET /nutrition-plans/{id}/pdf
-Devuelve el plan nutricional en PDF.
+### GET /plans/pdf
+El plan del usuario autenticado (solo el suyo) como PDF, para abrirlo o compartirlo desde la app.
+```
+Query:   ?from=2026-12-14&to=2026-12-20&include=all
+           from      AAAA-MM-DD. Por defecto, el lunes de la semana actual en la zona de X-Time-Zone
+           to        AAAA-MM-DD, incluido. Por defecto, from + 6
+           include   all (por defecto) | training | nutrition
+200:     application/pdf
+         Content-Disposition: inline; filename="plan-2026-12-14.pdf"
+401:     sin JWT
+422:     { "error": "mensaje traducido" }
+```
+- **Máximo 7 días** (`to - from + 1`); un rango mayor responde 422. Los rangos largos solo se piden desde el panel.
+- Casos de 422: fechas con formato no válido, `to` anterior a `from`, más de 7 días, `include` desconocido, y **nada planificado** en el rango (no se genera fichero).
+- Con planes solapados, cada día usa el plan que lo cubre con `starts_on` más reciente (luego `created_at`): los ítems del motor de los otros planes se omiten; los del entrenador, nunca.
+- Una comida con un alérgeno actual del cliente sale solo como «no incluida: contiene X»: sin receta, ni cantidades, ni totales, ni lista de la compra.
+- Con `include` distinto de `training`, el PDF añade la lista de la compra (gramos por alimento y semana del rango).
 
----
+### Exportación desde el panel (sin API `/v1`)
+El entrenador exporta desde `/admin/panel` (sesión web, no JWT), hasta **92 días**, con la tabla `plan_exports` (`esquema-bd.md` → PLAN_EXPORT):
+```
+GET  /admin/panel/clients/:client_id/plan_exports/new            formulario (rango y contenido)
+POST /admin/panel/clients/:client_id/plan_exports                crea la exportación y muestra su tarjeta (422: el formulario)
+GET  /admin/panel/clients/:client_id/plan_exports/:id            tarjeta; se refresca sola mientras está en curso
+GET  /admin/panel/clients/:client_id/plan_exports/:id/download   el PDF (?disposition=attachment para descargarlo)
+```
+- Hasta 7 días se genera en la misma petición; más largo lo hace `PlanExportJob` y, al terminar, avisa al entrenador con `plan_export_ready`.
+- Permiso: leer el calendario del cliente (`view_clients`; el ayudante también). El vínculo se busca primero con su scope: un cliente fuera de alcance o de otra organización responde 404 en las cuatro rutas.
+- El fichero se sirve desde el controlador tras comprobar la política, nunca con una URL firmada de Active Storage, y con `Cache-Control: no-store`. Caduca a los 7 días.
 
 ## 9. Plataforma del entrenador: organizaciones, miembros e invitaciones (NUTRI-043)
 

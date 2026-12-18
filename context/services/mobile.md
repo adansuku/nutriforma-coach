@@ -245,7 +245,7 @@ polling (`use-thread.ts`, every `poll_interval_seconds`), composer, anchored chi
 `MessagesButton` with unread badge in the Hoy header, shown only with a coach.
 Notice kind `message_new` opens the screen.
 
-## Last update: 2026-12-18 — NUTRI-060 (coach-client messages)
+## Last update: 2026-12-18 — NUTRI-039 (week PDF)
 
 ## Coach plan and feedback (NUTRI-054)
 
@@ -256,3 +256,14 @@ when `allow_substitutions` is false. Meal kcal come from the backend.
 - NUTRI-034: register needs the consent checkbox (`login.consent`); `(app)/privacy.tsx`
   "Privacidad y datos" (from Perfil › Legal) exports the data (`features/privacy/share-export.ts`, a JSON file via `expo-file-system` + `expo-sharing`)
   and deletes the account with password confirmation, then signs out. `api/account.ts`.
+
+## Week PDF (NUTRI-039)
+
+`features/plan/week-pdf-button.tsx` (`WeekPdfButton`, at the end of `(app)/plan.tsx`, hidden
+without a plan or when the week is `finished`) and `features/plan/plan-pdf.ts`
+(`pdfRange(plans)`: the week Hoy shows, `null` -> the API uses the current week;
+`openPlanPdf`). `api/plans.ts#getPlanPdf` calls `GET /v1/plans/pdf`. Web: opens a blank tab
+within the tap (popup blockers), then loads the object URL (or downloads if blocked); phone:
+the share sheet through `shareFile` (`features/privacy/share-export.ts`, mime
+`application/pdf`). 422 shows the API message; any other error `pdf.error`. Texts `pdf.*` in
+`i18n/es.ts`.

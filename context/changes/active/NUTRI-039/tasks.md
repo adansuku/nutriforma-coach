@@ -34,5 +34,5 @@ Backend document + renderer first, behind a fixed API contract so the app is bui
 - [x] 6. `BoundedRetries` on regeneration and export jobs, `checkin_id` from `ProcessCheckin` + specs
 - [x] 7. App: open / share the week's PDF + Jest
 - [x] 8. Panel: dialog, status card, download, entry points in calendar and client file + request specs
-- [ ] 9. Coverage audit against the criteria and the permission matrix; full gates
-- [ ] 10. API contract, schema, stack docs; manual chapters with captures
+- [x] 9. Coverage audit against the criteria and the permission matrix; full gates
+- [x] 10. API contract, schema, stack docs; manual chapters with captures
