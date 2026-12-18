@@ -98,7 +98,7 @@ Las preguntas, en orden:
 - Cuántos días puedes entrenar y cuántos minutos dura cada sesión.
 - Dónde entrenas: en casa o en el gimnasio.
 - Opcionales (puedes dejarlas en blanco): tu porcentaje de grasa corporal, si sigues
-  alguna dieta y si tienes alergias.
+  alguna dieta, si tienes alergias y qué alimentos no te gustan.
 
 ### Elegir tu deporte
 
@@ -123,8 +123,7 @@ Si no se cargan los deportes, pulsa **Reintentar**.
 
 ### Tu dieta y tus alergias
 
-En **¿Sigues alguna dieta?** y **¿Tienes alguna alergia?** no se escribe: se
-marcan opciones.
+En **¿Sigues alguna dieta?** y **¿Tienes alguna alergia?** se marcan opciones.
 
 1. Toca cada opción que te aplique. Se pone en verde. Puedes marcar varias.
 2. Para quitarla, tócala otra vez.
@@ -135,6 +134,11 @@ marcan opciones.
   **Gluten**.
 
 Tu plan de comidas solo usa recetas que encajan con lo que marques.
+
+En la pregunta de las alergias puedes escribir además, con tus palabras, los
+**Alimentos que no te gustan**. Lo lee quien revisa tu plan; de momento los planes
+automáticos no quitan recetas por eso. Puedes cambiarlo después en
+[tu perfil](perfil.md#decir-qué-alimentos-no-te-gustan).
 
 Si la app no puede guardar tus respuestas, verás arriba un aviso en rojo con el
 motivo. Revisa la pregunta y vuelve a pulsar **Crear mi plan**.
