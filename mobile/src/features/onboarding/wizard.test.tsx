@@ -297,6 +297,21 @@ describe('OnboardingWizard', () => {
     );
   });
 
+  it('sends the typed food aversions, trimmed, and omits them when empty', async () => {
+    const onSubmit = jest.fn();
+    render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} />);
+    await reachDietStep();
+    next();
+
+    const input = screen.getByLabelText('Alimentos que no te gustan');
+    expect(input.props.placeholder).toBe('No me gusta la coliflor, el pepino…');
+    expect(input.props.maxLength).toBe(1000);
+    fireEvent.changeText(input, '  No me gusta la coliflor ');
+    fireEvent.press(screen.getByText('Crear mi plan'));
+
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ food_aversions: 'No me gusta la coliflor' }));
+  });
+
   it('removes a value when its chip is pressed again', async () => {
     const onSubmit = jest.fn();
     render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} />);

@@ -20,6 +20,7 @@ import {
   changedPayload,
   draftFromProfile,
   EMPTY_DRAFT,
+  FOOD_AVERSIONS_MAX,
   isNumericKey,
   isValidNumber,
   rangeError,
@@ -37,7 +38,7 @@ const SECTIONS: Record<SectionId, { title: Key; keys: DraftKey[] }> = {
   data: { title: 'profile.sectionData', keys: ['sex', 'age', 'weight', 'height', 'body_fat_pct'] },
   goal: { title: 'profile.sectionGoal', keys: ['goal'] },
   training: { title: 'profile.sectionTraining', keys: ['sport', 'level', 'days_per_week', 'session_minutes', 'equipment'] },
-  diet: { title: 'profile.sectionDiet', keys: ['diet_prefs', 'allergies'] },
+  diet: { title: 'profile.sectionDiet', keys: ['diet_prefs', 'allergies', 'food_aversions'] },
 };
 
 const ALL_KEYS = Object.keys(EMPTY_DRAFT) as DraftKey[];
@@ -297,6 +298,16 @@ export default function EditProfileScreen() {
               options={translateOptions(ALLERGIES)}
               values={draft.allergies}
               onChange={(v) => change('allergies', v)}
+              onSurface
+            />
+            <Field
+              label={t('onboarding.aversionsLabel')}
+              value={draft.food_aversions}
+              onChangeText={(v) => change('food_aversions', v)}
+              placeholder={t('onboarding.aversionsPlaceholder')}
+              multiline
+              maxLength={FOOD_AVERSIONS_MAX}
+              autoCapitalize="sentences"
               onSurface
             />
           </>,

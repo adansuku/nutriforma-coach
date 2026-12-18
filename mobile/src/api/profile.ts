@@ -23,6 +23,8 @@ export type Profile = {
   // them with chips (NUTRI-067, see constants/profile-options).
   diet_prefs: string[];
   allergies: string[];
+  // Free text (max 1000 chars) of foods the athlete dislikes (NUTRI-041); null when empty.
+  food_aversions?: string | null;
   // Optional so payloads from before NUTRI-023 still parse.
   meal_times?: MealTimes;
 };
@@ -44,6 +46,8 @@ export type ProfileInput = {
   // The wizard always sends both, empty included, so editing can clear them.
   diet_prefs?: string[];
   allergies?: string[];
+  // Omitted when empty on create; an update sends null to clear it.
+  food_aversions?: string | null;
 };
 
 // Partial update (PUT). `null` clears the optional body fat.

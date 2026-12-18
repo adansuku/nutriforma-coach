@@ -338,6 +338,8 @@ export const es = {
   'onboarding.dietLabel': 'Preferencias de dieta',
   'onboarding.allergiesTitle': '¿Tienes alguna alergia?',
   'onboarding.allergiesLabel': 'Alergias',
+  'onboarding.aversionsLabel': 'Alimentos que no te gustan',
+  'onboarding.aversionsPlaceholder': 'No me gusta la coliflor, el pepino…',
   'onboarding.optionalHelp': 'Puedes dejarlo en blanco.',
   'onboarding.multiHelp': 'Marca todas las que te apliquen, o sigue si no tienes ninguna.',
   'fields.ageRange': 'Escribe tu edad como número entero entre {min} y {max}.',

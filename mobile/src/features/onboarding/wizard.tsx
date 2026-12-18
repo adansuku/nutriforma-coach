@@ -23,6 +23,7 @@ import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 import {
   EMPTY_DRAFT,
+  FOOD_AVERSIONS_MAX,
   isNumericKey,
   isValidNumber,
   parseNumber,
@@ -114,6 +115,7 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, head
     // Always sent, empty included: editing the profile must be able to clear them.
     data.diet_prefs = d.diet_prefs;
     data.allergies = d.allergies;
+    if (d.food_aversions.trim()) data.food_aversions = d.food_aversions.trim();
     onSubmit(data);
   };
 
@@ -170,6 +172,18 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, head
             placeholder={current.placeholder}
             autoCapitalize={current.numeric ? 'none' : 'sentences'}
             error={isNumericKey(current.key) ? rangeError(current.key, d[current.key]) : null}
+          />
+        )}
+
+        {current.key === 'allergies' && (
+          <Field
+            label={t('onboarding.aversionsLabel')}
+            value={d.food_aversions}
+            onChangeText={set('food_aversions')}
+            placeholder={t('onboarding.aversionsPlaceholder')}
+            multiline
+            maxLength={FOOD_AVERSIONS_MAX}
+            autoCapitalize="sentences"
           />
         )}
 
