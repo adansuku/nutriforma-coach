@@ -90,7 +90,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-039 | Exportar e imprimir el plan en PDF (panel y app) + jobs Sidekiq | backend (+ backoffice) + mobile | 🟠 media | 📋 pendiente |
 | NUTRI-040 | Manual interno en el admin | backend | 🟡 baja | 📋 pendiente |
 | ~~NUTRI-041~~ | Perfil: aversiones alimentarias en texto libre | backend+mobile | 🟡 baja | ✅ hecho (PR #90) · [done/](done/NUTRI-041-perfil-aversiones-texto-libre.md) |
-| NUTRI-042 | Perfil: objetivo secundario / prueba física específica | backend+mobile | 🟡 baja | 📋 pendiente |
+| NUTRI-042 | Perfil: objetivo secundario / prueba física específica | backend+mobile | 🟡 baja | ✅ hecho (PR #91) · [done/](done/NUTRI-042-perfil-objetivo-secundario.md) |
 | NUTRI-068 | Volver a poner en verde el CI del backend (Ruby, Rails, crass) | backend+infra | 🔴 crítica | ✅ hecho (PR #29) · [done/](done/NUTRI-068-ci-backend-verde.md) |
 | NUTRI-069 | Inicio de sesión del admin con estilo y en español | backend | 🟡 baja | ✅ hecho (PR #45) · [done/](done/NUTRI-069-login-admin-estilo-i18n.md) |
 | NUTRI-070 | Subir el backend a Ruby 3.4 (3.3 sin soporte el 2027-03-31) | backend+infra | 🟠 media | 📋 pendiente |
@@ -164,7 +164,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > cimientos del entrenador (~~049~~, ~~043~~, ~~044~~, ~~045~~) → planificador (~~046~~, ~~047~~, ~~048~~) →
 > panel web en `/admin` (~~069 login~~, ~~071 textos del admin~~, ~~073 panel del entrenador~~, ~~074 borrar el panel de la app~~, ~~051 editor de entreno~~, ~~052 editor de dieta~~, ~~075 modo soporte del staff~~, ~~053 calendario~~) → cliente (~~054~~, ~~061~~) → comunicación (~~029~~, ~~059~~, ~~060~~) → IA
 > (~~055~~, ~~056~~, ~~057~~, ~~058~~ (PR #71), ~~025~~) → ~~resto del bloque 2 (025–028)~~ → ~~demo (065, 030)~~ → ~~e2e (066)~~ →
-> ~~despliegue preparado (064)~~ → ~~legal y cuenta (035, 034, 033)~~ → ~~103~~ (PR #89) → 041 **← siguiente** → 042, 040, 039.
+> ~~despliegue preparado (064)~~ → ~~legal y cuenta (035, 034, 033)~~ → ~~103~~ (PR #89) → ~~041~~ (PR #90) → ~~042~~ (PR #91) → 040 **← siguiente** → 039.
 > ~~**NUTRI-068**~~ (CI del backend en verde, PR #29) iba delante de todo: desbloquea
 > la puerta de merge de los PR del backend. Pendientes de mantenimiento: NUTRI-070
 > (Ruby 3.4, antes del 2027-03-31) y NUTRI-072 (i18n y maquetación de la app), al final de la cola.
