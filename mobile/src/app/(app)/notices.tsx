@@ -55,6 +55,9 @@ export default function Notices() {
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.container}>
       <ScreenHeader title={t('notices.title')} fallback="/(app)/plan" />
+      <View style={styles.actions}>
+        <TextButton label={t('notices.settings')} onPress={() => router.push('/(app)/notification-preferences')} />
+      </View>
 
       {loading ? (
         <ActivityIndicator color={c.green} style={styles.loader} />

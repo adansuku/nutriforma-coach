@@ -6,7 +6,10 @@ export type NoticeKind =
   | 'checkin_processed'
   | 'checkin_in_review'
   | 'checkin_reviewed'
-  | 'checkin_pending';
+  | 'checkin_pending'
+  | 'plan_assigned'
+  | 'plan_updated'
+  | 'coach_comment';
 
 // The backend stores kind + payload only; the texts live in the i18n
 // dictionary (NUTRI-029). `kind` may be a value this build does not know yet.

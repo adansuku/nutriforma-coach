@@ -38,6 +38,7 @@ export default function Profile() {
       rows: [
         { icon: 'person-outline', label: 'profile.edit', onPress: () => router.push('/(app)/edit-profile') },
         { icon: 'time-outline', label: 'profile.mealTimes', onPress: () => router.push('/(app)/meal-times') },
+        { icon: 'notifications-outline', label: 'profile.notifications', onPress: () => router.push('/(app)/notification-preferences') },
       ],
     },
     {

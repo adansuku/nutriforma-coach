@@ -21,6 +21,7 @@ export const PAGE_TITLE_KEYS: Record<string, Key> = {
   coach: 'pagetitle.coach',
   'meal-times': 'pagetitle.mealTimes',
   notices: 'pagetitle.notices',
+  'notification-preferences': 'pagetitle.notifprefs',
   'training/[id]': 'pagetitle.training',
   'nutrition/[id]': 'pagetitle.nutrition',
 };
