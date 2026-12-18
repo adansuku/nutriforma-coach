@@ -1,4 +1,4 @@
-import { request, ApiError, deviceTimeZone } from './client';
+import { request, requestBinary, ApiError, deviceTimeZone } from './client';
 import { getToken, saveToken } from './storage';
 
 jest.mock('./storage', () => ({
@@ -142,5 +142,31 @@ describe('request', () => {
 
     expect(deviceTimeZone()).toBeNull();
     expect('X-Time-Zone' in fetchMock.mock.calls[0][1].headers).toBe(false);
+  });
+
+  describe('requestBinary (NUTRI-039)', () => {
+    it('returns the raw body with the same headers and token refresh', async () => {
+      const bytes = new Uint8Array([37, 80, 68, 70]).buffer;
+      mockGetToken.mockResolvedValue('abc123');
+      const res = { ...mockResponse({ authHeader: 'Bearer new-token' }), arrayBuffer: () => Promise.resolve(bytes) };
+      fetchMock.mockResolvedValue(res);
+
+      await expect(requestBinary('/plans/pdf')).resolves.toBe(bytes);
+
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toMatch(/\/v1\/plans\/pdf$/);
+      expect(init.headers.Authorization).toBe('Bearer abc123');
+      expect(init.headers['X-Time-Zone']).toBe(deviceTimeZone());
+      expect(mockSaveToken).toHaveBeenCalledWith('Bearer new-token');
+      expect(res.json).not.toHaveBeenCalled();
+    });
+
+    it('throws the JSON error of the API as an ApiError', async () => {
+      fetchMock.mockResolvedValue(mockResponse({ status: 422, json: { error: 'Semana vacía' } }));
+
+      const failure = requestBinary('/plans/pdf');
+      await expect(failure).rejects.toBeInstanceOf(ApiError);
+      await expect(failure).rejects.toMatchObject({ status: 422, message: 'Semana vacía' });
+    });
   });
 });

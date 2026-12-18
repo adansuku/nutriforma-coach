@@ -37,6 +37,7 @@ import { NoticeBell } from '@/features/notices/notice-bell';
 import { StreakBlock } from '@/features/progress/compliance';
 import { CoachTag } from '@/features/plan/coach-tag';
 import { isDone, isSkipped } from '@/features/plan/completion';
+import { WeekPdfButton } from '@/features/plan/week-pdf-button';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
@@ -425,6 +426,8 @@ export default function Hoy() {
           )}
         </>
       )}
+
+      {hasPlan && overview.period !== 'finished' && <WeekPdfButton plans={[training, nutrition]} />}
     </ScrollView>
   );
 }
