@@ -4,9 +4,11 @@ module Ai
   # The recipe rows of one AI nutrition day (NUTRI-056), with the servings
   # scaled to the brief's kcal: the backend, not the model, hits the target.
   # Servings × factor with Nutrition::ScaleServings (current kcal from the
-  # recipes' per-serving kcal, as Nutrition::BlockTotals sums them), then the
-  # day's total is checked: more than TOLERANCE off the target, or no kcal to
-  # scale (recipes without kcal), adds a `kcal_off_target` warning
+  # recipes' per-serving kcal, as Nutrition::BlockTotals sums them), each
+  # capped at BlockRecipe::MAX_SERVINGS (a day of a few low-kcal rows would
+  # otherwise fail the whole save), then the day's total is checked: more
+  # than TOLERANCE off the target, or no kcal to scale (recipes without
+  # kcal), adds a `kcal_off_target` warning
   # { day, kcal, target }. Without a kcal target the model's servings stay.
   # → rows for Blocks::ReplaceRecipes and the warnings.
   class ScaleDay
@@ -32,6 +34,7 @@ module Ai
 
     def scale(servings)
       scaled = Nutrition::ScaleServings.call(servings: servings, current_kcal: kcal_of(servings), target_kcal: @target)
+                                       .map { |value| [ value, BlockRecipe::MAX_SERVINGS ].min }
       total = kcal_of(scaled)
       [ scaled, (total - @target).abs > @target * TOLERANCE ? [ warning(total) ] : [] ]
     rescue Nutrition::ScaleServings::NoKcal

@@ -142,6 +142,18 @@ RSpec.describe Ai::SaveBlockPlan do
       expect(result.warnings).to eq([])
     end
 
+    # Regression: a day left with one low-kcal row (e.g. after dropped rows)
+    # scaled past BlockRecipe::MAX_SERVINGS and failed the whole generation.
+    it "caps scaled servings at the row maximum and warns instead of failing" do
+      coffee = create(:recipe, name: "Café", kcal: 20)
+      result = save(generation("nutrition_day", kcal: 2200), root: "d1",
+                                                             days: { "d1" => { name: "Lunes", rows: [ meal_row(coffee, "snack") ] } })
+
+      expect(result.block.block_recipes.map(&:servings)).to eq([ BlockRecipe::MAX_SERVINGS.to_f ])
+      expect(result.warnings).to eq([ { "code" => "kcal_off_target",
+                                        "params" => { "day" => "Lunes", "kcal" => 1000, "target" => 2200 } } ])
+    end
+
     it "keeps the model's servings without a kcal target" do
       result = save(generation("nutrition_day"), root: "d1", days: days.slice("d1"))
 
