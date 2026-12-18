@@ -116,7 +116,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-056 | IA: generar sesiones, días de dieta, semanas y programas | backend (+ backoffice) | 🟠 alta | 📋 pendiente |
 | NUTRI-057 | Panel de estilos de imagen (proveedor, modelo, prompt base) | backend (+ backoffice) | 🟠 alta | 📋 pendiente |
 | NUTRI-058 | Generar imágenes de recetas y ejercicios con el estilo elegido | backend (+ backoffice) + mobile | 🟠 alta | 📋 pendiente |
-| NUTRI-059 | Notificaciones del entrenador, email y preferencias | backend (+ backoffice) + mobile | 🟠 media-alta | 📋 pendiente |
+| NUTRI-059 | Notificaciones del entrenador, email y preferencias | backend (+ backoffice) + mobile | 🟠 media-alta | ✅ hecho (PR #66) · [done/](done/NUTRI-059-notificaciones-entrenador-email.md) |
 | NUTRI-060 | Mensajes entrenador ↔ cliente | backend (+ backoffice) + mobile | 🟠 media | 📋 pendiente |
 | NUTRI-061 | Revisión de check-ins y ajustes por el entrenador | backend (+ backoffice) + mobile | 🟠 alta | ✅ hecho (PR #64) · [done/](done/NUTRI-061-revision-checkins-entrenador.md) |
 | NUTRI-062 | Planes para entrenadores (límites por número de clientes) | backend | 🟡 baja | ⏸ aparcado (cuenta de Stripe) |
