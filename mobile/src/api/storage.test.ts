@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import { saveToken, getToken, clearToken } from './storage';
+import { saveToken, getToken, clearToken, saveItem, getItem } from './storage';
 
 jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn(),
@@ -57,6 +57,14 @@ describe('storage', () => {
       expect(localStorage.getItem(KEY)).toBeNull();
       expect(SecureStore.deleteItemAsync).not.toHaveBeenCalled();
     });
+
+    it('saveItem and getItem use localStorage under the given key', async () => {
+      expect(await getItem('other')).toBeNull();
+      await saveItem('other', 'v1');
+      expect(localStorage.getItem('other')).toBe('v1');
+      expect(await getItem('other')).toBe('v1');
+      expect(SecureStore.setItemAsync).not.toHaveBeenCalled();
+    });
   });
 
   describe('on native', () => {
@@ -76,6 +84,14 @@ describe('storage', () => {
     it('clearToken deletes from SecureStore', async () => {
       await clearToken();
       expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith(KEY);
+    });
+
+    it('saveItem and getItem use SecureStore under the given key', async () => {
+      (SecureStore.getItemAsync as jest.Mock).mockResolvedValue('v2');
+      await saveItem('other', 'v2');
+      expect(SecureStore.setItemAsync).toHaveBeenCalledWith('other', 'v2');
+      expect(await getItem('other')).toBe('v2');
+      expect(SecureStore.getItemAsync).toHaveBeenCalledWith('other');
     });
   });
 });

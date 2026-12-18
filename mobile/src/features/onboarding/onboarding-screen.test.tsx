@@ -10,6 +10,7 @@ const mockReplace = jest.fn();
 const mockRefreshProfile = jest.fn();
 const mockSignOut = jest.fn();
 let mockUser: Record<string, unknown> | null = null;
+let mockSessionLoading = false;
 
 jest.mock('expo-router', () => {
   const { Text } = jest.requireActual('react-native');
@@ -19,7 +20,7 @@ jest.mock('expo-router', () => {
   };
 });
 jest.mock('@/auth/context', () => ({
-  useAuth: () => ({ user: mockUser, refreshProfile: mockRefreshProfile, signOut: mockSignOut }),
+  useAuth: () => ({ user: mockUser, loading: mockSessionLoading, refreshProfile: mockRefreshProfile, signOut: mockSignOut }),
 }));
 jest.mock('@/features/legal/legal', () => ({
   ...jest.requireActual('@/features/legal/legal'),
@@ -64,6 +65,7 @@ describe('Onboarding screen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUser = { id: 'u1', email: 'a@b.c' };
+    mockSessionLoading = false;
     mockCreateProfile.mockResolvedValue({ id: 'p1' });
     mockGenerateTraining.mockResolvedValue({ id: 't1' });
     mockGenerateNutrition.mockResolvedValue({ id: 'n1' });
@@ -92,6 +94,17 @@ describe('Onboarding screen', () => {
       expect(mockSaveAcceptance).toHaveBeenCalledWith('u1');
     });
 
+    it('goes on to the wizard when the acceptance cannot be stored', async () => {
+      mockSaveAcceptance.mockRejectedValue(new Error('storage full'));
+      render(<Onboarding />);
+
+      fireEvent.press(await screen.findByRole('checkbox', { name: 'He leído y entiendo este aviso.' }));
+      fireEvent.press(screen.getByRole('checkbox', { name: /no tengo un trastorno de la conducta alimentaria/ }));
+      fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+
+      expect(await screen.findByText('Crear mi plan')).toBeOnTheScreen();
+    });
+
     it('lets the user leave from the disclaimer', async () => {
       mockSignOut.mockResolvedValue(undefined);
       render(<Onboarding />);
@@ -100,6 +113,17 @@ describe('Onboarding screen', () => {
 
       await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/login'));
     });
+  });
+
+  it('sends a visitor without a session to login, once the session is read', () => {
+    mockUser = null;
+    mockSessionLoading = true;
+    const { rerender } = render(<Onboarding />);
+    expect(screen.queryByText('redirect:/login')).toBeNull();
+
+    mockSessionLoading = false;
+    rerender(<Onboarding />);
+    expect(screen.getByText('redirect:/login')).toBeOnTheScreen();
   });
 
   it('sends a coach account to the web-panel notice, never the athlete form (NUTRI-074)', () => {

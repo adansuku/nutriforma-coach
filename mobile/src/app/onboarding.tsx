@@ -23,7 +23,7 @@ import { useColors } from '@/hooks/use-colors';
 export default function Onboarding() {
   const router = useRouter();
   const c = useColors();
-  const { user, refreshProfile, signOut } = useAuth();
+  const { user, loading: sessionLoading, refreshProfile, signOut } = useAuth();
   const coachManaged = isCoachManaged(user);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +36,8 @@ export default function Onboarding() {
     loadAcceptance(userId).then((a) => setAccepted(Boolean(a)));
   }, [userId]);
 
+  // Opened by URL without a session: nobody to ask, so never a blank screen.
+  if (!user && !sessionLoading) return <Redirect href="/login" />;
   if (user?.role === 'coach') return <Redirect href="/coach-web" />;
 
   // The way out for whoever signed in with the wrong account (NUTRI-106).
