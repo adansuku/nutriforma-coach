@@ -27,6 +27,13 @@ RSpec.describe NotificationCatalog do
     expect(described_class.default("checkin_processed", "email")).to be(false)
   end
 
+  it "keeps the notice of a ready PDF in the panel unless the coach asks for the email (NUTRI-039)" do
+    expect(described_class.coach_kinds).to include("plan_export_ready")
+    expect(described_class.athlete_kinds).not_to include("plan_export_ready")
+    expect(described_class.default("plan_export_ready", "in_app")).to be(true)
+    expect(described_class.default("plan_export_ready", "email")).to be(false)
+  end
+
   it "validates kinds and channels" do
     expect(described_class.kind?("checkin_received")).to be(true)
     expect(described_class.kind?("bogus")).to be(false)

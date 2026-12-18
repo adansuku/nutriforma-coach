@@ -22,6 +22,9 @@ class CoachClient < ApplicationRecord
   has_many :assistants, through: :coach_client_assistants
   # The 1:1 conversation of the link (NUTRI-060); history stays with the link.
   has_one :conversation, dependent: :destroy
+  # PDFs of the client's plan (NUTRI-039). Destroyed through Rails, not only by
+  # the FK cascade, so their files are purged too.
+  has_many :plan_exports, dependent: :destroy
 
   # Staff in support mode (NUTRI-075) invite with no User behind: the link
   # has no inviter (the SupportEvent records the admin).

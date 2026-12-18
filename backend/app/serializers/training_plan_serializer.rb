@@ -33,7 +33,8 @@ class TrainingPlanSerializer
       end)
   end
 
-  # { sport => PrescriptionSerializer }, the sports loaded in one query.
+  # { sport => PrescriptionSerializer }, the sports loaded in one query. Also
+  # used by the printed plan (PlanPdf::TrainingDays).
   def self.prescriptions_by_sport(sessions)
     keys = sessions.map(&:sport).uniq
     metrics = Sport.where(key: keys.compact).pluck(:key, :metrics).to_h
@@ -71,5 +72,5 @@ class TrainingPlanSerializer
       .merge(CompletionSerializer.state(completions, session_exercise.id))
       .merge(prescription: prescription.call(session_exercise))
   end
-  private_class_method :training_days, :session, :exercise, :prescriptions_by_sport
+  private_class_method :training_days, :session, :exercise
 end

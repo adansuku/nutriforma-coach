@@ -70,6 +70,10 @@ en:
         label: "Generation done"
         title: "Generation finished"
         body: "Your AI generation has finished. Drafts ready to review: %{count}."
+      plan_export_ready:
+        label: "Plan PDF ready"
+        title: "The PDF of %{client} is ready"
+        body: "You can now download the plan of %{client}. It will be available for 7 days."
       daily_digest:
         label: "Daily email summary"
         title: "Daily email summary"
