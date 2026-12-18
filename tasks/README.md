@@ -133,9 +133,11 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-105 | App: «atrás» vuelve a Hoy, Enter no envía el acceso, título y textos del check-in | mobile | 🟠 media | ✅ hecho (PR #59) · [done/](done/NUTRI-105-app-navegacion-atras-y-login-teclado.md) |
 | NUTRI-106 | App: editar el perfil sin recorrer 13 pasos y poder salir del formulario inicial | mobile | 🟠 media | ✅ hecho (PR #60) · [done/](done/NUTRI-106-app-editar-perfil-por-secciones-y-salida-onboarding.md) |
 | NUTRI-107 | App: la sesión de carrera no dice qué hay que hacer | backend+mobile | 🟠 media | ✅ hecho (PR #61) · [done/](done/NUTRI-107-app-sesion-carrera-sin-contenido.md) |
-| NUTRI-109 | Las carreras ignoran la fatiga, la descarga y las lesiones del check-in | backend | 🟠 media | 📋 pendiente |
+| NUTRI-109 | Las carreras ignoran la fatiga, la descarga y las lesiones del check-in | backend | 🟡 baja | ⏸ aparcado (fuera de foco: motor automático de carrera; propietario, 2026-12-18) |
 | NUTRI-108 | App: el deportista elige cualquier deporte configurado | backend+mobile | 🔴 alta | ✅ hecho (PR #54) · [done/](done/NUTRI-108-app-elegir-cualquier-deporte.md) |
-| **6 · Diseño y usabilidad de la app (2026-12-18)** | | | | |
+| **6 · Multideporte y diseño de la app (2026-12-18)** | | | | |
+| NUTRI-114 | Catálogo global y plantillas de bloques para cada deporte | backend | 🔴 alta | 📋 pendiente |
+| NUTRI-115 | Deporte «Gimnasio» y demo multideporte | backend + mobile | 🔴 alta | 📋 pendiente |
 | NUTRI-110 | App: auditoría de diseño y usabilidad con capturas | mobile + docs | 🔴 alta | 📋 pendiente |
 | NUTRI-111 | App: navegación y estructura de pantallas | mobile | 🔴 alta | 📋 pendiente |
 | NUTRI-112 | App: coherencia visual y estados de todas las pantallas | mobile | 🔴 alta | 📋 pendiente |

@@ -88,11 +88,15 @@ NUTRI-040
 # Maintenance
 NUTRI-070
 NUTRI-072
-NUTRI-109
+
+# Multisport focus (owner, 2026-12-18): a tool for gym, padel, boxing, trail…
+# coaches, not a runners' app. Content first, then the design pass on top of it.
+NUTRI-114
+NUTRI-115 after=NUTRI-114
 
 # App design and usability pass (owner, 2026-12-18): polish the light visual
 # system v2 across every athlete screen, once no queued ticket adds app screens.
-NUTRI-110 after=NUTRI-072,NUTRI-034,NUTRI-033,NUTRI-041,NUTRI-042
+NUTRI-110 after=NUTRI-072,NUTRI-034,NUTRI-033,NUTRI-041,NUTRI-042,NUTRI-115
 NUTRI-111 after=NUTRI-110
 NUTRI-112 after=NUTRI-111
 NUTRI-113 after=NUTRI-112
@@ -104,3 +108,6 @@ NUTRI-036 parked=Stripe account and keys
 NUTRI-062 parked=Stripe account (coach plans)
 NUTRI-037 parked=Apple/Google store accounts
 NUTRI-038 parked=EAS and push credentials
+
+# Parked — out of focus (owner)
+NUTRI-109 parked=running engine refinement, out of focus (owner 2026-12-18)
