@@ -168,6 +168,31 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
   catálogo y plantillas de cada deporte, el deporte «Gimnasio» y una demo
   variada (NUTRI-114, NUTRI-115). Afinar el motor automático de carrera
   (NUTRI-109) queda aparcado.
+  Hecho en NUTRI-114 (catálogo y plantillas para cada deporte; **contenido
+  PROVISIONAL, pendiente de validar por el socio experto**, checklist en
+  `05-reglas/motor-reglas.md` §5, punto 13: ejercicios, plantillas, pesos
+  oficiales de Hyrox escritos de memoria y activación de `engine_candidate`
+  ejercicio a ejercicio tras revisarlo):
+  - **Contenido.** Ejercicios por deporte en `backend/db/catalog/exercises/*.yml` y
+    plantillas en `backend/db/catalog/templates/*.yml` (+ `nutrition.yml`), cargados
+    por `catalog:exercises` y `catalog:templates` (parte de `catalog:seed`),
+    idempotentes y sin borrar nada. Cada deporte activo tiene al menos 10
+    ejercicios globales y 2 plantillas.
+  - **Bloques globales.** `blocks.organization_id` admite nulo (migración aditiva) y
+    `blocks.catalog_key` identifica cada plantilla. Las organizaciones ven las
+    publicadas, las **duplican** (copia profunda: todos los hijos, en borrador) y
+    las **aplican**, pero no las editan. Un bloque global solo contiene bloques
+    globales. Decisión en `context/decisions/global-block-templates.md`.
+  - **Motor intacto.** `exercises.engine_candidate` (por defecto `true`): los
+    ejercicios de los ficheros nacen en `false` y `GenerateTrainingPlan` solo
+    prescribe los `true`, para que contenido sin revisar no llegue a un deportista.
+  - **API.** `GET /blocks` admite `origin` = `organization` | `global` | `all`
+    (`03-api/contrato-api.md` §12).
+  - **Panel.** Pestaña «Plantillas de Nutriforma» en la biblioteca
+    (`/admin/panel/library/templates`: filtros de deporte y tipo, vista previa de
+    solo lectura y «Duplicar en mis bloques»), filtro de deporte y enlace a las
+    plantillas en Bloques, y las plantillas en el diálogo de aplicar del
+    calendario. Manual: `docs/manual/entrenador/plantillas.md`.
 - **Bloques** (`blocks`): una sola tabla con `kind`
   (`training_session`, `training_week`, `training_program`, `meal`,
   `nutrition_day`, `nutrition_week`), organización, deporte, etiquetas y estado.
@@ -184,8 +209,8 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
   Un programa de 4 semanas se monta con 3 sesiones guardadas sin repetir ningún
   ejercicio (`context/decisions/blocks-single-table-with-slots.md`). Defaults
   elegidos:
-  - `organization_id` NOT NULL: todavía no hay bloques globales del staff
-    (permitir nulo más adelante es aditivo).
+  - `organization_id` NOT NULL (hasta NUTRI-114): no había bloques globales del
+    staff. Desde NUTRI-114 admite nulo (ver «Hecho en NUTRI-114» en Deportes).
   - Composición **por referencia**: editar una sesión cambia las semanas y
     programas que la usan, y un bloque en uso no se puede borrar. Duplicar es
     **superficial**: copia los ejercicios, pero los huecos siguen apuntando a los
@@ -535,8 +560,8 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
   `AUTOPILOT.md`, decisión en `context/decisions/ai-block-generation-plan.md`):
   - **Tipos.** Entreno: sesión, semana y programa (`training_session`,
     `training_week`, `training_program`). Dieta: día y semana (`nutrition_day`,
-    `nutrition_week`). Solo para organizaciones (no hay bloques globales): el staff
-    sigue generando ejercicios y recetas.
+    `nutrition_week`). Solo para organizaciones (la IA no genera bloques globales,
+    aunque desde NUTRI-114 existan): el staff sigue generando ejercicios y recetas.
   - **Encargo.** Deporte (obligatorio en entreno), objetivo, nivel, material, semanas
     (programa, 2–16, por defecto 4), días por semana (1–7, por defecto 3), minutos por
     sesión, zonas lesionadas, dieta y alérgenos excluidos, kcal diarias y comidas al

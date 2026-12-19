@@ -6,8 +6,8 @@ module Backoffice
     #   GET  /admin/panel/clients/:client_id/calendar/apply/new?block_id=&starts_on=   the form
     #   POST /admin/panel/clients/:client_id/calendar/apply            dry run → preview
     #   POST /admin/panel/clients/:client_id/calendar/apply?confirm=1  Calendar::ApplyBlock → calendar
-    # Fields in CalendarApplyForm. The block must be the organization's
-    # (another one's is 404). Writes need assign_plans and an active link.
+    # Fields in CalendarApplyForm. The block must be the organization's or a
+    # published global template (NUTRI-114); any other is 404. Writes need assign_plans and an active link.
     class CalendarAppliesController < BaseController
       include ClientCalendarScope
       include CalendarOperationFlow
@@ -23,7 +23,7 @@ module Backoffice
         @form = apply_form
         raise Calendar::Error, :block_required if @form.block_id.blank?
 
-        @block = Block.where(organization_id: current_organization.id).find(@form.block_id)
+        @block = Block.library_for(current_organization).find(@form.block_id)
         result = Calendar::ApplyBlock.new(organization: current_organization, coach_client: coach_client, block: @block,
                                           performed_by: panel_author, starts_on: @form.starts_on,
                                           until_on: @form.until_on, weekdays: @form.weekdays.presence,
@@ -42,10 +42,12 @@ module Backoffice
         CalendarApplyForm.new(params, default_date: Time.zone.today)
       end
 
-      # Every block of the organization, by kind, for the block select.
+      # Every block of the organization and every published template of
+      # Nutriforma (by sport, then name), by kind, for the block select.
       def render_form(status: :ok)
-        @blocks = BlocksQuery.new(organization: current_organization, user: panel_actor).call.to_a
-                             .group_by(&:kind)
+        query = BlocksQuery.new(organization: current_organization, user: panel_actor)
+        @blocks = query.call.to_a.group_by(&:kind)
+        @templates = BlockTemplateGroups.new(query.call(origin: "global").to_a).by_kind
         render_dialog :new, status: status
       end
 

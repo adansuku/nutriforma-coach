@@ -47,6 +47,19 @@ RSpec.describe Calendar::ReapplyOperation do
     expect(result.report[:counts]).to include(sessions: 4, sessions_removed: 4, plans_created: 0)
   end
 
+  # NUTRI-114
+  it "reapplies a global template with its current content until it is retired" do
+    template = global_session(name: "Plantilla")
+    original = apply(template)
+    template.update!(name: "Plantilla v2")
+
+    latest = reapply(original).operation
+    expect(dated_sessions(client)).to eq([ [ monday, "Plantilla v2" ] ])
+
+    template.update!(status: "draft")
+    expect { reapply(latest.reload) }.to error_code("not_reapplicable")
+  end
+
   it "adds sessions the block gained and leaves rows of other operations alone" do
     original = apply(week)
     other = apply(session_block(organization, name: "Extra"), starts_on: monday + 3, mode: "append")

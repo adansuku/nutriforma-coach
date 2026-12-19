@@ -18,7 +18,8 @@ module Calendar
   # Errors: ActiveRecord::RecordNotFound (link or operation out of reach);
   # Calendar::Error client_not_active, engine_plans_enabled, not_reapplicable
   # (not an apply, undone, already reapplied by a not-undone reapply — only
-  # the latest link of the chain — or its block is gone), allergen_conflict,
+  # the latest link of the chain — or its block is gone, or is a global
+  # template no longer published), allergen_conflict,
   # nothing_to_apply.
   class ReapplyOperation
     include ClientLock
@@ -61,7 +62,7 @@ module Calendar
     def ensure_operation!
       in_reach = @operation.organization_id == @organization.id && @operation.client_id == @coach_client.client_id
       raise ActiveRecord::RecordNotFound unless in_reach
-      raise Error, :not_reapplicable unless @operation.reapplicable? && block && block.organization_id == @organization.id
+      raise Error, :not_reapplicable unless @operation.reapplicable? && block&.in_library_of?(@organization)
     end
 
     def write(expansion, checks)

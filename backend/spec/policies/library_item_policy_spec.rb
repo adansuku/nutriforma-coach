@@ -138,7 +138,7 @@ RSpec.describe LibraryItemPolicy do
   end
 end
 
-# NUTRI-046: blocks reuse the same cells (Block quacks `global?` false and
+# NUTRI-046: blocks reuse the same cells (Block quacks `global?` and
 # `published?`); every role × the main actions on a block.
 RSpec.describe LibraryItemPolicy, "with blocks" do
   let(:organization) { create(:organization) }
@@ -183,6 +183,27 @@ RSpec.describe LibraryItemPolicy, "with blocks" do
   it "lets an assistant create a draft block but not a published one" do
     expect(allowed?(assistant, :create?, status: "draft")).to be(true)
     expect(allowed?(assistant, :create?, status: "published")).to be(false)
+  end
+
+  # NUTRI-114: a global template is read-only for every role, duplicable.
+  %i[owner coach assistant].each do |role|
+    it "#{role}: shows and duplicates a global template, never edits, publishes or deletes it" do
+      user = public_send(role)
+      template = create(:block, :global)
+
+      expect(allowed?(user, :show?, item: template)).to be(true)
+      expect(allowed?(user, :duplicate?, item: template)).to be(true)
+      expect(allowed?(user, :update?, item: template)).to be(false)
+      expect(allowed?(user, :update?, item: template, status: "draft")).to be(false)
+      expect(allowed?(user, :destroy?, item: template)).to be(false)
+    end
+  end
+
+  it "keeps a global template from outsiders, and a global draft from everyone" do
+    expect(allowed?(outsider, :show?, item: create(:block, :global))).to be(false)
+    expect(allowed?(outsider, :duplicate?, item: create(:block, :global))).to be(false)
+    expect(allowed?(owner, :show?, item: create(:block, :global, status: "draft"))).to be(false)
+    expect(allowed?(owner, :duplicate?, item: create(:block, :global, status: "draft"))).to be(false)
   end
 
   it "denies another organization's block even to the owner" do

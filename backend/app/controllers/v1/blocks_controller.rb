@@ -4,6 +4,8 @@ module V1
   # An organization's reusable blocks: training sessions, weeks and programs
   # (NUTRI-046); meals, nutrition days and weeks (NUTRI-047). Permissions are
   # the library cells (LibraryItemPolicy); rules live in Blocks::* services.
+  # The published global templates (NUTRI-114) are read-only here: listed with
+  # `origin`, shown, duplicated and scaled into a copy.
   # Contract in docs/03-api → §12.
   #   GET    /v1/organizations/:organization_id/blocks
   #   GET    /v1/organizations/:organization_id/blocks/:id
@@ -67,7 +69,7 @@ module V1
 
     def duplicate
       authorize context(block)
-      render_block(Blocks::DuplicateBlock.call(block, user: current_user), status: :created)
+      render_block(Blocks::DuplicateBlock.call(block, organization: organization, user: current_user), status: :created)
     end
 
     # The session must belong to a client in the user's reach (else 404).
@@ -94,8 +96,9 @@ module V1
       source = block
       in_place = ActiveModel::Type::Boolean.new.cast(body[:in_place]) || false
       in_place ? authorize(context(source), :update?) : authorize(context(nil, status: "draft"), :create?)
-      render_block(Blocks::ScaleBlock.call(source, user: current_user, target_kcal: body[:target_kcal], in_place: in_place,
-                                                  expected_version: body[:version]),
+      render_block(Blocks::ScaleBlock.call(source, organization: organization, user: current_user,
+                                                   target_kcal: body[:target_kcal], in_place: in_place,
+                                                   expected_version: body[:version]),
                    status: in_place ? :ok : :created)
     end
 

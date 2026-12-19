@@ -51,8 +51,8 @@ RSpec.describe "Backoffice navigation by role", type: :request do
       expect(page.css("a[aria-current='page']").map { |a| a["href"] }.uniq).to eq([ "/admin/panel" ])
     end
 
-    it "keeps «Biblioteca» current on both library tabs (NUTRI-052)" do
-      %w[/admin/panel/library/exercises /admin/panel/library/recipes].each do |path|
+    it "keeps «Biblioteca» current on every library tab (NUTRI-052, NUTRI-114)" do
+      %w[/admin/panel/library/exercises /admin/panel/library/recipes /admin/panel/library/templates].each do |path|
         get path
         current = page.css("nav a[aria-current='page']").map { |a| a["href"] }
         expect(current).to include("/admin/panel/library/exercises"), path

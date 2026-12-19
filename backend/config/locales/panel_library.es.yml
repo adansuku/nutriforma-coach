@@ -106,11 +106,51 @@ es:
           destroyed: "«%{name}» se ha eliminado."
           duplicated: "Copia creada en borrador: ya puedes editarla."
           in_use: "No se puede eliminar: el ejercicio se usa en un plan o en un bloque."
-        # Library tabs (NUTRI-052)
+        # Library tabs (NUTRI-052, NUTRI-114)
         tabs:
           label: "Secciones de la biblioteca"
           exercises: "Ejercicios"
           recipes: "Recetas"
+          templates: "Plantillas de Nutriforma"
+        # Block templates of Nutriforma (NUTRI-114): /admin/panel/library/templates.
+        # Kinds, counts and nutrition reuse backoffice.panel.blocks.*.
+        templates:
+          page_title: "Plantillas · Biblioteca · Nutriforma"
+          subtitle: "Entrenos y dietas de Nutriforma listos para usar. Previsualízalos, duplícalos y adáptalos a tus clientes."
+          back: "Plantillas de Nutriforma"
+          nutrition_group: "Dieta"
+          filters:
+            search_label: "Buscar plantillas"
+            kind: "Tipo de bloque"
+            any_kind: "Todos los tipos"
+          list:
+            count:
+              one: "1 plantilla"
+              other: "%{count} plantillas"
+            no_results: "Ninguna plantilla coincide con estos filtros."
+            no_results_query: "Ninguna plantilla coincide con «%{query}» y estos filtros."
+          empty:
+            title: "Todavía no hay plantillas"
+            body: "Cuando Nutriforma publique plantillas de entreno o de dieta, aparecerán aquí."
+          show:
+            page_title: "%{name} · Plantillas · Nutriforma"
+            read_only: "Plantilla de solo lectura"
+            duplicate: "Duplicar en mis bloques"
+            duplicate_hint: "Tendrás una copia en borrador para cambiar lo que quieras. La plantilla no cambia."
+            exercises_title: "Ejercicios"
+            week_title: "La semana, día a día"
+            weeks_title: "Semanas del programa"
+            meals_title: "Comidas del día"
+            meal_title: "Recetas"
+            no_franja: "Cualquier franja"
+            sets_reps: "%{sets} × %{reps}"
+            labelled: "%{label}: %{value}"
+            rest: "Descanso: %{value}"
+            seconds: "%{count} s"
+            minutes: "%{count} min"
+          flash:
+            duplicated: "«%{name}» se ha copiado como borrador en los bloques de %{organization}. Ya puedes editarlo."
+            duplicated_composite: "«%{name}» y los bloques que contiene se han copiado como borradores en los bloques de %{organization}. Ya puedes editarlos."
         # Recipe library (NUTRI-052): /admin/panel/library/recipes. Tags use
         # backoffice.values.recipe_tag; allergens backoffice.panel.common.values.allergy.
         recipes:

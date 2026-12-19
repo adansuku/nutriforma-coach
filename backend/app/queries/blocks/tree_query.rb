@@ -6,25 +6,32 @@ module Blocks
   # position, id. It loads at most Schedule::MAX_DEPTH + 1 levels, so a tree
   # that is too deep (or a cycle in bad data) still ends and Schedule
   # reports it as TooDeep. A block shared by several parents is loaded once.
+  #   call(block) → its Node
+  #   all(blocks) → { block id => Node }, with the same queries whatever the
+  #                 number of blocks (NUTRI-114)
   class TreeQuery
     def self.call(block)
-      new(block).call
+      all([ block ]).fetch(block.id)
     end
 
-    def initialize(block)
-      @block = block
+    def self.all(blocks)
+      new(blocks).call
+    end
+
+    def initialize(blocks)
+      @blocks = blocks
     end
 
     def call
       load_levels
-      build(@block.id, @block.kind, 1)
+      @blocks.to_h { |block| [ block.id, build(block.id, block.kind, 1) ] }
     end
 
     private
 
     def load_levels
       @slots = {}
-      frontier = [ @block.id ]
+      frontier = @blocks.map(&:id)
       Schedule::MAX_DEPTH.times do
         rows = slot_rows(frontier - @slots.keys)
         break if rows.empty?

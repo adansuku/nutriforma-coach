@@ -1,0 +1,38 @@
+<%# The templates of Nutriforma by sport (the diet last), inside the Turbo
+    Frame `library_list` (NUTRI-114). %>
+<% scope = "backoffice.panel.library.templates" %>
+<% if @library_empty %>
+  <section class="panel-card panel-reveal max-w-[640px]">
+    <h2 class="text-[18px] font-bold"><%= t("#{scope}.empty.title") %></h2>
+    <p class="text-[14.5px] mt-1.5 leading-relaxed" style="color: var(--color-ink-muted)"><%= t("#{scope}.empty.body") %></p>
+  </section>
+<% else %>
+  <p role="status" class="text-[13px] font-semibold mb-2.5" style="color: var(--color-ink-muted)">
+    <%= t("#{scope}.list.count", count: @count) %>
+  </p>
+  <% if @groups.empty? %>
+    <div class="panel-card text-[14.5px]" style="color: var(--color-ink-muted)">
+      <p><%= @filters[:q].present? ? t("#{scope}.list.no_results_query", query: @filters[:q]) : t("#{scope}.list.no_results") %></p>
+      <%= link_to t("backoffice.panel.library.filters.clear"), backoffice_panel_library_templates_path,
+            class: "inline-block mt-2 font-semibold underline underline-offset-2", style: "color: var(--color-green-text)" %>
+    </div>
+  <% else %>
+    <div class="flex flex-col gap-7">
+      <% @groups.each do |group, templates| %>
+        <% heading_id = "templates-#{group || "no-sport"}" %>
+        <section aria-labelledby="<%= heading_id %>">
+          <h2 id="<%= heading_id %>" class="flex items-baseline gap-2 text-[20px] font-extrabold mb-2.5">
+            <%= template_group_label(group) %>
+            <span class="text-[13px] font-semibold tabular-nums" style="color: var(--color-ink-muted)" aria-hidden="true"><%= templates.size %></span>
+          </h2>
+          <ul class="panel-card !p-2 flex flex-col">
+            <% templates.each_with_index do |template, index| %>
+              <%= render "backoffice/panel/library_templates/row", template: template, index: index,
+                    items_count: @items_counts[template.id], summary: @nutrition[template.id] %>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

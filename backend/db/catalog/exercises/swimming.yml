@@ -1,0 +1,124 @@
+# Global swimming exercises (NUTRI-114), loaded by catalog:exercises.
+# Provisional content: pending validation by the expert partner.
+sport: swimming
+exercises:
+  - name: "Natación: calentamiento variado"
+    type: cardio
+    muscle_group: full_body
+    equipment: null
+    level: null
+    metrics: [distance_m, sets, rest_seconds]
+    instructions: |-
+      Empieza nadando muy suave.
+      Cambia de estilo o alterna brazos y piernas cada 50 m.
+      Aumenta el ritmo ligeramente en los últimos metros.
+  - name: "Natación: patada con tabla"
+    type: technique
+    muscle_group: legs
+    equipment: null
+    level: beginner
+    metrics: [distance_m, sets, rest_seconds]
+    instructions: |-
+      Sujeta la tabla con los brazos estirados y la cabeza relajada.
+      Patea desde la cadera con los tobillos sueltos.
+      Mantén un batido corto y continuo.
+  - name: "Natación: crol con pull buoy"
+    type: technique
+    muscle_group: back
+    equipment: null
+    level: null
+    metrics: [distance_m, sets, rest_seconds, pace, rpe]
+    instructions: |-
+      Coloca el pull buoy entre los muslos.
+      Nada sin patear y con la cadera alta.
+      Busca una tracción larga con el codo alto bajo el agua.
+  - name: "Natación: crol a un brazo"
+    type: technique
+    muscle_group: shoulders
+    equipment: null
+    level: null
+    metrics: [distance_m, sets, rest_seconds]
+    instructions: |-
+      Nada con un solo brazo y deja el otro estirado al frente.
+      Acompaña cada brazada con el giro del cuerpo.
+      Cambia de brazo en cada largo.
+  - name: "Natación: punto muerto en crol"
+    type: technique
+    muscle_group: shoulders
+    equipment: null
+    level: beginner
+    metrics: [distance_m, sets, rest_seconds]
+    instructions: |-
+      Espera con un brazo estirado hasta que la otra mano lo alcance.
+      Mantén la patada activa durante la espera.
+      Busca una brazada larga y sin prisa.
+  - name: "Natación: remadas (sculling)"
+    type: technique
+    muscle_group: arms
+    equipment: null
+    level: null
+    metrics: [distance_m, sets, rest_seconds]
+    instructions: |-
+      Túmbate boca abajo con los brazos al frente y la patada muy suave.
+      Mueve las manos hacia fuera y hacia dentro sintiendo la presión del agua.
+      Avanza despacio sin sacar los brazos.
+  - name: "Natación: respiración bilateral"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: null
+    metrics: [distance_m, sets, rest_seconds]
+    instructions: |-
+      Respira cada tres brazadas, alternando de lado.
+      Suelta el aire de forma continua bajo el agua.
+      Gira la cabeza con el cuerpo, sin levantarla.
+  - name: "Natación: virajes y salidas de pared"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: intermediate
+    metrics: [distance_m, sets, rest_seconds]
+    instructions: |-
+      Acércate a la pared sin frenar las últimas brazadas.
+      Gira compacto y empuja con los dos pies.
+      Deslízate en línea recta antes de la primera brazada.
+  - name: "Natación: series de 50 m"
+    type: cardio
+    muscle_group: full_body
+    equipment: null
+    level: null
+    metrics: [distance_m, sets, rest_seconds, pace, rpe]
+    instructions: |-
+      Calienta al menos 300 m.
+      Nada cada 50 m rápido, sin perder la longitud de brazada.
+      Descansa lo indicado y mantén tiempos parecidos.
+  - name: "Natación: series de 200 m a umbral"
+    type: cardio
+    muscle_group: full_body
+    equipment: null
+    level: intermediate
+    metrics: [distance_m, sets, rest_seconds, pace, rpe]
+    instructions: |-
+      Calienta y haz unos largos de técnica.
+      Nada cada 200 m a un ritmo exigente y regular.
+      Descansa poco y evita salir demasiado rápido.
+  - name: "Natación: espalda suave"
+    type: technique
+    muscle_group: back
+    equipment: null
+    level: null
+    metrics: [distance_m, sets, rest_seconds]
+    instructions: |-
+      Mantén la cabeza quieta y la cadera alta.
+      Entra en el agua con el meñique y gira el cuerpo en cada brazada.
+      Nada relajado para soltar hombros entre series.
+  - name: "Natación: orientación para aguas abiertas"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: intermediate
+    metrics: [distance_m, sets, rest_seconds, pace, rpe]
+    instructions: |-
+      Levanta los ojos justo antes de respirar, sin sacar toda la cabeza.
+      Busca la referencia y vuelve enseguida a la posición horizontal.
+      Repite cada seis u ocho brazadas. Practica siempre con compañía.

@@ -1,0 +1,369 @@
+# Global padel exercises (NUTRI-114). Loaded by catalog:exercises, upsert by name.
+sport: padel
+exercises:
+  # Strokes
+  - name: "Pádel: derecha de fondo"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: beginner
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Prepara la pala pronto, con el cuerpo de perfil y las rodillas flexionadas.
+      Impacta delante de la cadera con un gesto corto y acompaña la bola hacia el objetivo.
+      Recupera la posición de espera antes del siguiente golpe.
+  - name: "Pádel: revés de fondo"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: beginner
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Gira los hombros y lleva la pala atrás con ayuda de la mano libre.
+      Impacta por delante del cuerpo, con la muñeca firme y la cara ligeramente abierta.
+      Termina el gesto hacia el objetivo y vuelve al centro de tu zona.
+  - name: "Pádel: globo defensivo"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: beginner
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Colócate debajo de la bola, con las piernas flexionadas y la pala baja.
+      Empuja de abajo arriba usando las piernas y sin golpe de muñeca.
+      Busca altura y profundidad: la bola debe botar cerca del cristal de fondo.
+  - name: "Pádel: volea de revés"
+    type: technique
+    muscle_group: shoulders
+    equipment: null
+    level: beginner
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Espera con la pala alta, delante del pecho, y el peso en la parte delantera de los pies.
+      Gira los hombros, da un paso adelante e impacta con un gesto corto.
+      Dirige la bola profunda y recupera la pala al centro.
+  - name: "Pádel: volea de bloqueo"
+    type: technique
+    muscle_group: arms
+    equipment: null
+    level: intermediate
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Mantén la pala delante y reduce la preparación al mínimo.
+      Absorbe la velocidad de la bola con la empuñadura firme y el brazo relajado.
+      Busca una bola baja, a los pies del rival.
+  - name: "Pádel: bandeja a la esquina"
+    type: technique
+    muscle_group: shoulders
+    equipment: null
+    level: intermediate
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Ponte de perfil, retrocede con pasos cruzados y señala la bola con la mano libre.
+      Impacta a la altura de la cabeza, algo por delante, con efecto cortado.
+      Dirige la bola profunda a la esquina y recupera la red.
+  - name: "Pádel: víbora cortada"
+    type: technique
+    muscle_group: shoulders
+    equipment: null
+    level: advanced
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Prepara de perfil con el codo alto y la pala a la altura de la cabeza.
+      Golpea la bola por un lado, con rotación de tronco y efecto lateral.
+      Acaba el gesto cruzando el cuerpo y avanza hacia la red.
+  - name: "Pádel: remate por tres"
+    type: technique
+    muscle_group: shoulders
+    equipment: null
+    level: advanced
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Colócate debajo de la bola, de perfil y con las piernas cargadas.
+      Extiende todo el cuerpo e impacta arriba, con efecto liftado.
+      Busca que la bola bote y salga por la pared lateral.
+      Limita el número de repeticiones y conserva la calidad del gesto.
+  - name: "Pádel: saque y subida a la red"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: beginner
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Bota la bola detrás de la línea e impacta a la altura de la cintura o por debajo.
+      Saca con control, buscando el cristal lateral o el centro.
+      Sube a la red de inmediato y frena en equilibrio antes de que reste el rival.
+  - name: "Pádel: resto cruzado"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: beginner
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Espera detrás de la línea de saque, con las rodillas flexionadas y la pala delante.
+      Reacciona al saque con un paso corto y una preparación compacta.
+      Resta cruzado y bajo, o con globo si el rival ya está en la red.
+  - name: "Pádel: salida de pared de derecha"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: beginner
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Deja pasar la bola y acompáñala hacia el cristal con la pala ya preparada.
+      Mantén distancia con la pared y espera a que la bola salga.
+      Impacta por delante del cuerpo, con las piernas flexionadas.
+  - name: "Pádel: salida de pared de revés"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: beginner
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Gira por el lado del revés y desplázate en paralelo a la bola.
+      Deja que rebote en el cristal sin pegarte a la pared.
+      Impacta delante de la cadera y sal hacia el centro.
+  - name: "Pádel: doble pared"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: intermediate
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Lee la trayectoria y deja espacio para los dos rebotes.
+      Gira con la bola mediante pasos cortos, sin perderla de vista.
+      Devuélvela con globo o bola baja al centro.
+  - name: "Pádel: bajada de pared"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: advanced
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Detecta pronto el globo que rebota alto en el cristal de fondo.
+      Prepara arriba y avanza hacia la bola.
+      Impacta a la altura del hombro, de arriba abajo, y sube a la red.
+  - name: "Pádel: chiquita a los pies"
+    type: technique
+    muscle_group: arms
+    equipment: null
+    level: intermediate
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Acorta la preparación y suaviza la empuñadura.
+      Toca la bola por delante, sin potencia, para que pase justo por encima de la red.
+      Dirígela a los pies del rival y avanza detrás de ella.
+  - name: "Pádel: peloteo de control"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: beginner
+    metrics: [sets, duration_minutes, rest_seconds]
+    instructions: |-
+      Pelotea con tu pareja a media velocidad, primero en paralelo y después en cruzado.
+      Cuenta los golpes seguidos e intenta superar la marca en cada serie.
+      Da prioridad a la profundidad y al equilibrio, no a la potencia.
+  - name: "Pádel: partido con reglas condicionadas"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: null
+    metrics: [sets, duration_minutes, rest_seconds, rpe]
+    instructions: |-
+      Acordad una regla táctica para cada bloque, por ejemplo abrir siempre con globo.
+      Jugad puntos completos respetando la regla.
+      Comentad en el descanso qué ha funcionado y cambiad de regla.
+
+  # Footwork and court conditioning
+  - name: "Pádel: paso de ajuste y primer paso"
+    type: technique
+    muscle_group: legs
+    equipment: null
+    level: beginner
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Haz un pequeño salto justo cuando el compañero golpea o da la señal.
+      Cae sobre la parte delantera de los pies, con las rodillas flexionadas.
+      Sal en la dirección indicada con un primer paso explosivo.
+  - name: "Pádel: transición de fondo a red"
+    type: technique
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [sets, reps, rest_seconds, rpe]
+    instructions: |-
+      Empieza en el fondo, simula un globo y sube en diagonal hacia la red.
+      Frena con un paso de ajuste y haz dos voleas.
+      Retrocede de perfil, simula una bandeja y recupera la posición.
+  - name: "Pádel: retroceso cruzado para golpes altos"
+    type: technique
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Desde la red, gira la cadera y ponte de perfil con el primer paso.
+      Retrocede con pasos cruzados, sin correr de espaldas.
+      Estabiliza el apoyo, simula el golpe y vuelve a la red.
+  - name: "Pádel: sprints con cambio de dirección"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [sets, reps, rest_seconds, rpe]
+    instructions: |-
+      Coloca conos en la red, en el centro y en las esquinas del fondo.
+      Corre entre ellos, baja la cadera al frenar y empuja con la pierna exterior.
+      Descansa lo suficiente para mantener la velocidad en todas las repeticiones.
+  - name: "Pádel: puntos simulados sin bola"
+    type: cardio
+    muscle_group: full_body
+    equipment: null
+    level: null
+    metrics: [sets, duration_minutes, rest_seconds, rpe]
+    instructions: |-
+      Muévete por la pista e imita los golpes de un punto real.
+      Alterna fondo, red y golpes altos, con un paso de ajuste entre cada gesto.
+      Trabaja a intensidad de partido y recupera caminando.
+  - name: "Pádel: escalera de coordinación"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: beginner
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Coloca una escalera de agilidad o dibuja marcas en el suelo.
+      Recórrela con apoyos rápidos y ligeros, primero de frente y después de lado.
+      Mantén el tronco estable y prioriza la precisión sobre la velocidad.
+  - name: "Pádel: saltos laterales con frenada"
+    type: strength
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Salta de lado de una pierna a la otra.
+      Cae con la rodilla flexionada y alineada con el pie.
+      Mantén el equilibrio dos segundos antes de volver a saltar.
+
+  # Shoulder, elbow, knee and trunk conditioning
+  - name: "Pádel: rotación externa de hombro con goma"
+    type: strength
+    muscle_group: shoulders
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rest_seconds, rpe]
+    instructions: |-
+      Sujeta la goma con el codo pegado al costado y flexionado a 90°.
+      Gira el antebrazo hacia fuera sin separar el codo ni girar el tronco.
+      Vuelve despacio, en unos tres segundos.
+  - name: "Pádel: tirón a la cara con goma"
+    type: strength
+    muscle_group: back
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rest_seconds, rpe]
+    instructions: |-
+      Ancla la goma a la altura de la cara y sujétala con las dos manos.
+      Tira hacia la frente con los codos altos y junta las escápulas.
+      Vuelve con control, sin elevar los hombros.
+  - name: "Pádel: extensión de muñeca excéntrica"
+    type: strength
+    muscle_group: arms
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rest_seconds, rpe]
+    instructions: |-
+      Apoya el antebrazo en una mesa, con la palma hacia abajo y un peso ligero en la mano.
+      Sube la muñeca con ayuda de la otra mano.
+      Suelta la ayuda y baja despacio, en tres o cuatro segundos.
+  - name: "Pádel: pronación y supinación con pala"
+    type: strength
+    muscle_group: arms
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rest_seconds]
+    instructions: |-
+      Apoya el antebrazo y sujeta la pala por el extremo del puño.
+      Gira la mano despacio hacia un lado y hacia el otro.
+      Evita mover el codo. Acerca la mano a la cabeza de la pala para hacerlo más fácil.
+  - name: "Pádel: sentadilla isométrica en pared"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: beginner
+    metrics: [sets, rest_seconds, rpe]
+    instructions: |-
+      Apoya la espalda en la pared y baja hasta una flexión de rodilla cómoda.
+      Reparte el peso en todo el pie y alinea las rodillas con la punta de los pies.
+      Mantén la posición respirando con normalidad.
+  - name: "Pádel: zancada lateral"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rest_seconds, rpe]
+    instructions: |-
+      Da un paso amplio hacia un lado y lleva la cadera atrás.
+      Flexiona la pierna que apoya y deja la otra estirada.
+      Empuja el suelo para volver al centro y alterna de lado.
+  - name: "Pádel: peso muerto rumano a una pierna"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, rest_seconds, rpe]
+    instructions: |-
+      De pie sobre una pierna, sujeta una mancuerna con la mano contraria.
+      Lleva la cadera atrás con la espalda recta y la rodilla algo flexionada.
+      Sube apretando el glúteo, sin girar la cadera.
+  - name: "Pádel: elevación de gemelo a una pierna"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: null
+    metrics: [sets, reps, rest_seconds, rpe]
+    instructions: |-
+      Apoya la parte delantera del pie en un escalón, con una mano en la pared.
+      Sube todo lo posible y haz una pausa de un segundo.
+      Baja despacio, hasta que el talón quede por debajo del escalón.
+  - name: "Pádel: rotación de tronco con goma"
+    type: strength
+    muscle_group: core
+    equipment: home
+    level: null
+    metrics: [sets, reps, rest_seconds, rpe]
+    instructions: |-
+      Ancla la goma a la altura del pecho y colócate de perfil al anclaje.
+      Gira desde la cadera con los brazos casi estirados.
+      Frena la vuelta con el abdomen y mantén los pies firmes.
+  - name: "Pádel: lanzamiento rotacional de balón medicinal"
+    type: strength
+    muscle_group: core
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, rest_seconds, rpe]
+    instructions: |-
+      De perfil a la pared, sujeta un balón medicinal ligero a la altura de la cadera.
+      Carga la pierna trasera y lanza el balón girando la cadera y el tronco.
+      Recoge el rebote con control y repite antes de cambiar de lado.
+  - name: "Pádel: movilidad torácica en cuadrupedia"
+    type: mobility
+    muscle_group: back
+    equipment: null
+    level: null
+    metrics: [sets, reps]
+    instructions: |-
+      A cuatro apoyos, lleva una mano detrás de la cabeza.
+      Baja el codo hacia el brazo de apoyo y después ábrelo hacia el techo.
+      Sigue el codo con la mirada y mantén la cadera quieta.
+  - name: "Pádel: movilidad de aductores y cadera"
+    type: mobility
+    muscle_group: legs
+    equipment: null
+    level: null
+    metrics: [sets, reps]
+    instructions: |-
+      De rodillas, estira una pierna hacia el lado con el pie apoyado.
+      Lleva la cadera atrás con la espalda recta y vuelve al centro.
+      Aumenta el recorrido poco a poco, sin rebotes.

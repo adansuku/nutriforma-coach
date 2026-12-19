@@ -336,6 +336,13 @@ devuelve `[]`. `type` ∈ `strength`, `cardio`, `mobility`, `technique`.
 ejercicio (p. ej. boxeo: `rounds`, `work_seconds`, `rest_seconds`) y es
 siempre un subconjunto de las `metrics` de su deporte.
 
+`?alternative_to={exercise_id}` (NUTRI-114) devuelve las alternativas de ese
+ejercicio para «Cambiar», por nombre: mismo grupo muscular, de su deporte,
+`general` o sin deporte, sin incluirlo. Si el motor puede prescribir el
+ejercicio, solo salen otros que también puede prescribir («Cambiar»
+no ofrece así contenido sin revisar en un plan del motor). Un ejercicio que el usuario no
+puede ver → 404.
+
 **NUTRI-026**: el detalle (`GET /exercises/{id}` y `GET /recipes/{id}`) incluye
 `instructions` (texto, un paso por línea, `null` si no hay). Los listados no lo llevan.
 
@@ -1487,10 +1494,19 @@ Un **bloque** es una plantilla reutilizable de la organización. Hay seis tipos
 La composición es **por referencia**: una semana no copia sus sesiones (ni
 sus días), las apunta. Si se edita una sesión, cambian todas las semanas y
 programas que la usan. Así, un programa de 4 semanas hecho con 3 sesiones
-guardadas no repite ningún ejercicio. Los bloques son **siempre privados de
-la organización** (todavía no hay bloques globales del staff) y no los ve
-ningún deportista. Se aplican al calendario de un cliente como copia
-(§13, NUTRI-048).
+guardadas no repite ningún ejercicio. Los bloques de una organización son
+**privados** y no los ve ningún deportista. Se aplican al calendario de un
+cliente como copia (§13, NUTRI-048).
+
+**Plantillas de Nutriforma** (NUTRI-114). Además de los suyos, cada
+organización ve los bloques **globales publicados**: plantillas por deporte y
+de dieta que mantiene el equipo en ficheros versionados
+(`backend/db/catalog/templates`), con `organization_id: null` y
+`origin: "global"`. Son de **solo lectura**: se listan con `origin`, se ven,
+se duplican, se escalan a una copia y se aplican a un cliente, pero no se
+editan ni se borran (`403`) y no pueden colocarse dentro de un bloque propio
+(`422`); para eso, se duplican. Una plantilla retirada (`draft`) es `404`. La
+API no puede crear bloques globales.
 
 Los **totales de kcal y macros** de los bloques de dieta los calcula el
 backend al leer, a partir de los macros por ración de cada receta (nunca se
@@ -1514,7 +1530,10 @@ GET    /organizations/{organization_id}/blocks/{id}/schedule      calendario exp
 
 - Reglas de §9: no miembro → `404`; miembro sin permiso → `403`
   (`"No tienes permiso para esta acción"`); sin token → `401`.
-- Un bloque de otra organización o un id desconocido en la URL → `404`.
+- Un bloque de otra organización, una plantilla global en `draft` o un id
+  desconocido en la URL → `404`. Editar, borrar o escalar en sitio una
+  plantilla global publicada → `403` (`"Las plantillas de Nutriforma son de
+  solo lectura: duplica el bloque para editarlo"`), sea cual sea el rol.
   En cambio, un ejercicio o un bloque **referenciado en el body** que no
   está al alcance (otra organización, fuera de la biblioteca) → `422`.
 - Bodies planos (`{ "name": ... }`) o anidados (`{ "block": { ... } }`).
@@ -1543,6 +1562,8 @@ GET    /organizations/{organization_id}/blocks/{id}/schedule      calendario exp
 - Un bloque sin creador (`created_by_id: null`) solo lo publica o borra el
   `owner`.
 - Pedir un `status` igual al actual no cuenta como cambio de estado.
+- En una plantilla global (NUTRI-114) todos los roles pueden lo mismo:
+  listar, ver, ver el calendario, duplicar y escalar a una copia.
 
 **Bloque (JSON).** El resumen se usa en el listado, en los hijos de un
 bloque y en el calendario:
@@ -1557,7 +1578,8 @@ bloque y en el calendario:
   "tags": [ "pierna" ],
   "status": "draft" | "published",
   "source": "manual" | "plan" | "ai",
-  "organization_id": "uuid",
+  "origin": "organization" | "global",    (global: plantilla de Nutriforma, NUTRI-114)
+  "organization_id": "uuid" | null,       (null en una plantilla global)
   "created_by_id": "uuid" | null,
   "copied_from_id": "uuid" | null,        (original de un duplicado o de una copia escalada)
   "source_session_id": "uuid" | null,     (sesión del plan de origen, si viene de from_session)
@@ -1648,10 +1670,13 @@ acepta al crear y editar, y lo conservan `duplicate`, `from_session` y
 permiten, salvo que se envíe).
 
 #### GET /organizations/{organization_id}/blocks
-Bloques de la organización ordenados por nombre. Cualquier miembro. Todos
-los filtros son opcionales; un valor desconocido devuelve `[]`.
+Bloques de la organización ordenados por nombre (con `origin`, también las
+plantillas globales). Cualquier miembro. Todos los filtros son opcionales; un
+valor desconocido devuelve `[]`.
 ```
-Query:  ?q=pierna                      (contiene, sin distinguir acentos ni mayúsculas)
+Query:  ?origin=organization           (por defecto, solo los propios; global: las plantillas
+                                        publicadas de Nutriforma; all: ambos. NUTRI-114)
+        &q=pierna                      (contiene, sin distinguir acentos ni mayúsculas)
         &kind=training_week,training_program   (uno o varios)
         &sport=trail&session_type=run_quality&status=draft&source=plan
                                        (coincidencia exacta)
@@ -1667,7 +1692,7 @@ Query:  ?q=pierna                      (contiene, sin distinguir acentos ni may�
 Cualquier miembro.
 ```
 200:    { ...detalle }
-404:    no soy miembro, o el bloque no es de esta organización
+404:    no soy miembro, o el bloque no es de esta organización ni una plantilla publicada
 ```
 
 #### POST /organizations/{organization_id}/blocks
@@ -1858,18 +1883,22 @@ la biblioteca siguen existiendo.
 ```
 
 #### POST /organizations/{organization_id}/blocks/{id}/duplicate
-Copia un bloque de la organización como **borrador**: mismo nombre, tipo,
+Copia un bloque de la organización, o una plantilla global, como **borrador**: mismo nombre, tipo,
 deporte, tipo de sesión, descripción y etiquetas; `created_by_id` = yo,
 `copied_from_id` = el original, `source: manual`, `version: 1` (y el mismo
-`target`, NUTRI-052). La copia es
+`target`, NUTRI-052). La copia de un bloque propio es
 **superficial**: copia los ejercicios de una sesión y las recetas de una
 comida o un día (con sus raciones, tipo de comida, hora y notas), pero los
 huecos de una semana o un programa siguen apuntando a **los mismos bloques
-hijos** (no se copian). Necesita `edit_library` (incluido `assistant`). Sin body.
+hijos** (no se copian). La copia de una **plantilla global** (NUTRI-114) es
+**completa**: cada bloque hijo distinto se copia también, una sola vez, como
+borrador de la organización (con su `copied_from_id`); el resultado no apunta
+a ningún bloque global. Sus sesiones pierden la `description`, que en una
+plantilla está escrita para el entrenador. Necesita `edit_library` (incluido `assistant`). Sin body.
 ```
-201:    { ...detalle }                  (status draft)
+201:    { ...detalle }                  (status draft; el bloque raíz de la copia)
 403:    sin permiso
-404:    no soy miembro, o el bloque no es de esta organización
+404:    no soy miembro, o el bloque no es de esta organización ni una plantilla publicada
 ```
 
 #### POST /organizations/{organization_id}/blocks/from_session
@@ -1936,8 +1965,9 @@ Body:   { "target_kcal": 2000,              (obligatorio, entero de 100 a 10 000
           "version": 3 }                    (opcional; solo cuenta con in_place)
 201:    { ...detalle }                      (in_place false: copia nueva)
 200:    { ...detalle }                      (in_place true: el mismo bloque, version + 1)
-403:    sin permiso (assistant que escala in_place un bloque publicado)
-404:    no soy miembro, o el bloque no es de esta organización
+403:    sin permiso (assistant que escala in_place un bloque publicado;
+        cualquiera que escale in_place una plantilla global)
+404:    no soy miembro, o el bloque no es de esta organización ni una plantilla publicada
 409:    { "error": "...", "current_version": 4 }   (in_place con una version desfasada)
 422:    una semana o un bloque de entrenamiento ("no admite escalado: solo se escala una
         comida o un día de nutrición (los días de una semana se comparten con otros bloques)");
@@ -1979,7 +2009,7 @@ entrenamiento"`).
           "days": [ { "day_offset": 0,
                       "sessions": [ { "position": 0, "block": { ...resumen de la sesión } } ] },
                     { "day_offset": 2, "sessions": [ ... ] }, ... ] }
-404:    no soy miembro, o el bloque no es de esta organización
+404:    no soy miembro, o el bloque no es de esta organización ni una plantilla publicada
 422:    el árbol supera los 4 niveles ("El bloque supera el máximo de 4 niveles de
         bloques anidados"); al guardar ya se impide, así que no debería ocurrir
 ```
@@ -2112,7 +2142,7 @@ deshacer ese `reapply` lo vuelve a habilitar).
 | `too_deep` | el bloque supera 4 niveles |
 | `block_required` | falta `block_id` |
 | `nothing_to_undo` | no hay operación que deshacer |
-| `not_reapplicable` | no es un `apply`/`reapply`, está deshecha, ya tiene un `reapply` no deshecho o su bloque ya no existe |
+| `not_reapplicable` | no es un `apply`/`reapply`, está deshecha, ya tiene un `reapply` no deshecho, su bloque ya no existe o es una plantilla global retirada |
 | `invalid_scope` | `scope` no es `all`, `training` ni `nutrition` |
 | `invalid_targets` | `targets` no tiene entre 1 y 12 fechas |
 | `invalid_item_type` / `invalid_position` | `type` no es `session`/`meal` / `position` no es un entero ≥ 0 |
@@ -2152,8 +2182,11 @@ Query:  ?from=2027-01-04&to=2027-01-10   (por defecto, la semana ISO actual; má
 
 #### POST /organizations/{organization_id}/clients/{client_id}/calendar/apply
 Aplica un bloque de cualquier tipo (sesión, semana, programa, comida, día o
-semana de nutrición) desde `starts_on`. El bloque puede estar en `draft` o
-`published` (el entrenador que lo aplica es la revisión humana).
+semana de nutrición) desde `starts_on`. El bloque es de la organización, en
+`draft` o `published` (el entrenador que lo aplica es la revisión humana), o
+una plantilla global publicada (§12, NUTRI-114), que se aplica sin
+duplicarla (sus sesiones quedan sin `notes`: su descripción es para el
+entrenador).
 ```
 Body:   { "block_id": "uuid",
           "starts_on": "2027-01-04",
@@ -2164,7 +2197,7 @@ Body:   { "block_id": "uuid",
           "dry_run": false }
 201:    { "operation": { "kind": "apply", ... }, "report": {...} }
 200:    con dry_run
-404:    el bloque no es de la organización
+404:    el bloque no es de la organización ni una plantilla global publicada
 422:    allergen_conflict, nothing_to_apply, meal_type_required, span_too_long (> 364 días)…
 ```
 - Sin `until` el bloque se pone **una vez**. Con `until` se repite cada

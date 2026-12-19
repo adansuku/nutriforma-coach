@@ -1,0 +1,129 @@
+# Global Hyrox templates (NUTRI-114). Loaded by catalog:templates, upsert by key.
+# Children go before their parents. Kilos appear only as labelled official
+# competition standards (Open category), never as a prescription.
+sport: hyrox
+templates:
+  - key: hyrox-simulation-session
+    kind: training_session
+    name: "Simulación de Hyrox"
+    description: "Las ocho estaciones en el orden oficial, cada una precedida de 1 km de carrera, para deportistas que ya completan la media simulación. Calienta 15 minutos antes y hazla como máximo una vez cada tres o cuatro semanas, al menos dos semanas antes de competir. Ajusta las cargas a tu categoría o redúcelas para mantener la técnica hasta el final."
+    session_type: simulation
+    tags: [simulación, competición]
+    exercises:
+      - { exercise: "Hyrox: carrera de 1 km entre estaciones", distance_m: 1000, intensity: "Ritmo controlado", metrics: { rpe: 6 }, notes: "Carrera 1. Sal más lento de lo que te pide el cuerpo." }
+      - { exercise: "Hyrox: SkiErg", distance_m: 1000, metrics: { rpe: 7 }, notes: "Estación 1. Tirones largos y ritmo estable." }
+      - { exercise: "Hyrox: carrera de 1 km entre estaciones", distance_m: 1000, metrics: { rpe: 6 }, notes: "Carrera 2." }
+      - { exercise: "Hyrox: sled push", distance_m: 50, metrics: { rpe: 8 }, notes: "Estación 2. Cuatro tramos de 12,5 m. Estándar oficial de competición, categoría Open (trineo incluido): 102 kg mujeres y 152 kg hombres. Comprueba el reglamento vigente." }
+      - { exercise: "Hyrox: carrera de 1 km entre estaciones", distance_m: 1000, metrics: { rpe: 7 }, notes: "Carrera 3. Empieza con pasos cortos: las piernas saldrán cargadas." }
+      - { exercise: "Hyrox: sled pull", distance_m: 50, metrics: { rpe: 8 }, notes: "Estación 3. Cuatro tramos de 12,5 m. Estándar oficial de competición, categoría Open (trineo incluido): 78 kg mujeres y 103 kg hombres. Comprueba el reglamento vigente." }
+      - { exercise: "Hyrox: carrera de 1 km entre estaciones", distance_m: 1000, metrics: { rpe: 7 }, notes: "Carrera 4." }
+      - { exercise: "Hyrox: burpee broad jumps", distance_m: 80, metrics: { rpe: 8 }, notes: "Estación 4. Ritmo constante desde el primer salto." }
+      - { exercise: "Hyrox: carrera de 1 km entre estaciones", distance_m: 1000, metrics: { rpe: 7 }, notes: "Carrera 5." }
+      - { exercise: "Hyrox: remo en ergómetro", distance_m: 1000, metrics: { rpe: 7 }, notes: "Estación 5. Aprovecha para estabilizar la respiración." }
+      - { exercise: "Hyrox: carrera de 1 km entre estaciones", distance_m: 1000, metrics: { rpe: 7 }, notes: "Carrera 6." }
+      - { exercise: "Hyrox: paseo del granjero", distance_m: 200, metrics: { rpe: 7 }, notes: "Estación 6. Estándar oficial de competición, categoría Open: 2 x 16 kg mujeres y 2 x 24 kg hombres. Comprueba el reglamento vigente." }
+      - { exercise: "Hyrox: carrera de 1 km entre estaciones", distance_m: 1000, metrics: { rpe: 8 }, notes: "Carrera 7." }
+      - { exercise: "Hyrox: zancadas con saco", distance_m: 100, metrics: { rpe: 8 }, notes: "Estación 7. Estándar oficial de competición, categoría Open: 10 kg mujeres y 20 kg hombres. Comprueba el reglamento vigente." }
+      - { exercise: "Hyrox: carrera de 1 km entre estaciones", distance_m: 1000, metrics: { rpe: 8 }, notes: "Carrera 8. Guarda algo para los wall balls." }
+      - { exercise: "Hyrox: wall balls", reps: "100", metrics: { rpe: 9 }, notes: "Estación 8. Divide en series desde el principio, por ejemplo 5 de 20. Estándar oficial de competición, categoría Open: balón de 4 kg mujeres y 6 kg hombres. Comprueba el reglamento vigente." }
+
+  - key: hyrox-half-simulation-session
+    kind: training_session
+    name: "Media simulación de Hyrox"
+    description: "Primeras cuatro estaciones del orden oficial, a la mitad de distancia y con 500 m de carrera, para practicar el formato sin acumular tanta fatiga. Cada semana, amplía la distancia de una estación o alterna con las cuatro últimas. Calienta 10-15 minutos antes."
+    session_type: simulation
+    tags: [simulación, iniciación]
+    exercises:
+      - { exercise: "Hyrox: carrera de 1 km entre estaciones", distance_m: 500, metrics: { rpe: 6 }, notes: "Versión reducida a 500 m." }
+      - { exercise: "Hyrox: SkiErg", distance_m: 500, metrics: { rpe: 7 } }
+      - { exercise: "Hyrox: carrera de 1 km entre estaciones", distance_m: 500, metrics: { rpe: 6 }, notes: "Versión reducida a 500 m." }
+      - { exercise: "Hyrox: sled push", distance_m: 25, metrics: { rpe: 7 }, notes: "Carga que permita avanzar sin pararse. Sin trineo, usa el empuje de disco en el suelo." }
+      - { exercise: "Hyrox: carrera de 1 km entre estaciones", distance_m: 500, metrics: { rpe: 7 }, notes: "Versión reducida a 500 m." }
+      - { exercise: "Hyrox: sled pull", distance_m: 25, metrics: { rpe: 7 }, notes: "Sin trineo, usa el tirón de cuerda en polea." }
+      - { exercise: "Hyrox: carrera de 1 km entre estaciones", distance_m: 500, metrics: { rpe: 7 }, notes: "Versión reducida a 500 m." }
+      - { exercise: "Hyrox: burpee broad jumps", distance_m: 40, metrics: { rpe: 8 }, notes: "Versión escalada: burpees con paso adelante." }
+
+  - key: hyrox-station-strength-session
+    kind: training_session
+    name: "Fuerza por estaciones de Hyrox"
+    description: "Para mejorar la fuerza específica de empuje, tracción, agarre y piernas en cualquier fase de la preparación. Sube la carga solo si completas todas las series con técnica estable y 2 repeticiones en reserva. Recorta una serie por ejercicio en la semana de una simulación."
+    session_type: strength
+    tags: [fuerza, estaciones]
+    exercises:
+      - { exercise: "Hyrox: peso muerto con barra hexagonal", sets: 4, reps: "6", rest_seconds: 120, metrics: { rpe: 7 } }
+      - { exercise: "Hyrox: sled push", sets: 4, distance_m: 15, rest_seconds: 90, metrics: { rpe: 8 }, notes: "Tramos cortos y potentes. Sin trineo, usa el empuje de disco en el suelo." }
+      - { exercise: "Hyrox: sled pull", sets: 4, distance_m: 15, rest_seconds: 90, metrics: { rpe: 8 } }
+      - { exercise: "Hyrox: subida al cajón con carga", sets: 3, reps: "10 por lado", rest_seconds: 75, metrics: { rpe: 7 } }
+      - { exercise: "Hyrox: paseo del granjero", sets: 3, distance_m: 50, rest_seconds: 75, metrics: { rpe: 7 }, notes: "Sin apoyar las pesas durante el tramo." }
+      - { exercise: "Hyrox: wall balls en series partidas", sets: 4, reps: "15", rest_seconds: 45, metrics: { rpe: 7 } }
+      - { exercise: "Hyrox: plancha con arrastre de saco", sets: 3, reps: "10", rest_seconds: 45, metrics: { rpe: 6 } }
+
+  - key: hyrox-running-session
+    kind: training_session
+    name: "Carrera de calidad para Hyrox"
+    description: "Para correr a ritmo de prueba y aprender a hacerlo con las piernas cargadas. Empieza con tres series de 1 km y llega a cinco antes de acelerar el ritmo. Si eres principiante, usa series de 500 m."
+    session_type: run_quality
+    tags: [carrera, series]
+    exercises:
+      - { exercise: "Hyrox: rodaje aeróbico suave", duration_seconds: 720, intensity: "Conversacional", metrics: { rpe: 3 }, notes: "Calentamiento. Añade tres aceleraciones de 15 segundos al final." }
+      - { exercise: "Hyrox: series de 1 km a ritmo de prueba", rounds: 4, distance_m: 1000, rest_seconds: 90, metrics: { rpe: 7 } }
+      - { exercise: "Hyrox: carrera con fatiga previa", rounds: 4, distance_m: 400, rest_seconds: 60, metrics: { rpe: 8 }, notes: "Antes de cada tramo, 12 sentadillas con salto o wall balls." }
+      - { exercise: "Hyrox: rodaje aeróbico suave", duration_seconds: 480, intensity: "Conversacional", metrics: { rpe: 3 }, notes: "Vuelta a la calma." }
+
+  - key: hyrox-engine-session
+    kind: training_session
+    name: "Resistencia en ergómetros y transiciones"
+    description: "Para mejorar la capacidad aeróbica con menos impacto que la carrera y ganar soltura entre estaciones. Añade un intervalo por semana mientras el ritmo se mantenga estable. Si falta algún ergómetro, haz todo el trabajo en el disponible."
+    session_type: conditioning
+    tags: [resistencia, ergómetro]
+    exercises:
+      - { exercise: "Movilidad de cadera", duration_seconds: 240, intensity: "Suave" }
+      - { exercise: "Hyrox: SkiErg por intervalos", rounds: 5, distance_m: 250, rest_seconds: 60, metrics: { rpe: 7 } }
+      - { exercise: "Hyrox: remo por intervalos", rounds: 5, distance_m: 250, rest_seconds: 60, metrics: { rpe: 7 } }
+      - { exercise: "Hyrox: práctica de transiciones", rounds: 4, duration_seconds: 180, rest_seconds: 60, metrics: { rpe: 7 }, notes: "Combina 10 wall balls y 20 m de zancadas con 100 m de trote entre medias." }
+      - { exercise: "Hyrox: paseo con carga a un lado", sets: 3, distance_m: 40, rest_seconds: 45, metrics: { rpe: 6 }, notes: "40 m con cada mano." }
+
+  - key: hyrox-aerobic-session
+    kind: training_session
+    name: "Rodaje suave y movilidad para Hyrox"
+    description: "Sesión de baja intensidad para construir base aeróbica y llegar recuperado al resto de la semana. Amplía el rodaje 5 minutos cada semana, hasta una hora. Alterna correr y caminar si cuesta mantener una conversación."
+    session_type: conditioning
+    tags: [base aeróbica, suave]
+    exercises:
+      - { exercise: "Hyrox: rodaje aeróbico suave", duration_seconds: 2400, intensity: "Conversacional", metrics: { rpe: 3 } }
+      - { exercise: "Movilidad de tobillo", sets: 2, reps: "10 por lado", rest_seconds: 15 }
+      - { exercise: "Movilidad de cadera", sets: 2, reps: "8 por lado", rest_seconds: 15 }
+      - { exercise: "Movilidad de columna dorsal", sets: 2, reps: "8 por lado", rest_seconds: 15 }
+
+  - key: hyrox-build-week
+    kind: training_week
+    name: "Semana de preparación de Hyrox"
+    description: "Para deportistas que ya corren y entrenan fuerza con regularidad y disponen de cinco días. Sube poco a poco el volumen de carrera durante tres semanas y descarga en la cuarta. Con cuatro días, elimina la sesión de ergómetros."
+    tags: [preparación]
+    slots:
+      - { day: 0, block: hyrox-station-strength-session }
+      - { day: 1, block: hyrox-running-session }
+      - { day: 3, block: hyrox-engine-session }
+      - { day: 5, block: hyrox-half-simulation-session }
+      - { day: 6, block: hyrox-aerobic-session }
+
+  - key: hyrox-simulation-week
+    kind: training_week
+    name: "Semana de simulación de Hyrox"
+    description: "Menos volumen entre semana para llegar descansado a la simulación completa del sábado. En la sesión de ergómetros, haz solo tres intervalos por máquina. Deja dos o tres días suaves después de la simulación."
+    tags: [simulación, descarga]
+    slots:
+      - { day: 0, block: hyrox-aerobic-session }
+      - { day: 2, block: hyrox-engine-session }
+      - { day: 5, block: hyrox-simulation-session }
+
+  - key: hyrox-four-week-program
+    kind: training_program
+    name: "Preparación de Hyrox (4 semanas)"
+    description: "Tres semanas de carga progresiva y una cuarta más ligera que termina con la simulación completa. Suma una serie o un intervalo por sesión en la segunda y tercera semanas, sin pasar de un esfuerzo de 8 sobre 10 antes de la simulación. Repite el ciclo con cargas actualizadas si faltan más de seis semanas para competir."
+    tags: [preparación, 4 semanas]
+    slots:
+      - { day: 0, block: hyrox-build-week }
+      - { day: 7, block: hyrox-build-week }
+      - { day: 14, block: hyrox-build-week }
+      - { day: 21, block: hyrox-simulation-week }

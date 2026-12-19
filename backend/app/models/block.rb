@@ -1,13 +1,18 @@
 # frozen_string_literal: true
 
-# A reusable block of an organization:
+# A reusable block, of an organization or global:
 #   - leaves: a training session (its exercises in BlockExercise, NUTRI-046),
 #     a meal or a nutrition day (its recipes in BlockRecipe, NUTRI-047);
 #   - composites: a training week/program or a nutrition week, made of other
 #     blocks (BlockSlot).
 # Writes go through Blocks::SaveBlock; authorization reuses
-# LibraryItemPolicy, which is why a block answers `global?` (never) and
+# LibraryItemPolicy, which is why a block answers `global?` and
 # `published?`. A nutrition block may carry a `target` (NUTRI-052).
+# A block without organization is a global template of Nutriforma
+# (NUTRI-114): it carries the `catalog_key` of its entry in
+# db/catalog/templates, only Catalog::TemplateLoader writes it, and
+# organizations see the published ones read-only (`library_for`), duplicate
+# them (a deep copy) and apply them.
 # See docs/02-datos/esquema-bd.md → BLOCK.
 class Block < ApplicationRecord
   include SportReference
@@ -23,7 +28,7 @@ class Block < ApplicationRecord
   MAX_TAGS = 20
   MAX_TAG_LENGTH = 40
 
-  belongs_to :organization
+  belongs_to :organization, optional: true
   belongs_to :created_by, class_name: "User", optional: true
 
   # A block used inside another one can't be deleted: destroy returns false
@@ -42,6 +47,14 @@ class Block < ApplicationRecord
   # Nutrition target of a meal/day/week (NUTRI-052): see Nutrition::BlockTarget.
   normalizes :target, with: ->(target) { Nutrition::BlockTarget.normalize(target) }
 
+  scope :global, -> { where(organization_id: nil) }
+  scope :published, -> { where(status: "published") }
+  # What an organization can read, duplicate and apply: the published global
+  # templates plus every block of its own (as Catalogable.library_for).
+  scope :library_for, lambda { |organization|
+    global.published.or(where(organization_id: organization.id))
+  }
+
   validates :name, presence: true, length: { maximum: MAX_NAME_LENGTH }
   validates :description, length: { maximum: 2000 }
   validates :kind, inclusion: { in: KINDS }
@@ -49,6 +62,8 @@ class Block < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
   validates :source, inclusion: { in: SOURCES }
   validates :version, numericality: { only_integer: true, greater_than: 0 }
+  validates :catalog_key, uniqueness: true, allow_nil: true
+  validate :catalog_key_only_when_global
   validate :kind_unchanged, on: :update
   validate :tags_within_limits, if: :will_save_change_to_tags?
   validate :session_type_only_for_training, if: -> { session_type.present? && nutrition? }
@@ -63,9 +78,14 @@ class Block < ApplicationRecord
     I18n.t("blocks.kinds.#{kind}", default: kind.to_s)
   end
 
-  # Never global for now (organization_id is NOT NULL): see LibraryItemPolicy.
+  # A template of Nutriforma, read-only for organizations (LibraryItemPolicy).
   def global?
-    false
+    organization_id.nil? && organization.nil?
+  end
+
+  # Whether `library_for(organization)` includes this block.
+  def in_library_of?(organization)
+    global? ? published? : organization_id == organization.id
   end
 
   def published?
@@ -98,6 +118,14 @@ class Block < ApplicationRecord
   end
 
   private
+
+  # A block without organization must be a catalog template: anything else
+  # lost its organization by mistake.
+  def catalog_key_only_when_global
+    return errors.add(:organization, :required) if global? && catalog_key.blank?
+
+    errors.add(:catalog_key, :present) if !global? && catalog_key.present?
+  end
 
   def kind_unchanged
     errors.add(:kind, :immutable) if will_save_change_to_kind?

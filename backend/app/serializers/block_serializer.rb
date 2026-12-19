@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# A block of an organization (NUTRI-046/047). `summary` for lists and nested
-# children, with `nutrition` (Blocks::NutritionQuery summary; null for the
+# A block of an organization, or a global template (`origin`, NUTRI-114)
+# (NUTRI-046/047). `summary` for lists and nested children, with `nutrition` (Blocks::NutritionQuery summary; null for the
 # training kinds) and `target` (NUTRI-052; null without one); `detail` adds the length in days and the session's
 # exercises, the meal/day's recipes and meals, or the composite's slots;
 # `schedule` is the expanded calendar of Blocks::Schedule. Counts, nutrition
@@ -18,8 +18,8 @@ class BlockSerializer
 
   def self.summary(block, items_count:, nutrition: nil)
     SUMMARY_FIELDS.index_with { |field| block.public_send(field) }
-                  .merge(items_count: items_count, nutrition: nutrition, created_at: block.created_at.iso8601,
-                         updated_at: block.updated_at.iso8601)
+                  .merge(origin: block.global? ? "global" : "organization", items_count: items_count, nutrition: nutrition,
+                         created_at: block.created_at.iso8601, updated_at: block.updated_at.iso8601)
   end
 
   # nutrition: { block_id => summary }; recipes: the block's rows and their

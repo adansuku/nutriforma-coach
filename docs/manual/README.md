@@ -39,6 +39,7 @@ menú. La app es solo para el cliente.
 - [Ajustes de la organización: miembros e invitaciones](entrenador/ajustes.md)
 - [Tu biblioteca de ejercicios y recetas: buscar, filtrar y crear los tuyos](entrenador/biblioteca.md)
 - [Bloques: entreno y dieta reutilizables (sesiones, semanas, programas, comidas y días)](entrenador/bloques.md)
+- [Empezar con las plantillas de tu deporte](entrenador/plantillas.md)
 - [Generar con IA: ejercicios, recetas y bloques](entrenador/ia.md)
 - [Estilos de imagen: cómo se verán las imágenes con IA](entrenador/estilos-imagen.md)
 - [Imágenes con IA de tus recetas y ejercicios](entrenador/imagenes-ia.md)

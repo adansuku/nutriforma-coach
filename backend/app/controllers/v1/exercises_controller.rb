@@ -7,16 +7,22 @@ module V1
   # GET /v1/exercises · GET /v1/exercises/:id
   class ExercisesController < BaseController
     def index
-      exercises = ExercisesQuery.new.call(filter_params)
+      filters = filter_params.to_h.symbolize_keys
+      filters[:alternative_to] = visible_exercises.find(params[:alternative_to].to_s) if params[:alternative_to].present?
+      exercises = ExercisesQuery.new.call(filters)
       render json: exercises.map { |e| ExerciseSerializer.call(e) }, status: :ok
     end
 
     def show
-      exercise = Exercise.global.published.or(Exercise.where(id: own_exercise_ids)).find(params[:id])
+      exercise = visible_exercises.find(params[:id])
       render json: ExerciseSerializer.detail(exercise), status: :ok
     end
 
     private
+
+    def visible_exercises
+      Exercise.global.published.or(Exercise.where(id: own_exercise_ids))
+    end
 
     def own_exercise_ids
       SessionExercise.joins(session: :training_plan).where(training_plans: { user_id: current_user.id })

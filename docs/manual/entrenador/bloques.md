@@ -19,6 +19,10 @@ repites nunca un ejercicio.
 > Los bloques se preparan aquí y se aplican desde el calendario de cada
 > cliente. Ver [Calendario](calendario.md).
 >
+> ¿Empiezas de cero? Nutriforma tiene **plantillas** de cada deporte que
+> puedes duplicar y adaptar. Ver
+> [Empezar con las plantillas de tu deporte](plantillas.md).
+>
 > ¿Prefieres que te lo monte la IA? El botón **Generar con IA** de la lista crea un
 > borrador de sesión, semana, programa o día de dieta. Ver
 > [Generar bloques con IA](ia.md#generar-bloques-con-ia).
@@ -29,7 +33,10 @@ repites nunca un ejercicio.
 2. Elige el tipo arriba: en **Entreno**, **Sesiones**, **Semanas** o
    **Programas**; en **Dieta**, **Comidas**, **Días** o **Semanas**.
 3. Para buscar uno, escribe parte de su nombre en **Buscar por nombre** (o pulsa
-   **/** para ir al buscador).
+   **/** para ir al buscador). El desplegable **Todos los deportes** deja solo
+   los de un deporte (por ejemplo, **Pádel**).
+4. El botón **Ver plantillas de Nutriforma**, arriba a la derecha de la lista,
+   abre las plantillas del mismo tipo y deporte para que las duplicues.
 
 Cada fila enseña el nombre, el deporte, cuántos ejercicios, sesiones o semanas
 tiene, y la etiqueta **Borrador** si aún no está publicado. A la derecha tienes

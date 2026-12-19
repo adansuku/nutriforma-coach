@@ -1,0 +1,41 @@
+<%# Preview of a week: its seven days, each session with its exercises.
+    Locals: preview. %>
+<% rest = t("backoffice.panel.blocks.editor.week.rest_day") %>
+<section aria-labelledby="template-content-title">
+  <h2 id="template-content-title" class="text-[20px] font-extrabold mb-3"><%= t("backoffice.panel.library.templates.show.week_title") %></h2>
+  <ol class="flex flex-col gap-3">
+    <% block_day_names.each_with_index do |day_name, day| %>
+      <% sessions = preview.sessions_on(day) %>
+      <li class="panel-reveal block-day rounded-[20px] p-3 sm:p-4 md:grid md:grid-cols-[110px_minmax(0,1fr)] md:gap-4" style="--reveal-delay: <%= day * 25 %>ms">
+        <div class="flex items-baseline gap-3 md:block <%= "mb-2 md:mb-0" if sessions.any? %>">
+          <h3 class="text-[13px] font-extrabold uppercase tracking-[0.06em] md:pt-1"><%= day_name %></h3>
+          <% if sessions.empty? %><p class="text-[13px] md:hidden" style="color: var(--color-ink-muted)"><%= rest %></p><% end %>
+        </div>
+        <% if sessions.empty? %>
+          <p class="hidden md:block text-[13.5px] md:pt-0.5" style="color: var(--color-ink-muted)"><%= rest %></p>
+        <% else %>
+          <div class="flex flex-col gap-3 min-w-0">
+            <% sessions.each do |session| %>
+              <article class="block-slot rounded-2xl p-3 sm:p-4">
+                <h4 class="font-bold text-[16px] leading-snug break-words"><%= render "backoffice/panel/library_templates/child_name", block: session %></h4>
+                <p class="text-[13px] mt-0.5" style="color: var(--color-ink-muted)"><%= block_items_label(session, session.block_exercises.size) %></p>
+                <ol class="grid gap-x-8 gap-y-3 mt-3 xl:grid-cols-2">
+                  <% session.block_exercises.each.with_index(1) do |row, number| %>
+                    <li class="flex gap-2 min-w-0">
+                      <%# The order, visible in two columns (the list itself says it to assistive tech). %>
+                      <span class="w-4 shrink-0 text-[13px] leading-[19px] font-bold tabular-nums" style="color: var(--color-ink-muted)" aria-hidden="true"><%= number %></span>
+                      <div class="min-w-0">
+                        <p class="font-semibold text-[14px] leading-snug break-words"><%= row.exercise.name %></p>
+                        <%= render "backoffice/panel/library_templates/prescription", preview: preview, session: session, row: row %>
+                      </div>
+                    </li>
+                  <% end %>
+                </ol>
+              </article>
+            <% end %>
+          </div>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+</section>

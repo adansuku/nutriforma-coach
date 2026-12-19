@@ -129,7 +129,7 @@ Mensaje de una conversación (NUTRI-060, tabla `messages`, sin `updated_at`: no 
 - `COACH_CLIENT` N—N `USER` como asistentes (a través de `COACH_CLIENT_ASSISTANT`)
 - `ORGANIZATION` 1—N `EXERCISE`, `RECIPE`, `FOOD` (NUTRI-045, opcional: `organization_id` nulo = catálogo global). Cada uno N—0..1 `USER` como `created_by` y apunta opcionalmente a su original con `copied_from_id` (sin FK)
 - `USER` 1—N `LIBRARY_FAVORITE` → `EXERCISE` / `RECIPE` / `FOOD` (polimórfica: `item_type` + `item_id`, sin FK)
-- `ORGANIZATION` 1—N `BLOCK` (NUTRI-046, obligatorio: no hay bloques globales). `BLOCK` N—0..1 `USER` como `created_by`; `copied_from_id` (original de un duplicado) y `source_session_id` (sesión del plan de origen) sin FK
+- `ORGANIZATION` 1—N `BLOCK` (NUTRI-046, opcional desde NUTRI-114: `organization_id` nulo = plantilla global de Nutriforma, de solo lectura para las organizaciones). `BLOCK` N—0..1 `USER` como `created_by`; `copied_from_id` (original de un duplicado) y `source_session_id` (sesión del plan de origen) sin FK
 - `BLOCK` (sesión) N—N `EXERCISE` (a través de `BLOCK_EXERCISE`, con la pauta)
 - `BLOCK` (comida o día de nutrición) N—N `RECIPE` (a través de `BLOCK_RECIPE`, con raciones, tipo de comida y hora; NUTRI-047)
 - `BLOCK` (semana, programa o semana de nutrición) N—N `BLOCK` (a través de `BLOCK_SLOT`: padre → hijo en un `day_offset`). La composición es por referencia y forma un grafo sin ciclos de hasta 4 niveles
@@ -293,6 +293,9 @@ Catálogo (biblioteca) de ejercicios. Se rellena una vez; el generador tira de a
 | image_url | string | imagen del ejercicio (generada por IA con plantilla de marca; ver §Imágenes) |
 | status | string | draft / published (el generador solo usa `published`) |
 | ai_origin | jsonb | null si es manual; si lo generó IA: `{ generation_id, model, prompt_version, generated_at }` |
+| engine_candidate | boolean | not null, default true (NUTRI-114). El motor (`GenerateTrainingPlan`) solo prescribe los que son `true`. Los ejercicios de `backend/db/catalog/exercises/*.yml` nacen en `false` (contenido sin validar) |
+
+Los ejercicios por deporte (NUTRI-114) viven en `backend/db/catalog/exercises/*.yml` y los carga `catalog:exercises` (`Catalog::ExerciseLoader`), identificados por su nombre global: los atributos del fichero mandan, los pasos solo se rellenan si están vacíos, y `status` y `engine_candidate` solo se fijan al crear. Nunca se borra lo que sale de los ficheros.
 
 ### RECIPE
 Catálogo de recetas. **Se compone de `FOOD`s** (ver decisión 1). El generador del MVP 1 trabaja a nivel receta usando los macros cacheados; el dato granular queda para MVP 3-4.
@@ -665,7 +668,8 @@ Bloque reutilizable de una organización: una plantilla de sesión, semana o pro
 | Campo | Tipo | Notas |
 |---|---|---|
 | id | uuid | PK |
-| organization_id | uuid | FK → ORGANIZATION, **not null** (por ahora no hay bloques globales; permitir nulo más adelante sería aditivo). Una organización con bloques no se puede borrar (`restrict_with_error`) |
+| organization_id | uuid | FK → ORGANIZATION, null (NUTRI-114). **Nulo = plantilla global de Nutriforma**: las organizaciones ven las `published` (`Block.library_for`), las duplican y las aplican, pero no las editan. Una organización con bloques no se puede borrar (`restrict_with_error`) |
+| catalog_key | string | null, único (NUTRI-114). Clave de la plantilla en `backend/db/catalog/templates/*.yml`: obligatoria en un bloque global y prohibida en el de una organización (validado en el modelo) |
 | kind | string | not null. Entrenamiento: `training_session` / `training_week` / `training_program` (NUTRI-046). Dieta: `meal` / `nutrition_day` / `nutrition_week` (NUTRI-047). **No se puede cambiar** después de crear |
 | sport | string | `key` activa de `SPORT` (o null), opcional en cualquier tipo. Decide qué `metrics` admiten sus ejercicios |
 | session_type | string | null; ⊆ `session_types` de su deporte (sin deporte, `Sport::SESSION_TYPES`). **Solo en los tipos de entrenamiento**: en un bloque de dieta es un error |
@@ -682,7 +686,9 @@ Bloque reutilizable de una organización: una plantilla de sesión, semana o pro
 | allow_substitutions | boolean | not null, default true (NUTRI-054). Se usa en los tipos hoja (`training_session`, `meal`, `nutrition_day`) y se copia a `SESSION` / `MEAL` al aplicar, copiar, reaplicar, duplicar y guardar como bloque |
 | created_at / updated_at | timestamptz | |
 
-Índices: `[organization_id, kind]`, GIN `[tags]`, `[created_by_id]`.
+Índices: `[organization_id, kind]`, GIN `[tags]`, `[created_by_id]`, único `[catalog_key]`.
+
+**Plantillas globales (NUTRI-114, contenido PROVISIONAL hasta que lo valide el socio experto).** Los ficheros `backend/db/catalog/templates/*.yml` son la fuente de la verdad y `catalog:templates` (incluida en `catalog:seed`, `Catalog::TemplateLoader`) es lo único que escribe bloques globales: crea las que faltan, no toca las que no han cambiado, actualiza en sitio las que sí (`version + 1`) y nunca borra; una plantilla se retira con `status: draft`. Todo o nada: un error aborta la carga con el fichero y la clave. Un bloque global solo se compone de bloques globales. Duplicarlo copia el árbol entero en la organización (`Blocks::DuplicateBlock`). Deshacer la migración vuelve a poner `organization_id` not null, así que falla (sin perder datos) mientras haya bloques globales.
 
 Reglas: una sesión tiene ejercicios y nunca huecos; una comida o un día de nutrición tienen recetas y nunca huecos ni ejercicios; una semana, un programa o una semana de nutrición tienen huecos y nunca ejercicios ni recetas (se valida en los modelos y en `Blocks::SaveBlock`, no con restricciones de la BD). Un bloque que es hijo de otro no se puede borrar (422); al borrarlo se borran sus ejercicios, sus recetas y sus huecos.
 

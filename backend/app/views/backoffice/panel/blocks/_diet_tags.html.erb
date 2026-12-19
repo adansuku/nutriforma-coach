@@ -1,0 +1,15 @@
+<%# Diet tags and allergens of a saved nutrition block (Blocks::NutritionQuery).
+    Locals: summary. %>
+<% if summary[:diet_tags].any? || summary[:allergens].any? %>
+  <span class="flex flex-wrap gap-1.5 mt-1">
+    <% summary[:diet_tags].each do |tag| %>
+      <span class="library-tag library-tag-diet"><%= recipe_tag_label(tag) %></span>
+    <% end %>
+    <% if summary[:allergens].any? %>
+      <span class="sr-only"><%= t("backoffice.panel.library.recipes.list.allergens") %>:</span>
+      <% summary[:allergens].each do |allergen| %>
+        <span class="library-tag library-tag-allergen"><%= recipe_allergen_label(allergen) %></span>
+      <% end %>
+    <% end %>
+  </span>
+<% end %>

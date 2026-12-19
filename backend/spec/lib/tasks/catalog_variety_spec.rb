@@ -70,8 +70,9 @@ RSpec.describe "catalog:seed variety" do
       end
     end
 
+    # What the engine rotates: the content of db/catalog (NUTRI-114) is not.
     it "has two strength variants for every level, equipment and muscle group" do
-      strength = exercises.select { |e| e.type == "strength" && e.sport == "strength" }
+      strength = exercises.select { |e| e.engine_candidate && e.type == "strength" && e.sport == "strength" }
       strength.group_by { |e| [ e.level, e.equipment, e.muscle_group ] }.each do |combo, group|
         expect(group.size).to be >= 2, combo.inspect
       end

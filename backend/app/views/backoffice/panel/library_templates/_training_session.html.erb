@@ -1,0 +1,16 @@
+<%# Preview of a session: its exercises in order. Locals: preview. %>
+<% session = preview.sessions_on(0).first %>
+<section aria-labelledby="template-content-title">
+  <h2 id="template-content-title" class="text-[20px] font-extrabold mb-3"><%= t("backoffice.panel.library.templates.show.exercises_title") %></h2>
+  <ol class="panel-card !p-2 flex flex-col">
+    <% session.block_exercises.each_with_index do |row, index| %>
+      <li class="panel-reveal flex items-start gap-3 px-2 sm:px-3 py-3" style="--reveal-delay: <%= [index, 10].min * 25 %>ms">
+        <%= render "backoffice/panel/shared/exercise_thumb", exercise: row.exercise, size: 44 %>
+        <div class="min-w-0 flex-1">
+          <p class="font-semibold text-[15px] leading-snug break-words"><%= row.exercise.name %></p>
+          <%= render "backoffice/panel/library_templates/prescription", preview: preview, session: session, row: row %>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+</section>

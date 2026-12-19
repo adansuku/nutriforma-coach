@@ -1,0 +1,258 @@
+# Global Hyrox exercises (NUTRI-114). Loaded by catalog:exercises, upsert by name.
+sport: hyrox
+exercises:
+  # Stations and their variants
+  - name: "Hyrox: sled pull"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: null
+    metrics: [distance_m, weight_kg, rounds, rest_seconds, rpe]
+    instructions: |-
+      Coge la cuerda con los brazos estirados, la cadera baja y el peso en los talones.
+      Tira con las piernas y la espalda, dando pasos cortos hacia atrás.
+      Recoge la cuerda a un lado para no pisarla y no salgas de tu zona.
+  - name: "Hyrox: burpee broad jumps"
+    type: cardio
+    muscle_group: full_body
+    equipment: null
+    level: null
+    metrics: [distance_m, reps, rounds, rest_seconds, rpe]
+    instructions: |-
+      Apoya las manos cerca de los pies y baja el pecho hasta el suelo.
+      Sube, junta los pies detrás de las manos y salta hacia delante con los dos a la vez.
+      Busca una longitud de salto cómoda que puedas repetir.
+  - name: "Hyrox: remo en ergómetro"
+    type: cardio
+    muscle_group: full_body
+    equipment: gym
+    level: null
+    metrics: [distance_m, duration_minutes, rpe]
+    instructions: |-
+      Empuja primero con las piernas, abre después la cadera y acaba con los brazos.
+      Vuelve en orden inverso, con una recuperación más lenta que el tirón.
+      Mantén una cadencia estable y reserva piernas para la carrera siguiente.
+  - name: "Hyrox: paseo del granjero"
+    type: strength
+    muscle_group: full_body
+    equipment: gym
+    level: null
+    metrics: [distance_m, weight_kg, rounds, rest_seconds, rpe]
+    instructions: |-
+      Levanta una kettlebell con cada mano, con la espalda recta.
+      Camina rápido, con pasos cortos, hombros bajos y tronco erguido.
+      Respira con ritmo y apoya las pesas con control si necesitas parar.
+  - name: "Hyrox: zancadas con saco"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: intermediate
+    metrics: [distance_m, weight_kg, rounds, rest_seconds, rpe]
+    instructions: |-
+      Coloca el saco sobre los hombros y mantén el pecho alto.
+      Da un paso y baja hasta que la rodilla trasera toque el suelo con suavidad.
+      Sube empujando con todo el pie adelantado y alterna de pierna.
+  - name: "Hyrox: SkiErg por intervalos"
+    type: cardio
+    muscle_group: full_body
+    equipment: gym
+    level: intermediate
+    metrics: [distance_m, duration_minutes, rounds, rest_seconds, rpe]
+    instructions: |-
+      Empieza con los brazos altos y tira hacia abajo flexionando el tronco y las rodillas.
+      Acaba el gesto junto a los muslos y recupera con los brazos relajados.
+      Mantén el mismo ritmo en todos los intervalos.
+  - name: "Hyrox: remo por intervalos"
+    type: cardio
+    muscle_group: full_body
+    equipment: gym
+    level: intermediate
+    metrics: [distance_m, duration_minutes, rounds, rest_seconds, rpe]
+    instructions: |-
+      Calienta 5 minutos y ajusta la resistencia a un nivel medio.
+      Rema cada intervalo al ritmo previsto para la prueba o algo más rápido.
+      Recupera con remo suave y comprueba que el ritmo no cae.
+  - name: "Hyrox: sled push pesado en tramos cortos"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: advanced
+    metrics: [distance_m, weight_kg, rounds, rest_seconds, rpe]
+    instructions: |-
+      Inclina el cuerpo con los brazos firmes y la espalda recta.
+      Arranca con pasos cortos y potentes, sin dejar que el trineo se pare.
+      Descansa por completo para mantener la calidad de cada tramo.
+  - name: "Hyrox: empuje de disco en el suelo"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: beginner
+    metrics: [distance_m, weight_kg, rounds, rest_seconds, rpe]
+    instructions: |-
+      Pon un disco sobre una toalla, en un suelo que deslice, y apoya las dos manos encima.
+      Sube la cadera y empuja con pasos cortos y continuos.
+      Úsalo como alternativa cuando no haya trineo.
+  - name: "Hyrox: tirón de cuerda en polea"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: beginner
+    metrics: [reps, weight_kg, rounds, rest_seconds, rpe]
+    instructions: |-
+      Engancha una cuerda en la polea baja y flexiona un poco las rodillas.
+      Tira hacia la cadera, primero con las piernas y después con la espalda.
+      Vuelve con control. Sirve de alternativa al sled pull.
+  - name: "Hyrox: burpees con paso adelante"
+    type: cardio
+    muscle_group: full_body
+    equipment: home
+    level: beginner
+    metrics: [distance_m, reps, rounds, rest_seconds, rpe]
+    instructions: |-
+      Baja al suelo llevando los pies atrás de uno en uno.
+      Sube apoyando un pie y después el otro.
+      Da un paso largo o un salto corto hacia delante y repite a ritmo constante.
+  - name: "Hyrox: wall balls en series partidas"
+    type: strength
+    muscle_group: full_body
+    equipment: gym
+    level: intermediate
+    metrics: [reps, weight_kg, rounds, rest_seconds, rpe]
+    instructions: |-
+      Divide el total en series iguales antes de empezar.
+      Baja por debajo de la paralela y lanza el balón aprovechando el impulso de las piernas.
+      Descansa pocos segundos y vuelve antes de enfriarte.
+  - name: "Hyrox: zancadas caminando sin carga"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: beginner
+    metrics: [distance_m, reps, rounds, rest_seconds, rpe]
+    instructions: |-
+      Da pasos largos con el tronco erguido.
+      Baja hasta acercar la rodilla trasera al suelo.
+      Encadena los pasos sin juntar los pies y mantén el equilibrio.
+
+  # Running and transitions
+  - name: "Hyrox: carrera de 1 km entre estaciones"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: null
+    metrics: [distance_m, duration_minutes, rpe]
+    instructions: |-
+      Sal de la estación con pasos cortos hasta recuperar la respiración.
+      Alcanza tu ritmo objetivo en los primeros 200 metros.
+      Baja un poco la intensidad al final para entrar con control en la siguiente estación.
+  - name: "Hyrox: series de 1 km a ritmo de prueba"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [distance_m, duration_minutes, rounds, rest_seconds, rpe]
+    instructions: |-
+      Calienta 10-15 minutos con trote y algunas aceleraciones.
+      Corre cada kilómetro al ritmo que quieres mantener en la prueba.
+      Recupera trotando y busca que la última serie sea tan rápida como la primera.
+  - name: "Hyrox: carrera con fatiga previa"
+    type: cardio
+    muscle_group: legs
+    equipment: gym
+    level: intermediate
+    metrics: [distance_m, rounds, rest_seconds, rpe]
+    instructions: |-
+      Haz entre 10 y 15 sentadillas con salto o wall balls.
+      Sal a correr de inmediato la distancia indicada, a ritmo controlado.
+      Fíjate en la cadencia y la postura mientras las piernas se recuperan.
+  - name: "Hyrox: rodaje aeróbico suave"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: beginner
+    metrics: [distance_m, duration_minutes, rpe]
+    instructions: |-
+      Corre a un ritmo que te permita mantener una conversación.
+      Alterna con tramos andando si el esfuerzo sube demasiado.
+      Acaba con sensación de poder seguir.
+  - name: "Hyrox: práctica de transiciones"
+    type: technique
+    muscle_group: full_body
+    equipment: gym
+    level: null
+    metrics: [rounds, duration_minutes, rest_seconds, rpe]
+    instructions: |-
+      Coloca dos estaciones separadas por un recorrido corto.
+      Entra trotando, empieza a trabajar sin pausas y sal trotando al terminar.
+      Cronometra el tiempo entre estaciones e intenta reducirlo con orden, no con prisa.
+
+  # Specific strength
+  - name: "Hyrox: peso muerto con barra hexagonal"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: intermediate
+    metrics: [reps, weight_kg, rest_seconds, rpe]
+    instructions: |-
+      Colócate en el centro de la barra y agarra las asas con la espalda recta.
+      Empuja el suelo y extiende cadera y rodillas a la vez.
+      Baja con control y recoloca la postura antes de repetir.
+  - name: "Hyrox: sentadilla frontal con kettlebells"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: intermediate
+    metrics: [reps, weight_kg, rest_seconds, rpe]
+    instructions: |-
+      Apoya las kettlebells en los hombros con los codos pegados al cuerpo.
+      Baja con el tronco erguido y los talones en el suelo.
+      Sube sin que los codos se separen.
+  - name: "Hyrox: subida al cajón con carga"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: null
+    metrics: [reps, weight_kg, rounds, rest_seconds, rpe]
+    instructions: |-
+      Apoya todo el pie en un cajón a la altura de la rodilla o por debajo.
+      Sube empujando con la pierna de arriba, sin impulsarte con la otra.
+      Baja despacio y completa las repeticiones antes de cambiar de pierna.
+  - name: "Hyrox: thruster con mancuernas"
+    type: strength
+    muscle_group: full_body
+    equipment: gym
+    level: intermediate
+    metrics: [reps, weight_kg, rounds, rest_seconds, rpe]
+    instructions: |-
+      Coloca las mancuernas sobre los hombros y baja en sentadilla.
+      Sube con fuerza y aprovecha el impulso para empujar por encima de la cabeza.
+      Baja el peso a los hombros y encadena la siguiente repetición.
+  - name: "Hyrox: remo con mancuerna a una mano"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: beginner
+    metrics: [reps, weight_kg, rest_seconds, rpe]
+    instructions: |-
+      Apoya una mano en un banco y mantén la espalda recta.
+      Tira de la mancuerna hacia la cadera sin girar el tronco.
+      Baja hasta estirar el brazo y cambia de lado al terminar.
+  - name: "Hyrox: paseo con carga a un lado"
+    type: strength
+    muscle_group: core
+    equipment: gym
+    level: null
+    metrics: [distance_m, weight_kg, rounds, rest_seconds, rpe]
+    instructions: |-
+      Sujeta una kettlebell con una sola mano.
+      Camina erguido, sin inclinarte hacia el lado de la carga.
+      Cambia de mano al completar la distancia.
+  - name: "Hyrox: plancha con arrastre de saco"
+    type: strength
+    muscle_group: core
+    equipment: gym
+    level: intermediate
+    metrics: [reps, weight_kg, rounds, rest_seconds, rpe]
+    instructions: |-
+      En plancha alta, deja un saco o una kettlebell a un lado del cuerpo.
+      Arrástralo hacia el otro lado con la mano más alejada.
+      Alterna las manos sin girar la cadera.

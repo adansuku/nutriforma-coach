@@ -95,7 +95,7 @@ describe('Exercise detail', () => {
     await waitFor(() =>
       expect(mockSubstitute).toHaveBeenCalledWith('se1', { exercise_id: 'e3', reason: undefined }),
     );
-    expect(mockListExercises).toHaveBeenCalledWith({ muscle_group: 'legs' });
+    expect(mockListExercises).toHaveBeenCalledWith({ alternative_to: 'e1' });
     await waitFor(() => expect(mockBack).toHaveBeenCalled());
   });
 

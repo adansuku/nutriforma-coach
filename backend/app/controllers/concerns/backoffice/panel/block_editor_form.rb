@@ -23,6 +23,8 @@ module Backoffice
       EXERCISE_FIELDS = [ *EXERCISE_COLUMNS.map(&:to_sym), :duration, :duration_unit, { metrics: {} } ].freeze
       SLOT_FIELDS = %i[child_block_id day_offset].freeze
       RECIPE_FIELDS = %w[recipe_id servings meal_type time notes].freeze
+      # Days of the kinds that always span the same; the rest, from its tree.
+      FIXED_LENGTHS = { "training_session" => 1, "training_week" => BlockSlot::DAYS_IN_WEEK }.freeze
 
       included do
         helper_method :library_policy, :block_length_days
@@ -183,17 +185,24 @@ module Backoffice
       # Days the block spans (session 1, week 7, program its children);
       # nil for a broken tree.
       def block_length_days(block)
-        @block_lengths ||= {}
-        @block_lengths.fetch(block.id) do
-          @block_lengths[block.id] =
-            case block.kind
-            when "training_session" then 1
-            when "training_week" then BlockSlot::DAYS_IN_WEEK
-            else Blocks::Schedule.new(Blocks::TreeQuery.call(block)).length_days
-            end
+        load_block_lengths([ block ]) unless block_lengths.key?(block.id)
+        block_lengths[block.id]
+      end
+
+      # Every block of a list at once: the trees of its programs load with the
+      # same queries whatever their number (Blocks::TreeQuery.all).
+      def load_block_lengths(blocks)
+        fixed, trees = blocks.partition { |block| FIXED_LENGTHS.key?(block.kind) }
+        fixed.each { |block| block_lengths[block.id] = FIXED_LENGTHS.fetch(block.kind) }
+        Blocks::TreeQuery.all(trees).each do |id, tree|
+          block_lengths[id] = Blocks::Schedule.new(tree).length_days
         rescue Blocks::Schedule::TooDeep
-          @block_lengths[block.id] = nil
+          block_lengths[id] = nil
         end
+      end
+
+      def block_lengths
+        @block_lengths ||= {}
       end
     end
   end

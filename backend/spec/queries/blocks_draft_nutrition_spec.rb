@@ -204,4 +204,15 @@ RSpec.describe Blocks::DraftNutrition do
       expect(described_class.for_block(block).deviation[:kcal]).to include(diff: 0, percent: 0.0, level: :ok)
     end
   end
+
+  # NUTRI-114: a global template has no organization.
+  it "gives a global template's day and week the same numbers as NutritionQuery" do
+    day = create(:block, :nutrition_day, :global)
+    create(:block_recipe, block: day, recipe: oats, servings: 2, meal_type: "breakfast")
+    create(:block_recipe, block: day, recipe: create(:recipe, :draft, kcal: 100), position: 1) # retired since
+    week = global_composite("nutrition_week", { 0 => day, 3 => day })
+
+    [ day, week ].each { |block| expect(described_class.for_block(block).summary).to eq(saved_summary(block)) }
+    expect(described_class.for_block(day).totals[:kcal]).to eq(1002)
+  end
 end

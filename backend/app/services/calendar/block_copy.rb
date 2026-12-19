@@ -5,7 +5,9 @@ module Calendar
   # later never changes what was copied.
   #   session(date) → SessionDraft: type ← session_type (nil when the block
   #     has none), name, sport (the session's, else the root block's), notes
-  #     ← description, source_block_id ← the session block; each exercise
+  #     ← description (none from a global template: its description is
+  #     written for the coach, and the athlete reads the notes as the
+  #     coach's, NUTRI-114), source_block_id ← the session block; each exercise
   #     with every prescription column, its metrics, and `rpe` from
   #     metrics.rpe when it is a number.
   #   meals(date) → one MealDraft per recipe row: recipe, servings, time,
@@ -26,7 +28,7 @@ module Calendar
       SessionDraft.new(
         date: date,
         attributes: { type: @block.session_type, name: @block.name, sport: @block.sport || @root.sport,
-                      notes: @block.description, source_block_id: @block.id,
+                      notes: (@block.description unless @block.global?), source_block_id: @block.id,
                       allow_substitutions: @block.allow_substitutions },
         exercises: @block.block_exercises.map { |row| exercise(row) }
       )

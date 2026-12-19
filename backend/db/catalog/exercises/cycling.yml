@@ -1,0 +1,114 @@
+# Global cycling exercises (NUTRI-114), loaded by catalog:exercises.
+# Provisional content: pending validation by the expert partner.
+sport: cycling
+exercises:
+  - name: "Ciclismo: calentamiento progresivo"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: null
+    metrics: [duration_minutes, heart_rate_zone, rpe]
+    instructions: |-
+      Empieza muy suave con un desarrollo ligero.
+      Sube el esfuerzo poco a poco cada pocos minutos.
+      Añade dos o tres aceleraciones cortas antes de la parte principal.
+  - name: "Ciclismo: rodaje regenerativo"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: null
+    metrics: [duration_minutes, heart_rate_zone, rpe]
+    instructions: |-
+      Pedalea muy suave en terreno llano.
+      Usa un desarrollo ligero y una cadencia cómoda.
+      Termina con mejores sensaciones que al empezar.
+  - name: "Ciclismo: fondo largo"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: null
+    metrics: [duration_minutes, distance_m, heart_rate_zone, rpe]
+    instructions: |-
+      Mantén un esfuerzo cómodo y estable desde el principio.
+      Come y bebe de forma regular, sin esperar a tener hambre o sed.
+      Controla las subidas para no pasarte de intensidad.
+  - name: "Ciclismo: tempo en zona 3"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [duration_minutes, power_watts, heart_rate_zone, rpe]
+    instructions: |-
+      Calienta al menos 10 minutos.
+      Pedalea a un ritmo vivo y constante que exija concentración.
+      Mantén una cadencia de 80-90 rpm.
+  - name: "Ciclismo: intervalos de sweet spot"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [duration_minutes, power_watts, rpe]
+    instructions: |-
+      Calienta 15 minutos de forma progresiva.
+      Mantén cada bloque justo por debajo del umbral.
+      Recupera pedaleando suave entre bloques.
+  - name: "Ciclismo: intervalos de VO2máx"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: advanced
+    metrics: [duration_minutes, power_watts, rpe]
+    instructions: |-
+      Calienta bien e incluye varias aceleraciones.
+      Haz esfuerzos de 2-4 minutos muy exigentes y regulares.
+      Recupera suave y termina si ya no puedes sostener la intensidad.
+  - name: "Ciclismo: sprints cortos"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [duration_minutes, power_watts, rpe]
+    instructions: |-
+      Rueda suave y elige un tramo seguro y despejado.
+      Acelera al máximo durante 8-12 segundos.
+      Recupera varios minutos pedaleando suave.
+  - name: "Ciclismo: fuerza-resistencia en subida"
+    type: strength
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [duration_minutes, power_watts, rpe]
+    instructions: |-
+      Busca una subida constante y usa un desarrollo algo duro.
+      Pedalea sentado a 55-65 rpm, con el tronco quieto.
+      Empuja de forma redonda y cambia a un desarrollo ligero si molestan las rodillas.
+  - name: "Ciclismo: pedaleo de pie en subida"
+    type: technique
+    muscle_group: legs
+    equipment: null
+    level: null
+    metrics: [duration_minutes, rpe]
+    instructions: |-
+      Pon un piñón más pequeño (más duro) antes de levantarte.
+      Deja que la bicicleta se mueva bajo el cuerpo, sin cargar peso en los brazos.
+      Vuelve a sentarte sin perder velocidad.
+  - name: "Ciclismo: pirámide de cadencia"
+    type: technique
+    muscle_group: legs
+    equipment: null
+    level: null
+    metrics: [duration_minutes, rpe]
+    instructions: |-
+      Empieza a 80 rpm con un desarrollo ligero.
+      Sube 10 rpm en cada tramo hasta la cadencia más alta que controles.
+      Baja del mismo modo sin rebotar en el sillín.
+  - name: "Ciclismo: simulación de puerto"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [duration_minutes, distance_m, power_watts, heart_rate_zone, rpe]
+    instructions: |-
+      Empieza la subida algo por debajo del esfuerzo previsto.
+      Mantén un ritmo constante y alterna sentado y de pie.
+      Reserva algo de energía para el último tramo.

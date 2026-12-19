@@ -1,8 +1,10 @@
-<%# Tabs of the library (NUTRI-052): Ejercicios | Recetas.
-    Locals: current (:exercises or :recipes). %>
+<%# Tabs of the library (NUTRI-052, NUTRI-114): Ejercicios | Recetas |
+    Plantillas de Nutriforma. Locals: current (:exercises, :recipes or
+    :templates). %>
 <% scope = "backoffice.panel.library.tabs" %>
 <nav aria-label="<%= t("#{scope}.label") %>" class="flex flex-wrap gap-2 mb-5">
-  <% { exercises: backoffice_panel_library_exercises_path, recipes: backoffice_panel_library_recipes_path }.each do |tab, path| %>
+  <% { exercises: backoffice_panel_library_exercises_path, recipes: backoffice_panel_library_recipes_path,
+       templates: backoffice_panel_library_templates_path }.each do |tab, path| %>
     <%= link_to t("#{scope}.#{tab}"), path, class: "chip #{'chip-on' if tab == current}",
           aria: { current: (tab == current ? "page" : nil) } %>
   <% end %>

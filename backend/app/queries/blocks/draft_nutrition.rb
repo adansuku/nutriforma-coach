@@ -16,6 +16,8 @@ module Blocks
   #               the last slot of a day wins (one day per weekday).
   #     target  - a block target (Nutrition::BlockTarget); an invalid one
   #               counts as none.
+  #     A nil organization is the global catalog: a global template's rows
+  #     and children (NUTRI-114).
   #   for_block(block) → the draft of a saved block (its rows, slots, target)
   #
   #   summary       → what NutritionQuery#summaries holds for the saved block
@@ -115,14 +117,15 @@ module Blocks
     def library_recipes(ids)
       return {} if ids.empty?
 
-      Recipe.library_for(@organization).with_allergens.where(id: ids).index_by(&:id)
+      library = @organization ? Recipe.library_for(@organization) : Recipe.global
+      library.with_allergens.where(id: ids).index_by(&:id)
     end
 
     # [[day_offset, day block]] by day, the last slot of a day winning.
     def day_slots
       @day_slots ||= begin
         by_day = @slot_input.filter_map { |slot| DraftInput.slot(slot) }.to_h
-        days = by_day.empty? ? {} : Block.where(organization_id: @organization.id, kind: "nutrition_day", id: by_day.values.uniq)
+        days = by_day.empty? ? {} : Block.where(organization_id: @organization&.id, kind: "nutrition_day", id: by_day.values.uniq)
                                          .index_by(&:id)
         by_day.filter_map { |offset, id| [ offset, days[id] ] if days[id] }.sort_by(&:first)
       end

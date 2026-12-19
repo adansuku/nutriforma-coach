@@ -35,9 +35,9 @@
 </nav>
 
 <% if @has_blocks %>
-  <%# GET search: the form targets the list's Turbo Frame (and pushes the URL);
+  <%# GET search (and sport, in the training tabs): the form targets the list's Turbo Frame (and pushes the URL);
       without JavaScript it is a plain GET form with a submit button. %>
-  <%= form_with url: backoffice_panel_blocks_path, method: :get, role: "search",
+  <%= form_with url: backoffice_panel_blocks_path, method: :get, html: { role: "search" },
         class: "flex flex-wrap items-center gap-3 mb-5",
         data: { controller: "filter-form", turbo_frame: "blocks_list", turbo_action: "advance" } do %>
     <input type="hidden" name="kind" value="<%= @kind %>">
@@ -52,6 +52,11 @@
              class="flex-1 min-w-0 bg-transparent outline-none text-[15px]">
       <kbd class="block-kbd hidden md:inline-grid" title="<%= t("#{scope}.search.hint") %>">/</kbd>
     </div>
+    <% if Block::TRAINING_KINDS.include?(@kind) %>
+      <label for="blocks-sport" class="sr-only"><%= t("#{scope}.search.sport") %></label>
+      <%= select_tag :sport, options_for_select(library_sport_options, @sport), include_blank: t("#{scope}.search.any_sport"),
+            id: "blocks-sport", class: "library-select max-w-full", data: { action: "change->filter-form#submit" } %>
+    <% end %>
     <button type="submit" data-filter-form-target="button" class="chip border-0"><%= t("#{scope}.search.submit") %></button>
   <% end %>
 <% end %>

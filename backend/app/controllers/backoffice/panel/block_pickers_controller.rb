@@ -58,6 +58,7 @@ module Backoffice
         scope = scope.where.not(id: excluded) if excluded.any?
         @blocks = scope.limit(LIMIT).to_a
         @counts = BlocksQuery.items_counts(@blocks)
+        load_block_lengths(@blocks) if @parent_kind == "training_program"
         @nutrition = Blocks::NutritionQuery.new(@blocks)
         @meal_type = Meal::TYPES.include?(params[:meal_type].to_s) ? params[:meal_type].to_s : nil
       end

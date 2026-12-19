@@ -41,6 +41,35 @@ RSpec.describe "Blocks queries" do
       tree = described_class.call(first)
       expect { Blocks::Schedule.new(tree).depth }.to raise_error(Blocks::Schedule::TooDeep)
     end
+
+    # NUTRI-114: roots that are also inside other roots are loaded once.
+    it "loads several blocks at once, each with the tree it has alone" do
+      week = create(:block, :week, organization: organization)
+      slot(week, create(:block, organization: organization), 2)
+      inner = create(:block, :program, organization: organization)
+      slot(inner, week, 0)
+      outer = create(:block, :program, organization: organization)
+      slot(outer, inner, 0)
+      slot(outer, week, 7)
+      empty = create(:block, :program, organization: organization)
+      blocks = [ week, outer, empty, inner ]
+
+      expect(described_class.all(blocks)).to eq(blocks.to_h { |block| [ block.id, described_class.call(block) ] })
+      expect(described_class.all([])).to eq({})
+    end
+
+    it "keeps a broken tree from breaking the others of the batch" do
+      looped = create(:block, :program, organization: organization)
+      BlockSlot.insert_all!([ { parent_block_id: looped.id, child_block_id: looped.id, day_offset: 0, position: 0 } ])
+      week = create(:block, :week, organization: organization)
+      program = create(:block, :program, organization: organization)
+      slot(program, week, 7)
+
+      trees = described_class.all([ looped, program ])
+
+      expect { Blocks::Schedule.new(trees[looped.id]).length_days }.to raise_error(Blocks::Schedule::TooDeep)
+      expect(Blocks::Schedule.new(trees[program.id]).length_days).to eq(14)
+    end
   end
 
   describe Blocks::AncestryQuery do

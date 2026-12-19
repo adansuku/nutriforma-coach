@@ -152,6 +152,7 @@ es:
           title: "Aplicar un bloque"
           block_label: "Bloque"
           block_prompt: "Elige un bloque"
+          templates_group: "Plantillas de Nutriforma · %{kind}"
           starts_on: "Empieza el"
           range_label: "Cuánto"
           ranges:

@@ -57,7 +57,7 @@ RSpec.describe "allow_substitutions propagation" do
   end
 
   it "is kept by duplicate and save-as-block" do
-    expect(Blocks::DuplicateBlock.call(session_source, user: coach).allow_substitutions).to be(false)
+    expect(Blocks::DuplicateBlock.call(session_source, organization: organization, user: coach).allow_substitutions).to be(false)
 
     apply(session_source)
     apply(day_source)
@@ -90,7 +90,7 @@ RSpec.describe "allow_substitutions propagation" do
   end
 
   it "is kept by a scaled copy of a diet block" do
-    copy = Blocks::ScaleBlock.call(day_source, user: coach, target_kcal: 2000)
+    copy = Blocks::ScaleBlock.call(day_source, organization: organization, user: coach, target_kcal: 2000)
 
     expect(copy.id).not_to eq(day_source.id)
     expect(copy.allow_substitutions).to be(false)

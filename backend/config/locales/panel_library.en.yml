@@ -106,11 +106,51 @@ en:
           destroyed: "“%{name}” has been deleted."
           duplicated: "Draft copy created: you can edit it now."
           in_use: "It cannot be deleted: the exercise is used in a plan or a block."
-        # Library tabs (NUTRI-052)
+        # Library tabs (NUTRI-052, NUTRI-114)
         tabs:
           label: "Library sections"
           exercises: "Exercises"
           recipes: "Recipes"
+          templates: "Nutriforma templates"
+        # Block templates of Nutriforma (NUTRI-114): /admin/panel/library/templates.
+        # Kinds, counts and nutrition reuse backoffice.panel.blocks.*.
+        templates:
+          page_title: "Templates · Library · Nutriforma"
+          subtitle: "Nutriforma's ready-made training and diets. Preview them, duplicate them and adapt them to your clients."
+          back: "Nutriforma templates"
+          nutrition_group: "Diet"
+          filters:
+            search_label: "Search templates"
+            kind: "Block type"
+            any_kind: "Every type"
+          list:
+            count:
+              one: "1 template"
+              other: "%{count} templates"
+            no_results: "No template matches these filters."
+            no_results_query: "No template matches “%{query}” and these filters."
+          empty:
+            title: "No templates yet"
+            body: "When Nutriforma publishes training or diet templates, they will appear here."
+          show:
+            page_title: "%{name} · Templates · Nutriforma"
+            read_only: "Read-only template"
+            duplicate: "Duplicate to my blocks"
+            duplicate_hint: "You get a draft copy to change as you like. The template stays the same."
+            exercises_title: "Exercises"
+            week_title: "The week, day by day"
+            weeks_title: "Weeks of the program"
+            meals_title: "Meals of the day"
+            meal_title: "Recipes"
+            no_franja: "Any meal"
+            sets_reps: "%{sets} × %{reps}"
+            labelled: "%{label}: %{value}"
+            rest: "Rest: %{value}"
+            seconds: "%{count} s"
+            minutes: "%{count} min"
+          flash:
+            duplicated: "“%{name}” was copied as a draft to the blocks of %{organization}. You can edit it now."
+            duplicated_composite: "“%{name}” and the blocks inside it were copied as drafts to the blocks of %{organization}. You can edit them now."
         # Recipe library (NUTRI-052): /admin/panel/library/recipes. Tags use
         # backoffice.values.recipe_tag; allergens backoffice.panel.common.values.allergy.
         recipes:

@@ -1,0 +1,174 @@
+# Global trail exercises (NUTRI-114), loaded by catalog:exercises.
+# Provisional content: pending validation by the expert partner.
+sport: trail
+exercises:
+  - name: "Subida andando con fuerza"
+    type: technique
+    muscle_group: legs
+    equipment: null
+    level: null
+    metrics: [duration_minutes, elevation_gain_m, heart_rate_zone, rpe]
+    instructions: |-
+      Da pasos cortos y mantén un ritmo constante.
+      Inclina el tronco desde el tobillo, sin doblarte por la cintura.
+      Apoya las manos en los muslos si la pendiente es fuerte.
+  - name: "Subida con bastones"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: null
+    metrics: [duration_minutes, elevation_gain_m, heart_rate_zone, rpe]
+    instructions: |-
+      Ajusta los bastones para que el codo quede a unos 90° en llano.
+      Clávalos a la altura del pie y empuja hacia atrás.
+      Coordina brazos y piernas sin perder el ritmo de paso.
+  - name: "Alternar correr y andar en subida"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: beginner
+    metrics: [duration_minutes, elevation_gain_m, heart_rate_zone, rpe]
+    instructions: |-
+      Corre los tramos suaves de la subida.
+      Pasa a andar con decisión antes de que se dispare la respiración.
+      Vuelve a correr en cuanto la pendiente lo permita.
+  - name: "Cuestas medias de 2-3 minutos"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [sets, duration_minutes, elevation_gain_m, rpe]
+    instructions: |-
+      Elige una subida corrible de pendiente constante.
+      Sube a un esfuerzo fuerte que puedas repetir en todas las series.
+      Baja trotando muy suave para recuperar.
+  - name: "Subidas largas a umbral"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [sets, duration_minutes, elevation_gain_m, rpe]
+    instructions: |-
+      Busca una subida continua de 8-15 minutos.
+      Mantén un esfuerzo exigente y estable, corriendo o andando.
+      Recupera bajando con calma.
+  - name: "Técnica de bajada"
+    type: technique
+    muscle_group: legs
+    equipment: null
+    level: null
+    metrics: [sets, duration_minutes, elevation_gain_m, rpe]
+    instructions: |-
+      Mira unos metros por delante, no a los pies.
+      Da pasos cortos y rápidos con las rodillas flexionadas.
+      Abre los brazos para equilibrarte y empieza por pendientes fáciles.
+  - name: "Series de bajada"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: advanced
+    metrics: [sets, duration_minutes, elevation_gain_m, rpe]
+    instructions: |-
+      Elige una bajada que domines y con buen agarre.
+      Baja rápido pero con control, con cadencia alta.
+      Sube andando para recuperar. Deja varios días entre sesiones como esta.
+  - name: "Apoyos en terreno irregular"
+    type: technique
+    muscle_group: legs
+    equipment: null
+    level: null
+    metrics: [sets, duration_minutes, rpe]
+    instructions: |-
+      Escoge un tramo corto con piedras o raíces.
+      Recórrelo con pasos cortos, eligiendo cada apoyo.
+      Aumenta la velocidad solo cuando pises con seguridad.
+  - name: "Rodaje por sendero ondulado"
+    type: cardio
+    muscle_group: full_body
+    equipment: null
+    level: null
+    metrics: [duration_minutes, elevation_gain_m, heart_rate_zone, rpe]
+    instructions: |-
+      Corre a esfuerzo cómodo y constante, no a ritmo constante.
+      Acorta la zancada al subir y relájate al bajar.
+      Anda las rampas en las que no puedas hablar.
+  - name: "Tirada larga de montaña"
+    type: cardio
+    muscle_group: full_body
+    equipment: null
+    level: intermediate
+    metrics: [duration_minutes, elevation_gain_m, heart_rate_zone, rpe]
+    instructions: |-
+      Sal suave y mantén un esfuerzo cómodo durante toda la tirada.
+      Anda las subidas fuertes y cuida los apoyos en las bajadas.
+      Lleva agua, comida, abrigo y teléfono, y practica la estrategia de carrera.
+  - name: "Fartlek por sendero"
+    type: cardio
+    muscle_group: full_body
+    equipment: null
+    level: intermediate
+    metrics: [duration_minutes, elevation_gain_m, heart_rate_zone, rpe]
+    instructions: |-
+      Calienta 15 minutos con trote suave.
+      Aprovecha el terreno para cambiar de ritmo, sobre todo en las subidas.
+      Recupera al trote hasta respirar con comodidad.
+  - name: "Bajada de escalón excéntrica"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: null
+    metrics: [sets, reps, rpe]
+    instructions: |-
+      Colócate de pie en un escalón sobre una pierna.
+      Baja en tres o cuatro segundos hasta rozar el suelo con el otro talón.
+      Mantén la rodilla alineada con el pie y vuelve arriba.
+  - name: "Zancadas caminando en cuesta"
+    type: strength
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [sets, reps, rpe]
+    instructions: |-
+      Busca una cuesta suave y de buen firme.
+      Sube con zancadas largas y el tronco erguido.
+      Empuja con la pierna de delante, sin prisa.
+  - name: "Subidas al cajón con mochila"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: intermediate
+    metrics: [sets, reps, rpe]
+    instructions: |-
+      Ponte una mochila con una carga ligera y bien ajustada.
+      Sube al cajón empujando con todo el pie.
+      Baja despacio y alterna de pierna.
+  - name: "Equilibrio a una pierna con alcances"
+    type: technique
+    muscle_group: legs
+    equipment: home
+    level: null
+    metrics: [sets, reps, rpe]
+    instructions: |-
+      Apóyate en una pierna con la rodilla algo flexionada.
+      Toca con el otro pie delante, al lado y detrás sin apoyar el peso.
+      Mantén el arco del pie activo y cambia de lado.
+  - name: "Saltos laterales a una pierna"
+    type: strength
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [sets, reps, rpe]
+    instructions: |-
+      Salta de lado de una pierna a la otra.
+      Aterriza suave y aguanta un segundo en equilibrio.
+      Amplía la distancia solo si controlas la caída.
+  - name: "Movilidad de tobillo y cadera para trail"
+    type: mobility
+    muscle_group: legs
+    equipment: home
+    level: null
+    metrics: [sets, reps]
+    instructions: |-
+      Adelanta la rodilla sobre el pie sin levantar el talón.
+      Haz zancadas profundas llevando el codo hacia el tobillo.
+      Termina con balanceos de pierna en ambas direcciones.

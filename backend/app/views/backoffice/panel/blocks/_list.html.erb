@@ -7,20 +7,29 @@
     </span>
     <h2 class="text-[18px] font-bold"><%= t("#{scope}.empty.#{@kind}.title") %></h2>
     <p class="text-[14.5px] mt-1.5 leading-relaxed" style="color: var(--color-ink-muted)"><%= t("#{scope}.empty.#{@kind}.body") %></p>
-    <% if @can_create %>
-      <%= link_to new_backoffice_panel_block_path(kind: @kind), class: "btn-primary mt-4" do %>
-        <%= block_icon(:plus) %>
-        <%= t("#{scope}.new.#{@kind}") %>
+    <div class="flex flex-wrap items-center gap-2 mt-4">
+      <% if @can_create %>
+        <%= link_to new_backoffice_panel_block_path(kind: @kind), class: "btn-primary" do %>
+          <%= block_icon(:plus) %>
+          <%= t("#{scope}.new.#{@kind}") %>
+        <% end %>
       <% end %>
-    <% end %>
+      <%= render "backoffice/panel/blocks/templates_link" %>
+    </div>
   </section>
 <% else %>
-  <p role="status" class="text-[13px] font-semibold mb-2.5" style="color: var(--color-ink-muted)">
-    <%= t("#{scope}.list.count", count: @blocks.size) %>
-  </p>
+  <%# In the frame, so the link follows the sport chosen in the filter. %>
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-2.5">
+    <p role="status" class="text-[13px] font-semibold" style="color: var(--color-ink-muted)">
+      <%= t("#{scope}.list.count", count: @blocks.size) %>
+    </p>
+    <%= render "backoffice/panel/blocks/templates_link" %>
+  </div>
   <% if @blocks.empty? %>
     <div class="panel-card text-[14.5px]" style="color: var(--color-ink-muted)">
-      <%= t("#{scope}.list.no_results", query: @search) %>
+      <p><%= @search.present? ? t("#{scope}.list.no_results", query: @search) : t("#{scope}.list.no_results_filters") %></p>
+      <%= link_to t("#{scope}.search.clear"), backoffice_panel_blocks_path(kind: @kind),
+            class: "inline-block mt-2 font-semibold underline underline-offset-2", style: "color: var(--color-green-text)" %>
     </div>
   <% else %>
     <ul class="panel-card !p-2 flex flex-col" id="blocks-list">
@@ -50,28 +59,11 @@
                 <span class="block-chip-draft"><%= t("#{scope}.list.draft") %></span>
               <% end %>
             </span>
-            <% if summary %>
-              <span class="block text-[13px] mt-0.5 font-semibold tabular-nums break-words" data-nutrition-summary>
-                <%= nutrition_summary_line(summary) %>
-                <% unless summary[:complete] %><span class="block-chip-draft ml-1"><%= t("#{scope}.nutrition.incomplete") %></span><% end %>
-              </span>
-            <% end %>
+            <%= render "backoffice/panel/blocks/nutrition_summary", summary: summary if summary %>
             <span class="block text-[13px] mt-0.5 break-words" style="color: var(--color-ink-muted)">
               <%= meta.join(t("backoffice.panel.common.separator")) %>
             </span>
-            <% if summary && (summary[:diet_tags].any? || summary[:allergens].any?) %>
-              <span class="flex flex-wrap gap-1.5 mt-1">
-                <% summary[:diet_tags].each do |tag| %>
-                  <span class="library-tag library-tag-diet"><%= recipe_tag_label(tag) %></span>
-                <% end %>
-                <% if summary[:allergens].any? %>
-                  <span class="sr-only"><%= t("backoffice.panel.library.recipes.list.allergens") %>:</span>
-                  <% summary[:allergens].each do |allergen| %>
-                    <span class="library-tag library-tag-allergen"><%= recipe_allergen_label(allergen) %></span>
-                  <% end %>
-                <% end %>
-              </span>
-            <% end %>
+            <%= render "backoffice/panel/blocks/diet_tags", summary: summary if summary %>
           </span>
           <span class="flex items-center gap-1 shrink-0">
             <% if can_update %>

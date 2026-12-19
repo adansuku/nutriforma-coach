@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_110100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -92,8 +92,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.index ["organization_id", "created_at"], name: "index_ai_generations_on_organization_id_and_created_at"
     t.index ["user_id"], name: "index_ai_generations_on_user_id"
     t.check_constraint "count >= 1 AND count <= 10", name: "ai_generations_count_check"
-    t.check_constraint "kind::text = ANY (ARRAY['exercise'::character varying, 'recipe'::character varying, 'training_session'::character varying, 'training_week'::character varying, 'training_program'::character varying, 'nutrition_day'::character varying, 'nutrition_week'::character varying]::text[])", name: "ai_generations_kind_check"
-    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'succeeded'::character varying, 'partial'::character varying, 'failed'::character varying]::text[])", name: "ai_generations_status_check"
+    t.check_constraint "kind::text = ANY (ARRAY['exercise'::character varying::text, 'recipe'::character varying::text, 'training_session'::character varying::text, 'training_week'::character varying::text, 'training_program'::character varying::text, 'nutrition_day'::character varying::text, 'nutrition_week'::character varying::text])", name: "ai_generations_kind_check"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying::text, 'running'::character varying::text, 'succeeded'::character varying::text, 'partial'::character varying::text, 'failed'::character varying::text])", name: "ai_generations_status_check"
   end
 
   create_table "ai_usages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -155,7 +155,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
   end
 
   create_table "blocks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "organization_id", null: false
+    t.uuid "organization_id"
     t.string "kind", null: false
     t.string "sport"
     t.string "session_type"
@@ -172,6 +172,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.datetime "updated_at", null: false
     t.jsonb "target"
     t.boolean "allow_substitutions", default: true, null: false
+    t.string "catalog_key"
+    t.index ["catalog_key"], name: "index_blocks_on_catalog_key", unique: true
     t.index ["created_by_id"], name: "index_blocks_on_created_by_id"
     t.index ["organization_id", "kind"], name: "index_blocks_on_organization_id_and_kind"
     t.index ["tags"], name: "index_blocks_on_tags", using: :gin
@@ -216,7 +218,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.index ["checkin_id"], name: "index_checkin_reviews_on_checkin_id", unique: true
     t.index ["coach_client_id", "status"], name: "index_checkin_reviews_on_coach_client_id_and_status"
     t.index ["decided_by_id"], name: "index_checkin_reviews_on_decided_by_id"
-    t.check_constraint "status::text = ANY (ARRAY['proposed'::character varying, 'applied'::character varying, 'modified'::character varying, 'discarded'::character varying, 'superseded'::character varying]::text[])", name: "checkin_reviews_status_values"
+    t.check_constraint "status::text = ANY (ARRAY['proposed'::character varying::text, 'applied'::character varying::text, 'modified'::character varying::text, 'discarded'::character varying::text, 'superseded'::character varying::text])", name: "checkin_reviews_status_values"
   end
 
   create_table "checkins", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -323,6 +325,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.uuid "organization_id"
     t.uuid "created_by_id"
     t.uuid "copied_from_id"
+    t.boolean "engine_candidate", default: true, null: false
     t.index ["created_by_id"], name: "index_exercises_on_created_by_id"
     t.index ["organization_id"], name: "index_exercises_on_organization_id"
     t.index ["sport", "equipment", "level"], name: "index_exercises_on_sport_and_equipment_and_level"
@@ -399,10 +402,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.index ["sample_type", "sample_id", "review_status"], name: "index_image_generations_on_sample_and_review"
     t.index ["sample_type", "sample_id"], name: "index_image_generations_on_sample_type_and_sample_id"
     t.index ["user_id"], name: "index_image_generations_on_user_id"
-    t.check_constraint "purpose::text = ANY (ARRAY['preview'::character varying, 'item'::character varying]::text[])", name: "image_generations_purpose_check"
-    t.check_constraint "review_status IS NULL OR (review_status::text = ANY (ARRAY['pending'::character varying, 'approved'::character varying, 'discarded'::character varying]::text[]))", name: "image_generations_review_status_check"
-    t.check_constraint "sample_type::text = ANY (ARRAY['Recipe'::character varying, 'Exercise'::character varying]::text[])", name: "image_generations_sample_type_check"
-    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'succeeded'::character varying, 'failed'::character varying]::text[])", name: "image_generations_status_check"
+    t.check_constraint "purpose::text = ANY (ARRAY['preview'::character varying::text, 'item'::character varying::text])", name: "image_generations_purpose_check"
+    t.check_constraint "review_status IS NULL OR (review_status::text = ANY (ARRAY['pending'::character varying::text, 'approved'::character varying::text, 'discarded'::character varying::text]))", name: "image_generations_review_status_check"
+    t.check_constraint "sample_type::text = ANY (ARRAY['Recipe'::character varying::text, 'Exercise'::character varying::text])", name: "image_generations_sample_type_check"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying::text, 'running'::character varying::text, 'succeeded'::character varying::text, 'failed'::character varying::text])", name: "image_generations_status_check"
   end
 
   create_table "image_styles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -424,8 +427,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.index ["item_kind"], name: "index_image_styles_one_active_global", unique: true, where: "(active AND (organization_id IS NULL))"
     t.index ["organization_id", "item_kind"], name: "index_image_styles_one_active_per_organization", unique: true, where: "(active AND (organization_id IS NOT NULL))"
     t.index ["organization_id"], name: "index_image_styles_on_organization_id"
-    t.check_constraint "aspect_ratio::text = ANY (ARRAY['16:9'::character varying, '4:3'::character varying, '1:1'::character varying, '3:4'::character varying, '9:16'::character varying]::text[])", name: "image_styles_aspect_ratio_check"
-    t.check_constraint "item_kind::text = ANY (ARRAY['recipe'::character varying, 'exercise'::character varying]::text[])", name: "image_styles_item_kind_check"
+    t.check_constraint "aspect_ratio::text = ANY (ARRAY['16:9'::character varying::text, '4:3'::character varying::text, '1:1'::character varying::text, '3:4'::character varying::text, '9:16'::character varying::text])", name: "image_styles_aspect_ratio_check"
+    t.check_constraint "item_kind::text = ANY (ARRAY['recipe'::character varying::text, 'exercise'::character varying::text])", name: "image_styles_item_kind_check"
     t.check_constraint "seed IS NULL OR seed >= 0", name: "image_styles_seed_check"
   end
 
@@ -617,9 +620,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.index ["coach_client_id", "created_at"], name: "index_plan_exports_on_coach_client_id_and_created_at"
     t.index ["expires_at"], name: "index_plan_exports_on_expires_at"
     t.index ["requested_by_id"], name: "index_plan_exports_on_requested_by_id"
-    t.check_constraint "content::text = ANY (ARRAY['all'::character varying, 'training'::character varying, 'nutrition'::character varying]::text[])", name: "plan_exports_content_check"
+    t.check_constraint "content::text = ANY (ARRAY['all'::character varying::text, 'training'::character varying::text, 'nutrition'::character varying::text])", name: "plan_exports_content_check"
     t.check_constraint "ends_on >= starts_on", name: "plan_exports_range_check"
-    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'succeeded'::character varying, 'failed'::character varying]::text[])", name: "plan_exports_status_check"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying::text, 'running'::character varying::text, 'succeeded'::character varying::text, 'failed'::character varying::text])", name: "plan_exports_status_check"
   end
 
   create_table "profiles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

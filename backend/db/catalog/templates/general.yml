@@ -1,0 +1,68 @@
+# Global general block templates (NUTRI-114), loaded by catalog:templates.
+# Provisional content: pending validation by the expert partner.
+sport: general
+templates:
+  - key: general-mobility-session
+    kind: training_session
+    name: "Movilidad general"
+    description: "Rutina de unos 15 minutos para cualquier cliente, válida como sesión suelta o después de entrenar. Progresa ampliando el recorrido y el control, no la fuerza del estiramiento. Dedica más tiempo a las zonas que cada persona note más rígidas."
+    session_type: mobility
+    tags: [movilidad, casa, todos los niveles]
+    exercises:
+      - { exercise: "Gato-vaca", sets: 2, reps: "8-10", notes: "Acompaña el movimiento con la respiración." }
+      - { exercise: "Movilidad de columna dorsal", sets: 2, reps: "8 por lado" }
+      - { exercise: "Deslizamientos de brazos en pared", sets: 2, reps: "10" }
+      - { exercise: "Postura del 90/90", sets: 2, reps: "6 por lado", notes: "Aguanta dos respiraciones en cada lado." }
+      - { exercise: "Estiramiento de flexor de cadera", sets: 2, duration_seconds: 40, notes: "Tiempo por lado." }
+      - { exercise: "Movilidad de tobillo", sets: 2, reps: "10 por lado" }
+      - { exercise: "Sentadilla profunda mantenida", sets: 2, duration_seconds: 40, notes: "Con apoyo si se levantan los talones." }
+  - key: general-strength-basics
+    kind: training_session
+    name: "Fuerza básica en casa"
+    description: "Sesión de fuerza sencilla para personas que empiezan o retoman la actividad. Suma una o dos repeticiones por semana hasta el tope del rango y después añade una serie. Adapta la altura de la silla y del apoyo de manos a cada cliente."
+    session_type: strength
+    tags: [principiante, casa, fuerza]
+    exercises:
+      - { exercise: "Caminata a paso ligero", duration_seconds: 300, intensity: "Suave", notes: "Calentamiento." }
+      - { exercise: "Sentadilla a un cajón o silla", sets: 3, reps: "10-12", rest_seconds: 60, metrics: { rpe: 6 } }
+      - { exercise: "Flexiones con manos elevadas", sets: 3, reps: "8-10", rest_seconds: 75, metrics: { rpe: 7 } }
+      - { exercise: "Puente de glúteo", sets: 3, reps: "12", rest_seconds: 60, metrics: { rpe: 6 } }
+      - { exercise: "Remo sentado con banda", sets: 3, reps: "12", rest_seconds: 60, notes: "Sin banda, sustitúyelo por Superman.", metrics: { rpe: 7 } }
+      - { exercise: "Bird dog", sets: 2, reps: "8 por lado", rest_seconds: 45, metrics: { rpe: 5 } }
+  - key: general-conditioning-circuit
+    kind: training_session
+    name: "Circuito de acondicionamiento"
+    description: "Circuito de cuerpo completo sin material de unos 30 minutos para mejorar la condición física general. Empieza con 2 vueltas y sube a 4 antes de recortar descansos. Para reducir el impacto, cambia los saltos por pasos laterales."
+    session_type: conditioning
+    tags: [circuito, casa, sin material]
+    exercises:
+      - { exercise: "Movilidad de cadera", duration_seconds: 240, intensity: "Suave", notes: "Calentamiento, fuera del circuito." }
+      - { exercise: "Jumping jacks", rounds: 3, duration_seconds: 40, rest_seconds: 20, metrics: { rpe: 7 } }
+      - { exercise: "Sentadilla con peso corporal", rounds: 3, duration_seconds: 40, rest_seconds: 20, metrics: { rpe: 7 } }
+      - { exercise: "Escaladores", rounds: 3, duration_seconds: 30, rest_seconds: 30, metrics: { rpe: 8 } }
+      - { exercise: "Zancada inversa", rounds: 3, duration_seconds: 40, rest_seconds: 20, metrics: { rpe: 7 } }
+      - { exercise: "Rodillas altas en el sitio", rounds: 3, duration_seconds: 30, rest_seconds: 90, notes: "Los 90 segundos finales son el descanso entre vueltas.", metrics: { rpe: 8 } }
+      - { exercise: "Estiramientos post-entreno", duration_seconds: 300, intensity: "Suave", notes: "Vuelta a la calma, fuera del circuito." }
+  - key: general-active-recovery
+    kind: training_session
+    name: "Recuperación activa"
+    description: "Sesión suave de unos 40 minutos para el día posterior a un esfuerzo fuerte o para semanas de mucha carga. No necesita progresión: debe terminar con mejores sensaciones que al empezar. Acorta la caminata si hay poco tiempo."
+    session_type: recovery
+    tags: [recuperación, suave, todos los niveles]
+    exercises:
+      - { exercise: "Caminata a paso ligero", duration_seconds: 1500, intensity: "Ritmo de conversación", metrics: { rpe: 3 } }
+      - { exercise: "Rodillo de espuma para piernas", duration_seconds: 360, notes: "Presión suave, alrededor de un minuto por zona.", metrics: { rpe: 2 } }
+      - { exercise: "Estiramiento de isquios tumbado", sets: 2, duration_seconds: 40, notes: "Tiempo por lado." }
+      - { exercise: "Zancada con rotación torácica", sets: 2, reps: "5 por lado" }
+      - { exercise: "Respiración lenta tumbado", duration_seconds: 300 }
+  - key: general-starter-week
+    kind: training_week
+    name: "Semana de puesta en marcha"
+    description: "Semana equilibrada para quien parte de poca actividad: dos días de fuerza, un circuito, movilidad y una salida suave. Mantén la misma estructura 3-4 semanas y añade series o vueltas antes que días. Si solo hay tres días, conserva las dos sesiones de fuerza y el circuito."
+    tags: [principiante, casa, hábitos]
+    slots:
+      - { day: 0, block: general-strength-basics }
+      - { day: 1, block: general-mobility-session }
+      - { day: 2, block: general-conditioning-circuit }
+      - { day: 4, block: general-strength-basics }
+      - { day: 5, block: general-active-recovery }

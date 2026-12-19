@@ -6,7 +6,7 @@
 <% content_for :title, t("#{scope}.title") %>
 <%= turbo_frame_tag Backoffice::Panel::CalendarOperationFlow::DIALOG_FRAME do %>
   <%= render "backoffice/panel/client_calendars/dialog_header", title: t("#{scope}.title"), subtitle: panel_client_name(coach_client) %>
-  <% if @blocks.empty? %>
+  <% if @blocks.empty? && @templates.empty? %>
     <div class="calendar-dialog-body" id="calendar-apply-no-blocks">
       <p class="font-bold"><%= t("#{scope}.no_blocks.title") %></p>
       <p class="text-[14px] mt-1" style="color: var(--color-ink-muted)"><%= t("#{scope}.no_blocks.body") %></p>
@@ -24,6 +24,15 @@
             <optgroup label="<%= block_kind_label(kind) %>">
               <% @blocks[kind].each do |block| %>
                 <option value="<%= block.id %>" data-kind="<%= block.kind %>" <%= "selected" if block.id == @form.block_id %>><%= block.name %></option>
+              <% end %>
+            </optgroup>
+          <% end %>
+          <%# The templates of Nutriforma, after the own blocks (NUTRI-114). %>
+          <% Block::KINDS.each do |kind| %>
+            <% next unless @templates[kind] %>
+            <optgroup label="<%= t("#{scope}.templates_group", kind: block_kind_label(kind)) %>">
+              <% @templates[kind].each do |block| %>
+                <option value="<%= block.id %>" data-kind="<%= block.kind %>" <%= "selected" if block.id == @form.block_id %>><%= template_option_label(block) %></option>
               <% end %>
             </optgroup>
           <% end %>

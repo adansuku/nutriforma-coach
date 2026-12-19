@@ -76,7 +76,7 @@ function ExerciseContent({ id, sessionExerciseId, sets, reps, allowChange }: Par
     setAlternatives(null);
     setError(null);
     const list = await exercisesApi
-      .listExercises({ muscle_group: exercise?.muscle_group ?? undefined })
+      .listExercises({ alternative_to: String(id) })
       .catch(() => []);
     setAlternatives(
       list
@@ -88,7 +88,7 @@ function ExerciseContent({ id, sessionExerciseId, sets, reps, allowChange }: Par
           imageUrl: item.image_url,
         })),
     );
-  }, [id, exercise?.muscle_group]);
+  }, [id]);
 
   const confirm = async (exerciseId: string, reason: string | null) => {
     if (!sessionExerciseId) return;
