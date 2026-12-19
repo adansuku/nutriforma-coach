@@ -158,9 +158,10 @@ página de acceso con el aviso «Ya no formas parte de ningún equipo.».
 ## Probar el panel con datos de demo
 
 Si quieres explorar el panel sin clientes reales, Nutriforma tiene una
-organización de demostración, **Nutriforma Demo Coaching**, con equipo, seis
-clientes de distintos deportes (trail, running, fuerza, boxeo, pádel y Hyrox),
-planes y actividad reciente.
+organización de demostración, **Nutriforma Demo Coaching**, con equipo, siete
+clientes de distintos deportes (dos de gimnasio, dos de pádel, boxeo, Hyrox y
+trail), planes y actividad reciente. Cada cliente tiene aplicada una plantilla de
+Nutriforma de su deporte, repetida durante ocho semanas, más la dieta.
 
 1. Pide al equipo técnico que cargue los datos de demo.
 2. Entra en el panel con una de estas cuentas (la contraseña de todas es
@@ -171,10 +172,21 @@ planes y actividad reciente.
 3. Prueba lo que quieras: es un entorno de demostración y el equipo técnico
    puede restaurarlo cuando haga falta.
 
-Los clientes de demo entran en la app con `client.trail@`, `client.running@`,
-`client.strength@`, `client.boxing@`, `client.padel@` o `client.hyrox@`
-(más `@demo.nutriforma.dev`) y la misma contraseña. Estos datos no existen en
-producción.
+Los clientes de demo son:
+
+- **Lucía Herrero** (gimnasio, de Pablo Ibáñez): `client.gym@`.
+- **Andrés Molina** (gimnasio, de Elena Marín): `client.gym_fat_loss@`.
+- **Carla Núñez** (pádel, de Pablo Ibáñez): `client.padel@`.
+- **Rubén Castaño** (pádel, de Elena Marín): `client.padel_match@`.
+- **Diego Ramos** (boxeo, de Pablo Ibáñez): `client.boxing@`.
+- **Javier Cortés** (Hyrox, de Pablo Ibáñez): `client.hyrox@`.
+- **Laura Vidal** (trail, de Pablo Ibáñez): `client.trail@`.
+
+Entran en la app con ese usuario (más `@demo.nutriforma.dev`) y la misma
+contraseña. Además hay una deportista sin entrenador, `athlete@demo.nutriforma.dev`
+(Álex Moreno, running), para ver la app con planes automáticos. Los clientes
+antiguos de demo (`client.running@` y `client.strength@`) ya no se crean: si ya
+existían, se quedan como estaban. Estos datos no existen en producción.
 
 ## Salir
 

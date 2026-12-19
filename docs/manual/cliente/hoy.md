@@ -142,8 +142,9 @@ pendiente.
 
 ### Cómo hacer una sesión de carrera
 
-Las carreras de tu plan automático no tienen lista de ejercicios. En su lugar, la
-pantalla te explica qué hacer:
+Si practicas **Trail** o **Running**, las carreras de tu plan automático no tienen
+lista de ejercicios (en **Gimnasio** o **Fuerza** sí). En su lugar, la pantalla te
+explica qué hacer:
 
 1. En **Hoy**, pulsa **Empezar entreno**.
 2. Arriba verás la **Duración** y la **Intensidad** (por ejemplo, «Exigente · Z4») y,
@@ -154,7 +155,7 @@ pantalla te explica qué hacer:
    y **Vuelta a la calma**, cada uno con sus minutos.
 5. Al acabar, pulsa **Marcar entreno como hecho**.
 
-![Sesión de carrera de calidad con la intensidad y los tres bloques](../img/cliente-carrera-mobile.png)
+![Sesión de carrera suave ya hecha, con la intensidad y los tres bloques](../img/cliente-carrera-mobile.png)
 
 Las pautas son generales y pueden cambiar. No sustituyen a las de tu entrenador o
 un profesional: si notas dolor o te encuentras mal, para.
@@ -162,8 +163,8 @@ un profesional: si notas dolor o te encuentras mal, para.
 ### Otras sesiones sin ejercicios
 
 Las sesiones que prepara tu entrenador pueden traer **Notas** con sus indicaciones.
-Si una sesión no tiene ejercicios ni indicaciones, verás «Sesión continua, sin
-ejercicios pautados». Al acabar, pulsa **Marcar entreno como hecho**.
+Si una sesión no tiene ejercicios ni indicaciones, verás «Esta sesión no tiene
+ejercicios pautados.». Al acabar, pulsa **Marcar entreno como hecho**.
 
 ### Me he equivocado
 

@@ -45,8 +45,11 @@ Los alimentos son los ingredientes de las recetas, con sus macros por 100 g.
 1. Pulsa **Ejercicios** en el menú. Cada tarjeta muestra el deporte, el grupo
    muscular, el nivel y el material.
 2. Filtra por estado (**Todos**, **Publicados**, **Borradores**) o por deporte:
-   **Trail**, **Running**, **Fuerza**, **Boxeo**, **Pádel**, **Hyrox**,
-   **CrossFit**, **Ciclismo**, **Natación** y **General**.
+   **Gimnasio**, **Trail**, **Running**, **Fuerza**, **Boxeo**, **Pádel**,
+   **Hyrox**, **CrossFit**, **Ciclismo**, **Natación** y **General**. El filtro
+   **Gimnasio** enseña también los ejercicios de **Fuerza**: los dos deportes
+   comparten ese catálogo, sin duplicar nada. El filtro **Fuerza**, en cambio, solo
+   enseña los de fuerza.
 
 ![Catálogo de ejercicios con los filtros por deporte](../img/staff-ejercicios-desktop.png)
 
@@ -54,7 +57,7 @@ Los alimentos son los ingredientes de las recetas, con sus macros por 100 g.
    - **Nombre**, imagen o **URL del vídeo**.
    - **Tipo**: fuerza, cardio, movilidad o **técnica** (para ejercicios técnicos,
      como combinaciones de saco o golpes de pádel).
-   - **Deporte**: elige uno de los diez de la lista, o déjalo vacío si sirve para
+   - **Deporte**: elige uno de los once de la lista, o déjalo vacío si sirve para
      cualquiera.
    - **Nivel**, **Material** y **Grupo muscular / patrón**: elige cada uno en su
      desplegable (por ejemplo, **Pierna** o **Cuerpo completo**).
@@ -74,9 +77,11 @@ Los alimentos son los ingredientes de las recetas, con sus macros por 100 g.
 
 ### Qué ejercicios usa la app para crear planes
 
-La app crea planes de entreno específicos solo para **Trail**, **Running** y
-**Fuerza**. A quien practica otro deporte y no tiene entrenador le crea un plan
-general de fuerza. Para esos planes elige ejercicios publicados de esos tres deportes, de
-**General** o sin deporte. Los ejercicios de boxeo, pádel, Hyrox, CrossFit,
-ciclismo y natación están en el catálogo para que los entrenadores planifiquen a
-mano, pero no entran en los planes automáticos.
+La app crea planes de entreno automáticos solo para **Gimnasio**, **Trail**,
+**Running** y **Fuerza**. **Gimnasio** se planifica igual que **Fuerza** (sesiones de
+fuerza, con series, repeticiones y descanso) y usa los mismos ejercicios. A quien
+practica otro deporte y no tiene entrenador le crea un plan general de fuerza. Para
+esos planes elige ejercicios publicados de esos cuatro deportes, de **General** o sin
+deporte. Los ejercicios de boxeo, pádel, Hyrox, CrossFit, ciclismo y natación están en
+el catálogo para que los entrenadores planifiquen a mano, pero no entran en los
+planes automáticos.

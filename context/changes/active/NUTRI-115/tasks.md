@@ -13,6 +13,6 @@ Backend sport first (everything depends on it), demo on top of the templates, ap
 - [x] 3. Label of the goal event `competition` in panel and PDF (es/en) — backend
 - [x] 4. Demo organization with 7 multisport clients on templates; `demo:clear` removes retired accounts; specs — backend
 - [x] 5. Goal screen option `competition` ordered by sport, neutral placeholder, Jest — mobile
-- [ ] 6. `tools/screenshots`: multisport `manual.*`, run capture with the demo athlete, updated waits and clicks — tools
-- [ ] 7. Docs (API, schema, rules engine, README.dev) and user manual with regenerated captures — docs
+- [x] 6. `tools/screenshots`: multisport `manual.*`, run capture with the demo athlete, updated waits and clicks — tools
+- [x] 7. Docs (API, schema, rules engine, README.dev) and user manual with regenerated captures — docs
 - [ ] 8. Coverage audit and full gates

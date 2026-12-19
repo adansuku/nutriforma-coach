@@ -17,7 +17,8 @@ plantillas, en [Empezar con las plantillas de tu deporte](plantillas.md).
    mientras escribes y no distingue acentos ni mayúsculas.
 3. Si quieres afinar, usa los filtros de debajo:
    - **Deporte**, **Tipo** (Fuerza, Cardio, Movilidad, Técnica), **Grupo
-     muscular** y **Nivel**.
+     muscular** y **Nivel**. Con **Gimnasio** verás también los ejercicios de
+     **Fuerza**: los dos deportes comparten el mismo catálogo.
    - **Origen**: solo los **Propios**, solo los de **Nutriforma** o los dos.
    - **Estado**: borradores o publicados.
    - **Favoritos**: solo los que has marcado con la estrella.

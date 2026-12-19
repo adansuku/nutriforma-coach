@@ -95,7 +95,7 @@ Las preguntas, en orden:
   necesitas), edad, peso y altura.
 - Qué quieres conseguir: perder grasa, fuerza, rendimiento, salud o readaptación.
   Debajo puedes escribir, con tus palabras, un **Objetivo secundario** (opcional),
-  por ejemplo «mejorar mi movilidad o correr un 10K». Caben 120 caracteres.
+  por ejemplo «mejorar mi movilidad o hacer mi primera dominada». Caben 120 caracteres.
 - Qué deporte practicas (ver [Elegir tu deporte](#elegir-tu-deporte)) y tu nivel.
 - Cuántos días puedes entrenar y cuántos minutos dura cada sesión.
 - Dónde entrenas: en casa o en el gimnasio.
@@ -104,16 +104,16 @@ Las preguntas, en orden:
 
 ### Elegir tu deporte
 
-En **¿Qué deporte practicas?** verás todos los deportes disponibles, los más
-habituales primero.
+En **¿Qué deporte practicas?** verás los once deportes disponibles, con
+**Gimnasio** el primero.
 
 1. Si no ves el tuyo a la primera, escríbelo en **Buscar deporte** (da igual si
    pones tildes o mayúsculas) o desliza la lista.
 2. Toca tu deporte. Se pone en verde.
 3. Pulsa **Siguiente**.
 
-Hoy hay planes específicos de **Trail**, **Running** y **Fuerza**. Si eliges
-otro (por ejemplo, **Boxeo** o **Pádel**), la app te lo avisa abajo:
+Hoy hay planes automáticos de **Gimnasio**, **Trail**, **Running** y **Fuerza**.
+Si eliges otro (por ejemplo, **Boxeo** o **Pádel**), la app te lo avisa abajo:
 
 - **Sin entrenador**, tendrás un plan general de fuerza, no específico de tu
   deporte.

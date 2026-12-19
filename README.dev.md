@@ -34,38 +34,41 @@ IA e imágenes (NUTRI-055/056/057), claves opcionales:
 
 Datos de demo para enseñar el producto (NUTRI-065):
 
-bin/dev exec web bin/rails demo:seed    # crea la organización «Nutriforma Demo Coaching» con equipo, clientes y actividad
+bin/dev exec web bin/rails demo:seed    # crea la organización «Nutriforma Demo Coaching» con equipo, 7 clientes multideporte y actividad
 bin/dev exec web bin/rails demo:clear   # borra solo la organización y los usuarios de demo
 
-- demo:seed es idempotente: puedes lanzarlo otra vez y deja la demo como nueva, sin duplicar nada. demo:clear solo toca los datos de demo, nunca el resto de la BD.
+- demo:seed es idempotente: puedes lanzarlo otra vez y deja la demo como nueva, sin duplicar nada. demo:clear solo toca los datos de demo (incluidos `client.running@` y `client.strength@`, retirados), nunca el resto de la BD.
+- NUTRI-115: la demo es multideporte: 7 clientes (2 de gimnasio, 2 de pádel, boxeo, Hyrox y trail), cada uno planificado por su entrenador con una plantilla publicada de Nutriforma de su deporte (`catalog_key`) repetida 8 semanas, más la dieta. Ninguno usa el motor; la deportista suelta (Álex Moreno, running) sí. demo:seed no borra `client.running@` ni `client.strength@` (de la demo anterior): solo `demo:clear` los elimina.
 - Si un cliente que no es de demo se unió a la organización y tiene su biblioteca en el plan, las dos tareas paran con un error que dice su email y no borran nada.
 - NUTRI-030: demo:seed también crea athlete@demo.nutriforma.dev (Álex Moreno), un deportista sin entrenador ni organización con 8 semanas de uso (plan del motor, entrenos y comidas marcados, 7 check-ins, algunos con ajuste, 8 pesajes, objetivo con fecha, racha y una sustitución) para enseñar la app móvil. demo:clear también lo borra.
 - La invitación pendiente es para invited.client@demo.nutriforma.dev: puedes registrarte con ese email para enseñar el alta; demo:seed y demo:clear también borran esa cuenta.
 - Contraseña de todas las cuentas: demopass123. Emails (todos @demo.nutriforma.dev):
 
-┌───────────────────┬───────────────────────────────────────────────┐
-│ Cuenta            │ Quién es                                      │
-├───────────────────┼───────────────────────────────────────────────┤
-│ owner@            │ Elena Marín, propietaria                      │
-├───────────────────┼───────────────────────────────────────────────┤
-│ coach@            │ Pablo Ibáñez, entrenador                      │
-├───────────────────┼───────────────────────────────────────────────┤
-│ assistant@        │ Marta Soler, asistente                        │
-├───────────────────┼───────────────────────────────────────────────┤
-│ client.trail@     │ deportista de trail                           │
-├───────────────────┼───────────────────────────────────────────────┤
-│ client.running@   │ deportista de running                         │
-├───────────────────┼───────────────────────────────────────────────┤
-│ client.strength@  │ deportista de fuerza                          │
-├───────────────────┼───────────────────────────────────────────────┤
-│ client.boxing@    │ deportista de boxeo                           │
-├───────────────────┼───────────────────────────────────────────────┤
-│ client.padel@     │ deportista de pádel                           │
-├───────────────────┼───────────────────────────────────────────────┤
-│ client.hyrox@     │ deportista de Hyrox                           │
-├───────────────────┼───────────────────────────────────────────────┤
-│ athlete@          │ Álex Moreno, deportista sin entrenador        │
-└───────────────────┴───────────────────────────────────────────────┘
+┌──────────────────────┬───────────────────────────────────────────┐
+│ Cuenta               │ Quién es                                  │
+├──────────────────────┼───────────────────────────────────────────┤
+│ owner@               │ Elena Marín, propietaria                  │
+├──────────────────────┼───────────────────────────────────────────┤
+│ coach@               │ Pablo Ibáñez, entrenador                  │
+├──────────────────────┼───────────────────────────────────────────┤
+│ assistant@           │ Marta Soler, asistente                    │
+├──────────────────────┼───────────────────────────────────────────┤
+│ client.gym@          │ Lucía Herrero, gimnasio (de Pablo Ibáñez) │
+├──────────────────────┼───────────────────────────────────────────┤
+│ client.gym_fat_loss@ │ Andrés Molina, gimnasio (de Elena Marín)  │
+├──────────────────────┼───────────────────────────────────────────┤
+│ client.padel@        │ Carla Núñez, pádel (de Pablo Ibáñez)      │
+├──────────────────────┼───────────────────────────────────────────┤
+│ client.padel_match@  │ Rubén Castaño, pádel (de Elena Marín)     │
+├──────────────────────┼───────────────────────────────────────────┤
+│ client.boxing@       │ Diego Ramos, boxeo                        │
+├──────────────────────┼───────────────────────────────────────────┤
+│ client.hyrox@        │ Javier Cortés, Hyrox                      │
+├──────────────────────┼───────────────────────────────────────────┤
+│ client.trail@        │ Laura Vidal, trail                        │
+├──────────────────────┼───────────────────────────────────────────┤
+│ athlete@             │ Álex Moreno, deportista sin entrenador    │
+└──────────────────────┴───────────────────────────────────────────┘
 
 - El equipo entra en http://localhost:5002/admin y los deportistas en la app (Expo).
 - En producción no se ejecuta (falla con un error); en staging sí, con APP_ENV=staging.

@@ -49,7 +49,7 @@ carga, pulsa **Reintentar**.
    [Elegir tu deporte](primeros-pasos.md#elegir-tu-deporte)).
 3. Pulsa **Guardar**.
 
-![Deportes desplegados, con el buscador](../img/cliente-deporte-mobile.png)
+![Los once deportes, con Gimnasio el primero y marcado como el actual](../img/cliente-deporte-mobile.png)
 
 Si eliges un deporte sin plan específico, la app te lo avisa debajo.
 
@@ -137,20 +137,22 @@ Cuando ya estés bien, pulsa **Eliminar** junto a ella.
 
 ## Objetivo con fecha
 
-Si te preparas para una prueba (5 km, 10 km, media maratón o maratón), apúntala con su
-fecha. En **Progreso** verás las semanas que quedan y la fase en la que estás: base,
-construcción, pico o descarga.
+Si te preparas para una prueba (5 km, 10 km, media maratón, maratón u **Otra prueba
+o competición**), apúntala con su fecha. En **Progreso** verás las semanas que quedan
+y la fase en la que estás: base, construcción, pico o descarga.
 
 ### Crear el objetivo
 
 1. En **Perfil**, pulsa **Objetivo con fecha** (o **Crear objetivo** en **Progreso**).
-2. Elige la prueba y pulsa **Siguiente**.
+2. Elige la prueba y pulsa **Siguiente**. Si tu deporte no es de correr (por ejemplo,
+   **Gimnasio** o **Pádel**), la primera opción es **Otra prueba o competición**; si
+   corres (**Trail** o **Running**), va la última.
 3. Escribe el día de la prueba como día/mes/año, por ejemplo `15/06/2027`. Tiene que
    ser posterior a hoy.
 4. Elige el nivel desde el que partes.
 5. Revisa el resumen y pulsa **Guardar objetivo**.
 
-![Objetivo con fecha](../img/cliente-objetivo-mobile.png)
+![Objetivo con fecha: elegir la prueba, con «Otra prueba o competición» la primera](../img/cliente-objetivo-mobile.png)
 
 ### Aviso de plazos
 

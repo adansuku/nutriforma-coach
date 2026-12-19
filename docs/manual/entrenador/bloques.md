@@ -34,7 +34,8 @@ repites nunca un ejercicio.
    **Programas**; en **Dieta**, **Comidas**, **Días** o **Semanas**.
 3. Para buscar uno, escribe parte de su nombre en **Buscar por nombre** (o pulsa
    **/** para ir al buscador). El desplegable **Todos los deportes** deja solo
-   los de un deporte (por ejemplo, **Pádel**).
+   los de un deporte (por ejemplo, **Pádel**). Con **Gimnasio** salen también los de
+   **Fuerza**, porque los dos deportes comparten el contenido de fuerza.
 4. El botón **Ver plantillas de Nutriforma**, arriba a la derecha de la lista,
    abre las plantillas del mismo tipo y deporte para que las duplicues.
 
@@ -71,13 +72,14 @@ Lo que conviene saber:
    (por ejemplo, «sentadilla») y pulsa **Añadir** en el ejercicio que quieras.
    - Pulsa **Enter** para añadir el primero de la lista. La biblioteca se queda
      abierta para seguir añadiendo.
-   - Con un deporte elegido, **Solo de Trail** (o del deporte que sea) enseña
-     solo sus ejercicios. Púlsalo para ver todos.
+   - Con un deporte elegido, **Solo de Gimnasio** (o del deporte que sea) enseña
+     solo sus ejercicios (los de gimnasio y los de fuerza). Púlsalo para ver todos.
    - Pulsa **Esc** o la **X** para cerrarla y **Añadir ejercicio** para
      abrirla otra vez.
 4. Rellena la pauta de cada ejercicio en su fila. Los campos dependen del
-   deporte: en trail ves series, repeticiones, duración, distancia, RPE,
-   desnivel, ritmo y zona de pulso; en boxeo, asaltos, trabajo y descanso. La
+   deporte: en gimnasio ves series, repeticiones, peso, RIR, RPE y descanso; en
+   trail, series, repeticiones, duración, distancia, RPE, desnivel, ritmo y zona
+   de pulso; en boxeo, asaltos, trabajo y descanso. La
    duración va en **minutos**, salvo en los deportes que trabajan por segundos
    (como el boxeo), donde va en **segundos**. **Intensidad** y **Notas** están
    siempre.
@@ -99,7 +101,7 @@ No añades ejercicios uno a uno: colocas sesiones ya guardadas, varias de golpe.
    ejemplo **L**, **X** y **V**.
 3. Pulsa **Añadir** en la sesión (por ejemplo, «Fuerza A»). Aparece una vez en
    cada día marcado y los días se desmarcan solos.
-4. Repite con otra sesión: marca **J** y pulsa **Añadir** en «Carrera suave».
+4. Repite con otra sesión: marca **J** y pulsa **Añadir** en «Fuerza B».
 5. Pulsa **Guardar**.
 
 Si pulsas **Añadir** sin marcar ningún día, la web te lo recuerda: «Marca al
@@ -134,8 +136,8 @@ dure.
 Los bloques de dieta se montan con las recetas de tu
 [biblioteca](biblioteca.md#tus-recetas). Hay tres tipos:
 
-- **Comida**: unas recetas con sus raciones. Por ejemplo, «Desayuno de tirada
-  larga».
+- **Comida**: unas recetas con sus raciones. Por ejemplo, «Desayuno
+  pre-entreno».
 - **Día**: las comidas de un día tipo, por franjas (desayuno, comida, cena y
   merienda). Por ejemplo, «Día de entreno».
 - **Semana**: días guardados colocados de lunes a domingo. Por ejemplo,
@@ -224,7 +226,7 @@ Funciona igual en las comidas. Las semanas no se escalan: escala sus días.
 Tiene el mismo panel de **Totales**, **Objetivo de la comida** y **Escalar a
 objetivo** que un día.
 
-![Editor de la comida «Desayuno de tirada larga»](../img/entrenador-bloque-comida-desktop.png)
+![Editor de la comida «Desayuno pre-entreno»](../img/entrenador-bloque-comida-desktop.png)
 
 ### Cómo montar una semana de dieta
 

@@ -63,7 +63,8 @@ Lo que conviene saber:
   preparas tú. Lo que ve tu cliente está en
   [Tu entrenador](../cliente/entrenador.md).
 - Tu cliente puede elegir cualquier deporte en su perfil. La app solo sabe crear
-  entrenos de **Trail**, **Running** y **Fuerza**: en los demás, el entreno lo
+  entrenos automáticos de **Gimnasio**, **Trail**, **Running** y **Fuerza** (el de
+  **Gimnasio** es de fuerza, como el de **Fuerza**): en los demás, el entreno lo
   preparas tú. Si deja de ser tu cliente, la app le puede crear un plan general
   de fuerza.
 

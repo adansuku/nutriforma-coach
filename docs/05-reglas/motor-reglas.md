@@ -37,7 +37,7 @@ kcal_ejercicio_sesión = MET · peso(kg) · horas
   carrera fácil ~8-10 METs · trail con desnivel ~9-11 · fuerza ~3,5-6
 ```
 
-**MET por deporte (NUTRI-049):** `trail` usa el MET de trail, `road` (running) el de carrera fácil y `strength` el de fuerza. Los deportes que el motor no planifica (boxeo, pádel, Hyrox, CrossFit, ciclismo, natación, general) o un perfil sin deporte usan **el MET de fuerza como fallback**. Es **PROVISIONAL**, pendiente de que el socio experto dé un MET por deporte (checklist §5, punto 1). Afecta al TDEE y, por tanto, a la nutrición de esos perfiles, que sí se genera.
+**MET por deporte (NUTRI-049):** `trail` usa el MET de trail, `road` (running) el de carrera fácil y `strength` y `gym` el de fuerza. Los deportes que el motor no planifica (boxeo, pádel, Hyrox, CrossFit, ciclismo, natación, general) o un perfil sin deporte usan **el MET de fuerza como fallback**. Es **PROVISIONAL**, pendiente de que el socio experto dé un MET por deporte (checklist §5, punto 1). Afecta al TDEE y, por tanto, a la nutrición de esos perfiles, que sí se genera.
 
 **Fallback simple** (si no se calcula por METs): multiplicadores clásicos sesgados un nivel a la baja según `dias_semana × min_sesion/semana`: ≤90 min → 1,3 · 90-180 → 1,375 · 180-300 → 1,45-1,55 · >300 → 1,6-1,7.
 
@@ -309,17 +309,18 @@ Estructura fija de toda sesión: `calentamiento (5–10') → bloque principal �
 
 ### 4.4 Alcance por deporte (NUTRI-049)
 
-El catálogo de deportes (`sports`, ver `docs/02-datos/esquema-bd.md` §SPORT) tiene diez claves, pero el motor del MVP 1 solo sabe planificar tres. Lo marca la columna `engine_supported`:
+El catálogo de deportes (`sports`, ver `docs/02-datos/esquema-bd.md` §SPORT) tiene once claves, pero el motor del MVP 1 solo sabe planificar cuatro. Lo marca la columna `engine_supported`:
 
 | Reglas propias del motor | Deportes (`key`) |
 |---|---|
-| Sí (`engine_supported: true`) | `trail`, `road` (running), `strength`. También un perfil **sin deporte** |
+| Sí (`engine_supported: true`) | `gym`, `trail`, `road` (running), `strength`. También un perfil **sin deporte** |
 | No: plan general de fuerza sin entrenador; planificación manual con entrenador | `boxing`, `padel`, `hyrox`, `crossfit`, `cycling`, `swimming`, `general` |
 
+- **Gimnasio (`gym`, NUTRI-115) — PROVISIONAL:** el motor lo trata como `strength`: plantilla de fuerza (no corredor, §4.3), niveles y volumen de §4.2 y MET de fuerza. Sus candidatos son los ejercicios publicados de `gym` y de `strength` (comparten catálogo: `Sport.content_keys`, sin filas duplicadas), de `general` o sin deporte. Es la respuesta por defecto, no una metodología propia de gimnasio (hipertrofia, splits por grupo muscular): pendiente de validar por el socio experto (§5, punto 14).
 - **Deporte no soportado sin entrenador activo (NUTRI-108, PROVISIONAL):** se genera un **plan general**, el más cercano que sabe hacer el motor: la plantilla de fuerza (no corredor, §4.3), todas las sesiones de fuerza, con ejercicios sin deporte, `general` o de deportes `engine_supported` y respetando las lesiones. No es un plan específico del deporte. Pendiente de validar por el socio experto (§5).
 - **Deporte no soportado con entrenador activo:** el perfil se guarda, pero `POST /training-plans/generate` responde `422 { error }` con un mensaje i18n y no crea nada: lo planifica el entrenador.
 - **Job semanal** (`RegenerateWeeklyPlansJob`): sin entrenador regenera la nutrición y el plan general; con entrenador (y planes automáticos activos) regenera la nutrición y **omite el entreno** sin error, para que Sidekiq no reintente algo que nunca puede salir bien.
-- **Ejercicios candidatos:** el motor solo elige ejercicios publicados **sin deporte**, de `general` o de un deporte `engine_supported`. Los ejercicios de boxeo, Hyrox, CrossFit… del catálogo (aunque sean de tipo `strength`) no entran nunca en un plan del MVP 1, tampoco en el general.
+- **Ejercicios candidatos:** el motor solo elige ejercicios publicados **sin deporte**, de `general` o de un deporte `engine_supported` (para `gym`, también los de `strength`). Los ejercicios de boxeo, Hyrox, CrossFit… del catálogo (aunque sean de tipo `strength`) no entran nunca en un plan del MVP 1, tampoco en el general.
 - **Calorías:** el MET de los deportes no soportados es el de fuerza (fallback PROVISIONAL, §1.2).
 - La metodología de cada deporte nuevo (plantillas de sesión, progresión) es trabajo del MVP 2 con el socio experto. Cuando un deporte la tenga, se marca `engine_supported` en `config/sports.yml`.
 
@@ -375,3 +376,4 @@ Cada punto tiene un default propuesto arriba; el experto confirma o cambia:
 11. **Sesiones de carrera (§4.1.1)** — ¿reparto de calentamiento y vuelta a la calma (33 % y 17 %, 5–10 min)? ¿Zonas y RPE por formato (Z2 3–4, Z3 5–6, Z4 7–8)? ¿Tempo en base y series en el resto, también sin fase y para principiantes? ¿Series, recuperaciones y tempo máximo por nivel? ¿Recorte al 60 % en `taper`? ¿Mínimo de 10 min para dar guía? ¿Deben suavizarse las carreras con fatiga (R7), descarga (R8) o lesión (R11)? Hoy la guía no tiene en cuenta los check-ins (NUTRI-109).
 12. **Racha y cumplimiento (§3.5)** — ¿Qué es un día cumplido? Hoy: entreno = todas las sesiones hechas; día sin entreno = ≥ 2 comidas marcadas. ¿Basta con 2 comidas o hay que exigir un porcentaje? ¿Los días de descanso sin comidas deben contar o ser neutros? ¿Una semana con pocos días planificados debe mostrar el porcentaje?
 13. **Catálogo y plantillas multideporte (NUTRI-114) — PROVISIONAL** — revisar los ejercicios de `backend/db/catalog/exercises/*.yml` (nombres, pasos, métricas, nivel y material) y las plantillas de `backend/db/catalog/templates/*.yml` (sesiones, semanas, programas y días de dieta; progresiones de las descripciones). Los pesos y distancias oficiales de Hyrox están escritos de memoria y hay que contrastarlos con la normativa. Los ejercicios nuevos nacen con `engine_candidate = false`: se activa uno a uno, tras revisarlo, para que el motor automático pueda prescribirlo (hoy el motor excluye lesiones por grupo muscular y no conoce `full_body`).
+14. **Gimnasio planificado como fuerza (§4.4, NUTRI-115) — PROVISIONAL** — ¿vale la plantilla de fuerza (niveles, volumen, MET de fuerza) para un cliente de gimnasio sin entrenador, o hace falta una metodología propia (hipertrofia, división por grupos musculares, MET propio)? ¿Es correcto que gimnasio y fuerza compartan ejercicios y plantillas?
