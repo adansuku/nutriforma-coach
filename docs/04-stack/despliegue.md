@@ -110,6 +110,11 @@ recién creada, `db:prepare` también carga el catálogo completo (`db/seeds.rb`
 adelante: `bin/kamal app exec "bin/rails catalog:seed"`. Como este arranque puede tardar,
 `deploy_timeout` es de 120 s.
 
+**Manual interno** (NUTRI-040): `db/seeds.rb` también carga sus entradas, pero solo con la base
+recién creada. En un despliegue que ya tenía base de datos, y cuando una versión añada entradas
+nuevas, ejecutar `bin/kamal app exec "bin/rails manual:seed"`: crea las que faltan y nunca
+sobrescribe lo editado en el panel (una entrada inicial borrada vuelve a crearse).
+
 **Primer administrador**: en producción no se crea ninguno por defecto. Tras el primer despliegue,
 abrir `bin/kamal console` y crearlo con una contraseña fuerte:
 
