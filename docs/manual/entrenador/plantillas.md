@@ -1,7 +1,7 @@
 # Empezar con las plantillas de tu deporte
 
 Nutriforma trae **plantillas** ya hechas para cada deporte: sesiones, semanas y
-programas de entreno, y comidas y días de dieta. Sirven para no empezar con la
+programas de entreno, y días y semanas de dieta. Sirven para no empezar con la
 biblioteca en blanco: las ves, te quedas con la que encaja, la adaptas a tu
 forma de trabajar y la aplicas a un cliente.
 
@@ -19,7 +19,7 @@ de Nutriforma**, que te lleva a las del tipo y el deporte que tengas elegidos.
 ![Plantillas de Nutriforma, agrupadas por deporte](../img/entrenador-plantillas-desktop.png)
 
 Arriba de la lista ves cuántas plantillas hay («80 plantillas»). Cada fila
-enseña el nombre, el tipo (sesión, semana, programa, comida o día), cuántos
+enseña el nombre, el tipo (sesión, semana, programa o día), cuántos
 ejercicios, sesiones o recetas tiene y una descripción breve. En el móvil la
 lista va en una columna:
 
@@ -35,8 +35,8 @@ lista va en una columna:
 
 ![Plantillas de pádel](../img/entrenador-plantillas-padel-desktop.png)
 
-Para ver las de dieta, elige el tipo **Comida** o **Día** (y deja el deporte en
-«Todos los deportes»).
+Las de dieta son días y semanas: elige ese tipo del grupo de dieta y deja el
+deporte en «Todos los deportes».
 
 ## Ver una plantilla antes de usarla
 
@@ -76,11 +76,14 @@ lista con tus filtros.
 
 Lo que se copia:
 
-- Si duplicas una **sesión** o una **comida**, una sola copia.
-- Si duplicas una **semana**, un **programa** o un **día**, se copian también
-  las sesiones, semanas o comidas que contiene, **todas en borrador**. Así las
+- Si duplicas una **sesión** o un **día de dieta**, una sola copia.
+- Si duplicas una **semana** o un **programa**, se copian también
+  las sesiones, semanas o días que contiene, **todas en borrador**. Así las
   puedes editar sin tocar nada de Nutriforma. Las encuentras en tu lista de
   [Bloques](bloques.md).
+- La **descripción de las sesiones** no se copia: está escrita para ti, y la de
+  tus sesiones la lee el cliente como «Notas de tu entrenador». Escribe ahí lo
+  que quieras decirle.
 - Las recetas y los ejercicios no se copian: tu copia usa los mismos del
   catálogo.
 
@@ -89,7 +92,7 @@ entrenador lo publica.
 
 ## Aplicar a un cliente
 
-Desde el calendario, con tu copia ya publicada:
+Desde el calendario (tu copia sirve también en borrador):
 
 1. Abre [Calendario](calendario.md) y elige al cliente.
 2. Pulsa **Aplicar bloque**, elige tu copia, revisa la fecha y pulsa **Ver

@@ -19,6 +19,10 @@ them (`Calendar::ApplyBlock`) and cannot edit them (`LibraryItemPolicy`).
 Exercises from YAML are created with `engine_candidate: false`, so
 `GenerateTrainingPlan` ignores them until the expert reviews each one.
 
+A template's description talks to the coach, so it never becomes the athlete's
+session notes: neither applied directly nor through the session copies (see
+`context/gotchas/block-description-becomes-athlete-notes.md`).
+
 ## Discarded alternative
 - **Copy the templates into every organization** (seed on sign-up): N copies to
   keep in sync, a template fix never reaches existing organizations, and the
