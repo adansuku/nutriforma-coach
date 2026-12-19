@@ -82,7 +82,8 @@ Márgenes de pantalla **20**; separación entre bloques **16**; padding de tarje
 | `StepBar` | Segmentos de 4 px, gap 4, `green` hasta el paso actual |
 | `ScaleOption` | Alto mín. 52, texto 17/500 + 5 barras de nivel (6–18 px) |
 | `ScreenHeader` | Atrás 48×48 (icono 24) + título 32; área táctil ≥ 48 |
-| `TabBar` | 4 pestañas, icono 22 + etiqueta 14, píldora `greenSoft` en la activa |
+| `TabBar` | 4 pestañas, icono 22 sobre etiqueta 14 en una sola línea, píldora `greenSoft` en la activa |
+| Ancho máximo | 560 (`AppMaxWidth`), centrado; también las hojas modales |
 
 Objetivo táctil mínimo **48×48**. Iconos siempre con texto o
 `accessibilityLabel`.
