@@ -16,7 +16,7 @@ Desde la app o desde el acceso web. La respuesta es siempre la misma, exista o n
 
 ## Exportar datos
 
-El usuario descarga sus datos desde la app (Perfil, Legal, Privacidad y datos) o, si es entrenador, desde **Mi cuenta** en la web.
+El usuario descarga sus datos desde la app (Perfil, Aviso legal y privacidad, Privacidad y datos) o, si es entrenador, desde **Mi cuenta** en la web.
 
 ## Borrar la cuenta
 

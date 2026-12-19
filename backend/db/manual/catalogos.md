@@ -13,7 +13,7 @@ Solo lo **publicado** llega a los usuarios. Un borrador no entra en ningún plan
 ## Qué hay en cada uno
 
 - **Recetas**: nombre, raciones, preparación, valores por ración escritos a mano, etiquetas e imagen.
-- **Alimentos**: macros por 100 g, alérgenos, fuente y unidad casera.
+- **Alimentos**: macros por 100 g, alérgenos, fuente y unidad casera. Los alérgenos son texto libre sin validar: escríbelos exactamente como `huevo`, `lactosa`, `frutos_secos`, `marisco` o `gluten`; una errata hace que no se excluya nada.
 - **Ejercicios**: deporte, tipo, nivel, material, grupo muscular, instrucciones, métricas e imagen o vídeo.
 
 ## Reglas

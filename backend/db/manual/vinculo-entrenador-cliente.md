@@ -27,4 +27,4 @@ El entrenador archiva al cliente, o el cliente se desvincula en la app. Las prop
 
 ## Privacidad
 
-Solo se ven los datos del cliente mientras el vínculo está activo.
+Solo se ven los datos del cliente mientras el vínculo está activo, salvo la conversación, que queda en solo lectura.

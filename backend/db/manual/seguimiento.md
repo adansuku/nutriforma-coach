@@ -9,7 +9,7 @@ position: 2
 - Se marcan ejercicios, sesiones y comidas, y se pueden desmarcar.
 - Al marcar el último ejercicio, la sesión queda completada sola.
 - En una sesión puede valorar el esfuerzo (1 a 10), dejar un comentario o indicar que no la ha hecho.
-- Lo marcado se conserva aunque se regenere la semana.
+- Lo marcado sigue contando para la racha aunque se regenere la semana, pero los elementos nuevos salen sin marcar.
 
 ## Racha y cumplimiento
 

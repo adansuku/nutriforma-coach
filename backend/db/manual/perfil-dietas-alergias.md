@@ -4,7 +4,7 @@ category: nutrition
 position: 2
 ---
 
-El perfil es el formulario inicial de la app. El deportista puede editarlo cuando quiera. El staff lo consulta en **Usuarios**.
+El perfil es el formulario inicial de la app. El deportista puede editarlo cuando quiera. En **Usuarios** el staff ve objetivo, deporte, nivel, días, minutos, material, objetivo secundario y aversiones. La dieta, las alergias y los datos físicos no se muestran.
 
 ## Campos
 
@@ -16,7 +16,7 @@ El perfil es el formulario inicial de la app. El deportista puede editarlo cuand
 
 ## Qué pasa al cambiarlo
 
-Si cambia un dato que afecta al plan, se rehace la semana en curso. Cambiar aversiones, objetivo secundario u horarios no regenera nada.
+Si cambia un dato que afecta al plan, se rehace la semana en curso. Ojo: desde la segunda semana las calorías no se recalculan (se parte de las de la semana anterior), aunque cambien el peso o el objetivo. Cambiar aversiones, objetivo secundario u horarios no regenera nada.
 
 ## Importante para el catálogo
 

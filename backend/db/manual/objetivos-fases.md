@@ -22,7 +22,7 @@ Semanas mínimas: 5K 8, 10K 10, media maratón 12, maratón 16. Si hay menos, se
 ## Qué cambia la fase
 
 - En la guía de carrera: tempo en base, series en el resto, menos series en la puesta a punto.
-- En el check-in: en puesta a punto nunca sube el volumen.
+- En el check-in: en puesta a punto el motor nunca sube el volumen; el entrenador sí puede al modificar la propuesta.
 
 ## Límites
 

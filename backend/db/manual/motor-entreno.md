@@ -22,7 +22,7 @@ El motor crea **una semana** de entreno a partir del perfil. La lanza el deporti
 
 ## Sesiones de carrera
 
-Guardan tipo y minutos. La app calcula al mostrarlas el calentamiento, la parte principal, la vuelta a la calma y la zona. En la fase base de un objetivo, la calidad es tempo; en el resto, series.
+Guardan tipo y minutos. El servidor calcula al mostrarlas el calentamiento, la parte principal, la vuelta a la calma y la zona. En la fase base de un objetivo, la calidad es tempo; en el resto, series.
 
 ## Límites
 

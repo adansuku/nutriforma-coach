@@ -20,7 +20,7 @@ El deportista envía cada semana peso, energía, hambre, sueño, adherencia, ent
 10. **R5** hambre alta en déficit: aviso.
 11. **R10** digestión mala: aviso.
 
-El volumen nunca sube en la fase de puesta a punto de un objetivo.
+El motor nunca sube el volumen en la fase de puesta a punto de un objetivo; el entrenador sí puede al modificar la propuesta.
 
 ## Qué pasa después
 

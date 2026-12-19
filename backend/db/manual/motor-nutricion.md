@@ -30,5 +30,5 @@ El suelo de seguridad (30 kcal por kg de masa magra, más ejercicio) **solo se a
 
 - La ración es siempre 1: los objetivos altos (más de unas 2.100 kcal) pueden no alcanzarse.
 - No hay días altos y bajos de hidratos.
-- Desde la segunda semana parte de las calorías anteriores y suma solo el ajuste del check-in.
+- Desde la segunda semana parte de las calorías anteriores y suma solo el ajuste del check-in: un cambio de peso o de objetivo en el perfil no las recalcula.
 - Todos los valores son **provisionales**. No es un producto sanitario: no diagnostica ni trata.
