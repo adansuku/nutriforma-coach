@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Radius, Spacing, Type } from '@/constants/theme';
+import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
 type Props = {
@@ -22,7 +23,7 @@ export function ScaleOption({ label, level, levels = 5, selected, onPress }: Pro
     <Pressable
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityLabel={`${label}, ${filled} de ${levels}`}
+      accessibilityLabel={t('common.scaleOption', { label, level: filled, total: levels })}
       accessibilityState={{ selected }}
       style={({ pressed }) => [
         styles.row,

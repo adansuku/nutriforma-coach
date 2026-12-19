@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Radius, Spacing, Type } from '@/constants/theme';
 import { TabIcon, type TabName } from '@/components/ui/tab-icon';
+import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
 // Minimal shape of the props expo-router passes to a custom `tabBar`, so this
@@ -22,11 +23,11 @@ type TabBarProps = {
 // Fixed set and order of the four visible tabs. Routes registered with
 // `href: null` still exist in the navigator state, so the custom bar must
 // render from this list instead of mapping `state.routes`.
-const TABS: { name: TabName; label: string }[] = [
-  { name: 'plan', label: 'Hoy' },
-  { name: 'checkin', label: 'Check-in' },
-  { name: 'progress', label: 'Progreso' },
-  { name: 'profile', label: 'Perfil' },
+const TABS: { name: TabName; label: Key }[] = [
+  { name: 'plan', label: 'tab.today' },
+  { name: 'checkin', label: 'tab.checkin' },
+  { name: 'progress', label: 'tab.progress' },
+  { name: 'profile', label: 'tab.profile' },
 ];
 
 export function TabBar({ state, navigation }: TabBarProps) {
@@ -41,10 +42,11 @@ export function TabBar({ state, navigation }: TabBarProps) {
         { backgroundColor: c.background, borderTopColor: c.border, paddingBottom: Math.max(insets.bottom, Spacing.two) },
       ]}
     >
-      {TABS.map(({ name, label }) => {
+      {TABS.map(({ name, label: labelKey }) => {
         const route = state.routes.find((candidate) => candidate.name === name);
         if (!route) return null;
         const focused = route.key === activeKey;
+        const label = t(labelKey);
 
         return (
           <Pressable
@@ -66,7 +68,7 @@ export function TabBar({ state, navigation }: TabBarProps) {
           >
             <View style={[styles.pill, focused && { backgroundColor: c.greenSoft }]}>
               <TabIcon name={name} color={focused ? c.greenText : c.inkMuted} size={22} />
-              <Text style={[styles.label, { color: focused ? c.greenText : c.inkMuted }]}>
+              <Text numberOfLines={1} style={[styles.label, { color: focused ? c.greenText : c.inkMuted }]}>
                 {label}
               </Text>
             </View>
@@ -85,12 +87,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
   },
   item: { flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center' },
+  // Icon above label: four side-by-side pairs do not fit on a phone.
   pill: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
+    minWidth: 72,
+    maxWidth: '100%',
+    gap: Spacing.half,
+    paddingHorizontal: Spacing.one,
+    paddingVertical: Spacing.one,
     borderRadius: Radius.pill,
   },
   label: Type.label,

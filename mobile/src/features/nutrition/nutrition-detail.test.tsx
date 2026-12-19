@@ -6,6 +6,7 @@ import * as completionsApi from '@/api/completions';
 import * as plansApi from '@/api/plans';
 import * as recipesApi from '@/api/recipes';
 import * as substitutionsApi from '@/api/substitutions';
+import { ProgressRing } from '@/components/ui/progress-ring';
 
 // The route stays mounted in the `(app)` Tabs: focus runs the effect on
 // mount, and `mockFocusAgain` replays the latest focus callback the way
@@ -105,6 +106,12 @@ const plan = {
   ],
 };
 
+// The ring shows the consumed kcal and the target on two lines.
+function ringText() {
+  const { label, sublabel } = screen.UNSAFE_getByType(ProgressRing).props;
+  return `${label} ${sublabel}`;
+}
+
 describe('Nutrition detail', () => {
   it('opens the recipe detail with the meal, servings and change permission', async () => {
     mockGetNutritionPlan.mockResolvedValue(plan);
@@ -145,7 +152,7 @@ describe('Nutrition detail', () => {
     render(<NutritionDetail />);
 
     expect(await screen.findByText('Comida del día')).toBeOnTheScreen();
-    expect(screen.getByText('1 750 / 2 340')).toBeOnTheScreen();
+    expect(ringText()).toBe('1 750 / 2 340');
     expect(screen.getByText(/Proteína · 95 \/ 150/)).toBeOnTheScreen();
     expect(screen.getByText('Ensalada de pollo')).toBeOnTheScreen();
     expect(screen.getByText('Fermentado')).toBeOnTheScreen();
@@ -175,7 +182,7 @@ describe('Nutrition detail', () => {
     expect(screen.getByText('Gachas de avena')).toBeOnTheScreen();
     expect(screen.getByText('Desayuno · 8:00')).toBeOnTheScreen();
     expect(screen.queryByText('Ensalada de pollo')).toBeNull();
-    expect(screen.getByText('450 / 2 340')).toBeOnTheScreen();
+    expect(ringText()).toBe('450 / 2 340');
 
     fireEvent.press(screen.getByRole('button', { name: 'sábado 24 de octubre' }));
     expect(screen.getByText('No hay comidas planificadas este día.')).toBeOnTheScreen();
@@ -200,7 +207,7 @@ describe('Nutrition detail', () => {
     expect(mockGetNutritionPlan).toHaveBeenLastCalledWith('n1');
     expect(screen.getByRole('button', { name: 'miércoles 21 de octubre, hoy' })).toBeSelected();
     expect(screen.getByRole('button', { name: 'sábado 24 de octubre' })).not.toBeSelected();
-    expect(screen.getByText('1 750 / 2 340')).toBeOnTheScreen();
+    expect(ringText()).toBe('1 750 / 2 340');
   });
 
   it('starts on day 1 when the week is over', async () => {
@@ -256,7 +263,7 @@ describe('Nutrition detail', () => {
       render(<NutritionDetail />);
 
       expect(await screen.findByLabelText(kcalOf('0'))).toBeOnTheScreen();
-      expect(screen.getByText('0 / 2 340')).toBeOnTheScreen();
+      expect(ringText()).toBe('0 / 2 340');
       expect(screen.getByText('Consumidas · kcal')).toBeOnTheScreen();
       expect(screen.getByText(/Proteína · 0 \/ 150/)).toBeOnTheScreen();
     });
@@ -286,7 +293,7 @@ describe('Nutrition detail', () => {
 
       expect(screen.getByRole('checkbox', { name: 'Comida · 14:00: Ensalada de pollo' })).toBeChecked();
       await waitFor(() => expect(mockCompleteMeal).toHaveBeenCalledWith('m1'));
-      expect(await screen.findByText('850 / 2 340')).toBeOnTheScreen();
+      await waitFor(() => expect(ringText()).toBe('850 / 2 340'));
       expect(screen.getByLabelText(kcalOf('850'))).toBeOnTheScreen();
       expect(screen.getByText(/Proteína · 45 \/ 150/)).toBeOnTheScreen();
     });
@@ -307,12 +314,12 @@ describe('Nutrition detail', () => {
 
       const check = await screen.findByRole('checkbox', { name: 'Comida · 14:00: Ensalada de pollo' });
       expect(check).toBeChecked();
-      expect(screen.getByText('850 / 2 340')).toBeOnTheScreen();
+      expect(ringText()).toBe('850 / 2 340');
 
       fireEvent.press(check);
 
       await waitFor(() => expect(mockUncompleteMeal).toHaveBeenCalledWith('m1'));
-      expect(await screen.findByText('0 / 2 340')).toBeOnTheScreen();
+      await waitFor(() => expect(ringText()).toBe('0 / 2 340'));
       expect(screen.getByRole('checkbox', { name: 'Comida · 14:00: Ensalada de pollo' })).not.toBeChecked();
     });
 
@@ -327,7 +334,7 @@ describe('Nutrition detail', () => {
         await screen.findByText('No pudimos guardar el cambio. Revisa tu conexión e inténtalo de nuevo.'),
       ).toBeOnTheScreen();
       expect(screen.getByRole('checkbox', { name: 'Cena · 21:00: Salmón con verduras' })).not.toBeChecked();
-      expect(screen.getByText('0 / 2 340')).toBeOnTheScreen();
+      expect(ringText()).toBe('0 / 2 340');
     });
   });
 

@@ -1,8 +1,10 @@
 import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import Progress from '@/app/(app)/progress';
 import * as goalsApi from '@/api/goals';
 import * as measurementsApi from '@/api/measurements';
+import { AppMaxWidth } from '@/constants/theme';
 
 let mockRefocus: () => void = () => {};
 const mockPush = jest.fn();
@@ -130,6 +132,27 @@ describe('Progress screen', () => {
       weight: 78.4,
     });
     await waitFor(() => expect(mockListMeasurements).toHaveBeenCalledTimes(2));
+  });
+
+  it('keeps the kg unit glued to the current weight (NUTRI-072)', async () => {
+    mockListMeasurements.mockResolvedValue([{ id: 'm1', date: '2026-10-25', weight: 78.4, body_fat_pct: null, measurements: null, photo_url: null }]);
+    mockGetProgress.mockResolvedValue(weightSeries);
+
+    render(<Progress />);
+
+    // The raw string: the default matcher would accept a breakable space.
+    expect(await screen.findByText(/78,4/)).toHaveTextContent(/^78,4\u00a0kg$/, { normalizer: (text) => text });
+  });
+
+  it('caps the measurement sheet, which web renders outside the root column (NUTRI-072)', async () => {
+    render(<Progress />);
+    await screen.findByText('Aún no tienes medidas');
+
+    fireEvent.press(screen.getByText('Registrar medida'));
+
+    let node = screen.getByLabelText('Peso (kg)').parent;
+    while (node && StyleSheet.flatten(node.props.style)?.maxWidth === undefined) node = node.parent;
+    expect(StyleSheet.flatten(node?.props.style)).toMatchObject({ maxWidth: AppMaxWidth, alignSelf: 'center' });
   });
 
   describe('compliance (NUTRI-025)', () => {

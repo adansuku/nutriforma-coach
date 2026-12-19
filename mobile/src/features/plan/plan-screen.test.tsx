@@ -5,6 +5,7 @@ import * as checkinsApi from '@/api/checkins';
 import * as measurementsApi from '@/api/measurements';
 import * as plansApi from '@/api/plans';
 import { ApiError } from '@/api/client';
+import { ProgressRing } from '@/components/ui/progress-ring';
 
 const mockPush = jest.fn();
 let mockParams: Record<string, string> = {};
@@ -115,6 +116,12 @@ const outsideWeek = (period: 'finished' | 'upcoming', startsOn = calendar.starts
   period,
 });
 
+// The ring shows the consumed kcal and the target on two lines.
+function ringText() {
+  const { label, sublabel } = screen.UNSAFE_getByType(ProgressRing).props;
+  return `${label} ${sublabel}`;
+}
+
 describe('Hoy screen', () => {
   beforeAll(() => {
     jest.useFakeTimers({
@@ -198,7 +205,7 @@ describe('Hoy screen', () => {
     expect(screen.getAllByText('Salmón con verduras').length).toBeGreaterThan(0);
     expect(screen.queryByText('Desayuno del día 1')).toBeNull();
 
-    expect(screen.getByText('1 900 / 2 340')).toBeOnTheScreen();
+    expect(ringText()).toBe('1 900 / 2 340');
   });
 
   it('titles the workout with the session name (NUTRI-107)', async () => {
@@ -424,7 +431,7 @@ describe('Hoy screen', () => {
     expect(screen.getByText('Ver entreno')).toBeOnTheScreen();
     expect(screen.queryByText('Empezar entreno')).toBeNull();
 
-    expect(screen.getByText('850 / 2 340')).toBeOnTheScreen();
+    expect(ringText()).toBe('850 / 2 340');
     expect(screen.getByLabelText('850 de 2 340 kcal consumidas')).toBeOnTheScreen();
     expect(screen.getByText('Consumidas · kcal')).toBeOnTheScreen();
 
@@ -436,7 +443,7 @@ describe('Hoy screen', () => {
   it('keeps the planned kcal when the payload has no intake yet', async () => {
     render(<Hoy />);
 
-    expect(await screen.findByText('1 900 / 2 340')).toBeOnTheScreen();
+    await waitFor(() => expect(ringText()).toBe('1 900 / 2 340'));
     expect(screen.getByText('Planificado · kcal')).toBeOnTheScreen();
     expect(screen.getByLabelText('Entreno de hoy, Carrera, pendiente')).toBeOnTheScreen();
   });

@@ -7,6 +7,7 @@ import { OptionGroup } from '@/components/ui/option-group';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Brand, Radius, Type } from '@/constants/theme';
 import { INJURY_AREAS } from '@/constants/profile-options';
+import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
 function areaLabel(area: string) {
@@ -56,7 +57,7 @@ export default function Injuries() {
       setNote('');
       setNotice(true);
     } catch {
-      setError('No pudimos guardar la lesión. Revisa los datos e inténtalo de nuevo.');
+      setError(t('injuries.saveError'));
     } finally {
       setSaving(false);
     }
@@ -72,7 +73,7 @@ export default function Injuries() {
       setInjuries(list);
       setNotice(true);
     } catch {
-      setError('No pudimos eliminar la lesión. Inténtalo de nuevo.');
+      setError(t('injuries.deleteError'));
     } finally {
       setDeletingId(null);
     }
@@ -89,9 +90,9 @@ export default function Injuries() {
   if (loadError) {
     return (
       <View style={[styles.center, styles.centerPadded, { backgroundColor: c.background }]}>
-        <Text style={[styles.cardTitle, { color: c.ink }]}>No pudimos cargar tus lesiones</Text>
-        <Text style={[styles.muted, { color: c.inkMuted }]}>Comprueba tu conexión e inténtalo de nuevo.</Text>
-        <Button label="Reintentar" onPress={() => { setLoading(true); load(); }} />
+        <Text style={[styles.cardTitle, { color: c.ink }]}>{t('injuries.loadErrorTitle')}</Text>
+        <Text style={[styles.muted, { color: c.inkMuted }]}>{t('injuries.loadErrorBody')}</Text>
+        <Button label={t('injuries.retry')} onPress={() => { setLoading(true); load(); }} />
       </View>
     );
   }
@@ -100,20 +101,20 @@ export default function Injuries() {
 
   return (
     <View style={[styles.screen, { backgroundColor: c.background }]}>
-      <ScreenHeader title="Lesiones" />
+      <ScreenHeader title={t('injuries.title')} />
       <ScrollView contentContainerStyle={styles.container}>
 
       {notice && (
         <View style={[styles.noticeBar, { backgroundColor: Brand.greenSoft }]}>
-          <Text style={styles.noticeText}>Se aplicará en tu próxima generación de plan.</Text>
+          <Text style={styles.noticeText}>{t('injuries.notice')}</Text>
         </View>
       )}
 
       {!hasInjuries && (
         <View style={[styles.card, { backgroundColor: c.surface }]}>
-          <Text style={[styles.cardTitle, { color: c.ink }]}>Aún no tienes lesiones registradas</Text>
+          <Text style={[styles.cardTitle, { color: c.ink }]}>{t('injuries.emptyTitle')}</Text>
           <Text style={[styles.muted, { color: c.inkMuted }]}>
-            Añade una lesión para que tu plan de entreno evite esa zona.
+            {t('injuries.emptyBody')}
           </Text>
         </View>
       )}
@@ -129,18 +130,18 @@ export default function Injuries() {
               {deletingId === injury.id ? (
                 <ActivityIndicator color={Brand.greenText} />
               ) : (
-                <Text style={[styles.removeText, busy && styles.removeTextDisabled]}>Eliminar</Text>
+                <Text style={[styles.removeText, busy && styles.removeTextDisabled]}>{t('injuries.delete')}</Text>
               )}
             </Pressable>
           </View>
         ))}
 
       <View style={[styles.card, { backgroundColor: c.surface }]}>
-        <Text style={[styles.cardTitle, { color: c.ink }]}>Añadir lesión</Text>
-        <OptionGroup label="Zona" options={INJURY_AREAS} value={area} onChange={setArea} />
-        <Field label="Nota (opcional)" value={note} onChangeText={setNote} />
+        <Text style={[styles.cardTitle, { color: c.ink }]}>{t('injuries.add')}</Text>
+        <OptionGroup label={t('injuries.areaLabel')} options={INJURY_AREAS} value={area} onChange={setArea} onSurface />
+        <Field label={t('injuries.noteLabel')} value={note} onChangeText={setNote} onSurface />
         {error && <Text style={styles.error}>{error}</Text>}
-        <Button label="Añadir lesión" onPress={submit} loading={saving} disabled={!area || busy} />
+        <Button label={t('injuries.add')} onPress={submit} loading={saving} disabled={!area || busy} />
       </View>
       </ScrollView>
     </View>

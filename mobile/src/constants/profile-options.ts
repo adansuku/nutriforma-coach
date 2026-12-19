@@ -1,49 +1,49 @@
-// Profile enum options: Spanish label + backend value (from docs/03-api).
+// Profile enum options: backend value (from docs/03-api) + i18n label.
 // Keeping these here avoids drifting from the API contract.
 
 import { t, type Key } from '@/i18n';
 
 export type Option = { value: string; label: string };
 
-export const SEX: Option[] = [
-  { value: 'male', label: 'Hombre' },
-  { value: 'female', label: 'Mujer' },
-];
+export const SEX: Option[] = translateOptions([
+  { value: 'male', labelKey: 'profile.sex.male' },
+  { value: 'female', labelKey: 'profile.sex.female' },
+]);
 
-export const GOAL: Option[] = [
-  { value: 'lose_fat', label: 'Perder grasa' },
-  { value: 'strength', label: 'Fuerza' },
-  { value: 'performance', label: 'Rendimiento' },
-  { value: 'health', label: 'Salud' },
-  { value: 'rehab', label: 'Readaptación' },
-];
+export const GOAL: Option[] = translateOptions([
+  { value: 'lose_fat', labelKey: 'profile.goalOption.lose_fat' },
+  { value: 'strength', labelKey: 'profile.goalOption.strength' },
+  { value: 'performance', labelKey: 'profile.goalOption.performance' },
+  { value: 'health', labelKey: 'profile.goalOption.health' },
+  { value: 'rehab', labelKey: 'profile.goalOption.rehab' },
+]);
 
-export const LEVEL: Option[] = [
-  { value: 'beginner', label: 'Principiante' },
-  { value: 'intermediate', label: 'Intermedio' },
-  { value: 'advanced', label: 'Avanzado' },
-];
+export const LEVEL: Option[] = translateOptions([
+  { value: 'beginner', labelKey: 'profile.level.beginner' },
+  { value: 'intermediate', labelKey: 'profile.level.intermediate' },
+  { value: 'advanced', labelKey: 'profile.level.advanced' },
+]);
 
-export const EQUIPMENT: Option[] = [
-  { value: 'home', label: 'Casa' },
-  { value: 'gym', label: 'Gimnasio' },
-];
+export const EQUIPMENT: Option[] = translateOptions([
+  { value: 'home', labelKey: 'profile.equipment.home' },
+  { value: 'gym', labelKey: 'profile.equipment.gym' },
+]);
 
 // Same 10 zones as backend/app/domain/rules/injury_zone_map.rb — only these
 // exclude exercises from the generated training plan. `value` matches the
 // Ruby map's keys (no accents; matching there is accent-insensitive anyway).
-export const INJURY_AREAS: Option[] = [
-  { value: 'rodilla', label: 'Rodilla' },
-  { value: 'tobillo', label: 'Tobillo' },
-  { value: 'cadera', label: 'Cadera' },
-  { value: 'isquiotibial', label: 'Isquiotibial' },
-  { value: 'hombro', label: 'Hombro' },
-  { value: 'muneca', label: 'Muñeca' },
-  { value: 'codo', label: 'Codo' },
-  { value: 'lumbar', label: 'Lumbar' },
-  { value: 'espalda', label: 'Espalda' },
-  { value: 'cuello', label: 'Cuello' },
-];
+export const INJURY_AREAS: Option[] = translateOptions([
+  { value: 'rodilla', labelKey: 'injuries.area.rodilla' },
+  { value: 'tobillo', labelKey: 'injuries.area.tobillo' },
+  { value: 'cadera', labelKey: 'injuries.area.cadera' },
+  { value: 'isquiotibial', labelKey: 'injuries.area.isquiotibial' },
+  { value: 'hombro', labelKey: 'injuries.area.hombro' },
+  { value: 'muneca', labelKey: 'injuries.area.muneca' },
+  { value: 'codo', labelKey: 'injuries.area.codo' },
+  { value: 'lumbar', labelKey: 'injuries.area.lumbar' },
+  { value: 'espalda', labelKey: 'injuries.area.espalda' },
+  { value: 'cuello', labelKey: 'injuries.area.cuello' },
+]);
 
 // Closed multi-choice values (NUTRI-067). `value` must match
 // backend/app/models/profile.rb — `Profile::DIET_PREFS` and

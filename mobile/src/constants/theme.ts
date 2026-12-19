@@ -112,6 +112,8 @@ export const Spacing = {
   six: 64,
 } as const;
 
+/** Widest the app gets on large screens (desktop web, tablets); centred. */
+export const AppMaxWidth = 560;
 /** Documented minimum touch target (44–48 px). */
 export const TouchTarget = 48;
 /** Documented primary button height (56–60 px). */

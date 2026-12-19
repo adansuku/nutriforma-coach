@@ -1,3 +1,4 @@
+import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { TabBar } from '@/components/ui/tab-bar';
@@ -72,5 +73,13 @@ describe('TabBar', () => {
     renderBar();
     fireEvent.press(screen.getByRole('tab', { name: 'Perfil' }));
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('stacks icon over label and keeps each label on one line', () => {
+    renderBar();
+    const label = screen.getByText('Check-in');
+    expect(label.props.numberOfLines).toBe(1);
+    const pill = StyleSheet.flatten(label.parent?.parent?.props.style);
+    expect(pill.flexDirection ?? 'column').toBe('column');
   });
 });

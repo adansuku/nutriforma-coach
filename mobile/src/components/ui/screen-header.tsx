@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { type Href } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Spacing, TouchTarget, Type } from '@/constants/theme';
+import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 import { useGoBack } from '@/hooks/use-go-back';
 
@@ -25,7 +26,7 @@ export function ScreenHeader({ title, onBack, fallback, right }: Props) {
       <Pressable
         onPress={goBack}
         accessibilityRole="button"
-        accessibilityLabel="Atrás"
+        accessibilityLabel={t('common.back')}
         hitSlop={8}
         style={({ pressed }) => [styles.back, pressed && styles.dimmed]}
       >

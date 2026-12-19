@@ -13,6 +13,13 @@ describe('ProgressRing', () => {
     });
   });
 
+  it('shows the target on a second line and speaks both', () => {
+    render(<ProgressRing value={0.9} label="2 000" sublabel="/ 2 213" />);
+    expect(screen.getByText('2 000', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByText('/ 2 213', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByRole('progressbar', { name: '2 000 / 2 213' })).toBeOnTheScreen();
+  });
+
   it('clamps out-of-range values', () => {
     render(<ProgressRing value={1.8} label="Adherencia" />);
     expect(screen.getByLabelText('Adherencia')).toHaveAccessibilityValue({ now: 100 });

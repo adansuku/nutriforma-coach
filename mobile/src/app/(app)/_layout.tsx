@@ -1,6 +1,7 @@
 import { Redirect, Tabs } from 'expo-router';
 import { useAuth } from '@/auth/context';
 import { TabBar } from '@/components/ui/tab-bar';
+import { t } from '@/i18n';
 
 // Protected athlete tabs. Redirects to login if there is no session.
 export default function AppLayout() {
@@ -23,10 +24,10 @@ export default function AppLayout() {
       tabBar={(props) => <TabBar {...props} />}
       screenOptions={{ headerShown: false }}
     >
-      <Tabs.Screen name="plan" options={{ title: 'Hoy' }} />
-      <Tabs.Screen name="checkin" options={{ title: 'Check-in' }} />
-      <Tabs.Screen name="progress" options={{ title: 'Progreso' }} />
-      <Tabs.Screen name="profile" options={{ title: 'Perfil' }} />
+      <Tabs.Screen name="plan" options={{ title: t('tab.today') }} />
+      <Tabs.Screen name="checkin" options={{ title: t('tab.checkin') }} />
+      <Tabs.Screen name="progress" options={{ title: t('tab.progress') }} />
+      <Tabs.Screen name="profile" options={{ title: t('tab.profile') }} />
       {/* Not a tab — reachable from the Profile screen. */}
       <Tabs.Screen name="edit-profile" options={{ href: null }} />
       <Tabs.Screen name="injuries" options={{ href: null }} />

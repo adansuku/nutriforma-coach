@@ -26,13 +26,6 @@ import { formatNumber } from '@/features/hoy/hoy';
 import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
-const CLINICAL_DISCLAIMER =
-  'Nutriforma es una herramienta de bienestar y educación nutricional. No diagnostica, ' +
-  'previene ni trata enfermedades, no es un dispositivo médico y no sustituye la consulta ' +
-  'con tu médico o dietista-nutricionista. No apta para personas con trastornos de la ' +
-  'conducta alimentaria. Si tienes síntomas digestivos persistentes o una condición de ' +
-  'salud, consulta a un profesional.';
-
 type Scale = 'energy' | 'hunger' | 'sleep' | 'adherence';
 
 type StepKey = 'weight' | Scale | 'workouts' | 'digest';
@@ -344,7 +337,7 @@ export default function Checkin() {
             ))}
 
             {showFormDisclaimer && (
-              <Text style={[styles.disclaimer, { color: c.inkMuted }]}>{CLINICAL_DISCLAIMER}</Text>
+              <Text style={[styles.disclaimer, { color: c.inkMuted }]}>{t('checkin.clinicalDisclaimer')}</Text>
             )}
           </View>
         )}
@@ -465,7 +458,7 @@ function Result({
         )}
 
         {showDisclaimer && (
-          <Text style={[styles.disclaimer, { color: c.inkMuted }]}>{CLINICAL_DISCLAIMER}</Text>
+          <Text style={[styles.disclaimer, { color: c.inkMuted }]}>{t('checkin.clinicalDisclaimer')}</Text>
         )}
       </ScrollView>
     </View>
