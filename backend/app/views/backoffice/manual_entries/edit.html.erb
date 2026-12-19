@@ -1,0 +1,6 @@
+<% content_for :title, t("backoffice.manual.edit_title") %>
+<header class="mb-7">
+  <%= link_to t("backoffice.manual.back"), backoffice_manual_entries_path, class: "text-[13px] font-semibold", style: "color: var(--color-ink-muted)" %>
+  <h1 class="text-[36px] font-extrabold tracking-tight mt-2 break-words"><%= @entry.title_in_database %></h1>
+</header>
+<%= render "form", entry: @entry %>

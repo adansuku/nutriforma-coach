@@ -935,6 +935,21 @@ Adjuntos (Active Storage): `image` (la imagen generada). Índices: `[image_style
 
 > **Active Storage (NUTRI-057):** tablas `active_storage_blobs`, `active_storage_attachments` y `active_storage_variant_records` con ids uuid (también `record_id`). Disco en desarrollo y test; en producción disco local sobre un volumen de Kamal hasta tener un bucket S3 (provisional). Sin análisis ni variantes (no hay gema de imagen).
 
+### MANUAL_ENTRY
+Página del manual interno del equipo (NUTRI-040, tabla `manual_entries`), en Markdown y en español. La siembra `manual:seed` (incluida en `db:seed`) desde `backend/db/manual/<key>.md` crea **solo las claves que faltan**: lo editado en el panel no se pisa y una entrada sembrada que se borre vuelve a crearse en la siguiente siembra.
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | uuid | PK |
+| key | string | nullable, única. Nombre del fichero de la semilla; las entradas creadas en el panel no tienen |
+| title | string | not null |
+| category | string | not null: `training` / `nutrition` / `tracking` / `catalog` / `ai` / `accounts` / `coaching` / `operations` (lista cerrada, nombres por i18n) |
+| position | integer | not null, default 0 (0–9999). Orden dentro de la categoría |
+| body | text | not null, Markdown; el HTML se filtra al mostrarlo |
+| created_at / updated_at | timestamptz | |
+
+Índices: único `[key]` y `[category, position]`.
+
 ## Administración
 
 El backend necesita un **panel de administración web interno desde el MVP 1** —no confundir con el "panel de entrenador" del MVP 4—. El contrato de API establece que los catálogos no tienen CRUD público; alguien tiene que poblarlos. Funciones mínimas del admin en MVP 1:
@@ -943,6 +958,7 @@ El backend necesita un **panel de administración web interno desde el MVP 1** �
 - **Suscripciones:** ver/cambiar `USER.subscription`, gestionar altas/bajas, incidencias de pago (Stripe).
 - **Soporte:** consultar perfil, planes, check-ins y `SUBSTITUTION` de un usuario para dar soporte.
 - **Superadmin:** gestión de cuentas `ADMIN`.
+- **Manuales** (NUTRI-040): `/admin/manual`, índice por categoría y ficha de cada `MANUAL_ENTRY`. Cualquier `ADMIN` lee, crea y edita; solo `superadmin` borra (provisional). Los entrenadores no lo ven.
 - **Organizaciones** (NUTRI-043): listado en `/admin/organizations` con búsqueda por nombre, número de miembros, email del primer owner y fecha de alta; ficha `/admin/organizations/{id}` con los miembros (nombre con enlace a su ficha de usuario, email y rol) y las invitaciones pendientes (email, rol, quién invitó y caducidad; **nunca el token**). La ficha de usuario muestra su tipo de cuenta (`USER.role`) y una tarjeta con sus organizaciones y su rol en cada una.
 - **Modo soporte** (NUTRI-075): desde el listado o la ficha, «Abrir panel» (`POST /admin/organizations/{id}/support`) abre el panel del entrenador de esa organización (`/admin/panel`) con los permisos de su `owner` (provisional), sin membresía ni `USER` falso; «Salir» (`DELETE /admin/panel/support`) vuelve a la ficha. Cada entrada, salida y escritura queda en `SUPPORT_EVENT` y la ficha enseña las 20 últimas. Lo que crea el staff queda sin autor (solo un `owner` lo publica o lo borra).
 

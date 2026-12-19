@@ -1,0 +1,45 @@
+en:
+  activerecord:
+    models:
+      manual_entry: "Manual entry"
+    attributes:
+      manual_entry:
+        title: "Title"
+        category: "Category"
+        position: "Order"
+        body: "Content"
+  backoffice:
+    rail:
+      manuals: "Manuals"
+    manual:
+      title: "Manuals"
+      heading: "Internal manual"
+      subtitle: "What each part of the application does, for the team."
+      new: "New entry"
+      edit: "Edit"
+      edit_title: "Edit entry"
+      back: "← Manuals"
+      empty: "The manual has no entries yet."
+      updated_at: "Updated on %{date}"
+      delete: "Delete"
+      delete_confirm: "Delete this manual entry?"
+      created: "Entry created."
+      updated: "Entry updated."
+      destroyed: "Entry deleted."
+      form:
+        title: "Title"
+        category: "Category"
+        position: "Order"
+        body: "Content"
+        body_hint: "Written in Markdown: ## heading, - list, **bold**, [link](https://…). HTML is discarded."
+        create: "Create entry"
+        save: "Save changes"
+      categories:
+        training: "Training"
+        nutrition: "Nutrition"
+        tracking: "Tracking"
+        catalog: "Catalogs"
+        ai: "Artificial intelligence"
+        accounts: "Accounts and subscriptions"
+        coaching: "Coaches and centres"
+        operations: "Operations"

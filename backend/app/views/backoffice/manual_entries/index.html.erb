@@ -1,0 +1,37 @@
+<% content_for :title, t("backoffice.manual.title") %>
+
+<%= render "backoffice/shared/flash" %>
+
+<header class="flex flex-wrap items-center justify-between gap-4 mb-8 max-w-4xl">
+  <div>
+    <h1 class="text-[40px] font-extrabold tracking-tight"><%= t("backoffice.manual.heading") %></h1>
+    <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-muted)"><%= t("backoffice.manual.subtitle") %></p>
+  </div>
+  <% if policy(ManualEntry).create? %>
+    <%= link_to new_backoffice_manual_entry_path, class: "btn-primary shrink-0 whitespace-nowrap" do %>
+      <span class="text-[19px] leading-none" aria-hidden="true">＋</span> <%= t("backoffice.manual.new") %>
+    <% end %>
+  <% end %>
+</header>
+
+<% if @entries_by_category.empty? %>
+  <div class="bg-white rounded-[20px] px-5 py-10 text-center max-w-4xl"
+       style="border: 1px solid var(--color-border); color: var(--color-ink-muted)">
+    <%= t("backoffice.manual.empty") %>
+  </div>
+<% end %>
+
+<% @entries_by_category.each do |category, entries| %>
+  <section class="mb-7 max-w-4xl" aria-labelledby="manual-<%= category %>">
+    <h2 id="manual-<%= category %>" class="text-[12px] font-bold uppercase tracking-wide mb-2.5"
+        style="color: var(--color-ink-muted)"><%= manual_category_name(category) %></h2>
+    <ul class="bg-white rounded-[20px] overflow-hidden" style="border: 1px solid var(--color-border)">
+      <% entries.each_with_index do |entry, index| %>
+        <li class="<%= "border-t" if index.positive? %>" style="border-color: var(--color-border)">
+          <%= link_to entry.title, backoffice_manual_entry_path(entry),
+                class: "block px-5 py-3.5 font-semibold text-[15px] break-words transition hover:bg-[var(--color-surface)]" %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

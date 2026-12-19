@@ -72,6 +72,10 @@ gem "prawn-table", require: "prawn/table"
 # 2.5 declares it, but its ttfunk pins bigdecimal 3 and the app runs on 4)
 gem "matrix"
 
+# Markdown of the internal manual in the backoffice (NUTRI-040)
+gem "kramdown"
+gem "kramdown-parser-gfm"
+
 # Error monitoring
 gem "sentry-ruby"
 gem "sentry-rails"

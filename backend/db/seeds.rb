@@ -24,4 +24,6 @@ end
 unless Rails.env.test?
   Rails.application.load_tasks unless Rake::Task.task_defined?("catalog:seed")
   Rake::Task["catalog:seed"].invoke
+  # Internal team manual (NUTRI-040): only creates the missing entries.
+  Rake::Task["manual:seed"].invoke
 end
