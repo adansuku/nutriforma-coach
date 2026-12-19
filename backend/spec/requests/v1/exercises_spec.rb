@@ -29,6 +29,48 @@ RSpec.describe "V1::Exercises", type: :request do
       expect(names).to eq([ "Match" ])
     end
 
+    context "with alternative_to (NUTRI-114)" do
+      let(:squat) { create(:exercise, name: "Sentadilla", sport: "strength", muscle_group: "legs") }
+
+      def alternatives(exercise)
+        get "/v1/exercises", params: { alternative_to: exercise.id }, headers: headers
+        response.parsed_body.map { |item| item["name"] }
+      end
+
+      before do
+        create(:exercise, name: "Zancada", sport: "strength", muscle_group: "legs")
+        create(:exercise, name: "Bici suave", sport: "general", muscle_group: "legs")
+        create(:exercise, name: "Press banca", sport: "strength", muscle_group: "chest")
+        create(:exercise, name: "Pádel: split step", sport: "padel", muscle_group: "legs", engine_candidate: false)
+        create(:exercise, name: "Hack squat", sport: "strength", muscle_group: "legs", engine_candidate: false)
+      end
+
+      it "lists by name the same muscle group of its sport or general, without other sports or itself" do
+        expect(alternatives(squat)).to eq([ "Bici suave", "Zancada" ])
+      end
+
+      it "offers unreviewed exercises only for an exercise the engine doesn't prescribe" do
+        press = create(:exercise, name: "Prensa a una pierna", sport: "strength", muscle_group: "legs", engine_candidate: false)
+
+        expect(alternatives(press)).to eq([ "Bici suave", "Hack squat", "Zancada" ])
+      end
+
+      it "is 404 for an exercise the user can't see" do
+        hidden = create(:exercise, organization: create(:organization), muscle_group: "legs")
+
+        get "/v1/exercises", params: { alternative_to: hidden.id }, headers: headers
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it "lists the sport's alternatives of a coach's private exercise in the user's plan" do
+        own = create(:exercise, name: "Salida lateral", organization: create(:organization), sport: "padel", muscle_group: "legs")
+        create(:session_exercise, exercise: own, session: create(:session, training_plan: create(:training_plan, user: user)))
+
+        expect(alternatives(own)).to eq([ "Bici suave", "Pádel: split step" ])
+      end
+    end
+
     context "with sports beyond running/strength (NUTRI-049)" do
       before do
         create(:exercise, name: "Saco 1-2-3", type: "technique", sport: "boxing",

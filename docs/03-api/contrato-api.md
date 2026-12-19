@@ -336,6 +336,13 @@ devuelve `[]`. `type` ∈ `strength`, `cardio`, `mobility`, `technique`.
 ejercicio (p. ej. boxeo: `rounds`, `work_seconds`, `rest_seconds`) y es
 siempre un subconjunto de las `metrics` de su deporte.
 
+`?alternative_to={exercise_id}` (NUTRI-114) devuelve las alternativas de ese
+ejercicio para «Cambiar», por nombre: mismo grupo muscular, de su deporte,
+`general` o sin deporte, sin incluirlo. Si el motor puede prescribir el
+ejercicio, solo salen otros que también puede prescribir (el contenido sin
+revisar no entra así en un plan del motor). Un ejercicio que el usuario no
+puede ver → 404.
+
 **NUTRI-026**: el detalle (`GET /exercises/{id}` y `GET /recipes/{id}`) incluye
 `instructions` (texto, un paso por línea, `null` si no hay). Los listados no lo llevan.
 

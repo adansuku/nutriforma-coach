@@ -348,7 +348,7 @@ export default function TrainingDetail() {
     setAlternatives(null);
     setError(null);
     const list = await exercisesApi
-      .listExercises({ muscle_group: exercise.exercise.muscle_group ?? undefined })
+      .listExercises({ alternative_to: exercise.exercise.id })
       .catch(() => []);
     setAlternatives(
       list

@@ -126,6 +126,7 @@ describe('Training detail', () => {
 
     fireEvent.press((await screen.findAllByText('Cambiar'))[0]);
     fireEvent.press(await screen.findByText('Prensa'));
+    expect(mockListExercises).toHaveBeenCalledWith({ alternative_to: 'e1' });
     fireEvent.press(screen.getByText('No me gusta'));
     fireEvent.press(screen.getByText('Confirmar cambio'));
 

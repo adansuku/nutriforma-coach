@@ -15,7 +15,7 @@ export type Exercise = {
   image_url: string | null;
 };
 
-export async function listExercises(params?: { muscle_group?: string }): Promise<Exercise[]> {
+export async function listExercises(params?: { muscle_group?: string; alternative_to?: string }): Promise<Exercise[]> {
   const qs = params ? new URLSearchParams(params as Record<string, string>).toString() : '';
   return request<Exercise[]>(`/exercises${qs ? `?${qs}` : ''}`);
 }
