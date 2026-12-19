@@ -58,6 +58,20 @@ RSpec.describe "V1 block templates", type: :request do
       expect(list(origin: "global", sport: "padel", kind: "training_week").map(&:first)).to eq([ "Semana de pádel" ])
       expect(list(origin: "nope")).to eq([])
     end
+
+    it "lists the same templates to every member, and none to anyone else" do
+      [ owner, assistant ].each do |user|
+        get path, params: { origin: "global" }, headers: auth_header_for(user)
+        expect(json.pluck("name")).to eq([ "Semana de pádel", "Técnica de pádel" ])
+      end
+
+      [ create(:user), create(:membership, :owner).user ].each do |user|
+        get path, params: { origin: "global" }, headers: auth_header_for(user)
+        expect(response).to have_http_status(:not_found)
+      end
+      get path, params: { origin: "global" }
+      expect(response).to have_http_status(:unauthorized)
+    end
   end
 
   describe "GET show and schedule" do
@@ -126,6 +140,9 @@ RSpec.describe "V1 block templates", type: :request do
 
       expect(call(:get, "/#{week.id}", user: create(:user, :coach))).to have_http_status(:not_found)
       expect(call(:post, "/#{week.id}/duplicate", user: create(:user))).to have_http_status(:not_found)
+      expect(call(:post, "/#{day.id}/scale", user: create(:membership, :owner).user, target_kcal: 800))
+        .to have_http_status(:not_found)
+      expect(Block.where.not(organization_id: nil)).to be_empty
     end
   end
 
@@ -169,8 +186,8 @@ RSpec.describe "V1 block templates", type: :request do
     let(:link) { create(:coach_client, :active, organization: organization, coach: coach) }
     let(:base) { "/v1/organizations/#{organization.id}/clients/#{link.id}/calendar" }
 
-    def apply(block)
-      post "#{base}/apply", params: { block_id: block.id, starts_on: "2027-01-04" }, headers: auth_header_for(coach), as: :json
+    def apply(block, user: coach)
+      post "#{base}/apply", params: { block_id: block.id, starts_on: "2027-01-04" }, headers: auth_header_for(user), as: :json
       response
     end
 
@@ -190,6 +207,16 @@ RSpec.describe "V1 block templates", type: :request do
 
     it "is 404 for a retired template or another organization's block" do
       [ retired, foreign ].each { |block| expect(apply(block)).to have_http_status(:not_found) }
+    end
+
+    it "needs assign_plans on that client, as any other block" do
+      create(:coach_client_assistant, coach_client: link, assistant: assistant)
+      refused = { assistant => :forbidden, member("assistant") => :not_found, member("coach") => :not_found,
+                  link.client => :not_found, create(:membership, :owner).user => :not_found }
+
+      refused.each { |user, status| expect(apply(session, user: user)).to have_http_status(status) }
+      expect(CalendarOperation.count).to eq(0)
+      expect(apply(session, user: owner)).to have_http_status(:created)
     end
   end
 end

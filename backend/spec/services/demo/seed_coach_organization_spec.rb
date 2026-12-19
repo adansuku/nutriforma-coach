@@ -238,6 +238,31 @@ RSpec.describe Demo::ClearCoachOrganization do
       expect(Organization.where(name: twin.name)).to contain_exactly(twin)
     end
 
+    # NUTRI-114
+    it "removes the copies of templates and keeps the templates, also in someone else's plan", :aggregate_failures do
+      owner = organization.memberships.owners.first.user
+      outsider = create(:user, email: "outsider@example.com")
+      link = create(:coach_client, :active, organization: organization, coach: owner, client: outsider)
+      program = Block.global.find_by!(kind: "training_program")
+      day = Block.global.find_by!(kind: "nutrition_day")
+      Blocks::DuplicateBlock.call(program, organization: organization, user: owner)
+      Blocks::ScaleBlock.call(day, organization: organization, user: owner, target_kcal: 2000)
+      Calendar::ApplyBlock.new(organization: organization, coach_client: link, performed_by: owner, block: program,
+                               starts_on: Date.current.beginning_of_week).call
+      dump = -> { [ Block, BlockSlot, BlockExercise, BlockRecipe ].map { |model| model.order(:id).map(&:attributes) } }
+      id = organization.id
+
+      described_class.new.call
+
+      expect(Organization.exists?(id)).to be(false)
+      expect(Block.where.not(organization_id: nil)).to be_empty
+      sessions = Session.joins(:training_plan).where(training_plans: { user_id: outsider.id })
+      expect(sessions.pluck(:source_block_id)).to be_present.and all(be_in(Block.global.ids))
+      left = dump.call
+      seed_catalog!
+      expect(dump.call).to eq(left)
+    end
+
     it "refuses, removing nothing, when someone outside the demo has its library in their plan", :aggregate_failures do
       outsider = join_and_plan("outsider@example.com")
 

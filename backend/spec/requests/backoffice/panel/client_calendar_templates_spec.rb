@@ -89,4 +89,44 @@ RSpec.describe "Coach panel block templates", type: :request do
     delete "/admin/panel/blocks/#{template.id}"
     expect(response).to have_http_status(:not_found)
   end
+
+  it "has no way to write on a template from the own blocks, not even for the owner" do
+    sign_in_coach(create(:membership, :owner, organization: organization).user)
+    day = create(:block, :global, :nutrition_day).tap { |block| create(:block_recipe, block: block) }
+    before = [ template, day ].map { |block| block.reload.attributes }
+
+    [ [ :patch, template.id, { block: { name: "X" } } ], [ :post, "#{template.id}/duplicate", {} ],
+      [ :post, "#{day.id}/scale", { target_kcal: 800 } ],
+      [ :post, "#{day.id}/scale", { target_kcal: 800, in_place: "1" } ] ].each do |verb, route, body|
+      public_send(verb, "/admin/panel/blocks/#{route}", params: body)
+      expect(response).to have_http_status(:not_found), route
+    end
+    expect([ template, day ].map { |block| block.reload.attributes }).to eq(before)
+    expect(Block.where(organization: organization)).to be_empty
+  end
+
+  it "does not let an assistant apply a template, nor another coach reach the client" do
+    assistant = create(:membership, :assistant, organization: organization).user
+    create(:coach_client_assistant, coach_client: link, assistant: assistant)
+
+    { assistant => :forbidden, create(:membership, organization: organization).user => :not_found }.each do |user, status|
+      sign_in_coach(user)
+      expect(apply(template, confirm: 1)).to have_http_status(status)
+    end
+    expect(client_sessions).to be_empty
+  end
+
+  it "lets staff in support mode apply a template and undo it, without author" do
+    delete "/admin/sign_out"
+    create(:membership, :owner, organization: organization)
+    sign_in create(:admin), scope: :admin
+    post "/admin/organizations/#{organization.id}/support"
+
+    expect(apply(template, confirm: 1)).to have_http_status(:see_other)
+    expect(CalendarOperation.sole).to have_attributes(block: template, performed_by_id: nil, organization: organization)
+    expect(client_sessions.count).to eq(1)
+
+    post "#{base}/undo"
+    expect(client_sessions).to be_empty
+  end
 end

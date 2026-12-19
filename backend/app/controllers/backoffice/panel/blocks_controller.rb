@@ -35,6 +35,7 @@ module Backoffice
         @blocks = BlocksQuery.new(organization: current_organization, user: panel_actor)
                              .call(kind: @kind, q: @search, sport: @sport).to_a
         @counts = BlocksQuery.items_counts(@blocks)
+        load_block_lengths(@blocks) if @kind == "training_program"
         @nutrition = Blocks::NutritionQuery.call(@blocks)
         @has_blocks = @blocks.any? || Block.where(organization_id: current_organization.id, kind: @kind).exists?
         @can_create = library_policy(context).create?

@@ -73,4 +73,48 @@ RSpec.describe "Coach panel lists query count", type: :request do
 
     expect(many).to eq(few)
   end
+
+  # NUTRI-114: a program's length in weeks needs its whole tree.
+  describe "with training programs" do
+    # `count` programs of two weeks, each inside another one of four.
+    def programs(count)
+      Array.new(count) do |index|
+        week = create(:block, :week, organization: organization)
+        create(:block_slot, parent_block: week, child_block: create(:block, organization: organization))
+        inner = create(:block, :program, organization: organization, name: "Inner #{index}")
+        2.times { |number| create(:block_slot, parent_block: inner, child_block: week, day_offset: number * 7) }
+        create(:block, :program, organization: organization, name: "Outer #{index}").tap do |outer|
+          2.times { |number| create(:block_slot, parent_block: outer, child_block: inner, day_offset: number * 14) }
+        end
+      end
+    end
+
+    # How many rows show each length: a row ends with it.
+    def lengths_shown
+      rows = Nokogiri::HTML(response.body).css("#blocks-list li")
+      rows.map { |li| li.text.scan(/(\d+) semanas/).flatten.last }.tally
+    end
+
+    it "lists the programs, with their weeks, with the same queries for 4 or 16 blocks" do
+      list = -> { get "/admin/panel/blocks", params: { kind: "training_program" } }
+      programs(2)
+      list.call
+      few = queries_of(&list)
+      expect(lengths_shown).to eq("2" => 2, "4" => 2)
+
+      programs(6)
+      expect(queries_of(&list)).to eq(few)
+      expect(lengths_shown).to eq("2" => 8, "4" => 8)
+    end
+
+    it "offers the programs in the picker of a program with the same queries for 2 or 8" do
+      picker = -> { get "/admin/panel/blocks/picker/blocks", params: { parent_kind: "training_program" } }
+      programs(1)
+      picker.call
+      few = queries_of(&picker)
+
+      programs(3)
+      expect(queries_of(&picker)).to eq(few)
+    end
+  end
 end

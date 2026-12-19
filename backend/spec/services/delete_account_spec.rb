@@ -122,6 +122,31 @@ RSpec.describe DeleteAccount do
       expect(orphans).to be_empty
     end
 
+    # NUTRI-114: templates belong to nobody, their copies to the organization.
+    it "keeps the templates they used and the organization's copies, without author" do
+      organization = create(:membership, :owner).organization
+      create(:membership, organization: organization, user: user)
+      link = create(:coach_client, :active, organization: organization, coach: user)
+      session = global_session
+      week = global_composite("training_week", { 0 => session })
+      copy = Blocks::DuplicateBlock.call(week, organization: organization, user: user)
+      Calendar::ApplyBlock.new(organization: organization, coach_client: link, block: week, performed_by: user,
+                               starts_on: "2027-01-04").call
+      plan = link.client.training_plans.sole
+
+      service.call
+
+      expect(Block.global).to contain_exactly(session, week)
+      expect(Block.where(organization: organization).pluck(:created_by_id)).to eq([ nil, nil ])
+      expect(copy.reload.slots.sole.child_block.copied_from_id).to eq(session.id)
+      expect(plan.sessions.sole.source_block_id).to eq(session.id)
+
+      described_class.new(user: link.client.reload, password: password).call
+      expect(Session.count).to eq(0)
+      expect(Block.global).to contain_exactly(session, week)
+      expect(orphans).to be_empty
+    end
+
     it "erases the copies of their name and email kept in other people's rows" do
       invitation = create(:invitation, :accepted, accepted_by: user, email: user.email)
       other_invitation = create(:invitation, :accepted)

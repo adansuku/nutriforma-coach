@@ -101,4 +101,36 @@ RSpec.describe Blocks::ScaleBlock do
     }
     expect(Block.where(copied_from_id: meal.id)).to be_empty
   end
+
+  # NUTRI-114: the source may be a published global template.
+  describe "with a global template" do
+    def global_day(recipe, **attributes)
+      create(:block, :nutrition_day, :global, **attributes).tap do |block|
+        create(:block_recipe, block: block, recipe: recipe, servings: 1)
+      end
+    end
+
+    it "copies it into the organization, its target in proportion" do
+      template = global_day(create(:recipe, kcal: 1000), name: "Día tipo", target: { "kcal" => 1000, "protein" => 100 })
+
+      expect(scale(template)).to have_attributes(organization: organization, catalog_key: nil, status: "draft",
+                                                 copied_from_id: template.id, name: "Día tipo · 2000 kcal",
+                                                 target: { "kcal" => 2000, "protein" => 200 })
+      expect(template.reload).to have_attributes(organization_id: nil, version: 1, target: { "kcal" => 1000, "protein" => 100 })
+    end
+
+    it "saves nothing when a scaled serving is not valid" do
+      template = global_day(create(:recipe, kcal: 10))
+
+      expect { scale(template) }.to raise_error(ActiveRecord::RecordInvalid).and not_change(Block, :count)
+    end
+
+    it "refuses a retired template and another organization's block" do
+      foreign = create(:block, :nutrition_day, :published).tap { |block| create(:block_recipe, block: block) }
+
+      [ global_day(create(:recipe), status: "draft"), foreign ].each do |block|
+        expect { scale(block) }.to raise_error(ActiveRecord::RecordNotFound).and not_change(Block, :count)
+      end
+    end
+  end
 end
