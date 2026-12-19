@@ -138,6 +138,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | **6 · Multideporte y diseño de la app (2026-12-18)** | | | | |
 | NUTRI-114 | Catálogo global y plantillas de bloques para cada deporte | backend | 🔴 alta | 📋 pendiente |
 | NUTRI-115 | Deporte «Gimnasio» y demo multideporte | backend + mobile | 🔴 alta | 📋 pendiente |
+| NUTRI-116 | Las recetas sin ingredientes no declaran alérgenos | backend | 🔴 alta | 📋 pendiente |
 | NUTRI-110 | App: auditoría de diseño y usabilidad con capturas | mobile + docs | 🔴 alta | 📋 pendiente |
 | NUTRI-111 | App: navegación y estructura de pantallas | mobile | 🔴 alta | 📋 pendiente |
 | NUTRI-112 | App: coherencia visual y estados de todas las pantallas | mobile | 🔴 alta | 📋 pendiente |
