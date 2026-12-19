@@ -27,7 +27,7 @@ es:
         diet: "Dieta"
         excluded_allergens: "Sin estos alérgenos"
         goal: "Objetivo"
-        goal_placeholder: "Ej.: fuerza de tren inferior, recuperación tras tirada larga…"
+        goal_placeholder: "Ej.: fuerza de tren inferior, movilidad de hombro…"
         notes: "Notas para la IA"
         notes_placeholder: "Lo que deba tener en cuenta: estilo, ingredientes de temporada, tiempo disponible…"
         submit: "Generar"
