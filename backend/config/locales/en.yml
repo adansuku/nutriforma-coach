@@ -485,6 +485,7 @@ en:
           goal:
             title: "Goal"
             target: "%{event}, on %{date}"
+            secondary_label: "Secondary goal"
             none: "No goal set."
           training:
             title: "Training"

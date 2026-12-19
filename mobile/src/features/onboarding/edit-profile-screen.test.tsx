@@ -54,6 +54,7 @@ const profile = {
   diet_prefs: ['vegan', 'pescetarian'],
   allergies: ['kiwi', 'gluten'],
   food_aversions: 'Coliflor',
+  secondary_goal: 'Correr un 10K',
 };
 
 const PLAN_NOTICE = 'Si ya tienes un plan, al guardar se vuelve a preparar tu semana en curso con estos datos.';
@@ -124,6 +125,31 @@ describe('Edit profile screen (NUTRI-106)', () => {
     await press('Guardar Dieta y alergias');
 
     expect(mockUpdateProfile).toHaveBeenCalledWith({ food_aversions: null });
+  });
+
+  it('shows the stored secondary goal and sends the edited text only, without the plan notice', async () => {
+    mockUpdateProfile.mockResolvedValue({ ...profile, secondary_goal: 'Mejorar movilidad' });
+    await open();
+
+    const input = screen.getByLabelText('Objetivo secundario (opcional)');
+    expect(input.props.value).toBe('Correr un 10K');
+    expect(input.props.maxLength).toBe(120);
+    fireEvent.changeText(input, 'Mejorar movilidad');
+    // It alone does not regenerate the week, so the notice would be false.
+    expect(screen.queryByText(PLAN_NOTICE)).toBeNull();
+    await press('Guardar Objetivo');
+
+    expect(mockUpdateProfile).toHaveBeenCalledWith({ secondary_goal: 'Mejorar movilidad' });
+  });
+
+  it('clears the secondary goal by sending null when emptied', async () => {
+    mockUpdateProfile.mockResolvedValue({ ...profile, secondary_goal: null });
+    await open();
+
+    fireEvent.changeText(screen.getByLabelText('Objetivo secundario (opcional)'), ' ');
+    await press('Guardar Objetivo');
+
+    expect(mockUpdateProfile).toHaveBeenCalledWith({ secondary_goal: null });
   });
 
   it('adds an allergy with a chip and Guardar, sending only that field', async () => {

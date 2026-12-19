@@ -629,6 +629,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_233000) do
     t.datetime "updated_at", null: false
     t.jsonb "meal_times", default: {}, null: false
     t.text "food_aversions"
+    t.text "secondary_goal"
     t.index ["user_id"], name: "index_profiles_on_user_id"
   end
 

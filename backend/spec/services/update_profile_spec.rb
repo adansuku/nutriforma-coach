@@ -33,6 +33,16 @@ RSpec.describe UpdateProfile do
         .to have_enqueued_job(RegenerateWeeklyPlansJob).with(profile.user_id, reason: "profile_changed")
     end
 
+    it "does not enqueue for a secondary_goal-only change (NUTRI-042)" do
+      expect { call(secondary_goal: "10k") }.not_to have_enqueued_job(RegenerateWeeklyPlansJob)
+      expect(profile.reload.secondary_goal).to eq("10k")
+    end
+
+    it "still enqueues when secondary_goal changes together with a generation field (NUTRI-042)" do
+      expect { call(secondary_goal: "10k", allergies: %w[gluten]) }
+        .to have_enqueued_job(RegenerateWeeklyPlansJob).with(profile.user_id, reason: "profile_changed")
+    end
+
     it "does not enqueue when nothing changed" do
       expect { call(goal: "lose_fat") }.not_to have_enqueued_job(RegenerateWeeklyPlansJob)
     end

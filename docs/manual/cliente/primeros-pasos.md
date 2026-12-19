@@ -94,6 +94,8 @@ Las preguntas, en orden:
 - Cómo te defines (hombre o mujer; se usa para calcular las calorías que
   necesitas), edad, peso y altura.
 - Qué quieres conseguir: perder grasa, fuerza, rendimiento, salud o readaptación.
+  Debajo puedes escribir, con tus palabras, un **Objetivo secundario** (opcional),
+  por ejemplo «mejorar mi movilidad o correr un 10K». Caben 120 caracteres.
 - Qué deporte practicas (ver [Elegir tu deporte](#elegir-tu-deporte)) y tu nivel.
 - Cuántos días puedes entrenar y cuántos minutos dura cada sesión.
 - Dónde entrenas: en casa o en el gimnasio.

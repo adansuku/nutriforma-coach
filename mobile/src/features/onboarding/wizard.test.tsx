@@ -44,8 +44,8 @@ async function answerSport(name: string) {
   next();
 }
 
-// Answers everything before the sport question (step 6).
-function reachSportStep() {
+// Answers everything before the goal question (step 5).
+function reachGoalStep() {
   answer('Hombre');
   fireEvent.changeText(screen.getByLabelText('Edad'), '30');
   next();
@@ -53,6 +53,11 @@ function reachSportStep() {
   next();
   fireEvent.changeText(screen.getByLabelText('Altura (cm)'), '175');
   next();
+}
+
+// Answers everything before the sport question (step 6).
+function reachSportStep() {
+  reachGoalStep();
   answer('Perder grasa');
 }
 
@@ -310,6 +315,27 @@ describe('OnboardingWizard', () => {
     fireEvent.press(screen.getByText('Crear mi plan'));
 
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ food_aversions: 'No me gusta la coliflor' }));
+  });
+
+  it.each([
+    ['sends the typed secondary goal, trimmed', '  Correr un 10K ', 'Correr un 10K'],
+    ['omits the secondary goal when left blank', '   ', undefined],
+  ])('%s', async (_name, typed, sent) => {
+    const onSubmit = jest.fn();
+    render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={onSubmit} />);
+    reachGoalStep();
+
+    const input = screen.getByLabelText('Objetivo secundario (opcional)');
+    expect(input.props.maxLength).toBe(120);
+    fireEvent.changeText(input, typed);
+    answer('Perder grasa');
+    await answerSport('Trail');
+    await finishFromLevel();
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    const payload = onSubmit.mock.calls[0][0];
+    expect(payload.secondary_goal).toBe(sent);
+    expect('secondary_goal' in payload).toBe(sent !== undefined);
   });
 
   it('omits the food aversions when left blank', async () => {

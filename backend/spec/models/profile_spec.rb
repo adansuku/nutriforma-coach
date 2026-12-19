@@ -27,6 +27,26 @@ RSpec.describe Profile, type: :model do
     end
   end
 
+  describe "secondary_goal (NUTRI-042)" do
+    it "strips whitespace and keeps inner line breaks" do
+      profile = create(:profile, secondary_goal: "  correr un 10k\ny ganar fuerza \n")
+
+      expect(profile.reload.secondary_goal).to eq("correr un 10k\ny ganar fuerza")
+    end
+
+    it "normalizes blank to nil" do
+      expect(create(:profile, secondary_goal: "  \n ").reload.secondary_goal).to be_nil
+    end
+
+    it "accepts 120 characters and rejects 121" do
+      expect(build(:profile, secondary_goal: "a" * 120)).to be_valid
+
+      profile = build(:profile, secondary_goal: "a" * 121)
+      expect(profile).not_to be_valid
+      expect(profile.errors.details[:secondary_goal]).to include(a_hash_including(error: :too_long))
+    end
+  end
+
   it "accepts several diet_prefs at once (e.g. vegan and gluten_free)" do
     expect(build(:profile, diet_prefs: %w[vegan gluten_free])).to be_valid
   end

@@ -19,6 +19,7 @@ class Profile < ApplicationRecord
   DIET_PREFS = %w[vegetarian vegan gluten_free lactose_free].freeze
   ALLERGIES  = %w[huevo lactosa frutos_secos marisco gluten].freeze
   FOOD_AVERSIONS_MAX_LENGTH = 1000 # provisional (NUTRI-041)
+  SECONDARY_GOAL_MAX_LENGTH = 120 # docs/05-reglas/validacion-experto.md §4 (NUTRI-042)
 
   validates :goal, inclusion: { in: GOALS }, allow_nil: true
   validates :level, inclusion: { in: LEVELS }, allow_nil: true
@@ -26,6 +27,8 @@ class Profile < ApplicationRecord
   validates :user_id, uniqueness: true
   validates :food_aversions, length: { maximum: FOOD_AVERSIONS_MAX_LENGTH }
   before_validation :normalize_food_aversions
+  validates :secondary_goal, length: { maximum: SECONDARY_GOAL_MAX_LENGTH }
+  before_validation :normalize_secondary_goal
   # Only when the value changes: a row still holding legacy free text must
   # not block unrelated updates (e.g. weight) until mobile sends the
   # closed values.
@@ -51,6 +54,11 @@ class Profile < ApplicationRecord
   # Strip whitespace; blank becomes nil so "no aversions" has one representation.
   def normalize_food_aversions
     self.food_aversions = food_aversions.to_s.strip.presence if food_aversions_changed?
+  end
+
+  # Same normalization as food_aversions: blank becomes nil.
+  def normalize_secondary_goal
+    self.secondary_goal = secondary_goal.to_s.strip.presence if secondary_goal_changed?
   end
 
   def diet_prefs_must_be_known

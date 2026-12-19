@@ -74,8 +74,9 @@ Arriba ves su nombre, su email, desde cuándo es tu cliente y su entrenador. Con
 cliente activo ves además:
 
 - **Datos personales**: edad, sexo, altura y el peso que declaró.
-- **Objetivo**: su objetivo general y, si lo tiene, su prueba con fecha (por
-  ejemplo, «Media maratón, el 8 de abril de 2027»).
+- **Objetivo**: su objetivo general, el **Objetivo secundario** tal como lo ha
+  escrito (solo informativo: los planes automáticos no lo usan) y, si lo tiene, su
+  prueba con fecha (por ejemplo, «Media maratón, el 8 de abril de 2027»).
 - **Entrenamiento**: deporte, nivel, días por semana, duración de la sesión y
   material.
 - **Lesiones** y **Dieta y alergias**, con los **Alimentos que no le gustan** tal

@@ -347,6 +347,8 @@ export const es = {
   'onboarding.dietLabel': 'Preferencias de dieta',
   'onboarding.allergiesTitle': '¿Tienes alguna alergia?',
   'onboarding.allergiesLabel': 'Alergias',
+  'onboarding.secondaryGoalLabel': 'Objetivo secundario (opcional)',
+  'onboarding.secondaryGoalPlaceholder': 'Por ejemplo: mejorar mi movilidad o correr un 10K',
   'onboarding.aversionsLabel': 'Alimentos que no te gustan',
   'onboarding.aversionsPlaceholder': 'No me gusta la coliflor, el pepino…',
   'onboarding.optionalHelp': 'Puedes dejarlo en blanco.',

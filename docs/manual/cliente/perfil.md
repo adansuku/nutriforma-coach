@@ -80,6 +80,20 @@ Lo lee quien revisa tu plan: tu entrenador, si tienes, y el equipo de Nutriforma
 De momento los planes automáticos **no** quitan recetas por lo que escribas aquí. Si
 es una alergia, márcala en **Alergias**.
 
+### Escribir un objetivo secundario
+
+1. Baja hasta **Objetivo**, debajo de las opciones de objetivo.
+2. Escribe en **Objetivo secundario (opcional)**, con tus palabras (por ejemplo,
+   «Mejorar mi movilidad»). Caben 120 caracteres.
+3. Pulsa **Guardar**. Para quitarlo, borra el texto y guarda.
+
+Lo lee quien revisa tu plan: tu entrenador, si tienes, y el equipo de Nutriforma.
+Es solo información: tu plan automático no cambia por lo que escribas aquí, y por
+eso guardarlo no vuelve a preparar tu semana. Tu objetivo principal sigue siendo el
+que eliges en las opciones.
+
+![Editar el perfil, con el objetivo secundario](../img/cliente-editar-perfil-mobile.png)
+
 ## Cómo cambiar el horario de comidas
 
 Tus comidas aparecen en **Hoy** y en **Comida del día** ordenadas por hora. Si

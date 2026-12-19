@@ -77,6 +77,10 @@
         <% end %>
       </dl>
       <div class="mt-4 text-[14px]">
+        <p style="color: var(--color-ink-muted)"><%= t("backoffice.users.show.secondary_goal") %></p>
+        <p id="profile-secondary-goal" class="mt-1 font-semibold whitespace-pre-line break-words"><%= @profile.secondary_goal.presence || t("backoffice.shared.none") %></p>
+      </div>
+      <div class="mt-4 text-[14px]">
         <p style="color: var(--color-ink-muted)"><%= t("backoffice.users.show.food_aversions") %></p>
         <p id="profile-food-aversions" class="mt-1 font-semibold whitespace-pre-line break-words"><%= @profile.food_aversions.presence || t("backoffice.shared.none") %></p>
       </div>
