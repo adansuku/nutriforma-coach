@@ -55,6 +55,21 @@ RSpec.describe Demo::SeedAthlete do
     expect(per_day.values.sum).to be < first.meals.count
   end
 
+  # NUTRI-115: the current week has just started or is about to end.
+  { "a Monday just after midnight" => [ Date.new(2026, 12, 14), 0, 0 ],
+    "a Sunday night" => [ Date.new(2026, 12, 20), 23, 4 ] }.each do |day, (date, hour, done)|
+    it "builds the same weeks on #{day}, with only the past days of this one done", :aggregate_failures do
+      described_class.call(now: date.in_time_zone.change(hour: hour, min: 30))
+
+      expect([ user.training_plans.count, user.nutrition_plans.count, user.measurements.count ]).to eq([ 8, 8, 8 ])
+      expect(user.checkins.order(:week).pluck(:week)).to eq((1..7).to_a)
+      expect(user.substitutions.count).to eq(1)
+      current = user.training_plans.find_by!(starts_on: date.beginning_of_week)
+      expect(user.completions.where(kind: "session", plan_id: current.id).count).to eq(done)
+      expect(user.session_feedbacks.where.not(comment: nil).distinct.pluck(:comment) - I18n.t("demo.sports.road").values).to eq([])
+    end
+  end
+
   it "does not block the coach demo after the athlete joined its organization", :aggregate_failures do
     organization = Demo::SeedCoachOrganization.call.organization
     described_class.call

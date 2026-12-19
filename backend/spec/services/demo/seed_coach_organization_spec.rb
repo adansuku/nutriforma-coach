@@ -4,6 +4,8 @@ require "rails_helper"
 
 # NUTRI-065: the demo coach organization behind `bin/rails demo:seed`.
 RSpec.describe Demo::SeedCoachOrganization do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:organization) { Organization.find_by!(name: Demo::Accounts.organization_name) }
   let(:tracked_models) do
     [ User, Organization, Membership, Invitation, CoachClient, CoachClientAssistant, Profile, Goal, Phase, Injury,
@@ -30,6 +32,47 @@ RSpec.describe Demo::SeedCoachOrganization do
       expect_texts_of_each_sport
       expect_library
       expect_activity
+    end
+
+    # NUTRI-115: the history ends in the middle of a week that has just
+    # started or is about to end. `now` goes through the timeline: the seed
+    # moves the clock itself, which does not nest in travel_to.
+    { "on a Monday just after midnight" => [ 2026, 12, 14, 0, 30 ],
+      "on a Sunday night" => [ 2026, 12, 20, 23, 30 ] }.each do |day, time|
+      it "has the same shape when seeded #{day}" do
+        now = Time.zone.local(*time)
+        allow(Demo::Timeline).to receive(:new).and_wrap_original { |original, clock| original.call(clock, now: now) }
+        described_class.call
+
+        travel_to(now) do
+          expect_clients
+          expect_plans
+          expect_history
+          expect_texts_of_each_sport
+          expect_activity
+          expect_current_week
+        end
+      end
+    end
+
+    # This week is planned, only its past days are lived and the check-ins
+    # waiting for the coach are this week's.
+    def expect_current_week
+      monday = Date.current.beginning_of_week
+      links = organization.coach_clients.active
+      clients = links.map(&:client)
+      plans = TrainingPlan.where(user_id: clients, starts_on: monday)
+      pending = CheckinReview.where(coach_client_id: links.select(:id)).proposed.map(&:checkin)
+
+      expect(plans.count).to eq(7)
+      expect(NutritionPlan.where(user_id: clients, starts_on: monday).count).to eq(7)
+      expect(Completion.where(kind: "session", plan_id: plans.select(:id)).where(day: Date.current.cwday..)).to be_empty
+      expect(Completion.where(kind: "session", plan_id: plans.select(:id)).exists?).to be(!Date.current.monday?)
+      expect(pending.map { |checkin| [ checkin.date, checkin.week ] }).to eq([ [ Date.current, Demo::Timeline::WEEKS ] ] * 3)
+      expect(Checkin.where(user_id: clients).group(:user_id, :week).count.values).to all(eq(1))
+      expect([ Completion, SessionFeedback, Checkin, Message, Notice ].filter_map { |model| model.maximum(:created_at) }.max)
+        .to be <= Time.current
+      expect { ClientInactivityJob.perform_now }.not_to change(Notice.where(kind: "client_inactive"), :count)
     end
 
     def expect_team
