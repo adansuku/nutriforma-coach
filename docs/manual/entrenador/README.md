@@ -28,14 +28,15 @@ Las secciones que aún no están listas salen en el menú con la etiqueta
 5. [Ajustes de la organización: miembros e invitaciones](ajustes.md)
 6. [Tu biblioteca de ejercicios y recetas: buscar, filtrar y crear los tuyos](biblioteca.md)
 7. [Bloques: entreno y dieta reutilizables (sesiones, semanas, programas, comidas y días)](bloques.md)
-8. [Calendario: planificar a un cliente con tus bloques](calendario.md)
-9. [Revisar los check-ins de tus clientes](checkins.md)
-10. [Avisos: qué hacen tus clientes y cómo te enteras](avisos.md)
-11. [Mensajes: habla con tus clientes desde el panel](mensajes.md)
-12. [Generar con IA: ejercicios, recetas y bloques](ia.md)
-13. [Estilos de imagen: cómo se verán las imágenes con IA](estilos-imagen.md)
-14. [Imágenes con IA de tus recetas y ejercicios](imagenes-ia.md)
-15. [Mi cuenta: tus datos, tu contraseña y tu privacidad](cuenta.md)
+8. [Empezar con las plantillas de tu deporte](plantillas.md)
+9. [Calendario: planificar a un cliente con tus bloques](calendario.md)
+10. [Revisar los check-ins de tus clientes](checkins.md)
+11. [Avisos: qué hacen tus clientes y cómo te enteras](avisos.md)
+12. [Mensajes: habla con tus clientes desde el panel](mensajes.md)
+13. [Generar con IA: ejercicios, recetas y bloques](ia.md)
+14. [Estilos de imagen: cómo se verán las imágenes con IA](estilos-imagen.md)
+15. [Imágenes con IA de tus recetas y ejercicios](imagenes-ia.md)
+16. [Mi cuenta: tus datos, tu contraseña y tu privacidad](cuenta.md)
 
 ## Lo que viene
 

@@ -631,7 +631,9 @@ Nutriforma». Texts in `config/locales/support.*.yml`. See
   meal/nutrition_day/nutrition_week, `TRAINING_KINDS`, `NUTRITION_KINDS`,
   `RECIPE_KINDS` (meal, nutrition_day: `#recipe_leaf?`), `COMPOSITE_KINDS`
   (incl. nutrition_week); `session_type` only on training kinds;
-  `organization_id` NOT NULL; `status` draft|published; `source`
+  `organization_id` nullable (NUTRI-114: NULL = global template, with unique
+  `catalog_key`; read-only, duplicable (deep copy) and appliable for
+  organizations; `Block.library_for`); `status` draft|published; `source`
   manual|plan|ai; `version` counter; `kind` immutable; `SportReference`;
   `session_type` ⊆ `Sport.session_types_for(sport)`; `parent_slots`
   `restrict_with_error`). `BlockExercise` (session only; generic
@@ -755,8 +757,8 @@ Nutriforma». Texts in `config/locales/support.*.yml`. See
 
 ## Catalog seed (`lib/tasks/catalog.rake`)
 - `catalog:sports` / `catalog:foods` / `catalog:exercises` / `catalog:recipes`
-  / `catalog:seed` (aggregate, `sports` first; `exercises` also depends on
-  `sports`) — idempotent (`find_or_initialize_by`; sports via
+  / `catalog:templates` / `catalog:seed` (aggregate, `sports` first;
+  `exercises` also depends on `sports`) — idempotent (`find_or_initialize_by`; sports via
   `SportCatalog.sync!`), hand-curated data, `status: "published"`. Invoked
   unconditionally from `db/seeds.rb` (not dev-only) so any environment
   running `db:seed` gets a catalog the plan generators can use. Lookups are
@@ -777,6 +779,25 @@ Nutriforma». Texts in `config/locales/support.*.yml`. See
 - Verified end-to-end (real seed + real service, not factories) in
   `spec/services/generate_*_plan_seed_spec.rb` — see
   `context/decisions/e2e-specs-against-real-seed.md`.
+
+## Multisport catalog and global templates (NUTRI-114)
+- Content in `db/catalog/exercises/<sport>.yml` (`Catalog::ExerciseLoader`, by
+  global name, `status`/`engine_candidate` set only on creation, steps only
+  when blank) and `db/catalog/templates/<sport>.yml` + `nutrition.yml`
+  (`Catalog::TemplateLoader`, by `blocks.catalog_key`, idempotent, never
+  deletes, all-or-nothing). Both run in `catalog:seed`. PROVISIONAL until the
+  expert validates (`motor-reglas.md` §5 point 13).
+- `exercises.engine_candidate` (default true): `GenerateTrainingPlan` only
+  prescribes those; YAML exercises are `false`.
+- `GET /v1/.../blocks?origin=organization|global|all` (default organization);
+  blocks serialize `origin`. Global draft or another org's block → 404;
+  update/destroy of a global → 403; duplicate deep-copies the tree as drafts;
+  `scale` of a global makes an own copy (`in_place` → 403).
+- Panel: library tab `/admin/panel/library/templates` (sport, kind, search;
+  `LibraryTemplatesController`, `BlockPreview` read-only previews, «Duplicar en
+  mis bloques»), sport filter and templates link in `/admin/panel/blocks`,
+  templates group in the calendar apply dialog (side panel stays own-only).
+- Decision: `context/decisions/global-block-templates.md`.
 
 ## Notes
 - `ProcessCheckin` is the AR↔domain bridge: persists the check-in, builds the

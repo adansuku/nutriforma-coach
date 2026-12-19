@@ -6,8 +6,9 @@ organización y los del **catálogo de Nutriforma**. Lo propio solo lo ve tu
 equipo: ni otras organizaciones ni tus clientes lo ven en su app hasta que se
 lo pautas.
 
-Arriba tienes dos pestañas: **Ejercicios** y **Recetas**. Las recetas están
-más abajo, en [Tus recetas](#tus-recetas).
+Arriba tienes tres pestañas: **Ejercicios**, **Recetas** y **Plantillas de
+Nutriforma**. Las recetas están más abajo, en [Tus recetas](#tus-recetas); las
+plantillas, en [Empezar con las plantillas de tu deporte](plantillas.md).
 
 ## Buscar un ejercicio
 
@@ -179,6 +180,13 @@ en un bloque.».
 
 Los permisos son los mismos que en los ejercicios (ver la tabla de abajo): un
 **asistente** crea recetas, pero siempre en **Borrador**.
+
+## Plantillas de Nutriforma
+
+La tercera pestaña, **Plantillas de Nutriforma**, reúne sesiones, semanas,
+programas, comidas y días de dieta ya hechos, por deporte. Se ven en solo
+lectura y se duplican a tus bloques para adaptarlos. Todo en
+[Empezar con las plantillas de tu deporte](plantillas.md).
 
 ## Qué puede hacer cada rol
 
