@@ -11,9 +11,9 @@ YAML front matter `title`, `category`, `position`, then the Markdown body. The f
 - Rollback plan: the migration is reversible.
 
 ## Tasks
-- [ ] 1. Migration, model, factory, model specs
-- [ ] 2. Policy, controller, routes, Markdown renderer, views, nav, i18n (es/en), request specs
-- [ ] 3. `manual:seed` + `db:seed` + specs
-- [ ] 4. Seed content: one entry per built feature (`backend/db/manual/`)
-- [ ] 5. Coverage audit and full gates
-- [ ] 6. User manual chapter, screenshots, schema docs
+- [x] 1. Migration, model, factory, model specs
+- [x] 2. Policy, controller, routes, Markdown renderer, views, nav, i18n (es/en), request specs
+- [x] 3. `manual:seed` + `db:seed` + specs
+- [x] 4. Seed content: one entry per built feature (`backend/db/manual/`)
+- [x] 5. Coverage audit and full gates
+- [x] 6. User manual chapter, screenshots, schema docs
