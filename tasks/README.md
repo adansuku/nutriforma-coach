@@ -168,8 +168,8 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > (~~055~~, ~~056~~, ~~057~~, ~~058~~ (PR #71), ~~025~~) → ~~resto del bloque 2 (025–028)~~ → ~~demo (065, 030)~~ → ~~e2e (066)~~ →
 > ~~despliegue preparado (064)~~ → ~~legal y cuenta (035, 034, 033)~~ → ~~103~~ (PR #89) → ~~041~~ (PR #90) → ~~042~~ (PR #91) → ~~040~~ (PR #95) → ~~039~~ (PR #92). Siguiente según `factory/queue.txt`: ~~070~~ (PR #96) → ~~072~~ (PR #97) → 114 **← siguiente** → 115.
 > ~~**NUTRI-068**~~ (CI del backend en verde, PR #29) iba delante de todo: desbloquea
-> la puerta de merge de los PR del backend. Pendientes de mantenimiento: ~~NUTRI-070~~
-> (Ruby 3.4, PR #96) y NUTRI-072 (i18n y maquetación de la app), al final de la cola.
+> la puerta de merge de los PR del backend. Mantenimiento al día: ~~NUTRI-070~~
+> (Ruby 3.4, PR #96) y ~~NUTRI-072~~ (i18n y maquetación de la app, PR #97).
 > El orden de abajo es el histórico del 2026-10-25.
 > Bloque 5 (revisión QA del 2026-12-17): ~~100~~ (PR #53); ~~108~~ (PR #54); ~~102~~ (PR #56); ~~101~~ (PR #58); ~~105~~ (PR #59); ~~106~~ (PR #60); ~~107~~ (PR #61); ~~104~~ (PR #62); ~~103~~ (PR #89); 109 queda aparcado (fuera de foco).
 
