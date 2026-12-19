@@ -27,3 +27,6 @@ sus alérgenos se conozcan.
 - Test de regresión: una receta sin ingredientes no se sirve a quien tiene alergias
   (o tiene sus alérgenos declarados).
 - El generador, las sustituciones, el calendario y el PDF aplican lo mismo.
+
+## Relacionado
+- Los alérgenos de un alimento global son texto libre sin validar en `/admin/foods`: una errata («lactsa») hace que no se excluya nada.

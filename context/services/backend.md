@@ -226,6 +226,10 @@ plans, plus an internal ERB admin panel for catalogs, users and subscriptions.
 - `GET /up` — health check
 
 ## Admin panel (`/admin`, session auth, `Backoffice::` namespace)
+Staff-only internal manual (NUTRI-040): `/admin/manual` CRUD over `ManualEntry`
+(Markdown via kramdown + allowlist sanitize; any admin reads/edits, superadmin
+deletes); `rake manual:seed` (run by `db:seed`) creates the missing entries from
+`db/manual/*.md`, never overwriting.
 Dashboard · recipes · foods · exercises CRUD · users (show, `PATCH :subscription`
 — superadmin only, see Authorization) · `ai_review` · `search` (NUTRI-020,
 `GET /admin/search?q=`, `BackofficeSearchQuery` in `app/queries/` —
