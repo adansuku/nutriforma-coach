@@ -5,6 +5,7 @@ const EVENTS: Record<string, Key> = {
   '10k': 'goal.event.tenK',
   half_marathon: 'goal.event.halfMarathon',
   marathon: 'goal.event.marathon',
+  competition: 'goal.event.competition',
 };
 
 // Uncatalogued sports stay as the backend sends them (PhaseDurations fails open).

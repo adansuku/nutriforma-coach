@@ -151,7 +151,7 @@ describe('Training detail', () => {
     render(<TrainingDetail />);
 
     expect(await screen.findByText('Carrera')).toBeOnTheScreen();
-    expect(screen.getByText('Sesión continua, sin ejercicios pautados.')).toBeOnTheScreen();
+    expect(screen.getByText('Esta sesión no tiene ejercicios pautados.')).toBeOnTheScreen();
     for (const label of ['Duración', 'Intensidad', 'Material', '—', '0 min']) {
       expect(screen.queryByText(label)).toBeNull();
     }
@@ -193,7 +193,7 @@ describe('Training detail', () => {
       expect(screen.getAllByText('60 min')).toHaveLength(1);
       expect(screen.queryByText('Material')).toBeNull();
       expect(screen.queryByText('—')).toBeNull();
-      expect(screen.queryByText('Sesión continua, sin ejercicios pautados.')).toBeNull();
+      expect(screen.queryByText('Esta sesión no tiene ejercicios pautados.')).toBeNull();
     });
 
     it('writes a single effort value when both ends match', async () => {
@@ -220,7 +220,7 @@ describe('Training detail', () => {
       render(<TrainingDetail />);
 
       expect(await screen.findByText('Rodaje por el parque.')).toBeOnTheScreen();
-      expect(screen.queryByText('Sesión continua, sin ejercicios pautados.')).toBeNull();
+      expect(screen.queryByText('Esta sesión no tiene ejercicios pautados.')).toBeNull();
       expect(screen.queryByText('Intensidad')).toBeNull();
     });
     // A coach can add notes and exercises to an engine run; the API then sends no guide.
@@ -239,7 +239,7 @@ describe('Training detail', () => {
 
       render(<TrainingDetail />);
 
-      expect(await screen.findByText('Sesión continua, sin ejercicios pautados.')).toBeOnTheScreen();
+      expect(await screen.findByText('Esta sesión no tiene ejercicios pautados.')).toBeOnTheScreen();
       expect(screen.getByText('Carrera de calidad')).toBeOnTheScreen();
       expect(screen.queryByText('Notas')).toBeNull();
     });

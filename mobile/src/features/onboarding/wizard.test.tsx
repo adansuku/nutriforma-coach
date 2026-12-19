@@ -401,6 +401,8 @@ describe('OnboardingWizard', () => {
   describe('sport question (NUTRI-108)', () => {
     it('falls back to a generic icon for a glyph this build does not ship', () => {
       expect(sportIcon('trail-sign-outline')).toBe('trail-sign-outline');
+      expect(sportIcon('barbell-outline')).toBe('barbell-outline');
+      expect(sportIcon('flash-outline')).toBe('flash-outline');
       expect(sportIcon('not-a-real-glyph')).toBe('fitness-outline');
     });
 
