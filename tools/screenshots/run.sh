@@ -35,7 +35,9 @@ if [[ "${SKIP_EXPORT:-0}" != "1" ]]; then
   step "Exporting the Expo web build"
   cd "$MOBILE_DIR"
   [[ -d node_modules ]] || npm ci --no-audit --no-fund
-  EXPO_PUBLIC_API_BASE="$SCREENSHOTS_API_BASE" npx expo export --platform web
+  # --clear: Metro inlines EXPO_PUBLIC_API_BASE and its cache ignores a changed value, so a
+  # build exported for another backend port would be served here (login would fail).
+  EXPO_PUBLIC_API_BASE="$SCREENSHOTS_API_BASE" npx expo export --platform web --clear
 fi
 
 step "Serving mobile/dist on :$CLIENT_PORT"

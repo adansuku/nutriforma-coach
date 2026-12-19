@@ -16,7 +16,9 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
 ## Qué hace `run.sh`
 
 1. Comprueba que el backend responde en `:5002/up`.
-2. `npx expo export --platform web` en `mobile/`.
+2. `npx expo export --platform web --clear` en `mobile/` (`--clear`: Metro incrusta
+   `EXPO_PUBLIC_API_BASE` y su caché no nota que cambie; sin él puede servirse una
+   build hecha para otro puerto y el login falla).
 3. Sirve `mobile/dist` en `:8090` con `serve.mjs`. No usa `npx expo serve`
    porque responde 404 en las rutas dinámicas (`/training/<id>`).
 4. `bin/rails demo:seed` (NUTRI-065) rehace la organización de demo. Con su
@@ -27,10 +29,20 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
    abierto…). `bin/rails demo:clear` borra la organización de demo.
 5. `seed.mjs` crea por la API pública, sin tocar la BD a mano, las cuentas de
    demo del manual. Si ya existen, las reutiliza:
-   - `manual.cliente@nutriforma.dev` (Laura Martín): perfil de trail, planes de
-     entreno y comida, cuatro pesajes semanales. Si el último plan ya no es de
-     esta semana (`period` distinto de `current`, NUTRI-023), genera uno nuevo
-     para que **Hoy** enseñe el día y no el aviso de semana terminada. Todas
+   - `manual.cliente@nutriforma.dev` (Laura Martín): perfil de **gimnasio**
+     (objetivo fuerza; NUTRI-115 la cambió de trail), planes de entreno y comida,
+     cuatro pesajes semanales. Un perfil que ya existía se lleva a esos campos
+     (`sport`, `goal`, `secondary_goal`) con `PUT /profiles`; el backend regenera
+     la semana en segundo plano y el seed espera hasta 20 s. Si el último plan
+     ya no es de esta semana (`period` distinto de `current`, NUTRI-023), tiene
+     sesiones que no son de gimnasio (carrera) o hoy no tiene sesión, genera uno
+     nuevo para que **Hoy** enseñe un entreno de gimnasio hoy y no el aviso de
+     semana terminada. Si es cliente activa de la organización (alguien aceptó a
+     mano su invitación) y su vínculo tiene `engine_plans: false`, el seed lo
+     activa con `PATCH …/clients/:id` (el vínculo no se toca más). La guía de una
+     carrera (`cliente-carrera`) sale de otra cuenta, la deportista de `demo:seed`
+     (`athlete@demo.nutriforma.dev`, running, cuenta `runner`), porque Laura ya no
+     corre. Todas
      las peticiones llevan `X-Time-Zone: Europe/Madrid`, la misma zona del
      navegador de las capturas. Además marca como hecho parte
      del plan con los endpoints de `completion` (idempotentes): los primeros
@@ -43,14 +55,15 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      navegador), así que con `--only` hay que pedir las tres juntas y en ese orden.
    - Plataforma del entrenador (NUTRI-043): `manual.entrenador@nutriforma.dev`
      (Marta Vidal) se registra con `role: "coach"` y es propietaria de
-     «Estudio Vidal Trail»; invita a `manual.asistente@nutriforma.dev` (Diego
+     «Estudio Vidal» (hasta NUTRI-115 se llamaba «Estudio Vidal Trail»: si la
+     encuentra con ese nombre, la renombra con `PATCH /organizations/:id`); invita a `manual.asistente@nutriforma.dev` (Diego
      Santos), que se registra con el `invitation_token` como asistente; y deja
      una invitación pendiente como entrenador para `manual.invitado@nutriforma.dev`
      (sin cuenta) y otra como asistente para `manual.nuevo@nutriforma.dev` (con
      cuenta, nunca la acepta). Sus enlaces son las dos páginas de invitación de
      NUTRI-100. Si una invitación pendiente ha caducado (7 días), crea otra.
    - Clientes del entrenador (NUTRI-044): `manual.vinculado@nutriforma.dev`
-     (Javier Torres) se registra con el `invitation_code` de una invitación de
+     (Javier Torres, jugador de **pádel**) se registra con el `invitation_code` de una invitación de
      cliente de Marta Vidal (solo código) y rellena el perfil, sin planes: los
      prepara su entrenadora. Si la cuenta existe pero ya no tiene entrenador,
      acepta un código nuevo. Además quedan abiertas una invitación de cliente
@@ -59,8 +72,11 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      captura de `/join/<code>` (la más antigua que siga abierta, para que no
      cambie en cada ejecución). Las caducadas (7 días) se sustituyen.
    - Panel del entrenador (NUTRI-050): Javier Torres tiene además cuatro
-     pesajes semanales, un objetivo activo (media maratón dentro de 16
-     semanas), check-ins y una lesión de rodilla. **Inicio** solo enseña lo
+     pesajes semanales, un objetivo activo (competición dentro de 16 semanas;
+     si tenía el de media maratón del trail, se cambia a `competition` con
+     `PATCH /profiles/goals/:id`), check-ins y una lesión de rodilla («Molestia
+     al frenar y girar en pista»; sin endpoint de edición, una lesión con otra nota
+     se borra y se vuelve a crear, como ya se hacía cada semana). **Inicio** solo enseña lo
      reciente (7 días), así que en cada ejecución, si hace falta, añade un
      check-in con fecha de ayer y vuelve a crear la lesión (borra la suya de
      demo y crea otra). La API no da la fecha de una lesión: el seed guarda en
@@ -85,41 +101,58 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
    - Biblioteca y bloques de Marta Vidal (NUTRI-051), con
      `POST /v1/organizations/:id/library/exercises` y `…/blocks`. Busca cada
      cosa por nombre antes de crearla, así que no se duplica ni cambia de id:
-     un ejercicio propio, «Bajada excéntrica a cajón» (sin foto: la lista
+     un ejercicio propio, «Bajada excéntrica a cajón» (deporte gimnasio; sin foto: la lista
      enseña sus iniciales; su nombre va el primero de la lista; con sus pasos,
      que enseña `cliente-ejercicio`, NUTRI-026); tres
-     favoritos del catálogo; las sesiones de trail «Fuerza A», «Carrera
-     suave», «Movilidad» (en borrador, para que se vea la etiqueta) y «Tirada
-     larga»; la semana «Semana base» con las cuatro (lunes, martes, jueves y
-     sábado), y el programa «Bloque 4 semanas», que repite esa semana ×4.
-     Si se cambia su contenido en `seed.mjs`, hay que borrar el bloque en la
-     web para que el seed lo vuelva a crear.
+     favoritos del catálogo («Dominadas asistidas», «Sentadilla con barra
+     (intermedio)» y «Movilidad de cadera»; la estrella de los dos de carrera de
+     la demo antigua se quita); las sesiones de gimnasio «Fuerza A», «Fuerza B»,
+     «Movilidad» (en borrador, para que se vea la etiqueta) y «Acondicionamiento»; la
+     semana «Semana base» con las cuatro (lunes, martes, jueves y sábado), y el
+     programa «Bloque 4 semanas», que repite esa semana ×4. NUTRI-115 los pasó
+     de trail a gimnasio **sin borrarlos**: se buscan por nombre y, si no están,
+     por el anterior (`previousName`: «Carrera suave» → «Fuerza B», «Tirada
+     larga» → «Acondicionamiento»), y se actualizan con `PATCH` (mismo id) cuando su
+     deporte, tipo, descripción o etiquetas no coinciden. Si se cambia su
+     contenido en `seed.mjs` con el bloque ya creado, solo se actualiza lo que
+     compara (no las filas de ejercicios): hay que editarlo en la web.
    - Recetas y bloques de dieta de Marta Vidal (NUTRI-052), con
      `POST /v1/organizations/:id/library/recipes` y `…/blocks`, igual que los
      de entreno (se buscan por nombre): la receta propia «Avena nocturna con
      kéfir y arándanos», hecha con alimentos del catálogo y etiquetada como
      desayuno (sin foto: la lista enseña sus iniciales); la comida «Desayuno
-     de tirada larga»; los días «Día de entreno» (cuatro franjas, objetivo de
+     pre-entreno» (antes «Desayuno de tirada larga»: se renombra con `PATCH`, igual
+     que las etiquetas «trail» de los días, que pasan a «entreno»); los días «Día de entreno» (cuatro franjas, objetivo de
      2 000 kcal y 140 g de proteína: se queda corto, así que se ven los avisos
      «Cerca» y «Lejos») y «Día de descanso», y la semana «Semana de dieta
-     base» (entreno de lunes a viernes, descanso el fin de semana). La captura
+     base» (entreno de lunes a viernes, descanso el fin de semana). Los días se
+     comparan con sus recetas, raciones y objetivo: si alguien los editó a mano en
+     el editor (en esta BD «Día de descanso» tenía 30 raciones de un plato y 5 000
+     kcal), el seed los restaura con `PATCH`. La captura
      de solo lectura abre la receta global «Pollo con arroz y brócoli».
    - Panel del entrenador en `/admin` (NUTRI-073): las capturas `entrenador-*`
      entran como Marta Vidal (o Diego Santos, la vista del asistente) por la
      misma página de acceso que el staff. El selector de organización no se
      captura: Marta Vidal solo pertenece a una.
    - Plan del entrenador (NUTRI-054): `manual.plan@nutriforma.dev` (Nuria Gil),
-     cliente aparte de Javier Torres (cuyo calendario debe quedar vacío). El seed
-     le aplica por la API «Semana base» (semana pasada y actual), la semana de
-     dieta, «Fuerza A» y «Carrera suave» hoy, fija y anota la sesión y la comida
-     de hoy, y valora las tres últimas sesiones anteriores a hoy (dos hechas, una
-     omitida). Solo rellena lo que falta. Los lunes y martes hay sesiones de la
-     semana pasada para valorar.
+     cliente de **gimnasio** aparte de Javier Torres (cuyo calendario debe quedar
+     vacío). El seed le aplica por la API «Semana base» (semana pasada y actual), la
+     semana de dieta, «Fuerza A» y «Fuerza B» hoy, fija y anota la sesión y la
+     comida de hoy, y valora las tres últimas sesiones anteriores a hoy (dos hechas,
+     una omitida). Solo rellena lo que falta. Si su calendario es de la demo de
+     trail, las sesiones con deporte distinto de gimnasio se **actualizan en su
+     sitio** con `PATCH …/calendar/sessions/:id` (nombre, tipo, notas y ejercicios del
+     bloque de gimnasio; «Carrera suave» → «Fuerza B», «Tirada larga» →
+     «Acondicionamiento»), porque un `replace` conserva lo que el cliente ya
+     completó o valoró y dejaría las dos juntas. Las comidas con más de 10
+     raciones (datos erróneos de la demo antigua) se reponen aplicando la semana de
+     dieta en `replace`. `{planBreakfastName}` es el desayuno de hoy (la captura
+     de la receta lo abre).
    - Si en la BD de desarrollo alguien aceptó a mano la invitación de Laura
      Martín, el seed avisa y no crea otra.
    - Staff: `admin@nutriforma.dev` del seed de desarrollo.
    - Modo soporte del staff (NUTRI-075): las capturas `staff-modo-soporte*`
-     abren el panel de «Estudio Vidal Trail» con «Abrir panel» (un `POST`, así
+     abren el panel de «Estudio Vidal» con «Abrir panel» (un `POST`, así
      que se llega con `clicks` desde la ficha de la organización). La de
      actividad pulsa además «Salir» y va la última de las tres para que el
      staff no siga en modo soporte. No envían ningún formulario del panel, pero
@@ -128,7 +161,9 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      auditoría: el seed no los borra.
 
    - Calendario del cliente (NUTRI-053): las capturas `entrenador-calendario-*`
-     aplican «Bloque 4 semanas» a Javier Torres desde la web (clicks «Ver vista
+     aplican la plantilla global «Pretemporada de pádel (4 semanas)» (`{padelProgramBlockId}`,
+     `GET …/blocks?origin=global&sport=padel`) a Javier Torres, que juega al pádel,
+     desde la web (clicks «Ver vista
      previa» y «Confirmar»), así que crean planes suyos. Para que **Hoy** siga
      mostrando «Tu entrenador prepara tu plan», cada ejecución del seed
      deshace por la API todas las operaciones del calendario de Javier (borra
@@ -154,8 +189,7 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
 
    - Bloques con IA (NUTRI-056): `entrenador-ia`, `entrenador-ia-bloques`,
      `entrenador-ia-dieta`, `entrenador-ia-bloque-resultado`, `entrenador-bloques-ia`
-     y `entrenador-bloque-ia` necesitan generaciones terminadas de «Estudio Vidal
-     Trail»: una de recetas, un `training_program` de trail (con Javier Torres como
+     y `entrenador-bloque-ia` necesitan generaciones terminadas de «Estudio Vidal»: una de recetas, un `training_program` de gimnasio (con Laura Martín como
      cliente) y un `nutrition_day`, creadas igual que las de NUTRI-055 (con
      `ActiveJob::Base.queue_adapter = :inline` en el `runner` basta). Sus rutas no
      llevan ids: `entrenador-bloque-ia` entra pulsando el nombre del programa
@@ -176,7 +210,7 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      `entrenador-imagenes-borradores` y `staff-imagenes-borradores` necesitan estilos y borradores
      de demo, y el seed no los crea (no hay API `/v1`). Con `bin/dev up -d worker` levantado (o
      `ActiveJob::Base.queue_adapter = :inline` en el `runner`): estilos con proveedor `fake` para
-     recetas y ejercicios de «Estudio Vidal Trail» (`Gimnasio en luz natural` para ejercicios) y
+     recetas y ejercicios de «Estudio Vidal» (`Gimnasio en luz natural` para ejercicios) y
      globales, tres recetas propias sin foto, un borrador (`Images::StartItem`) del ejercicio
      «Bajada excéntrica a cajón», un lote (`Images::StartBatch` con `ids:`) de dos de esas recetas y
      un borrador de «Bowl de garbanzos y kale» como staff; la tercera receta y «Avena nocturna…»
@@ -221,8 +255,8 @@ Añade una entrada a `screens.json`:
 |---|---|
 | `name` | kebab-case, único. La imagen se llama `<name>-<viewport>.png` |
 | `app` | `client` (web de Expo) o `staff` (web `/admin`: panel del staff y panel del entrenador, NUTRI-073) |
-| `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{runSessionId}` (carrera del motor con guía, NUTRI-107), `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}`, `{clientInvitationCode}`, `{coachedClientLinkId}` (vínculo de Javier Torres), `{coachedClientUserId}` (su usuario), `{planLinkId}`, `{planTrainingPlanId}`, `{planSessionId}` (sesión de hoy del entrenador), `{planDoneSessionId}`, `{planDoneTrainingPlanId}`, `{planSkippedSessionId}`, `{planSkippedTrainingPlanId}`, `{planNutritionPlanId}`, `{thisMonday}` (lunes de esta semana, `YYYY-MM-DD`), `{invitedClientLinkId}` (invitación a Laura Martín), `{memberInvitationToken}` (invitación de miembro sin cuenta), `{accountInvitationToken}` (invitación de miembro con cuenta), `{sessionBlockId}` («Fuerza A»), `{weekBlockId}` («Semana base»), `{programBlockId}` («Bloque 4 semanas»), `{ownRecipeId}` (receta propia), `{globalRecipeId}` (receta de Nutriforma), `{mealBlockId}` («Desayuno de tirada larga»), `{dayBlockId}` («Día de entreno») y `{nutritionWeekBlockId}` («Semana de dieta base»), `{pendingReviewId}` y `{decidedReviewId}` (revisiones de check-in) de `.state.json` |
-| `account` | `client`: `athlete` (por defecto), `newcomer`, `coached` (cliente con entrenador), `planned` (cliente con plan y valoraciones) o `anonymous`. `staff`: `admin` (por defecto), `demoOwner` (Elena Marín, propietaria de la organización de `demo:seed`), `demoCoach` (Pablo Ibáñez, su entrenador), `coach` (Marta Vidal, propietaria: entra al panel del entrenador `/admin/panel`), `assistant` (Diego Santos, asistente de la misma organización) o `anonymous`. Todas entran por el formulario real de `/admin/sign_in` |
+| `path` | ruta. Admite `{trainingPlanId}`, `{sessionId}`, `{runTrainingPlanId}` y `{runSessionId}` (carrera del motor con guía, NUTRI-107; de la cuenta `runner`), `{nutritionPlanId}`, `{athleteUserId}`, `{coachUserId}`, `{organizationId}`, `{clientInvitationCode}`, `{coachedClientLinkId}` (vínculo de Javier Torres), `{coachedClientUserId}` (su usuario), `{planLinkId}`, `{planTrainingPlanId}`, `{planSessionId}` (sesión de hoy del entrenador), `{planDoneSessionId}`, `{planDoneTrainingPlanId}`, `{planSkippedSessionId}`, `{planSkippedTrainingPlanId}`, `{planNutritionPlanId}`, `{thisMonday}` (lunes de esta semana, `YYYY-MM-DD`), `{invitedClientLinkId}` (invitación a Laura Martín), `{memberInvitationToken}` (invitación de miembro sin cuenta), `{accountInvitationToken}` (invitación de miembro con cuenta), `{sessionBlockId}` («Fuerza A»), `{weekBlockId}` («Semana base»), `{programBlockId}` («Bloque 4 semanas»), `{padelProgramBlockId}` (plantilla global de pádel), `{planBreakfastName}` (texto: también vale dentro de `clicks`), `{ownRecipeId}` (receta propia), `{globalRecipeId}` (receta de Nutriforma), `{mealBlockId}` («Desayuno pre-entreno»), `{dayBlockId}` («Día de entreno») y `{nutritionWeekBlockId}` («Semana de dieta base»), `{pendingReviewId}` y `{decidedReviewId}` (revisiones de check-in) de `.state.json` |
+| `account` | `client`: `athlete` (por defecto), `newcomer`, `coached` (cliente con entrenador), `planned` (cliente con plan y valoraciones), `runner` (la deportista de `demo:seed`, running, para la guía de carrera) o `anonymous`. `staff`: `admin` (por defecto), `demoOwner` (Elena Marín, propietaria de la organización de `demo:seed`), `demoCoach` (Pablo Ibáñez, su entrenador), `coach` (Marta Vidal, propietaria: entra al panel del entrenador `/admin/panel`), `assistant` (Diego Santos, asistente de la misma organización) o `anonymous`. Todas entran por el formulario real de `/admin/sign_in` |
 | `viewports` | `["desktop", "mobile"]` por defecto |
 | `clicks` | textos que se pulsan en orden antes de capturar, con coincidencia exacta, para llegar a un paso interior (opcional). Solo cuenta el primero **visible** (en `/admin` el menú sale dos veces: la barra lateral y el menú del móvil, oculto). Ej.: `["Siguiente", "Alta", "Siguiente"]`. Para un botón solo con icono, `{ "label": "Abrir menú" }` lo busca por su nombre accesible (`aria-label`) |
 | `waitFor` | texto que tiene que verse antes de capturar, después de los `clicks` (opcional) |

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { expectedImages, fillPath, imageName, parseScreens, selectScreens, viewportFor } from '../lib/screens.mjs';
+import { expectedImages, fillPath, fillText, imageName, parseScreens, selectScreens, viewportFor } from '../lib/screens.mjs';
 
 test('parseScreens applies defaults per app', () => {
   const [client, staff] = parseScreens([
@@ -113,4 +113,14 @@ test('a screen can ask for a taller viewport instead of fullPage', () => {
   for (const height of [0, 150, 5000, 1200.5, '1200']) {
     assert.throws(() => parseScreens([{ name: 'a', app: 'staff', path: '/admin', height }]), /height/);
   }
+});
+
+test('fillText replaces placeholders raw and fails without a value', () => {
+  assert.equal(fillText('Ver receta: {name}', { name: 'Tostada de miso y aguacate' }), 'Ver receta: Tostada de miso y aguacate');
+  assert.throws(() => fillText('Ver {x}', {}), /No value for \{x\}/);
+});
+
+test('parseScreens accepts the runner account of the client app', () => {
+  const [screen] = parseScreens([{ name: 'a', app: 'client', path: '/a', account: 'runner' }]);
+  assert.equal(screen.account, 'runner');
 });
