@@ -18,7 +18,7 @@ export const es = {
   'hoy.restBody': 'Aprovecha para recuperar; mañana seguimos.',
 
   'hoy.caloriesTitle': 'Calorías',
-  'hoy.caloriesValue': '{value} / {target}',
+  'hoy.caloriesTarget': '/ {target}',
   'hoy.caloriesPlanned': 'Planificado',
   'hoy.caloriesConsumed': 'Consumidas',
   'hoy.stepLabel': '{label}, {detail}',
@@ -470,6 +470,8 @@ export const es = {
   'checkin.digestBody': 'Este paso es opcional. Nos ayuda a ajustar las recetas a lo que te sienta mejor.',
   'checkin.bloating': 'Hinchazón',
   'checkin.transit': 'Tránsito intestinal',
+  // Spoken label of one option of a 1–N scale.
+  'common.scaleOption': '{label}, {level} de {total}',
   // Answer labels of the check-in scales (PROVISIONAL, see scale-labels.ts).
   'checkin.energy.veryLow': 'Muy baja',
   'checkin.energy.low': 'Baja',
@@ -772,4 +774,69 @@ export const es = {
   'date.month.october': 'octubre',
   'date.month.november': 'noviembre',
   'date.month.december': 'diciembre',
+
+  'tab.today': 'Hoy',
+  'tab.checkin': 'Check-in',
+  'tab.progress': 'Progreso',
+  'tab.profile': 'Perfil',
+
+  'common.back': 'Atrás',
+  'common.stepOf': 'Paso {current} de {total}',
+  'common.networkError': 'Error de red',
+
+  'progress.chartNoData': 'Sin datos todavía',
+  'checkin.clinicalDisclaimer':
+    'Nutriforma es una herramienta de bienestar y educación nutricional. No diagnostica, previene ni trata enfermedades, no es un dispositivo médico y no sustituye la consulta con tu médico o dietista-nutricionista. No apta para personas con trastornos de la conducta alimentaria. Si tienes síntomas digestivos persistentes o una condición de salud, consulta a un profesional.',
+
+  'injuries.title': 'Lesiones',
+  'injuries.loadErrorTitle': 'No pudimos cargar tus lesiones',
+  'injuries.loadErrorBody': 'Comprueba tu conexión e inténtalo de nuevo.',
+  'injuries.retry': 'Reintentar',
+  'injuries.saveError': 'No pudimos guardar la lesión. Revisa los datos e inténtalo de nuevo.',
+  'injuries.deleteError': 'No pudimos eliminar la lesión. Inténtalo de nuevo.',
+  'injuries.notice': 'Se aplicará en tu próxima generación de plan.',
+  'injuries.emptyTitle': 'Aún no tienes lesiones registradas',
+  'injuries.emptyBody': 'Añade una lesión para que tu plan de entreno evite esa zona.',
+  'injuries.delete': 'Eliminar',
+  'injuries.add': 'Añadir lesión',
+  'injuries.areaLabel': 'Zona',
+  'injuries.noteLabel': 'Nota (opcional)',
+
+  'profile.sex.male': 'Hombre',
+  'profile.sex.female': 'Mujer',
+
+  'profile.goalOption.lose_fat': 'Perder grasa',
+  'profile.goalOption.strength': 'Fuerza',
+  'profile.goalOption.performance': 'Rendimiento',
+  'profile.goalOption.health': 'Salud',
+  'profile.goalOption.rehab': 'Readaptación',
+
+  'profile.level.beginner': 'Principiante',
+  'profile.level.intermediate': 'Intermedio',
+  'profile.level.advanced': 'Avanzado',
+
+  'profile.equipment.home': 'Casa',
+  'profile.equipment.gym': 'Gimnasio',
+
+  'injuries.area.rodilla': 'Rodilla',
+  'injuries.area.tobillo': 'Tobillo',
+  'injuries.area.cadera': 'Cadera',
+  'injuries.area.isquiotibial': 'Isquiotibial',
+  'injuries.area.hombro': 'Hombro',
+  'injuries.area.muneca': 'Muñeca',
+  'injuries.area.codo': 'Codo',
+  'injuries.area.lumbar': 'Lumbar',
+  'injuries.area.espalda': 'Espalda',
+  'injuries.area.cuello': 'Cuello',
+
+  'change.exerciseReason.disliked': 'No me gusta',
+  'change.exerciseReason.no_equipment': 'No tengo material',
+  'change.exerciseReason.injury': 'Molestia o lesión',
+  'change.exerciseReason.no_time': 'Falta de tiempo',
+  'change.exerciseReason.other': 'Otro',
+
+  'change.mealReason.disliked': 'No me gusta',
+  'change.mealReason.missing_ingredients': 'Sin ingredientes',
+  'change.mealReason.no_time': 'Falta de tiempo',
+  'change.mealReason.other': 'Otro',
 } as const satisfies Record<string, string>;

@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { getToken, saveToken } from './storage';
 import { API_BASE } from './base-url';
 
@@ -57,7 +58,7 @@ async function send(path: string, opts: RequestOptions = {}): Promise<Response> 
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new ApiError(res.status, (data as { error?: string }).error ?? 'Error de red');
+    throw new ApiError(res.status, (data as { error?: string }).error ?? t('common.networkError'));
   }
 
   return res;

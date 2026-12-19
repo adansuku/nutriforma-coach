@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Injuries from '@/app/(app)/injuries';
 import * as injuriesApi from '@/api/injuries';
+import { Colors } from '@/constants/theme';
 
 jest.mock('@/api/injuries');
 
@@ -122,5 +123,14 @@ describe('Injuries screen', () => {
     mockListInjuries.mockResolvedValueOnce([]);
     resolveDelete();
     await waitFor(() => expect(screen.getByText('Aún no tienes lesiones registradas')).toBeTruthy());
+  });
+
+  it('paints idle zone chips against the surface card', async () => {
+    mockListInjuries.mockResolvedValue([]);
+
+    render(<Injuries />);
+
+    const chip = await screen.findByRole('radio', { name: 'Rodilla' });
+    expect(chip).toHaveStyle({ backgroundColor: Colors.light.background });
   });
 });

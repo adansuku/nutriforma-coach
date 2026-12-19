@@ -18,7 +18,7 @@ import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { Field } from '@/components/ui/field';
 import { PhotoCard } from '@/components/ui/photo-card';
-import { Radius, Spacing, Type } from '@/constants/theme';
+import { AppMaxWidth, Radius, Spacing, Type } from '@/constants/theme';
 import { formatWeight } from '@/features/checkin/format';
 import { ComplianceBlocks } from '@/features/progress/compliance';
 import { goalEventLabel, goalPhaseLabel } from '@/features/progress/labels';
@@ -183,9 +183,10 @@ export default function Progress() {
           <Card>
             <Text style={[styles.eyebrow, { color: c.inkMuted }]}>{t('progress.weight')}</Text>
             <View style={styles.metricRow}>
-              <Text style={[styles.metric, { color: c.ink }]}>
+              <Text style={[styles.metric, { color: c.ink }]} numberOfLines={1}>
                 {lastWeight ? formatWeight(lastWeight.value) : '—'}
-                <Text style={[styles.unit, { color: c.inkMuted }]}> {t('progress.kg')}</Text>
+                {/* Non-breaking space: the unit never leaves its number. */}
+                <Text style={[styles.unit, { color: c.inkMuted }]}>{'\u00a0'}{t('progress.kg')}</Text>
               </Text>
               {delta !== null && Math.abs(delta) >= 0.05 && (
                 <Chip
@@ -331,9 +332,9 @@ const styles = StyleSheet.create({
   ranges: { flexDirection: 'row', gap: Spacing.one, flexWrap: 'wrap' },
   muted: Type.secondary,
   eyebrow: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 1 },
-  metricRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  metric: { fontSize: 48, fontWeight: '700' },
-  unit: { fontSize: 20, fontWeight: '600' },
+  metricRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two },
+  metric: Type.metric,
+  unit: Type.subtitle,
   bodyStrong: Type.bodyStrong,
   goalBody: { borderBottomLeftRadius: Radius.lg, borderBottomRightRadius: Radius.lg, padding: Spacing.three, gap: Spacing.half },
   backdrop: {
@@ -346,6 +347,10 @@ const styles = StyleSheet.create({
   },
   modal: { flex: 1, justifyContent: 'flex-end' },
   sheet: {
+    // Modals render outside the root width cap on web.
+    width: '100%',
+    maxWidth: AppMaxWidth,
+    alignSelf: 'center',
     maxHeight: '85%',
     borderTopLeftRadius: Radius.lg,
     borderTopRightRadius: Radius.lg,

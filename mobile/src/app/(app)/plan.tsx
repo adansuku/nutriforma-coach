@@ -340,10 +340,8 @@ export default function Hoy() {
                 <ProgressRing
                   value={targetKcal > 0 ? kcal / targetKcal : 0}
                   size={120}
-                  label={t('hoy.caloriesValue', {
-                    value: formatNumber(kcal),
-                    target: formatNumber(targetKcal),
-                  })}
+                  label={formatNumber(kcal)}
+                  sublabel={t('hoy.caloriesTarget', { target: formatNumber(targetKcal) })}
                   accessibilityLabel={
                     intake
                       ? t('nutrition.kcalOf', { value: formatNumber(kcal), target: formatNumber(targetKcal) })

@@ -2,7 +2,13 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import type { ProgressPoint } from '@/api/measurements';
 import { Type } from '@/constants/theme';
+import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+
+// Points are inset by the dot radius (plus a hair for antialiasing) so the
+// first, last, highest and lowest dots are not clipped by the viewBox.
+const DOT_RADIUS = 3;
+const INSET = DOT_RADIUS + 1;
 
 type Props = {
   data: ProgressPoint[];
@@ -19,7 +25,7 @@ export function LineChart({ data, color, height = 100 }: Props) {
   if (data.length === 0) {
     return (
       <View style={[styles.empty, { height }]}>
-        <Text style={[styles.emptyText, { color: c.inkMuted }]}>Sin datos todavía</Text>
+        <Text style={[styles.emptyText, { color: c.inkMuted }]}>{t('progress.chartNoData')}</Text>
       </View>
     );
   }
@@ -31,8 +37,8 @@ export function LineChart({ data, color, height = 100 }: Props) {
   const range = max - min || 1; // avoid /0 when every value is identical
 
   const points = data.map((p, i) => {
-    const x = data.length === 1 ? width / 2 : (i / (data.length - 1)) * width;
-    const y = height - ((p.value - min) / range) * height;
+    const x = data.length === 1 ? width / 2 : INSET + (i / (data.length - 1)) * (width - 2 * INSET);
+    const y = height - INSET - ((p.value - min) / range) * (height - 2 * INSET);
     return { x, y };
   });
 
@@ -42,7 +48,7 @@ export function LineChart({ data, color, height = 100 }: Props) {
     <Svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`}>
       {points.length > 1 && <Path d={path} stroke={color} strokeWidth={2} fill="none" />}
       {points.map((p, i) => (
-        <Circle key={i} cx={p.x} cy={p.y} r={3} fill={color} />
+        <Circle key={i} cx={p.x} cy={p.y} r={DOT_RADIUS} fill={color} />
       ))}
     </Svg>
   );

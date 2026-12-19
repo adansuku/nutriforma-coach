@@ -117,7 +117,8 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   repeated visible labels
 - `src/constants/theme.ts` — `Colors` (light + dormant dark map), `Brand`,
   `Type` (body 17 / secondary 15 / label 14), `Radius`, `Spacing`,
-  `TouchTarget` 48, `ButtonHeight` 56. Light only in MVP 1 — see decision.
+  `TouchTarget` 48, `ButtonHeight` 56, `AppMaxWidth` 560 (root layout and each
+  `Modal` sheet; a new `Modal` must cap itself). Light only in MVP 1 — see decision.
 - Sport step (NUTRI-108): `features/onboarding/sport-picker.tsx` +
   `use-sports.ts` read `GET /sports` (`api/sports.ts`); no fixed sport list in
   the app. Grid, search above 8, hint when `engine_supported` is false.

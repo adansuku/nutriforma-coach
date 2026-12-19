@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { Spacing } from '@/constants/theme';
+import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 
 type Props = {
@@ -21,7 +22,7 @@ export function StepBar({ steps, current }: Props) {
       style={styles.wrap}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={`Paso ${active} de ${total}`}
+      accessibilityLabel={t('common.stepOf', { current: active, total })}
       accessibilityValue={{ min: 1, max: total, now: active }}
     >
       {Array.from({ length: total }, (_, index) => (
