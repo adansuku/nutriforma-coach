@@ -47,8 +47,6 @@ gem "sidekiq"
 # Recurring jobs: daily digest and inactivity check (NUTRI-059)
 gem "sidekiq-cron"
 gem "redis"
-# connection_pool 3.x requires Ruby 3.4+; pin to 2.x for Ruby 3.3 compatibility
-gem "connection_pool", "~> 2.5"
 
 # JSON serialization for the API contract
 gem "jsonapi-serializer"
