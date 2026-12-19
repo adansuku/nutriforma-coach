@@ -8,7 +8,7 @@ Rails 8 (API) · PostgreSQL · Sidekiq + Redis · RSpec · Avo (admin) · Kamal 
 
 ## Arranque en desarrollo
 
-Requisitos: Ruby 3.3, Docker.
+Requisitos: Ruby 3.4, Docker.
 
 ```bash
 # 1. Levantar Postgres (5433) y Redis (6381) — desde la raíz del repo
