@@ -27,7 +27,7 @@ module V1
       authorize_write!
       raise Calendar::Error, :block_required if params[:block_id].blank?
 
-      block = Block.where(organization_id: organization.id).find(params[:block_id])
+      block = Block.library_for(organization).find(params[:block_id])
       render_result(Calendar::ApplyBlock.new(**operation_args, block: block, starts_on: params[:starts_on],
                                                                until_on: params[:until], weekdays: params[:weekdays],
                                                                mode: params[:mode], dry_run: flag(:dry_run),

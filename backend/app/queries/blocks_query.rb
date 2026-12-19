@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 
-# Lists an organization's blocks (NUTRI-046/047), ordered by name, id. Filters
-# (all optional; an unknown value matches nothing):
+# Lists the blocks an organization can use (NUTRI-046/047), ordered by name,
+# id: its own unless `origin` says otherwise. Filters (all optional; an
+# unknown value matches nothing):
+#   origin      - organization (default: its own blocks) | global (the
+#                 published templates of Nutriforma, NUTRI-114) | all (both)
 #   q           - accent-insensitive substring of the name (unaccent ILIKE)
 #   kind        - one kind or a comma list ("training_week,training_program")
 #   sport, session_type, status, source - exact value
@@ -14,7 +17,7 @@ class BlocksQuery
   include Library::SearchFilters
 
   EXACT_FILTERS = %i[sport session_type status source].freeze
-  FILTERS = [ :q, :kind, :tags, :exercise_id, :recipe_id, :mine, *EXACT_FILTERS ].freeze
+  FILTERS = [ :origin, :q, :kind, :tags, :exercise_id, :recipe_id, :mine, *EXACT_FILTERS ].freeze
 
   def initialize(organization:, user:)
     @organization = organization
@@ -23,7 +26,7 @@ class BlocksQuery
 
   def call(filters = {})
     filters = filters.to_h.symbolize_keys
-    scope = Block.where(organization_id: @organization.id)
+    scope = by_origin(filters[:origin].presence.to_s)
     scope = by_name(scope, filters[:q]) if filters[:q].present?
     scope = scope.where(kind: list(filters[:kind])) if filters[:kind].present?
     scope = exact(scope, filters)
@@ -50,6 +53,15 @@ class BlocksQuery
 
   def model
     Block
+  end
+
+  def by_origin(origin)
+    case origin
+    when "", "organization" then Block.where(organization_id: @organization.id)
+    when "global" then Block.global.published
+    when "all" then Block.library_for(@organization)
+    else Block.none
+    end
   end
 
   def mine(scope)

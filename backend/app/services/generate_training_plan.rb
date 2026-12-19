@@ -70,10 +70,11 @@ class GenerateTrainingPlan
 
   # Published global exercises (never a private library item, NUTRI-045)
   # the engine understands, as plain candidates for the builder: no sport,
-  # "general", or an engine-supported sport.
+  # "general", or an engine-supported sport, and marked as a candidate
+  # (NUTRI-114: the unreviewed exercises of db/catalog are not).
   def exercise_candidates
     Exercise.global.published
-            .where(sport: [ nil, GENERIC_SPORT, *Sport.engine_supported_keys ])
+            .where(engine_candidate: true, sport: [ nil, GENERIC_SPORT, *Sport.engine_supported_keys ])
             .select(:id, :type, :sport, :level, :equipment, :muscle_group)
   end
 

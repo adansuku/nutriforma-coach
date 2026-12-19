@@ -31,6 +31,15 @@ RSpec.describe GenerateTrainingPlan, "sport scope" do
     end
   end
 
+  # NUTRI-114: unreviewed catalog content is for coaches, not for the engine.
+  it "never picks an exercise that is not an engine candidate" do
+    strength_exercise("Squat", "strength")
+    strength_exercise("Unreviewed", "strength").update!(engine_candidate: false)
+    profile = create(:profile, sport: "strength", level: "intermediate", equipment: "gym", days_per_week: 2)
+
+    expect(planned_names(described_class.new(profile.user).call).uniq).to eq([ "Squat" ])
+  end
+
   context "with a profile without sport" do
     it "still generates a plan" do
       strength_exercise("Squat", "strength")

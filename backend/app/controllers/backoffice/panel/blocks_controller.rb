@@ -89,8 +89,9 @@ module Backoffice
         in_place = ActiveModel::Type::Boolean.new.cast(params[:in_place]) == true
         block # scope first: another organization's block is 404 before any 403
         authorize(in_place ? context(block) : context(nil, status: "draft"), in_place ? :update? : :create?)
-        result = Blocks::ScaleBlock.call(block, user: panel_author, target_kcal: params[:target_kcal],
-                                                in_place: in_place, expected_version: params[:version])
+        result = Blocks::ScaleBlock.call(block, organization: current_organization, user: panel_author,
+                                                target_kcal: params[:target_kcal], in_place: in_place,
+                                                expected_version: params[:version])
         audit_resource(result, action: in_place ? :update : :create)
         redirect_to edit_backoffice_panel_block_path(result), status: :see_other,
                                                              notice: scale_notice(result, in_place)
@@ -133,7 +134,7 @@ module Backoffice
 
       def duplicate
         authorize context(block), :duplicate?
-        copy = Blocks::DuplicateBlock.call(block, user: panel_author)
+        copy = Blocks::DuplicateBlock.call(block, organization: current_organization, user: panel_author)
         audit_resource(copy)
         redirect_to edit_backoffice_panel_block_path(copy), status: :see_other,
                                                            notice: t("backoffice.panel.blocks.flash.duplicated")

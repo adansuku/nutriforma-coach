@@ -27,7 +27,7 @@ RSpec.describe Blocks::ScaleBlock do
   end
 
   def scale(block = day, **options)
-    described_class.call(block, user: user, target_kcal: 2000, **options)
+    described_class.call(block, organization: organization, user: user, target_kcal: 2000, **options)
   end
 
   it "creates a scaled draft copy within ±2 % of the target, leaving the original untouched" do
@@ -76,11 +76,11 @@ RSpec.describe Blocks::ScaleBlock do
 
   it "refuses a target that isn't an integer between 100 and 10000" do
     [ 99, 10_001, "abc", 2000.5, nil, "" ].each do |target|
-      expect { described_class.call(day, user: user, target_kcal: target) }.to raise_error(ActiveRecord::RecordInvalid) { |e|
+      expect { described_class.call(day, organization: organization, user: user, target_kcal: target) }.to raise_error(ActiveRecord::RecordInvalid) { |e|
         expect(e.record.errors.details[:base]).to include(a_hash_including(error: :target_kcal_out_of_range))
       }
     end
-    expect(described_class.call(day, user: user, target_kcal: "2000").name).to end_with("2000 kcal")
+    expect(described_class.call(day, organization: organization, user: user, target_kcal: "2000").name).to end_with("2000 kcal")
   end
 
   it "refuses a block without kcal (no_kcal) and creates nothing" do
@@ -96,7 +96,7 @@ RSpec.describe Blocks::ScaleBlock do
     meal = create(:block, :meal, organization: organization)
     create(:block_recipe, block: meal, recipe: create(:recipe, kcal: 100), servings: 1, meal_type: nil)
 
-    expect { described_class.call(meal, user: user, target_kcal: 6000) }.to raise_error(ActiveRecord::RecordInvalid) { |e|
+    expect { described_class.call(meal, organization: organization, user: user, target_kcal: 6000) }.to raise_error(ActiveRecord::RecordInvalid) { |e|
       expect(e.record).to be_a(BlockRecipe)
     }
     expect(Block.where(copied_from_id: meal.id)).to be_empty

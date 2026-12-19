@@ -1,0 +1,152 @@
+# Global strength block templates (NUTRI-114), loaded by catalog:templates.
+# Provisional content: pending validation by the expert partner.
+sport: strength
+templates:
+  # Full body, 3 days
+  - key: strength-full-body-a
+    kind: training_session
+    name: "Full body A (principiante)"
+    description: "Primera sesión de cuerpo completo para quien empieza en el gimnasio, con prensa y máquinas fáciles de aprender. Sube una repetición por serie hasta el tope del rango y después la carga mínima posible. Ajusta el rango de recorrido y cambia el ejercicio que no resulte cómodo."
+    session_type: strength
+    tags: [principiante, full body, gimnasio]
+    exercises:
+      - { exercise: "Bicicleta estática", duration_seconds: 300, intensity: "Suave", notes: "Calentamiento. Añade una serie ligera de aproximación en los dos primeros ejercicios." }
+      - { exercise: "Prensa de piernas (iniciación)", sets: 3, reps: "10-12", rest_seconds: 120, metrics: { rir: 3 } }
+      - { exercise: "Press de pecho en máquina", sets: 3, reps: "10-12", rest_seconds: 90, metrics: { rir: 3 } }
+      - { exercise: "Remo sentado en polea", sets: 3, reps: "10-12", rest_seconds: 90, metrics: { rir: 3 } }
+      - { exercise: "Peso muerto rumano con mancuernas", sets: 2, reps: "10", rest_seconds: 90, notes: "Prioriza el gesto de cadera antes de subir la carga.", metrics: { rir: 4 } }
+      - { exercise: "Elevaciones laterales con mancuernas (iniciación)", sets: 2, reps: "12-15", rest_seconds: 60, metrics: { rir: 3 } }
+      - { exercise: "Dead bug", sets: 2, reps: "8 por lado", rest_seconds: 45, notes: "Movimiento lento, sin aguantar la respiración." }
+  - key: strength-full-body-b
+    kind: training_session
+    name: "Full body B (principiante)"
+    description: "Segunda sesión de cuerpo completo, con sentadilla goblet y tracción vertical. Progresa primero en repeticiones y después en carga. Si la técnica de la sentadilla no es estable, usa un cajón como referencia de profundidad."
+    session_type: strength
+    tags: [principiante, full body, gimnasio]
+    exercises:
+      - { exercise: "Movilidad de cadera", duration_seconds: 240, intensity: "Suave", notes: "Calentamiento. Termina con una serie de sentadillas sin carga." }
+      - { exercise: "Sentadilla goblet", sets: 3, reps: "8-10", rest_seconds: 120, metrics: { rir: 3 } }
+      - { exercise: "Jalón al pecho (iniciación)", sets: 3, reps: "10-12", rest_seconds: 90, metrics: { rir: 3 } }
+      - { exercise: "Press de hombros sentado con mancuernas", sets: 3, reps: "8-10", rest_seconds: 90, metrics: { rir: 3 } }
+      - { exercise: "Hip thrust con barra", sets: 3, reps: "10-12", rest_seconds: 90, metrics: { rir: 3 } }
+      - { exercise: "Curl de bíceps con mancuernas (iniciación)", sets: 2, reps: "12", rest_seconds: 60, metrics: { rir: 2 } }
+      - { exercise: "Plancha (iniciación)", sets: 3, duration_seconds: 25, rest_seconds: 45, notes: "Apoya las rodillas si se hunde la cadera." }
+  - key: strength-full-body-c
+    kind: training_session
+    name: "Full body C (principiante)"
+    description: "Tercera sesión de cuerpo completo, con trabajo a una pierna y pesos libres sencillos. Aumenta la carga solo cuando todas las series lleguen al tope del rango con buena técnica. Ajusta la altura del cajón al nivel de cada cliente."
+    session_type: strength
+    tags: [principiante, full body, gimnasio]
+    exercises:
+      - { exercise: "Elíptica", duration_seconds: 300, intensity: "Suave", notes: "Calentamiento." }
+      - { exercise: "Subida al cajón con mancuernas", sets: 3, reps: "8 por pierna", rest_seconds: 90, metrics: { rir: 3 } }
+      - { exercise: "Press banca con mancuernas", sets: 3, reps: "8-10", rest_seconds: 120, metrics: { rir: 3 } }
+      - { exercise: "Remo con apoyo en el pecho", sets: 3, reps: "10-12", rest_seconds: 90, metrics: { rir: 3 } }
+      - { exercise: "Curl femoral en máquina", sets: 2, reps: "12", rest_seconds: 75, metrics: { rir: 2 } }
+      - { exercise: "Extensión de tríceps en polea con cuerda", sets: 2, reps: "12", rest_seconds: 60, metrics: { rir: 2 } }
+      - { exercise: "Paseo del granjero", sets: 3, distance_m: 25, rest_seconds: 60, intensity: "Carga que permita caminar erguido", metrics: { rpe: 7 } }
+  - key: strength-full-body-3-days
+    kind: training_week
+    name: "Full body 3 días (principiante)"
+    description: "Semana para clientes que empiezan o vuelven al gimnasio: tres sesiones de cuerpo completo con un día de descanso entre ellas. Mantén 3 repeticiones en reserva las primeras semanas y sube repeticiones antes que carga. Los días se pueden mover siempre que quede uno libre entre sesiones."
+    tags: [principiante, full body, gimnasio]
+    slots:
+      - { day: 0, block: strength-full-body-a }
+      - { day: 2, block: strength-full-body-b }
+      - { day: 4, block: strength-full-body-c }
+
+  # Upper / lower, 4 days
+  - key: strength-upper-a
+    kind: training_session
+    name: "Torso A: fuerza"
+    description: "Sesión de torso con un básico de empuje y otro de tracción a pocas repeticiones, más accesorios. Sube la carga del básico cuando completes el rango con 2 repeticiones en reserva. Cambia las dominadas por la versión asistida si no salen 5 limpias."
+    session_type: strength
+    tags: [intermedio, torso-pierna, gimnasio]
+    exercises:
+      - { exercise: "Movilidad de hombro", duration_seconds: 240, intensity: "Suave", notes: "Calentamiento. Añade 2-3 series de aproximación al press." }
+      - { exercise: "Press banca (intermedio)", sets: 4, reps: "5-6", rest_seconds: 180, metrics: { rir: 2 } }
+      - { exercise: "Dominadas pronas", sets: 4, reps: "5-8", rest_seconds: 150, metrics: { rir: 2 } }
+      - { exercise: "Press militar (intermedio)", sets: 3, reps: "6-8", rest_seconds: 120, metrics: { rir: 2 } }
+      - { exercise: "Remo con mancuerna a una mano", sets: 3, reps: "8-10 por lado", rest_seconds: 90, metrics: { rir: 2 } }
+      - { exercise: "Face pull en polea", sets: 3, reps: "12-15", rest_seconds: 60, metrics: { rir: 2 } }
+      - { exercise: "Curl con barra Z", sets: 2, reps: "8-10", rest_seconds: 60, metrics: { rir: 1 } }
+  - key: strength-lower-a
+    kind: training_session
+    name: "Pierna A: sentadilla"
+    description: "Sesión de pierna con la sentadilla como básico y accesorios para isquios, gemelos y core. Añade carga a la sentadilla cuando todas las series lleguen a 6 repeticiones con 2 en reserva. Reduce una serie por ejercicio en las semanas de mucho cansancio."
+    session_type: strength
+    tags: [intermedio, torso-pierna, gimnasio]
+    exercises:
+      - { exercise: "Movilidad de tobillo", duration_seconds: 240, intensity: "Suave", notes: "Calentamiento. Añade 3 series de aproximación a la sentadilla." }
+      - { exercise: "Sentadilla con barra (intermedio)", sets: 4, reps: "5-6", rest_seconds: 180, metrics: { rir: 2 } }
+      - { exercise: "Peso muerto rumano con barra", sets: 3, reps: "8", rest_seconds: 150, metrics: { rir: 2 } }
+      - { exercise: "Sentadilla búlgara con mancuernas", sets: 3, reps: "8 por pierna", rest_seconds: 90, metrics: { rir: 2 } }
+      - { exercise: "Elevación de gemelos de pie en máquina", sets: 3, reps: "10-12", rest_seconds: 60, metrics: { rir: 1 } }
+      - { exercise: "Press Pallof", sets: 3, reps: "10 por lado", rest_seconds: 45, metrics: { rir: 3 } }
+  - key: strength-upper-b
+    kind: training_session
+    name: "Torso B: volumen"
+    description: "Sesión de torso con más repeticiones y descansos más cortos que la de fuerza. Progresa dentro del rango y sube la carga al alcanzar el tope en todas las series. Elige entre mancuernas y máquina según la comodidad del hombro."
+    session_type: strength
+    tags: [intermedio, torso-pierna, gimnasio, hipertrofia]
+    exercises:
+      - { exercise: "Remo (máquina)", duration_seconds: 300, intensity: "Suave", notes: "Calentamiento." }
+      - { exercise: "Press inclinado con mancuernas (intermedio)", sets: 4, reps: "8-10", rest_seconds: 120, metrics: { rir: 2 } }
+      - { exercise: "Remo sentado en polea", sets: 4, reps: "8-10", rest_seconds: 120, metrics: { rir: 2 } }
+      - { exercise: "Aperturas en polea", sets: 3, reps: "12-15", rest_seconds: 75, metrics: { rir: 1 } }
+      - { exercise: "Jalón con agarre neutro", sets: 3, reps: "10-12", rest_seconds: 90, metrics: { rir: 2 } }
+      - { exercise: "Elevaciones laterales en polea", sets: 3, reps: "12-15", rest_seconds: 60, metrics: { rir: 1 } }
+      - { exercise: "Curl martillo con mancuernas", sets: 3, reps: "10-12", rest_seconds: 45, notes: "Puedes alternarlo con el ejercicio de tríceps para ganar tiempo.", metrics: { rir: 1 } }
+      - { exercise: "Extensión de tríceps sobre la cabeza en polea", sets: 3, reps: "10-12", rest_seconds: 45, metrics: { rir: 1 } }
+  - key: strength-lower-b
+    kind: training_session
+    name: "Pierna B: bisagra de cadera"
+    description: "Sesión de pierna centrada en peso muerto y glúteo, con más repeticiones en los accesorios. Sube la carga del peso muerto en saltos pequeños y solo si la espalda se mantiene neutra. La barra hexagonal es una buena alternativa al convencional."
+    session_type: strength
+    tags: [intermedio, torso-pierna, gimnasio, hipertrofia]
+    exercises:
+      - { exercise: "Movilidad de cadera", duration_seconds: 240, intensity: "Suave", notes: "Calentamiento. Añade 3 series de aproximación al peso muerto." }
+      - { exercise: "Peso muerto convencional", sets: 3, reps: "5", rest_seconds: 180, metrics: { rir: 3 } }
+      - { exercise: "Prensa de piernas (intermedio)", sets: 3, reps: "10-12", rest_seconds: 120, metrics: { rir: 2 } }
+      - { exercise: "Hip thrust con barra", sets: 3, reps: "8-10", rest_seconds: 120, metrics: { rir: 2 } }
+      - { exercise: "Curl femoral en máquina", sets: 3, reps: "10-12", rest_seconds: 75, metrics: { rir: 1 } }
+      - { exercise: "Elevación de gemelos sentado", sets: 3, reps: "12-15", rest_seconds: 60, metrics: { rir: 1 } }
+      - { exercise: "Elevación de rodillas colgado", sets: 3, reps: "8-12", rest_seconds: 60, metrics: { rir: 2 } }
+  - key: strength-upper-lower-4-days
+    kind: training_week
+    name: "Torso-pierna 4 días (intermedio)"
+    description: "Semana para clientes con al menos seis meses de entreno constante: dos días de torso y dos de pierna, primero con énfasis en fuerza y después en volumen. Sube la carga al completar el rango de repeticiones y descarga cada 4-6 semanas. Si solo hay tres días disponibles, rota las cuatro sesiones en orden."
+    tags: [intermedio, torso-pierna, gimnasio]
+    slots:
+      - { day: 0, block: strength-upper-a }
+      - { day: 1, block: strength-lower-a }
+      - { day: 3, block: strength-upper-b }
+      - { day: 4, block: strength-lower-b }
+
+  # Home
+  - key: strength-home-no-equipment
+    kind: training_session
+    name: "Fuerza en casa sin material"
+    description: "Sesión de cuerpo completo de unos 35-40 minutos que solo necesita suelo, una pared y una mesa estable. Progresa con más repeticiones, bajadas más lentas o la variante más difícil de cada ejercicio. Ajusta la altura del apoyo en las flexiones para terminar con 2-3 repeticiones en reserva."
+    session_type: strength
+    tags: [casa, sin material, full body]
+    exercises:
+      - { exercise: "Movilidad de cadera", duration_seconds: 180, intensity: "Suave", notes: "Calentamiento." }
+      - { exercise: "Sentadilla con peso corporal", sets: 3, reps: "12-15", rest_seconds: 60, notes: "Baja en 3 segundos.", metrics: { rir: 3 } }
+      - { exercise: "Flexiones con manos elevadas", sets: 3, reps: "8-12", rest_seconds: 75, metrics: { rir: 2 } }
+      - { exercise: "Zancada inversa", sets: 3, reps: "10 por pierna", rest_seconds: 60, metrics: { rir: 3 } }
+      - { exercise: "Superman", sets: 3, reps: "10-12", rest_seconds: 45, notes: "Aguanta 2 segundos arriba." }
+      - { exercise: "Puente de glúteo a una pierna", sets: 3, reps: "8-10 por pierna", rest_seconds: 60, notes: "Con las dos piernas si cuesta nivelar la cadera.", metrics: { rir: 2 } }
+      - { exercise: "Plancha lateral", sets: 2, duration_seconds: 25, rest_seconds: 30, notes: "Tiempo por lado." }
+
+  # 4-week program
+  - key: strength-full-body-4-weeks
+    kind: training_program
+    name: "Full body 4 semanas (principiante)"
+    description: "Primer mes de gimnasio con la semana de full body de 3 días repetida cuatro veces. Dedica la primera semana a la técnica, con 3-4 repeticiones en reserva, y en la segunda y la tercera suma repeticiones y después carga. En la cuarta, quita una serie por ejercicio si hay fatiga acumulada."
+    tags: [principiante, full body, gimnasio, 4 semanas]
+    slots:
+      - { day: 0, block: strength-full-body-3-days }
+      - { day: 7, block: strength-full-body-3-days }
+      - { day: 14, block: strength-full-body-3-days }
+      - { day: 21, block: strength-full-body-3-days }

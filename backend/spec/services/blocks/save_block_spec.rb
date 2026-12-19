@@ -34,6 +34,14 @@ RSpec.describe Blocks::SaveBlock do
       expect(block).to have_attributes(source: "manual", version: 1, organization_id: organization.id)
     end
 
+    # NUTRI-114: only Catalog::TemplateLoader writes blocks without organization.
+    it "never creates a global block, not even with a catalog_key" do
+      expect do
+        expect { described_class.create(organization: nil, user: user, attributes: { kind: "meal", name: "X", catalog_key: "x" }) }
+          .to invalid_on(:organization, :required)
+      end.not_to change(Block, :count)
+    end
+
     it "accepts a published status (the policy decides who may)" do
       expect(create_block(status: "published")).to be_published
     end

@@ -1,0 +1,144 @@
+# Global general exercises (NUTRI-114), loaded by catalog:exercises.
+# Provisional content: pending validation by the expert partner.
+sport: general
+exercises:
+  - name: "Gato-vaca"
+    type: mobility
+    muscle_group: back
+    equipment: home
+    level: null
+    metrics: [sets, reps]
+    instructions: |-
+      Colócate en cuadrupedia con las manos bajo los hombros.
+      Redondea la espalda al soltar el aire y extiéndela al cogerlo.
+      Muévete despacio, vértebra a vértebra.
+  - name: "Postura del 90/90"
+    type: mobility
+    muscle_group: legs
+    equipment: home
+    level: null
+    metrics: [sets, reps]
+    instructions: |-
+      Siéntate con una pierna delante y otra detrás, ambas rodillas a 90°.
+      Inclina el tronco sobre la pierna de delante con la espalda larga.
+      Cambia de lado girando las rodillas.
+  - name: "Zancada con rotación torácica"
+    type: mobility
+    muscle_group: full_body
+    equipment: home
+    level: null
+    metrics: [sets, reps]
+    instructions: |-
+      Da un paso largo y apoya la mano contraria en el suelo.
+      Gira el tronco y lleva el otro brazo hacia el techo.
+      Vuelve, estira la pierna de delante y alterna de lado.
+  - name: "Sentadilla profunda mantenida"
+    type: mobility
+    muscle_group: legs
+    equipment: home
+    level: null
+    metrics: [sets, duration_minutes]
+    instructions: |-
+      Baja a una sentadilla profunda con los talones apoyados.
+      Empuja suavemente las rodillas hacia fuera con los codos.
+      Respira hondo. Sujétate a un apoyo si lo necesitas.
+  - name: "Estiramiento de flexor de cadera"
+    type: mobility
+    muscle_group: legs
+    equipment: home
+    level: null
+    metrics: [sets, duration_minutes]
+    instructions: |-
+      Arrodíllate con un pie delante.
+      Aprieta el glúteo de la pierna de atrás y adelanta un poco la cadera.
+      Mantén sin arquear la zona lumbar y cambia de lado.
+  - name: "Estiramiento de isquios tumbado"
+    type: mobility
+    muscle_group: legs
+    equipment: home
+    level: null
+    metrics: [sets, duration_minutes]
+    instructions: |-
+      Túmbate boca arriba y pasa una banda o toalla por un pie.
+      Sube la pierna estirada hasta notar una tensión suave.
+      Mantén respirando despacio y cambia de pierna.
+  - name: "Deslizamientos de brazos en pared"
+    type: mobility
+    muscle_group: shoulders
+    equipment: home
+    level: null
+    metrics: [sets, reps]
+    instructions: |-
+      Apoya espalda y antebrazos en la pared.
+      Sube los brazos deslizándolos sin perder el contacto.
+      Baja despacio con las costillas recogidas.
+  - name: "Rodillo de espuma para piernas"
+    type: mobility
+    muscle_group: legs
+    equipment: home
+    level: null
+    metrics: [duration_minutes, rpe]
+    instructions: |-
+      Apoya gemelos, cuádriceps o glúteos sobre el rodillo.
+      Rueda despacio regulando la presión con los brazos.
+      Dedica alrededor de un minuto a cada zona.
+  - name: "Caminata a paso ligero"
+    type: cardio
+    muscle_group: full_body
+    equipment: null
+    level: beginner
+    metrics: [duration_minutes, rpe]
+    instructions: |-
+      Camina a un ritmo vivo que te permita hablar.
+      Mantén el tronco erguido y acompaña con los brazos.
+      Baja el ritmo los últimos minutos.
+  - name: "Caminata en cinta con inclinación"
+    type: cardio
+    muscle_group: legs
+    equipment: gym
+    level: null
+    metrics: [duration_minutes, rpe]
+    instructions: |-
+      Empieza en llano y sube la inclinación poco a poco.
+      Camina sin sujetarte a las barras.
+      Termina con unos minutos en llano.
+  - name: "Jumping jacks"
+    type: cardio
+    muscle_group: full_body
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, duration_minutes, rest_seconds]
+    instructions: |-
+      Salta separando los pies mientras subes los brazos.
+      Vuelve a juntar pies y brazos con otro salto.
+      Aterriza suave. Para reducir el impacto, da pasos laterales.
+  - name: "Escaladores"
+    type: cardio
+    muscle_group: core
+    equipment: home
+    level: null
+    metrics: [sets, reps, duration_minutes, rest_seconds]
+    instructions: |-
+      Colócate en plancha alta con las manos bajo los hombros.
+      Lleva una rodilla al pecho y alterna a ritmo constante.
+      Mantén la cadera baja y estable.
+  - name: "Rodillas altas en el sitio"
+    type: cardio
+    muscle_group: full_body
+    equipment: home
+    level: null
+    metrics: [sets, duration_minutes, rest_seconds]
+    instructions: |-
+      Corre en el sitio elevando las rodillas hasta la cadera.
+      Apoya con la parte delantera del pie.
+      Acompaña con los brazos y mantén el tronco erguido.
+  - name: "Respiración lenta tumbado"
+    type: mobility
+    muscle_group: core
+    equipment: home
+    level: beginner
+    metrics: [duration_minutes]
+    instructions: |-
+      Túmbate boca arriba con las piernas apoyadas en una silla.
+      Coge aire por la nariz en unos cuatro segundos.
+      Suéltalo despacio en unos seis segundos.

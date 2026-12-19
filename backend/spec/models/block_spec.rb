@@ -20,6 +20,54 @@ RSpec.describe Block, type: :model do
     expect(block.errors.attribute_names).to include(:organization, :name)
   end
 
+  # NUTRI-114: global templates.
+  describe "without organization" do
+    let!(:template) { create(:block, :global) }
+    let!(:retired) { create(:block, :global, status: "draft") }
+    let!(:own) { create(:block, organization: organization) }
+    let!(:foreign) { create(:block, :published) }
+
+    it "must carry the catalog key of a template, and an own block must not" do
+      expect(template).to be_valid.and be_global
+      expect(build(:block, :global, catalog_key: nil).tap(&:validate).errors.details[:organization])
+        .to eq([ { error: :required } ])
+      expect(build(:block, organization: organization, catalog_key: "padel-week").tap(&:validate).errors.details[:catalog_key])
+        .to eq([ { error: :present } ])
+    end
+
+    it "has a unique catalog key" do
+      copy = build(:block, :global, catalog_key: template.catalog_key)
+
+      expect(copy).not_to be_valid
+      expect { copy.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+
+    it "is in the library of every organization when published" do
+      expect(described_class.global).to contain_exactly(template, retired)
+      expect(described_class.published).to contain_exactly(template, foreign)
+      expect(described_class.library_for(organization)).to contain_exactly(template, own)
+    end
+
+    it "answers in_library_of? as library_for" do
+      [ template, retired, own, foreign ].each do |block|
+        expect(block.in_library_of?(organization)).to be(described_class.library_for(organization).exists?(block.id))
+      end
+    end
+
+    it "only composes with other global blocks" do
+      week = create(:block, :week, :global)
+
+      expect(build(:block_slot, parent_block: week, child_block: template)).to be_valid
+      expect(build(:block_slot, parent_block: week, child_block: own)).not_to be_valid
+      expect(build(:block_slot, parent_block: create(:block, :week, organization: organization), child_block: template))
+        .not_to be_valid
+    end
+
+    it "does not stop an organization from being deleted" do
+      expect(create(:organization).destroy).to be_truthy
+    end
+  end
+
   it "accepts every kind in the column, the nutrition ones included" do
     described_class::KINDS.each { |kind| expect(build(:block, kind: kind)).to be_valid }
     expect(build(:block, kind: "circuit")).not_to be_valid

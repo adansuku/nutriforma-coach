@@ -1,0 +1,124 @@
+# Global padel templates (NUTRI-114). Loaded by catalog:templates, upsert by key.
+# Children go before their parents.
+sport: padel
+templates:
+  - key: padel-technique-session
+    kind: training_session
+    name: "Técnica de pádel: del fondo a la red"
+    description: "Para jugadores de iniciación e intermedios que quieren afianzar los golpes básicos. Sube el ritmo de bola cuando acierten unos 7 de cada 10 golpes. Reduce las repeticiones si la clase es en grupo y hay esperas."
+    session_type: technique
+    tags: [técnica, iniciación]
+    exercises:
+      - { exercise: "Pádel: peloteo de control", sets: 2, duration_seconds: 240, rest_seconds: 60, intensity: "Media velocidad", notes: "Sirve de calentamiento: una serie en paralelo y otra en cruzado." }
+      - { exercise: "Pádel: derecha de fondo", sets: 3, reps: "12", rest_seconds: 60, metrics: { rpe: 5 }, notes: "Objetivo: bola profunda, más allá de la línea de saque." }
+      - { exercise: "Pádel: revés de fondo", sets: 3, reps: "12", rest_seconds: 60, metrics: { rpe: 5 } }
+      - { exercise: "Pádel: salida de pared de derecha", sets: 3, reps: "10", rest_seconds: 60, notes: "Alimenta con la mano hasta que controlen la distancia con el cristal." }
+      - { exercise: "Pádel: volea de derecha", sets: 3, reps: "12", rest_seconds: 60, notes: "Alterna paralelo y cruzado." }
+      - { exercise: "Pádel: volea de revés", sets: 3, reps: "12", rest_seconds: 60 }
+      - { exercise: "Pádel: saque y subida a la red", sets: 2, reps: "8 por lado", rest_seconds: 60, notes: "Termina cada saque con una volea." }
+
+  - key: padel-overhead-session
+    kind: training_session
+    name: "Técnica de pádel: golpes altos y recuperación de la red"
+    description: "Para jugadores intermedios y avanzados que ya controlan el juego de fondo. Progresa primero en precisión, después en velocidad y por último en volumen. Limita los remates si el jugador acumula varios partidos en la semana."
+    session_type: technique
+    tags: [técnica, golpes altos]
+    exercises:
+      - { exercise: "Pádel: movilidad de muñeca y hombro", sets: 2, reps: "10 por lado", rest_seconds: 15 }
+      - { exercise: "Pádel: rotación externa de hombro con goma", sets: 2, reps: "12 por lado", rest_seconds: 30, metrics: { rpe: 4 }, notes: "Activación, sin llegar a fatigar." }
+      - { exercise: "Pádel: retroceso cruzado para golpes altos", sets: 3, reps: "6", rest_seconds: 45 }
+      - { exercise: "Pádel: bandeja a la esquina", sets: 4, reps: "10", rest_seconds: 75, metrics: { rpe: 6 }, notes: "Coloca un cono en la esquina del fondo como referencia." }
+      - { exercise: "Pádel: víbora cortada", sets: 3, reps: "8", rest_seconds: 75, metrics: { rpe: 6 }, notes: "En jugadores intermedios, cámbiala por más bandejas." }
+      - { exercise: "Pádel: remate por tres", sets: 2, reps: "6", rest_seconds: 90, metrics: { rpe: 7 }, notes: "Solo con jugadores avanzados y sin fatiga en el hombro." }
+      - { exercise: "Pádel: transición de fondo a red", sets: 3, reps: "5", rest_seconds: 60, notes: "Encadena globo, subida, dos voleas y bandeja." }
+
+  - key: padel-strength-session
+    kind: training_session
+    name: "Fuerza para jugadores de pádel"
+    description: "Para jugadores que entrenan en gimnasio una o dos veces por semana. Deja entre 2 y 3 repeticiones en reserva y sube la carga cuando completes todas las series con buena técnica. En semanas de torneo, quita una serie por ejercicio."
+    session_type: strength
+    tags: [fuerza, gimnasio]
+    exercises:
+      - { exercise: "Pádel: movilidad de aductores y cadera", sets: 2, reps: "8 por lado", rest_seconds: 15 }
+      - { exercise: "Pádel: peso muerto rumano a una pierna", sets: 3, reps: "8 por lado", rest_seconds: 90, metrics: { rpe: 7 } }
+      - { exercise: "Pádel: zancada lateral", sets: 3, reps: "8 por lado", rest_seconds: 75, metrics: { rpe: 7 }, notes: "Añade una mancuerna cuando la técnica sea estable." }
+      - { exercise: "Pádel: tirón a la cara con goma", sets: 3, reps: "15", rest_seconds: 60, metrics: { rpe: 6 } }
+      - { exercise: "Pádel: lanzamiento rotacional de balón medicinal", sets: 3, reps: "6 por lado", rest_seconds: 75, intensity: "Máxima velocidad con balón ligero" }
+      - { exercise: "Pádel: elevación de gemelo a una pierna", sets: 3, reps: "12 por lado", rest_seconds: 45, metrics: { rpe: 7 } }
+      - { exercise: "Pádel: rotación de tronco con goma", sets: 2, reps: "12 por lado", rest_seconds: 45, metrics: { rpe: 6 } }
+
+  - key: padel-injury-prevention-session
+    kind: training_session
+    name: "Prevención de lesiones de pádel"
+    description: "Movilidad y fuerza ligera para hombro, codo, rodilla y tobillo, pensada como acondicionamiento de cualquier jugador. Hazla una o dos veces por semana, en casa o antes de jugar, y progresa en repeticiones antes que en resistencia. No sustituye la valoración de un profesional sanitario si hay molestias."
+    session_type: strength
+    tags: [prevención, movilidad, casa]
+    exercises:
+      - { exercise: "Pádel: movilidad torácica en cuadrupedia", sets: 2, reps: "8 por lado", rest_seconds: 15 }
+      - { exercise: "Pádel: movilidad de aductores y cadera", sets: 2, reps: "8 por lado", rest_seconds: 15 }
+      - { exercise: "Pádel: rotación externa de hombro con goma", sets: 3, reps: "12 por lado", rest_seconds: 45, metrics: { rpe: 5 } }
+      - { exercise: "Pádel: tirón a la cara con goma", sets: 2, reps: "15", rest_seconds: 45, metrics: { rpe: 5 } }
+      - { exercise: "Pádel: extensión de muñeca excéntrica", sets: 3, reps: "10 por lado", rest_seconds: 45, metrics: { rpe: 5 }, notes: "Baja en tres o cuatro segundos." }
+      - { exercise: "Pádel: pronación y supinación con pala", sets: 2, reps: "10 por lado", rest_seconds: 30 }
+      - { exercise: "Pádel: sentadilla isométrica en pared", sets: 3, duration_seconds: 30, rest_seconds: 45, metrics: { rpe: 6 } }
+      - { exercise: "Pádel: elevación de gemelo a una pierna", sets: 2, reps: "12 por lado", rest_seconds: 45, metrics: { rpe: 6 } }
+
+  - key: padel-conditioning-session
+    kind: training_session
+    name: "Físico específico de pádel en pista"
+    description: "Para jugadores que quieren aguantar el ritmo de partido y moverse mejor. Empieza con 2 series por ejercicio y añade una cuando la velocidad no caiga en las últimas repeticiones. No la coloques el día anterior a un partido."
+    session_type: conditioning
+    tags: [físico, agilidad, pretemporada]
+    exercises:
+      - { exercise: "Pádel: escalera de coordinación", sets: 3, reps: "4 pasadas", rest_seconds: 30, metrics: { rpe: 4 }, notes: "Parte final del calentamiento." }
+      - { exercise: "Pádel: paso de ajuste y primer paso", sets: 3, reps: "8", rest_seconds: 45, metrics: { rpe: 6 } }
+      - { exercise: "Pádel: saltos laterales con frenada", sets: 3, reps: "6 por lado", rest_seconds: 60, metrics: { rpe: 6 } }
+      - { exercise: "Pádel: sprints con cambio de dirección", sets: 3, reps: "5", rest_seconds: 90, metrics: { rpe: 8 }, notes: "Descansa 20 segundos entre repeticiones." }
+      - { exercise: "Pádel: desplazamientos laterales", sets: 3, duration_seconds: 30, rest_seconds: 45, metrics: { rpe: 7 } }
+      - { exercise: "Pádel: puntos simulados sin bola", sets: 6, duration_seconds: 20, rest_seconds: 40, metrics: { rpe: 8 }, notes: "Trabajo y descanso similares a los de un punto largo." }
+
+  - key: padel-match-session
+    kind: training_session
+    name: "Partido condicionado de pádel"
+    description: "Para llevar a situación real lo trabajado en la semana, con cuatro jugadores de nivel parecido. Cambia las reglas según el objetivo táctico y acaba con juego libre. Acorta los bloques si hay competición en los dos días siguientes."
+    session_type: match
+    tags: [partido, táctica]
+    exercises:
+      - { exercise: "Pádel: movilidad de muñeca y hombro", sets: 1, reps: "10 por lado", rest_seconds: 15 }
+      - { exercise: "Pádel: peloteo de control", sets: 2, duration_seconds: 300, rest_seconds: 60, metrics: { rpe: 4 }, notes: "Calentamiento progresivo: fondo, voleas y golpes altos." }
+      - { exercise: "Pádel: saque y subida a la red", sets: 1, reps: "8 por lado", rest_seconds: 60 }
+      - { exercise: "Pádel: partido con reglas condicionadas", sets: 3, duration_seconds: 900, rest_seconds: 120, metrics: { rpe: 7 }, notes: "Bloque 1: el resto se juega siempre con globo. Bloque 2: punto doble si se gana en la red. Bloque 3: juego libre." }
+
+  - key: padel-preseason-week
+    kind: training_week
+    name: "Pretemporada de pádel (semana)"
+    description: "Para jugadores con al menos tres meses de práctica que preparan el inicio de la temporada. Incluye cinco sesiones y dos días de descanso; añade una serie por ejercicio cada semana durante dos o tres semanas y después descarga. Si solo hay tres días disponibles, conserva la fuerza, la técnica y el partido."
+    tags: [pretemporada]
+    slots:
+      - { day: 0, block: padel-strength-session }
+      - { day: 1, block: padel-technique-session }
+      - { day: 2, block: padel-injury-prevention-session }
+      - { day: 3, block: padel-conditioning-session }
+      - { day: 5, block: padel-match-session }
+
+  - key: padel-in-season-week
+    kind: training_week
+    name: "Pádel en temporada (semana)"
+    description: "Para jugadores que compiten o juegan partido el fin de semana. Mantiene la fuerza con poco volumen y reserva la frescura para el sábado. Si el torneo es el viernes, adelanta la técnica al miércoles y elimina los remates."
+    tags: [temporada, mantenimiento]
+    slots:
+      - { day: 0, block: padel-injury-prevention-session }
+      - { day: 1, block: padel-strength-session }
+      - { day: 3, block: padel-overhead-session }
+      - { day: 5, block: padel-match-session }
+
+  - key: padel-preseason-program
+    kind: training_program
+    name: "Pretemporada de pádel (4 semanas)"
+    description: "Tres semanas de carga y una cuarta de menor volumen para llegar con frescura al primer torneo. En la primera semana trabaja con una serie menos por ejercicio, en la segunda haz lo indicado y en la tercera sube ligeramente la intensidad. Ajusta los días según los partidos de cada jugador."
+    tags: [pretemporada, 4 semanas]
+    slots:
+      - { day: 0, block: padel-preseason-week }
+      - { day: 7, block: padel-preseason-week }
+      - { day: 14, block: padel-preseason-week }
+      - { day: 21, block: padel-in-season-week }

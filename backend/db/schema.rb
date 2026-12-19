@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_110100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -155,7 +155,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
   end
 
   create_table "blocks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "organization_id", null: false
+    t.uuid "organization_id"
     t.string "kind", null: false
     t.string "sport"
     t.string "session_type"
@@ -172,6 +172,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.datetime "updated_at", null: false
     t.jsonb "target"
     t.boolean "allow_substitutions", default: true, null: false
+    t.string "catalog_key"
+    t.index ["catalog_key"], name: "index_blocks_on_catalog_key", unique: true
     t.index ["created_by_id"], name: "index_blocks_on_created_by_id"
     t.index ["organization_id", "kind"], name: "index_blocks_on_organization_id_and_kind"
     t.index ["tags"], name: "index_blocks_on_tags", using: :gin
@@ -323,6 +325,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_100000) do
     t.uuid "organization_id"
     t.uuid "created_by_id"
     t.uuid "copied_from_id"
+    t.boolean "engine_candidate", default: true, null: false
     t.index ["created_by_id"], name: "index_exercises_on_created_by_id"
     t.index ["organization_id"], name: "index_exercises_on_organization_id"
     t.index ["sport", "equipment", "level"], name: "index_exercises_on_sport_and_equipment_and_level"

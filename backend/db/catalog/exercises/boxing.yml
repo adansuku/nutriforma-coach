@@ -1,0 +1,284 @@
+# Global boxing exercises (NUTRI-114). Loaded by catalog:exercises, upsert by name.
+sport: boxing
+exercises:
+  # Technique
+  - name: "Boxeo: guardia y postura"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: beginner
+    metrics: [rounds, work_seconds, rest_seconds]
+    instructions: |-
+      Coloca los pies a la anchura de los hombros, con uno adelantado y el talón trasero algo elevado.
+      Sube las manos a los pómulos, junta los codos al cuerpo y baja la barbilla.
+      Desplázate unos pasos y comprueba que vuelves siempre a la misma postura.
+  - name: "Boxeo: jab"
+    type: technique
+    muscle_group: shoulders
+    equipment: null
+    level: beginner
+    metrics: [rounds, work_seconds, rest_seconds]
+    instructions: |-
+      Desde la guardia, extiende la mano adelantada en línea recta.
+      Gira el puño al final y protege la barbilla con el hombro.
+      Recoge la mano por el mismo camino, sin bajar la otra.
+  - name: "Boxeo: directo de mano trasera"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: beginner
+    metrics: [rounds, work_seconds, rest_seconds]
+    instructions: |-
+      Empuja el suelo con el pie trasero y gira la cadera.
+      Extiende la mano trasera en línea recta, sin adelantar la cabeza.
+      Vuelve a la guardia con rapidez y equilibrio.
+  - name: "Boxeo: crochet"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: beginner
+    metrics: [rounds, work_seconds, rest_seconds]
+    instructions: |-
+      Forma un ángulo de unos 90° con el codo, a la altura del hombro.
+      Gira el pie, la cadera y el tronco en el mismo tiempo.
+      Frena el golpe al llegar al centro y recupera la guardia.
+  - name: "Boxeo: gancho ascendente"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: beginner
+    metrics: [rounds, work_seconds, rest_seconds]
+    instructions: |-
+      Flexiona un poco las rodillas y carga el lado que golpea.
+      Sube el puño con la palma hacia ti, impulsándote con las piernas.
+      Mantén el recorrido corto y la otra mano en el pómulo.
+  - name: "Boxeo: esquivas con cuerda"
+    type: technique
+    muscle_group: legs
+    equipment: home
+    level: beginner
+    metrics: [rounds, work_seconds, rest_seconds]
+    instructions: |-
+      Tensa una cuerda a la altura de los hombros.
+      Pasa de un lado al otro flexionando las piernas, sin doblar la espalda.
+      Avanza y retrocede con la guardia alta y la vista al frente.
+  - name: "Boxeo: bloqueos y paradas"
+    type: technique
+    muscle_group: arms
+    equipment: null
+    level: beginner
+    metrics: [rounds, work_seconds, rest_seconds]
+    instructions: |-
+      Con un compañero, recibid golpes lentos y avisados, por turnos.
+      Para los rectos con un gesto corto de la mano y bloquea los curvos con el antebrazo.
+      Vuelve a la guardia tras cada acción y aumentad el ritmo poco a poco.
+  - name: "Boxeo: pivotes y salidas en ángulo"
+    type: technique
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [rounds, work_seconds, rest_seconds]
+    instructions: |-
+      Lanza una combinación corta frente a una marca en el suelo.
+      Gira sobre el pie adelantado y sal hacia un lado sin cruzar los pies.
+      Recupera la guardia y la distancia antes de repetir.
+
+  # Shadow boxing
+  - name: "Boxeo: sombra con objetivo técnico"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: null
+    metrics: [rounds, work_seconds, rest_seconds, rpe]
+    instructions: |-
+      Elige un único objetivo por asalto: jab, defensa o desplazamiento.
+      Boxea imaginando a un rival y variando el ritmo.
+      Cuida la vuelta de las manos a la guardia en cada golpe.
+  - name: "Boxeo: sombra frente al espejo"
+    type: technique
+    muscle_group: full_body
+    equipment: home
+    level: beginner
+    metrics: [rounds, work_seconds, rest_seconds]
+    instructions: |-
+      Colócate en guardia frente a un espejo.
+      Haz golpes y defensas a media velocidad y observa hombros, codos y barbilla.
+      Corrige un solo detalle en cada asalto.
+
+  # Heavy bag
+  - name: "Boxeo: saco, jab y control de distancia"
+    type: technique
+    muscle_group: full_body
+    equipment: gym
+    level: beginner
+    metrics: [rounds, work_seconds, rest_seconds, rpe]
+    instructions: |-
+      Véndate las manos y usa guantes de saco.
+      Entra con el jab, toca el saco y sal de la distancia.
+      Muévete alrededor del saco y evita empujarlo.
+  - name: "Boxeo: saco, golpes al cuerpo"
+    type: technique
+    muscle_group: full_body
+    equipment: gym
+    level: intermediate
+    metrics: [rounds, work_seconds, rest_seconds, rpe]
+    instructions: |-
+      Baja flexionando las piernas, sin inclinar el tronco hacia delante.
+      Combina arriba y abajo, por ejemplo jab a la cara y directo al cuerpo.
+      Sube la guardia y sal en ángulo después de cada acción.
+  - name: "Boxeo: saco, ritmo continuo"
+    type: cardio
+    muscle_group: full_body
+    equipment: gym
+    level: intermediate
+    metrics: [rounds, work_seconds, rest_seconds, rpe, heart_rate_zone]
+    instructions: |-
+      Golpea sin parar con combinaciones cortas y potencia media.
+      Mantén los pies activos y exhala en cada golpe.
+      Regula la intensidad para acabar el asalto con buena técnica.
+  - name: "Boxeo: saco, series explosivas"
+    type: cardio
+    muscle_group: full_body
+    equipment: gym
+    level: advanced
+    metrics: [rounds, work_seconds, rest_seconds, rpe]
+    instructions: |-
+      Alterna 10 segundos de golpes rápidos con 20 segundos de movimiento suave.
+      Lanza golpes rectos, con los hombros relajados y la muñeca firme.
+      Termina la serie si pierdes la alineación de la muñeca o la guardia.
+
+  # Pads and controlled sparring
+  - name: "Boxeo: manoplas, combinaciones básicas"
+    type: technique
+    muscle_group: full_body
+    equipment: gym
+    level: beginner
+    metrics: [rounds, work_seconds, rest_seconds, rpe]
+    instructions: |-
+      El entrenador canta la combinación y coloca las manoplas cerca de su cara.
+      Golpea con precisión y vuelve a la guardia.
+      Añade un paso o un pivote cuando la combinación salga fluida.
+  - name: "Boxeo: manoplas, defensa y contragolpe"
+    type: technique
+    muscle_group: full_body
+    equipment: gym
+    level: intermediate
+    metrics: [rounds, work_seconds, rest_seconds, rpe]
+    instructions: |-
+      El entrenador lanza un golpe controlado con la manopla.
+      Esquiva, para o bloquea y responde con dos o tres golpes.
+      Recupera la posición antes de la siguiente señal.
+  - name: "Boxeo: sparring condicionado"
+    type: technique
+    muscle_group: full_body
+    equipment: gym
+    level: advanced
+    metrics: [rounds, work_seconds, rest_seconds, rpe]
+    instructions: |-
+      Usad casco, bucal y guantes de sparring, siempre con supervisión.
+      Acordad la regla del asalto, por ejemplo solo jab o solo golpes al cuerpo.
+      Trabajad con contacto ligero y parad si se pierde el control.
+
+  # Skipping and conditioning
+  - name: "Boxeo: comba con pies alternos"
+    type: cardio
+    muscle_group: legs
+    equipment: home
+    level: beginner
+    metrics: [rounds, work_seconds, rest_seconds, heart_rate_zone]
+    instructions: |-
+      Gira la cuerda con las muñecas y los codos cerca del cuerpo.
+      Alterna los apoyos como si trotaras en el sitio, con saltos bajos.
+      Si pierdes el ritmo, sigue moviendo los pies sin cuerda.
+  - name: "Boxeo: comba por intervalos"
+    type: cardio
+    muscle_group: full_body
+    equipment: home
+    level: intermediate
+    metrics: [rounds, work_seconds, rest_seconds, rpe]
+    instructions: |-
+      Salta 30 segundos a ritmo cómodo y 15 segundos a máxima cadencia.
+      Repite el ciclo hasta terminar el asalto.
+      Aterriza suave y mantén los hombros relajados.
+  - name: "Boxeo: carrera por asaltos"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: null
+    metrics: [rounds, work_seconds, rest_seconds, rpe, heart_rate_zone]
+    instructions: |-
+      Calienta 10 minutos con trote suave.
+      Corre fuerte lo que dura un asalto y recupera caminando o trotando.
+      Mantén un ritmo parecido en todas las repeticiones.
+  - name: "Boxeo: circuito sin material por asaltos"
+    type: cardio
+    muscle_group: full_body
+    equipment: home
+    level: beginner
+    metrics: [rounds, work_seconds, rest_seconds, rpe]
+    instructions: |-
+      Encadena 30 segundos de sentadillas, flexiones, escaladores y golpes rectos al aire.
+      Repite hasta completar el asalto.
+      Elige la variante que te permita moverte con buena técnica.
+  - name: "Boxeo: flexiones explosivas"
+    type: strength
+    muscle_group: chest
+    equipment: home
+    level: intermediate
+    metrics: [rounds, rest_seconds, rpe]
+    instructions: |-
+      Baja con control, con el cuerpo en línea recta.
+      Empuja tan rápido como puedas hasta despegar las manos.
+      Cae con los codos flexionados. Eleva las manos en un banco para hacerlo más fácil.
+  - name: "Boxeo: remo con goma y pausa"
+    type: strength
+    muscle_group: back
+    equipment: home
+    level: null
+    metrics: [rounds, rest_seconds, rpe]
+    instructions: |-
+      Ancla la goma a la altura del pecho y sujeta un extremo con cada mano.
+      Tira hacia las costillas y junta las escápulas.
+      Mantén dos segundos y vuelve despacio.
+
+  # Neck and core
+  - name: "Boxeo: isométricos de cuello"
+    type: strength
+    muscle_group: shoulders
+    equipment: null
+    level: beginner
+    metrics: [rounds, work_seconds, rest_seconds, rpe]
+    instructions: |-
+      Sentado y con la cabeza alineada, apoya la palma de la mano en la frente.
+      Empuja con suavidad contra la mano sin que la cabeza se mueva.
+      Repite hacia atrás y hacia cada lado, sin aguantar la respiración.
+  - name: "Boxeo: rotación con balón medicinal"
+    type: strength
+    muscle_group: core
+    equipment: gym
+    level: intermediate
+    metrics: [rounds, work_seconds, rest_seconds, rpe]
+    instructions: |-
+      En guardia y de perfil a la pared, sujeta el balón cerca del pecho.
+      Gira pie, cadera y tronco y lanza el balón contra la pared.
+      Recógelo con los brazos flexionados y cambia de lado a mitad del trabajo.
+  - name: "Boxeo: plancha con toque de hombro"
+    type: strength
+    muscle_group: core
+    equipment: home
+    level: beginner
+    metrics: [rounds, work_seconds, rest_seconds]
+    instructions: |-
+      Colócate en plancha alta, con los pies algo separados.
+      Toca un hombro con la mano contraria sin balancear la cadera.
+      Alterna los lados despacio y respira.
+  - name: "Boxeo: bicho muerto"
+    type: strength
+    muscle_group: core
+    equipment: home
+    level: beginner
+    metrics: [rounds, work_seconds, rest_seconds]
+    instructions: |-
+      Tumbado boca arriba, sube los brazos y las rodillas a 90°.
+      Estira un brazo y la pierna contraria sin despegar la zona lumbar del suelo.
+      Vuelve al centro y alterna, soltando el aire al estirar.

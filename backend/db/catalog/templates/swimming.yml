@@ -1,0 +1,76 @@
+# Global swimming block templates (NUTRI-114), loaded by catalog:templates.
+# Provisional content: pending validation by the expert partner.
+sport: swimming
+templates:
+  - key: swimming-technique-session
+    kind: training_session
+    name: "Técnica de crol 1.200 m"
+    description: "Sesión de 1.200 m para mejorar posición, respiración y agarre. Progresa nadando los mismos ejercicios con menos brazadas por largo antes de añadir metros. Usa aletas o acorta las distancias con nadadores principiantes."
+    session_type: technique
+    tags: [técnica, crol]
+    exercises:
+      - { exercise: "Natación: calentamiento variado", distance_m: 200, intensity: "Suave", metrics: { rpe: 3 } }
+      - { exercise: "Natación: patada con tabla", sets: 4, distance_m: 50, rest_seconds: 20, metrics: { rpe: 5 } }
+      - { exercise: "Natación: crol a un brazo", sets: 4, distance_m: 50, rest_seconds: 20, notes: "Cambia de brazo en cada largo.", metrics: { rpe: 4 } }
+      - { exercise: "Natación: punto muerto en crol", sets: 4, distance_m: 50, rest_seconds: 20, metrics: { rpe: 4 } }
+      - { exercise: "Natación: respiración bilateral", sets: 4, distance_m: 50, rest_seconds: 20, notes: "Respira cada 3 brazadas.", metrics: { rpe: 5 } }
+      - { exercise: "Natación: espalda suave", distance_m: 200, intensity: "Muy suave", notes: "Vuelta a la calma.", metrics: { rpe: 2 } }
+  - key: swimming-threshold-intervals
+    kind: training_session
+    name: "Series a umbral 2.000 m"
+    description: "Sesión de 2.000 m con 5 x 200 m a ritmo exigente y regular, para nadadores que ya completan 1.500 m. Reduce el descanso de 30 a 20 segundos antes de acelerar el ritmo. Con menos nivel, cambia las series por 8 x 100 m."
+    session_type: intervals
+    tags: [intervalos, umbral]
+    exercises:
+      - { exercise: "Natación: calentamiento variado", distance_m: 400, intensity: "Suave", metrics: { rpe: 3 } }
+      - { exercise: "Natación: remadas (sculling)", sets: 4, distance_m: 25, rest_seconds: 15, metrics: { rpe: 3 } }
+      - { exercise: "Natación: series de 200 m a umbral", sets: 5, distance_m: 200, rest_seconds: 30, intensity: "Exigente y regular", metrics: { rpe: 7 } }
+      - { exercise: "Natación: crol con pull buoy", sets: 3, distance_m: 100, rest_seconds: 20, intensity: "Moderado", metrics: { rpe: 5 } }
+      - { exercise: "Natación: nado continuo suave", distance_m: 200, notes: "Vuelta a la calma.", metrics: { rpe: 2 } }
+  - key: swimming-speed-intervals
+    kind: training_session
+    name: "Velocidad 1.500 m"
+    description: "Sesión de 1.500 m con 10 x 50 m rápidos y descanso amplio. Suma dos repeticiones por semana hasta 14 mientras los tiempos sean parecidos. Si la brazada se acorta mucho, añade descanso o termina la serie."
+    session_type: intervals
+    tags: [intervalos, velocidad]
+    exercises:
+      - { exercise: "Natación: calentamiento variado", distance_m: 400, intensity: "Suave", metrics: { rpe: 3 } }
+      - { exercise: "Natación: virajes y salidas de pared", sets: 6, distance_m: 25, rest_seconds: 20, metrics: { rpe: 5 } }
+      - { exercise: "Natación: series de 50 m", sets: 10, distance_m: 50, rest_seconds: 45, intensity: "Rápido con buena técnica", metrics: { rpe: 8 } }
+      - { exercise: "Natación: patada con tabla", sets: 4, distance_m: 50, rest_seconds: 20, metrics: { rpe: 6 } }
+      - { exercise: "Natación: espalda suave", distance_m: 250, intensity: "Muy suave", notes: "Vuelta a la calma.", metrics: { rpe: 2 } }
+  - key: swimming-dryland-strength
+    kind: training_session
+    name: "Fuerza en seco para nadadores"
+    description: "Sesión de gimnasio de 45 minutos con tracción, hombro y core. Sube la carga cuando completes el rango sin perder el control de la escápula. Usa resistencias ligeras en los ejercicios de rotación."
+    session_type: strength
+    tags: [fuerza, gimnasio, prevención]
+    exercises:
+      - { exercise: "Movilidad de hombro", duration_seconds: 240, intensity: "Suave", notes: "Calentamiento." }
+      - { exercise: "Jalón al pecho (intermedio)", sets: 3, reps: "8-10", rest_seconds: 90, metrics: { rpe: 7 } }
+      - { exercise: "Press de pecho en máquina", sets: 3, reps: "10", rest_seconds: 90, metrics: { rpe: 7 } }
+      - { exercise: "Sentadilla goblet", sets: 3, reps: "10", rest_seconds: 90, metrics: { rpe: 7 } }
+      - { exercise: "Pullover en polea alta", sets: 3, reps: "12", rest_seconds: 60, metrics: { rpe: 7 } }
+      - { exercise: "Rotación externa de hombro con banda", sets: 3, reps: "15 por lado", rest_seconds: 45, metrics: { rpe: 5 } }
+      - { exercise: "Hollow hold", sets: 3, duration_seconds: 25, rest_seconds: 45, metrics: { rpe: 7 } }
+  - key: swimming-endurance-swim
+    kind: training_session
+    name: "Nado continuo 1.800 m"
+    description: "Sesión aeróbica de 1.800 m a ritmo cómodo. Aumenta el bloque central 100-200 m por semana. Si cuesta nadar seguido, divídelo en tramos de 200 m con 20 segundos de descanso."
+    session_type: swim
+    tags: [fondo, base]
+    exercises:
+      - { exercise: "Natación: calentamiento variado", distance_m: 300, intensity: "Suave", metrics: { rpe: 3 } }
+      - { exercise: "Natación: nado continuo suave", distance_m: 1200, intensity: "Cómodo y regular", notes: "Cuenta brazadas por largo de vez en cuando y trata de mantenerlas.", metrics: { rpe: 5 } }
+      - { exercise: "Natación: crol con pull buoy", distance_m: 200, intensity: "Suave", metrics: { rpe: 4 } }
+      - { exercise: "Natación: espalda suave", distance_m: 100, notes: "Vuelta a la calma.", metrics: { rpe: 2 } }
+  - key: swimming-base-week
+    kind: training_week
+    name: "Semana base de natación"
+    description: "Semana con 5.000 m repartidos en técnica, umbral y nado continuo, más una sesión de fuerza en seco. Sube el volumen un 5-10 % por semana y descarga cada cuarta. Con dos días de piscina, combina la técnica con el nado continuo."
+    tags: [base, 4 días]
+    slots:
+      - { day: 0, block: swimming-technique-session }
+      - { day: 2, block: swimming-threshold-intervals }
+      - { day: 3, block: swimming-dryland-strength }
+      - { day: 5, block: swimming-endurance-swim }

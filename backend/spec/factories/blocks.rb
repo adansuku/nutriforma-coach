@@ -12,6 +12,14 @@ FactoryBot.define do
       status { "published" }
     end
 
+    # NUTRI-114: a published global template (the default status of the trait
+    # can be overridden with `status: "draft"`).
+    trait :global do
+      organization { nil }
+      status { "published" }
+      sequence(:catalog_key) { |n| "template-#{n}" }
+    end
+
     trait :week do
       kind { "training_week" }
     end

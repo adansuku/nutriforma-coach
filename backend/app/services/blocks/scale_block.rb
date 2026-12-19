@@ -5,10 +5,12 @@ module Blocks
   # (NUTRI-047) with Nutrition::ScaleServings. Authorization happens before
   # (copy → create, in place → update).
   #
-  #   - default: a draft copy (Blocks::DuplicateBlock, `copied_from_id`)
+  #   - default: a draft copy in `organization` (Blocks::DuplicateBlock,
+  #     `copied_from_id`; the source may be a global template, NUTRI-114)
   #     named "%{name} · %{kcal} kcal" with the scaled servings; the
   #     original is untouched.
-  #   - in_place: locks the block, checks `expected_version`, updates the
+  #   - in_place (own blocks only: LibraryItemPolicy#update? refuses a
+  #     global one): locks the block, checks `expected_version`, updates the
   #     servings of its rows and increments `version`.
   #   Either way the result's `target` (NUTRI-052) gets kcal = target_kcal
   #   and its macro targets scaled by the same ratio
@@ -23,12 +25,14 @@ module Blocks
   class ScaleBlock
     TARGET_RANGE = (100..10_000)
 
-    def self.call(block, user:, target_kcal:, in_place: false, expected_version: nil)
-      new(block, user: user, target_kcal: target_kcal, in_place: in_place, expected_version: expected_version).call
+    def self.call(block, organization:, user:, target_kcal:, in_place: false, expected_version: nil)
+      new(block, organization: organization, user: user, target_kcal: target_kcal, in_place: in_place,
+                 expected_version: expected_version).call
     end
 
-    def initialize(block, user:, target_kcal:, in_place:, expected_version:)
+    def initialize(block, organization:, user:, target_kcal:, in_place:, expected_version:)
       @block = block
+      @organization = organization
       @user = user
       @target = Integer(target_kcal.to_s, 10, exception: false) unless target_kcal.is_a?(Float)
       @in_place = in_place
@@ -45,7 +49,7 @@ module Blocks
     private
 
     def scaled_copy
-      copy = DuplicateBlock.call(@block, user: @user, recipe_servings: scaled_servings)
+      copy = DuplicateBlock.call(@block, organization: @organization, user: @user, recipe_servings: scaled_servings)
       copy.update!(name: scaled_name, target: scaled_target)
       copy
     end

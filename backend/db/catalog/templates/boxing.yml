@@ -1,0 +1,111 @@
+# Global boxing templates (NUTRI-114). Loaded by catalog:templates, upsert by key.
+# Children go before their parents. `duration_seconds` is the work time per round.
+sport: boxing
+templates:
+  - key: boxing-technique-shadow-session
+    kind: training_session
+    name: "Técnica y sombra"
+    description: "Para quien empieza o quiere repasar los fundamentos sin necesidad de saco. Pasa de asaltos de 2 a 3 minutos cuando la guardia se mantenga hasta el final. Corrige un solo aspecto por asalto."
+    session_type: technique
+    tags: [técnica, sombra, iniciación]
+    exercises:
+      - { exercise: "Boxeo: comba con pies alternos", rounds: 2, duration_seconds: 120, rest_seconds: 60, metrics: { heart_rate_zone: "Z2" }, notes: "Calentamiento. Sin cuerda, imita el movimiento." }
+      - { exercise: "Boxeo: guardia y postura", rounds: 2, duration_seconds: 120, rest_seconds: 45 }
+      - { exercise: "Boxeo: jab", rounds: 2, duration_seconds: 120, rest_seconds: 45, notes: "Primer asalto en el sitio y segundo con desplazamiento." }
+      - { exercise: "Boxeo: directo de mano trasera", rounds: 2, duration_seconds: 120, rest_seconds: 45, notes: "En el segundo asalto, enlázalo con el jab." }
+      - { exercise: "Boxeo: trabajo de pies", rounds: 2, duration_seconds: 120, rest_seconds: 45 }
+      - { exercise: "Boxeo: esquivas con cuerda", rounds: 2, duration_seconds: 90, rest_seconds: 45 }
+      - { exercise: "Boxeo: sombra con objetivo técnico", rounds: 3, duration_seconds: 120, rest_seconds: 60, metrics: { rpe: 6 }, notes: "Asalto 1: jab. Asalto 2: jab y directo. Asalto 3: golpes y defensa." }
+
+  - key: boxing-bag-intro-session
+    kind: training_session
+    name: "Iniciación al saco"
+    description: "Para las primeras semanas de saco, con asaltos cortos y golpes a media potencia. Añade un asalto por semana hasta llegar a ocho y solo después sube la fuerza del golpe. Es imprescindible usar vendas y guantes."
+    session_type: bag_work
+    tags: [saco, iniciación]
+    exercises:
+      - { exercise: "Boxeo: comba con pies alternos", rounds: 2, duration_seconds: 120, rest_seconds: 60, metrics: { heart_rate_zone: "Z2" } }
+      - { exercise: "Boxeo: sombra frente al espejo", rounds: 2, duration_seconds: 120, rest_seconds: 60, metrics: { rpe: 5 } }
+      - { exercise: "Boxeo: saco, jab y control de distancia", rounds: 3, duration_seconds: 120, rest_seconds: 60, metrics: { rpe: 6 }, notes: "Entra, golpea y sal. Potencia media." }
+      - { exercise: "Saco: combinaciones 1-2-3", rounds: 2, duration_seconds: 120, rest_seconds: 60, metrics: { rpe: 6 }, notes: "Jab, directo y crochet. Empieza solo con jab y directo si hace falta." }
+      - { exercise: "Boxeo: plancha con toque de hombro", rounds: 2, duration_seconds: 30, rest_seconds: 30 }
+
+  - key: boxing-bag-rounds-session
+    kind: training_session
+    name: "Rondas de saco"
+    description: "Para boxeadores con la técnica básica asentada que buscan volumen y ritmo, con ocho asaltos de saco en total. Empieza con asaltos de 2 minutos si cuesta mantener la guardia y llega a 3 minutos de forma gradual. Deja al menos 48 horas hasta la siguiente sesión intensa de saco."
+    session_type: bag_work
+    tags: [saco, resistencia, intermedio]
+    exercises:
+      - { exercise: "Boxeo: comba por intervalos", rounds: 2, duration_seconds: 180, rest_seconds: 60, metrics: { rpe: 6 }, notes: "Calentamiento progresivo." }
+      - { exercise: "Boxeo: sombra con objetivo técnico", rounds: 2, duration_seconds: 180, rest_seconds: 60, metrics: { rpe: 5 } }
+      - { exercise: "Boxeo: saco, jab y control de distancia", rounds: 2, duration_seconds: 180, rest_seconds: 60, metrics: { rpe: 6 } }
+      - { exercise: "Saco: combinaciones 1-2-3", rounds: 2, duration_seconds: 180, rest_seconds: 60, metrics: { rpe: 7 }, notes: "Sal en ángulo después de cada combinación." }
+      - { exercise: "Boxeo: saco, golpes al cuerpo", rounds: 2, duration_seconds: 180, rest_seconds: 60, metrics: { rpe: 7 } }
+      - { exercise: "Boxeo: saco, ritmo continuo", rounds: 2, duration_seconds: 180, rest_seconds: 60, metrics: { rpe: 8 }, notes: "Ritmo alto y potencia media. Últimos 30 segundos más rápidos." }
+      - { exercise: "Movilidad de cuello y hombros", duration_seconds: 300, intensity: "Suave", notes: "Vuelta a la calma." }
+
+  - key: boxing-strength-core-session
+    kind: training_session
+    name: "Fuerza, core y cuello para boxeo"
+    description: "Complemento de fuerza para cualquier nivel, con poco material. Progresa en repeticiones o en dificultad de la variante y deja siempre 2 o 3 repeticiones en reserva. El trabajo de cuello se hace con empujes suaves y progresivos."
+    session_type: strength
+    tags: [fuerza, core, casa]
+    exercises:
+      - { exercise: "Movilidad de hombro", duration_seconds: 180, intensity: "Suave" }
+      - { exercise: "Boxeo: flexiones explosivas", sets: 3, reps: "6-8", rest_seconds: 90, metrics: { rpe: 7 }, notes: "Principiantes: flexiones con las manos elevadas y sin despegar." }
+      - { exercise: "Boxeo: remo con goma y pausa", sets: 3, reps: "12", rest_seconds: 60, metrics: { rpe: 7 } }
+      - { exercise: "Zancadas alternas (iniciación)", sets: 3, reps: "8 por lado", rest_seconds: 60, metrics: { rpe: 7 } }
+      - { exercise: "Boxeo: plancha con toque de hombro", sets: 3, duration_seconds: 30, rest_seconds: 30, metrics: { rpe: 6 } }
+      - { exercise: "Boxeo: bicho muerto", sets: 3, duration_seconds: 30, rest_seconds: 30, metrics: { rpe: 6 } }
+      - { exercise: "Boxeo: isométricos de cuello", sets: 2, duration_seconds: 10, rest_seconds: 30, metrics: { rpe: 4 }, notes: "10 segundos en cada dirección." }
+
+  - key: boxing-conditioning-session
+    kind: training_session
+    name: "Acondicionamiento para boxeo"
+    description: "Trabajo cardiovascular en formato de asaltos, sin necesidad de saco ni compañero. Añade un asalto de carrera por semana, hasta un máximo de seis. Para quien no pueda correr, cambia la carrera por bicicleta o comba con los mismos tiempos."
+    session_type: conditioning
+    tags: [resistencia, sin saco]
+    exercises:
+      - { exercise: "Boxeo: comba con pies alternos", rounds: 3, duration_seconds: 120, rest_seconds: 45, metrics: { heart_rate_zone: "Z2" } }
+      - { exercise: "Boxeo: carrera por asaltos", rounds: 4, duration_seconds: 120, rest_seconds: 90, metrics: { rpe: 7 }, notes: "Recupera caminando. Mismo ritmo en todas las repeticiones." }
+      - { exercise: "Boxeo: circuito sin material por asaltos", rounds: 3, duration_seconds: 120, rest_seconds: 60, metrics: { rpe: 7 } }
+      - { exercise: "Sombra (shadow boxing)", rounds: 2, duration_seconds: 120, rest_seconds: 60, metrics: { rpe: 4 }, notes: "Suave, para bajar pulsaciones." }
+      - { exercise: "Estiramientos post-entreno", duration_seconds: 300, intensity: "Suave" }
+
+  - key: boxing-pads-sparring-session
+    kind: training_session
+    name: "Manoplas y sparring condicionado"
+    description: "Para boxeadores avanzados con equipo de protección completo y supervisión del entrenador. Sube la complejidad táctica antes que la intensidad del contacto. Si falta experiencia, cambia el sparring por más asaltos de manoplas."
+    session_type: sparring
+    tags: [manoplas, sparring, avanzado]
+    exercises:
+      - { exercise: "Boxeo: comba por intervalos", rounds: 2, duration_seconds: 180, rest_seconds: 60, metrics: { rpe: 6 } }
+      - { exercise: "Boxeo: sombra con objetivo técnico", rounds: 2, duration_seconds: 180, rest_seconds: 60, metrics: { rpe: 5 } }
+      - { exercise: "Boxeo: pivotes y salidas en ángulo", rounds: 2, duration_seconds: 120, rest_seconds: 60 }
+      - { exercise: "Boxeo: manoplas, defensa y contragolpe", rounds: 3, duration_seconds: 180, rest_seconds: 60, metrics: { rpe: 7 } }
+      - { exercise: "Boxeo: sparring condicionado", rounds: 3, duration_seconds: 120, rest_seconds: 60, intensity: "Contacto ligero y controlado", metrics: { rpe: 6 }, notes: "Asalto 1: solo jab. Asalto 2: uno ataca y otro defiende, cambio al minuto. Asalto 3: golpes rectos." }
+      - { exercise: "Estiramientos post-entreno", duration_seconds: 300, intensity: "Suave" }
+
+  - key: boxing-beginner-week
+    kind: training_week
+    name: "Semana de boxeo para principiantes"
+    description: "Para personas sin experiencia que pueden entrenar cuatro días. Repite la semana entre cuatro y seis veces y añade un asalto por sesión cuando la técnica sea estable. Con tres días disponibles, elimina el acondicionamiento del sábado."
+    tags: [iniciación]
+    slots:
+      - { day: 0, block: boxing-technique-shadow-session }
+      - { day: 1, block: boxing-strength-core-session }
+      - { day: 3, block: boxing-bag-intro-session }
+      - { day: 5, block: boxing-conditioning-session }
+
+  - key: boxing-advanced-week
+    kind: training_week
+    name: "Semana de boxeo avanzada"
+    description: "Para boxeadores con más de un año de práctica y cinco días de entrenamiento. Alterna días intensos y técnicos; cada cuarta semana, reduce los asaltos a la mitad. Si no hay sparring, sustituye la sesión del viernes por técnica y sombra."
+    tags: [avanzado]
+    slots:
+      - { day: 0, block: boxing-bag-rounds-session }
+      - { day: 1, block: boxing-strength-core-session }
+      - { day: 2, block: boxing-technique-shadow-session }
+      - { day: 4, block: boxing-pads-sparring-session }
+      - { day: 5, block: boxing-conditioning-session }

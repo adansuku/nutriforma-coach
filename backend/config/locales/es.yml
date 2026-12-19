@@ -21,6 +21,7 @@ es:
       in_use: "No se puede borrar: el bloque forma parte de otro bloque"
       stale_version: "El bloque ha cambiado desde que lo abriste: recárgalo y vuelve a aplicar tus cambios"
       too_deep: "El bloque supera el máximo de 4 niveles de bloques anidados"
+      global_read_only: "Las plantillas de Nutriforma son de solo lectura: duplica el bloque para editarlo"
       # Nutrition blocks (NUTRI-047)
       not_supported: "El calendario solo está disponible para bloques de entrenamiento"
     # Client calendar (NUTRI-048)

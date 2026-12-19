@@ -50,6 +50,7 @@ en:
       in_use: "It can't be deleted: the block is part of another block"
       stale_version: "The block has changed since you opened it: reload it and apply your changes again"
       too_deep: "The block exceeds the maximum of 4 levels of nested blocks"
+      global_read_only: "Nutriforma templates are read-only: duplicate the block to edit it"
       # Nutrition blocks (NUTRI-047)
       not_supported: "The calendar is only available for training blocks"
     # Client calendar (NUTRI-048)

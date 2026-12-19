@@ -1,0 +1,70 @@
+# Global trail block templates (NUTRI-114), loaded by catalog:templates.
+# Provisional content: pending validation by the expert partner.
+sport: trail
+templates:
+  - key: trail-easy-run
+    kind: training_session
+    name: "Rodaje suave por sendero"
+    description: "Rodaje cómodo de unos 50 minutos para sumar volumen aeróbico. Añade 5 minutos cada semana o dos, hasta 70-75. Guía el esfuerzo por la respiración: si no se puede conversar en una subida, toca andar."
+    session_type: run
+    tags: [base, aeróbico]
+    exercises:
+      - { exercise: "Movilidad dinámica para correr", duration_seconds: 300, intensity: "Suave", notes: "Antes de salir." }
+      - { exercise: "Rodaje por sendero ondulado", duration_seconds: 2700, intensity: "Cómodo, ritmo de conversación", metrics: { heart_rate_zone: "Z2", rpe: 4 } }
+  - key: trail-hill-session
+    kind: training_session
+    name: "Cuestas medias de trail"
+    description: "Sesión de subidas de 2 minutos para corredores que ya completan rodajes de una hora. Empieza con 5-6 repeticiones y suma una cada semana hasta 8-10 antes de alargarlas a 3 minutos. Con poca experiencia, alterna correr y andar en cada cuesta."
+    session_type: hill_repeats
+    tags: [cuestas, intensidad]
+    exercises:
+      - { exercise: "Carrera continua", duration_seconds: 900, intensity: "Trote suave", notes: "Calentamiento.", metrics: { heart_rate_zone: "Z1-Z2", rpe: 3 } }
+      - { exercise: "Técnica de carrera: skipping alto", sets: 3, distance_m: 30, rest_seconds: 45, metrics: { rpe: 5 } }
+      - { exercise: "Cuestas medias de 2-3 minutos", sets: 6, duration_seconds: 120, rest_seconds: 150, intensity: "Fuerte y repetible", notes: "Recupera bajando al trote muy suave.", metrics: { heart_rate_zone: "Z4", rpe: 8 } }
+      - { exercise: "Técnica de bajada", sets: 4, duration_seconds: 45, rest_seconds: 60, notes: "Pendiente fácil y buen firme. Busca soltura, no velocidad.", metrics: { rpe: 5 } }
+      - { exercise: "Carrera continua", duration_seconds: 600, intensity: "Trote muy suave", notes: "Vuelta a la calma.", metrics: { heart_rate_zone: "Z1", rpe: 2 } }
+  - key: trail-runner-strength
+    kind: training_session
+    name: "Fuerza para corredor de montaña"
+    description: "Sesión de 40 minutos para afrontar mejor las subidas y controlar las bajadas, con trabajo a una pierna, gemelos y core. Sube repeticiones durante tres semanas y después añade peso en la mochila. Colócala lejos de la tirada larga y reduce una serie en semanas de competición."
+    session_type: strength
+    tags: [fuerza, casa, prevención]
+    exercises:
+      - { exercise: "Movilidad de tobillo y cadera para trail", sets: 2, reps: "8 por lado", notes: "Calentamiento." }
+      - { exercise: "Subidas al cajón con mochila", sets: 3, reps: "10 por pierna", rest_seconds: 90, metrics: { rpe: 7 } }
+      - { exercise: "Bajada de escalón excéntrica", sets: 3, reps: "8 por pierna", rest_seconds: 75, notes: "Baja en 3-4 segundos.", metrics: { rpe: 7 } }
+      - { exercise: "Peso muerto a una pierna sin carga", sets: 3, reps: "10 por pierna", rest_seconds: 60, metrics: { rpe: 6 } }
+      - { exercise: "Elevación de gemelos a una pierna", sets: 3, reps: "12-15 por pierna", rest_seconds: 60, metrics: { rpe: 7 } }
+      - { exercise: "Equilibrio a una pierna con alcances", sets: 2, reps: "6 por pierna", rest_seconds: 45, metrics: { rpe: 5 } }
+      - { exercise: "Plancha lateral", sets: 3, duration_seconds: 30, rest_seconds: 30, notes: "Tiempo por lado.", metrics: { rpe: 6 } }
+  - key: trail-long-run
+    kind: training_session
+    name: "Tirada larga de montaña"
+    description: "Salida de 1 h 45 min a esfuerzo cómodo con desnivel moderado. Alarga 10-15 minutos por semana y recorta un tercio cada cuarta semana. Ajusta duración y desnivel a la experiencia y a la carrera objetivo."
+    session_type: long_run
+    tags: [base, fondo, desnivel]
+    exercises:
+      - { exercise: "Tirada larga de montaña", duration_seconds: 6300, intensity: "Cómodo; andar las subidas fuertes", notes: "Lleva agua, comida, abrigo y teléfono. Come algo cada 30-40 minutos.", metrics: { elevation_gain_m: 400, heart_rate_zone: "Z2", rpe: 5 } }
+  - key: trail-mobility
+    kind: training_session
+    name: "Movilidad para trail"
+    description: "Rutina corta de unos 15 minutos para tobillos, cadera y espalda en días de descanso activo. Aumenta el recorrido poco a poco y sin forzar. Repite las zonas que hayan quedado más cargadas."
+    session_type: mobility
+    tags: [movilidad, recuperación]
+    exercises:
+      - { exercise: "Movilidad de tobillo y cadera para trail", sets: 2, reps: "8 por lado" }
+      - { exercise: "Postura del 90/90", sets: 2, reps: "6 por lado" }
+      - { exercise: "Zancada con rotación torácica", sets: 2, reps: "5 por lado" }
+      - { exercise: "Estiramiento de isquios tumbado", sets: 2, duration_seconds: 40, notes: "Tiempo por lado." }
+      - { exercise: "Rodillo de espuma para piernas", duration_seconds: 300, notes: "Presión suave." }
+  - key: trail-base-week
+    kind: training_week
+    name: "Semana de base de trail"
+    description: "Semana para corredores que entrenan 4-5 días y quieren construir base: fuerza, rodaje suave, cuestas, movilidad y tirada larga. Sube primero el tiempo total, como mucho un 10 % por semana, y descarga cada cuarta. Con menos experiencia, cambia las cuestas por otro rodaje suave."
+    tags: [base, 5 días]
+    slots:
+      - { day: 0, block: trail-runner-strength }
+      - { day: 1, block: trail-easy-run }
+      - { day: 3, block: trail-hill-session }
+      - { day: 4, block: trail-mobility }
+      - { day: 5, block: trail-long-run }

@@ -15,8 +15,10 @@ module Calendar
   #   dry run) and report { conflicts:, warnings:, blocked:, kept:, counts: }.
   # `dry_run: true` writes nothing (everything is rolled back) and lists
   # allergen conflicts in `blocked` instead of failing.
-  # Errors: ActiveRecord::RecordNotFound (link or block of another
-  # organization); Calendar::Error client_not_active, allergen_conflict,
+  # The block is one of the organization or a published global template
+  # (NUTRI-114).
+  # Errors: ActiveRecord::RecordNotFound (link or block out of the
+  # organization's reach); Calendar::Error client_not_active, allergen_conflict,
   # nothing_to_apply, meal_type_required, too_deep and the option errors.
   class ApplyBlock
     include ClientLock
@@ -34,7 +36,7 @@ module Calendar
 
     def call
       ensure_client!(@organization, @coach_client)
-      raise ActiveRecord::RecordNotFound unless @block.organization_id == @organization.id
+      raise ActiveRecord::RecordNotFound unless @block.in_library_of?(@organization)
 
       expansion = BlockExpansion.new(block: @block, options: @options)
       raise Error, :nothing_to_apply if expansion.empty?

@@ -156,6 +156,7 @@ RSpec.describe Demo::SeedCoachOrganization do
   end
 
   it "loads the catalog when it is empty" do
+    BlockRecipe.delete_all # the global templates' (NUTRI-114)
     RecipeFood.delete_all
     Recipe.delete_all
 
