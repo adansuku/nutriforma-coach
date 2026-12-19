@@ -63,6 +63,8 @@ Rails.application.routes.draw do
     delete "ai_review/:kind/:id", to: "ai_review#destroy", as: :ai_review_item,
                                   constraints: { kind: /recipes|exercises/ }
     get "search", to: "search#index"
+    # Internal team manual (NUTRI-040). Explicit `only`: api_only skips new/edit.
+    resources :manual_entries, path: "manual", only: %i[index show new create edit update destroy]
     # Global image styles (NUTRI-057) and their previews on a catalog item;
     # each preview card polls `previews#show` while it runs.
     resources :image_styles, only: %i[index new create edit update destroy] do

@@ -55,6 +55,7 @@ menú. La app es solo para el cliente.
 - [Revisar el contenido generado con IA](staff/revision-ia.md)
 - [Estilos de imagen globales](staff/estilos-imagen.md)
 - [Imágenes con IA del catálogo](staff/imagenes-ia.md)
+- [Manual interno: qué hace cada parte](staff/manual-interno.md)
 
 ## Cómo se mantiene
 
@@ -91,5 +92,7 @@ menú. La app es solo para el cliente.
     panel de «Estudio Vidal Trail» y salen, así que cada ejecución deja unas
     líneas en su **Actividad del staff**.
 
-Este manual es distinto del **manual interno del panel de administración**
-(NUTRI-040), que vive dentro del propio panel y no se toca desde aquí.
+Este manual es distinto del **manual interno del panel de administración**, que
+explica al equipo qué hace cada parte, vive dentro del propio panel (**Manuales**) y
+no se edita desde estos ficheros. Cómo usarlo:
+[Manual interno](staff/manual-interno.md).

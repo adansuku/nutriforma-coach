@@ -108,6 +108,30 @@ body {
   .menu-button:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
 }
 
+/* Rendered Markdown of the internal manual (NUTRI-040): preflight strips the
+   default heading, list and table styles. */
+@layer components {
+  .manual-prose { @apply text-[15px] leading-relaxed; overflow-wrap: break-word; }
+  .manual-prose > :first-child { margin-top: 0; }
+  .manual-prose > :last-child { margin-bottom: 0; }
+  .manual-prose h2 { @apply text-[22px] font-extrabold tracking-tight mt-7 mb-3; }
+  .manual-prose h3 { @apply text-[18px] font-bold mt-6 mb-2; }
+  .manual-prose :is(h4, h5, h6) { @apply text-[15px] font-bold mt-5 mb-2; }
+  .manual-prose :is(p, ul, ol, pre, table, blockquote) { @apply my-3; }
+  .manual-prose ul { @apply list-disc pl-6; }
+  .manual-prose ol { @apply list-decimal pl-6; }
+  .manual-prose li { @apply my-1; }
+  .manual-prose li > :is(ul, ol, p) { @apply my-1; }
+  .manual-prose a { @apply font-semibold underline underline-offset-2; color: var(--color-green-text); }
+  .manual-prose code { @apply text-[13.5px] rounded-md px-1.5 py-0.5; background: var(--color-surface); }
+  .manual-prose pre { @apply rounded-xl p-4 overflow-x-auto; background: var(--color-surface); }
+  .manual-prose pre code { @apply p-0; }
+  .manual-prose blockquote { @apply pl-4; border-left: 3px solid var(--color-green); color: var(--color-ink-muted); }
+  .manual-prose hr { @apply my-6; border-color: var(--color-border); }
+  .manual-prose table { @apply block overflow-x-auto text-[14px]; border-collapse: collapse; }
+  .manual-prose :is(th, td) { @apply text-left align-top px-3 py-2; border-bottom: 1px solid var(--color-border); }
+}
+
 @keyframes auth-enter {
   from { opacity: 0; transform: translateY(10px) scale(0.99); }
   to { opacity: 1; transform: none; }

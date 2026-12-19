@@ -31,6 +31,7 @@ module Backoffice
       close: '<path d="M6 6l12 12M18 6L6 18"/>',
       switch: '<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>',
       open_panel: '<path d="M7 17L17 7M9 7h8v8"/>',
+      manuals: '<path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/>',
       image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'
     }.freeze
 
@@ -74,7 +75,9 @@ module Backoffice
         nav_item(:ai_review, backoffice_ai_review_path, t("backoffice.rail.ai_review"), controller_name == "ai_review",
                  badge: pending_ai_count),
         nav_item(:image, backoffice_image_styles_path, t("backoffice.rail.image_styles"),
-                 STAFF_IMAGE_CONTROLLERS.include?(controller_name))
+                 STAFF_IMAGE_CONTROLLERS.include?(controller_name)),
+        nav_item(:manuals, backoffice_manual_entries_path, t("backoffice.rail.manuals"),
+                 controller_name == "manual_entries")
       ]
     end
 

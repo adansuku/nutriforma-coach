@@ -55,6 +55,9 @@ Al entrar llegas a **Inicio**, un resumen rápido:
 - **Últimos check-ins**: quién lo ha enviado, la semana y el peso.
 - Si hay contenido de IA pendiente, un aviso te lleva a **Revisar IA**.
 
+En el menú de la izquierda está también **Manuales**, con las explicaciones
+internas para el equipo (ver [Manual interno](manual-interno.md)).
+
 ![Inicio del panel](../img/staff-inicio-desktop.png)
 
 ## 3. Salir

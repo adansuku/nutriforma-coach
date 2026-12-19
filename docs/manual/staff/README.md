@@ -5,7 +5,7 @@ catálogo (recetas, alimentos y ejercicios), atender a los usuarios y revisar el
 contenido generado con IA. Se abre en el navegador, en la dirección `/admin`.
 
 El menú de la izquierda está siempre visible: buscador, **Inicio**, **Recetas**,
-**Alimentos**, **Ejercicios**, **Usuarios**, **Organizaciones**, **Revisar IA** (la pantalla se titula «Contenido IA»), **Estilos de imagen** y, abajo del todo,
+**Alimentos**, **Ejercicios**, **Usuarios**, **Organizaciones**, **Revisar IA** (la pantalla se titula «Contenido IA»), **Estilos de imagen**, **Manuales** y, abajo del todo,
 **Cerrar sesión**.
 
 ## Capítulos
@@ -19,6 +19,8 @@ El menú de la izquierda está siempre visible: buscador, **Inicio**, **Recetas*
 7. [Revisar el contenido generado con IA](revision-ia.md)
 8. [Estilos de imagen globales](estilos-imagen.md)
 9. [Imágenes con IA del catálogo](imagenes-ia.md)
+10. [Manual interno: qué hace cada parte](manual-interno.md)
 
-> Este manual de uso no es el manual interno del panel (NUTRI-040), que vive dentro
-> del propio panel.
+> Este manual de uso no es el manual interno: aquel explica qué hace cada parte y
+> se lee y edita dentro del panel, en **Manuales** (ver
+> [Manual interno](manual-interno.md)).
