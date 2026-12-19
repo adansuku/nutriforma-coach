@@ -42,10 +42,12 @@ module Backoffice
         CalendarApplyForm.new(params, default_date: Time.zone.today)
       end
 
-      # Every block of the organization, by kind, for the block select.
+      # Every block of the organization and every published template of
+      # Nutriforma (by sport, then name), by kind, for the block select.
       def render_form(status: :ok)
-        @blocks = BlocksQuery.new(organization: current_organization, user: panel_actor).call.to_a
-                             .group_by(&:kind)
+        query = BlocksQuery.new(organization: current_organization, user: panel_actor)
+        @blocks = query.call.to_a.group_by(&:kind)
+        @templates = BlockTemplateGroups.new(query.call(origin: "global").to_a).by_kind
         render_dialog :new, status: status
       end
 

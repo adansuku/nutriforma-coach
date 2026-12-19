@@ -118,6 +118,46 @@ RSpec.describe "Coach panel blocks", type: :request do
       expect(response.body).to include(CGI.escapeHTML(I18n.t("backoffice.panel.blocks.list.no_results", query: "zzz")))
     end
 
+    it "filters the training kinds by sport, together with the kind and the search (NUTRI-114)" do
+      session_block("Rondas de saco", sport: "boxing")
+      sign_in_coach(coach)
+
+      get "/admin/panel/blocks", params: { kind: "training_session", sport: "strength", q: "" }
+      expect(list_names).to eq([ "Fuerza A" ])
+      form = page.at_css("form[role=search]")
+      expect(form.at_css("input[name=kind]")["value"]).to eq("training_session")
+      expect(form.at_css("select[name=sport] option[selected]")["value"]).to eq("strength")
+
+      get "/admin/panel/blocks", params: { sport: "boxing", q: "fuerza" }
+      expect(list_names).to be_empty
+      expect(page.at_css("form[role=search] input[name=q]")["value"]).to eq("fuerza")
+    end
+
+    it "says when a sport alone has no blocks, with a way to clear it (NUTRI-114)" do
+      sign_in_coach(coach)
+      get "/admin/panel/blocks", params: { kind: "training_session", sport: "swimming" }
+
+      expect(page.text).to include(I18n.t("backoffice.panel.blocks.list.no_results_filters"))
+      expect(page.at_css("turbo-frame#blocks_list a[href='/admin/panel/blocks?kind=training_session']")).to be_present
+    end
+
+    it "ignores the sport in the nutrition kinds, which have none (NUTRI-114)" do
+      sign_in_coach(coach)
+      get "/admin/panel/blocks", params: { kind: "meal", sport: "boxing" }
+
+      expect(list_names).to eq([ "Desayuno" ])
+      expect(page.at_css("select[name=sport]")).to be_nil
+    end
+
+    it "links to the templates of the same kind and sport, inside the frame the filter swaps (NUTRI-114)" do
+      sign_in_coach(coach)
+      { { kind: "training_week" } => "kind=training_week", { kind: "training_session", sport: "padel" } => "kind=training_session&sport=padel",
+        { kind: "meal" } => "kind=meal" }.each do |params, query|
+        get "/admin/panel/blocks", params: params, headers: { "Turbo-Frame" => "blocks_list" }
+        expect(page.at_css("a[href^='/admin/panel/library/templates']")["href"]).to eq("/admin/panel/library/templates?#{query}")
+      end
+    end
+
     it "shows the empty state with its call to action when the kind has no blocks" do
       Block.where(organization: organization, kind: "training_program").destroy_all
       sign_in_coach(coach)
@@ -125,6 +165,8 @@ RSpec.describe "Coach panel blocks", type: :request do
 
       expect(response.body).to include(I18n.t("backoffice.panel.blocks.empty.training_program.title"))
       expect(page.css("a[href='/admin/panel/blocks/new?kind=training_program']").size).to eq(2)
+      expect(page.at_css("a[href='/admin/panel/library/templates?kind=training_program']").text.squish)
+        .to eq(I18n.t("backoffice.panel.blocks.templates_link"))
     end
 
     it "shows an assistant the blocks without delete buttons" do

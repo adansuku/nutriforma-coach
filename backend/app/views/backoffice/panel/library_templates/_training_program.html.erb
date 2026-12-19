@@ -1,0 +1,26 @@
+<%# Preview of a program: its weeks (or shorter programs) in order, each with
+    the sessions of its days. Locals: preview. %>
+<section aria-labelledby="template-content-title">
+  <h2 id="template-content-title" class="text-[20px] font-extrabold mb-3"><%= t("backoffice.panel.library.templates.show.weeks_title") %></h2>
+  <ol class="grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
+    <% preview.weeks.each_with_index do |week, index| %>
+      <li class="panel-card panel-reveal !p-4" style="--reveal-delay: <%= [index, 10].min * 25 %>ms">
+        <p class="block-week-label text-[12.5px] font-extrabold uppercase tracking-[0.06em]"><%= block_program_weeks_label(week.day_offset, week.length_days) %></p>
+        <h3 class="font-bold text-[16px] leading-snug mt-0.5 break-words"><%= render "backoffice/panel/library_templates/child_name", block: week.block %></h3>
+        <ul class="flex flex-col gap-2 mt-3">
+          <% week.days.sort.each do |day, sessions| %>
+            <% week_day = day % Backoffice::Panel::BlocksHelper::DAYS_IN_WEEK %>
+            <li class="flex gap-3 text-[14px] leading-snug">
+              <span class="w-[84px] shrink-0 text-[13px] font-semibold" style="color: var(--color-ink-muted)"><%= block_day_names[week_day] %></span>
+              <span class="min-w-0 flex-1 flex flex-col gap-1">
+                <% sessions.each do |session| %>
+                  <span class="break-words"><%= render "backoffice/panel/library_templates/child_name", block: session %></span>
+                <% end %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      </li>
+    <% end %>
+  </ol>
+</section>

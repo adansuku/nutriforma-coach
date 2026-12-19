@@ -38,8 +38,8 @@ module Backoffice
     # «Calendario» stays active on the client chooser and on every page of a
     # client's calendar (NUTRI-053).
     CALENDAR_CONTROLLER = /\A(client_)?calendar/
-    # «Biblioteca» stays active on each of its tabs (exercises, recipes).
-    LIBRARY_CONTROLLERS = %w[library_exercises library_recipes item_images item_image_batches].freeze
+    # «Biblioteca» stays active on each of its tabs (exercises, recipes, templates).
+    LIBRARY_CONTROLLERS = %w[library_exercises library_recipes library_templates item_images item_image_batches].freeze
     # Image styles (NUTRI-057): «Ajustes» in the coach panel, their own item for staff.
     IMAGE_STYLE_CONTROLLERS = %w[image_styles image_style_previews].freeze
     # Staff also reach the AI image drafts and the batch action from the same rail item (NUTRI-058).

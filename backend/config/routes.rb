@@ -177,6 +177,10 @@ Rails.application.routes.draw do
         delete :favorite, action: :unfavorite
       end
     end
+    # Block templates of Nutriforma (NUTRI-114): read-only previews and «Duplicar en mis bloques»
+    resources :library_templates, path: "library/templates", only: %i[index show] do
+      post :duplicate, on: :member
+    end
     # Training (NUTRI-051) and nutrition (NUTRI-052) blocks and their editors
     get "blocks/picker/exercises", to: "block_pickers#exercises", as: :block_picker_exercises
     get "blocks/picker/recipes", to: "block_pickers#recipes", as: :block_picker_recipes

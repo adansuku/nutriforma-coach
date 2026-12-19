@@ -152,6 +152,7 @@ en:
           title: "Apply a block"
           block_label: "Block"
           block_prompt: "Choose a block"
+          templates_group: "Nutriforma templates · %{kind}"
           starts_on: "Starts on"
           range_label: "How much"
           ranges:

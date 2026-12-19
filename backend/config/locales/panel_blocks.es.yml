@@ -25,16 +25,21 @@ es:
           meal: "Nueva comida"
           nutrition_day: "Nuevo día"
           nutrition_week: "Nueva semana de dieta"
+        templates_link: "Ver plantillas de Nutriforma"
         search:
           label: "Buscar bloques"
           placeholder: "Buscar por nombre"
+          sport: "Deporte"
+          any_sport: "Todos los deportes"
           submit: "Buscar"
+          clear: "Quitar filtros"
           hint: "Pulsa / para buscar"
         list:
           count:
             one: "%{count} bloque"
             other: "%{count} bloques"
           no_results: "Ningún bloque coincide con «%{query}»."
+          no_results_filters: "Ningún bloque coincide con estos filtros."
           items:
             training_session:
               one: "%{count} ejercicio"

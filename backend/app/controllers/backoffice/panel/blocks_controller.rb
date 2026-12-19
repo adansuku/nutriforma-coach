@@ -5,7 +5,7 @@ module Backoffice
     # The organization's blocks: training sessions, weeks and programs
     # (NUTRI-051) and nutrition meals, days and weeks (NUTRI-052), over the
     # same domain code as the API (V1::BlocksController):
-    #   GET    /admin/panel/blocks?kind=&q=             list per kind (search → Turbo Frame)
+    #   GET    /admin/panel/blocks?kind=&q=&sport=      list per kind (search, sport of the training kinds → Turbo Frame)
     #   GET    /admin/panel/blocks/new?kind=            editor of a new block
     #   POST   /admin/panel/blocks                      Blocks::SaveBlock.create
     #   GET    /admin/panel/blocks/:id/edit             editor
@@ -30,13 +30,15 @@ module Backoffice
         authorize context, :index?
         @kind = selected_kind(params[:kind])
         @search = params[:q].to_s.strip
+        # A nutrition block has no sport: the filter is only for training.
+        @sport = Block::TRAINING_KINDS.include?(@kind) ? params[:sport].to_s.presence : nil
         @blocks = BlocksQuery.new(organization: current_organization, user: panel_actor)
-                             .call(kind: @kind, q: @search).to_a
+                             .call(kind: @kind, q: @search, sport: @sport).to_a
         @counts = BlocksQuery.items_counts(@blocks)
         @nutrition = Blocks::NutritionQuery.call(@blocks)
         @has_blocks = @blocks.any? || Block.where(organization_id: current_organization.id, kind: @kind).exists?
         @can_create = library_policy(context).create?
-        # Searching only swaps the list's Turbo Frame.
+        # Searching and filtering only swap the list's Turbo Frame.
         render layout: "turbo_rails/frame" if turbo_frame_request?
       end
 

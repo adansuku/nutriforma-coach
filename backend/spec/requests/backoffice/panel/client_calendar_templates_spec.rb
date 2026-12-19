@@ -32,6 +32,43 @@ RSpec.describe "Coach panel block templates", type: :request do
     expect(client_sessions.sole).to have_attributes(name: "Rondas de saco", source_block_id: template.id)
   end
 
+  describe "the dialog" do
+    def option_groups
+      Nokogiri::HTML(response.body).css("select[name=block_id] optgroup").map do |group|
+        [ group["label"], group.css("option").map(&:text) ]
+      end
+    end
+
+    it "lists the templates after the own blocks, with the sport when the name does not say it" do
+      create(:block, organization: organization, name: "Fuerza A")
+      template.update!(sport: "boxing")
+      global_session(name: "Técnica de PADEL", sport: "padel")
+      global_session(name: "Cuestas", sport: "trail")
+      global_composite("training_week", { 0 => template }, name: "Semana base")
+      retired
+      get "#{base}/apply/new"
+
+      expect(option_groups).to eq([ [ "Sesión", [ "Fuerza A" ] ],
+                                    [ "Plantillas de Nutriforma · Sesión", [ "Cuestas · Trail", "Rondas de saco · Boxeo", "Técnica de PADEL" ] ],
+                                    [ "Plantillas de Nutriforma · Semana", [ "Semana base" ] ] ])
+    end
+
+    it "preselects the template of the link, also without own blocks" do
+      get "#{base}/apply/new", params: { block_id: template.id }
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css("#calendar-apply-no-blocks")).to be_nil
+      expect(page.at_css("select[name=block_id] option[selected]")["value"]).to eq(template.id)
+    end
+
+    it "shows the empty state only without own blocks and templates" do
+      retired
+      get "#{base}/apply/new"
+
+      expect(Nokogiri::HTML(response.body).at_css("#calendar-apply-no-blocks")).to be_present
+    end
+  end
+
   it "is 404 for a retired template and another organization's block" do
     [ retired, create(:block, :published) ].each do |block|
       expect(apply(block, confirm: 1)).to have_http_status(:not_found)

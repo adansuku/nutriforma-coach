@@ -123,7 +123,8 @@ RSpec.describe "Coach panel recipe library", type: :request do
 
       tabs = page.css("nav[aria-label='#{t('tabs.label')}'] a")
       expect(tabs.map { |a| [ a.text, a["href"], a["aria-current"] ] })
-        .to eq([ [ t("tabs.exercises"), "/admin/panel/library/exercises", nil ], [ t("tabs.recipes"), base, "page" ] ])
+        .to eq([ [ t("tabs.exercises"), "/admin/panel/library/exercises", nil ], [ t("tabs.recipes"), base, "page" ],
+                 [ t("tabs.templates"), "/admin/panel/library/templates", nil ] ])
       search = page.at_css("input#library-search")
       expect(search["data-controller"]).to eq("hotkey")
       expect(search["data-action"]).to include("keydown@window->hotkey#focus", "input->filter-form#debouncedSubmit")

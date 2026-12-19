@@ -1,0 +1,13 @@
+<%# Sets, reps, times, metrics and notes of an exercise row, read-only.
+    Locals: preview, session, row. %>
+<% items = template_prescription(preview, session, row) %>
+<% if items.any? || row.notes.present? %>
+  <ul class="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5 text-[13px] font-semibold tabular-nums" style="color: var(--color-ink-muted)">
+    <% items.each_with_index do |item, index| %>
+      <li <% if index.zero? %>style="color: var(--color-green-text)"<% end %>><%= item %></li>
+    <% end %>
+  </ul>
+  <% if row.notes.present? %>
+    <p class="text-[13px] mt-1 leading-snug break-words"><%= row.notes %></p>
+  <% end %>
+<% end %>
