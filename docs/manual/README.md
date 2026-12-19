@@ -90,7 +90,7 @@ menú. La app es solo para el cliente.
     «Pretemporada de pádel (4 semanas)».
   - `manual.plan@nutriforma.dev`: **Nuria Gil**, de **Gimnasio**, cliente de Marta
     Vidal con un plan de su entrenadora (bloques de gimnasio) y valoraciones.
-  - `athlete@demo.nutriforma.dev`: la deportista de la demo (Álex Moreno, de
+  - `athlete@demo.nutriforma.dev`: el deportista de la demo (Álex Moreno, de
     **Running**, sin entrenador). La crea `demo:seed`; la captura de la guía de una
     sesión de carrera sale de su cuenta.
   - Marta Vidal deja además una invitación de cliente para Laura Martín (que no

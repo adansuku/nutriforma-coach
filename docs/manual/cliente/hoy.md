@@ -155,7 +155,7 @@ explica qué hacer:
    y **Vuelta a la calma**, cada uno con sus minutos.
 5. Al acabar, pulsa **Marcar entreno como hecho**.
 
-![Sesión de carrera suave ya hecha, con la intensidad y los tres bloques](../img/cliente-carrera-mobile.png)
+![Sesión de carrera suave con la intensidad y los tres bloques](../img/cliente-carrera-mobile.png)
 
 Las pautas son generales y pueden cambiar. No sustituyen a las de tu entrenador o
 un profesional: si notas dolor o te encuentras mal, para.

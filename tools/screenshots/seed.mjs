@@ -711,8 +711,9 @@ const NUTRITION_WEEK_BLOCK = {
 //     and «your coach will review it» in the app);
 //   - the planned client has one the coach modified, with a comment. There is
 //     no API for the coach's decision: it is sent through the /admin form, as
-//     the coach would. Done once; later runs find it decided.
-const REVIEW_COMMENT = 'Buena semana. Bajamos un poco el volumen para que llegues fresca a la sesión pesada del jueves.';
+//     the coach would. Done once; later runs find it decided (a review with
+//     another comment is from an older demo: a new check-in is sent).
+const REVIEW_COMMENT = 'Buena semana. Bajamos un poco el volumen para que llegues fresca al circuito del sábado.';
 const PLANNED_CHECKIN = { weight: 58.4, energy: 3, hunger: 3, sleep: 2, adherence: 4, workouts_done: 3, performance: 3 };
 
 async function latestCheckin(token) {
@@ -765,15 +766,16 @@ async function ensureCheckinReviews() {
   }
 
   const decidedClient = await ensureLogin(planned);
-  const status = (await latestCheckin(decidedClient.token))?.review?.status;
-  if (status !== 'proposed' && status !== 'modified') {
+  const review = (await latestCheckin(decidedClient.token))?.review;
+  const decided = review?.status === 'modified' && review.comment === REVIEW_COMMENT;
+  if (review?.status !== 'proposed' && !decided) {
     console.log('  adding a check-in to the planned client');
     await sendCheckin(decidedClient.token, PLANNED_CHECKIN);
   }
 
   const web = await webSession(coach);
   let inbox = await web.get('/admin/panel/checkins');
-  if (status !== 'modified') {
+  if (!decided) {
     const id = inboxReviewId(inbox, 'pending', planned.name);
     if (!id) throw new Error(`No pending review of ${planned.name} in the check-in inbox`);
     console.log('  deciding the check-in of the planned client');
@@ -802,16 +804,10 @@ async function clearCoachedCalendar(token, orgId, linkId) {
   throw new Error('Could not clear the calendar of the coached client');
 }
 
-// Monday of the ISO week of a date (local time, like the capture browser).
-function mondayOf(date) {
-  const monday = new Date(date);
-  monday.setDate(date.getDate() - ((date.getDay() + 6) % 7));
-  return monday;
-}
-
-function isoDate(date) {
-  const p = (n) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
+// Monday of the ISO week of a date (YYYY-MM-DD, in the capture zone).
+function mondayOf(iso) {
+  const weekday = new Date(`${iso}T12:00:00Z`).getUTCDay();
+  return shiftDate(iso, -((weekday + 6) % 7));
 }
 
 // Recipe library and nutrition blocks of the demo organization (NUTRI-052),
@@ -920,7 +916,7 @@ async function ensurePlannedClient(ownerToken, orgId, blocks) {
 
   const calendar = `/organizations/${orgId}/clients/${link.id}/calendar`;
   const today = isoToday();
-  const monday = isoDate(mondayOf(new Date()));
+  const monday = mondayOf(isoToday());
   const range = async () =>
     expectOk(await api('GET', `${calendar}?from=${shiftDate(monday, -7)}&to=${shiftDate(monday, 6)}`, { token: ownerToken }), 'read calendar').days;
   const apply = async (blockId, startsOn, mode = 'replace') =>
@@ -1139,7 +1135,7 @@ export async function seed() {
     weekBlockId,
     programBlockId,
     padelProgramBlockId,
-    thisMonday: isoDate(mondayOf(new Date())),
+    thisMonday: mondayOf(isoToday()),
     ...nutritionIds,
     ...plannedIds,
     ...reviewIds,

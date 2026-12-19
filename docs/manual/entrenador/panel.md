@@ -183,10 +183,10 @@ Los clientes de demo son:
 - **Laura Vidal** (trail, de Pablo Ibáñez): `client.trail@`.
 
 Entran en la app con ese usuario (más `@demo.nutriforma.dev`) y la misma
-contraseña. Además hay una deportista sin entrenador, `athlete@demo.nutriforma.dev`
+contraseña. Además hay un deportista sin entrenador, `athlete@demo.nutriforma.dev`
 (Álex Moreno, running), para ver la app con planes automáticos. Los clientes
 antiguos de demo (`client.running@` y `client.strength@`) ya no se crean: si ya
-existían, se quedan como estaban. Estos datos no existen en producción.
+existían, conservan su cuenta y sus planes, pero se quedan sin entrenador. Estos datos no existen en producción.
 
 ## Salir
 
