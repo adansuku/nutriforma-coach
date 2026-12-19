@@ -32,9 +32,10 @@ class BuildAthlete
     (met * @profile.weight.to_f * hours_per_session * @profile.days_per_week.to_i).round
   end
 
-  # PROVISIONAL (NUTRI-049): sports without their own MET in the rules config
-  # (boxing, padel, hyrox… — not engine-supported in MVP 1) fall back to the
-  # strength MET, pending per-sport values from the expert partner.
+  # Gym is strength work (NUTRI-115) and uses its MET.
+  # PROVISIONAL (NUTRI-049): the other sports without their own MET in the
+  # rules config (boxing, padel, hyrox… — not engine-supported in MVP 1) fall
+  # back to the strength MET too, pending values from the expert partner.
   def met_key
     case @profile.sport
     when "trail" then "trail"

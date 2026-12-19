@@ -3,7 +3,8 @@
 module Ai
   # Library exercises a training block brief may use (NUTRI-056): the
   # published exercises of the organization's library (global published + its
-  # own published) whose sport is the brief's or none, minus
+  # own published) of the brief's sport, of one whose content it shares
+  # (Sport.content_keys: gym also takes strength) or of none, minus
   #   - those of a muscle group the brief's injury areas exclude
   #     (Rules::InjuryZoneMap, as rule R11);
   #   - gym exercises when the brief's equipment is `home`.
@@ -22,7 +23,7 @@ module Ai
 
     def call
       scope = Exercise.library_for(@organization).published
-      scope = scope.where(sport: [ @brief.sport, nil ]) if @brief.sport.present?
+      scope = scope.where(sport: [ nil, *Sport.content_keys(@brief.sport) ]) if @brief.sport.present?
       if excluded_groups.any?
         scope = scope.where("exercises.muscle_group IS NULL OR LOWER(exercises.muscle_group) NOT IN (?)", excluded_groups)
       end

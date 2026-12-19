@@ -6,7 +6,7 @@ module V1
   class LibraryExercisesController < LibraryItemsController
     PERMITTED = [ :name, :type, :muscle_group, :equipment, :sport, :level, :video_url, :instructions, :image_url,
                   :image_credit, :status, { metrics: [] } ].freeze
-    FILTERS = ::Library::ExercisesQuery::EXACT_FILTERS
+    FILTERS = ::Library::ExercisesQuery::FILTERS
     # Accept flat bodies (the controller name doesn't match a model).
     wrap_parameters :item, include: %i[name type muscle_group equipment sport level metrics video_url instructions
                                        image_url image_credit status]

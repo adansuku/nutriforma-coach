@@ -103,6 +103,7 @@ RSpec.describe "db/catalog content" do
   # then with the files, then again.
   describe "catalog:seed" do
     # Exercises each sport must have in all (strength: only from the files).
+    # Gym has none of its own: it shares the strength ones (NUTRI-115).
     minimums = { "padel" => 25, "boxing" => 20, "hyrox" => 20, "crossfit" => 20, "trail" => 10, "road" => 10,
                  "cycling" => 10, "swimming" => 10, "general" => 10, "strength" => 60 }.freeze
 
@@ -135,8 +136,10 @@ RSpec.describe "db/catalog content" do
       expect(totals["trail"] + totals["road"]).to be >= 20
 
       published = Block.global.published.group(:sport).count
-      expect(Sport.active.pluck(:key).reject { |sport| published.fetch(sport, 0) >= 2 }).to eq([])
-      expect(minimums.keys).to match_array(Sport.active.pluck(:key))
+      sports = Sport.active.pluck(:key)
+      expect(sports.reject { |sport| published.values_at(*Sport.content_keys(sport)).compact.sum >= 2 }).to eq([])
+      expect(sports - minimums.keys).to eq(%w[gym])
+      expect(Sport.content_keys("gym") & minimums.keys).to eq(%w[strength])
 
       Block.global.find_each do |block|
         schedule = Blocks::Schedule.new(Blocks::TreeQuery.call(block))

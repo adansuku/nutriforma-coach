@@ -27,7 +27,8 @@ module Backoffice
       case batch_filters[:filter]
       when "published" then scope.published
       when "draft" then scope.draft
-      when *Sport.keys then model == Exercise ? scope.where(sport: batch_filters[:filter]) : scope
+      when *Sport.keys
+        model == Exercise ? scope.where(sport: Sport.content_keys(batch_filters[:filter])) : scope
       when "fermented", "high_fiber", "prebiotic"
         model == Recipe ? scope.where("tags @> ARRAY[?]::varchar[]", [ batch_filters[:filter] ]) : scope
       else scope

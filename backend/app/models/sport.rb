@@ -15,6 +15,11 @@ class Sport < ApplicationRecord
     distance_m elevation_gain_m pace heart_rate_zone power_watts
   ].freeze
 
+  # Sports whose exercises and blocks also serve another one, so their rows
+  # are not duplicated (NUTRI-115). One way: a gym athlete uses the strength
+  # content, filtering by strength never brings gym rows.
+  SHARED_CONTENT = { "gym" => %w[strength] }.freeze
+
   validates :key, presence: true, uniqueness: true, format: { with: /\A[a-z][a-z0-9_]*\z/ }
   validate :session_types_must_be_known
   validate :metrics_must_be_known
@@ -32,6 +37,12 @@ class Sport < ApplicationRecord
 
   def self.engine_supported_keys
     active.where(engine_supported: true).pluck(:key)
+  end
+
+  # The sports whose exercises and blocks fit this one, its own first: what
+  # every filter by sport uses. An unknown key is only itself (no rows).
+  def self.content_keys(key)
+    [ key, *SHARED_CONTENT.fetch(key.to_s, []) ]
   end
 
   # Vocabularies allowed for a sport key (NUTRI-046). No sport, or an

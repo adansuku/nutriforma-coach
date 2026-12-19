@@ -293,6 +293,7 @@ RSpec.describe "Coach panel clients", type: :request do
                                  allergies: %w[frutos_secos], food_aversions: "No me gusta el hígado\nNi el brócoli",
                                  secondary_goal: "Correr un 10k\ny ganar fuerza")
       create(:goal, profile: profile, event_type: "half_marathon", target_date: Date.new(2027, 4, 18))
+      create(:goal, profile: profile, event_type: "competition", target_date: Date.new(2027, 5, 2))
       create(:injury, profile: profile, area: "tobillo", note: "Esguince leve")
       create(:measurement, user: ana.client, date: 3.weeks.ago.to_date, weight: 64.0)
       create(:measurement, user: ana.client, date: 1.week.ago.to_date, weight: 62.6)
@@ -306,6 +307,7 @@ RSpec.describe "Coach panel clients", type: :request do
       expect(page.at_css("h1").text).to eq("Ana Martín")
       expect(response.body).to include(
         "del #{I18n.l(Time.zone.today.beginning_of_week, format: :long)}", "29 años", "Mujer", "Perder grasa", "Trail", "Intermedio", "Media maratón, el 18 de abril de 2027",
+        "Otra prueba o competición, el 2 de mayo de 2027",
         "Tobillo", "Esguince leve", "Vegetariana", "Frutos secos", "Último peso: 62,6 kg", "Semana 7",
         "Adherencia 5 de 5", I18n.t("backoffice.panel.common.plan_origin.coach"),
         I18n.t("backoffice.panel.clients.show.plans.none")

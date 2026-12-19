@@ -19,9 +19,11 @@ RSpec.describe CreateSports do
     ActiveRecord::Migration.verbose = previous
   end
 
-  it "ships the same keys, engine support and positions as config/sports.yml" do
-    from_migration = described_class::BASE_SPORTS.each_with_index.map { |(key, engine), i| [ key, engine, i + 1 ] }
-    from_yml = yml.map { |s| [ s.fetch("key"), s.fetch("engine_supported"), s.fetch("position") ] }
+  # Sports added later (gym, NUTRI-115) come from `catalog:sports`.
+  it "ships the same order and engine support as the base sports of config/sports.yml" do
+    from_migration = described_class::BASE_SPORTS.map { |key, engine| [ key, engine ] }
+    from_yml = yml.sort_by { |s| s.fetch("position") }.map { |s| [ s.fetch("key"), s.fetch("engine_supported") ] }
+                  .reject { |key, _| key == "gym" }
 
     expect(from_migration).to eq(from_yml)
   end

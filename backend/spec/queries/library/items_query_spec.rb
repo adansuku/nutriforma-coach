@@ -64,6 +64,25 @@ RSpec.describe "Library queries" do
     end
   end
 
+  # NUTRI-115
+  describe Library::ExercisesQuery, "sport with shared content" do
+    before do
+      create(:exercise, name: "Gym", sport: "gym", organization: organization)
+      create(:exercise, name: "Strength", sport: "strength")
+      create(:exercise, name: "Padel", sport: "padel")
+      create(:exercise, name: "Anyone", sport: nil)
+    end
+
+    it "lists the strength exercises for gym, not the gym ones for strength" do
+      expect(names(described_class, sport: "gym")).to eq(%w[Gym Strength])
+      expect(names(described_class, sport: "strength")).to eq(%w[Strength])
+    end
+
+    it "matches nothing for an unknown sport" do
+      expect(names(described_class, sport: "quidditch")).to be_empty
+    end
+  end
+
   describe Library::RecipesQuery do
     let(:egg) { create(:food, allergens: %w[huevo]) }
     let(:nut) { create(:food, allergens: %w[frutos_secos]) }

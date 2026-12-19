@@ -12,7 +12,7 @@ RSpec.describe "V1::Sports", type: :request do
 
       expect(response).to have_http_status(:ok)
       keys = response.parsed_body.map { |s| s["key"] }
-      expect(keys).to eq(%w[trail road strength boxing padel hyrox crossfit cycling swimming general])
+      expect(keys).to eq(%w[gym trail road strength boxing padel hyrox crossfit cycling swimming general])
     end
 
     it "serializes the contract shape" do
@@ -26,7 +26,7 @@ RSpec.describe "V1::Sports", type: :request do
     end
 
     it "lists a newly added active sport without code changes (NUTRI-108)" do
-      Sport.create!(key: "judo", position: 11)
+      Sport.create!(key: "judo", position: 12)
 
       get "/v1/sports", headers: headers
 

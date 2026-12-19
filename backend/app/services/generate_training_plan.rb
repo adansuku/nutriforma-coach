@@ -9,11 +9,11 @@
 # the nutrition side, because the template range is the absolute reference,
 # not the previous week's value. Defaults to 0.0 (no adjustment).
 #
-# NUTRI-049: the MVP 1 engine only knows trail/road/strength. With an active
-# coach link, a profile whose sport is in the catalog but not
-# `engine_supported` (boxing, padel…) raises `UnsupportedSport`: the coach
-# plans it. Candidates are always limited to exercises the engine understands,
-# so seeded boxing/Hyrox strength-type exercises never leak into its plans.
+# NUTRI-049: the MVP 1 engine only knows trail, road and strength (gym is
+# planned as strength, NUTRI-115). With an active coach link, a profile whose
+# sport is in the catalog but not `engine_supported` (boxing, padel…) raises
+# `UnsupportedSport`: the coach plans it. Candidates are always limited to
+# exercises the engine understands, so seeded boxing/Hyrox strength-type exercises never leak into its plans.
 #
 # NUTRI-108 (PROVISIONAL default): an athlete with no active coach link whose
 # sport the engine can't plan gets the closest generic plan, i.e. the builder's

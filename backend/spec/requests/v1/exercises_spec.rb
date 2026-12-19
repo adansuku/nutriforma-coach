@@ -73,6 +73,30 @@ RSpec.describe "V1::Exercises", type: :request do
       end
     end
 
+    # NUTRI-115
+    context "with the gym sport" do
+      before do
+        create(:exercise, name: "Prensa", sport: "gym", muscle_group: "legs")
+        create(:exercise, name: "Sentadilla", sport: "strength", muscle_group: "legs")
+        create(:exercise, name: "Split step", sport: "padel", muscle_group: "legs")
+      end
+
+      def listed(**params)
+        get "/v1/exercises", params: params, headers: headers
+        response.parsed_body.map { |e| e["name"] }
+      end
+
+      it "lists gym and strength exercises for ?sport=gym, only strength for ?sport=strength" do
+        expect(listed(sport: "gym")).to contain_exactly("Prensa", "Sentadilla")
+        expect(listed(sport: "strength")).to eq([ "Sentadilla" ])
+      end
+
+      it "offers strength alternatives to a gym exercise, not gym ones to a strength exercise" do
+        expect(listed(alternative_to: Exercise.find_by!(name: "Prensa").id)).to eq([ "Sentadilla" ])
+        expect(listed(alternative_to: Exercise.find_by!(name: "Sentadilla").id)).to be_empty
+      end
+    end
+
     context "with sports beyond running/strength (NUTRI-049)" do
       before do
         create(:exercise, name: "Saco 1-2-3", type: "technique", sport: "boxing",

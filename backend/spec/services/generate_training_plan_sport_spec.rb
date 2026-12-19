@@ -2,7 +2,8 @@
 
 require "rails_helper"
 
-# NUTRI-049: the MVP 1 engine only plans trail/road/strength and only picks
+# NUTRI-049: the MVP 1 engine only plans trail, road, strength and gym (as
+# strength) and only picks
 # exercises it understands — catalog sports like boxing or Hyrox must never
 # leak into its plans.
 RSpec.describe GenerateTrainingPlan, "sport scope" do
@@ -28,6 +29,43 @@ RSpec.describe GenerateTrainingPlan, "sport scope" do
 
       expect(names).to include("Squat", "Goblet", "Lunge")
       expect(names).not_to include("Sled push", "Thruster")
+    end
+  end
+
+  # NUTRI-115: gym is planned as strength, from the same exercises.
+  context "with a gym profile" do
+    def gym_like_profile(sport)
+      create(:profile, sport: sport, level: "intermediate", equipment: "gym", days_per_week: 4, session_minutes: 70)
+    end
+
+    def week_of(user)
+      described_class.new(user).call.sessions.order(:day).map do |session|
+        rows = session.session_exercises.order(:position).map { |row| row.slice(:exercise_id, :sets, :reps, :rpe, :rest_seconds) }
+        [ session.day, session.type, session.duration_minutes, rows ]
+      end
+    end
+
+    before do
+      strength_exercise("Squat", "strength")
+      strength_exercise("Goblet", "general")
+      strength_exercise("Sled push", "hyrox")
+    end
+
+    it "generates the same week as strength without a coach" do
+      week = week_of(gym_like_profile("gym").user)
+
+      expect(week).to eq(week_of(gym_like_profile("strength").user))
+      expect(week.map(&:second)).to eq(%w[strength] * 4)
+      expect(week.flat_map(&:last)).to be_present
+    end
+
+    it "generates it for a coached client too, as a sport the engine supports" do
+      users = %w[gym strength].map do |sport|
+        gym_like_profile(sport).user.tap { |user| create(:coach_client, :active, client: user, engine_plans: true) }
+      end
+
+      expect(described_class.plannable?(users.first)).to be true
+      expect(week_of(users.first)).to eq(week_of(users.last))
     end
   end
 
@@ -129,8 +167,8 @@ RSpec.describe GenerateTrainingPlan, "sport scope" do
   end
 
   describe ".supports?" do
-    it "is true for trail, road, strength and no sport; false for the rest" do
-      %w[trail road strength].each { |s| expect(described_class.supports?(build(:profile, sport: s))).to be true }
+    it "is true for gym, trail, road, strength and no sport; false for the rest" do
+      %w[gym trail road strength].each { |s| expect(described_class.supports?(build(:profile, sport: s))).to be true }
       expect(described_class.supports?(build(:profile, sport: nil))).to be true
       %w[boxing padel hyrox general].each { |s| expect(described_class.supports?(build(:profile, sport: s))).to be false }
     end

@@ -52,7 +52,7 @@ module Backoffice
       case @filter
       when "published" then Exercise.global.published
       when "draft" then Exercise.global.draft
-      when *Sport.keys then Exercise.global.where(sport: @filter)
+      when *Sport.keys then Exercise.global.where(sport: Sport.content_keys(@filter))
       else Exercise.global
       end
     end

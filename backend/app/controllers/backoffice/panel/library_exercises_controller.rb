@@ -18,7 +18,7 @@ module Backoffice
     class LibraryExercisesController < BaseController
       PERMITTED = [ :name, :type, :muscle_group, :equipment, :sport, :level, :video_url, :instructions, :image_url,
                     :status, { metrics: [] } ].freeze
-      FILTERS = [ :q, :status, :origin, :favorites, *::Library::ExercisesQuery::EXACT_FILTERS ].freeze
+      FILTERS = [ :q, :status, :origin, :favorites, *::Library::ExercisesQuery::FILTERS ].freeze
 
       helper_method :library_policy
 

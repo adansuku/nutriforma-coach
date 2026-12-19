@@ -7,7 +7,9 @@
 #                 published templates of Nutriforma, NUTRI-114) | all (both)
 #   q           - accent-insensitive substring of the name (unaccent ILIKE)
 #   kind        - one kind or a comma list ("training_week,training_program")
-#   sport, session_type, status, source - exact value
+#   sport       - that sport or one whose content it shares
+#                 (Sport.content_keys: gym also lists strength)
+#   session_type, status, source - exact value
 #   tags        - comma list or array: blocks having all of them
 #   exercise_id - session blocks that prescribe that exercise
 #   recipe_id   - meal / nutrition day blocks that use that recipe
@@ -16,8 +18,8 @@
 class BlocksQuery
   include Library::SearchFilters
 
-  EXACT_FILTERS = %i[sport session_type status source].freeze
-  FILTERS = [ :origin, :q, :kind, :tags, :exercise_id, :recipe_id, :mine, *EXACT_FILTERS ].freeze
+  EXACT_FILTERS = %i[session_type status source].freeze
+  FILTERS = [ :origin, :q, :kind, :tags, :exercise_id, :recipe_id, :mine, :sport, *EXACT_FILTERS ].freeze
 
   def initialize(organization:, user:)
     @organization = organization
@@ -29,6 +31,7 @@ class BlocksQuery
     scope = by_origin(filters[:origin].presence.to_s)
     scope = by_name(scope, filters[:q]) if filters[:q].present?
     scope = scope.where(kind: list(filters[:kind])) if filters[:kind].present?
+    scope = scope.where(sport: Sport.content_keys(filters[:sport].to_s)) if filters[:sport].present?
     scope = exact(scope, filters)
     scope = contains_all(scope, :tags, filters[:tags]) if filters[:tags].present?
     scope = with_exercise(scope, filters[:exercise_id]) if filters[:exercise_id].present?
