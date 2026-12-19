@@ -4,12 +4,11 @@ module Demo
   # The organization's own library (exercises and recipes, published) and its
   # reusable blocks: training sessions, weeks and 8-week programs per sport,
   # plus a nutrition week. Everything goes through Library::SaveItem and
-  # Blocks::SaveBlock, like the panel does. Returns the blocks the clients'
-  # calendars are built from.
+  # Blocks::SaveBlock, like the panel does. Returns the nutrition week, which
+  # the clients' calendars use (their training comes from the Nutriforma
+  # templates, see Accounts::CLIENTS).
   class BuildLibrary
     PROGRAM_WEEKS = 8
-
-    Result = Data.define(:programs, :nutrition_week)
 
     def initialize(organization:, author:)
       @organization = organization
@@ -19,10 +18,8 @@ module Demo
     def call
       @exercises = build_exercises
       @recipes = build_recipes
-      sessions = build_sessions
-      weeks = build_weeks(sessions)
-      programs = weeks.to_h { |sport, week| [ sport, program(sport, week) ] }
-      Result.new(programs: programs, nutrition_week: build_nutrition)
+      build_weeks(build_sessions).each { |sport, week| program(sport, week) }
+      build_nutrition
     end
 
     private
@@ -49,7 +46,7 @@ module Demo
     EXERCISES = {
       hill_repeats: { type: "cardio", muscle_group: "legs", equipment: "home", sport: "trail", level: "intermediate",
                       metrics: %w[duration_minutes heart_rate_zone] },
-      bulgarian_split: { type: "strength", muscle_group: "legs", equipment: "gym", sport: "strength",
+      bulgarian_split: { type: "strength", muscle_group: "legs", equipment: "gym", sport: "gym",
                          level: "advanced", metrics: %w[sets reps rir] },
       combo_bag: { type: "technique", muscle_group: "full_body", equipment: "gym", sport: "boxing",
                    level: "intermediate", metrics: %w[rounds work_seconds rest_seconds] },
@@ -92,12 +89,12 @@ module Demo
 
     # --- Training blocks ------------------------------------------------
 
-    # Global exercises of a sport, falling back to any strength exercise so a
-    # thin catalog never breaks the seed.
     def catalog_exercises(sport, count)
-      found = Exercise.global.published.where(sport: sport).order(:name).limit(count).to_a
-      found += Exercise.global.published.where(type: "strength").order(:name).limit(count - found.size).to_a if found.size < count
-      found
+      Exercise.global.published.where(sport: sport).order(:name).limit(count).to_a
+    end
+
+    def named_exercises(*names)
+      Exercise.global.published.where(name: names).in_order_of(:name, names).to_a
     end
 
     def rows(*exercises, **fields)
@@ -108,10 +105,14 @@ module Demo
       {
         trail_hills: block("training_session", t("blocks.sessions.trail_hills"), sport: "trail", session_type: "hill_repeats",
                            exercises: rows(@exercises[:hill_repeats], sets: 6, rest_seconds: 120, intensity: "RPE 8")),
-        strength_lower: block("training_session", t("blocks.sessions.strength_lower"), sport: "strength",
-                                                   session_type: "strength",
-                                                   exercises: rows(@exercises[:bulgarian_split], catalog_exercises("strength", 3),
-                                                                   sets: 4, reps: "6-8", rest_seconds: 90)),
+        gym_upper: block("training_session", t("blocks.sessions.gym_upper"), sport: "gym", session_type: "strength",
+                         exercises: rows(named_exercises("Press banca con mancuernas", "Remo sentado en polea",
+                                                         "Press de hombros en máquina", "Curl martillo con mancuernas"),
+                                         sets: 3, reps: "8-10", rest_seconds: 90)),
+        gym_lower: block("training_session", t("blocks.sessions.gym_lower"), sport: "gym", session_type: "strength",
+                         exercises: rows(@exercises[:bulgarian_split],
+                                         named_exercises("Hip thrust con barra", "Curl femoral en máquina", "Press Pallof"),
+                                         sets: 4, reps: "8-10", rest_seconds: 90)),
         boxing_technique: block("training_session", t("blocks.sessions.boxing_technique"), sport: "boxing",
                                                     session_type: "bag_work",
                                                     exercises: rows(@exercises[:combo_bag], rounds: 6, duration_seconds: 180, rest_seconds: 60)),
@@ -130,14 +131,18 @@ module Demo
                                                                     rounds: 4, distance_m: 50, rest_seconds: 60)),
         hyrox_strength: block("training_session", t("blocks.sessions.hyrox_strength"), sport: "hyrox",
                                                   session_type: "strength",
-                                                  exercises: rows(catalog_exercises("strength", 3), sets: 4, reps: "8", rest_seconds: 90))
+                                                  exercises: rows(named_exercises("Peso muerto con barra hexagonal", "Paseo del granjero",
+                                                                                  "Remo con mancuerna a una mano"),
+                                                                  sets: 4, reps: "8", rest_seconds: 90))
       }
     end
 
     # day_offset 0 is the Monday of the applied week.
     def build_weeks(sessions)
       {
-        "boxing" => week("boxing", 0 => sessions[:boxing_technique], 1 => sessions[:strength_lower],
+        "gym" => week("gym", 0 => sessions[:gym_upper], 1 => sessions[:gym_lower],
+                             3 => sessions[:gym_upper], 4 => sessions[:gym_lower]),
+        "boxing" => week("boxing", 0 => sessions[:boxing_technique], 1 => sessions[:gym_lower],
                                    3 => sessions[:boxing_sparring], 5 => sessions[:boxing_technique]),
         "padel" => week("padel", 0 => sessions[:padel_technique], 2 => sessions[:padel_conditioning],
                                  5 => sessions[:padel_technique]),

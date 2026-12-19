@@ -38,16 +38,16 @@ RSpec.describe "Coach panel with the demo organization", type: :request do
   def expect_owner_sections
     sections = {
       "/admin/panel" => [ client_name(:boxing) ],
-      "/admin/panel/clients" => [ client_name(:trail), client_name(:boxing), client_name(:hyrox), client_name(:padel) ],
+      "/admin/panel/clients" => [ *Demo::Accounts::CLIENTS.map { |client| client_name(client[:key]) } ],
       "/admin/panel/library/exercises" => [ I18n.t("demo.library.exercises.combo_bag.name") ],
       "/admin/panel/library/recipes" => [ I18n.t("demo.library.recipes.carb_bowl.name") ],
       "/admin/panel/blocks?kind=training_session" => [ I18n.t("demo.blocks.sessions.boxing_technique") ],
-      "/admin/panel/blocks?kind=training_program" => [ I18n.t("demo.blocks.programs.boxing") ],
+      "/admin/panel/blocks?kind=training_program" => [ I18n.t("demo.blocks.programs.gym"), I18n.t("demo.blocks.programs.boxing") ],
       "/admin/panel/blocks?kind=nutrition_week" => [ I18n.t("demo.blocks.nutrition.week") ],
       "/admin/panel/calendar" => [ client_name(:boxing) ],
       "/admin/panel/checkins" => [ client_name(:boxing) ],
       "/admin/panel/messages" => [ client_name(:hyrox) ],
-      "/admin/panel/notices" => [ client_name(:hyrox) ]
+      "/admin/panel/notices" => [ client_name(:padel_match), client_name(:gym_fat_loss) ]
     }
 
     sections.each do |path, expected|
@@ -62,11 +62,14 @@ RSpec.describe "Coach panel with the demo organization", type: :request do
     sign_in_as("coach")
 
     get "/admin/panel/checkins"
-    expect(text).to include(client_name(:running), client_name(:padel))
-    expect(text).not_to include(client_name(:boxing))
+    expect(text).to include(client_name(:padel), client_name(:boxing))
+    expect(text).not_to include(client_name(:gym_fat_loss))
 
     get "/admin/panel/messages"
-    expect(text).to include(client_name(:padel), client_name(:running))
+    expect(text).to include(client_name(:gym), client_name(:padel))
+
+    get "/admin/panel/clients"
+    expect(text).to include(*%i[gym padel boxing hyrox trail].map { |key| client_name(key) })
   end
 
   def expect_assistant_view
@@ -75,15 +78,15 @@ RSpec.describe "Coach panel with the demo organization", type: :request do
     get "/admin/panel/clients"
 
     expect(response).to have_http_status(:ok)
-    expect(text).to include(client_name(:trail), client_name(:padel))
-    expect(text).not_to include(client_name(:running), client_name(:hyrox))
+    expect(text).to include(client_name(:gym), client_name(:padel))
+    expect(text).not_to include(client_name(:gym_fat_loss), client_name(:hyrox))
   end
 
-  # The file and the calendar of a coach-managed and of an engine client.
+  # The file and the calendar of a gym and of a trail client.
   def expect_client_files
     sign_in_as("owner")
 
-    %i[boxing trail].each do |key|
+    %i[gym trail].each do |key|
       link = CoachClient.find_by!(client: User.find_by!(email: Demo::Accounts.client_email(key)))
       get "/admin/panel/clients/#{link.id}"
       expect(response).to have_http_status(:ok)

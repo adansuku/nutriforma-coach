@@ -7,7 +7,7 @@ module Demo
   # waiting for the client.
   class AddActivity
     # Conversations the coach side has already read; the others stay unread.
-    READ_BY_COACH = %i[trail boxing].freeze
+    READ_BY_COACH = %i[gym_fat_loss boxing trail].freeze
     OLD_NOTICE_AGE = 3.days
 
     def initialize(timeline:, team:, clients:)

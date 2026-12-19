@@ -8,7 +8,7 @@ module Demo
   # Idempotent: it removes and rebuilds only its own user (athlete@demo...).
   # Blocked in production; no email or push leaves the process.
   class SeedAthlete
-    FEEDBACK_DONE = %w[feedback.done feedback.tough].freeze
+    FEEDBACK_DONE = %w[done tough].map { |text| "sports.#{Accounts::ATHLETE_PROFILE[:sport]}.#{text}" }.freeze
     ENERGY = [ 3, 4, 3, 4, 4, 3, 4 ].freeze
     SLEEP = [ 4, 3, 3, 4, 3, 4, 4 ].freeze
     ADHERENCE = [ 4, 4, 3, 5, 4, 4, 5 ].freeze
@@ -115,7 +115,7 @@ module Demo
 
       @timeline.at(date, 19)
       if number <= IMPERFECT_WEEKS && (number + session.day) % 6 == 0
-        SaveSessionFeedback.new(@user, session: session, status: "skipped", comment: t("feedback.skipped")).call
+        SaveSessionFeedback.new(@user, session: session, status: "skipped", comment: t("sports.#{Accounts::ATHLETE_PROFILE[:sport]}.skipped")).call
       else
         complete(session)
         report(session, number) if number >= 3

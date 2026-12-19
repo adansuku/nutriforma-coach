@@ -13,11 +13,11 @@ namespace :demo do
     puts "Standalone athlete (no coach): #{Demo::Accounts.athlete_email}"
   end
 
-  desc "Remove only the demo organization, demo users and the demo athlete (never runs in production)"
+  desc "Remove only the demo organization, its users (also of earlier demos) and the demo athlete (never runs in production)"
   task clear: :environment do
     Demo::Guard.call!
 
-    Demo::ClearCoachOrganization.new.call
+    Demo::ClearCoachOrganization.new(retired: true).call
     Demo::SeedAthlete.clear
     puts "demo:clear - demo organization and users removed"
   end

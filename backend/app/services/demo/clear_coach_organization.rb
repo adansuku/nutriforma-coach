@@ -6,13 +6,23 @@ module Demo
   # one the demo owner owns (names are neither unique nor fixed, the panel can
   # rename it), so any other user, organization or catalog row is left alone.
   # Safe to call when nothing exists, and after the demo has been used.
+  #
+  # retired: also the accounts of clients the demo no longer has
+  # (Accounts::RETIRED_CLIENTS). Only demo:clear asks for it: the rebuild
+  # keeps them, with their own plans and without their link to the old
+  # organization.
   class ClearCoachOrganization
+    def initialize(retired: false)
+      @retired = retired
+    end
+
     def call
       ActiveRecord::Base.transaction do
         organizations = demo_organizations.to_a
         # The standalone athlete (NUTRI-030) may have joined the demo
         # organization while showing it; left there, their plans would block it.
         destroy_users(Accounts.client_emails + [ Accounts.athlete_email ])
+        destroy_users(Accounts.retired_client_emails) if @retired
         organizations.each { |organization| destroy_organization(organization) }
         destroy_users(Accounts.team_emails)
       end
@@ -45,7 +55,7 @@ module Demo
       organization.reload.destroy!
     end
 
-    # Someone who is not a demo account may have joined the demo organization
+    # Someone who is not (or no longer) a demo account may have joined the demo organization
     # and have its library in their plans. Those plans are theirs: stop with
     # an explanation instead of deleting them (nothing has been removed).
     def refuse_when_planned_for_others!(organization)

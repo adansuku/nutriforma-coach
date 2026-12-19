@@ -2,9 +2,9 @@
 
 module Demo
   # One demo client from signing up to today: account, profile, link to the
-  # coach, plans, five weeks of lived history and the current week. Every
-  # write goes through the same services the app uses, with the clock set to
-  # the day it would have happened (see Timeline).
+  # coach, plans (blocks applied to the calendar), five weeks of lived history
+  # and the current week. Every write goes through the same services the app
+  # uses, with the clock set to the day it would have happened (see Timeline).
   class SimulateClient
     FULL_WEEKS = Timeline::WEEKS - 1
     CURRENT_WEEK = Timeline::WEEKS
@@ -17,10 +17,12 @@ module Demo
 
     Result = Data.define(:user, :link)
 
-    def initialize(timeline:, team:, library:, definition:, index:)
+    # blocks: the weeks the coach repeats in their calendar, training and
+    # nutrition.
+    def initialize(timeline:, team:, blocks:, definition:, index:)
       @timeline = timeline
       @team = team
-      @library = library
+      @blocks = blocks
       @definition = definition
       @index = index
     end
@@ -55,12 +57,13 @@ module Demo
       @team.member(@definition[:coach])
     end
 
-    def engine?
-      @definition[:engine]
-    end
-
     def start_of(number)
       @timeline.week_start(number)
+    end
+
+    # A text of the client's sport.
+    def sport_t(path)
+      t("sports.#{@definition[:sport]}.#{path}")
     end
 
     def t(path)
@@ -81,19 +84,16 @@ module Demo
                                     coach_id: coach.id).call
       @timeline.at(start_of(1) - 1, 10)
       link = AcceptClientInvitation.new(user: @user, coach_client: invitation).call
-      manager = ManageCoachClient.new(link)
-      manager.update!(engine_plans: true) if engine?
-      manager.add_assistant!(@team.assistant.id) if @definition[:assistant]
+      ManageCoachClient.new(link).add_assistant!(@team.assistant.id) if @definition[:assistant]
       link
     end
 
     def add_goal
-      weeks = @definition[:goal_in_weeks]
-      return unless weeks
+      return unless (data = @definition[:goal])
 
       @timeline.at(start_of(1) - 1, 11)
-      goal = @user.profile.goals.create!(event_type: t("clients.#{key}.event_type"),
-                                         target_date: @timeline.today + (weeks * 7), status: "active")
+      goal = @user.profile.goals.create!(event_type: data[:event_type], status: "active",
+                                         target_date: @timeline.today + (data[:weeks] * 7))
       AssignPhases.new(goal).call
     end
 
@@ -101,17 +101,10 @@ module Demo
 
     def start_plans
       @timeline.at(start_of(1), 8)
-      if engine?
-        RegenerateWeeklyPlansJob.new.perform(@user.id)
-      else
-        apply(@library.programs.fetch(@definition[:sport]), until_on: nil)
-        apply(@library.nutrition_week, until_on: start_of(1) + (BuildLibrary::PROGRAM_WEEKS * 7) - 1)
+      @blocks.each do |block|
+        Calendar::ApplyBlock.new(organization: @team.organization, coach_client: @link, block: block, performed_by: coach,
+                                 starts_on: start_of(1), until_on: start_of(1) + (Accounts::PLAN_WEEKS * 7) - 1).call
       end
-    end
-
-    def apply(block, until_on:)
-      Calendar::ApplyBlock.new(organization: @team.organization, coach_client: @link, block: block, performed_by: coach,
-                               starts_on: start_of(1), until_on: until_on).call
     end
 
     # --- Lived weeks ----------------------------------------------------
@@ -143,7 +136,7 @@ module Demo
 
       @timeline.at(date, 19)
       if (number + @index + session.day) % 7 == 0 && number >= 3
-        SaveSessionFeedback.new(@user, session: session, status: "skipped", comment: t("feedback.skipped")).call
+        SaveSessionFeedback.new(@user, session: session, status: "skipped", comment: sport_t("skipped")).call
       elsif number >= 4
         SaveSessionFeedback.new(@user, session: session, status: "done", rpe: 6 + ((number + session.day) % 3),
                                        comment: feedback_comment(session, number)).call
@@ -155,7 +148,7 @@ module Demo
     def feedback_comment(session, number)
       return unless (number + session.day).even?
 
-      t((session.day % 3).zero? ? "feedback.tough" : "feedback.done")
+      sport_t((session.day % 3).zero? ? "tough" : "done")
     end
 
     def eat(meal, number, position)
@@ -174,25 +167,21 @@ module Demo
       { week: number, date: date, weight: @definition[:weights].fetch(number - 1), hunger: 3,
         energy: ENERGY[cycle], sleep: SLEEP[cycle], adherence: ADHERENCE[cycle],
         workouts_done: Completion.workout_days(plan), rpe: 6 + (cycle % 3), performance: 3 + (number % 2),
-        discomfort: (t("checkin.discomfort") if key == :trail && number == 3) }
+        discomfort: (sport_t("discomfort") if number == @definition[:discomfort_week]) }
     end
 
     def submit_checkin(number)
       date = start_of(number) + 6
       @timeline.at(date, 19)
-      @checkin, _adjustment, @review = ProcessCheckin.new(@user, checkin_params(number, date)).call
+      _checkin, _adjustment, @review = ProcessCheckin.new(@user, checkin_params(number, date)).call
     end
 
-    # The coach reviews it on Monday morning; for the engine clients the next
-    # week is then generated, as the regeneration job does after a decision.
+    # The coach reviews it on Monday morning, which adjusts that week's plans.
     def decide(number)
       @timeline.at(start_of(number + 1), 9)
       action = DECISIONS[(number - 1 + @index) % DECISIONS.size]
-      result = Checkins::DecideReview.new(review: @review, action: action, decided_by: coach, today: @timeline.today,
-                                          kcal_pct: -5, volume_pct: -10, comment: review_comment(action, number)).call
-      return unless result.effect == :regeneration
-
-      RegenerateWeeklyPlansJob.new.perform(@user.id, reason: "checkin", checkin_id: @checkin.id)
+      Checkins::DecideReview.new(review: @review, action: action, decided_by: coach, today: @timeline.today,
+                                 kcal_pct: -5, volume_pct: -10, comment: review_comment(action, number)).call
     end
 
     def review_comment(action, number)
