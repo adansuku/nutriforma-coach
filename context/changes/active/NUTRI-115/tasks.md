@@ -15,4 +15,4 @@ Backend sport first (everything depends on it), demo on top of the templates, ap
 - [x] 5. Goal screen option `competition` ordered by sport, neutral placeholder, Jest — mobile
 - [x] 6. `tools/screenshots`: multisport `manual.*`, run capture with the demo athlete, updated waits and clicks — tools
 - [x] 7. Docs (API, schema, rules engine, README.dev) and user manual with regenerated captures — docs
-- [ ] 8. Coverage audit and full gates
+- [x] 8. Coverage audit and full gates

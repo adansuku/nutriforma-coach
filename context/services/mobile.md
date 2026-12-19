@@ -133,7 +133,9 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   `food_aversions` (NUTRI-041) or `secondary_goal` (NUTRI-042, optional free
   text in the goal step and goal section, max 120, null clears it) shows no
   plan notice, as neither regenerates.
-- `features/goal/goal-screen.tsx` + `dates.ts` (NUTRI-028) — `/(app)/goal`:
+- `features/goal/goal-screen.tsx` + `dates.ts` (NUTRI-028; NUTRI-115: option
+  `competition`, first unless the sport is trail/road; waits ≤ 1.5 s for the
+  profile and never reorders later) — `/(app)/goal`:
   stepwise create/edit/delete of the soonest active date-bound goal (event,
   date dd/mm/yyyy, starting level). Reloads on every focus (Tabs keep it
   mounted); an existing goal opens on the summary. Viability warning shown verbatim after save
