@@ -95,7 +95,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-069 | Inicio de sesión del admin con estilo y en español | backend | 🟡 baja | ✅ hecho (PR #45) · [done/](done/NUTRI-069-login-admin-estilo-i18n.md) |
 | NUTRI-070 | Subir el backend a Ruby 3.4 (3.3 sin soporte el 2027-03-31) | backend+infra | 🟠 media | ✅ hecho (PR #96) · [done/](done/NUTRI-070-ruby-3-4.md) |
 | NUTRI-071 | Admin sin valores internos en inglés (perfil, suscripción, etiquetas) | backend | 🟡 baja | ✅ hecho (PR #46) · [done/](done/NUTRI-071-backoffice-valores-traducidos.md) |
-| NUTRI-072 | App: textos fuera de i18n y fallos de maquetación | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-072 | App: textos fuera de i18n y fallos de maquetación | mobile | 🟠 media | ✅ hecho (PR #97) · [done/](done/NUTRI-072-app-pulido-i18n-maquetacion.md) |
 | **4 · Plataforma del entrenador** ([épica](epics/mvp4-plataforma-entrenador.md)) | | | | |
 | NUTRI-043 | Roles, organizaciones y permisos | backend | 🔴 crítica | ✅ hecho (PR #34) · [done/](done/NUTRI-043-roles-organizaciones-permisos.md) |
 | NUTRI-044 | Vínculo entrenador ↔ cliente e invitaciones | backend+mobile | 🔴 crítica | ✅ hecho (PR #35) · [done/](done/NUTRI-044-vinculo-entrenador-cliente.md) |
@@ -166,7 +166,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > cimientos del entrenador (~~049~~, ~~043~~, ~~044~~, ~~045~~) → planificador (~~046~~, ~~047~~, ~~048~~) →
 > panel web en `/admin` (~~069 login~~, ~~071 textos del admin~~, ~~073 panel del entrenador~~, ~~074 borrar el panel de la app~~, ~~051 editor de entreno~~, ~~052 editor de dieta~~, ~~075 modo soporte del staff~~, ~~053 calendario~~) → cliente (~~054~~, ~~061~~) → comunicación (~~029~~, ~~059~~, ~~060~~) → IA
 > (~~055~~, ~~056~~, ~~057~~, ~~058~~ (PR #71), ~~025~~) → ~~resto del bloque 2 (025–028)~~ → ~~demo (065, 030)~~ → ~~e2e (066)~~ →
-> ~~despliegue preparado (064)~~ → ~~legal y cuenta (035, 034, 033)~~ → ~~103~~ (PR #89) → ~~041~~ (PR #90) → ~~042~~ (PR #91) → ~~040~~ (PR #95) → ~~039~~ (PR #92). Siguiente según `factory/queue.txt`: ~~070~~ (PR #96) → 072 **← siguiente** → 114 → 115.
+> ~~despliegue preparado (064)~~ → ~~legal y cuenta (035, 034, 033)~~ → ~~103~~ (PR #89) → ~~041~~ (PR #90) → ~~042~~ (PR #91) → ~~040~~ (PR #95) → ~~039~~ (PR #92). Siguiente según `factory/queue.txt`: ~~070~~ (PR #96) → ~~072~~ (PR #97) → 114 **← siguiente** → 115.
 > ~~**NUTRI-068**~~ (CI del backend en verde, PR #29) iba delante de todo: desbloquea
 > la puerta de merge de los PR del backend. Pendientes de mantenimiento: ~~NUTRI-070~~
 > (Ruby 3.4, PR #96) y NUTRI-072 (i18n y maquetación de la app), al final de la cola.
