@@ -59,7 +59,9 @@ RSpec.describe "V1::Exercises", type: :request do
         hidden = create(:exercise, organization: create(:organization), muscle_group: "legs")
 
         get "/v1/exercises", params: { alternative_to: hidden.id }, headers: headers
+        expect(response).to have_http_status(:not_found)
 
+        get "/v1/exercises", params: { alternative_to: [ hidden.id ] }, headers: headers
         expect(response).to have_http_status(:not_found)
       end
 

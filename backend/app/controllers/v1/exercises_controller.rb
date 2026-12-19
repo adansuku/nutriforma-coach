@@ -8,7 +8,7 @@ module V1
   class ExercisesController < BaseController
     def index
       filters = filter_params.to_h.symbolize_keys
-      filters[:alternative_to] = visible_exercises.find(params[:alternative_to]) if params[:alternative_to].present?
+      filters[:alternative_to] = visible_exercises.find(params[:alternative_to].to_s) if params[:alternative_to].present?
       exercises = ExercisesQuery.new.call(filters)
       render json: exercises.map { |e| ExerciseSerializer.call(e) }, status: :ok
     end

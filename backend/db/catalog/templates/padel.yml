@@ -12,7 +12,7 @@ templates:
       - { exercise: "Pádel: peloteo de control", sets: 2, duration_seconds: 240, rest_seconds: 60, intensity: "Media velocidad", notes: "Sirve de calentamiento: una serie en paralelo y otra en cruzado." }
       - { exercise: "Pádel: derecha de fondo", sets: 3, reps: "12", rest_seconds: 60, metrics: { rpe: 5 }, notes: "Objetivo: bola profunda, más allá de la línea de saque." }
       - { exercise: "Pádel: revés de fondo", sets: 3, reps: "12", rest_seconds: 60, metrics: { rpe: 5 } }
-      - { exercise: "Pádel: salida de pared de derecha", sets: 3, reps: "10", rest_seconds: 60, notes: "Alimenta con la mano hasta que controlen la distancia con el cristal." }
+      - { exercise: "Pádel: salida de pared de derecha", sets: 3, reps: "10", rest_seconds: 60, notes: "Empieza con bola lanzada a mano hasta controlar la distancia con el cristal." }
       - { exercise: "Pádel: volea de derecha", sets: 3, reps: "12", rest_seconds: 60, notes: "Alterna paralelo y cruzado." }
       - { exercise: "Pádel: volea de revés", sets: 3, reps: "12", rest_seconds: 60 }
       - { exercise: "Pádel: saque y subida a la red", sets: 2, reps: "8 por lado", rest_seconds: 60, notes: "Termina cada saque con una volea." }
@@ -28,8 +28,8 @@ templates:
       - { exercise: "Pádel: rotación externa de hombro con goma", sets: 2, reps: "12 por lado", rest_seconds: 30, metrics: { rpe: 4 }, notes: "Activación, sin llegar a fatigar." }
       - { exercise: "Pádel: retroceso cruzado para golpes altos", sets: 3, reps: "6", rest_seconds: 45 }
       - { exercise: "Pádel: bandeja a la esquina", sets: 4, reps: "10", rest_seconds: 75, metrics: { rpe: 6 }, notes: "Coloca un cono en la esquina del fondo como referencia." }
-      - { exercise: "Pádel: víbora cortada", sets: 3, reps: "8", rest_seconds: 75, metrics: { rpe: 6 }, notes: "En jugadores intermedios, cámbiala por más bandejas." }
-      - { exercise: "Pádel: remate por tres", sets: 2, reps: "6", rest_seconds: 90, metrics: { rpe: 7 }, notes: "Solo con jugadores avanzados y sin fatiga en el hombro." }
+      - { exercise: "Pádel: víbora cortada", sets: 3, reps: "8", rest_seconds: 75, metrics: { rpe: 6 }, notes: "Si aún no la dominas, cámbiala por más bandejas." }
+      - { exercise: "Pádel: remate por tres", sets: 2, reps: "6", rest_seconds: 90, metrics: { rpe: 7 }, notes: "Solo si ya lo dominas y sin fatiga en el hombro." }
       - { exercise: "Pádel: transición de fondo a red", sets: 3, reps: "5", rest_seconds: 60, notes: "Encadena globo, subida, dos voleas y bandeja." }
 
   - key: padel-strength-session

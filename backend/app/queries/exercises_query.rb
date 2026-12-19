@@ -6,8 +6,8 @@
 # `alternative_to` (an Exercise, NUTRI-114) lists what can replace it, by
 # name: same muscle group, of its sport, "general" or without sport, without
 # the exercise itself. An exercise the engine may prescribe is only replaced
-# by others it may prescribe, so unreviewed catalog content never enters an
-# engine plan through a substitution.
+# by others it may prescribe, so «Cambiar» never offers unreviewed
+# catalog content in an engine plan.
 # See docs/03-api/contrato-api.md → GET /exercises.
 class ExercisesQuery
   def initialize(relation = Exercise.global.published)

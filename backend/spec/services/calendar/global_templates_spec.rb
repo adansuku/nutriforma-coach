@@ -47,6 +47,18 @@ RSpec.describe Calendar::ApplyBlock, "with a global template" do
     expect(CalendarOperation.count).to eq(0)
   end
 
+  it "never shows the athlete the description written for the coach, applied straight or from a copy" do
+    session = global_session(name: "Técnica", description: "Reduce las repeticiones si la clase es en grupo.")
+    week = global_composite("training_week", { 0 => session }, description: "Repítela cuatro semanas.")
+    copy = Blocks::DuplicateBlock.call(week, organization: organization, user: coach)
+
+    apply(week)
+    apply(copy, mode: "append")
+
+    expect(Session.where(name: "Técnica").pluck(:notes)).to eq([ nil, nil ])
+    expect(copy.description).to eq("Repítela cuatro semanas.")
+  end
+
   it "refuses the copy of that template too" do
     create(:profile, user: client, allergies: %w[marisco])
     copy = Blocks::DuplicateBlock.call(diet_week, organization: organization, user: coach)

@@ -101,11 +101,11 @@ templates:
   - key: boxing-advanced-week
     kind: training_week
     name: "Semana de boxeo avanzada"
-    description: "Para boxeadores con más de un año de práctica y cinco días de entrenamiento. Alterna días intensos y técnicos; cada cuarta semana, reduce los asaltos a la mitad. Si no hay sparring, sustituye la sesión del viernes por técnica y sombra."
+    description: "Para boxeadores con más de un año de práctica y cinco días de entrenamiento. Intercala técnica y fuerza entre los días intensos; cada cuarta semana, reduce los asaltos a la mitad. Si no hay sparring, sustituye la sesión del viernes por técnica y sombra."
     tags: [avanzado]
     slots:
       - { day: 0, block: boxing-bag-rounds-session }
-      - { day: 1, block: boxing-strength-core-session }
-      - { day: 2, block: boxing-technique-shadow-session }
+      - { day: 1, block: boxing-technique-shadow-session }
+      - { day: 2, block: boxing-conditioning-session }
       - { day: 4, block: boxing-pads-sparring-session }
-      - { day: 5, block: boxing-conditioning-session }
+      - { day: 5, block: boxing-strength-core-session }

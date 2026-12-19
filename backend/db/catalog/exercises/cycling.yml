@@ -89,7 +89,7 @@ exercises:
     level: null
     metrics: [duration_minutes, rpe]
     instructions: |-
-      Sube un piñón antes de levantarte.
+      Pon un piñón más pequeño (más duro) antes de levantarte.
       Deja que la bicicleta se mueva bajo el cuerpo, sin cargar peso en los brazos.
       Vuelve a sentarte sin perder velocidad.
   - name: "Ciclismo: pirámide de cadencia"

@@ -339,8 +339,8 @@ siempre un subconjunto de las `metrics` de su deporte.
 `?alternative_to={exercise_id}` (NUTRI-114) devuelve las alternativas de ese
 ejercicio para «Cambiar», por nombre: mismo grupo muscular, de su deporte,
 `general` o sin deporte, sin incluirlo. Si el motor puede prescribir el
-ejercicio, solo salen otros que también puede prescribir (el contenido sin
-revisar no entra así en un plan del motor). Un ejercicio que el usuario no
+ejercicio, solo salen otros que también puede prescribir («Cambiar»
+no ofrece así contenido sin revisar en un plan del motor). Un ejercicio que el usuario no
 puede ver → 404.
 
 **NUTRI-026**: el detalle (`GET /exercises/{id}` y `GET /recipes/{id}`) incluye
@@ -1893,7 +1893,8 @@ huecos de una semana o un programa siguen apuntando a **los mismos bloques
 hijos** (no se copian). La copia de una **plantilla global** (NUTRI-114) es
 **completa**: cada bloque hijo distinto se copia también, una sola vez, como
 borrador de la organización (con su `copied_from_id`); el resultado no apunta
-a ningún bloque global. Necesita `edit_library` (incluido `assistant`). Sin body.
+a ningún bloque global. Sus sesiones pierden la `description`, que en una
+plantilla está escrita para el entrenador. Necesita `edit_library` (incluido `assistant`). Sin body.
 ```
 201:    { ...detalle }                  (status draft; el bloque raíz de la copia)
 403:    sin permiso
@@ -2184,7 +2185,8 @@ Aplica un bloque de cualquier tipo (sesión, semana, programa, comida, día o
 semana de nutrición) desde `starts_on`. El bloque es de la organización, en
 `draft` o `published` (el entrenador que lo aplica es la revisión humana), o
 una plantilla global publicada (§12, NUTRI-114), que se aplica sin
-duplicarla.
+duplicarla (sus sesiones quedan sin `notes`: su descripción es para el
+entrenador).
 ```
 Body:   { "block_id": "uuid",
           "starts_on": "2027-01-04",

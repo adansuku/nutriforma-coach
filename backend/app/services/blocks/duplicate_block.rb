@@ -11,6 +11,9 @@ module Blocks
   #   - global template: deep, every distinct child is copied too, once
   #     (a slot never crosses organizations), so all the blocks of the copy
   #     belong to the organization.
+  #     Its sessions lose the description: it is written for the coach, and
+  #     the description of an own session is what the athlete reads as the
+  #     coach's notes (Calendar::BlockCopy).
   # `recipe_servings` ({ source row id => servings }) overrides the copied
   # servings (Blocks::ScaleBlock).
   # Raises ActiveRecord::RecordInvalid; nothing is saved on error.
@@ -41,6 +44,7 @@ module Blocks
       copy = source.dup
       copy.assign_attributes(organization: @organization, created_by: @user, copied_from_id: source.id, status: "draft",
                              source: "manual", source_session_id: nil, catalog_key: nil, version: 1)
+      copy.description = nil if source.global? && source.session?
       copy.save!
       @copies[source.id] = copy
       copy_rows(source, copy)
