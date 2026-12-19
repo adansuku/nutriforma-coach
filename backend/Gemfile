@@ -65,6 +65,13 @@ gem "stripe"
 # AI generation of library items (NUTRI-055), behind Ai::Client
 gem "anthropic"
 
+# PDF of a client's plan (NUTRI-039): pure Ruby, no browser or system package
+gem "prawn"
+gem "prawn-table", require: "prawn/table"
+# Prawn 2.4 needs it and Ruby 3.1+ no longer ships it as a default gem (Prawn
+# 2.5 declares it, but its ttfunk pins bigdecimal 3 and the app runs on 4)
+gem "matrix"
+
 # Error monitoring
 gem "sentry-ruby"
 gem "sentry-rails"
@@ -95,4 +102,6 @@ end
 group :test do
   gem "simplecov", require: false
   gem "shoulda-matchers"
+  # Reads the generated PDFs back (text, page count)
+  gem "pdf-reader", require: false
 end

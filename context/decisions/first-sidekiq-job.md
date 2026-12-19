@@ -33,3 +33,5 @@ Test infrastructure had to be added that didn't exist before:
 `config.active_job.queue_adapter = :test` in `config/environments/test.rb`
 (previously inherited `:sidekiq` from `config/application.rb` in every
 environment) and `ActiveJob::TestHelper` in `spec/rails_helper.rb`.
+
+> NUTRI-039 added bounded retries (`BoundedRetries`, 5 attempts, Sentry on give-up) and `checkin_id:` as the job argument, so a late retry keeps its week.

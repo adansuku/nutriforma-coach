@@ -125,25 +125,25 @@ RSpec.describe "Coach panel client calendar operations", type: :request do
       expect(done.css(".calendar-item-actions a").map { |a| a["data-calendar-item-comment"] }).to eq([ "" ])
     end
 
-    it "shows an assistant only the history" do
+    it "shows an assistant only the history and the export" do
       create(:coach_client_assistant, coach_client: link, assistant: assistant)
       sign_in_coach(assistant)
 
       get base
 
-      expect(page.css("#calendar-actions a, #calendar-actions button").map { |el| el["id"] }).to eq([ "calendar-history-link" ])
+      expect(page.css("#calendar-actions a, #calendar-actions button").map { |el| el["id"] }).to eq(%w[calendar-history-link calendar-export-link])
       expect(page.at_css("#calendar-aside")).to be_nil
       expect(page.css("main form")).to be_empty
       expect(page.css("[draggable]")).to be_empty
     end
 
-    it "shows only the history when the engine manages the plans" do
+    it "shows only the history and the export when the engine manages the plans" do
       link.update!(engine_plans: true)
       sign_in_coach(coach)
 
       get base
 
-      expect(page.css("#calendar-actions a, #calendar-actions button").map { |el| el["id"] }).to eq([ "calendar-history-link" ])
+      expect(page.css("#calendar-actions a, #calendar-actions button").map { |el| el["id"] }).to eq(%w[calendar-history-link calendar-export-link])
       expect(page.css("main form")).to be_empty
     end
   end

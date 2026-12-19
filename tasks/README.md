@@ -87,7 +87,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-036 | Suscripciones con Stripe | backend | 🟡 baja | ⏸ aparcado (cuenta y claves de Stripe) |
 | NUTRI-037 | Build y publicación en stores (EAS) | mobile/infra | 🟡 baja-media | ⏸ aparcado (cuentas de Apple/Google) |
 | NUTRI-038 | Push: recordatorio de check-in | mobile+backend | 🟡 baja-media | ⏸ aparcado (credenciales de EAS/push) |
-| NUTRI-039 | Exportar e imprimir el plan en PDF (panel y app) + jobs Sidekiq | backend (+ backoffice) + mobile | 🟠 media | 📋 pendiente |
+| ~~NUTRI-039~~ | Exportar e imprimir el plan en PDF (panel y app) + jobs Sidekiq | backend (+ backoffice) + mobile | 🟠 media | ✅ hecho (PR #92) · [done/](done/NUTRI-039-pdf-jobs.md) |
 | NUTRI-040 | Manual interno en el admin | backend | 🟡 baja | 📋 pendiente |
 | ~~NUTRI-041~~ | Perfil: aversiones alimentarias en texto libre | backend+mobile | 🟡 baja | ✅ hecho (PR #90) · [done/](done/NUTRI-041-perfil-aversiones-texto-libre.md) |
 | NUTRI-042 | Perfil: objetivo secundario / prueba física específica | backend+mobile | 🟡 baja | ✅ hecho (PR #91) · [done/](done/NUTRI-042-perfil-objetivo-secundario.md) |
@@ -164,7 +164,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > cimientos del entrenador (~~049~~, ~~043~~, ~~044~~, ~~045~~) → planificador (~~046~~, ~~047~~, ~~048~~) →
 > panel web en `/admin` (~~069 login~~, ~~071 textos del admin~~, ~~073 panel del entrenador~~, ~~074 borrar el panel de la app~~, ~~051 editor de entreno~~, ~~052 editor de dieta~~, ~~075 modo soporte del staff~~, ~~053 calendario~~) → cliente (~~054~~, ~~061~~) → comunicación (~~029~~, ~~059~~, ~~060~~) → IA
 > (~~055~~, ~~056~~, ~~057~~, ~~058~~ (PR #71), ~~025~~) → ~~resto del bloque 2 (025–028)~~ → ~~demo (065, 030)~~ → ~~e2e (066)~~ →
-> ~~despliegue preparado (064)~~ → ~~legal y cuenta (035, 034, 033)~~ → ~~103~~ (PR #89) → ~~041~~ (PR #90) → ~~042~~ (PR #91) → 040 **← siguiente** → 039.
+> ~~despliegue preparado (064)~~ → ~~legal y cuenta (035, 034, 033)~~ → ~~103~~ (PR #89) → ~~041~~ (PR #90) → ~~042~~ (PR #91) → 040 **← siguiente** → ~~039~~ (PR #92).
 > ~~**NUTRI-068**~~ (CI del backend en verde, PR #29) iba delante de todo: desbloquea
 > la puerta de merge de los PR del backend. Pendientes de mantenimiento: NUTRI-070
 > (Ruby 3.4, antes del 2027-03-31) y NUTRI-072 (i18n y maquetación de la app), al final de la cola.
@@ -203,7 +203,7 @@ completa en el bloque 2.
 11. **NUTRI-031** — staging → **NUTRI-032** — demo por enlace.
 12. Legal y cuenta (imprescindible para lanzar): ~~**NUTRI-033**~~ (PR #88) · ~~**034**~~ · ~~**035**~~.
 13. Cobro y stores: **NUTRI-036** (Stripe) → **NUTRI-037** (stores).
-14. Resto: NUTRI-038 (push), 039 (PDF/jobs), 040 (manual admin), 041, 042 (perfil).
+14. Resto: NUTRI-038 (push), ~~039 (PDF/jobs)~~ (PR #92), 040 (manual admin), ~~041~~ (PR #90), 042 (perfil).
 
 ### Ajustes de dependencia (revisión)
 - **NUTRI-002 (R11) ya implementada.** Lee `Injury` del perfil, no
@@ -235,7 +235,7 @@ para poder lanzar, en orden:
 7. NUTRI-031 (Kamal/producción) · 8. NUTRI-037 (build + stores) · 9. NUTRI-036 (Stripe, para cobrar)
 
 **Después del lanzamiento (mejora continua):**
-039 (PDF/jobs), 038 (push), 040 (manual), 041→042 (perfil: aversiones/objetivo secundario, referencia en `motor-reglas.md §4.5`). Metas con fecha: ~~012~~ · ~~013~~ hechas; 028 (app) en el bloque 2.
+~~039 (PDF/jobs)~~, 038 (push), 040 (manual), ~~041~~→042 (perfil: aversiones/objetivo secundario, referencia en `motor-reglas.md §4.5`). Metas con fecha: ~~012~~ · ~~013~~ hechas; 028 (app) en el bloque 2.
 
 > Nota: R11 (NUTRI-002) ya está implementada (PR #6) — el motor excluye
 > ejercicios de la zona lesionada con máxima prioridad, sobre un mapa

@@ -93,6 +93,9 @@ cliente activo ves además:
 
 ![Ficha de un cliente activo](../img/entrenador-ficha-desktop.png)
 
+Arriba, junto a **Calendario**, está **Exportar PDF** para imprimir su plan (ver
+[Imprimir el plan](calendario.md#imprimir-el-plan-exportar-pdf)).
+
 En el ordenador la ficha va a dos columnas; en el móvil, en una. Abajo del todo
 está el bloque **Equipo**, que se explica [más abajo](#equipo-del-cliente-entrenador-y-asistentes).
 

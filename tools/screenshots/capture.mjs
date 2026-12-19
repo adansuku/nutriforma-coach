@@ -3,10 +3,11 @@
 // Usage: node capture.mjs [--only name1,name2]
 // Expects the Expo web build served at SCREENSHOTS_CLIENT_BASE and the
 // backend at SCREENSHOTS_API_BASE (run.sh takes care of both).
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { ACCOUNTS, API_BASE } from './accounts.mjs';
+import { renderPdfPage } from './lib/pdf-page.mjs';
 import { PRIVATE_EMAIL_RE } from './lib/privacy.mjs';
 import { VIEWPORTS, fillPath, imageName, parseScreens, selectScreens, viewportFor } from './lib/screens.mjs';
 
@@ -80,6 +81,10 @@ async function settle(page, screen) {
   if (screen.waitFor) {
     await page.getByText(screen.waitFor, { exact: false }).filter({ visible: true }).first().waitFor({ state: 'visible', timeout: TIMEOUT });
   }
+  // Long screens that scroll inside their own container: bring this text into view.
+  if (screen.scrollTo) {
+    await page.getByText(screen.scrollTo, { exact: false }).filter({ visible: true }).first().scrollIntoViewIfNeeded({ timeout: TIMEOUT });
+  }
   await page.evaluate(() => document.fonts.ready);
   // Let layout and images finish after the last request.
   await page.waitForTimeout(600);
@@ -100,11 +105,22 @@ async function main() {
       for (const viewport of screen.viewports) {
         const file = imageName(screen.name, viewport);
         try {
-          const { page } = await contextFor(browser, cache, screen, viewport);
+          const { page, context } = await contextFor(browser, cache, screen, viewport);
           // Contexts are shared between screens: set the size every time.
           await page.setViewportSize(viewportFor(screen, viewport));
           await page.goto(`${base}${fillPath(screen.path, state)}`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
           await settle(page, screen);
+          if (screen.pdf) {
+            // The captured file is the PDF behind a link, page `pdf.page` drawn by pdf.js.
+            const href = await page.locator(screen.pdf.link).first().getAttribute('href', { timeout: TIMEOUT });
+            const response = await context.request.get(new URL(href, page.url()).href);
+            if (!response.ok() || !(response.headers()['content-type'] ?? '').includes('pdf')) {
+              throw new Error(`${href} did not answer with a PDF (${response.status()})`);
+            }
+            await writeFile(`${IMG_DIR}${file}`, await renderPdfPage(browser, await response.body(), { pageNumber: screen.pdf.page }));
+            console.log(`  ✓ ${file}`);
+            continue;
+          }
           // The dev DB may hold real accounts: never commit their emails.
           await page.screenshot({
             path: `${IMG_DIR}${file}`,

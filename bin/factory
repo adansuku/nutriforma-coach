@@ -2,7 +2,7 @@
 # Nutriforma software factory — runs backlog tickets end to end, unattended.
 #
 # For each ticket in factory/queue.txt: build session -> independent review
-# session -> CI gate -> merge to master. Every stage is a fresh headless
+# session -> local CI gate (factory/ci-local.sh) -> merge to master. Every stage is a fresh headless
 # `claude -p` session. Only this script merges; the sessions cannot.
 #
 # Usage:
@@ -136,7 +136,8 @@ PY
 # Queue lines: "NUTRI-025 after=NUTRI-024" · "NUTRI-031 parked=<reason>" · "# comment"
 active_queue() { grep -E '^NUTRI-[0-9]+' "$QUEUE" | grep -v ' parked=' | awk '{print $1, $2}'; }
 
-is_done() { git show "origin/$BASE:tasks/README.md" | grep -qE "^\| $1 \|.*✅"; }
+# A row may come struck through once done ("| ~~NUTRI-041~~ | … ✅").
+is_done() { git show "origin/$BASE:tasks/README.md" | grep -qE "^\| (~~)?$1(~~)? \|.*✅"; }
 
 # Prints the first dependency (after=A,B) that failed/parked in this run or is not merged yet.
 blocked_by() {
@@ -252,22 +253,32 @@ Base branch: $BASE"
   echo "${cost:-0}"
 }
 
-# Waits for GitHub checks on the PR. 0 = green (or no checks: paths outside CI filters).
-wait_ci() {
-  local pr=$1 n tries=0 outage=0
-  sleep 45                                     # let the push register its runs
-  while :; do
-    n=$(gh pr checks "$pr" --json name -q 'length' 2>/dev/null || echo 0)
-    [ "${n:-0}" -gt 0 ] && break
-    # Only count tries while GitHub answers: during an outage "no checks" means
-    # nothing. Runs can take minutes to register, so wait ~5 min before
-    # concluding the PR is outside the workflows' path filters.
-    if gh api rate_limit >/dev/null 2>&1; then tries=$((tries + 1)); else outage=$((outage + 1)); fi
-    if [ $tries -ge 15 ]; then log "PR #$pr triggered no CI checks (paths outside the workflows)"; return 0; fi
-    if [ $outage -ge 90 ]; then log "GitHub unreachable for 30 min while waiting for CI on PR #$pr"; return 1; fi
-    sleep 20
-  done
-  gh pr checks "$pr" --watch --interval 30 >/dev/null 2>&1
+# Local CI gate (owner decision 2026-12-18: merging never depends on GitHub
+# Actions). Checks out the PR branch, runs factory/ci-local.sh (the same checks
+# as .github/workflows/) from the config snapshot, and posts the summary on the
+# PR. 0 = green.
+local_ci() {
+  local pr=$1 run=$2 branch rc
+  branch=$(net gh pr view "$pr" --json headRefName -q .headRefName) || return 1
+  if [ -n "$(git status --porcelain)" ]; then
+    log "PR #$pr: working tree is dirty before the local CI"; return 1
+  fi
+  git checkout -q "$branch" && net git pull -q --ff-only origin "$branch" || return 1
+  rm -rf "$run/ci-local"
+  log "PR #$pr: local CI on $branch" >&2
+  bash "$CFG/ci-local.sh" "$run/ci-local" > "$run/ci-local.out" 2>&1
+  rc=$?
+  gh pr comment "$pr" --body "🏭 Local CI ($( [ $rc -eq 0 ] && echo green || echo red )) on $(git rev-parse --short HEAD):
+\`\`\`
+$(cat "$run/ci-local/summary.txt" 2>/dev/null)
+\`\`\`" >/dev/null 2>&1 || true
+  # The checks must not leave files behind (they would block the merge).
+  if [ -n "$(git status --porcelain)" ]; then
+    log "PR #$pr: the local CI left changes in the tree: $(git status --porcelain | head -3 | tr '\n' ' ')"
+    git status --porcelain > "$run/ci-local/dirty.txt"
+    return 1
+  fi
+  return $rc
 }
 
 fail_ticket() {
@@ -323,14 +334,14 @@ run_ticket() {
     fail_ticket "$id" "$pr" $(( (SECONDS - start) / 60 )) "$cost" "review: $reason"; return 1
   fi
 
-  # 3 · CI gate, with a bounded number of fix sessions
+  # 3 · local CI gate, with a bounded number of fix sessions
   local fixes=0
-  until wait_ci "$pr"; do
+  until local_ci "$pr" "$run"; do
     if [ "$fixes" -ge "$MAX_FIXES" ]; then
-      fail_ticket "$id" "$pr" $(( (SECONDS - start) / 60 )) "$cost" "CI still red after $fixes fix attempt(s)"; return 1
+      fail_ticket "$id" "$pr" $(( (SECONDS - start) / 60 )) "$cost" "local CI still red after $fixes fix attempt(s)"; return 1
     fi
     fixes=$((fixes + 1))
-    log "$id CI red — fix attempt $fixes/$MAX_FIXES"
+    log "$id local CI red ($(grep -c '^FAIL' "$run/ci-local/summary.txt" 2>/dev/null || echo ?) failing) — fix attempt $fixes/$MAX_FIXES"
     c=$(run_session fix "$id" "$pr"); cost=$(echo "$cost + $c" | bc)
   done
 

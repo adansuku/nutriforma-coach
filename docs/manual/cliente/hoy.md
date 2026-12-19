@@ -80,6 +80,24 @@ fijado los ejercicios, no aparece **Cambiar** y se te avisa.
 
 ![Sesión del entrenador con notas, pauta y ejercicios fijados](../img/cliente-entreno-plan-mobile.png)
 
+### Llevarte el plan de la semana en PDF
+
+Al final de **Hoy** hay un botón para tener tu semana en un PDF, con tus entrenos,
+tus comidas y la lista de la compra, listo para imprimir o enviar:
+
+- **En el navegador** el botón se llama **Abrir PDF de la semana** y lo abre en otra
+  pestaña. Desde ahí lo puedes imprimir o guardar. Si el navegador no lo muestra, lo
+  descarga: búscalo en tus descargas.
+- **En el móvil** se llama **Compartir PDF de la semana** y abre el menú del móvil
+  para enviarlo, guardarlo o imprimirlo.
+
+![Final de Hoy con el botón del PDF](../img/cliente-hoy-pdf-mobile.png)
+
+El botón no sale si todavía no tienes plan ni cuando tu semana ha terminado (en ese
+caso, haz el [check-in](check-in.md) para preparar la siguiente). Si algo falla verás
+debajo del botón «No pudimos preparar el PDF. Inténtalo de nuevo.»; si no hay nada
+planificado en la semana, el motivo.
+
 ## 2. Haz el entreno del día y márcalo
 
 1. En **Hoy**, pulsa **Empezar entreno**.

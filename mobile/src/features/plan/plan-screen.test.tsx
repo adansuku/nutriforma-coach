@@ -568,4 +568,38 @@ describe('Hoy screen', () => {
 
     expect(await screen.findByText('1 275 kcal')).toBeOnTheScreen();
   });
+
+  describe('PDF of the week (NUTRI-039)', () => {
+    const button = () => screen.queryByRole('button', { name: 'Compartir PDF de la semana' });
+
+    it('is offered with a plan, even one still to come', async () => {
+      mockLatestTrainingPlan.mockResolvedValue({ ...trainingPlan, ...outsideWeek('upcoming', '2026-10-26') });
+      mockLatestNutritionPlan.mockResolvedValue(null);
+
+      render(<Hoy />);
+
+      expect(await screen.findByText(/Tu plan empieza/)).toBeOnTheScreen();
+      expect(button()).toBeOnTheScreen();
+    });
+
+    it('is hidden without a plan', async () => {
+      mockLatestTrainingPlan.mockResolvedValue(null);
+      mockLatestNutritionPlan.mockResolvedValue(null);
+
+      render(<Hoy />);
+
+      expect(await screen.findByText('Aún no tienes plan')).toBeOnTheScreen();
+      expect(button()).toBeNull();
+    });
+
+    it('is hidden once the week has finished', async () => {
+      mockLatestTrainingPlan.mockResolvedValue({ ...trainingPlan, ...outsideWeek('finished') });
+      mockLatestNutritionPlan.mockResolvedValue(null);
+
+      render(<Hoy />);
+
+      expect(await screen.findByText(/Tu semana ha terminado/)).toBeOnTheScreen();
+      expect(button()).toBeNull();
+    });
+  });
 });

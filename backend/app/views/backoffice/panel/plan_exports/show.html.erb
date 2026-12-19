@@ -1,0 +1,51 @@
+<%# An export's card: ready (open / download), on its way (the card polls this
+    page as the AI generations do, see ai_generation_poll_controller, and
+    stops when it is done), or failed / expired with a way to try again. %>
+<% scope = "backoffice.panel.plan_exports.show" %>
+<% status = @export.display_status %>
+<% pending = @export.pending? %>
+<% poll = pending ? { controller: "ai-generation-poll",
+                      ai_generation_poll_url_value: backoffice_panel_client_plan_export_path(coach_client, @export, calendar_path_params),
+                      action: "turbo:frame-load->ai-generation-poll#loaded turbo:frame-missing->ai-generation-poll#missing" } : {} %>
+<%= render layout: "backoffice/panel/plan_exports/dialog" do %>
+  <div class="px-5 md:px-6 pb-5 md:pb-6">
+    <%= turbo_frame_tag dom_id(@export), class: "block", data: poll do %>
+      <article class="ai-card" aria-labelledby="plan-export-title" id="plan-export-card"
+               data-ai-generation-finished="<%= !pending %>" data-ai-generation-state="<%= status %>">
+        <div class="flex flex-wrap items-start gap-x-3 gap-y-2">
+          <span class="ai-card-icon" aria-hidden="true"><%= block_icon(:document, classes: "w-[18px] h-[18px]") %></span>
+          <div class="flex-1 min-w-[130px]">
+            <h3 id="plan-export-title" class="text-[15.5px] font-bold leading-tight" data-ai-generation-title><%= t("plan_pdf.title.#{@export.content}") %></h3>
+            <p class="text-[13px] mt-0.5" style="color: var(--color-ink-muted)"><%= panel_calendar_dates_label(@export.starts_on, @export.ends_on) %></p>
+          </div>
+          <span class="ai-status <%= plan_export_tone(@export) %>">
+            <% if pending %><span class="ai-spinner" aria-hidden="true"></span><% end %>
+            <span data-ai-generation-status><%= t("#{scope}.status.#{status}") %></span>
+          </span>
+        </div>
+
+        <% if pending %>
+          <div class="ai-progress mt-4" aria-hidden="true"><span></span></div>
+          <p class="text-[13.5px] mt-2.5" style="color: var(--color-ink-muted)"><%= t("#{scope}.pending") %>
+            <%= t(plan_export_notice?(@export) ? "#{scope}.pending_notice" : "#{scope}.pending_stay") %></p>
+        <% elsif @export.downloadable? %>
+          <div class="flex flex-wrap items-center gap-2 mt-4">
+            <%= link_to download_backoffice_panel_client_plan_export_path(coach_client, @export), class: "btn-primary", id: "plan-export-open",
+                  target: "_blank", rel: "noopener", data: { turbo: false } do %>
+              <%= t("#{scope}.open") %><%= nav_icon(:open_panel, classes: "w-4 h-4 shrink-0") %><span class="sr-only"><%= t("#{scope}.new_tab") %></span>
+            <% end %>
+            <%= link_to download_backoffice_panel_client_plan_export_path(coach_client, @export, disposition: "attachment"),
+                  class: "chip inline-flex items-center gap-2 !py-3 !px-5", id: "plan-export-download", data: { turbo: false } do %>
+              <%= block_icon(:download) %><%= t("#{scope}.download") %>
+            <% end %>
+          </div>
+          <p class="text-[12.5px] mt-3" style="color: var(--color-ink-muted)"><%= t("#{scope}.available_until", date: panel_date(@export.expires_at)) %></p>
+        <% else %>
+          <p class="<%= status == "expired" ? "ai-muted-note" : "ai-failure" %> mt-4" role="note"><%= @export.error_message || t("#{scope}.expired") %></p>
+          <%= link_to t("#{scope}.retry"), plan_export_retry_path(@export), class: "btn-primary mt-3", id: "plan-export-retry",
+                data: panel_calendar_dialog_target %>
+        <% end %>
+      </article>
+    <% end %>
+  </div>
+<% end %>

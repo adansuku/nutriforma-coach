@@ -9,7 +9,10 @@ SIDEKIQ_CRON_SCHEDULE = {
   # NUTRI-055: fail AI generations (text, and image ones since NUTRI-057)
   # whose worker died, so no card polls forever.
   "ai_generation_sweep" => { "class" => "AiGenerationSweepJob", "cron" => "*/10 * * * *",
-                             "queue" => "default", "active_job" => true }
+                             "queue" => "default", "active_job" => true },
+  # NUTRI-039: delete expired plan PDFs and fail the exports nobody finished.
+  "plan_export_sweep" => { "class" => "PlanExportSweepJob", "cron" => "0 4 * * * Europe/Madrid",
+                           "queue" => "default", "active_job" => true }
 }.freeze
 
 Sidekiq.configure_server do |config|

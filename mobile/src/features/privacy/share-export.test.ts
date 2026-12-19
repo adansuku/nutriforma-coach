@@ -1,6 +1,6 @@
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
-import { clearExports, exportFilename, shareExport } from './share-export';
+import { clearExports, exportFilename, shareExport, shareFile } from './share-export';
 
 const mockWrite = jest.fn();
 const mockCreate = jest.fn();
@@ -47,6 +47,19 @@ describe('share export', () => {
       'file:///cache/data-export/nutriforma-2026-12-18.json',
       expect.objectContaining({ dialogTitle: 'Mis datos', mimeType: 'application/json' }),
     );
+  });
+
+  it('shares a PDF as bytes with its own type (NUTRI-039)', async () => {
+    const content = new Uint8Array([37, 80, 68, 70]);
+
+    await shareFile({ filename: 'plan.pdf', content, title: 'Mi semana', mimeType: 'application/pdf', UTI: 'com.adobe.pdf' });
+
+    expect(mockWrite).toHaveBeenCalledWith(content);
+    expect(Sharing.shareAsync).toHaveBeenCalledWith('file:///cache/data-export/plan.pdf', {
+      dialogTitle: 'Mi semana',
+      mimeType: 'application/pdf',
+      UTI: 'com.adobe.pdf',
+    });
   });
 
   it('wipes the previous export before writing a new one', async () => {

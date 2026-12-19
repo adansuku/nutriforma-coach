@@ -21,10 +21,10 @@ Este documento cierra el stack de desarrollo. A partir de aquí, el esquema de B
 | **Base de datos** | **PostgreSQL** | UUID nativo, JSONB (campo `medidas`, `extras` del check-in), CTEs para las series de `/progreso`. Soporte de primera en Rails. |
 | **ORM** | Active Record | Nativo de Rails; el esquema de `esquema-bd.md` se traduce directo a migraciones y modelos. |
 | **App móvil** | **Expo / React Native (TypeScript)** | App nativa real en stores, mejor UX diaria. Exporta a web (react-native-web) → la versión web sale casi gratis si se necesita. |
-| **Jobs / async** | **Sidekiq + Redis** | El estándar más maduro de Rails para regenerar planes, generar PDF y programar recordatorios de check-in. Robusto y probado a escala. |
+| **Jobs / async** | **Sidekiq + Redis** | El estándar más maduro de Rails para regenerar planes, generar PDF y programar recordatorios de check-in. Robusto y probado a escala. Desde NUTRI-039 los jobs seguros de repetir (`RegenerateWeeklyPlansJob`, `PlanExportJob`, `PlanExportSweepJob`) reintentan 5 veces con espera creciente (concern `BoundedRetries`) y, agotados, informan a Sentry sin un segundo ciclo de reintentos de Sidekiq. Tareas programadas con `sidekiq-cron` (`config/initializers/sidekiq_cron.rb`); la limpieza de exportaciones corre cada día a las 04:00 (Europe/Madrid). |
 | **Auth** | **JWT emitido por Rails** (`devise` + `devise-jwt`, o `Rails 8 authentication` + JWT) | Cumple el contrato `Authorization: Bearer <token>` tal cual. Sin dependencia de terceros de pago. |
 | **Almacenamiento de ficheros** | **Active Storage** (fotos de progreso, PDFs) sobre S3 / almacenamiento compatible | Nativo de Rails; `foto_url` y los PDF se resuelven con URLs firmadas. |
-| **PDF** | **Grover** (Puppeteer bajo Ruby, HTML→PDF) o **Prawn** | Grover da fidelidad de diseño reutilizando plantillas HTML; Prawn si se prefiere sin Chromium. Para `GET /planes-*/{id}/pdf`. |
+| **PDF** | **Prawn** + `prawn-table` (Ruby puro; Barlow TTF, licencia OFL) | Decidido en NUTRI-039 frente a Grover: Chromium + Node suman ~1 GB a una imagen de ~976 MB, complican la CI y ponen un navegador por exportación en un único VPS. A cambio, la maquetación se escribe a mano en Ruby. Ver `context/decisions/plan-pdf-with-prawn.md`. Para `GET /v1/plans/pdf` y la exportación del panel. |
 | **Pagos** | **Stripe** (gema oficial) | Modelo freemium (Free / PRO 19,99 € / ELITE 29,99 €). Ver nota sobre comisiones. |
 | **Admin (web)** | Panel propio **`Backoffice::`** + **Tailwind**, en Rails/ERB | Catálogos, suscripciones, soporte y revisión de contenido IA, y el panel del entrenador (`/admin/panel`, NUTRI-073). Se evaluó Avo y se descartó (ver `context/decisions/backoffice-erb-propio.md`). Es el único frontend en ERB; la app Expo es solo del deportista. |
 | **IA (MVP 3)** | **API de Claude** vía gema `anthropic` | Chat de coaching + generación/enriquecimiento de catálogo con revisión humana. |
@@ -133,7 +133,7 @@ Muy por debajo del margen de un puñado de suscriptores PRO. El VPS con Kamal es
 
 - **Dos stacks (Ruby + TypeScript):** el precio de tener móvil nativo. Mitigación: plan B Hotwire Native; el contrato de API desacopla ambos lados.
 - **Redis como pieza extra a mantener:** aceptado a cambio de la madurez de Sidekiq. Alternativa si se quiere minimizar dependencias: Solid Queue (jobs sobre Postgres, nativo de Rails 8).
-- **Grover requiere Chromium en el contenedor:** si el hosting lo complica, Prawn es el reemplazo sin navegador.
+- **PDF sin navegador:** se eligió Prawn (NUTRI-039) para no meter Chromium en el contenedor; el coste es maquetar a mano. `prawn` 2.4 queda fijado por `bigdecimal`/`ttfunk` (Prawn 2.5 no encaja con `bigdecimal` 4).
 - **Reglas de Apple sobre pago web:** en movimiento (DMA/litigios). Riesgo bajo para lanzamiento en España/UE; RevenueCat es el plan B previsto.
 - **Operación del VPS (Kamal):** más ops que un PaaS (backups, actualizaciones, seguridad del host). Mitigado por Docker + monitorización + health checks; si el equipo prefiere cero-ops, un PaaS (Render/Fly) es el repliegue con el mismo `Dockerfile`.
 - **Sobre-ingeniería:** el riesgo opuesto a no tener arquitectura. Regla: introducir patrones (service objects, query objects) cuando resuelven un problema real del MVP, no de forma preventiva.

@@ -2,9 +2,11 @@
 // of the previous one):
 //   coach registers -> signs in to /admin -> invites a client -> the client
 //   joins in the Expo web app -> the coach builds blocks and applies them to
-//   the client's calendar -> the client sees them and marks one done -> sends
-//   the weekly check-in -> the coach reviews it in the panel.
+//   the client's calendar -> the client sees them and marks one done -> both
+//   get the PDF of the week -> the client sends the weekly check-in -> the
+//   coach reviews it in the panel.
 // Own data only: every account is e2e.<run id>.*@e2e.nutriforma.test.
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { api, expectOk, login, register } from '../lib/api.mjs';
 import { API_BASE, CLIENT_BASE, PASSWORD, RUN_ID, emailFor, todayIso } from '../lib/env.mjs';
@@ -184,6 +186,28 @@ test.describe('coach and client flow', () => {
     // The coach's calendar shows the check of the completed session.
     await panel.goto(`${API_BASE}/admin/panel/clients/${flow.clientLinkId}/calendar`);
     await expect(panel.locator(`#calendar-day-${todayIso()} .calendar-item-session.calendar-item-done`)).toBeVisible();
+  });
+
+  test('the coach exports the week as a PDF and the client opens theirs from the app', async () => {
+    // This week is rendered in the request: no Sidekiq needed.
+    await panel.goto(`${API_BASE}/admin/panel/clients/${flow.clientLinkId}/calendar`);
+    await panel.getByRole('link', { name: 'Exportar PDF' }).click();
+    await panel.locator('#plan-export-form button[type="submit"]').click();
+    const [download] = await Promise.all([panel.waitForEvent('download'), panel.locator('#plan-export-download').click()]);
+    expect(download.suggestedFilename()).toMatch(/^plan-.+\.pdf$/);
+    expect(readFileSync(await download.path()).subarray(0, 4).toString()).toBe('%PDF');
+
+    // The app asks the API for it and shows it in the tab opened by the tap.
+    await app.goto(`${CLIENT_BASE}/plan`);
+    const [tab, response] = await Promise.all([
+      app.waitForEvent('popup'),
+      app.waitForResponse((res) => res.url().includes('/v1/plans/pdf') && res.request().method() === 'GET'),
+      app.getByRole('button', { name: 'Abrir PDF de la semana' }).click(),
+    ]);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/pdf');
+    await expect(app.getByText('No pudimos preparar el PDF. Inténtalo de nuevo.')).toHaveCount(0);
+    await tab.close();
   });
 
   test('the client sends the weekly check-in', async () => {

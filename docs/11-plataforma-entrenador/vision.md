@@ -717,3 +717,13 @@ NUTRI-065).
   NUTRI-038).
 - Despliegue real a un VPS: la configuración se prepara (NUTRI-064), pero el
   despliegue necesita servidor y credenciales (NUTRI-031).
+
+- **Hecho en NUTRI-039** (PDF del plan; decisión en `context/decisions/plan-pdf-with-prawn.md`):
+  - **Exportar PDF** desde el calendario y la ficha del cliente: esta semana, 4 semanas o fechas
+    (hasta 92 días), con entreno, dieta o ambos y la lista de la compra. Hasta 7 días sale al
+    momento; más largo lo prepara un job y avisa con `plan_export_ready` (en el panel,
+    email apagado). Se conserva 7 días. Permiso: `view_clients`, ayudante incluido.
+  - **App del deportista:** «Abrir PDF de la semana» (web) o «Compartir PDF de la semana»
+    (móvil) al final de Hoy, vía `GET /v1/plans/pdf` (máximo 7 días).
+  - Las comidas con un alérgeno del cliente salen como «no incluida». Fuera de alcance: enviar
+    el PDF por email, exportar bloques o plantillas y los pasos de preparación de las recetas.

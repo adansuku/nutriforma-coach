@@ -24,7 +24,7 @@
     <% if @notices.any? %>
       <ul class="flex flex-col -mx-2">
         <%= render partial: "backoffice/panel/notices/notice", collection: @notices, as: :notice,
-              locals: { linkable: @linkable_clients } %>
+              locals: { linkable: @linkable_clients, exports: @plan_exports } %>
       </ul>
     <% else %>
       <p class="text-[14px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.empty") %></p>

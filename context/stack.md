@@ -14,6 +14,7 @@
 - Auth: devise + devise-jwt (mobile API), devise session (admin); pundit for authz
 - API: jsonapi-serializer · Payments: stripe · Monitoring: sentry-ruby / sentry-rails
 - Admin UI: tailwindcss-rails, turbo-rails, stimulus-rails, importmap-rails
+- PDF: prawn 2.4 + prawn-table (no browser; see `decisions/plan-pdf-with-prawn.md`) · Jobs: sidekiq-cron
 - Mobile: expo-secure-store (token storage), react-native-reanimated, expo-glass-effect
 - i18n: rails-i18n (default locale `es`)
 

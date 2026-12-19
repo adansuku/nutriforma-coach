@@ -44,6 +44,9 @@ RSpec.describe DeleteAccount do
     create(:message, conversation: conversation)
     create(:checkin_review, checkin: checkin, coach_client: as_client, decided_by: user)
 
+    create(:plan_export, coach_client: as_client)
+    create(:plan_export, coach_client: create(:coach_client, :active, organization: organization), requested_by: user)
+
     as_coach = create(:coach_client, :active, organization: organization, coach: user)
     coach_conversation = create(:conversation, coach_client: as_coach)
     create(:message, conversation: coach_conversation, sender: user)
@@ -130,6 +133,25 @@ RSpec.describe DeleteAccount do
 
       expect(Invitation.where(id: [ invitation.id, other_invitation.id ])).to contain_exactly(other_invitation)
       expect(Notice.where(id: [ about_user.id, about_other.id ])).to contain_exactly(about_other)
+    end
+
+    # NUTRI-039: the PDFs of their plan hold their name and their diet.
+    it "deletes the exports of their plan with the stored files and the notices about them" do
+      link = create(:coach_client, :active, client: user)
+      create(:membership, organization: link.organization, user: link.coach, role: "coach")
+      create(:session, training_plan: create(:training_plan, user: user, starts_on: Date.new(2026, 12, 14)))
+      export = PlanExports::Create.call(link: link, requested_by: link.coach, from: "2026-12-14", to: "2026-12-27", include: "all")
+      perform_enqueued_jobs(only: PlanExportJob)
+      blob = export.reload.file.blob
+      expect(blob.service.exist?(blob.key)).to be(true)
+      expect(link.coach.notices.sole.payload).to include("client_name" => user.name)
+
+      perform_enqueued_jobs { service.call }
+
+      expect(PlanExport.count).to eq(0)
+      expect(ActiveStorage::Blob.exists?(blob.id)).to be(false)
+      expect(blob.service.exist?(blob.key)).to be(false)
+      expect(link.coach.notices).to be_empty
     end
 
     it "keeps content other people authored (library items lose only the author)" do

@@ -43,3 +43,4 @@ en:
           membership: "Member"
           invitation: "Invitation"
           organization: "Organization"
+          plan_export: "Plan PDF"

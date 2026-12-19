@@ -63,6 +63,13 @@ export const ACCOUNTS = {
     password: 'demopass123',
     name: 'Elena Marín',
   },
+  // Coach of the demo organization (Pablo Ibáñez), with the demo clients such
+  // as Carla Núñez (padel). Used for the PDF export captures (NUTRI-039).
+  demoCoach: {
+    email: 'coach@demo.nutriforma.dev',
+    password: 'demopass123',
+    name: 'Pablo Ibáñez',
+  },
   // Seeded by backend/db/seeds.rb in development.
   admin: {
     email: process.env.SCREENSHOTS_ADMIN_EMAIL ?? 'admin@nutriforma.dev',
