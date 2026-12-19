@@ -48,7 +48,7 @@ module Backoffice
 
     # `key` belongs to the seeds and is never taken from the form.
     def entry_params
-      params.require(:manual_entry).permit(:title, :category, :position, :body)
+      params.expect(manual_entry: %i[title category position body])
     end
   end
 end

@@ -142,4 +142,119 @@ RSpec.describe "Backoffice internal manual", type: :request do
       expect(ManualEntry.count).to eq(1)
     end
   end
+
+  # One example per action and role: the whole permission matrix of the manual.
+  describe "permission matrix" do
+    actions = {
+      index: -> { get "/admin/manual" },
+      show: -> { get "/admin/manual/#{entry.id}" },
+      new: -> { get "/admin/manual/new" },
+      edit: -> { get "/admin/manual/#{entry.id}/edit" },
+      create: -> { post "/admin/manual", params: { manual_entry: valid } },
+      update: -> { patch "/admin/manual/#{entry.id}", params: { manual_entry: { title: "Changed" } } },
+      destroy: -> { delete "/admin/manual/#{entry.id}" }
+    }
+
+    def snapshot
+      ManualEntry.order(:id).pluck(:id, :title, :body, :category, :position, :key)
+    end
+
+    shared_examples "no access" do |redirect|
+      actions.each do |action, call|
+        it "cannot #{action}" do
+          expect { instance_exec(&call) }.not_to(change { snapshot })
+
+          expect(response).to redirect_to(redirect)
+          expect(response.body).not_to include(entry.title)
+        end
+      end
+    end
+
+    %w[operator superadmin].each do |role|
+      context "with a #{role}" do
+        before { sign_in create(:admin, role: role), scope: :admin }
+
+        %i[index show new edit].each do |action|
+          it "can #{action}" do
+            instance_exec(&actions[action])
+
+            expect(response).to have_http_status(:ok)
+          end
+        end
+
+        it "can create" do
+          expect { instance_exec(&actions[:create]) }.to change(ManualEntry, :count).by(1)
+        end
+
+        it "can update" do
+          expect { instance_exec(&actions[:update]) }.to change { entry.reload.title }.to("Changed")
+        end
+
+        it "#{role == 'superadmin' ? 'can' : 'cannot'} destroy and #{role == 'superadmin' ? 'sees' : 'does not see'} the button" do
+          get "/admin/manual/#{entry.id}"
+          expect(page.css("main input[name='_method'][value='delete']").size).to eq(role == "superadmin" ? 1 : 0)
+
+          expect { instance_exec(&actions[:destroy]) }.to change(ManualEntry, :count).by(role == "superadmin" ? -1 : 0)
+        end
+      end
+    end
+
+    %w[owner coach assistant].each do |role|
+      context "with a coach-side member (#{role})" do
+        before { sign_in_coach(create(:membership, role: role).user) }
+
+        include_examples "no access", "/admin/panel"
+
+        it "has no manual item in the panel menu" do
+          get "/admin/panel"
+
+          expect(response).to have_http_status(:ok)
+          expect(page.css("a[href^='/admin/manual']")).to be_empty
+        end
+      end
+    end
+
+    context "with an athlete without membership" do
+      before { sign_in create(:user), scope: :user }
+
+      include_examples "no access", "/admin/sign_in"
+    end
+
+    context "with an anonymous visitor" do
+      include_examples "no access", "/admin/sign_in"
+    end
+  end
+
+  describe "malformed input from staff" do
+    before { sign_in operator, scope: :admin }
+
+    it "answers 400, not 500, when the entry payload is missing or not a hash" do
+      [ {}, { manual_entry: "text" } ].each do |params|
+        post "/admin/manual", params: params
+        expect(response).to have_http_status(:bad_request), "create #{params}"
+
+        patch "/admin/manual/#{entry.id}", params: params
+        expect(response).to have_http_status(:bad_request), "update #{params}"
+      end
+    end
+
+    it "answers 422 for a position that is not an integer in range" do
+      [ "", "abc", "1.5", "-1", "10000", "99999999999999999999" ].each do |position|
+        post "/admin/manual", params: { manual_entry: valid.merge(position: position) }
+
+        expect(response).to have_http_status(:unprocessable_content), position.inspect
+      end
+      expect(ManualEntry.count).to eq(1)
+    end
+
+    it "escapes markup in the title everywhere it is shown" do
+      entry.update!(title: %("><script>alert(1)</script>))
+
+      [ "/admin/manual", "/admin/manual/#{entry.id}", "/admin/manual/#{entry.id}/edit" ].each do |path|
+        get path
+
+        expect(response.body).not_to include("<script>alert(1)"), path
+      end
+    end
+  end
 end
