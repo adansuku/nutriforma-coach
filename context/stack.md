@@ -1,7 +1,7 @@
 # Stack
 
 ## Language & runtime
-- Ruby 3.3.14 (backend/.ruby-version; latest 3.3 patch on GitHub runners)
+- Ruby 3.4.13 (backend/.ruby-version)
 - TypeScript ~6.0.3 / React 19.2.3 (mobile/package.json)
 - Node — version unpinned (no .nvmrc, no `engines` field)
 
