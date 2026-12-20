@@ -13,8 +13,9 @@ export const VIEWPORTS = {
 // `demoOwner`, the owner of the `demo:seed` organization (NUTRI-065), and
 // `demoCoach`, its coach Pablo Ibáñez, who has the client Carla Núñez.
 // In the client app, `coachNotice` (a coach account) only shows the notice
-// that sends coaches to the web panel (/coach-web, NUTRI-074), and `demoGym`, `demoPadel`, `demoTrail` are the clients of the
-// demo organization, one per sport (NUTRI-110).
+// that sends coaches to the web panel (/coach-web, NUTRI-074), and `demoGym`,
+// `demoPadel`, `demoTrail` are the clients of the demo organization, one per
+// sport (NUTRI-110).
 export const ACCOUNTS = {
   client: ['athlete', 'newcomer', 'coached', 'planned', 'runner', 'coachNotice', 'demoGym', 'demoPadel', 'demoTrail', 'anonymous'],
   staff: ['admin', 'coach', 'assistant', 'demoOwner', 'demoCoach', 'anonymous'],
