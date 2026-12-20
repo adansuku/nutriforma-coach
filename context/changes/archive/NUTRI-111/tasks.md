@@ -17,12 +17,12 @@ Cabecera común con zona segura primero (orquestador), luego dos frentes en para
 
 ## Tasks
 - [x] 1. `ScreenHeader`: zona segura, `showBack`, margen propio — `components/ui/screen-header.tsx` (+test)
-- [ ] 2. A: pestaña padre + detalles declarados — `tab-bar.tsx`, `(app)/_layout.tsx` (+tests)
-- [ ] 3. A: cabecera fuera del scroll y en carga/error en secundarias de Perfil, Avisos, Mensajes, Progreso, Perfil — A2, T8, A3, C23, A7, C19
-- [ ] 4. A: Perfil por secciones, Mensajes en Perfil, «Escribir a tu entrenador», fallbacks, `coach_comment`, Avisos C26 (+tests)
-- [ ] 5. A: Acceso «atrás» y Nueva contraseña «Volver a iniciar sesión» — A15, A20 (+tests)
-- [ ] 6. B: Hoy — zona segura, B5, B7, B10, B54 (+tests)
-- [ ] 7. B: Entreno — B18, B21, selector de sesiones B54; Comidas B42; Ejercicio/Receta con cabecera nueva (+tests)
-- [ ] 8. B: Check-in — C7 sin flecha, C6, C8 (+tests)
-- [ ] 9. Tests de navegación: atrás en todas las secundarias, pestaña marcada, contadores de Hoy — test-engineer + gates
-- [ ] 10. Capturas (`screens.json`, `run.sh`) y capítulo del manual del cliente; marcar hallazgos resueltos en la auditoría — docs-writer
+- [x] 2. A: pestaña padre + detalles declarados — `tab-bar.tsx`, `(app)/_layout.tsx` (+tests)
+- [x] 3. A: cabecera fuera del scroll y en carga/error en secundarias de Perfil, Avisos, Mensajes, Progreso, Perfil — A2, T8, A3, C23, A7, C19
+- [x] 4. A: Perfil por secciones, Mensajes en Perfil, «Escribir a tu entrenador», fallbacks, `coach_comment`, Avisos C26 (+tests)
+- [x] 5. A: Acceso «atrás» y Nueva contraseña «Volver a iniciar sesión» — A15, A20 (+tests)
+- [x] 6. B: Hoy — zona segura, B5, B7, B10, B54 (+tests)
+- [x] 7. B: Entreno — B18, B21, selector de sesiones B54; Comidas B42; Ejercicio/Receta con cabecera nueva (+tests)
+- [x] 8. B: Check-in — C7 sin flecha, C6, C8 (+tests)
+- [x] 9. Tests de navegación: atrás en todas las secundarias, pestaña marcada, contadores de Hoy — test-engineer + gates
+- [x] 10. Capturas (`screens.json`, `run.sh`) y capítulo del manual del cliente; marcar hallazgos resueltos en la auditoría — docs-writer
