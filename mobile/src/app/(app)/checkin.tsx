@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as checkinsApi from '@/api/checkins';
@@ -174,8 +174,11 @@ export default function Checkin() {
 
   if (loading) {
     return (
-      <View style={[styles.center, { backgroundColor: c.background }]}>
-        <ActivityIndicator color={Brand.green} />
+      <View style={[styles.screen, { backgroundColor: c.background }]}>
+        <ScreenHeader title={t('checkin.title')} showBack={false} />
+        <View style={styles.center}>
+          <ActivityIndicator color={Brand.green} />
+        </View>
       </View>
     );
   }
@@ -201,12 +204,9 @@ export default function Checkin() {
 
   return (
     <View style={[styles.screen, { backgroundColor: c.background }]}>
-      <ScreenHeader title={t('checkin.title')} fallback="/(app)/plan" />
+      {/* Root tab (C7): no back arrow; «Atrás» between steps stays in the flow. */}
+      <ScreenHeader title={t('checkin.title')} showBack={false} />
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        {step === 0 && latestCheckin?.review && (
-          <ReviewCard review={latestCheckin.review} week={latestCheckin.week} />
-        )}
-
         {step < DIGEST_STEP ? (
           <>
             <StepBar steps={TOTAL_STEPS} current={step + 1} />
@@ -380,6 +380,12 @@ export default function Checkin() {
             />
           )}
         </View>
+
+        {/* The last coach review goes below question 1 and its buttons (C8):
+            the question stays the one decision on screen. */}
+        {step === 0 && latestCheckin?.review && (
+          <ReviewCard review={latestCheckin.review} week={latestCheckin.week} />
+        )}
       </ScrollView>
     </View>
   );
@@ -397,6 +403,7 @@ function Result({
   nutritionPlan: plansApi.NutritionPlan | null;
 }) {
   const c = useColors();
+  const router = useRouter();
   const { adjustment } = outcome;
 
   // The API only exposes deltas. Kcal can be turned into before → after with
@@ -415,7 +422,7 @@ function Result({
 
   return (
     <View style={[styles.screen, { backgroundColor: c.background }]}>
-      <ScreenHeader title={t(review ? 'checkin.title' : 'checkin.resultTitle')} fallback="/(app)/plan" />
+      <ScreenHeader title={t(review ? 'checkin.title' : 'checkin.resultTitle')} showBack={false} />
       <ScrollView contentContainerStyle={styles.container}>
         <Text style={[styles.eyebrow, { color: c.greenText }]}>
           {t('checkin.weekDone', { week: outcome.checkin.week })}
@@ -460,6 +467,9 @@ function Result({
         {showDisclaimer && (
           <Text style={[styles.disclaimer, { color: c.inkMuted }]}>{t('checkin.clinicalDisclaimer')}</Text>
         )}
+
+        {/* The result is an end point (C6): a way back to the day. */}
+        <Button label={t('checkin.backToToday')} onPress={() => router.push('/(app)/plan')} fullWidth />
       </ScrollView>
     </View>
   );

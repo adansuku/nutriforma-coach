@@ -9,13 +9,17 @@ import {
   mealLabel,
   mealsForDay,
   needsCheckin,
+  nextSession,
   parseIsoDate,
   planDays,
   plannedKcal,
   planToday,
+  sessionDate,
   sessionForDay,
   sessionLabel,
+  trainingTitle,
   weekdayInitial,
+  weekSessions,
   weekOverview,
   workoutMeta,
 } from './hoy';
@@ -316,5 +320,57 @@ describe('workoutMeta without a duration', () => {
   it('shows only the exercises', () => {
     expect(workoutMeta(null, 4)).toBe('4 ejercicios');
     expect(workoutMeta(null, 1)).toBe('1 ejercicio');
+  });
+});
+
+describe('training week (NUTRI-111)', () => {
+  const session = (id: string, day: number) => ({
+    id,
+    day,
+    type: 'strength',
+    duration_minutes: 30,
+    exercises: [],
+  });
+  const week: TrainingPlan = {
+    id: 't1',
+    starts_on: '2026-10-19',
+    week: 1,
+    status: 'active',
+    today_day: 3,
+    sessions: [session('s5', 5), session('s1', 1), session('s3b', 3), session('s3a', 3)],
+    days: Array.from({ length: 7 }, (_, index) => ({
+      day: index + 1,
+      date: `2026-10-${19 + index}`,
+      rest: ![1, 3, 5].includes(index + 1),
+      session_ids: index + 1 === 3 ? ['s3a', 's3b'] : undefined,
+      session_id: index + 1 === 1 ? 's1' : index + 1 === 5 ? 's5' : index + 1 === 3 ? 's3a' : null,
+    })),
+  };
+  const wednesday = new Date(2026, 9, 21, 10);
+
+  it('orders the sessions by day and by the day\'s own order', () => {
+    expect(weekSessions(week).map((item) => item.id)).toEqual(['s1', 's3a', 's3b', 's5']);
+    expect(weekSessions(null)).toEqual([]);
+  });
+
+  it('finds the next session after a plan day, or none', () => {
+    expect(nextSession(week, 3)?.id).toBe('s5');
+    expect(nextSession(week, 5)).toBeNull();
+    expect(nextSession(week, null)).toBeNull();
+  });
+
+  it('dates a session from the plan days or from starts_on', () => {
+    expect(sessionDate(week, { day: 5 })).toBe('2026-10-23');
+    expect(sessionDate({ ...week, days: undefined }, { day: 7 })).toBe('2026-10-25');
+    expect(sessionDate({ ...week, days: undefined, starts_on: '' }, { day: 2 })).toBeNull();
+  });
+
+  it('titles today\'s session «Entreno de hoy» and any other by its day', () => {
+    expect(trainingTitle(week, { day: 3 }, wednesday)).toBe('Entreno de hoy');
+    expect(trainingTitle(week, { day: 1 }, wednesday)).toBe('Entreno del lunes 19');
+    // Outside the plan week no session is today's.
+    expect(trainingTitle({ ...week, today_day: null }, { day: 3 }, wednesday)).toBe('Entreno del miércoles 21');
+    // Older payloads without today_day compare the date.
+    expect(trainingTitle({ ...week, today_day: undefined }, { day: 3 }, wednesday)).toBe('Entreno de hoy');
   });
 });

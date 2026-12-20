@@ -180,7 +180,7 @@ export function planDays(plan: NutritionPlan): NutritionDay[] {
   });
 }
 
-/** Day selected when Comida del día opens: today, or day 1 outside the week. */
+/** Day selected when Comidas de la semana opens: today, or day 1 outside the week. */
 export function defaultDay(plan: NutritionPlan | null): number {
   return planToday(plan) ?? 1;
 }
@@ -262,4 +262,67 @@ export function workoutMeta(minutes: number | null, exercises: number): string {
   if (exercises === 1) return t('hoy.workoutMetaOne', { minutes });
 
   return t('hoy.workoutMeta', { minutes, count: exercises });
+}
+
+/**
+ * Calendar date of a session ("YYYY-MM-DD"): its own `date`, its plan day's,
+ * or plain arithmetic from `starts_on` on older payloads; null without any.
+ */
+export function sessionDate(plan: TrainingPlan, session: Pick<TrainingSession, 'day' | 'date'>): string | null {
+  if (session.date) return session.date;
+  const entry = plan.days?.find((item) => item.day === session.day);
+  if (entry?.date) return entry.date;
+  if (!plan.starts_on) return null;
+  const start = parseIsoDate(plan.starts_on);
+
+  return isoDate(new Date(start.getFullYear(), start.getMonth(), start.getDate() + session.day - 1));
+}
+
+/**
+ * Whether a session is today's: the backend's `today_day` decides (NUTRI-023);
+ * older payloads without it compare the session's date with `today`.
+ */
+export function isSessionToday(
+  plan: TrainingPlan,
+  session: Pick<TrainingSession, 'day' | 'date'>,
+  today: Date,
+): boolean {
+  if (plan.today_day !== undefined) return plan.today_day === session.day;
+
+  return sessionDate(plan, session) === isoDate(today);
+}
+
+/** "2026-10-19" -> "lunes 19" (weekday in words, no month). */
+export function weekdayAndDay(iso: string): string {
+  const date = parseIsoDate(iso);
+
+  return t('training.sessionDay', { weekday: t(WEEKDAY_KEYS[(date.getDay() + 6) % 7]), day: date.getDate() });
+}
+
+/**
+ * Title of the training detail (B18): «Entreno de hoy» only for today's
+ * session; any other one says its day («Entreno del lunes 19»).
+ */
+export function trainingTitle(plan: TrainingPlan, session: Pick<TrainingSession, 'day' | 'date'>, today: Date): string {
+  if (isSessionToday(plan, session, today)) return t('training.title');
+  const iso = sessionDate(plan, session);
+  if (!iso) return t('training.titleUndated');
+  const date = parseIsoDate(iso);
+
+  return t('training.titleOn', { weekday: t(WEEKDAY_KEYS[(date.getDay() + 6) % 7]), day: date.getDate() });
+}
+
+/** Every session of the plan week in plan order: by day, then the day's order. */
+export function weekSessions(plan: TrainingPlan | null): TrainingSession[] {
+  if (!plan) return [];
+  const days = [...new Set(plan.sessions.map((session) => session.day))].sort((a, b) => a - b);
+
+  return days.flatMap((day) => sessionsForDay(plan, day));
+}
+
+/** First session after the given plan day (B54, rest day); null when none is left. */
+export function nextSession(plan: TrainingPlan | null, afterDay: number | null): TrainingSession | null {
+  if (afterDay === null) return null;
+
+  return weekSessions(plan).find((session) => session.day > afterDay) ?? null;
 }

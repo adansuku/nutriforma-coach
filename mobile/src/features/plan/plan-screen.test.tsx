@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import Hoy from '@/app/(app)/plan';
 import * as checkinsApi from '@/api/checkins';
 import * as measurementsApi from '@/api/measurements';
+import * as messagesApi from '@/api/messages';
+import * as noticesApi from '@/api/notices';
 import * as plansApi from '@/api/plans';
 import { ApiError } from '@/api/client';
 import { ProgressRing } from '@/components/ui/progress-ring';
@@ -20,6 +22,8 @@ jest.mock('@/auth/context', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/api/plans');
 jest.mock('@/api/checkins');
 jest.mock('@/api/measurements');
+jest.mock('@/api/notices');
+jest.mock('@/api/messages');
 
 const mockLatestTrainingPlan = plansApi.latestTrainingPlan as jest.Mock;
 const mockLatestNutritionPlan = plansApi.latestNutritionPlan as jest.Mock;
@@ -27,6 +31,8 @@ const mockGenerateTrainingPlan = plansApi.generateTrainingPlan as jest.Mock;
 const mockGenerateNutritionPlan = plansApi.generateNutritionPlan as jest.Mock;
 const mockListCheckins = checkinsApi.listCheckins as jest.Mock;
 const mockGetProgress = measurementsApi.getProgress as jest.Mock;
+const mockListNotices = noticesApi.listNotices as jest.Mock;
+const mockGetConversation = messagesApi.getConversation as jest.Mock;
 
 // Fixed calendar (NUTRI-023): the plan starts on Monday 2026-10-19 and today
 // is Wednesday 2026-10-21, so the backend answers today_day = 3. Only Date is
@@ -153,6 +159,8 @@ describe('Hoy screen', () => {
     mockLatestNutritionPlan.mockResolvedValue(nutritionPlan);
     mockListCheckins.mockResolvedValue([]);
     mockGetProgress.mockResolvedValue({ weight: [], adherence: [], performance: [], energy: [] });
+    mockListNotices.mockResolvedValue({ notices: [], unread_count: 0 });
+    mockGetConversation.mockResolvedValue({ messages: [], unread_count: 0 });
   });
 
   it('shows the streak and the week dots with text equivalents (NUTRI-025)', async () => {
@@ -446,6 +454,112 @@ describe('Hoy screen', () => {
     await waitFor(() => expect(ringText()).toBe('1 900 / 2 340'));
     expect(screen.getByText('Planificado · kcal')).toBeOnTheScreen();
     expect(screen.getByLabelText('Entreno de hoy, Carrera, pendiente')).toBeOnTheScreen();
+  });
+
+  describe('navigation from Hoy (NUTRI-111)', () => {
+    it('shows the unread counters of notices and messages from the API', async () => {
+      mockUser = { name: 'Ada', coach: { id: 'cc1', coach_name: 'Marta', organization_name: 'M', since: null } };
+      mockListNotices.mockResolvedValue({ notices: [], unread_count: 3 });
+      mockGetConversation.mockResolvedValue({ messages: [], unread_count: 2 });
+
+      render(<Hoy />);
+
+      fireEvent.press(await screen.findByRole('button', { name: 'Avisos, 3 sin leer' }));
+      expect(mockPush).toHaveBeenCalledWith('/(app)/notices');
+      fireEvent.press(screen.getByRole('button', { name: 'Mensajes con tu entrenador, 2 sin leer' }));
+      expect(mockPush).toHaveBeenCalledWith('/(app)/messages');
+    });
+
+    it('shows «Ver comidas» on the calories card and opens the meals (B5)', async () => {
+      render(<Hoy />);
+
+      expect(await screen.findByText('Ver comidas')).toBeOnTheScreen();
+      fireEvent.press(screen.getByRole('button', { name: 'Calorías. Ver comidas' }));
+
+      expect(mockPush).toHaveBeenCalledWith({ pathname: '/(app)/nutrition/[id]', params: { id: 'n1' } });
+    });
+
+    it('opens the session from the workout photo, like the meal photos (B7)', async () => {
+      render(<Hoy />);
+
+      fireEvent.press(await screen.findByRole('button', { name: 'Carrera. Entreno de hoy' }));
+
+      expect(mockPush).toHaveBeenCalledWith({
+        pathname: '/(app)/training/[id]',
+        params: { id: 't1', sessionId: 's2' },
+      });
+    });
+
+    it('opens the session or the meals of the day from «Tu día» (B5)', async () => {
+      render(<Hoy />);
+
+      fireEvent.press(await screen.findByRole('button', { name: 'Entreno de hoy, Carrera, pendiente' }));
+      expect(mockPush).toHaveBeenLastCalledWith({
+        pathname: '/(app)/training/[id]',
+        params: { id: 't1', sessionId: 's2' },
+      });
+
+      fireEvent.press(screen.getByRole('button', { name: 'Cena · 21:00, Salmón con verduras, pendiente' }));
+      expect(mockPush).toHaveBeenLastCalledWith({
+        pathname: '/(app)/nutrition/[id]',
+        params: { id: 'n1', day: '3' },
+      });
+    });
+
+    it('keeps the rest row static', async () => {
+      mockLatestTrainingPlan.mockResolvedValue(restDayPlan);
+
+      render(<Hoy />);
+
+      await screen.findByText('Hoy toca descanso');
+      expect(screen.getByLabelText('Descanso')).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Descanso' })).toBeNull();
+    });
+
+    it('titles each card by its session when there are two (B10)', async () => {
+      mockLatestTrainingPlan.mockResolvedValue({
+        ...trainingPlan,
+        days: trainingPlan.days.map((day) => (day.day === 3 ? { ...day, session_ids: ['s2', 's3'] } : day)),
+        sessions: [...trainingPlan.sessions, { ...trainingPlan.sessions[1], id: 's3', name: 'Movilidad' }],
+      });
+
+      render(<Hoy />);
+
+      await screen.findAllByText('Movilidad');
+      const labels = screen.getAllByRole('button').map((node) => node.props.accessibilityLabel as string);
+      // The photo cards: the session title alone, no repeated «Entreno de hoy» chip.
+      expect(labels).toEqual(expect.arrayContaining(['Carrera', 'Movilidad']));
+      expect(labels.filter((label) => label.endsWith('. Entreno de hoy'))).toEqual([]);
+    });
+
+    it('offers the next session of the week on a rest day (B54)', async () => {
+      mockLatestTrainingPlan.mockResolvedValue({
+        ...trainingPlan,
+        days: trainingDays({ 1: 's1', 5: 's5' }),
+        sessions: [
+          trainingPlan.sessions[0],
+          { id: 's5', day: 5, date: dateOfDay(5), type: 'strength', duration_minutes: 40, exercises: [] },
+        ],
+      });
+
+      render(<Hoy />);
+
+      expect(await screen.findByText('Próximo entreno: viernes 23 · Fuerza')).toBeOnTheScreen();
+      fireEvent.press(screen.getByText('Ver próximo entreno'));
+      expect(mockPush).toHaveBeenCalledWith({
+        pathname: '/(app)/training/[id]',
+        params: { id: 't1', sessionId: 's5' },
+      });
+    });
+
+    it('offers no next session when the week has none left', async () => {
+      mockLatestTrainingPlan.mockResolvedValue(restDayPlan);
+
+      render(<Hoy />);
+
+      await screen.findByText('Hoy toca descanso');
+      expect(screen.queryByText('Ver próximo entreno')).toBeNull();
+    });
   });
 
   describe('training refused by the engine (NUTRI-108)', () => {
