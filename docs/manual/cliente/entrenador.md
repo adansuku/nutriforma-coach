@@ -35,6 +35,8 @@ vuelves a la invitación y pulsas **Aceptar invitación**.
 3. Pulsa **Ver invitación** y comprueba que es tu entrenador.
 4. Pulsa **Aceptar invitación**. Verás «Ya entrenas con…».
 
+![Tu entrenador sin entrenador: escribe el código de invitación](../img/cliente-entrenador-codigo-mobile.png)
+
 Si te has equivocado de código, pulsa **Usar otro código**.
 
 ## Cómo aceptar una invitación enviada a tu email
@@ -42,9 +44,7 @@ Si te has equivocado de código, pulsa **Usar otro código**.
 Si tu entrenador te invitó con el email de tu cuenta, la invitación ya te espera:
 
 1. En **Perfil**, pulsa **Tu entrenador**.
-2. En **Invitaciones para ti**, pulsa **Aceptar invitación**.
-
-![Tu entrenador sin entrenador: código e invitaciones para ti](../img/cliente-entrenador-codigo-mobile.png)
+2. En **Invitaciones para ti**, debajo del código, pulsa **Aceptar invitación**.
 
 Una invitación hecha para otro email solo la puede aceptar esa cuenta. Entra con
 ella.
