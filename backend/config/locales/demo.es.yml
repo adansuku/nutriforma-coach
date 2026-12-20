@@ -5,7 +5,8 @@ es:
   demo:
     errors:
       blocked_in_production: "demo:seed está bloqueado en producción: solo se ejecuta en desarrollo, staging y test."
-      library_in_use: "No se ha borrado nada: la biblioteca de la demo está en los planes de clientes que no son de demo (%{emails})."
+      library_in_use: "No se ha borrado nada: la biblioteca de la demo está en los planes de clientes que no son de demo (%{emails}). Si son cuentas de una demo anterior, bórralas con demo:clear."
+      missing_template: "No se ha creado la demo: falta en el catálogo la plantilla publicada %{keys}. Revisa db/catalog/templates y ejecuta catalog:seed."
     organization_name: "Nutriforma Demo Coaching"
     team:
       owner: "Elena Marín"
@@ -15,20 +16,20 @@ es:
       name: "Álex Moreno"
       event_type: "10k"
     clients:
-      trail:
-        name: "Laura Vidal"
-        event_type: "trail"
-      boxing:
-        name: "Diego Ramos"
+      gym:
+        name: "Lucía Herrero"
+      gym_fat_loss:
+        name: "Andrés Molina"
       padel:
         name: "Carla Núñez"
-      strength:
-        name: "Sofía Peña"
-      running:
-        name: "Marcos Gil"
-        event_type: "10k"
+      padel_match:
+        name: "Rubén Castaño"
+      boxing:
+        name: "Diego Ramos"
       hyrox:
         name: "Javier Cortés"
+      trail:
+        name: "Laura Vidal"
     library:
       exercises:
         hill_repeats:
@@ -65,7 +66,8 @@ es:
     blocks:
       sessions:
         trail_hills: "Trail: cuestas y técnica"
-        strength_lower: "Fuerza de tren inferior"
+        gym_upper: "Gimnasio: torso"
+        gym_lower: "Gimnasio: pierna y core"
         boxing_technique: "Boxeo: técnica en saco"
         boxing_sparring: "Boxeo: sombra y rounds"
         padel_technique: "Pádel: golpes de fondo y red"
@@ -73,10 +75,12 @@ es:
         hyrox_simulation: "Hyrox: simulación parcial"
         hyrox_strength: "Hyrox: fuerza y trineo"
       weeks:
+        gym: "Semana de gimnasio (4 días)"
         boxing: "Semana de boxeo (4 días)"
         padel: "Semana de pádel (3 días)"
         hyrox: "Semana de Hyrox (4 días)"
       programs:
+        gym: "Programa de gimnasio de 8 semanas"
         boxing: "Programa de boxeo de 8 semanas"
         padel: "Programa de pádel de 8 semanas"
         hyrox: "Programa Hyrox de 8 semanas"
@@ -91,28 +95,57 @@ es:
       applied: "Ajuste aplicado tal cual: buen momento para subir carga."
       modified: "He suavizado el ajuste: la semana ha sido pesada."
       discarded: "Mantenemos el plan de esta semana, vas bien."
-    checkin:
-      discomfort: "Molestia leve en la rodilla al bajar cuestas"
-    feedback:
-      done: "Buenas sensaciones"
-      tough: "Se me hizo pesada, dormí poco"
-      skipped: "Viaje de trabajo, no pude entrenar"
+    # What a client says about a session (done, tough, skipped) and in a
+    # check-in (discomfort, only the sports of a client with one).
+    sports:
+      gym:
+        done: "Buenas sensaciones, la última serie salió limpia"
+        tough: "Se me hizo pesada, dormí poco y bajé la carga"
+        skipped: "Viaje de trabajo, no pude ir al gimnasio"
+      padel:
+        done: "Buenas sensaciones, golpeo más cómodo"
+        tough: "Acabé con las piernas cargadas"
+        skipped: "Nos quedamos sin pista"
+        discomfort: "Molestia leve en el codo después de los remates"
+      boxing:
+        done: "Buenas sensaciones, llegué entero al último asalto"
+        tough: "Los últimos asaltos se me hicieron largos"
+        skipped: "Viaje de trabajo, no pude entrenar"
+      hyrox:
+        done: "Buenas sensaciones en las transiciones"
+        tough: "Me costó mantener el ritmo en las estaciones"
+        skipped: "Turno doble en el trabajo, no pude entrenar"
+      trail:
+        done: "Buenas sensaciones en las subidas"
+        tough: "Se me hizo larga, dormí poco"
+        skipped: "Viaje de trabajo, no pude salir a correr"
+        discomfort: "Molestia leve en la rodilla al bajar cuestas"
+      road:
+        done: "Buenas sensaciones"
+        tough: "Se me hizo pesada, dormí poco"
+        skipped: "Viaje de trabajo, no pude entrenar"
     messages:
+      gym:
+        - { from: client, body: "Hola Pablo, hoy he subido 2,5 kg en la sentadilla y las series han salido limpias." }
+        - { from: coach, body: "Muy bien, Lucía. Repite esa carga una semana más antes de volver a subir." }
+        - { from: client, body: "Perfecto. ¿Puedo cambiar la pierna del viernes al sábado?" }
+      gym_fat_loss:
+        - { from: client, body: "Elena, esta semana he podido hacer las tres sesiones. El remo ya me sale mejor." }
+        - { from: coach, body: "Se nota la constancia, Andrés. Mantén tres repeticiones en reserva y apunta las cargas." }
+      padel_match:
+        - { from: client, body: "Elena, ya tengo fecha para el torneo. Me molesta un poco el codo después de los remates." }
+        - { from: client, body: "¿Quito los golpes altos esta semana?" }
       trail:
         - { from: client, body: "Hola Pablo, esta semana me noto con más energía en las cuestas." }
         - { from: coach, body: "Genial, Laura. Mantén el ritmo y cuida la rodilla en las bajadas." }
-        - { from: client, body: "Gracias. ¿Puedo mover el largo del domingo al sábado?" }
+        - { from: client, body: "Gracias. ¿Puedo mover la tirada larga del sábado al domingo?" }
       boxing:
         - { from: coach, body: "Diego, esta semana subimos a seis rounds en el saco." }
         - { from: client, body: "Perfecto, ¿y la sombra la dejo igual?" }
         - { from: assistant, body: "Igual, y apunta cómo notas el hombro después de los rounds." }
       padel:
-        - { from: client, body: "Hola, el jueves tengo torneo. ¿Cambio algo de la comida del miércoles?" }
-        - { from: assistant, body: "Te movemos más hidratos al miércoles. Mira el calendario." }
-      strength:
-        - { from: client, body: "Hoy he llegado a las 5 repeticiones en la búlgara con más peso." }
-      running:
-        - { from: client, body: "Pablo, ¿puedo cambiar el rodaje del martes? Tengo reunión." }
+        - { from: client, body: "Hola, el sábado jugamos partido de liga. ¿Cambio algo de la comida del viernes?" }
+        - { from: assistant, body: "Te movemos más hidratos al viernes. Mira el calendario." }
       hyrox:
         - { from: client, body: "¿Hacemos simulación completa antes de la competición?" }
         - { from: client, body: "Te dejo mis tiempos de la última simulación parcial." }

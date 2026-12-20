@@ -12,7 +12,8 @@ module Calendar
   #              client's diets (same rule as the generator,
   #              Rules::RecipeFilter), and [{ code: "sport_mismatch",
   #              sport:, client_sport:, message: }] a training block of
-  #              another sport. Warnings never stop the apply.
+  #              another sport (not one whose content the client's shares,
+  #              Sport.content_keys). Warnings never stop the apply.
   class BlockChecks
     def initialize(profile:, recipes:, sports:)
       @profile = profile
@@ -64,7 +65,7 @@ module Calendar
       client_sport = @profile.sport
       return [] if client_sport.blank?
 
-      (@sports - [ client_sport ]).map do |sport|
+      (@sports - Sport.content_keys(client_sport)).map do |sport|
         { code: "sport_mismatch", sport: sport, client_sport: client_sport,
           message: I18n.t("calendar.warnings.sport_mismatch", sport: Sport.name_for(sport),
                                                               client_sport: Sport.name_for(client_sport)) }

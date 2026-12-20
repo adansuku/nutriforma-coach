@@ -622,6 +622,7 @@ en:
             "10k": "10 km"
             half_marathon: "Half marathon"
             marathon: "Marathon"
+            competition: "Other event or competition"
       settings:
         page_title: "Settings · Nutriforma"
         title: "Settings"
@@ -773,6 +774,7 @@ en:
   # Sports catalog (NUTRI-049): display names and labels for config/sports.yml.
   sports:
     names:
+      gym: "Gym"
       trail: "Trail"
       road: "Running"
       strength: "Strength"

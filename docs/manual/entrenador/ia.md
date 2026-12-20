@@ -103,7 +103,7 @@ ya hay en tu biblioteca publicada. Todo llega como **borrador** al editor de
 ### El resultado
 
 Cuando termina, la tarjeta de **Últimas generaciones** enseña el resumen (por ejemplo,
-«Programa de 4 semanas · Trail»), el cliente para el que se hizo y el botón **Abrir en
+«Programa de 4 semanas · Gimnasio»), el cliente para el que se hizo y el botón **Abrir en
 el editor**. También recibes el aviso **Generación terminada**.
 
 ![Tarjeta de un programa generado con IA](../img/entrenador-ia-bloque-resultado-desktop.png)

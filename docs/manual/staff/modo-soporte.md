@@ -26,7 +26,7 @@ Se abre la pantalla de **Inicio** del panel de esa organización.
 ## 2. La barra de soporte
 
 Mientras estás en modo soporte, arriba del todo hay una **barra naranja** en
-todas las pantallas del panel: «Estás viendo el panel de *Estudio Vidal Trail*
+todas las pantallas del panel: «Estás viendo el panel de *Estudio Vidal*
 como staff». Abajo a la izquierda, en lugar del nombre del entrenador, sales
 tú, como **Staff de Nutriforma**.
 

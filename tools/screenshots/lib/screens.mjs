@@ -13,7 +13,7 @@ export const VIEWPORTS = {
 // `demoOwner`, the owner of the `demo:seed` organization (NUTRI-065), and
 // `demoCoach`, its coach Pablo Ibáñez, who has the client Carla Núñez.
 export const ACCOUNTS = {
-  client: ['athlete', 'newcomer', 'coached', 'planned', 'anonymous'],
+  client: ['athlete', 'newcomer', 'coached', 'planned', 'runner', 'anonymous'],
   staff: ['admin', 'coach', 'assistant', 'demoOwner', 'demoCoach', 'anonymous'],
 };
 
@@ -97,6 +97,15 @@ export function fillPath(path, state) {
       throw new Error(`No value for {${key}} in the seed state (path ${path})`);
     }
     return encodeURIComponent(String(value));
+  });
+}
+
+// Same for the text of a click or a fill: {placeholders} come raw (no URL encoding).
+export function fillText(text, state) {
+  return text.replace(/\{(\w+)\}/g, (_, key) => {
+    const value = state[key];
+    if (value === undefined || value === null || value === '') throw new Error(`No value for {${key}} in the seed state (text ${text})`);
+    return String(value);
   });
 }
 

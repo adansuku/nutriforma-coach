@@ -36,4 +36,14 @@ RSpec.describe Calendar::BlockChecks do
     expect(checks.warnings.map { |w| w[:sport] }).to eq(%w[boxing strength])
     expect(described_class.new(profile: build(:profile, sport: nil), recipes: [], sports: %w[boxing]).warnings).to eq([])
   end
+
+  # NUTRI-115
+  it "does not warn a gym client about a strength block, but does the other way round" do
+    sports_warned = lambda do |client_sport, sports|
+      described_class.new(profile: build(:profile, sport: client_sport), recipes: [], sports: sports).warnings.map { |w| w[:sport] }
+    end
+
+    expect(sports_warned.call("gym", %w[strength gym padel])).to eq(%w[padel])
+    expect(sports_warned.call("strength", %w[gym])).to eq(%w[gym])
+  end
 end

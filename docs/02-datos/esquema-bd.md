@@ -260,18 +260,18 @@ fase son valores provisionales pendientes de validar por el experto.
 Catálogo de deportes (NUTRI-049), fuente de verdad de `PROFILE.sport` y
 `EXERCISE.sport`. Datos base en `config/sports.yml`, sincronizados por
 `SportCatalog.sync!` (`catalog:sports`, upsert por `key`, nunca borra). La
-migración inserta además las 10 claves con `engine_supported` para que la
+migración inserta además las 10 claves originales (`gym`, de NUTRI-115, entra solo por `catalog:sports`, sin migración) con `engine_supported` para que la
 validación funcione tras `db:prepare`. Nombres y etiquetas vía i18n
 (`sports.names.<key>`, `sports.session_types.<k>`, `sports.metrics.<k>`), no en BD.
 
 | Campo | Tipo | Notas |
 |---|---|---|
 | id | uuid | PK |
-| key | string | único, snake_case: trail / road (running) / strength / boxing / padel / hyrox / crossfit / cycling / swimming / general |
+| key | string | único, snake_case: gym (Gimnasio, primero) / trail / road (running) / strength / boxing / padel / hyrox / crossfit / cycling / swimming / general |
 | icon | string | nombre de glifo Ionicons |
 | session_types | string[] | ⊆ vocabulario cerrado `Sport::SESSION_TYPES` (run, run_quality, long_run, bag_work, match, wod, ride, swim…) |
 | metrics | string[] | ⊆ vocabulario cerrado `Sport::METRICS` (sets, reps, weight_kg, rir, rpe, rounds, work_seconds, rest_seconds, duration_minutes, distance_m, elevation_gain_m, pace, heart_rate_zone, power_watts) |
-| engine_supported | boolean | el motor del MVP 1 tiene reglas propias para este deporte (solo trail, road, strength) |
+| engine_supported | boolean | el motor del MVP 1 tiene reglas propias para este deporte (solo gym, trail, road, strength; `gym` se planifica como `strength`) |
 | position | integer | orden de presentación |
 | active | boolean | solo los activos se ofrecen y validan valores nuevos |
 

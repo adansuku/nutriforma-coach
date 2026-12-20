@@ -26,7 +26,9 @@ aceptado tu invitación, ver [Tus clientes](clientes.md)).
 ## Cómo planificar 4 semanas en menos de 3 minutos
 
 1. En **Bloques guardados**, busca tu programa («Bloque 4 semanas») y pulsa
-   **Aplicar**.
+   **Aplicar**. También puedes aplicar una [plantilla de
+   Nutriforma](plantillas.md) sin duplicarla: en las capturas, a un jugador de
+   pádel se le aplica «Pretemporada de pádel (4 semanas)».
 2. Revisa la **fecha de inicio** (por defecto, el día que tienes abierto; elige
    un lunes si el bloque es una semana) y pulsa **Ver vista previa**.
 
@@ -40,7 +42,7 @@ aceptado tu invitación, ver [Tus clientes](clientes.md)).
 4. Pulsa **Confirmar**. El calendario muestra las sesiones y un aviso con
    **Deshacer**.
 
-![Semana con el programa aplicado](../img/entrenador-calendario-semana-desktop.png)
+![Semana de un jugador de pádel con el programa aplicado: «Pretemporada de pádel (4 semanas)»](../img/entrenador-calendario-semana-desktop.png)
 
 5. Para la dieta, pulsa **Dieta** en el filtro, elige por ejemplo «Semana de
    dieta base», **Aplicar**, elige **Hasta…** con la fecha final y repite la

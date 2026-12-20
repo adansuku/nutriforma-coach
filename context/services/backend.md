@@ -251,8 +251,8 @@ NUTRI-047 also a recipe in a nutrition block) is kept and
 the list shows an alert (`backoffice.<kind>.in_use`) instead of failing. Recipe/exercise
 forms carry `image_url` + `image_origin` + `image_credit` and a 16:9 preview
 (placeholder SVG when empty). Exercises (NUTRI-049): the sport select and
-the sport filter chips are built from `Sport.active.ordered` (10 sports, no
-hard-coded list); the form adds `technique` to the type select and
+the sport filter chips are built from `Sport.active.ordered` (11 sports, gym first, no
+hard-coded list; the gym chip also lists strength); the form adds `technique` to the type select and
 "Métricas de prescripción" checkbox chips over `Sport::METRICS` (the
 controller strips the hidden blank value); the model rejects metrics outside
 the exercise's sport. Cards and the user profile show `sport_name` (i18n).
@@ -573,13 +573,15 @@ Nutriforma». Texts in `config/locales/support.*.yml`. See
 - `Sport` (NUTRI-049) — catalog table, source of truth for `Exercise#sport`
   and `Profile#sport`. Closed vocabularies `Sport::SESSION_TYPES` /
   `Sport::METRICS`; `engine_supported` marks what the MVP 1 engine can plan
-  (trail, road = running, strength). Rows come from `config/sports.yml` via
+  (gym, trail, road = running, strength; gym is planned as strength). Rows come from `config/sports.yml` via
   `SportCatalog.sync!` (idempotent upsert by `key`, never deletes — retire a
   sport with `active: false`); also run in RSpec `before(:suite)`. Display
   names and labels are i18n (`sports.names/session_types/metrics`). The
   create migration inserts the 10 base keys so validation works after
-  `db:prepare` without seed. See
-  `context/decisions/sports-catalog-table-i18n-names.md`.
+  `db:prepare` without seed (`gym` only comes from `catalog:sports`). Filter
+  exercises or blocks by sport with `Sport.content_keys(key)`, never with the bare
+  key: gym shares the strength content (`Sport::SHARED_CONTENT`). See
+  `context/decisions/sports-catalog-table-i18n-names.md`, `sport-shared-content.md`.
 - `SportReference` concern (Exercise, Profile) — validates `sport` against
   `Sport.active` only when it changes (a later-deactivated sport doesn't
   block unrelated updates); `#sport_name` for display. `Exercise#metrics`
@@ -763,7 +765,7 @@ Nutriforma». Texts in `config/locales/support.*.yml`. See
   unconditionally from `db/seeds.rb` (not dev-only) so any environment
   running `db:seed` gets a catalog the plan generators can use. Lookups are
   scoped to `global` (NUTRI-045), so a private item with the same name is
-  never overwritten. 10 sports,
+  never overwritten. 11 sports,
   ~66 foods, ~115 exercises (72 strength: 2 variants per
   level×equipment×muscle group; at least 3 samples each for boxing, padel,
   hyrox, crossfit, cycling, swimming, with `metrics`), ~59 recipes (kcal
@@ -1011,9 +1013,12 @@ quota does not count images. Decision: `context/decisions/item-images-drafts-and
 
 - `bin/rails demo:seed` / `demo:clear` (`lib/tasks/demo.rake`, `app/services/demo/`,
   texts in `config/locales/demo.es.yml`). Builds the org "Nutriforma Demo Coaching":
-  owner@ (Elena Marín), coach@ (Pablo Ibáñez), assistant@ (Marta Soler) and six
-  athletes `client.{trail,running,strength,boxing,padel,hyrox}@demo.nutriforma.dev`;
-  password `demopass123` (`Demo::Accounts::PASSWORD`).
+  owner@ (Elena Marín), coach@ (Pablo Ibáñez), assistant@ (Marta Soler) and seven
+  athletes `client.{gym,gym_fat_loss,padel,padel_match,boxing,hyrox,trail}@demo.nutriforma.dev`;
+  password `demopass123` (`Demo::Accounts::PASSWORD`). All are coach-planned (NUTRI-115):
+  `Accounts::CLIENTS[:template]` is the `catalog_key` of a global week of their sport, applied
+  for 8 weeks. A missing template loads the catalog, else `Demo::Error`. `demo:seed` leaves the
+  retired `client.{running,strength}@` accounts (without coach); `demo:clear` removes them.
 - Idempotent. `Demo::Guard` blocks it in production unless `APP_ENV=staging`.
   `clear` removes only the orgs owned by owner@ (never matched by name) and the
   fixed demo emails, incl. `invited.client@` (the pending invitation). It raises

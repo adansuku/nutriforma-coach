@@ -69,12 +69,13 @@ menú. La app es solo para el cliente.
   citan los capítulos existen y que ninguna captura se queda sin usar.
 - Cuentas de demo que usan las capturas (solo en desarrollo, las crea la propia
   herramienta):
-  - `manual.cliente@nutriforma.dev`: **Laura Martín**, con perfil, planes y medidas.
+  - `manual.cliente@nutriforma.dev`: **Laura Martín**, de **Gimnasio**, con perfil,
+    planes automáticos de fuerza (con una sesión hoy) y medidas.
   - `manual.nuevo@nutriforma.dev`: sin perfil, para enseñar el formulario inicial.
     Tiene una invitación de miembro que nunca acepta, para enseñar la pantalla de
     quien ya tiene cuenta.
   - `manual.entrenador@nutriforma.dev`: **Marta Vidal**, entrenadora y propietaria
-    de la organización «Estudio Vidal Trail».
+    de la organización «Estudio Vidal».
   - `manual.asistente@nutriforma.dev`: **Diego Santos**, asistente de esa
     organización (entró con una invitación). Tiene asignado a Javier Torres.
   - `manual.coach@nutriforma.dev`: **Sergio Navarro**, segundo entrenador de esa
@@ -82,15 +83,22 @@ menú. La app es solo para el cliente.
     selector de entrenador.
   - `manual.invitado@nutriforma.dev`: solo una invitación pendiente, sin cuenta.
   - `manual.vinculado@nutriforma.dev`: **Javier Torres**, cliente de Marta Vidal
-    (se registró con un código de invitación). Tiene perfil, pesajes, un
-    objetivo, check-ins y una lesión reciente, para enseñar el panel del
-    entrenador, pero no planes: los prepara su entrenadora.
+    (se registró con un código de invitación), jugador de **Pádel**. Tiene perfil,
+    pesajes, un objetivo de competición, check-ins y una lesión reciente, para
+    enseñar el panel del entrenador, pero no planes: los prepara su entrenadora.
+    Las capturas del calendario le aplican la plantilla de Nutriforma
+    «Pretemporada de pádel (4 semanas)».
+  - `manual.plan@nutriforma.dev`: **Nuria Gil**, de **Gimnasio**, cliente de Marta
+    Vidal con un plan de su entrenadora (bloques de gimnasio) y valoraciones.
+  - `athlete@demo.nutriforma.dev`: el deportista de la demo (Álex Moreno, de
+    **Running**, sin entrenador). La crea `demo:seed`; la captura de la guía de una
+    sesión de carrera sale de su cuenta.
   - Marta Vidal deja además una invitación de cliente para Laura Martín (que no
     la acepta) y otra solo con código, para enseñar el enlace de invitación.
     Las capturas del panel del entrenador entran en `/admin` con la cuenta de
     Marta Vidal (y la de Diego Santos para la vista del asistente).
   - Staff: `admin@nutriforma.dev`. Las capturas del modo soporte entran en el
-    panel de «Estudio Vidal Trail» y salen, así que cada ejecución deja unas
+    panel de «Estudio Vidal» y salen, así que cada ejecución deja unas
     líneas en su **Actividad del staff**.
 
 Este manual es distinto del **manual interno del panel de administración**, que

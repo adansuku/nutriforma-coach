@@ -43,16 +43,37 @@ RSpec.describe Sport, type: :model do
 
   describe ".ordered" do
     it "orders by position" do
-      expect(described_class.active.ordered.pluck(:key).first(4)).to eq(%w[trail road strength boxing])
+      expect(described_class.active.ordered.pluck(:key).first(4)).to eq(%w[gym trail road strength])
     end
   end
 
   describe ".engine_supported?" do
-    it "is true only for trail, road and strength" do
-      expect(described_class.engine_supported_keys).to contain_exactly("trail", "road", "strength")
+    it "is true only for gym, trail, road and strength" do
+      expect(described_class.engine_supported_keys).to contain_exactly("gym", "trail", "road", "strength")
       expect(described_class.engine_supported?("road")).to be true
       expect(described_class.engine_supported?("boxing")).to be false
       expect(described_class.engine_supported?("unknown")).to be false
+    end
+  end
+
+  # NUTRI-115
+  describe ".content_keys" do
+    it "adds the strength content to gym, after its own" do
+      expect(described_class.content_keys("gym")).to eq(%w[gym strength])
+    end
+
+    it "is one way and leaves every other sport, or an unknown one, on its own" do
+      (described_class.keys - %w[gym] + %w[quidditch]).each do |key|
+        expect(described_class.content_keys(key)).to eq([ key ])
+      end
+      expect(described_class.content_keys(nil)).to eq([ nil ])
+    end
+
+    it "only names sports of the catalog whose metrics the sport can use" do
+      described_class::SHARED_CONTENT.each do |key, shared|
+        shared.each { |other| expect(described_class.metrics_for(other) - described_class.metrics_for(key)).to eq([]), other }
+        expect(described_class.keys).to include(key, *shared)
+      end
     end
   end
 

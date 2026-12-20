@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as goalsApi from '@/api/goals';
+import { getProfile } from '@/api/profile';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { OptionGroup } from '@/components/ui/option-group';
@@ -16,10 +17,34 @@ import { t, type Key } from '@/i18n';
 import { goalEventLabel } from '@/features/progress/labels';
 import { checkDate, formatDisplayDate, parseDisplayDate, todayIso } from './dates';
 
-const EVENT_OPTIONS = ['5k', '10k', 'half_marathon', 'marathon'].map((value) => ({
-  value,
-  label: goalEventLabel(value),
-}));
+const RACES = ['5k', '10k', 'half_marathon', 'marathon'];
+const COMPETITION = 'competition';
+const RUNNING_SPORTS = ['trail', 'road'];
+/** The sport only sorts the options: a slow profile never holds the screen longer. */
+const SPORT_WAIT_MS = 1500;
+
+// Athletes of other sports find their option first; unknown sport keeps it last.
+function eventOptions(sport: string | null) {
+  const competitionFirst = sport !== null && !RUNNING_SPORTS.includes(sport);
+  const values = competitionFirst ? [COMPETITION, ...RACES] : [...RACES, COMPETITION];
+
+  return values.map((value) => ({ value, label: goalEventLabel(value) }));
+}
+
+// Never rejects: null when there is no profile, it fails or it takes too long.
+async function loadSport(): Promise<string | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), SPORT_WAIT_MS);
+  });
+  try {
+    return await Promise.race([getProfile().then((profile) => profile?.sport ?? null), timeout]);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 const STEPS = ['event', 'date', 'level', 'confirm'] as const;
 type StepKey = (typeof STEPS)[number];
@@ -52,6 +77,7 @@ export function GoalScreen() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [existing, setExisting] = useState<goalsApi.Goal | null>(null);
+  const [sport, setSport] = useState<string | null>(null);
 
   const [step, setStep] = useState(0);
   const [eventType, setEventType] = useState<string | null>(null);
@@ -75,7 +101,8 @@ export function GoalScreen() {
     setError(null);
     setConfirmingDelete(false);
     try {
-      const goals = await goalsApi.listGoals();
+      // Together, so the options are already in their final order when shown.
+      const [goals, currentSport] = await Promise.all([goalsApi.listGoals(), loadSport()]);
       if (id !== visit.current) return;
       // Same rule as Progress: the soonest active goal that is still ahead.
       const today = todayIso();
@@ -83,6 +110,7 @@ export function GoalScreen() {
         [...goals]
           .filter((g) => g.status === 'active' && g.target_date >= today)
           .sort((a, b) => a.target_date.localeCompare(b.target_date))[0] ?? null;
+      setSport(currentSport);
       setExisting(current);
       setEventType(current?.event_type ?? null);
       setDateText(current ? formatDisplayDate(current.target_date) : '');
@@ -230,7 +258,7 @@ export function GoalScreen() {
         {key === 'event' && (
           <OptionGroup
             label={t(TITLES.event)}
-            options={EVENT_OPTIONS}
+            options={eventOptions(sport)}
             value={eventType}
             onChange={setEventType}
             hideLabel

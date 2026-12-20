@@ -160,7 +160,7 @@ para esto: la web `/admin/panel` usa los query objects directamente (reglas en
 - **Deportes**: tabla `sports` (clave, nombre i18n, tipos de sesión, métricas). Las
   columnas `sport` actuales siguen siendo strings y se validan contra esa tabla.
   Hecho en NUTRI-049: el motor solo genera entreno para los deportes
-  `engine_supported` (trail, running, fuerza); el resto los planifica el entrenador.
+  `engine_supported` (gimnasio, trail, running, fuerza); el resto los planifica el entrenador.
   Desde NUTRI-108 la app deja elegir cualquier deporte activo y, sin entrenador, los
   demás reciben un plan general de fuerza (PROVISIONAL, `05-reglas/motor-reglas.md` §4.4).
   **Foco (propietario, 2026-12-18):** es una herramienta para entrenadores de

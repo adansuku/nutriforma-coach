@@ -27,7 +27,7 @@ en:
         diet: "Diet"
         excluded_allergens: "Without these allergens"
         goal: "Goal"
-        goal_placeholder: "E.g. lower-body strength, recovery after a long run…"
+        goal_placeholder: "E.g. lower-body strength, shoulder mobility…"
         notes: "Notes for the AI"
         notes_placeholder: "Anything to keep in mind: style, seasonal ingredients, time available…"
         submit: "Generate"

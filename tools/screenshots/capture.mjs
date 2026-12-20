@@ -9,7 +9,7 @@ import { chromium } from 'playwright';
 import { ACCOUNTS, API_BASE } from './accounts.mjs';
 import { renderPdfPage } from './lib/pdf-page.mjs';
 import { PRIVATE_EMAIL_RE } from './lib/privacy.mjs';
-import { VIEWPORTS, fillPath, imageName, parseScreens, selectScreens, viewportFor } from './lib/screens.mjs';
+import { VIEWPORTS, fillPath, fillText, imageName, parseScreens, selectScreens, viewportFor } from './lib/screens.mjs';
 
 const CLIENT_BASE = process.env.SCREENSHOTS_CLIENT_BASE ?? 'http://localhost:8090';
 const IMG_DIR = fileURLToPath(new URL('../../docs/manual/img/', import.meta.url));
@@ -63,7 +63,7 @@ async function contextFor(browser, cache, screen, viewport) {
   return entry;
 }
 
-async function settle(page, screen) {
+async function settle(page, screen, state) {
   await page.waitForLoadState('networkidle', { timeout: TIMEOUT }).catch(() => {});
   // Screens behind a few taps (a later step of a form): click each visible
   // text in order, exact match, and let the UI react before the next one.
@@ -71,7 +71,8 @@ async function settle(page, screen) {
   // A { fill, value } step types into the input with that accessible name.
   // Only visible matches count: /admin renders the nav twice (side rail and
   // the hidden mobile menu), so the first match may be the hidden one.
-  for (const click of screen.clicks) {
+  for (const raw of screen.clicks) {
+    const click = typeof raw === 'string' ? fillText(raw, state) : { ...raw, ...(raw.label ? { label: fillText(raw.label, state) } : {}) };
     const target = typeof click === 'string' ? page.getByText(click, { exact: true }) : page.getByLabel(click.fill ?? click.label, { exact: true });
     const control = target.filter({ visible: true }).first();
     if (click.fill) await control.fill(click.value, { timeout: TIMEOUT });
@@ -109,7 +110,7 @@ async function main() {
           // Contexts are shared between screens: set the size every time.
           await page.setViewportSize(viewportFor(screen, viewport));
           await page.goto(`${base}${fillPath(screen.path, state)}`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
-          await settle(page, screen);
+          await settle(page, screen, state);
           if (screen.pdf) {
             // The captured file is the PDF behind a link, page `pdf.page` drawn by pdf.js.
             const href = await page.locator(screen.pdf.link).first().getAttribute('href', { timeout: TIMEOUT });

@@ -43,6 +43,14 @@ RSpec.describe PlanPdf::Document do
       )
     end
 
+    # NUTRI-115
+    it "labels a competition goal in both languages" do
+      create(:goal, profile: profile, event_type: "competition", target_date: Date.new(2027, 3, 1))
+
+      expect(document.header.event).to eq("Otra prueba o competición")
+      expect(I18n.with_locale(:en) { PlanPdf::Header.new(client).call.event }).to eq("Other event or competition")
+    end
+
     it "works without coach, profile or name" do
       create(:coach_client, :archived, client: client)
       profile.destroy!

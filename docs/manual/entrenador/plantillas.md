@@ -35,6 +35,12 @@ lista va en una columna:
 
 ![Plantillas de pádel](../img/entrenador-plantillas-padel-desktop.png)
 
+El filtro **Gimnasio** enseña las plantillas de gimnasio y también las de
+**Fuerza**, porque los dos deportes comparten ese contenido («11 plantillas»). El
+filtro **Fuerza** solo enseña las de fuerza.
+
+![Plantillas de gimnasio, con las de fuerza](../img/entrenador-plantillas-gimnasio-desktop.png)
+
 Las de dieta son días y semanas: elige ese tipo del grupo de dieta y deja el
 deporte en «Todos los deportes».
 

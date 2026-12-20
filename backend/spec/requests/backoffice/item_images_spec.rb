@@ -267,6 +267,18 @@ RSpec.describe "Staff item images", type: :request do
       expect(ImageGeneration.for_items.sole.sample.name).to eq("Crol")
     end
 
+    # NUTRI-115
+    it "takes the strength exercises for the gym filter, not the gym ones for strength" do
+      create(:exercise, name: "Prensa", sport: "gym")
+      exercise.update!(name: "Sentadilla", sport: "strength")
+      create(:exercise, name: "Crol", sport: "swimming")
+
+      expect { post "#{base}/exercises/images/batch", params: { filter: "strength" } }.to change(ImageGeneration, :count).by(1)
+      expect { post "#{base}/exercises/images/batch", params: { filter: "gym" } }.to change(ImageGeneration, :count).by(1)
+
+      expect(ImageGeneration.for_items.map { |generation| generation.sample.name }).to contain_exactly("Sentadilla", "Prensa")
+    end
+
     it "says there is no style" do
       recipe_style.update!(active: false)
 

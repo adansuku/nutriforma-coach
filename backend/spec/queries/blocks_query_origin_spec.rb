@@ -38,6 +38,17 @@ RSpec.describe BlocksQuery do
     expect(names(origin: "all", mine: "true")).to eq([ "Own" ])
   end
 
+  # NUTRI-115
+  it "lists the strength templates for gym, not the gym blocks for strength, and nothing for an unknown sport" do
+    create(:block, :global, name: "Strength template", sport: "strength")
+    create(:block, organization: organization, name: "Own gym", created_by: coach, sport: "gym")
+
+    expect(names(origin: "global", sport: "gym")).to eq([ "Strength template" ])
+    expect(names(origin: "all", sport: "gym")).to eq([ "Own gym", "Strength template" ])
+    expect(names(origin: "all", sport: "strength")).to eq([ "Strength template" ])
+    expect(names(origin: "all", sport: "quidditch")).to be_empty
+  end
+
   it "matches nothing with an unknown origin" do
     expect(names(origin: "staff")).to be_empty
   end

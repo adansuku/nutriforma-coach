@@ -260,7 +260,10 @@ Objetivo puntual con meta y fecha (p. ej. "10K el 30/08"), distinto del
 sus fases (base/build/peak/taper, ver abajo) y devuelve un bloque
 `viability` — computado, no persistido — con el aviso de plazo insuficiente
 cuando aplica. `target_date` debe ser una fecha futura (422 en caso
-contrario).
+contrario). `event_type` es texto libre (sin enum): la app ofrece `5k`, `10k`,
+`half_marathon`, `marathon` y, desde NUTRI-115, `competition` («Otra prueba o
+competición», primera opción para quien no corre); un tipo sin reglas propias usa
+las fases y la viabilidad por defecto.
 
 ```
 POST   /profiles/goals                Body: { "event_type", "target_date", "target_metric",
@@ -306,10 +309,10 @@ puesto en el calendario, §13); entonces el deportista puede abrir su ficha.
 
 ### GET /sports
 Catálogo de deportes (NUTRI-049): solo los activos, ordenados por
-`position`. `name` y las etiquetas de `session_types`/`metrics` salen de
+`position` (NUTRI-115: once deportes, `gym` el primero). `name` y las etiquetas de `session_types`/`metrics` salen de
 i18n (locale `es`), no de la BD. `engine_supported` indica si el motor del
-MVP 1 tiene reglas propias para ese deporte (hoy `trail`, `road`,
-`strength`). `icon` es un nombre de glifo de Ionicons.
+MVP 1 tiene reglas propias para ese deporte (hoy `gym`, `trail`,
+`road`, `strength`; `gym` se planifica como `strength`, NUTRI-115). `icon` es un nombre de glifo de Ionicons.
 
 La app lo consume en el formulario inicial y en la edición del perfil
 (NUTRI-108): pinta los deportes en el orden recibido, usa un icono genérico si
@@ -331,7 +334,10 @@ Query:   ?sport=trail&equipment=home&level=beginner&muscle_group=pierna
              "metrics", "video_url", "image_url" } ]
 ```
 `sport` admite cualquier `key` de `GET /sports`; una clave inexistente
-devuelve `[]`. `type` ∈ `strength`, `cardio`, `mobility`, `technique`.
+devuelve `[]`. Desde NUTRI-115, `sport=gym` incluye también los ejercicios de
+`strength` (`Sport.content_keys`: la clave propia y la que comparte; los dos
+deportes usan el mismo catálogo de fuerza, sin filas duplicadas). `sport=strength`
+no incluye los de `gym`. `type` ∈ `strength`, `cardio`, `mobility`, `technique`.
 `metrics` (NUTRI-049, array, puede ser `[]`) dice cómo se pauta el
 ejercicio (p. ej. boxeo: `rounds`, `work_seconds`, `rest_seconds`) y es
 siempre un subconjunto de las `metrics` de su deporte.
@@ -453,7 +459,8 @@ NUTRI-049 / NUTRI-108: si el `sport` del perfil no es `engine_supported`
   plan»).
 
 El motor solo elige ejercicios sin deporte, `general` o de un deporte
-`engine_supported`, también en el plan general.
+`engine_supported`, también en el plan general. Un perfil `gym` se planifica
+como `strength` (NUTRI-115) y usa también los ejercicios `strength`.
 
 NUTRI-044: si el usuario tiene un entrenador activo que no ha activado los
 planes automáticos (`coach.engine_plans: false`), responde
@@ -1333,7 +1340,7 @@ Query comunes:  ?q=avena              (contiene, sin distinguir acentos ni mayú
                 &origin=organization  (global | organization)
                 &favorites=true       (solo mis favoritos)
 Ejercicios:     &sport=trail&muscle_group=pierna&equipment=home&level=beginner&type=strength
-                (coincidencia exacta)
+                (coincidencia exacta; `sport=gym` incluye también los de `strength`, NUTRI-115)
 Recetas:        &tags=vegetarian,gluten_free      (tiene todas)
                 &exclude_allergens=gluten,lactosa (ningún alimento con alguno de ellos)
                 &kcal_min=300&kcal_max=600        (por ración, inclusivos; también
@@ -1679,7 +1686,8 @@ Query:  ?origin=organization           (por defecto, solo los propios; global: l
         &q=pierna                      (contiene, sin distinguir acentos ni mayúsculas)
         &kind=training_week,training_program   (uno o varios)
         &sport=trail&session_type=run_quality&status=draft&source=plan
-                                       (coincidencia exacta)
+                                       (coincidencia exacta; `sport=gym` incluye también los
+                                        de `strength`, NUTRI-115)
         &tags=pierna,base              (tiene todas)
         &exercise_id=uuid              (sesiones que pautan ese ejercicio)
         &recipe_id=uuid                (comidas y días que usan esa receta)
@@ -2102,6 +2110,10 @@ DELETE /organizations/{organization_id}/clients/{client_id}/calendar/meals/{id} 
   escribir (solo fechas con algo). `reapply` no lo devuelve.
 - `warnings` no paran nada. `blocked` solo aparece con `dry_run`; sin él, un
   alérgeno es `422`.
+- `sport_mismatch` sale cuando el deporte del bloque no es el del cliente ni
+  comparte contenido con él (`Sport.content_keys` del deporte del cliente):
+  un bloque `strength` en un cliente `gym` **no** avisa (NUTRI-115), uno de
+  `trail` en un cliente de pádel sí.
 - `"dry_run": true` hace todo y lo deshace: no escribe nada y responde
   `200 { "dry_run": true, "report": {...} }`. Sirve para enseñar los
   conflictos antes de confirmar.

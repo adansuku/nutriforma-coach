@@ -102,4 +102,18 @@ RSpec.describe "Backoffice exercises — sports", type: :request do
     expect(response.body).to include("Saco 1-2-3")
     expect(response.body).not_to include("Bandeja")
   end
+
+  # NUTRI-115
+  it "has the gym chip first among the sports, and it also lists the strength exercises" do
+    create(:exercise, name: "Press en polea", sport: "gym")
+    create(:exercise, name: "Sentadilla", sport: "strength")
+    create(:exercise, name: "Bandeja", sport: "padel", type: "technique")
+
+    get "/admin/exercises", params: { filter: "gym" }
+
+    chips = Nokogiri::HTML(response.body).css("a.chip").map { |chip| chip.text.strip }
+    expect(chips[3]).to eq("Gimnasio")
+    expect(response.body).to include("Press en polea", "Sentadilla")
+    expect(response.body).not_to include("Bandeja")
+  end
 end

@@ -2,6 +2,7 @@ import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Goal from '@/app/(app)/goal';
 import * as goalsApi from '@/api/goals';
+import * as profileApi from '@/api/profile';
 
 const mockBack = jest.fn();
 // Refocus: the screen is a Tabs route, so it stays mounted between visits.
@@ -14,11 +15,13 @@ jest.mock('expo-router', () => ({
   },
 }));
 jest.mock('@/api/goals');
+jest.mock('@/api/profile');
 
 const mockList = goalsApi.listGoals as jest.Mock;
 const mockCreate = goalsApi.createGoal as jest.Mock;
 const mockUpdate = goalsApi.updateGoal as jest.Mock;
 const mockDelete = goalsApi.deleteGoal as jest.Mock;
+const mockGetProfile = profileApi.getProfile as jest.Mock;
 
 function inDays(days: number): string {
   const d = new Date();
@@ -63,6 +66,7 @@ describe('Goal screen (NUTRI-028)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockList.mockResolvedValue([]);
+    mockGetProfile.mockResolvedValue({ sport: 'road' });
   });
 
   it('creates a goal through the four steps', async () => {
@@ -234,5 +238,102 @@ describe('Goal screen (NUTRI-028)', () => {
 
     fireEvent.press(await screen.findByText('Reintentar'));
     expect(await screen.findByText('Revisa tu objetivo')).toBeOnTheScreen();
+  });
+
+  describe('event options by sport (NUTRI-115)', () => {
+    const RACES = ['5 km', '10 km', 'Media maratón', 'Maratón'];
+    const COMPETITION = 'Otra prueba o competición';
+
+    const optionLabels = () => screen.getAllByRole('radio').map((option) => option.props.accessibilityLabel);
+
+    it.each(['gym', 'strength', 'padel', 'hyrox'])('offers the competition first for %s', async (sport) => {
+      mockGetProfile.mockResolvedValue({ sport });
+
+      render(<Goal />);
+
+      await screen.findByText('¿Qué prueba quieres preparar?');
+      expect(optionLabels()).toEqual([COMPETITION, ...RACES]);
+    });
+
+    it.each(['trail', 'road'])('offers the competition last for %s', async (sport) => {
+      mockGetProfile.mockResolvedValue({ sport });
+
+      render(<Goal />);
+
+      await screen.findByText('¿Qué prueba quieres preparar?');
+      expect(optionLabels()).toEqual([...RACES, COMPETITION]);
+    });
+
+    it.each([
+      ['there is no profile', () => mockGetProfile.mockResolvedValue(null)],
+      ['the profile has no sport', () => mockGetProfile.mockResolvedValue({ sport: null })],
+      ['the profile fails', () => mockGetProfile.mockRejectedValue(new Error('offline'))],
+    ])('still shows every option, competition last, when %s', async (_, arrange) => {
+      arrange();
+
+      render(<Goal />);
+
+      await screen.findByText('¿Qué prueba quieres preparar?');
+      expect(optionLabels()).toEqual([...RACES, COMPETITION]);
+      expect(screen.queryByText('Reintentar')).toBeNull();
+    });
+
+    it('stops waiting for a slow profile and never reorders the options afterwards', async () => {
+      jest.useFakeTimers();
+      try {
+        let resolveProfile: (profile: { sport: string }) => void = () => {};
+        mockGetProfile.mockReturnValue(new Promise((resolve) => { resolveProfile = resolve; }));
+
+        render(<Goal />);
+        await act(async () => { await jest.advanceTimersByTimeAsync(1000); });
+        expect(screen.queryByRole('radio')).toBeNull();
+
+        await act(async () => { await jest.advanceTimersByTimeAsync(1000); });
+        expect(optionLabels()).toEqual([...RACES, COMPETITION]);
+
+        await act(async () => resolveProfile({ sport: 'gym' }));
+        expect(optionLabels()).toEqual([...RACES, COMPETITION]);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('creates a competition goal and names it in the summary', async () => {
+      mockGetProfile.mockResolvedValue({ sport: 'gym' });
+      mockCreate.mockResolvedValue(goalFixture({ event_type: 'competition' }));
+      const date = inDays(60);
+
+      render(<Goal />);
+
+      fireEvent.press(await screen.findByLabelText(COMPETITION));
+      next();
+      fireEvent.changeText(screen.getByLabelText('Fecha de la prueba'), display(date));
+      next();
+      fireEvent.press(screen.getByLabelText('Intermedio'));
+      next();
+      expect(screen.getByLabelText(`Prueba: ${COMPETITION}`)).toBeOnTheScreen();
+      fireEvent.press(screen.getByText('Guardar objetivo'));
+
+      await waitFor(() =>
+        expect(mockCreate).toHaveBeenCalledWith({
+          event_type: 'competition',
+          target_date: date,
+          starting_level: 'intermediate',
+        }),
+      );
+    });
+
+    it('keeps an event outside the options as stored, with none selected', async () => {
+      mockList.mockResolvedValue([goalFixture({ event_type: 'trail' })]);
+
+      render(<Goal />);
+
+      expect(await screen.findByLabelText('Prueba: trail')).toBeOnTheScreen();
+      back();
+      back();
+      back();
+      for (const option of screen.getAllByRole('radio')) expect(option).not.toBeChecked();
+      expect(screen.getByText('Siguiente')).toBeEnabled();
+    });
   });
 });

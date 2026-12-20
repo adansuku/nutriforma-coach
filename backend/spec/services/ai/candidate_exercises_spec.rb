@@ -24,6 +24,15 @@ RSpec.describe Ai::CandidateExercises do
     expect(candidates).to eq([ generic, plank, own, squat ])
   end
 
+  # NUTRI-115
+  it "adds the strength exercises to a gym brief, not the other way round" do
+    press = create(:exercise, name: "Press", sport: "strength")
+    cable = create(:exercise, :private_item, organization: organization, name: "Polea", sport: "gym")
+
+    expect(candidates(sport: "gym")).to eq([ generic, cable, press ])
+    expect(candidates(sport: "strength")).to eq([ generic, press ])
+  end
+
   it "drops the muscle groups the injury areas exclude (R11), whatever their case" do
     expect(candidates(injury_areas: %w[rodilla])).to eq([ generic, plank, own ])
     expect(candidates(injury_areas: %w[lumbar])).to eq([ generic, squat ])

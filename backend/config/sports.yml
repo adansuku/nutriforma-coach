@@ -5,64 +5,72 @@
 # `sports.metrics`). `icon` is an Ionicons glyph name for the mobile app.
 # `session_types` / `metrics` must be subsets of Sport::SESSION_TYPES /
 # Sport::METRICS. `engine_supported`: the MVP 1 rules engine can generate
-# training plans for this sport (trail, road, strength only).
+# training plans for this sport (trail, road, strength and gym, which it plans
+# as strength). Gym has no exercises or templates of its own: it shares the
+# strength ones (Sport::SHARED_CONTENT, NUTRI-115).
+- key: gym
+  icon: barbell-outline
+  position: 1
+  engine_supported: true
+  session_types: [strength, conditioning, mobility, recovery]
+  metrics: [sets, reps, weight_kg, rir, rpe, rest_seconds]
 - key: trail
   icon: trail-sign-outline
-  position: 1
+  position: 2
   engine_supported: true
   session_types: [run, run_quality, long_run, hill_repeats, strength, mobility]
   metrics: [duration_minutes, distance_m, elevation_gain_m, heart_rate_zone, pace, sets, reps, rpe]
 - key: road
   icon: walk-outline
-  position: 2
+  position: 3
   engine_supported: true
   session_types: [run, run_quality, long_run, strength, mobility]
   metrics: [duration_minutes, distance_m, pace, heart_rate_zone, sets, reps, rpe]
 - key: strength
-  icon: barbell-outline
-  position: 3
+  icon: flash-outline
+  position: 4
   engine_supported: true
   session_types: [strength, mobility]
   metrics: [sets, reps, weight_kg, rir, rpe, rest_seconds]
 - key: boxing
   icon: hand-right-outline
-  position: 4
+  position: 5
   engine_supported: false
   session_types: [technique, bag_work, sparring, conditioning, strength]
   metrics: [rounds, work_seconds, rest_seconds, rpe, heart_rate_zone]
 - key: padel
   icon: tennisball-outline
-  position: 5
+  position: 6
   engine_supported: false
   session_types: [technique, match, conditioning, strength, mobility]
   metrics: [sets, reps, duration_minutes, rest_seconds, rpe]
 - key: hyrox
   icon: stopwatch-outline
-  position: 6
+  position: 7
   engine_supported: false
   session_types: [simulation, run_quality, conditioning, strength]
   metrics: [distance_m, duration_minutes, reps, weight_kg, rounds, rest_seconds, rpe]
 - key: crossfit
   icon: fitness-outline
-  position: 7
+  position: 8
   engine_supported: false
   session_types: [wod, strength, technique, conditioning]
   metrics: [rounds, reps, weight_kg, duration_minutes, rest_seconds, rpe]
 - key: cycling
   icon: bicycle-outline
-  position: 8
+  position: 9
   engine_supported: false
   session_types: [ride, intervals, long_ride, strength]
   metrics: [duration_minutes, distance_m, power_watts, heart_rate_zone, rpe]
 - key: swimming
   icon: water-outline
-  position: 9
+  position: 10
   engine_supported: false
   session_types: [swim, technique, intervals, strength]
   metrics: [distance_m, sets, rest_seconds, pace, rpe]
 - key: general
   icon: body-outline
-  position: 10
+  position: 11
   engine_supported: false
   session_types: [strength, conditioning, mobility, recovery]
   metrics: [sets, reps, duration_minutes, rest_seconds, rpe]

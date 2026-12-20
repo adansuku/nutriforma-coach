@@ -24,7 +24,9 @@ export const ACCOUNTS = {
     email: 'manual.entrenador@nutriforma.dev',
     password: 'manualpass123',
     name: 'Marta Vidal',
-    organizationName: 'Estudio Vidal Trail',
+    organizationName: 'Estudio Vidal',
+    // Name before NUTRI-115 (the demo was a trail studio): seed.mjs renames it.
+    previousOrganizationName: 'Estudio Vidal Trail',
   },
   assistant: {
     email: 'manual.asistente@nutriforma.dev',
@@ -69,6 +71,14 @@ export const ACCOUNTS = {
     email: 'coach@demo.nutriforma.dev',
     password: 'demopass123',
     name: 'Pablo Ibáñez',
+  },
+  // Standalone demo athlete of `demo:seed` (NUTRI-030, sport road, no coach):
+  // the engine runs for her, so the run session guide (NUTRI-107) is captured
+  // with this account (NUTRI-115: Laura Martín is a gym client now).
+  runner: {
+    email: 'athlete@demo.nutriforma.dev',
+    password: 'demopass123',
+    name: 'Álex Moreno',
   },
   // Seeded by backend/db/seeds.rb in development.
   admin: {

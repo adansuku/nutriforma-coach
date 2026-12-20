@@ -44,6 +44,28 @@ RSpec.describe "V1 plans", type: :request do
     end
   end
 
+  # NUTRI-115: from the sport selector to «Hoy», with only strength exercises
+  # in the catalog.
+  it "gives a gym athlete without a coach a strength session with exercises today", :aggregate_failures do
+    gym_headers = auth_header_for(create(:user))
+    profile = { age: 34, sex: "female", weight: 62, height: 168, goal: "strength", sport: "gym", level: "intermediate",
+                days_per_week: 4, session_minutes: 60, equipment: "gym" }
+
+    post "/v1/profiles", params: { profile: profile }, headers: gym_headers, as: :json
+    expect(response).to have_http_status(:created)
+    post "/v1/training-plans/generate", headers: gym_headers, as: :json
+    expect(response).to have_http_status(:created)
+    get "/v1/training-plans/#{response.parsed_body['id']}", headers: gym_headers
+
+    plan = response.parsed_body
+    today = plan["days"].find { |day| day["day"] == plan["today_day"] }
+    session = plan["sessions"].find { |candidate| candidate["id"] == today["session_id"] }
+    expect(today).to include("date" => Time.zone.today.iso8601, "rest" => false)
+    expect(session).to include("type" => "strength", "duration_minutes" => 60)
+    expect(session["exercises"]).to be_present
+    expect(plan["sessions"].pluck("type")).to eq(%w[strength] * 4)
+  end
+
   describe "POST /v1/nutrition-plans/generate" do
     it "generates a nutrition plan with macro targets" do
       post "/v1/nutrition-plans/generate", headers: headers, as: :json
