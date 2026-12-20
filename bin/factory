@@ -136,8 +136,16 @@ PY
 # Queue lines: "NUTRI-025 after=NUTRI-024" · "NUTRI-031 parked=<reason>" · "# comment"
 active_queue() { grep -E '^NUTRI-[0-9]+' "$QUEUE" | grep -v ' parked=' | awk '{print $1, $2}'; }
 
-# A row may come struck through once done ("| ~~NUTRI-041~~ | … ✅").
-is_done() { git show "origin/$BASE:tasks/README.md" | grep -qE "^\| (~~)?$1(~~)? \|.*✅"; }
+# A row may come struck through once done ("| ~~NUTRI-041~~ | … ✅"); a ticket whose file is
+# under tasks/done/ counts as done too. Both are read into variables first: a failed or cut-off
+# `git show | grep -q` pipeline once read as "not done" and restarted the merged NUTRI-039.
+is_done() {
+  local readme done_files
+  readme=$(git show "origin/$BASE:tasks/README.md") || die "cannot read tasks/README.md from origin/$BASE"
+  grep -qE "^\| (~~)?$1(~~)? \|.*✅" <<<"$readme" && return 0
+  done_files=$(git ls-tree --name-only "origin/$BASE" tasks/done/) || die "cannot list tasks/done/ on origin/$BASE"
+  grep -q "^tasks/done/$1-" <<<"$done_files"
+}
 
 # Prints the first dependency (after=A,B) that failed/parked in this run or is not merged yet.
 blocked_by() {
