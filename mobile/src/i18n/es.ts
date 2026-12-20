@@ -803,7 +803,35 @@ export const es = {
 
   'common.back': 'Atrás',
   'common.stepOf': 'Paso {current} de {total}',
-  'common.networkError': 'Error de red',
+  'common.retry': 'Reintentar',
+  'common.loading': 'Cargando…',
+  // Error texts say what to do, never what broke inside (NUTRI-112, audit T10).
+  'common.offlineError': 'No hay conexión. Comprueba tu conexión a internet e inténtalo de nuevo.',
+  'common.timeoutError': 'Está tardando demasiado. Inténtalo dentro de un rato.',
+  'common.serverError': 'Algo no ha ido bien por nuestra parte. Inténtalo dentro de un rato.',
+  'common.requestError': 'No pudimos completar la acción. Inténtalo de nuevo.',
+  'common.offlineTitle': 'Sin conexión',
+  'common.offlineBody': 'Comprueba tu conexión a internet y pulsa Reintentar.',
+  'common.timeoutTitle': 'Está tardando demasiado',
+  'common.timeoutBody': 'No hemos recibido respuesta. Inténtalo dentro de un rato.',
+  'common.serverTitle': 'No hemos podido cargar esto',
+  'common.serverBody': 'Algo no ha ido bien por nuestra parte. Inténtalo dentro de un rato.',
+
+  // Shared UI components (src/components/ui).
+  'ui.externalHint': 'Se abre fuera de la app',
+  'ui.metric': '{label}: {value}',
+  'ui.bubbleMine': 'Tú: {body}. {time}',
+  'ui.bubbleTheirs': '{name}: {body}. {time}',
+  'ui.badgeOverflow': '99+',
+  'ui.effort.label': 'Esfuerzo',
+  'ui.effort.band.veryEasy': 'Muy suave',
+  'ui.effort.band.easy': 'Suave',
+  'ui.effort.band.moderate': 'Moderado',
+  'ui.effort.band.hard': 'Duro',
+  'ui.effort.band.max': 'Máximo',
+  'ui.effort.option': '{level} de 10, {word}',
+  'ui.effort.selected': 'Has elegido {level} de 10: {word}',
+  'ui.effort.none': 'Elige un número del 1 al 10',
 
   'progress.chartNoData': 'Sin datos todavía',
   'checkin.clinicalDisclaimer':

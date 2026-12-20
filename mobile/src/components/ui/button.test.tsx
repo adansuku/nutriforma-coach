@@ -1,5 +1,7 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import { Colors } from '@/constants/theme';
 import { Button } from './button';
 
 describe('Button', () => {
@@ -35,8 +37,21 @@ describe('Button', () => {
     expect(getByRole('button', { name: 'Abrir' }).props.accessibilityHint).toBeUndefined();
   });
 
-  it('renders all three variants without crashing', () => {
-    (['primary', 'secondary', 'tertiary'] as const).forEach((variant) => {
+  it('paints the danger variant red with white text (NUTRI-112)', () => {
+    const { getByRole, getByText } = render(<Button label="Eliminar" onPress={() => {}} variant="danger" />);
+    expect(StyleSheet.flatten(getByRole('button', { name: 'Eliminar' }).props.style).backgroundColor).toBe(Colors.light.danger);
+    expect(StyleSheet.flatten(getByText('Eliminar').props.style).color).toBe(Colors.light.background);
+  });
+
+  it('fills the tertiary variant with the background on a surface', () => {
+    const { getByRole } = render(<Button label="Cancelar" onPress={() => {}} variant="tertiary" onSurface />);
+    expect(StyleSheet.flatten(getByRole('button', { name: 'Cancelar' }).props.style).backgroundColor).toBe(
+      Colors.light.background,
+    );
+  });
+
+  it('renders all the variants without crashing', () => {
+    (['primary', 'secondary', 'tertiary', 'danger'] as const).forEach((variant) => {
       const { getByRole } = render(
         <Button label={variant} onPress={() => {}} variant={variant} />,
       );

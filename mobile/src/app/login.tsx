@@ -4,7 +4,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/auth/context';
 import { AuthError, AuthShell } from '@/features/auth/auth-shell';
-import { Check } from '@/features/legal/disclaimer-gate';
+import { Checkbox as Check } from '@/components/ui/checkbox';
 import { LegalLinks } from '@/features/legal/legal-links';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
