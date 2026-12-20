@@ -6,14 +6,15 @@ ajusta las calorías y el volumen de entreno de la semana siguiente.
 ## 1. Abre el check-in
 
 Pulsa la pestaña **Check-in**, o el botón **Hacer check-in** que aparece en **Hoy**
-cuando toca.
+cuando toca. Al ser una pestaña principal, no lleva flecha de volver arriba: usa las
+pestañas de abajo para ir a otro sitio.
 
 ![Check-in semanal](../img/cliente-checkin-mobile.png)
 
 ## 2. Responde las preguntas
 
 Son seis preguntas, una por pantalla («Pregunta 1 de 6»). Pulsa **Siguiente** para
-avanzar y **Atrás** para corregir.
+avanzar y **Atrás** (el botón de abajo, junto a **Siguiente**) para corregir.
 
 1. **¿Cuánto pesas?** Ajusta el peso con **−** y **+**. Debajo ves lo que pesabas la
    semana pasada.
@@ -53,8 +54,8 @@ Al enviarlo verás **Tu próxima semana**:
 - Si hay ajuste, cuánto cambian tus **Calorías** y el **Volumen** de entreno.
 - Si no hace falta cambiar nada: «Todo en orden, seguimos igual».
 
-Si vuelves a abrir **Check-in** en la misma semana, verás este resultado en lugar de
-las preguntas.
+Pulsa **Volver a Hoy** para seguir con tu día. Si vuelves a abrir **Check-in** en la
+misma semana, verás este resultado en lugar de las preguntas.
 
 ## Si tienes entrenador
 
@@ -64,7 +65,8 @@ propuestas hasta que él decida.
 
 ![Check-in pendiente de que lo revise tu entrenador](../img/cliente-checkin-revision-mobile.png)
 
-Cuando lo revisa, abre **Check-in**: arriba verás qué ha decidido.
+Cuando lo revisa, abre **Check-in**: verás qué ha decidido en una tarjeta justo debajo
+de la primera pregunta.
 
 - **Revisado por tu entrenador**: aplica el ajuste de calorías y de volumen.
 - **Tu entrenador ha ajustado el cambio**: lo ha modificado, con sus valores.

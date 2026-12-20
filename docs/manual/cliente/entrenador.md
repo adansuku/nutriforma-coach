@@ -81,6 +81,14 @@ desvincúlate primero y acepta después la invitación del nuevo.
 Cómo seguir sus sesiones, valorarlas o avisar de que no has hecho una está en
 [Hoy](hoy.md).
 
+## Cómo escribir a tu entrenador
+
+1. En **Perfil**, pulsa **Tu entrenador**.
+2. Pulsa **Escribir a tu entrenador**. Se abre la conversación (ver
+   [Mensajes](mensajes.md)).
+
+También puedes ir directamente desde **Perfil** → **Mensajes**.
+
 ## Cómo desvincularte
 
 1. En **Perfil**, pulsa **Tu entrenador**.

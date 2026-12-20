@@ -5,7 +5,8 @@ check-in: no tienes que acordarte de mirar cada pantalla.
 
 ## Cómo ver tus avisos
 
-1. En **Hoy**, mira la campana de arriba a la derecha. Si tienes avisos sin leer,
+1. En **Hoy**, mira la campana de arriba a la derecha. También puedes entrar desde
+   **Perfil** → **Avisos**. Si tienes avisos sin leer,
    lleva un círculo verde con el número (a partir de 99 verás «99+»).
 2. Pulsa la campana. Se abre **Avisos**, con los más recientes arriba.
 3. Los avisos sin leer llevan un punto. Cada uno dice qué ha pasado y cuándo
@@ -21,7 +22,9 @@ Si no hay novedades, verás **Todo al día**.
 
 1. Pulsa el aviso. Se marca como leído y la app te lleva a la pantalla que
    corresponde (la tabla de abajo dice a cuál).
-2. Para dejarlos todos como leídos de una vez, pulsa **Marcar todo como leído**.
+2. Para dejarlos todos como leídos de una vez, pulsa **Marcar todo como leído**. Está
+   en una sola fila, junto al número de avisos sin leer («3 sin leer · Marcar todo
+   como leído»).
 
 ## Qué significa cada aviso
 
@@ -34,7 +37,7 @@ Si no hay novedades, verás **Todo al día**.
 | **Tu entrenador ha revisado tu check-in** | Ya hay decisión. Si te dejó un comentario, lo ves en el aviso. | **Check-in** |
 | **Tu entrenador te ha asignado un plan** | Tu entrenador ha preparado tu plan. | **Hoy** |
 | **Tu entrenador ha actualizado tu plan** | Hay cambios en tu plan. | **Hoy** |
-| **Comentario de tu entrenador** | Tu entrenador te ha dejado un comentario; lo ves en el aviso. | **Check-in** |
+| **Comentario de tu entrenador** | Tu entrenador te ha dejado un comentario; lo ves en el aviso. | **Check-in**, donde está el comentario |
 | **Mensaje de tu entrenador** | Tienes mensajes nuevos. | **Mensajes** |
 | **Toca hacer el check-in** | Esta semana aún no lo has enviado. Al enviarlo, este aviso se marca como leído solo. | **Check-in** |
 
@@ -46,11 +49,12 @@ leído.
 
 ## Cómo elegir qué avisos recibes
 
-1. En **Avisos**, pulsa **Preferencias de avisos**. También puedes ir desde
+1. En **Avisos**, pulsa el engranaje de la cabecera. También puedes ir desde
    **Perfil**, en **Preferencias de avisos**.
 2. Cada tipo de aviso tiene dos interruptores: **En la app** y **Por correo**.
    Actívalos o apágalos; el cambio se guarda al momento.
-3. Para volver, pulsa la flecha de arriba a la izquierda.
+3. Para volver, pulsa la flecha de arriba a la izquierda: vuelves a **Perfil** o a
+   **Avisos**, según de dónde vinieras.
 
 ![Preferencias de avisos en el móvil](../img/cliente-avisos-preferencias-mobile.png)
 

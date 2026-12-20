@@ -31,6 +31,32 @@ plan viewing, weekly check-in and progress. Exports to web if needed.
   (→ `/welcome`). Guest → `/login`, athlete → `/`. i18n `coachweb.*`. No coach
   screens are built in the app (the NUTRI-050 `(coach)` panel was deleted).
 
+- Navigation and structure (NUTRI-111):
+  - `components/ui/tab-bar.tsx` has `PARENT_TAB` / `tabOf(routeName)`: each hidden
+    route maps to the tab it hangs from (Perfil for edit-profile, injuries, goal,
+    meal-times, legal, privacy, notification-preferences, coach; Hoy for notices,
+    messages and the training/nutrition/exercise/recipe details). The pill marks
+    the parent tab. Add new hidden routes to `PARENT_TAB`.
+  - The detail routes (`training/[id]`, `nutrition/[id]`, `exercise/[id]`,
+    `recipe/[id]`) are declared hidden (`href: null`) in `(app)/_layout.tsx`, so
+    they get the transition and a parent tab.
+  - `ScreenHeader` owns the top safe area (`hooks/use-top-inset.ts`) and a
+    `showBack` prop (false on the 4 root tabs: Hoy, Check-in, Progreso, Perfil).
+    Screens no longer set their own `paddingTop`. Loading/error states render the
+    same header. The welcome and `/coach-web` screens still use fixed top padding.
+  - Perfil is in sections: «Mi plan» (Datos y deporte, Objetivo, Lesiones, Horario
+    de comidas), «Mi entrenador» (Tu entrenador; Mensajes only with a coach),
+    «Avisos y privacidad» (Avisos, Preferencias, Aviso legal, Privacidad y datos)
+    and «Cuenta» (Cerrar sesión).
+  - `AuthShell` takes `backFallback` (login → `/welcome`; reset-password always
+    offers «Volver a iniciar sesión»).
+  - `features/hoy/hoy.ts` helpers: `trainingTitle(plan, session, today)` («Entreno de
+    hoy» only for today, else «Entreno del lunes 19»), `weekSessions` (sessions for
+    the chips in the training detail) and `nextSession` (rest-day card «Próximo
+    entreno»). Training detail: completed notice + «¿Cómo ha ido?» + «Desmarcar» at
+    the top, the fixed footer only while pending. Check-in: coach review card goes
+    below question 1; the result has «Volver a Hoy».
+
 - Back (NUTRI-105): tabs use `backBehavior="history"`; `hooks/use-go-back.ts`
   falls back to Perfil (or the `ScreenHeader` `fallback`) with no history — see
   `app-back-via-tab-history`.

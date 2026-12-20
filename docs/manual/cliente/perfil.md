@@ -7,12 +7,29 @@ comidas, ves a tu entrenador y avisas de tus lesiones.
 
 Arriba aparecen tu nombre, tu email y tu plan de suscripción (por ejemplo, «Gratis»).
 
+**Perfil** está ordenado en cuatro secciones:
+
+- **Mi plan**: **Datos y deporte**, **Objetivo con fecha**, **Lesiones** y
+  **Horario de comidas**.
+- **Mi entrenador**: **Tu entrenador** y, solo si tienes entrenador,
+  **Mensajes**.
+- **Avisos y privacidad**: **Avisos**, **Preferencias de avisos**, **Aviso legal** y
+  **Privacidad y datos**.
+- **Cuenta**: **Cerrar sesión**.
+
+![Perfil de un cliente con entrenador, con la fila Mensajes](../img/cliente-perfil-entrenador-mobile.png)
+
+En las pantallas a las que entras desde **Perfil** (editar datos, lesiones, horario…)
+la pestaña **Perfil** sigue marcada abajo y arriba tienes la flecha de volver. Las
+cuatro pestañas principales (**Hoy**, **Check-in**, **Progreso** y **Perfil**) no
+llevan flecha.
+
 ## Cómo cambiar tus datos
 
 Úsalo cuando cambie algo: tu peso, tu objetivo, los días que puedes entrenar, una
 alergia…
 
-1. En **Perfil**, pulsa **Editar perfil**.
+1. En **Perfil**, en **Mi plan**, pulsa **Datos y deporte**.
 2. Verás una sola pantalla, ya rellena, con cuatro secciones: **Datos
    personales**, **Objetivo**, **Entrenamiento** y **Dieta y alergias**.
 3. Cambia directamente el dato que quieras.
@@ -96,11 +113,10 @@ que eliges en las opciones.
 
 ## Cómo cambiar el horario de comidas
 
-Tus comidas aparecen en **Hoy** y en **Comida del día** ordenadas por hora. Si
+Tus comidas aparecen en **Hoy** y en **Comidas de la semana** ordenadas por hora. Si
 comes a otras horas, cámbialas:
 
-1. En **Perfil**, dentro de **Mis datos**, pulsa **Horario de comidas** (debajo de
-   **Editar perfil**).
+1. En **Perfil**, en **Mi plan**, pulsa **Horario de comidas**.
 2. Verás las cuatro comidas con su hora: **Desayuno** (08:00), **Comida** (14:00),
    **Merienda** (17:30) y **Cena** (21:00), si no las has cambiado.
 3. Escribe la hora nueva en formato de 24 horas, por ejemplo `20:30`.
@@ -115,10 +131,11 @@ que la escribas como `08:00`, entre `00:00` y `23:59`.
 
 ## Tu entrenador
 
-En **Entrenamiento**, la fila **Tu entrenador** muestra el nombre de tu
+En **Mi entrenador**, la fila **Tu entrenador** muestra el nombre de tu
 entrenador, o «Sin entrenador» si no tienes. Púlsala para unirte con un código,
 aceptar una invitación o desvincularte. Todo se explica en
-[Tu entrenador](entrenador.md).
+[Tu entrenador](entrenador.md). Si ya tienes entrenador, la fila **Mensajes**
+abre la conversación con él (ver [Mensajes](mensajes.md)).
 
 ## Cómo avisar de una lesión
 
@@ -169,12 +186,13 @@ con el motivo. El objetivo se guarda igualmente. Si prefieres más margen, pulsa
 
 ## Preferencias de avisos
 
-En **Perfil**, pulsa **Preferencias de avisos** para elegir qué avisos recibes en la
+En **Perfil**, en **Avisos y privacidad**, pulsa **Avisos** para ver tus avisos o
+**Preferencias de avisos** para elegir qué avisos recibes en la
 app y por correo. Se explica en [Avisos](avisos.md#cómo-elegir-qué-avisos-recibes).
 
 ## Aviso legal y privacidad
 
-En **Perfil** → **Aviso legal y privacidad** puedes volver a leer el aviso
+En **Perfil** → **Aviso legal** puedes volver a leer el aviso
 médico y abrir los **Términos de uso** y la **Política de privacidad**. En el
 dispositivo donde lo aceptaste verás también la fecha.
 
@@ -182,8 +200,8 @@ dispositivo donde lo aceptaste verás también la fecha.
 
 ### Privacidad y datos: descargar tus datos o eliminar tu cuenta
 
-En **Perfil** → **Aviso legal y privacidad** pulsa **Privacidad y datos**. Desde
-ahí controlas tus datos.
+En **Perfil** → **Privacidad y datos** (dos toques). Desde
+aquí controlas tus datos.
 
 ![Privacidad y datos](../img/cliente-privacidad-datos-mobile.png)
 
@@ -211,7 +229,7 @@ caso, traspasa o cierra primero el centro.
 
 ## Cerrar sesión
 
-En **Perfil**, pulsa **Cerrar sesión**.
+En **Perfil**, en la sección **Cuenta**, pulsa **Cerrar sesión**.
 
 ## En el ordenador
 
