@@ -12,10 +12,17 @@ export const VIEWPORTS = {
 // organization) and `assistant` sign in there and land on /admin/panel, like
 // `demoOwner`, the owner of the `demo:seed` organization (NUTRI-065), and
 // `demoCoach`, its coach Pablo Ibáñez, who has the client Carla Núñez.
+// In the client app, `coachNotice` (a coach account) only shows the notice
+// that sends coaches to the web panel (/coach-web, NUTRI-074), and `demoGym`, `demoPadel`, `demoTrail` are the clients of the
+// demo organization, one per sport (NUTRI-110).
 export const ACCOUNTS = {
-  client: ['athlete', 'newcomer', 'coached', 'planned', 'runner', 'anonymous'],
+  client: ['athlete', 'newcomer', 'coached', 'planned', 'runner', 'coachNotice', 'demoGym', 'demoPadel', 'demoTrail', 'anonymous'],
   staff: ['admin', 'coach', 'assistant', 'demoOwner', 'demoCoach', 'anonymous'],
 };
+
+// Faked API answer for a screen state (client app only): `loading` never
+// answers, `error` answers 500 and `offline` fails as a dropped connection.
+export const API_STATES = ['loading', 'error', 'offline'];
 
 const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -68,6 +75,9 @@ export function parseScreens(raw) {
     if (s.scrollTo !== undefined && (typeof s.scrollTo !== 'string' || s.scrollTo === '')) {
       errors.push(`${where}: scrollTo must be a non-empty string`);
     }
+    if (s.api !== undefined && (!API_STATES.includes(s.api) || s.app !== 'client')) {
+      errors.push(`${where}: api must be one of ${API_STATES.join(', ')} and only in the client app`);
+    }
     const pdf = parsePdfSpec(s.pdf);
     errors.push(...pdf.errors.map((e) => `${where}: ${e}`));
     return {
@@ -82,6 +92,7 @@ export function parseScreens(raw) {
       height: s.height ?? null,
       scrollTo: s.scrollTo ?? null,
       pdf: pdf.spec,
+      api: s.api ?? null,
       description: s.description ?? '',
     };
   });
@@ -131,4 +142,19 @@ export function selectScreens(screens, only = []) {
   const unknown = only.filter((n) => !screens.some((s) => s.name === n));
   if (unknown.length) throw new Error(`Unknown screen(s): ${unknown.join(', ')}`);
   return screens.filter((s) => only.includes(s.name));
+}
+
+// Requests the `api` state fakes: every call to the API (`isApiCall`) except
+// the first call to each path of the session gate (`gatePath`: the user, the
+// profile, sign-in), so the app lets the screen in. Later calls to the same
+// path (Editar perfil reloads the profile) are faked too.
+const GATE_PATHS = [/^\/v1\/users\/me$/, /^\/v1\/profiles\/me$/, /^\/v1\/auth\//];
+export function isApiCall(url, apiBase) {
+  const target = new URL(url);
+  return target.origin === new URL(apiBase).origin && target.pathname.startsWith('/v1/');
+}
+
+export function gatePath(url) {
+  const { pathname } = new URL(url);
+  return GATE_PATHS.some((re) => re.test(pathname)) ? pathname : null;
 }

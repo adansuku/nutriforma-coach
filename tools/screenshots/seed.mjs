@@ -1049,6 +1049,31 @@ async function ensureRunSession() {
   return { runTrainingPlanId: plan.id, runSessionId: run.id };
 }
 
+// One session per demo client of the multisport review (NUTRI-110), the most
+// telling of their sport: the first one of the latest plan whose type is in
+// `types` (in that order), or the first with exercises.
+const SPORT_SESSIONS = [
+  { prefix: 'gym', account: 'demoGym', types: ['strength'] },
+  { prefix: 'padel', account: 'demoPadel', types: ['match', 'technique'] },
+  { prefix: 'trail', account: 'demoTrail', types: ['long_run', 'hill_repeats', 'run'] },
+];
+
+async function ensureSportSessions() {
+  const ids = {};
+  for (const { prefix, account, types } of SPORT_SESSIONS) {
+    const login = await ensureLogin(ACCOUNTS[account]);
+    if (!login) throw new Error(`${ACCOUNTS[account].email} does not exist: run bin/dev exec web bin/rails demo:seed first`);
+    const plan = await latestTrainingPlan(login.token);
+    const sessions = plan?.sessions ?? [];
+    const session =
+      types.map((type) => sessions.find((s) => s.type === type)).find(Boolean) ?? sessions.find((s) => s.exercises?.length > 0);
+    if (!session) throw new Error(`The training plan of ${ACCOUNTS[account].email} has no session`);
+    ids[`${prefix}TrainingPlanId`] = plan.id;
+    ids[`${prefix}SessionId`] = session.id;
+  }
+  return ids;
+}
+
 export async function seed() {
   const up = await fetch(`${API_BASE}/up`).catch(() => null);
   if (!up || up.status !== 200) {
@@ -1096,6 +1121,7 @@ export async function seed() {
   if (!session) throw new Error('The demo training plan has no sessions');
   await ensureCompletions(token, training, nutrition, session);
   const runIds = await ensureRunSession();
+  const sportIds = await ensureSportSessions();
 
   console.log(`Seeding the library and blocks of ${ACCOUNTS.coach.email}`);
   const { sessions: sessionBlocks, secondBlockId, sessionBlockId, weekBlockId, programBlockId, padelProgramBlockId } = await ensureCoachBlocks(ownerToken, organizationId);
@@ -1121,6 +1147,7 @@ export async function seed() {
     trainingPlanId: training.id,
     sessionId: session.id,
     ...runIds,
+    ...sportIds,
     nutritionPlanId: nutrition.id,
     organizationId,
     coachUserId,

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { expectedImages, fillPath, fillText, imageName, parseScreens, selectScreens, viewportFor } from '../lib/screens.mjs';
+import { expectedImages, fillPath, fillText, imageName, gatePath, isApiCall, parseScreens, selectScreens, viewportFor } from '../lib/screens.mjs';
 
 test('parseScreens applies defaults per app', () => {
   const [client, staff] = parseScreens([
@@ -123,4 +123,34 @@ test('fillText replaces placeholders raw and fails without a value', () => {
 test('parseScreens accepts the runner account of the client app', () => {
   const [screen] = parseScreens([{ name: 'a', app: 'client', path: '/a', account: 'runner' }]);
   assert.equal(screen.account, 'runner');
+});
+
+test('parseScreens accepts the demo clients per sport and the coach notice in the client app', () => {
+  for (const account of ['demoGym', 'demoPadel', 'demoTrail', 'coachNotice']) {
+    const [screen] = parseScreens([{ name: 'a', app: 'client', path: '/a', account }]);
+    assert.equal(screen.account, account);
+  }
+});
+
+test('parseScreens takes an api state only in the client app', () => {
+  const [plain, failing] = parseScreens([
+    { name: 'a', app: 'client', path: '/plan' },
+    { name: 'b', app: 'client', path: '/plan', api: 'error' },
+  ]);
+  assert.equal(plain.api, null);
+  assert.equal(failing.api, 'error');
+  assert.throws(() => parseScreens([{ name: 'a', app: 'client', path: '/plan', api: 'slow' }]), /api must be/);
+  assert.throws(() => parseScreens([{ name: 'a', app: 'staff', path: '/admin', api: 'error' }]), /api must be/);
+});
+
+test('isApiCall and gatePath tell the faked calls from the session gate', () => {
+  const base = 'http://localhost:5002';
+  assert.equal(isApiCall(`${base}/v1/training-plans/abc`, base), true);
+  assert.equal(isApiCall(`${base}/v1/profiles/me`, base), true);
+  assert.equal(isApiCall('http://localhost:8090/plan', base), false);
+  assert.equal(isApiCall(`${base}/up`, base), false);
+  assert.equal(gatePath(`${base}/v1/users/me`), '/v1/users/me');
+  assert.equal(gatePath(`${base}/v1/profiles/me`), '/v1/profiles/me');
+  assert.equal(gatePath(`${base}/v1/auth/login`), '/v1/auth/login');
+  assert.equal(gatePath(`${base}/v1/notices?page=2`), null);
 });

@@ -9,7 +9,7 @@ import { chromium } from 'playwright';
 import { ACCOUNTS, API_BASE } from './accounts.mjs';
 import { renderPdfPage } from './lib/pdf-page.mjs';
 import { PRIVATE_EMAIL_RE } from './lib/privacy.mjs';
-import { VIEWPORTS, fillPath, fillText, imageName, parseScreens, selectScreens, viewportFor } from './lib/screens.mjs';
+import { VIEWPORTS, fillPath, fillText, imageName, gatePath, isApiCall, parseScreens, selectScreens, viewportFor } from './lib/screens.mjs';
 
 const CLIENT_BASE = process.env.SCREENSHOTS_CLIENT_BASE ?? 'http://localhost:8090';
 const IMG_DIR = fileURLToPath(new URL('../../docs/manual/img/', import.meta.url));
@@ -18,6 +18,8 @@ const STATE_FILE = fileURLToPath(new URL('./.state.json', import.meta.url));
 const TIMEOUT = 20_000;
 // Neutral box over masked text (real people's emails), close to the UI greys.
 const MASK_COLOR = '#E5E7EB';
+// A `loading` screen is captured after this wait: its requests never answer.
+const LOADING_WAIT = 1500;
 
 function parseArgs(argv) {
   const i = argv.indexOf('--only');
@@ -63,8 +65,29 @@ async function contextFor(browser, cache, screen, viewport) {
   return entry;
 }
 
+// Fakes the API answer of a screen state (`api` in screens.json). The first
+// call to each session-gate path gets the real answer, so the app lets the
+// screen in and the screen itself is what shows the state.
+async function fakeApi(page, state) {
+  const passed = new Set();
+  await page.route(
+    (url) => isApiCall(url.href, API_BASE),
+    (route) => {
+      const gate = gatePath(route.request().url());
+      if (gate && !passed.has(gate)) {
+        passed.add(gate);
+        return route.continue();
+      }
+      if (state === 'offline') return route.abort('internetdisconnected');
+      if (state === 'error') return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'Internal Server Error' }) });
+      return undefined; // loading: never answered
+    },
+  );
+}
+
 async function settle(page, screen, state) {
-  await page.waitForLoadState('networkidle', { timeout: TIMEOUT }).catch(() => {});
+  if (screen.api === 'loading') await page.waitForTimeout(LOADING_WAIT);
+  else await page.waitForLoadState('networkidle', { timeout: TIMEOUT }).catch(() => {});
   // Screens behind a few taps (a later step of a form): click each visible
   // text in order, exact match, and let the UI react before the next one.
   // A { label } click targets an icon-only control by its accessible name.
@@ -105,10 +128,15 @@ async function main() {
       const base = screen.app === 'staff' ? API_BASE : CLIENT_BASE;
       for (const viewport of screen.viewports) {
         const file = imageName(screen.name, viewport);
+        let faked = null;
         try {
           const { page, context } = await contextFor(browser, cache, screen, viewport);
           // Contexts are shared between screens: set the size every time.
           await page.setViewportSize(viewportFor(screen, viewport));
+          if (screen.api) {
+            faked = page;
+            await fakeApi(page, screen.api);
+          }
           await page.goto(`${base}${fillPath(screen.path, state)}`, { waitUntil: 'domcontentloaded', timeout: TIMEOUT });
           await settle(page, screen, state);
           if (screen.pdf) {
@@ -134,6 +162,9 @@ async function main() {
         } catch (err) {
           failures.push(`${file}: ${err.message.split('\n')[0]}`);
           console.error(`  ✗ ${file}: ${err.message.split('\n')[0]}`);
+        } finally {
+          // Contexts are shared: the next screen of this account gets the real API.
+          if (faked) await faked.unrouteAll({ behavior: 'ignoreErrors' });
         }
       }
     }

@@ -80,6 +80,28 @@ export const ACCOUNTS = {
     password: 'demopass123',
     name: 'Álex Moreno',
   },
+  // The coach Marta Vidal signing in to the athlete app: she only gets the
+  // notice that her panel is the web /admin (/coach-web, NUTRI-074).
+  coachNotice: {
+    email: 'manual.entrenador@nutriforma.dev',
+    password: 'manualpass123',
+    name: 'Marta Vidal',
+  },
+  // Coached clients of the demo organization (NUTRI-115), one per sport, for
+  // the multisport review of the app (NUTRI-110): each one sees the metrics
+  // of their own sport, never running defaults.
+  demoGym: {
+    email: 'client.gym@demo.nutriforma.dev',
+    password: 'demopass123',
+  },
+  demoPadel: {
+    email: 'client.padel@demo.nutriforma.dev',
+    password: 'demopass123',
+  },
+  demoTrail: {
+    email: 'client.trail@demo.nutriforma.dev',
+    password: 'demopass123',
+  },
   // Seeded by backend/db/seeds.rb in development.
   admin: {
     email: process.env.SCREENSHOTS_ADMIN_EMAIL ?? 'admin@nutriforma.dev',
