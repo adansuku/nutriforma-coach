@@ -72,7 +72,9 @@ function firstStep(goal: goalsApi.Goal | null): number {
 // existing goal it opens pre-filled on the summary and saves with PATCH.
 export function GoalScreen() {
   const c = useColors();
-  const goBack = useGoBack('/(app)/progress');
+  // Reachable from Perfil and Progreso; it hangs from Perfil (marked tab), so
+  // that is where it goes without history.
+  const goBack = useGoBack('/(app)/profile');
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -188,19 +190,26 @@ export function GoalScreen() {
     setStep(STEPS.indexOf('date'));
   };
 
+  // Loading and error keep the header, so «back» is always there (A7).
   if (loading) {
     return (
-      <View style={[styles.center, { backgroundColor: c.background }]}>
-        <ActivityIndicator color={c.green} />
+      <View style={[styles.screen, { backgroundColor: c.background }]}>
+        <ScreenHeader title={t('pagetitle.goal')} onBack={goBack} />
+        <View style={styles.center}>
+          <ActivityIndicator color={c.green} />
+        </View>
       </View>
     );
   }
 
   if (loadError) {
     return (
-      <View style={[styles.center, styles.centerPadded, { backgroundColor: c.background }]}>
-        <Text style={[styles.question, { color: c.ink }]}>{t('goal.loadError')}</Text>
-        <Button label={t('goal.retry')} onPress={load} />
+      <View style={[styles.screen, { backgroundColor: c.background }]}>
+        <ScreenHeader title={t('pagetitle.goal')} onBack={goBack} />
+        <View style={[styles.center, styles.centerPadded]}>
+          <Text style={[styles.question, { color: c.ink }]}>{t('goal.loadError')}</Text>
+          <Button label={t('goal.retry')} onPress={load} />
+        </View>
       </View>
     );
   }

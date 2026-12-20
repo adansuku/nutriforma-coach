@@ -6,24 +6,29 @@ import { TabBar } from '@/components/ui/tab-bar';
 const navigate = jest.fn();
 const emit = jest.fn(() => ({ defaultPrevented: false }));
 
-const props = {
-  state: {
-    index: 0,
-    routes: [
-      { key: 'plan-key', name: 'plan' },
-      { key: 'checkin-key', name: 'checkin' },
-      { key: 'progress-key', name: 'progress' },
-      { key: 'profile-key', name: 'profile' },
-      // Registered with `href: null`: present in the navigator state but must
-      // never be rendered as a tab.
-      { key: 'edit-profile-key', name: 'edit-profile' },
-      { key: 'injuries-key', name: 'injuries' },
-    ],
-  },
-  navigation: { navigate, emit },
-};
+const routes = [
+  { key: 'plan-key', name: 'plan' },
+  { key: 'checkin-key', name: 'checkin' },
+  { key: 'progress-key', name: 'progress' },
+  { key: 'profile-key', name: 'profile' },
+  // Registered with `href: null`: present in the navigator state but must
+  // never be rendered as a tab.
+  { key: 'edit-profile-key', name: 'edit-profile' },
+  { key: 'injuries-key', name: 'injuries' },
+  { key: 'messages-key', name: 'messages' },
+  { key: 'training-key', name: 'training/[id]' },
+];
 
-function renderBar() {
+function propsAt(name: string) {
+  return {
+    state: { index: routes.findIndex((route) => route.name === name), routes },
+    navigation: { navigate, emit },
+  };
+}
+
+const props = propsAt('plan');
+
+function renderBar(at: ReturnType<typeof propsAt> = props) {
   return render(
     <SafeAreaProvider
       initialMetrics={{
@@ -31,7 +36,7 @@ function renderBar() {
         insets: { top: 0, left: 0, right: 0, bottom: 0 },
       }}
     >
-      <TabBar {...props} />
+      <TabBar {...at} />
     </SafeAreaProvider>
   );
 }
@@ -60,6 +65,38 @@ describe('TabBar', () => {
     renderBar();
     expect(screen.getByRole('tab', { name: 'Hoy' })).toBeSelected();
     expect(screen.getByRole('tab', { name: 'Progreso' })).not.toBeSelected();
+  });
+
+  it.each([
+    ['injuries', 'Perfil'],
+    ['edit-profile', 'Perfil'],
+    ['messages', 'Hoy'],
+    ['training/[id]', 'Hoy'],
+  ])('marks the parent tab on the hidden route %s', (route, parent) => {
+    renderBar(propsAt(route));
+    expect(screen.getByRole('tab', { name: parent })).toBeSelected();
+    expect(screen.getAllByRole('tab').filter((tab) => tab.props.accessibilityState?.selected)).toHaveLength(1);
+  });
+
+  it('paints the active pill on the parent tab of a hidden route', () => {
+    renderBar(propsAt('injuries'));
+    const pill = StyleSheet.flatten(screen.getByText('Perfil').parent?.parent?.props.style);
+    expect(pill.backgroundColor).toBeDefined();
+    const idle = StyleSheet.flatten(screen.getByText('Hoy').parent?.parent?.props.style);
+    expect(idle.backgroundColor).toBeUndefined();
+  });
+
+  it('goes to the parent tab when it is pressed from a hidden child', () => {
+    renderBar(propsAt('injuries'));
+    fireEvent.press(screen.getByRole('tab', { name: 'Perfil' }));
+    expect(navigate).toHaveBeenCalledWith('profile');
+  });
+
+  it('does not navigate when the current tab is pressed again', () => {
+    renderBar();
+    fireEvent.press(screen.getByRole('tab', { name: 'Hoy' }));
+    expect(emit).toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('navigates to another tab on press', () => {
