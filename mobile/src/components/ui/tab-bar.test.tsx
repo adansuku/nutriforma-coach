@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { TabBar } from '@/components/ui/tab-bar';
+import { TabBar, tabOf } from '@/components/ui/tab-bar';
 
 const navigate = jest.fn();
 const emit = jest.fn(() => ({ defaultPrevented: false }));
@@ -118,5 +118,37 @@ describe('TabBar', () => {
     expect(label.props.numberOfLines).toBe(1);
     const pill = StyleSheet.flatten(label.parent?.parent?.props.style);
     expect(pill.flexDirection ?? 'column').toBe('column');
+  });
+});
+
+// Every hidden route declared in (app)/_layout.tsx and the tab it hangs from
+// (NUTRI-111, A1, B17). A hidden route missing here would leave no tab marked.
+describe('tabOf', () => {
+  it.each([
+    ['edit-profile', 'profile'],
+    ['injuries', 'profile'],
+    ['goal', 'profile'],
+    ['meal-times', 'profile'],
+    ['coach', 'profile'],
+    ['notification-preferences', 'profile'],
+    ['legal', 'profile'],
+    ['privacy', 'profile'],
+    ['messages', 'plan'],
+    ['notices', 'plan'],
+    ['training/[id]', 'plan'],
+    ['nutrition/[id]', 'plan'],
+    ['exercise/[id]', 'plan'],
+    ['recipe/[id]', 'plan'],
+  ])('%s belongs to %s', (route, parent) => {
+    expect(tabOf(route)).toBe(parent);
+  });
+
+  it.each(['plan', 'checkin', 'progress', 'profile'])('the visible tab %s is its own', (route) => {
+    expect(tabOf(route)).toBe(route);
+  });
+
+  it('marks nothing for an unknown or missing route', () => {
+    expect(tabOf('unknown')).toBeUndefined();
+    expect(tabOf(undefined)).toBeUndefined();
   });
 });

@@ -15,4 +15,10 @@ describe('MessagesButton', () => {
     expect(screen.getByRole('button', { name: 'Mensajes con tu entrenador' })).toBeOnTheScreen();
     expect(screen.queryByTestId('messages-badge')).toBeNull();
   });
+
+  it('caps the badge at 99+ but speaks the exact count', () => {
+    render(<MessagesButton unreadCount={120} onPress={jest.fn()} />);
+    expect(screen.getByText('99+')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Mensajes con tu entrenador, 120 sin leer' })).toBeOnTheScreen();
+  });
 });

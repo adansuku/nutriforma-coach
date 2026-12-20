@@ -470,6 +470,28 @@ describe('Hoy screen', () => {
       expect(mockPush).toHaveBeenCalledWith('/(app)/messages');
     });
 
+    it('has no messages entry without a coach and does not ask for the conversation', async () => {
+      mockUser = { name: 'Ada' };
+      mockListNotices.mockResolvedValue({ notices: [], unread_count: 0 });
+
+      render(<Hoy />);
+
+      fireEvent.press(await screen.findByRole('button', { name: 'Avisos' }));
+      expect(mockPush).toHaveBeenCalledWith('/(app)/notices');
+      expect(screen.queryByRole('button', { name: /^Mensajes con tu entrenador/ })).toBeNull();
+      expect(mockGetConversation).not.toHaveBeenCalled();
+    });
+
+    it('shows the messages entry without a badge when the conversation fails to load', async () => {
+      mockUser = { name: 'Ada', coach: { id: 'cc1', coach_name: 'Marta', organization_name: 'M', since: null } };
+      mockGetConversation.mockRejectedValue(new Error('offline'));
+
+      render(<Hoy />);
+
+      expect(await screen.findByRole('button', { name: 'Mensajes con tu entrenador' })).toBeOnTheScreen();
+      expect(screen.queryByTestId('messages-badge')).toBeNull();
+    });
+
     it('shows «Ver comidas» on the calories card and opens the meals (B5)', async () => {
       render(<Hoy />);
 

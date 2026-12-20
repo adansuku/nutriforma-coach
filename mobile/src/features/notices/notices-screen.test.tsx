@@ -76,6 +76,26 @@ describe('Notices screen', () => {
     await waitFor(() => expect(screen.queryByTestId('unread-dot')).toBeNull());
   });
 
+  it('opens Check-in from a coach comment, where the review is shown (NUTRI-111)', async () => {
+    api.listNotices.mockResolvedValue(list([notice({ kind: 'coach_comment', payload: { comment: 'Bien!' } })]));
+    render(<Notices />);
+
+    fireEvent.press(await screen.findByRole('button', { name: /Comentario de tu entrenador/ }));
+
+    expect(api.markRead).toHaveBeenCalledWith('n1');
+    expect(mockPush).toHaveBeenCalledWith('/(app)/checkin');
+  });
+
+  it('keeps the header with «back» and the preferences on the load error (A7)', async () => {
+    api.listNotices.mockRejectedValue(new Error('boom'));
+    render(<Notices />);
+
+    expect(await screen.findByText(/No pudimos cargar/)).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Avisos' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Atrás' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Preferencias de avisos' })).toBeOnTheScreen();
+  });
+
   it('marks all as read', async () => {
     api.listNotices.mockResolvedValue(list([notice({}), notice({ id: 'n2' })]));
     render(<Notices />);

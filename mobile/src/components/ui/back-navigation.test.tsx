@@ -133,6 +133,20 @@ describe('back from the hidden tab screens', () => {
     testRouter.back('/plan');
   });
 
+  it.each(['messages', 'notices', 'training/1', 'nutrition/1'])(
+    'system back (Android button, gesture) from %s returns to Hoy',
+    (path) => {
+      renderRouter(routes, { initialUrl: '/plan' });
+      testRouter.navigate('/progress');
+      testRouter.navigate('/plan');
+      testRouter.push(`/${path}`);
+
+      // History, not the first tab: Hoy, then the tab before it.
+      testRouter.back('/plan');
+      testRouter.back('/progress');
+    },
+  );
+
   it.each([
     ['coach', '/profile'],
     ['goal', '/profile'],
@@ -167,6 +181,29 @@ describe('the tab bar on hidden screens (A1, B17)', () => {
 
     expect(tab('Hoy')).toBeSelected();
     expect(tab('Perfil')).not.toBeSelected();
+  });
+
+  it.each([
+    ['edit-profile', 'Perfil'],
+    ['injuries', 'Perfil'],
+    ['goal', 'Perfil'],
+    ['meal-times', 'Perfil'],
+    ['coach', 'Perfil'],
+    ['notification-preferences', 'Perfil'],
+    ['legal', 'Perfil'],
+    ['privacy', 'Perfil'],
+    ['messages', 'Hoy'],
+    ['notices', 'Hoy'],
+    ['training/1', 'Hoy'],
+    ['nutrition/1', 'Hoy'],
+    ['exercise/1', 'Hoy'],
+    ['recipe/1', 'Hoy'],
+  ])('%s opened from Check-in marks exactly one tab: %s', (path, parent) => {
+    renderRouter(routes, { initialUrl: '/checkin' });
+    testRouter.push(`/${path}`);
+
+    expect(tab(parent)).toBeSelected();
+    expect(screen.getAllByRole('tab').filter((node) => node.props.accessibilityState?.selected)).toHaveLength(1);
   });
 
   it('marks Hoy for messages opened from Perfil: the parent is fixed, not the origin', () => {

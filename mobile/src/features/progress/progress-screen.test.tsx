@@ -68,6 +68,22 @@ describe('Progress screen', () => {
     mockCreateMeasurement.mockResolvedValue({ id: 'm1' });
   });
 
+  it('is a root tab: the common header without «back», also while loading (C19)', async () => {
+    mockListMeasurements.mockReturnValue(new Promise(() => {}));
+    render(<Progress />);
+
+    expect(screen.getByRole('header', { name: 'Progreso' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Atrás' })).toBeNull();
+  });
+
+  it('keeps the header without «back» once loaded', async () => {
+    render(<Progress />);
+
+    expect(await screen.findByText('Aún no tienes medidas')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Progreso' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Atrás' })).toBeNull();
+  });
+
   it('shows the empty state and still offers to register a measurement', async () => {
     render(<Progress />);
 

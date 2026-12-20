@@ -78,6 +78,7 @@ describe('coach notice kinds (NUTRI-059)', () => {
 
   it('routes plan notices to the plan and coach comments to Check-in', () => {
     expect(noticeRoute({ ...base, kind: 'plan_assigned' })).toBe('/(app)/plan');
+    expect(noticeRoute({ ...base, kind: 'plan_updated' })).toBe('/(app)/plan');
     // The comment is read with the coach's review, in Check-in.
     expect(noticeRoute({ ...base, kind: 'coach_comment' })).toBe('/(app)/checkin');
   });
