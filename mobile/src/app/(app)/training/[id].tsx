@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -148,12 +148,30 @@ type SelectorProps = {
 // chip per session with its day and its name or type; today's says «Hoy».
 function SessionSelector({ plan, selectedId, onSelect }: SelectorProps) {
   const sessions = weekSessions(plan);
-  if (sessions.length < 2) return null;
+  const scrollRef = useRef<ScrollView>(null);
+  const offsets = useRef<Record<string, number>>({});
+  const scrolledTo = useRef<string | null>(null);
   const today = new Date();
+
+  // Bring the selected chip into view: a late-week session would otherwise sit
+  // off-screen behind Monday's chips. Done once per selection, when its
+  // position is known.
+  const reveal = (id: string) => {
+    const x = offsets.current[id];
+    if (x === undefined || scrolledTo.current === id) return;
+    scrolledTo.current = id;
+    scrollRef.current?.scrollTo({ x: Math.max(0, x - Spacing.three), animated: false });
+  };
+
+  useEffect(() => {
+    if (selectedId) reveal(selectedId);
+  });
+
+  if (sessions.length < 2) return null;
 
   return (
     <View accessibilityLabel={t('training.sessionSelector')}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.selector}>
+      <ScrollView ref={scrollRef} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.selector}>
         {sessions.map((item) => {
           const iso = sessionDate(plan, item);
           const day = isSessionToday(plan, item, today)
@@ -164,12 +182,19 @@ function SessionSelector({ plan, selectedId, onSelect }: SelectorProps) {
           const title = sessionTitle(item);
 
           return (
-            <Chip
+            <View
               key={item.id}
-              label={day ? t('training.sessionChip', { day, title }) : title}
-              selected={item.id === selectedId}
-              onPress={() => onSelect(item.id)}
-            />
+              onLayout={(event) => {
+                offsets.current[item.id] = event.nativeEvent.layout.x;
+                if (item.id === selectedId) reveal(item.id);
+              }}
+            >
+              <Chip
+                label={day ? t('training.sessionChip', { day, title }) : title}
+                selected={item.id === selectedId}
+                onPress={() => onSelect(item.id)}
+              />
+            </View>
           );
         })}
       </ScrollView>

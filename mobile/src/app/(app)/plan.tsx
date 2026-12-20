@@ -211,14 +211,23 @@ export default function Hoy() {
   const upcomingSession = isRestDay ? nextSession(training, trainingDay) : null;
   const upcomingDate = upcomingSession && training ? sessionDate(training, upcomingSession) : null;
 
-  const openSession = (session: plansApi.TrainingSession) =>
-    router.push({ pathname: '/(app)/training/[id]', params: { id: training!.id, sessionId: session.id } });
+  // Plan ids read with `?.`: the React Compiler memoizes these callbacks and
+  // evaluates their dependencies on every render, also when there is no plan
+  // yet (coach-managed client waiting for one) — a `!` there crashed Hoy.
+  const trainingId = training?.id;
+  const nutritionId = nutrition?.id;
+  const openSession = (session: plansApi.TrainingSession) => {
+    if (!trainingId) return;
+    router.push({ pathname: '/(app)/training/[id]', params: { id: trainingId, sessionId: session.id } });
+  };
   // Comidas de la semana on the given plan day (the detail reads `day`).
-  const openMeals = (day?: number) =>
+  const openMeals = (day?: number) => {
+    if (!nutritionId) return;
     router.push({
       pathname: '/(app)/nutrition/[id]',
-      params: day === undefined ? { id: nutrition!.id } : { id: nutrition!.id, day: String(day) },
+      params: day === undefined ? { id: nutritionId } : { id: nutritionId, day: String(day) },
     });
+  };
 
   return (
     <ScrollView
