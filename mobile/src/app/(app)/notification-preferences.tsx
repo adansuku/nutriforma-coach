@@ -50,56 +50,60 @@ export default function NotificationPreferences() {
     });
   };
 
+  // Header outside the scroll, also while loading or on error (A7, C23).
+  // Reached from Perfil and Avisos; without history back goes to Perfil (A51).
   return (
-    <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.container}>
-      <ScreenHeader title={t('notifprefs.title')} fallback="/(app)/notices" />
-
-      {loading ? (
-        <ActivityIndicator color={c.green} style={styles.loader} />
-      ) : loadError ? (
-        <View style={styles.empty}>
-          <Text style={[styles.body, { color: c.inkMuted }]} accessibilityRole="alert">
-            {t('notifprefs.loadError')}
-          </Text>
-          <Button
-            label={t('notices.retry')}
-            variant="tertiary"
-            onPress={() => { setLoading(true); load(); }}
-            fullWidth
-          />
-        </View>
-      ) : (
-        <Reveal style={styles.list}>
-          <Text style={[styles.body, { color: c.inkMuted }]}>{t('notifprefs.intro')}</Text>
-          {saveError ? (
-            <Text style={[styles.body, { color: c.danger }]} accessibilityRole="alert">
-              {t('notifprefs.saveError')}
+    <View style={[styles.screen, { backgroundColor: c.background }]}>
+      <ScreenHeader title={t('notifprefs.title')} fallback="/(app)/profile" />
+      <ScrollView contentContainerStyle={styles.container}>
+        {loading ? (
+          <ActivityIndicator color={c.green} style={styles.loader} />
+        ) : loadError ? (
+          <View style={styles.empty}>
+            <Text style={[styles.body, { color: c.inkMuted }]} accessibilityRole="alert">
+              {t('notifprefs.loadError')}
             </Text>
-          ) : null}
-          {prefs.map((pref) => (
-            <View key={pref.kind} style={[styles.card, { backgroundColor: c.surface }]}>
-              <Text style={[styles.kind, { color: c.ink }]}>{kindLabel(pref.kind)}</Text>
-              {CHANNELS.map(({ channel, label }) => (
-                <View key={channel} style={styles.switchRow}>
-                  <Text style={[styles.body, styles.flex, { color: c.ink }]}>{t(label)}</Text>
-                  <Switch
-                    value={pref.channels[channel] === true}
-                    onValueChange={(value) => setChannel(pref.kind, channel, value)}
-                    trackColor={{ false: c.border, true: c.green }}
-                    accessibilityLabel={t('notifprefs.switchLabel', { kind: kindLabel(pref.kind), channel: t(label) })}
-                  />
-                </View>
-              ))}
-            </View>
-          ))}
-        </Reveal>
-      )}
-    </ScrollView>
+            <Button
+              label={t('notices.retry')}
+              variant="tertiary"
+              onPress={() => { setLoading(true); load(); }}
+              fullWidth
+            />
+          </View>
+        ) : (
+          <Reveal style={styles.list}>
+            <Text style={[styles.body, { color: c.inkMuted }]}>{t('notifprefs.intro')}</Text>
+            {saveError ? (
+              <Text style={[styles.body, { color: c.danger }]} accessibilityRole="alert">
+                {t('notifprefs.saveError')}
+              </Text>
+            ) : null}
+            {prefs.map((pref) => (
+              <View key={pref.kind} style={[styles.card, { backgroundColor: c.surface }]}>
+                <Text style={[styles.kind, { color: c.ink }]}>{kindLabel(pref.kind)}</Text>
+                {CHANNELS.map(({ channel, label }) => (
+                  <View key={channel} style={styles.switchRow}>
+                    <Text style={[styles.body, styles.flex, { color: c.ink }]}>{t(label)}</Text>
+                    <Switch
+                      value={pref.channels[channel] === true}
+                      onValueChange={(value) => setChannel(pref.kind, channel, value)}
+                      trackColor={{ false: c.border, true: c.green }}
+                      accessibilityLabel={t('notifprefs.switchLabel', { kind: kindLabel(pref.kind), channel: t(label) })}
+                    />
+                  </View>
+                ))}
+              </View>
+            ))}
+          </Reveal>
+        )}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: Spacing.three, gap: Spacing.two, paddingTop: 60, paddingBottom: Spacing.five },
+  screen: { flex: 1 },
+  container: { padding: Spacing.three, gap: Spacing.two, paddingBottom: Spacing.five },
   loader: { marginTop: Spacing.five },
   empty: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.five },
   list: { gap: Spacing.two },

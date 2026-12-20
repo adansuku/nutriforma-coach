@@ -1,4 +1,5 @@
 import React from 'react';
+import { Text } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Checkin from '@/app/(app)/checkin';
 import * as checkinsApi from '@/api/checkins';
@@ -9,8 +10,10 @@ jest.mock('@/api/plans');
 
 // Capture the focus callback to replay "coming back to the tab".
 let mockFocus: (() => void) | undefined;
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   ...jest.requireActual('expo-router'),
+  useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn(), canGoBack: () => false }),
   useFocusEffect: (effect: () => void) => {
     mockFocus = effect;
   },
@@ -253,6 +256,25 @@ describe('Checkin screen', () => {
     expect(screen.getByText('Bajamos un poco las calorías.')).toBeTruthy();
     expect(screen.getByText('2 340 → 2 153 kcal')).toBeTruthy();
     expect(screen.getByText('-25%')).toBeTruthy();
+
+    // The result is not a dead end (C6).
+    fireEvent.press(screen.getByRole('button', { name: 'Volver a Hoy' }));
+    expect(mockPush).toHaveBeenCalledWith('/(app)/plan');
+  });
+
+  it('is a root tab: no back arrow on the form or on the result (C7)', async () => {
+    mockCreateCheckin.mockResolvedValue({ checkin: { id: 'ck2', week: 3 }, adjustment: null });
+
+    render(<Checkin />);
+    await reachDigestStep();
+    // Only the in-flow «Atrás» between steps.
+    expect(screen.getAllByRole('button', { name: 'Atrás' })).toHaveLength(1);
+    expect(screen.getByRole('header', { name: 'Check-in' })).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Saltar este paso'));
+    expect(await screen.findByText('Todo en orden, seguimos igual')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Atrás' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Volver a Hoy' })).toBeTruthy();
   });
 
   it('shows the summary instead of the form when this week is already checked in', async () => {
@@ -387,7 +409,7 @@ describe('Checkin screen', () => {
     expect(screen.queryByText(/Calorías:/)).toBeNull();
   });
 
-  it('shows the previous review above a new form', async () => {
+  it('shows the previous review below question 1 and its buttons (C8)', async () => {
     mockListCheckins.mockResolvedValue([
       { id: 'ck1', week: 2, review: { ...review, status: 'discarded', comment: 'Seguimos.' } },
     ]);
@@ -396,7 +418,15 @@ describe('Checkin screen', () => {
 
     expect(await screen.findByText('Tu check-in de la semana 2')).toBeTruthy();
     expect(screen.getByText('Seguimos.')).toBeTruthy();
-    expect(screen.getByText('¿Cuánto pesas?')).toBeTruthy();
+    const texts = screen.UNSAFE_getAllByType(Text).map((node) => String(node.props.children));
+    const at = (text: string) => texts.indexOf(text);
+    expect(at('¿Cuánto pesas?')).toBeLessThan(at('Siguiente'));
+    expect(at('Siguiente')).toBeLessThan(at('Tu check-in de la semana 2'));
+
+    // Only on question 1.
+    await next();
+    expect(await screen.findByText('¿Has seguido el plan de comidas?')).toBeTruthy();
+    expect(screen.queryByText('Tu check-in de la semana 2')).toBeNull();
   });
 
   it('picks up the coach decision when the tab is focused again', async () => {

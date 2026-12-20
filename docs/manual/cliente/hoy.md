@@ -18,14 +18,19 @@ En **Hoy** encontrarás, de arriba abajo:
   Solo aparece si tienes plan con días planificados. Mira [Qué cuenta como día cumplido](progreso.md#qué-cuenta-como-día-cumplido).
 - **Entreno de hoy**: el nombre de la sesión (si no tiene, el tipo, por ejemplo
   «Fuerza» o «Carrera de calidad»), con su duración. Cuando ya lo has hecho,
-  aparece **Entreno completado** y el botón cambia a **Ver entreno**. Si hoy no
-  toca entrenar, verás la tarjeta **Hoy toca descanso**.
+  aparece **Entreno completado** y el botón cambia a **Ver entreno**. También puedes
+  pulsar la foto del entreno para abrir la sesión. Si hoy no toca entrenar, verás la
+  tarjeta **Hoy toca descanso** con el **Próximo entreno** («Próximo entreno: jueves ·
+  Fuerza») y el botón **Ver próximo entreno**.
 - **Calorías**: las calorías que llevas comidas frente a tu objetivo del día
   (por ejemplo, «1.170 / 2.213», con el texto **Consumidas · kcal**). Salen de las
-  comidas que marcas como hechas.
+  comidas que marcas como hechas. Toda la tarjeta se pulsa y lleva el aviso
+  **Ver comidas ›**.
+
 - **Tu día**: la lista del entreno y las comidas del día, ordenadas por hora y con
   la hora al lado (por ejemplo, «Desayuno · 8:00» o «Merienda · 17:30»). Lo que ya
-  has hecho lleva un check verde. En un día de descanso, la lista empieza por
+  has hecho lleva un check verde. Cada fila se pulsa: el entreno abre su sesión y una
+  comida abre las comidas de ese día. En un día de descanso, la lista empieza por
   **Descanso**.
 - **Comidas de hoy**: una tarjeta con foto por cada comida, en el mismo orden. Las
   que ya has marcado dicen **Hecha**.
@@ -109,6 +114,12 @@ planificado en la semana, el motivo.
 4. En el último ejercicio el botón dice **Terminar: …**. Al pulsarlo, el entreno queda
    como **Entreno completado**.
 
+Arriba, el título dice **Entreno de hoy** solo si la sesión es de hoy; si abres la de
+otro día, dice por ejemplo **Entreno del lunes 19**. Debajo del título, unas pastillas
+te dejan cambiar entre las sesiones de la semana sin volver a **Hoy**.
+
+![Sesión con las pastillas para cambiar de sesión de la semana](../img/cliente-entreno-sesiones-mobile.png)
+
 También puedes marcar o desmarcar cualquier ejercicio con el círculo grande de su
 derecha. Encima de la lista ves cuántos llevas (por ejemplo, «2 de 5 ejercicios
 hechos»).
@@ -117,7 +128,9 @@ hechos»).
 
 ### Cómo contar qué tal ha ido
 
-1. Cuando el entreno queda completado, baja hasta **¿Cómo ha ido?**.
+1. Cuando el entreno queda completado, arriba de la sesión verás el aviso de
+   completado, **¿Cómo ha ido?** y **Desmarcar**. El botón fijo de abajo solo sale
+   mientras el entreno está pendiente.
 2. Toca un número del 1 al 10 en **Esfuerzo percibido (RPE)**: 1 es muy suave y
    10 el máximo que puedes.
 3. Si quieres, escribe un **Comentario**.
@@ -169,8 +182,8 @@ ejercicios pautados.». Al acabar, pulsa **Marcar entreno como hecho**.
 ### Me he equivocado
 
 - Para quitar un ejercicio, pulsa otra vez su círculo.
-- Para quitar el entreno entero, pulsa **Desmarcar entreno** debajo de
-  **Entreno completado**.
+- Para quitar el entreno entero, pulsa **Desmarcar entreno** en el aviso
+  **Entreno completado**, arriba de la sesión.
 - Si el entreno se completó solo al marcar el último ejercicio, desmarcar uno lo
   vuelve a dejar pendiente. Si lo marcaste tú con **Marcar entreno como hecho**,
   sigue completado.
@@ -186,7 +199,8 @@ guardar el cambio. Revisa tu conexión e inténtalo de nuevo».
 2. Verás el **Músculo** que trabaja, el **Material**, lo que te toca **Hoy**
    (series y repeticiones) y, en **Cómo se hace**, los pasos numerados.
 3. Si el ejercicio tiene vídeo, pulsa **Ver vídeo** para abrirlo.
-4. Pulsa la flecha de arriba para volver a la sesión.
+4. Pulsa la flecha de arriba para volver a la sesión (la pestaña **Hoy** sigue
+   marcada).
 
 Desde aquí también puedes pulsar **Cambiar**. Si el ejercicio aún no tiene pasos,
 verás «Sin instrucciones todavía».
@@ -207,7 +221,7 @@ Si no hay ejercicios parecidos, la app te avisa con «No hay alternativas dispon
 ## 3. Consulta tus comidas y márcalas
 
 1. En **Hoy**, pulsa la tarjeta **Calorías** o cualquier comida de **Comidas de hoy**.
-2. Se abre **Comida del día**. Arriba está el selector de días, con los siete días
+2. Se abre **Comidas de la semana**. Arriba está el selector de días, con los siete días
    de tu plan (L, M, X, J, V, S, D y el número del día). El día marcado en verde es
    el que estás viendo; hoy lleva además un punto debajo. Al entrar, está marcado
    hoy.
@@ -221,19 +235,19 @@ Si no hay ejercicios parecidos, la app te avisa con «No hay alternativas dispon
 
 Para quitarla, pulsa otra vez el círculo.
 
-![Comida del día con el selector en hoy y el desayuno hecho](../img/cliente-comidas-mobile.png)
+![Comidas de la semana con el selector en hoy y el desayuno hecho](../img/cliente-comidas-mobile.png)
 
 ### Ver las comidas de otro día
 
-1. En **Comida del día**, pulsa otro día en el selector (por ejemplo, **S** para
+1. En **Comidas de la semana**, pulsa otro día en el selector (por ejemplo, **S** para
    el sábado).
 2. Verás las comidas de ese día y sus calorías y macros. Así puedes preparar la
    compra o adelantar una comida.
 
 Si un día no tiene comidas, verás «No hay comidas planificadas este día».
-Cada vez que entras en **Comida del día** desde **Hoy**, se abre en el día de hoy.
+Cada vez que entras en **Comidas de la semana** desde **Hoy**, se abre en el día de hoy.
 
-![Comida del día después de elegir el sábado en el selector](../img/cliente-comidas-otro-dia-mobile.png)
+![Comidas de la semana después de elegir el sábado en el selector](../img/cliente-comidas-otro-dia-mobile.png)
 
 ### Ver la receta de una comida
 
@@ -265,6 +279,6 @@ receta, no aparece **Cambiar**.
 
 ![Sesión de entreno en el ordenador](../img/cliente-entreno-desktop.png)
 
-![Comidas del día en el ordenador](../img/cliente-comidas-desktop.png)
+![Comidas de la semana en el ordenador](../img/cliente-comidas-desktop.png)
 
 ![Comidas de otro día en el ordenador](../img/cliente-comidas-otro-dia-desktop.png)

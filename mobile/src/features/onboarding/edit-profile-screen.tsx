@@ -336,9 +336,8 @@ export default function EditProfileScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: c.background }]}>
-      <View style={styles.header}>
-        <ScreenHeader title={t('profile.edit')} />
-      </View>
+      {/* Same header in loading, error and form, outside the scroll (A3, A7). */}
+      <ScreenHeader title={t('profile.edit')} />
       {content()}
     </View>
   );
@@ -347,7 +346,6 @@ export default function EditProfileScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  header: { paddingTop: Spacing.five, paddingHorizontal: Spacing.three },
   body: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
   card: { borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.three },
   heading: Type.subtitle,

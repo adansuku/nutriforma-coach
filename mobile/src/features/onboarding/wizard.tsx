@@ -21,6 +21,7 @@ import {
 import { Spacing, TouchTarget, Type } from '@/constants/theme';
 import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { useTopInset } from '@/hooks/use-top-inset';
 import {
   EMPTY_DRAFT,
   FOOD_AVERSIONS_MAX,
@@ -87,6 +88,7 @@ const STEPS: Step[] = [
 
 export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, headerAction }: Props) {
   const c = useColors();
+  const topInset = useTopInset();
   const [step, setStep] = useState(0);
   const [d, setD] = useState<Draft>({ ...EMPTY_DRAFT, ...initial });
 
@@ -123,7 +125,7 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, head
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <View style={styles.progressWrap}>
+      <View style={[styles.progressWrap, { paddingTop: topInset + Spacing.two }]}>
         <StepBar steps={STEPS.length} current={step + 1} />
         <View style={styles.progressRow}>
           <Text style={[styles.stepLabel, { color: c.inkMuted }]}>
@@ -235,7 +237,7 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, head
 }
 
 const styles = StyleSheet.create({
-  progressWrap: { paddingHorizontal: Spacing.three, paddingTop: Spacing.six, gap: Spacing.one },
+  progressWrap: { paddingHorizontal: Spacing.three, gap: Spacing.one },
   progressRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: TouchTarget },
   stepLabel: Type.secondary,
   body: { padding: Spacing.three, gap: Spacing.two },

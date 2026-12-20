@@ -13,15 +13,17 @@ import { coachDisplayName, formatSince } from './invitation';
 
 type Props = {
   coach: CoachLink;
+  /** Opens the thread with the coach (A59). */
+  onWrite: () => void;
   onUnlink: () => void;
   unlinking?: boolean;
   error?: string | null;
 };
 
 // Active coach link: who, which organization, since when, who prepares the
-// plans, and the "leave" action behind an inline confirmation step (no native
+// plans, a way to write to them, and the "leave" action behind an inline confirmation step (no native
 // alert: it does not exist on web and breaks the visual language).
-export function CoachCard({ coach, onUnlink, unlinking, error }: Props) {
+export function CoachCard({ coach, onWrite, onUnlink, unlinking, error }: Props) {
   const c = useColors();
   const [confirming, setConfirming] = useState(false);
   const since = formatSince(coach.since);
@@ -51,6 +53,8 @@ export function CoachCard({ coach, onUnlink, unlinking, error }: Props) {
           {coach.engine_plans ? t('coach.enginePlans') : t('coach.managedPlans')}
         </Text>
       </View>
+
+      <Button label={t('coach.write')} variant="secondary" onPress={onWrite} fullWidth />
 
       {confirming ? (
         <Reveal style={[styles.confirm, { borderColor: c.border }]}>

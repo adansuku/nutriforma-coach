@@ -18,6 +18,9 @@ Al abrir la app por primera vez verás la bienvenida.
 3. Si aún no tienes cuenta, toca **¿No tienes cuenta? Regístrate**: aparece el campo
    **Nombre** y el botón cambia a **Crear cuenta**.
 
+Si entraste por error, la flecha de arriba a la izquierda de esta pantalla te lleva
+de vuelta a la bienvenida.
+
 4. Al crear la cuenta tienes que marcar **Acepto el tratamiento de mis datos según
    la política de privacidad**. Sin la casilla, **Crear cuenta** no avanza y la app
    te lo recuerda. La política de privacidad se abre desde esa misma línea.
@@ -49,6 +52,8 @@ Ten en cuenta:
 
 - El enlace vale **6 horas** y solo sirve **una vez**. Si caduca o ya lo usaste,
   pulsa **Pedir un enlace nuevo**.
+- Si abriste el enlace por error, pulsa **Volver a iniciar sesión**: está siempre
+  debajo del formulario.
 - Puedes pedir un enlace por minuto; si pides demasiados seguidos, espera un poco.
 - Al cambiar la contraseña se **cierra tu sesión en todos los dispositivos**, así que
   tendrás que volver a entrar en cada uno.

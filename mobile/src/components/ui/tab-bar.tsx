@@ -30,10 +30,37 @@ const TABS: { name: TabName; label: Key }[] = [
   { name: 'profile', label: 'tab.profile' },
 ];
 
+// Hidden routes (`href: null`) and the visible tab they hang from, so the bar
+// still says «where am I» on a secondary screen (NUTRI-111, A1, B17).
+const PARENT_TAB: Record<string, TabName> = {
+  'edit-profile': 'profile',
+  injuries: 'profile',
+  goal: 'profile',
+  'meal-times': 'profile',
+  coach: 'profile',
+  'notification-preferences': 'profile',
+  legal: 'profile',
+  privacy: 'profile',
+  messages: 'plan',
+  notices: 'plan',
+  'training/[id]': 'plan',
+  'nutrition/[id]': 'plan',
+  'exercise/[id]': 'plan',
+  'recipe/[id]': 'plan',
+};
+
+/** The visible tab a route belongs to: itself if it is a tab, else its parent. */
+export function tabOf(routeName: string | undefined): TabName | undefined {
+  if (!routeName) return undefined;
+  if (TABS.some((tab) => tab.name === routeName)) return routeName as TabName;
+  return PARENT_TAB[routeName];
+}
+
 export function TabBar({ state, navigation }: TabBarProps) {
   const insets = useSafeAreaInsets();
   const c = useColors();
-  const activeKey = state.routes[state.index]?.key;
+  const active = state.routes[state.index];
+  const activeTab = tabOf(active?.name);
 
   return (
     <View
@@ -45,7 +72,11 @@ export function TabBar({ state, navigation }: TabBarProps) {
       {TABS.map(({ name, label: labelKey }) => {
         const route = state.routes.find((candidate) => candidate.name === name);
         if (!route) return null;
-        const focused = route.key === activeKey;
+        // Marked when it is the current tab or the parent of the hidden route.
+        const focused = name === activeTab;
+        // On a hidden child the marked parent is not the current route yet:
+        // pressing it must take the user there (not be a no-op).
+        const onIt = route.key === active?.key;
         const label = t(labelKey);
 
         return (
@@ -57,7 +88,7 @@ export function TabBar({ state, navigation }: TabBarProps) {
                 target: route.key,
                 canPreventDefault: true,
               });
-              if (!focused && !event.defaultPrevented) {
+              if (!onIt && !event.defaultPrevented) {
                 navigation.navigate(route.name);
               }
             }}

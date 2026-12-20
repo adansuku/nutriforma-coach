@@ -9,7 +9,11 @@ conversación solo vuestra, con todo el historial.
    tienes mensajes sin leer, lleva un círculo verde con el número.
 2. Se abre **Mensajes**, con lo último abajo.
 
-Si todavía no tienes entrenador, el icono no aparece. En la dirección
+Otros dos caminos: **Perfil** → **Mensajes**, o **Perfil** → **Tu entrenador** →
+**Escribir a tu entrenador**. En **Mensajes** la pestaña **Hoy** sigue marcada y la
+flecha de arriba te devuelve a donde estabas.
+
+Si todavía no tienes entrenador, el icono y la fila **Mensajes** no aparecen. En la dirección
 `/messages` verás «Todavía no tienes entrenador».
 
 ## Cómo escribir

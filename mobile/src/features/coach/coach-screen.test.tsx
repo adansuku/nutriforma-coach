@@ -5,9 +5,10 @@ import * as coachApi from '@/api/coach';
 import { ApiError } from '@/api/client';
 
 const mockRefreshUser = jest.fn();
+const mockPush = jest.fn();
 
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: jest.fn(), push: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({ back: jest.fn(), push: mockPush, replace: jest.fn(), canGoBack: () => true }),
   useFocusEffect: (callback: () => void) => jest.requireActual('react').useEffect(callback, [callback]),
 }));
 jest.mock('@/auth/context', () => ({
@@ -60,6 +61,37 @@ describe('«Tu entrenador» screen', () => {
     expect(screen.getByText('Tu entrenador prepara tus planes de entreno y comida.')).toBeOnTheScreen();
     expect(screen.getByText('Desvincularme')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Código de invitación')).toBeNull();
+  });
+
+  it('offers writing to the coach above «Desvincularme» and opens Mensajes (A59)', async () => {
+    mockGetCoach.mockResolvedValue({ coach: link, pending_invitations: [] });
+
+    render(<Coach />);
+
+    const write = await screen.findByRole('button', { name: 'Escribir a tu entrenador' });
+    const buttons = screen.getAllByRole('button').map((button) => button.props.accessibilityLabel);
+    expect(buttons.indexOf('Escribir a tu entrenador')).toBeLessThan(buttons.indexOf('Desvincularme'));
+
+    fireEvent.press(write);
+    expect(mockPush).toHaveBeenCalledWith('/(app)/messages');
+  });
+
+  it('has no «Escribir a tu entrenador» without a coach', async () => {
+    mockGetCoach.mockResolvedValue(unlinked);
+
+    render(<Coach />);
+
+    expect(await screen.findByLabelText('Código de invitación')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Escribir a tu entrenador' })).toBeNull();
+  });
+
+  it('keeps the header with «back» while loading (A7)', () => {
+    mockGetCoach.mockReturnValue(new Promise(() => {}));
+
+    render(<Coach />);
+
+    expect(screen.getByRole('header', { name: 'Tu entrenador' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Atrás' })).toBeOnTheScreen();
   });
 
   it('asks for confirmation before unlinking, then refreshes the user', async () => {

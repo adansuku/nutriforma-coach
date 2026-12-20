@@ -66,6 +66,24 @@ describe('reset-password screen (NUTRI-033)', () => {
     expect(screen.getByText('Contraseña cambiada')).toBeOnTheScreen();
   });
 
+  it('always offers going back to sign in, before any error (A20)', () => {
+    render(<ResetPassword />);
+
+    fireEvent.press(screen.getByRole('button', { name: 'Volver a iniciar sesión' }));
+
+    expect(mockDismissTo).toHaveBeenCalledWith('/login');
+    expect(mockReset).not.toHaveBeenCalled();
+  });
+
+  it('offers going back to sign in when the link has no token', () => {
+    mockParams = {};
+    render(<ResetPassword />);
+
+    fireEvent.press(screen.getByRole('button', { name: 'Volver a iniciar sesión' }));
+
+    expect(mockDismissTo).toHaveBeenCalledWith('/login');
+  });
+
   it('lets password managers suggest and store the new password', () => {
     render(<ResetPassword />);
     for (const field of [password(), repeat()]) {

@@ -18,6 +18,7 @@ import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { Field } from '@/components/ui/field';
 import { PhotoCard } from '@/components/ui/photo-card';
+import { ScreenHeader } from '@/components/ui/screen-header';
 import { AppMaxWidth, Radius, Spacing, Type } from '@/constants/theme';
 import { formatWeight } from '@/features/checkin/format';
 import { ComplianceBlocks } from '@/features/progress/compliance';
@@ -139,10 +140,16 @@ export default function Progress() {
     setFormOpen(false);
   };
 
+  // Root tab: common header without «back» (C19), also while loading.
+  const header = <ScreenHeader title={t('progress.title')} showBack={false} />;
+
   if (loading) {
     return (
-      <View style={[styles.center, { backgroundColor: c.background }]}>
-        <ActivityIndicator color={c.green} />
+      <View style={[styles.screen, { backgroundColor: c.background }]}>
+        {header}
+        <View style={styles.center}>
+          <ActivityIndicator color={c.green} />
+        </View>
       </View>
     );
   }
@@ -160,19 +167,17 @@ export default function Progress() {
 
   return (
     <View style={[styles.screen, { backgroundColor: c.background }]}>
+      {header}
       <ScrollView contentContainerStyle={styles.container}>
-        <View style={styles.header}>
-          <Text style={[styles.h1, { color: c.ink }]}>{t('progress.title')}</Text>
-          <View style={styles.ranges}>
-            {RANGES.map((weeks) => (
-              <Chip
-                key={weeks}
-                label={t('progress.range', { weeks })}
-                selected={range === weeks}
-                onPress={() => setRange(weeks)}
-              />
-            ))}
-          </View>
+        <View style={styles.ranges}>
+          {RANGES.map((weeks) => (
+            <Chip
+              key={weeks}
+              label={t('progress.range', { weeks })}
+              selected={range === weeks}
+              onPress={() => setRange(weeks)}
+            />
+          ))}
         </View>
 
         {!measurements.length ? (
@@ -327,8 +332,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   container: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
-  header: { gap: Spacing.two, paddingTop: Spacing.four },
-  h1: Type.title,
   ranges: { flexDirection: 'row', gap: Spacing.one, flexWrap: 'wrap' },
   muted: Type.secondary,
   eyebrow: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 1 },

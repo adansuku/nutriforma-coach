@@ -15,7 +15,8 @@ import { useColors } from '@/hooks/use-colors';
 import { t } from '@/i18n';
 
 // Privacy and data (NUTRI-034): export everything the app holds, or delete the
-// account for good. Reachable from "Aviso legal y privacidad".
+// account for good. Reachable from Perfil («Avisos y privacidad») and from
+// Aviso legal; without history back goes to Perfil (A51).
 export default function PrivacyScreen() {
   const c = useColors();
   const router = useRouter();
@@ -67,7 +68,7 @@ export default function PrivacyScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <ScreenHeader title={t('privacy.title')} fallback="/(app)/legal" />
+      <ScreenHeader title={t('privacy.title')} fallback="/(app)/profile" />
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <View style={[styles.card, { backgroundColor: c.surface }]}>
           <Text accessibilityRole="header" style={[styles.heading, { color: c.ink }]}>{t('privacy.exportTitle')}</Text>

@@ -38,6 +38,23 @@ describe('ScreenHeader', () => {
     expect(mockBack).toHaveBeenCalled();
   });
 
+  it('hides the back arrow on a root tab but keeps the title', () => {
+    render(<ScreenHeader title="Perfil" showBack={false} />);
+    expect(screen.getByRole('header', { name: 'Perfil' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Atrás' })).toBeNull();
+  });
+
+  it('pads the top safe area when a provider gives one', () => {
+    const { SafeAreaInsetsContext } = jest.requireActual('react-native-safe-area-context');
+    render(
+      <SafeAreaInsetsContext.Provider value={{ top: 47, bottom: 0, left: 0, right: 0 }}>
+        <ScreenHeader title="Lesiones" />
+      </SafeAreaInsetsContext.Provider>,
+    );
+    const wrap = screen.getByRole('header', { name: 'Lesiones' }).parent?.parent;
+    expect(wrap).toHaveStyle({ paddingTop: 47 + 8 });
+  });
+
   it('honours a custom back handler', () => {
     const onBack = jest.fn();
     render(<ScreenHeader title="Check-in" onBack={onBack} />);

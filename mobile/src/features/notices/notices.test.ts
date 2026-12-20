@@ -76,9 +76,11 @@ describe('coach notice kinds (NUTRI-059)', () => {
     expect(noticeText({ ...base, kind: 'coach_comment' }).body).toBe('Tu entrenador te ha dejado un comentario.');
   });
 
-  it('routes plan notices to the plan', () => {
+  it('routes plan notices to the plan and coach comments to Check-in', () => {
     expect(noticeRoute({ ...base, kind: 'plan_assigned' })).toBe('/(app)/plan');
-    expect(noticeRoute({ ...base, kind: 'coach_comment' })).toBeNull();
+    expect(noticeRoute({ ...base, kind: 'plan_updated' })).toBe('/(app)/plan');
+    // The comment is read with the coach's review, in Check-in.
+    expect(noticeRoute({ ...base, kind: 'coach_comment' })).toBe('/(app)/checkin');
   });
 });
 

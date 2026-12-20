@@ -1,4 +1,5 @@
 import React from 'react';
+import { Text } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import TrainingDetail from '@/app/(app)/training/[id]';
 import * as completionsApi from '@/api/completions';
@@ -10,9 +11,17 @@ import * as substitutionsApi from '@/api/substitutions';
 
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
+const mockSetParams = jest.fn();
+let mockParams: Record<string, string> = { id: 't1', sessionId: 's1' };
 jest.mock('expo-router', () => ({
-  useLocalSearchParams: () => ({ id: 't1', sessionId: 's1' }),
-  useRouter: () => ({ back: jest.fn(), replace: mockReplace, push: mockPush, canGoBack: () => false }),
+  useLocalSearchParams: () => mockParams,
+  useRouter: () => ({
+    back: jest.fn(),
+    replace: mockReplace,
+    push: mockPush,
+    setParams: mockSetParams,
+    canGoBack: () => false,
+  }),
   useFocusEffect: (callback: () => void) => {
     jest.requireActual('react').useEffect(callback, [callback]);
   },
@@ -87,6 +96,7 @@ describe('Training detail', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockParams = { id: 't1', sessionId: 's1' };
     mockGetTrainingPlan.mockResolvedValue(plan);
     mockListExercises.mockResolvedValue([
       { id: 'e1', name: 'Sentadilla', equipment: 'gym', image_url: null },
@@ -155,6 +165,63 @@ describe('Training detail', () => {
     for (const label of ['Duración', 'Intensidad', 'Material', '—', '0 min']) {
       expect(screen.queryByText(label)).toBeNull();
     }
+  });
+
+  describe('week navigation (NUTRI-111)', () => {
+    // Backend calendar: Monday 19 to Sunday 25; today is Wednesday (day 3).
+    const week = {
+      ...plan,
+      ends_on: '2026-10-25',
+      today_day: 3,
+      period: 'current',
+      sessions: [
+        { ...session, id: 's1', day: 1, date: '2026-10-19' },
+        { id: 's2', day: 3, date: '2026-10-21', type: 'run', duration_minutes: 30, exercises: [] },
+        { id: 's3', day: 5, date: '2026-10-23', type: 'mobility', name: 'Movilidad suave', duration_minutes: 20, exercises: [] },
+      ],
+    };
+
+    beforeEach(() => mockGetTrainingPlan.mockResolvedValue(week));
+
+    it('titles a session of another day with its day (B18)', async () => {
+      render(<TrainingDetail />);
+
+      expect(await screen.findByRole('header', { name: 'Entreno del lunes 19' })).toBeOnTheScreen();
+      expect(screen.queryByText('Entreno de hoy')).toBeNull();
+    });
+
+    it('keeps «Entreno de hoy» for today\'s session', async () => {
+      mockParams = { id: 't1', sessionId: 's2' };
+      render(<TrainingDetail />);
+
+      expect(await screen.findByRole('header', { name: 'Entreno de hoy' })).toBeOnTheScreen();
+    });
+
+    it('lists the sessions of the week and switches in place (B54)', async () => {
+      render(<TrainingDetail />);
+
+      const first = await screen.findByRole('button', { name: 'lunes 19 · Fuerza' });
+      expect(first).toBeSelected();
+      expect(screen.getByRole('button', { name: 'Hoy · Carrera' })).not.toBeSelected();
+      fireEvent.press(screen.getByRole('button', { name: 'viernes 23 · Movilidad suave' }));
+
+      // Replaces the param: no new history entry, no push.
+      expect(mockSetParams).toHaveBeenCalledWith({ sessionId: 's3' });
+      expect(mockPush).not.toHaveBeenCalled();
+
+      mockParams = { id: 't1', sessionId: 's3' };
+      screen.rerender(<TrainingDetail />);
+      expect(screen.getByRole('button', { name: 'viernes 23 · Movilidad suave' })).toBeSelected();
+      expect(screen.getByRole('header', { name: 'Entreno del viernes 23' })).toBeOnTheScreen();
+    });
+
+    it('hides the selector when the week has a single session', async () => {
+      mockGetTrainingPlan.mockResolvedValue({ ...week, sessions: [week.sessions[0]] });
+      render(<TrainingDetail />);
+
+      await screen.findByText('Sentadilla');
+      expect(screen.queryByRole('button', { name: /lunes 19 · / })).toBeNull();
+    });
   });
 
   describe('run session guide (NUTRI-107)', () => {
@@ -367,6 +434,31 @@ describe('Training detail', () => {
       fireEvent.press(screen.getByText('Desmarcar entreno'));
       await waitFor(() => expect(mockUncompleteSession).toHaveBeenCalledWith('s1'));
       expect(await screen.findByText('Marcar entreno como hecho')).toBeOnTheScreen();
+    });
+
+    it('puts the done state, the rating and «Desmarcar» above the exercises (B21)', async () => {
+      mockGetTrainingPlan.mockResolvedValue({
+        ...plan,
+        sessions: [
+          {
+            ...session,
+            completed: true,
+            completed_at: AT,
+            exercises: session.exercises.map((item) => ({ ...item, completed: true, completed_at: AT })),
+          },
+        ],
+      });
+      render(<TrainingDetail />);
+
+      await screen.findByText('Entreno completado');
+      const texts = screen.UNSAFE_getAllByType(Text).map((node) => String(node.props.children));
+      const at = (text: string) => texts.indexOf(text);
+      expect(at('Entreno completado')).toBeLessThan(at('¿Cómo ha ido?'));
+      expect(at('¿Cómo ha ido?')).toBeLessThan(at('Desmarcar entreno'));
+      expect(at('Desmarcar entreno')).toBeLessThan(at('Ejercicios'));
+      // No fixed footer: nothing is pending.
+      expect(screen.queryByText('No la he hecho')).toBeNull();
+      expect(screen.queryByText('Marcar entreno como hecho')).toBeNull();
     });
 
     it('rolls back a manual session mark on failure', async () => {

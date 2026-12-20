@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { useTopInset } from '@/hooks/use-top-inset';
 import { LegalLinks } from './legal-links';
 
 type CheckProps = { label: string; checked: boolean; onPress: () => void };
@@ -32,12 +33,13 @@ type Props = { onAccept: () => void; loading?: boolean; action?: React.ReactNode
 // explicit exclusion for eating disorders. Both boxes must be ticked.
 export function DisclaimerGate({ onAccept, loading, action }: Props) {
   const c = useColors();
+  const topInset = useTopInset();
   const [read, setRead] = useState(false);
   const [eating, setEating] = useState(false);
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <View style={styles.top}>{action}</View>
+      <View style={[styles.top, { paddingTop: topInset + Spacing.two }]}>{action}</View>
       <ScrollView contentContainerStyle={styles.body}>
         <Text accessibilityRole="header" style={[styles.title, { color: c.ink }]}>
           {t('legal.disclaimerTitle')}
@@ -57,7 +59,7 @@ export function DisclaimerGate({ onAccept, loading, action }: Props) {
 }
 
 const styles = StyleSheet.create({
-  top: { paddingHorizontal: Spacing.three, paddingTop: Spacing.six, alignItems: 'flex-end', minHeight: TouchTarget },
+  top: { paddingHorizontal: Spacing.three, alignItems: 'flex-end', minHeight: TouchTarget },
   body: { padding: Spacing.three, gap: Spacing.three },
   title: Type.title,
   card: { borderRadius: Radius.lg, padding: Spacing.three },

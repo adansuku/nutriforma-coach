@@ -76,7 +76,7 @@ export default function Login() {
   };
 
   return (
-    <AuthShell subtitle={mode === 'login' ? t('login.welcomeBack') : t('login.createAccount')}>
+    <AuthShell subtitle={mode === 'login' ? t('login.welcomeBack') : t('login.createAccount')} backFallback="/welcome">
       {invitationCode ? (
         <View style={[styles.invitation, { backgroundColor: c.greenSoft }]}>
           <Text style={[styles.invitationCode, { color: c.greenText }]}>

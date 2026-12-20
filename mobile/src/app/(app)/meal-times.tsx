@@ -101,18 +101,15 @@ export default function MealTimesScreen() {
     }
   };
 
-  if (loading) {
-    return (
-      <View style={[styles.center, { backgroundColor: c.background }]}>
-        <ActivityIndicator color={c.green} />
-      </View>
-    );
-  }
-
   return (
     <View style={[styles.screen, { backgroundColor: c.background }]}>
+      {/* Loading and error keep the header, so «back» is always there (A7). */}
       <ScreenHeader title={t('mealtimes.title')} />
-      {loadError ? (
+      {loading ? (
+        <View style={styles.center}>
+          <ActivityIndicator color={c.green} />
+        </View>
+      ) : loadError ? (
         <View style={styles.container}>
           <Text style={[styles.cardTitle, { color: c.ink }]}>{t('mealtimes.loadErrorTitle')}</Text>
           <Text style={[styles.muted, { color: c.inkMuted }]}>{t('mealtimes.loadErrorBody')}</Text>

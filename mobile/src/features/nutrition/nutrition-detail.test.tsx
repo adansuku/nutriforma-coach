@@ -16,8 +16,9 @@ const mockFocusAgain = () => act(async () => { mockFocusCallback?.(); });
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
 const mockSetParams = jest.fn();
+let mockParams: Record<string, string> = { id: 'n1' };
 jest.mock('expo-router', () => ({
-  useLocalSearchParams: () => ({ id: 'n1' }),
+  useLocalSearchParams: () => mockParams,
   useRouter: () => ({ back: jest.fn(), replace: mockReplace, push: mockPush, setParams: mockSetParams, canGoBack: () => false }),
   useFocusEffect: (callback: () => void) => {
     mockFocusCallback = callback;
@@ -140,6 +141,7 @@ describe('Nutrition detail', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockParams = { id: 'n1' };
     mockGetNutritionPlan.mockResolvedValue(plan);
     mockListRecipes.mockResolvedValue([
       { id: 'r1', name: 'Ensalada de pollo', kcal: 850, image_url: null },
@@ -151,7 +153,7 @@ describe('Nutrition detail', () => {
   it('shows the macros and the meals of the day', async () => {
     render(<NutritionDetail />);
 
-    expect(await screen.findByText('Comida del día')).toBeOnTheScreen();
+    expect(await screen.findByText('Comidas de la semana')).toBeOnTheScreen();
     expect(ringText()).toBe('1 750 / 2 340');
     expect(screen.getByText(/Proteína · 95 \/ 150/)).toBeOnTheScreen();
     expect(screen.getByText('Ensalada de pollo')).toBeOnTheScreen();
@@ -161,7 +163,7 @@ describe('Nutrition detail', () => {
   it('opens on today with a seven-day selector labelled by weekday', async () => {
     render(<NutritionDetail />);
 
-    await screen.findByText('Comida del día');
+    await screen.findByText('Comidas de la semana');
     for (const initial of ['L', 'M', 'X', 'J', 'V', 'S', 'D']) expect(screen.getByText(initial)).toBeOnTheScreen();
 
     const today = screen.getByRole('button', { name: 'miércoles 21 de octubre, hoy' });
@@ -170,6 +172,15 @@ describe('Nutrition detail', () => {
     expect(screen.getByText('Comida · 14:00')).toBeOnTheScreen();
     expect(screen.getByText('Cena · 21:00')).toBeOnTheScreen();
     expect(screen.queryByText('Gachas de avena')).toBeNull();
+  });
+
+  it('opens on the plan day passed by a Hoy row (NUTRI-111)', async () => {
+    mockParams = { id: 'n1', day: '5' };
+    render(<NutritionDetail />);
+
+    expect(await screen.findByText('Gachas de avena')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'viernes 23 de octubre' })).toBeSelected();
+    expect(screen.queryByText('Ensalada de pollo')).toBeNull();
   });
 
   it('shows the meals and kcal of the day picked in the selector', async () => {

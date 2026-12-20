@@ -28,6 +28,7 @@ export default function ResetPassword() {
       <AuthShell subtitle={t('password.resetTitle')}>
         <AuthNotice tone="neutral" title={t('password.noTokenTitle')} body={t('password.noTokenBody')} />
         <Button label={t('password.newLink')} onPress={() => router.replace('/forgot-password')} fullWidth />
+        <TextButton label={t('password.backToSignIn')} onPress={() => router.dismissTo('/login')} />
       </AuthShell>
     );
   }
@@ -122,6 +123,8 @@ function ResetPasswordForm({ token }: { token: string }) {
       {error?.offerNewLink && (
         <TextButton label={t('password.newLink')} onPress={() => router.replace('/forgot-password')} />
       )}
+      {/* Always there: whoever opened the link by mistake has a way out (A20). */}
+      <TextButton label={t('password.backToSignIn')} onPress={() => router.dismissTo('/login')} />
     </AuthShell>
   );
 }

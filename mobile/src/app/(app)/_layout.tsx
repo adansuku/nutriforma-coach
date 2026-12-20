@@ -28,17 +28,24 @@ export default function AppLayout() {
       <Tabs.Screen name="checkin" options={{ title: t('tab.checkin') }} />
       <Tabs.Screen name="progress" options={{ title: t('tab.progress') }} />
       <Tabs.Screen name="profile" options={{ title: t('tab.profile') }} />
-      {/* Not a tab — reachable from the Profile screen. */}
+      {/* Not tabs: secondary screens kept as hidden tab routes (no stack, see
+          context/decisions/app-back-via-tab-history.md). The tab bar marks the
+          parent tab of each one (PARENT_TAB in components/ui/tab-bar.tsx):
+          Perfil for the settings, Hoy for messages, notices and the details. */}
       <Tabs.Screen name="edit-profile" options={{ href: null }} />
       <Tabs.Screen name="injuries" options={{ href: null }} />
       <Tabs.Screen name="goal" options={{ href: null }} />
       <Tabs.Screen name="coach" options={{ href: null }} />
-      <Tabs.Screen name="messages" options={{ href: null }} />
-      <Tabs.Screen name="notices" options={{ href: null }} />
-      <Tabs.Screen name="notification-preferences" options={{ href: null }} />
       <Tabs.Screen name="meal-times" options={{ href: null }} />
+      <Tabs.Screen name="notification-preferences" options={{ href: null }} />
       <Tabs.Screen name="legal" options={{ href: null }} />
       <Tabs.Screen name="privacy" options={{ href: null }} />
+      <Tabs.Screen name="messages" options={{ href: null }} />
+      <Tabs.Screen name="notices" options={{ href: null }} />
+      <Tabs.Screen name="training/[id]" options={{ href: null }} />
+      <Tabs.Screen name="nutrition/[id]" options={{ href: null }} />
+      <Tabs.Screen name="exercise/[id]" options={{ href: null }} />
+      <Tabs.Screen name="recipe/[id]" options={{ href: null }} />
     </Tabs>
   );
 }

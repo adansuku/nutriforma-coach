@@ -54,6 +54,18 @@ Rutas de los ficheros relativas a `mobile/src/`.
 | NUTRI-113 | 10 | 19 | 16 | 45 |
 | **Total** | **21** | **69** | **66** | **156** |
 
+**Estado de NUTRI-111.** Resueltos los 25 hallazgos: A1, B17, A2, T8, A3, C23,
+A6, A7, C7, C19, B54, A15, A20, B5, B7, B10 (parcial), B18, B21, B42, C6, C8,
+C26, A51, A32 y A59 (marcados con ✅ 111 en su fila). Cabecera común con zona
+segura (`ScreenHeader` y `use-top-inset`), pestaña de origen marcada en las
+pantallas ocultas y en los detalles, Perfil por secciones, y Mensajes y Avisos
+también desde Perfil. B10 es parcial: las filas de «Tu día» ahora son entradas
+útiles (llevan a su sesión o a las comidas de ese día) y la foto del entreno
+abre la sesión; con dos sesiones, cada tarjeta lleva el título de su sesión y ya no
+la etiqueta «Entreno de hoy» repetida. Pero el entreno y las comidas siguen saliendo en su tarjeta y en «Tu día».
+T8: las pantallas de Bienvenida y del panel web (`/coach-web`), que no estaban en
+la lista, siguen con relleno superior fijo; quedan para NUTRI-112.
+
 Los hallazgos llevan la letra del grupo en que se revisaron (A: acceso y
 ajustes, B: Hoy y el plan, C: seguimiento, T: transversal); la numeración tiene
 huecos donde un hallazgo repetido se fusionó con otro.
@@ -143,23 +155,24 @@ Toques desde Hoy:
 |---|---|---|
 | Perfil y sus filas: Editar perfil, Objetivo, Horario de comidas, Preferencias de avisos, Tu entrenador, Lesiones y Aviso legal | 2 | Pestaña Perfil |
 | Privacidad y datos, y borrar la cuenta | 3 | Perfil → Aviso legal y privacidad → Privacidad y datos |
-| Mensajes | 1 | Solo con el icono de la cabecera de Hoy, y solo si hay entrenador |
-| Avisos | 1 | Solo con la campana de Hoy |
-| Sesión de otro día | — | Sin acceso en la app: solo desde un mensaje o por URL (B54) |
+| Privacidad y datos, y borrar la cuenta | 2 | Perfil → Privacidad y datos (NUTRI-111; antes 3 toques) |
+| Mensajes | 1 | Icono de la cabecera de Hoy, o 2 toques desde Perfil → Mensajes y desde Tu entrenador → «Escribir a tu entrenador»; solo si hay entrenador (NUTRI-111) |
+| Avisos | 1 | Campana de Hoy, o 2 toques desde Perfil → Avisos (NUTRI-111) |
+| Sesión de otro día | 1-2 | Desde Hoy: «Tu día», y en día de descanso «Ver próximo entreno»; dentro del entreno, las pastillas para cambiar de sesión de la semana (NUTRI-111, antes sin acceso, B54) |
 
 | # | Hallazgo | Captura | Gravedad | Ticket |
 |---|---|---|---|---|
-| A1 | Ninguna pestaña queda marcada en las pantallas ocultas (`href: null`): la píldora solo se pinta si `route.key === activeKey` (`components/ui/tab-bar.tsx:36,48`). En Editar perfil, Lesiones, Objetivo, Horario, Preferencias, Aviso legal, Privacidad y Tu entrenador la persona pierde el «dónde estoy». Debería quedar marcada Perfil, o la pestaña de origen. | `cliente-editar-perfil`, `cliente-lesiones` | 🟠 | 111 |
-| B17 | Tampoco se marca ninguna pestaña en los detalles (entreno, comidas, ejercicio y receta). Son rutas de las pestañas que no están en `TABS` (`tab-bar.tsx:36-48`) ni declaradas en `app/(app)/_layout.tsx`, y por eso tampoco tienen transición. | `cliente-entreno`, `cliente-ejercicio`, `cliente-comidas` | 🟠 | 111 |
-| A2 | No hay zona segura arriba (código). Solo el tab bar usa `useSafeAreaInsets` (`tab-bar.tsx:34`). Las pantallas con `ScreenHeader` sin margen superior (`injuries.tsx:104`, `goal-screen.tsx:245`, `meal-times.tsx:114`, `legal.tsx:27`, `privacy.tsx:70`, `coach-screen.tsx:91`, `checkin.tsx:204`, `messages-screen.tsx:164`) pintan el «atrás» en y≈0, y en un iPhone con muesca o isla queda bajo la barra de estado. | `cliente-lesiones`, `cliente-objetivo` | 🔴 | 111 |
-| T8 | Otras pantallas fijan `paddingTop: 60` (`plan.tsx:435`, `notices.tsx:120`, `notification-preferences.tsx:102`) o 64 (`disclaimer-gate.tsx:60`, `wizard.tsx:238`) en vez de la zona segura: en la web dejan un hueco de 60 px y en el teléfono no se adaptan. | `cliente-avisos` vs `cliente-mensajes` | 🔴 | 111 |
-| A3 | El título de la cabecera cae a una altura distinta en cada pantalla porque cada una pone su `paddingTop`: 0 en Lesiones (título a unos 35 px), 24 en Perfil (`profile.tsx:123`), 32 en Editar perfil (`edit-profile-screen.tsx:350`, unos 65 px) y 60 en Preferencias (unos 95 px). Se nota el salto al navegar desde Perfil. | `cliente-lesiones`, `cliente-editar-perfil`, `cliente-avisos-preferencias` | 🟠 | 111 |
-| C23 | En Avisos y Preferencias la `ScreenHeader` va dentro del `ScrollView`: se va con el scroll y tiene doble sangría (la flecha está en x=32 y en Mensajes en x=16) (`notices.tsx:120`, `notification-preferences.tsx:54-55`). | `cliente-avisos` vs `cliente-mensajes` | 🟠 | 111 |
-| A6 | Mensajes y Avisos no aparecen en Perfil ni en «Tu entrenador»: solo se llega por los iconos de la cabecera de Hoy (`plan.tsx:203-206`), y a Mensajes solo si hay entrenador. Quien busca «escribir a mi entrenador» no lo encuentra. | `cliente-perfil`, `cliente-entrenador` | 🟠 | 111 |
-| A7 | Los estados de carga y error de varias pantallas secundarias no tienen `ScreenHeader`, así que no hay «atrás» ni título: `injuries.tsx:82-98`, `goal-screen.tsx:191-206`, `meal-times.tsx:104-110` (carga) y `coach-screen.tsx:78-84` (carga). Lo mismo pasa en las pestañas Check-in (C11) y Progreso (C21). | `cliente-estado-error-lesiones`, `cliente-estado-error-objetivo` | 🟠 | 111 |
-| C7 | Check-in es una pestaña raíz y lleva flecha «atrás» (`ScreenHeader … fallback="/(app)/plan"`, `checkin.tsx:204,418`). Desde el paso 2 hay además un botón «Atrás» terciario (`:373-381`): dos «atrás» que hacen cosas distintas. Progreso, también pestaña raíz, no tiene flecha. | `cliente-checkin-entrenos` | 🟠 | 111 |
-| C19 | Progreso no usa una cabecera común: el título va a mano con `paddingTop: Spacing.four` (`progress.tsx:330`) y sin zona segura (código). | `cliente-progreso` | 🟠 | 111 |
-| B54 | En día de descanso no se puede ver la sesión de mañana ni las de otros días: no hay vista de la semana de entreno, aunque las comidas sí tienen selector de días. Solo se llega desde un mensaje o por URL. | `cliente-deporte-padel-hoy`, `cliente-deporte-gimnasio-hoy` | 🟠 | 111 |
+| A1 | Ninguna pestaña queda marcada en las pantallas ocultas (`href: null`): la píldora solo se pinta si `route.key === activeKey` (`components/ui/tab-bar.tsx:36,48`). En Editar perfil, Lesiones, Objetivo, Horario, Preferencias, Aviso legal, Privacidad y Tu entrenador la persona pierde el «dónde estoy». Debería quedar marcada Perfil, o la pestaña de origen. | `cliente-editar-perfil`, `cliente-lesiones` | 🟠 | ✅ 111 |
+| B17 | Tampoco se marca ninguna pestaña en los detalles (entreno, comidas, ejercicio y receta). Son rutas de las pestañas que no están en `TABS` (`tab-bar.tsx:36-48`) ni declaradas en `app/(app)/_layout.tsx`, y por eso tampoco tienen transición. | `cliente-entreno`, `cliente-ejercicio`, `cliente-comidas` | 🟠 | ✅ 111 |
+| A2 | No hay zona segura arriba (código). Solo el tab bar usa `useSafeAreaInsets` (`tab-bar.tsx:34`). Las pantallas con `ScreenHeader` sin margen superior (`injuries.tsx:104`, `goal-screen.tsx:245`, `meal-times.tsx:114`, `legal.tsx:27`, `privacy.tsx:70`, `coach-screen.tsx:91`, `checkin.tsx:204`, `messages-screen.tsx:164`) pintan el «atrás» en y≈0, y en un iPhone con muesca o isla queda bajo la barra de estado. | `cliente-lesiones`, `cliente-objetivo` | 🔴 | ✅ 111 |
+| T8 | Otras pantallas fijan `paddingTop: 60` (`plan.tsx:435`, `notices.tsx:120`, `notification-preferences.tsx:102`) o 64 (`disclaimer-gate.tsx:60`, `wizard.tsx:238`) en vez de la zona segura: en la web dejan un hueco de 60 px y en el teléfono no se adaptan. | `cliente-avisos` vs `cliente-mensajes` | 🔴 | ✅ 111 |
+| A3 | El título de la cabecera cae a una altura distinta en cada pantalla porque cada una pone su `paddingTop`: 0 en Lesiones (título a unos 35 px), 24 en Perfil (`profile.tsx:123`), 32 en Editar perfil (`edit-profile-screen.tsx:350`, unos 65 px) y 60 en Preferencias (unos 95 px). Se nota el salto al navegar desde Perfil. | `cliente-lesiones`, `cliente-editar-perfil`, `cliente-avisos-preferencias` | 🟠 | ✅ 111 |
+| C23 | En Avisos y Preferencias la `ScreenHeader` va dentro del `ScrollView`: se va con el scroll y tiene doble sangría (la flecha está en x=32 y en Mensajes en x=16) (`notices.tsx:120`, `notification-preferences.tsx:54-55`). | `cliente-avisos` vs `cliente-mensajes` | 🟠 | ✅ 111 |
+| A6 | Mensajes y Avisos no aparecen en Perfil ni en «Tu entrenador»: solo se llega por los iconos de la cabecera de Hoy (`plan.tsx:203-206`), y a Mensajes solo si hay entrenador. Quien busca «escribir a mi entrenador» no lo encuentra. | `cliente-perfil`, `cliente-entrenador` | 🟠 | ✅ 111 |
+| A7 | Los estados de carga y error de varias pantallas secundarias no tienen `ScreenHeader`, así que no hay «atrás» ni título: `injuries.tsx:82-98`, `goal-screen.tsx:191-206`, `meal-times.tsx:104-110` (carga) y `coach-screen.tsx:78-84` (carga). Lo mismo pasa en las pestañas Check-in (C11) y Progreso (C21). | `cliente-estado-error-lesiones`, `cliente-estado-error-objetivo` | 🟠 | ✅ 111 |
+| C7 | Check-in es una pestaña raíz y lleva flecha «atrás» (`ScreenHeader … fallback="/(app)/plan"`, `checkin.tsx:204,418`). Desde el paso 2 hay además un botón «Atrás» terciario (`:373-381`): dos «atrás» que hacen cosas distintas. Progreso, también pestaña raíz, no tiene flecha. | `cliente-checkin-entrenos` | 🟠 | ✅ 111 |
+| C19 | Progreso no usa una cabecera común: el título va a mano con `paddingTop: Spacing.four` (`progress.tsx:330`) y sin zona segura (código). | `cliente-progreso` | 🟠 | ✅ 111 |
+| B54 | En día de descanso no se puede ver la sesión de mañana ni las de otros días: no hay vista de la semana de entreno, aunque las comidas sí tienen selector de días. Solo se llega desde un mensaje o por URL. | `cliente-deporte-padel-hoy`, `cliente-deporte-gimnasio-hoy` | 🟠 | ✅ 111 |
 
 ## Pantallas de acceso y primer uso
 
@@ -175,7 +188,7 @@ Toques desde Hoy:
 | # | Hallazgo | Captura | Gravedad | Ticket |
 |---|---|---|---|---|
 | A14 | «¿No tienes cuenta? Regístrate» y «¿Ya tienes cuenta? Entra» son un `<Text onPress>` (`login.tsx:113-118`): no tienen `accessibilityRole`, el área táctil mide unos 22 px de alto y no usan `TextButton`. | `cliente-acceso` | 🔴 | 113 |
-| A15 | No hay forma visible de volver a Bienvenida: la pantalla no tiene `ScreenHeader` (`login.tsx:79`) y en iOS solo queda el gesto. | `cliente-acceso` | 🟡 | 111 |
+| A15 | No hay forma visible de volver a Bienvenida: la pantalla no tiene `ScreenHeader` (`login.tsx:79`) y en iOS solo queda el gesto. | `cliente-acceso` | 🟡 | ✅ 111 |
 | A16 | Valores fuera de la rejilla y de los tokens. En `AuthShell`: padding 28, gap 32, gap 10 y `maxWidth: 460` (`auth-shell.tsx:67-68`). En login: `marginTop: -8`, 4, 12, padding 14 y gap 2 (`login.tsx:127-131`). | `cliente-acceso` | 🟡 | 112 |
 | A17 | Lenguaje y ayudas. La etiqueta dice «Email» (`i18n/es.ts:280`) y «Bienvenido de vuelta» va en masculino. La contraseña no se puede mostrar. El registro no dice que hacen falta 6 caracteres; solo se avisa al restablecerla (`reset-password.tsx:103`). | `cliente-registro-consentimiento` | 🟡 | 113 |
 | A18 | La casilla `Check` vive en `features/legal/disclaimer-gate.tsx:12` y la importa login: es un componente base escondido en una función concreta. Marcada usa `green` sobre blanco, con un contraste de 2,34:1, por debajo del 3:1 que pide un control. | `cliente-registro-consentimiento` | 🟠 | 112 |
@@ -190,7 +203,7 @@ Toques desde Hoy:
 
 | # | Hallazgo | Captura | Gravedad | Ticket |
 |---|---|---|---|---|
-| A20 | El formulario no ofrece volver a iniciar sesión: «Pedir un enlace nuevo» solo sale si el servidor responde 422 (`reset-password.tsx:93-125`). Quien abre el enlace por error no tiene salida visible. | `cliente-nueva-contrasena` | 🟡 | 111 |
+| A20 | El formulario no ofrece volver a iniciar sesión: «Pedir un enlace nuevo» solo sale si el servidor responde 422 (`reset-password.tsx:93-125`). Quien abre el enlace por error no tiene salida visible. | `cliente-nueva-contrasena` | 🟡 | ✅ 111 |
 
 ### Aviso médico — `/onboarding` (`features/legal/disclaimer-gate.tsx`)
 
@@ -236,12 +249,12 @@ Toques desde Hoy:
 | B1 | Si la API falla (500 o sin red), Hoy enseña «Aún no tienes plan» y **Generar mi plan** a una clienta que sí tiene plan; al pulsarlo se genera un plan nuevo encima del suyo. Los `.catch(() => null)` (`plan.tsx:112-113`) dejan `hasPlan=false` y se pinta el estado vacío (`:244-254`). Hace falta un estado de error con «Reintentar» (NUTRI-118). | `cliente-estado-error-hoy`, `cliente-estado-sin-conexion-hoy` | 🔴 | 112 |
 | B2 | Mientras carga solo hay un spinner pequeño en una pantalla en blanco, sin texto ni esqueleto. Como no hay tiempo límite, si la API no contesta se queda así para siempre (`plan.tsx:171-177`). | `cliente-estado-carga-hoy` | 🟠 | 112 |
 | B3 | Si falla solo el plan de entreno, la pantalla enseña las comidas sin el entreno y sin ningún aviso (`plan.tsx:112`). La racha y el contador de avisos también desaparecen en silencio (`:116,120`). | `cliente-estado-error-hoy` (código) | 🟠 | 112 |
-| B5 | La tarjeta «Calorías» es la única entrada al detalle de comidas, pero no parece pulsable: no tiene flecha ni «Ver comidas» (`plan.tsx:335-338`). Las filas de «Tu día» repiten lo mismo y tampoco se pueden pulsar (`:362-379`). | `cliente-hoy`, `cliente-hoy-pdf` | 🟠 | 111 |
+| B5 | La tarjeta «Calorías» es la única entrada al detalle de comidas, pero no parece pulsable: no tiene flecha ni «Ver comidas» (`plan.tsx:335-338`). Las filas de «Tu día» repiten lo mismo y tampoco se pueden pulsar (`:362-379`). | `cliente-hoy`, `cliente-hoy-pdf` | 🟠 | ✅ 111 |
 | B6 | Al ser una `Card` pulsable, el lector de pantalla solo dice «Calorías, botón» (`components/ui/card.tsx:28`): no anuncia el `accessibilityLabel` del anillo, que lleva «934 de 2 233 kcal». | `cliente-hoy` | 🟠 | 113 |
-| B7 | La foto del entreno no se puede pulsar (`plan.tsx:283-288`) y las de las comidas sí (`:394-401`): el mismo componente se comporta distinto en la misma pantalla. | `cliente-hoy`, `cliente-hoy-plan` | 🟡 | 111 |
+| B7 | La foto del entreno no se puede pulsar (`plan.tsx:283-288`) y las de las comidas sí (`:394-401`): el mismo componente se comporta distinto en la misma pantalla. | `cliente-hoy`, `cliente-hoy-plan` | 🟡 | ✅ 111 |
 | B8 | «Hacer check-in» es un botón terciario `surface` dentro de una `Card` `surface`: no parece un botón, parece texto (`plan.tsx:417-421`). | `cliente-deporte-gimnasio-hoy`, `cliente-deporte-trail-hoy` | 🟠 | 112 |
 | B9 | Mensajes y avisos son botones solo con icono. Tienen `accessibilityLabel` pero no texto visible, y la regla dice «iconos siempre con texto». El número del globo va a 12 px (`messages-button.tsx:53`, `notice-bell.tsx:53`). | `cliente-hoy-entrenador`, `cliente-deporte-trail-hoy` | 🟠 | 112 |
-| B10 | Contenido repetido: el entreno sale en su tarjeta y otra vez en «Tu día», y las comidas en «Tu día» y en el carrusel «Comidas de hoy». Con dos sesiones, las dos tarjetas se titulan «Entreno de hoy» (`plan.tsx:286,365`). | `cliente-hoy-plan` | 🟡 | 111 |
+| B10 | Contenido repetido: el entreno sale en su tarjeta y otra vez en «Tu día», y las comidas en «Tu día» y en el carrusel «Comidas de hoy». Con dos sesiones, las dos tarjetas se titulan «Entreno de hoy» (`plan.tsx:286,365`). | `cliente-hoy-plan` | 🟡 | ✅ 111 (parcial) |
 | B11 | El punto de «pendiente» de «Tu día» es `track` sobre `surface` (1,1:1, `plan.tsx:74,452`): casi no se ve. | `cliente-hoy-pdf` | 🟡 | 113 |
 | B12 | Dos sesiones distintas llevan la misma foto, porque se usa la imagen del primer ejercicio (`plan.tsx:284`). | `cliente-hoy-plan` | 🟡 | 112 |
 | B13 | Racha. Los días fallados van en `danger`, el rojo de los errores de formulario, con un tono de castigo (`features/progress/compliance.tsx:61,67`). Si la racha es 0, la tarjeta se titula «Tu racha» sin ninguna cifra (`:92`). Las iniciales y los símbolos ✓/✕ son caracteres de texto a 14 px, no iconos (`:187-188`). | `cliente-hoy`, `cliente-deporte-padel-hoy` | 🟠 | 112 |
@@ -254,10 +267,10 @@ Toques desde Hoy:
 | # | Hallazgo | Captura | Gravedad | Ticket |
 |---|---|---|---|---|
 | B16 | Un 500 o un fallo de red sale como «No encontramos este entreno», sin reintentar (`training/[id].tsx:169` `.catch(() => null)` y `:392-395`). | `cliente-estado-error-entreno` | 🔴 | 112 |
-| B18 | El título es siempre «Entreno de hoy» (`training/[id].tsx:387`, `i18n/es.ts:587`), también al abrir una sesión de otro día desde un mensaje (`features/messages/messages.ts:59`). | `cliente-deporte-gimnasio-sesion` (domingo, sesión del lunes) | 🟠 | 111 |
+| B18 | El título es siempre «Entreno de hoy» (`training/[id].tsx:387`, `i18n/es.ts:587`), también al abrir una sesión de otro día desde un mensaje (`features/messages/messages.ts:59`). | `cliente-deporte-gimnasio-sesion` (domingo, sesión del lunes) | 🟠 | ✅ 111 |
 | B19 | Una sesión marcada como no hecha sigue enseñando el primer ejercicio como «Ahora», con «Cambiar» y las casillas activas: `isCurrent` solo mira `!sessionDone` (`training/[id].tsx:455`). | `cliente-entreno-omitida`, `cliente-deporte-padel-sesion` | 🟠 | 112 |
 | B20 | Una sesión completada dice «0 de 4 ejercicios hechos» con todas las casillas vacías: la pantalla se contradice (`training/[id].tsx:447-449`). | `cliente-entreno-valorar`, `cliente-deporte-trail-sesion` | 🟠 | 112 |
-| B21 | El pie fijo (aviso de completado y «Desmarcar») ocupa casi un 25 % del alto y tapa contenido: el aviso «Los ejercicios… fijados» sale cortado y «¿Cómo ha ido?» queda bajo toda la lista, sin que se vea sin hacer scroll (`training/[id].tsx:500-580`). | `cliente-entreno-valorar` | 🟠 | 111 |
+| B21 | El pie fijo (aviso de completado y «Desmarcar») ocupa casi un 25 % del alto y tapa contenido: el aviso «Los ejercicios… fijados» sale cortado y «¿Cómo ha ido?» queda bajo toda la lista, sin que se vea sin hacer scroll (`training/[id].tsx:500-580`). | `cliente-entreno-valorar` | 🟠 | ✅ 111 |
 | B22 | El esfuerzo es una escala del 1 al 10 con números sueltos, y la regla dice «nunca un número solo en una escala» (`features/plan/session-feedback.tsx:59-77`). Rótulo con jerga: «Esfuerzo percibido (RPE)». | `cliente-carrera`, `cliente-deporte-trail-sesion` | 🟠 | 112 |
 | B23 | La pauta va en una línea de 15 px con las etiquetas del panel del entrenador: «RPE: 8», «RIR: 2», «75 % 1RM», «Duración (min): 4» (`training/[id].tsx:68-70,94`; las etiquetas vienen de `backend/app/serializers/prescription_serializer.rb` y de `sports.metrics`). No es lenguaje llano y la unidad va metida en la etiqueta. | `cliente-entreno-plan`, `cliente-deporte-gimnasio-sesion` | 🟠 | 112 |
 | B24 | El enlace «Cambiar» de cada fila no lleva `accessibilityLabel`: el lector dice «Cambiar, botón» siete veces sin el nombre del ejercicio (`training/[id].tsx:122`). | `cliente-entreno` | 🟠 | 113 |
@@ -288,7 +301,7 @@ Toques desde Hoy:
 | B39 | La casilla de hecho va a la izquierda de la comida (`nutrition/[id].tsx:220`) y en el entreno a la derecha (`training/[id].tsx:126`): el mismo gesto en dos sitios. | `cliente-comidas`, `cliente-entreno` | 🟠 | 112 |
 | B40 | En una fila conviven la casilla, un texto que se parte («12 / gramos de proteína») y dos enlaces pegados, «Ver receta» y «Cambiar» (`nutrition/[id].tsx:219-257`). «Cambiar» no lleva el nombre de la comida en `accessibilityLabel` (`:254`). | `cliente-comidas` | 🟠 | 113 |
 | B41 | Las etiquetas de la receta (chips que no se pulsan) son iguales que los chips pulsables de motivo, y mezclan franjas de comida con dieta: «Merienda» en un desayuno (`nutrition/[id].tsx:276-281`). | `cliente-comida-plan`, `cliente-comidas` | 🟡 | 112 |
-| B42 | El título «Comida del día» no encaja: la pantalla es la semana entera con un selector de días. | `cliente-comidas-otro-dia` | 🟡 | 111 |
+| B42 | El título «Comida del día» no encaja: la pantalla es la semana entera con un selector de días. | `cliente-comidas-otro-dia` | 🟡 | ✅ 111 |
 | B43 | Lista larga: cada comida lleva una foto de 180 px y chips, y con 4 o 5 comidas hay mucho scroll sin índice (`nutrition/[id].tsx:211-283`). Las alternativas de «Cambiar comida» son todo el catálogo, sin filtrar por franja (`:120`). | `cliente-comida-plan` | 🟡 | 112 |
 | B44 | El selector de días usa `accessibilityRole="button"` con `selected` en vez de pestañas, y las iniciales van a 14 px (`features/nutrition/day-selector.tsx:63,97`). | `cliente-comidas` | 🟡 | 113 |
 
@@ -311,8 +324,8 @@ Toques desde Hoy:
 | C3 | Los chips del número de entrenos miden unos 34 px de alto (`Chip`, padding 8 y línea de 14, `components/ui/chip.tsx:46-52`), por debajo de 44–48 px, y entre ellos solo hay 4 px (`checkin.tsx:479`). | `cliente-checkin-entrenos` | 🔴 | 113 |
 | C4 | La cifra del peso usa `fontSize: 48, fontWeight: '700'` sin familia (`checkin.tsx:491`): sale en la fuente del sistema y no en Barlow Condensed `metric` 72. Los signos −/+ igual (`:489`). | `cliente-checkin` | 🟠 | 112 |
 | C5 | El resultado no tiene la aparición progresiva que pide el sistema: solo `ReviewCard` usa `Reveal`. La tarjeta de ajuste (`checkin.tsx:427`) y la de «sin cambios» (`:454`) aparecen de golpe, y no hay transición entre preguntas (`:368`). | (resultado sin captura) | 🟠 | 113 |
-| C6 | El resultado no tiene salida: no hay «Ver mi plan» ni «Volver a Hoy» (`checkin.tsx:416-465`). Las cifras «2.100 → 2.200 kcal» van en `bodyStrong` (`:497`) y no en `subtitle` o `metric`. | (resultado sin captura) | 🟠 | 111 |
-| C8 | La tarjeta de la revisión del entrenador va encima de la pregunta 1 (`checkin.tsx:206-208`) y la empuja a media pantalla: deja de ser una decisión por pantalla. | `cliente-checkin-revisado` | 🟡 | 111 |
+| C6 | El resultado no tiene salida: no hay «Ver mi plan» ni «Volver a Hoy» (`checkin.tsx:416-465`). Las cifras «2.100 → 2.200 kcal» van en `bodyStrong` (`:497`) y no en `subtitle` o `metric`. | (resultado sin captura) | 🟠 | ✅ 111 |
+| C8 | La tarjeta de la revisión del entrenador va encima de la pregunta 1 (`checkin.tsx:206-208`) y la empuja a media pantalla: deja de ser una decisión por pantalla. | `cliente-checkin-revisado` | 🟡 | ✅ 111 |
 | C9 | Margen de 16 (`checkin.tsx:471`) en vez de 20. Los botones −/+ llevan borde (`borderWidth: 1`, `:485`), y `surface` va sin borde ni sombra. | `cliente-checkin` | 🟡 | 112 |
 | C10 | Textos. «Tu entrenador ha ajustado el cambio» (`checkin.review.modifiedTitle`) no se entiende bien. El error de envío dice «Revisa los datos» (`checkin.error`), aunque lo normal es que falle la red. | `cliente-checkin-revisado` | 🟡 | 112 |
 | C11 | Mientras carga no hay cabecera (`checkin.tsx:175-181`); luego aparece de golpe y el contenido salta. | `cliente-estado-carga-checkin` | 🟡 | 112 |
@@ -334,7 +347,7 @@ Toques desde Hoy:
 
 | # | Hallazgo | Captura | Gravedad | Ticket |
 |---|---|---|---|---|
-| C26 | «Preferencias de avisos» y «Marcar todo como leído» van apilados y a la derecha en dos filas (`notices.tsx:58-60,79-83`) y ocupan unos 130 px antes del primer aviso. El hueco `right` de `ScreenHeader` está libre. | `cliente-avisos` | 🟡 | 111 |
+| C26 | «Preferencias de avisos» y «Marcar todo como leído» van apilados y a la derecha en dos filas (`notices.tsx:58-60,79-83`) y ocupan unos 130 px antes del primer aviso. El hueco `right` de `ScreenHeader` está libre. | `cliente-avisos` | 🟡 | ✅ 111 |
 | C27 | Los no leídos pintan la tarjeta entera en `greenSoft` y añaden un punto verde (`notices.tsx:97,109`). `greenSoft` es el fondo de selección: si todo está sin leer, la lista parece seleccionada. Las filas no tienen chevron, y las que no llevan a ningún sitio (`noticeRoute` → `null`, `notices.ts:120-121`) parecen pulsables. | `cliente-avisos` | 🟡 | 112 |
 | C28 | El error es un texto alineado a la izquierda, sin icono y con un botón terciario (`notices.tsx:65-70`; igual en preferencias, `:60-70`), y en Mensajes va centrado: no hay un componente común. | `cliente-estado-error-avisos` | 🟡 | 112 |
 | C29 | «Marcar todo como leído» y cada interruptor de preferencias guardan sin ninguna confirmación. Si falla, «marcar todo» lo ignora en silencio (`notices.tsx:52`). | `cliente-avisos` | 🟡 | 113 |
@@ -345,7 +358,7 @@ Toques desde Hoy:
 |---|---|---|---|---|
 | C22 | En la web, los `Switch` miden unos 20 px de alto y la fila no se puede pulsar entera (`notification-preferences.tsx:83-90`). | `cliente-avisos-preferencias` | 🔴 | 113 |
 | A50 | Apagado, el interruptor apenas se distingue: la pista `border` sobre `surface` da 1,1:1 (`notification-preferences.tsx:88`). Encendido, la bola sale verde azulado, el color por defecto de React Native web, porque falta `thumbColor`. | `cliente-avisos-preferencias` | 🟠 | 113 |
-| A51 | Sin historial, el «atrás» lleva a Avisos (`fallback="/(app)/notices"`) aunque la entrada principal es Perfil. | `cliente-avisos-preferencias` | 🟡 | 111 |
+| A51 | Sin historial, el «atrás» lleva a Avisos (`fallback="/(app)/notices"`) aunque la entrada principal es Perfil. | `cliente-avisos-preferencias` | 🟡 | ✅ 111 |
 | A52 | Las filas de los interruptores no tienen alto mínimo (`switchRow`, `:109`) y pulsar la etiqueta no cambia el interruptor. El error de guardar sale arriba de la lista (`:74-78`), fuera de la vista si se cambia un aviso de abajo. | `cliente-avisos-preferencias` | 🟡 | 113 |
 | A53 | Seis tarjetas casi iguales con «En la app / Por correo»: debería ser una lista de ajustes, una fila por aviso con los dos canales. | `cliente-avisos-preferencias` | 🟡 | 112 |
 
@@ -365,7 +378,7 @@ Toques desde Hoy:
 
 | # | Hallazgo | Captura | Gravedad | Ticket |
 |---|---|---|---|---|
-| A32 | El grupo «Entrenamiento» solo contiene «Tu entrenador» (`profile.tsx:46`, `i18n/es.ts:407`) y suena a «mi plan de entreno». «Privacidad y datos», con el borrado de la cuenta, está escondido dentro de «Aviso legal y privacidad», y esa pantalla se titula solo «Aviso legal» (`es.ts:364` frente a `:398`). Falta un grupo «Tu entrenador · Mensajes · Avisos» (ver A6). | `cliente-perfil` | 🟠 | 111 |
+| A32 | El grupo «Entrenamiento» solo contiene «Tu entrenador» (`profile.tsx:46`, `i18n/es.ts:407`) y suena a «mi plan de entreno». «Privacidad y datos», con el borrado de la cuenta, está escondido dentro de «Aviso legal y privacidad», y esa pantalla se titula solo «Aviso legal» (`es.ts:364` frente a `:398`). Falta un grupo «Tu entrenador · Mensajes · Avisos» (ver A6). | `cliente-perfil` | 🟠 | ✅ 111 |
 | A33 | El chip del plan («Gratis») no se ve: el `Chip` neutro es `surface` sobre la tarjeta `surface` (`profile.tsx:78`, `chip.tsx:19`). | `cliente-perfil` | 🟡 | 112 |
 | A34 | `borderRadius: 16` a mano en la tarjeta y en las listas (`profile.tsx:124,129`); las tarjetas son `Radius.lg` (20). | `cliente-perfil` | 🟡 | 112 |
 | A35 | «Cerrar sesión» va en `danger` sobre `surface`: 4,21:1, por debajo del 4,5:1 del cuerpo de 17 px (`profile.tsx:102-103`). Se ejecuta sin confirmar y sin respuesta visible (`:30-33`). | `cliente-perfil` | 🟠 | 113 |
@@ -425,7 +438,7 @@ Toques desde Hoy:
 | # | Hallazgo | Captura | Gravedad | Ticket |
 |---|---|---|---|---|
 | A58 | El campo del código no se ve: el `Field` va dentro de una `Card` `surface` sin `onSurface` (`code-form.tsx:79-93`) y queda gris sobre gris, así que el texto de ejemplo parece ya escrito. Es la acción principal de la pantalla. | `cliente-entrenador-codigo` | 🔴 | 112 |
-| A59 | Con entrenador, la tarjeta solo ofrece «Desvincularme» (`coach-card.tsx:30-78`): no hay acción para escribirle (ir a Mensajes). | `cliente-entrenador` | 🟠 | 111 |
+| A59 | Con entrenador, la tarjeta solo ofrece «Desvincularme» (`coach-card.tsx:30-78`): no hay acción para escribirle (ir a Mensajes). | `cliente-entrenador` | 🟠 | ✅ 111 |
 | A60 | Valores fuera de tokens: padding 20 y 40, `maxWidth: 640` (más que `AppMaxWidth`) y padding 14 en el aviso (`coach-screen.tsx:159-170`). | `cliente-entrenador` | 🟡 | 112 |
 
 ## Multideporte
