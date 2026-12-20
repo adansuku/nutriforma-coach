@@ -99,6 +99,7 @@ NUTRI-039 after=NUTRI-053,NUTRI-054,NUTRI-115
 # App design and usability pass (owner, 2026-12-18): polish the light visual
 # system v2 across every athlete screen, once no queued ticket adds app screens.
 NUTRI-110 after=NUTRI-072,NUTRI-034,NUTRI-033,NUTRI-041,NUTRI-042,NUTRI-115
+NUTRI-118 after=NUTRI-110
 NUTRI-111 after=NUTRI-110
 NUTRI-112 after=NUTRI-111
 NUTRI-113 after=NUTRI-112
