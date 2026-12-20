@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { getCoach, unlinkCoach, type CoachLink, type CoachStatus } from '@/api/coach';
@@ -22,6 +22,7 @@ import { useAcceptInvitation } from './use-accept-invitation';
 export function CoachScreen() {
   const c = useColors();
   const { user, refreshUser } = useAuth();
+  const router = useRouter();
 
   const [status, setStatus] = useState<CoachStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -75,10 +76,14 @@ export function CoachScreen() {
     }
   };
 
+  // Loading keeps the header, so «back» is always there (A7).
   if (loading) {
     return (
-      <View style={[styles.center, { backgroundColor: c.background }]}>
-        <ActivityIndicator color={c.green} />
+      <View style={[styles.screen, { backgroundColor: c.background }]}>
+        <ScreenHeader title={t('coach.title')} />
+        <View style={styles.center}>
+          <ActivityIndicator color={c.green} />
+        </View>
       </View>
     );
   }
@@ -112,7 +117,13 @@ export function CoachScreen() {
             ) : null}
 
             {coach ? (
-              <CoachCard coach={coach} onUnlink={unlink} unlinking={unlinking} error={unlinkError} />
+              <CoachCard
+                coach={coach}
+                onWrite={() => router.push('/(app)/messages')}
+                onUnlink={unlink}
+                unlinking={unlinking}
+                error={unlinkError}
+              />
             ) : (
               <>
                 <Card title={t('coach.emptyTitle')}>

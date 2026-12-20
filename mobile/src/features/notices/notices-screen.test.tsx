@@ -86,4 +86,31 @@ describe('Notices screen', () => {
     await waitFor(() => expect(screen.queryAllByTestId('unread-dot')).toHaveLength(0));
     expect(screen.queryByText('Marcar todo como leído')).toBeNull();
   });
+
+  it('opens the preferences from the icon button in the header (C26)', async () => {
+    api.listNotices.mockResolvedValue(list([]));
+    render(<Notices />);
+    await screen.findByText('Todo al día');
+
+    fireEvent.press(screen.getByRole('button', { name: 'Preferencias de avisos' }));
+
+    expect(mockPush).toHaveBeenCalledWith('/(app)/notification-preferences');
+  });
+
+  it('shows how many are unread next to «Marcar todo como leído»', async () => {
+    api.listNotices.mockResolvedValue(list([notice({}), notice({ id: 'n2' })]));
+    render(<Notices />);
+
+    expect(await screen.findByText('2 sin leer')).toBeOnTheScreen();
+    expect(screen.getAllByRole('button', { name: 'Marcar todo como leído' })).toHaveLength(1);
+  });
+
+  it('keeps the header with «back» and the preferences while loading (A7)', () => {
+    api.listNotices.mockReturnValue(new Promise(() => {}));
+    render(<Notices />);
+
+    expect(screen.getByRole('header', { name: 'Avisos' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Atrás' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Preferencias de avisos' })).toBeOnTheScreen();
+  });
 });

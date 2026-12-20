@@ -8,11 +8,20 @@ const mockSignOut = jest.fn();
 let mockUser: Record<string, unknown> = {};
 
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, replace: mockReplace }),
+  useRouter: () => ({ push: mockPush, replace: mockReplace, back: jest.fn(), canGoBack: () => false }),
 }));
 jest.mock('@/auth/context', () => ({
   useAuth: () => ({ user: mockUser, signOut: mockSignOut }),
 }));
+
+const coach = { id: 'cc1', coach_name: 'Marta', organization_name: 'Marta Training', engine_plans: false, since: null };
+
+// Section titles and rows in screen order, as a screen reader walks them.
+function outline() {
+  const name = (node: { props: { accessibilityLabel?: string; children?: unknown } }) =>
+    node.props.accessibilityLabel ?? (typeof node.props.children === 'string' ? node.props.children : '');
+  return screen.getAllByRole(/^(header|button)$/).map(name);
+}
 
 describe('Profile screen', () => {
   beforeEach(() => {
@@ -20,71 +29,90 @@ describe('Profile screen', () => {
     mockUser = { name: 'Ana', email: 'ana@example.com', subscription: 'free' };
   });
 
-  it('groups the actions and shows the plan', async () => {
+  it('uses the common header without «back» and shows the plan', () => {
     render(<Profile />);
 
-    expect(screen.getByText('Perfil')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Perfil' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Atrás' })).toBeNull();
     expect(screen.getByText('Ana')).toBeOnTheScreen();
     expect(screen.getByText('Gratis')).toBeOnTheScreen();
-    expect(screen.getByText('Mis datos')).toBeOnTheScreen();
-    expect(screen.getByText('Salud')).toBeOnTheScreen();
-    expect(screen.getByText('Cuenta')).toBeOnTheScreen();
-    expect(screen.getByText('Editar perfil')).toBeOnTheScreen();
-    expect(screen.getByText('Lesiones')).toBeOnTheScreen();
-    expect(screen.getByText('Cerrar sesión')).toBeOnTheScreen();
   });
 
-  it('navigates to the edit profile and injuries screens', () => {
+  it('groups the rows in four titled sections (A6, A32)', () => {
+    mockUser = { ...mockUser, coach };
     render(<Profile />);
 
-    fireEvent.press(screen.getByText('Editar perfil'));
-    expect(mockPush).toHaveBeenCalledWith('/(app)/edit-profile');
-
-    fireEvent.press(screen.getByText('Lesiones'));
-    expect(mockPush).toHaveBeenCalledWith('/(app)/injuries');
+    expect(outline()).toEqual([
+      'Perfil',
+      'Mi plan',
+      'Datos y deporte',
+      'Objetivo con fecha',
+      'Lesiones',
+      'Horario de comidas',
+      'Mi entrenador',
+      'Tu entrenador: Marta',
+      'Mensajes',
+      'Avisos y privacidad',
+      'Avisos',
+      'Preferencias de avisos',
+      'Aviso legal',
+      'Privacidad y datos',
+      'Cuenta',
+      'Cerrar sesión',
+    ]);
   });
 
-  it('opens the meal times screen from Mis datos (NUTRI-023)', () => {
+  it('shows Mensajes only with a coach', () => {
     render(<Profile />);
 
-    fireEvent.press(screen.getByRole('button', { name: 'Horario de comidas' }));
-    expect(mockPush).toHaveBeenCalledWith('/(app)/meal-times');
-  });
-
-  it('opens the dated goal screen', () => {
-    render(<Profile />);
-
-    fireEvent.press(screen.getByRole('button', { name: 'Objetivo con fecha' }));
-    expect(mockPush).toHaveBeenCalledWith('/(app)/goal');
-  });
-
-  it('signs out and returns to login', async () => {
-    mockSignOut.mockResolvedValue(undefined);
-
-    render(<Profile />);
-    fireEvent.press(screen.getByText('Cerrar sesión'));
-
-    expect(mockSignOut).toHaveBeenCalled();
-  });
-
-  it('shows the coach row with "Sin entrenador" and opens «Tu entrenador»', () => {
-    render(<Profile />);
-
-    expect(screen.getByText('Entrenamiento')).toBeOnTheScreen();
     expect(screen.getByText('Sin entrenador')).toBeOnTheScreen();
-    fireEvent.press(screen.getByLabelText('Tu entrenador: Sin entrenador'));
-    expect(mockPush).toHaveBeenCalledWith('/(app)/coach');
+    expect(screen.getByLabelText('Tu entrenador: Sin entrenador')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Mensajes' })).toBeNull();
   });
 
   it('shows the coach name as secondary text when linked (NUTRI-044)', () => {
-    mockUser = {
-      ...mockUser,
-      coach: { id: 'cc1', coach_name: 'Marta', organization_name: 'Marta Training', engine_plans: false, since: null },
-    };
-
+    mockUser = { ...mockUser, coach };
     render(<Profile />);
 
     expect(screen.getByText('Marta')).toBeOnTheScreen();
     expect(screen.getByLabelText('Tu entrenador: Marta')).toBeOnTheScreen();
+  });
+
+  it.each([
+    ['Datos y deporte', '/(app)/edit-profile'],
+    ['Objetivo con fecha', '/(app)/goal'],
+    ['Lesiones', '/(app)/injuries'],
+    ['Horario de comidas', '/(app)/meal-times'],
+    ['Tu entrenador: Marta', '/(app)/coach'],
+    ['Mensajes', '/(app)/messages'],
+    ['Avisos', '/(app)/notices'],
+    ['Preferencias de avisos', '/(app)/notification-preferences'],
+    ['Aviso legal', '/(app)/legal'],
+    ['Privacidad y datos', '/(app)/privacy'],
+  ])('«%s» opens %s', (label, href) => {
+    mockUser = { ...mockUser, coach };
+    render(<Profile />);
+
+    fireEvent.press(screen.getByRole('button', { name: label }));
+
+    expect(mockPush).toHaveBeenCalledWith(href);
+  });
+
+  it('names the legal row like the screen it opens (A32)', () => {
+    render(<Profile />);
+
+    expect(screen.getByRole('button', { name: 'Aviso legal' })).toBeOnTheScreen();
+    expect(screen.queryByText('Aviso legal y privacidad')).toBeNull();
+  });
+
+  it('signs out and returns to login', async () => {
+    mockSignOut.mockResolvedValue(undefined);
+    render(<Profile />);
+
+    fireEvent.press(screen.getByRole('button', { name: 'Cerrar sesión' }));
+
+    expect(mockSignOut).toHaveBeenCalled();
+    await screen.findByText('Ana');
+    expect(mockReplace).toHaveBeenCalledWith('/login');
   });
 });

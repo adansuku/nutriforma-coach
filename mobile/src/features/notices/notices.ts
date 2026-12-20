@@ -114,6 +114,8 @@ export function noticeRoute(notice: Notice): Href | null {
     case 'checkin_reviewed':
     case 'checkin_in_review':
     case 'checkin_pending':
+    // The coach's comment is shown with the review, in Check-in (NUTRI-111).
+    case 'coach_comment':
       return '/(app)/checkin';
     case 'message_new':
       return '/(app)/messages';

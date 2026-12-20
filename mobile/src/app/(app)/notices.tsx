@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Reveal } from '@/components/ui/reveal';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { TextButton } from '@/components/ui/text-button';
-import { Radius, Spacing, Type } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
 import { noticeIcon, noticeRoute, noticeText, relativeDate } from '@/features/notices/notices';
 import { useColors } from '@/hooks/use-colors';
 import { t } from '@/i18n';
@@ -52,74 +52,92 @@ export default function Notices() {
     noticesApi.markAllRead().catch(() => undefined);
   };
 
+  // Header outside the scroll (also while loading or on error); the
+  // preferences live in its right slot as an icon button (C23, C26).
+  const settings = (
+    <Pressable
+      onPress={() => router.push('/(app)/notification-preferences')}
+      accessibilityRole="button"
+      accessibilityLabel={t('notices.settings')}
+      hitSlop={4}
+      style={({ pressed }) => [styles.iconButton, pressed && styles.dimmed]}
+    >
+      <Ionicons name="settings-outline" size={24} color={c.ink} />
+    </Pressable>
+  );
+
   return (
-    <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.container}>
-      <ScreenHeader title={t('notices.title')} fallback="/(app)/plan" />
-      <View style={styles.actions}>
-        <TextButton label={t('notices.settings')} onPress={() => router.push('/(app)/notification-preferences')} />
-      </View>
+    <View style={[styles.screen, { backgroundColor: c.background }]}>
+      <ScreenHeader title={t('notices.title')} fallback="/(app)/plan" right={settings} />
+      <ScrollView contentContainerStyle={styles.container}>
+        {loading ? (
+          <ActivityIndicator color={c.green} style={styles.loader} />
+        ) : loadError && notices.length === 0 ? (
+          <View style={styles.empty}>
+            <Text style={[styles.body, { color: c.inkMuted }]} accessibilityRole="alert">
+              {t('notices.loadError')}
+            </Text>
+            <Button label={t('notices.retry')} variant="tertiary" onPress={load} fullWidth />
+          </View>
+        ) : notices.length === 0 ? (
+          <Reveal style={styles.empty}>
+            <Ionicons name="notifications-off-outline" size={40} color={c.inkMuted} />
+            <Text style={[styles.emptyTitle, { color: c.ink }]}>{t('notices.emptyTitle')}</Text>
+            <Text style={[styles.body, styles.center, { color: c.inkMuted }]}>{t('notices.emptyBody')}</Text>
+          </Reveal>
+        ) : (
+          <>
+            {unread > 0 && (
+              <View style={styles.actions}>
+                <Text style={[styles.date, styles.flex, { color: c.inkMuted }]}>
+                  {t('notices.unreadCount', { count: unread })}
+                </Text>
+                <TextButton label={t('notices.markAll')} onPress={readAll} />
+              </View>
+            )}
+            {notices.map((notice) => {
+              const { title, body } = noticeText(notice);
+              const date = relativeDate(notice.created_at);
+              const isUnread = notice.read_at === null;
 
-      {loading ? (
-        <ActivityIndicator color={c.green} style={styles.loader} />
-      ) : loadError && notices.length === 0 ? (
-        <View style={styles.empty}>
-          <Text style={[styles.body, { color: c.inkMuted }]} accessibilityRole="alert">
-            {t('notices.loadError')}
-          </Text>
-          <Button label={t('notices.retry')} variant="tertiary" onPress={load} fullWidth />
-        </View>
-      ) : notices.length === 0 ? (
-        <Reveal style={styles.empty}>
-          <Ionicons name="notifications-off-outline" size={40} color={c.inkMuted} />
-          <Text style={[styles.emptyTitle, { color: c.ink }]}>{t('notices.emptyTitle')}</Text>
-          <Text style={[styles.body, styles.center, { color: c.inkMuted }]}>{t('notices.emptyBody')}</Text>
-        </Reveal>
-      ) : (
-        <>
-          {unread > 0 && (
-            <View style={styles.actions}>
-              <TextButton label={t('notices.markAll')} onPress={readAll} />
-            </View>
-          )}
-          {notices.map((notice) => {
-            const { title, body } = noticeText(notice);
-            const date = relativeDate(notice.created_at);
-            const isUnread = notice.read_at === null;
-
-            return (
-              <Pressable
-                key={notice.id}
-                onPress={() => open(notice)}
-                accessibilityRole="button"
-                accessibilityLabel={t(isUnread ? 'notices.rowLabelUnread' : 'notices.rowLabel', { title, body, date })}
-                style={({ pressed }) => [
-                  styles.row,
-                  { backgroundColor: isUnread ? c.greenSoft : c.surface },
-                  pressed && styles.dimmed,
-                ]}
-              >
-                <View style={[styles.icon, { backgroundColor: c.background }]}>
-                  <Ionicons name={noticeIcon(notice.kind)} size={24} color={c.greenText} />
-                </View>
-                <View style={styles.flex}>
-                  <Text style={[styles.rowTitle, { color: c.ink }]}>{title}</Text>
-                  <Text style={[styles.body, { color: c.inkMuted }]}>{body}</Text>
-                  <Text style={[styles.date, { color: c.inkMuted }]}>{date}</Text>
-                </View>
-                {isUnread ? <View style={[styles.dot, { backgroundColor: c.green }]} testID="unread-dot" /> : null}
-              </Pressable>
-            );
-          })}
-        </>
-      )}
-    </ScrollView>
+              return (
+                <Pressable
+                  key={notice.id}
+                  onPress={() => open(notice)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t(isUnread ? 'notices.rowLabelUnread' : 'notices.rowLabel', { title, body, date })}
+                  style={({ pressed }) => [
+                    styles.row,
+                    { backgroundColor: isUnread ? c.greenSoft : c.surface },
+                    pressed && styles.dimmed,
+                  ]}
+                >
+                  <View style={[styles.icon, { backgroundColor: c.background }]}>
+                    <Ionicons name={noticeIcon(notice.kind)} size={24} color={c.greenText} />
+                  </View>
+                  <View style={styles.flex}>
+                    <Text style={[styles.rowTitle, { color: c.ink }]}>{title}</Text>
+                    <Text style={[styles.body, { color: c.inkMuted }]}>{body}</Text>
+                    <Text style={[styles.date, { color: c.inkMuted }]}>{date}</Text>
+                  </View>
+                  {isUnread ? <View style={[styles.dot, { backgroundColor: c.green }]} testID="unread-dot" /> : null}
+                </Pressable>
+              );
+            })}
+          </>
+        )}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: Spacing.three, gap: Spacing.two, paddingTop: 60, paddingBottom: Spacing.five },
+  screen: { flex: 1 },
+  container: { padding: Spacing.three, gap: Spacing.two, paddingBottom: Spacing.five },
   loader: { marginTop: Spacing.five },
-  actions: { alignItems: 'flex-end' },
+  // One compact row: how many are unread and the action that clears them.
+  actions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  iconButton: { width: TouchTarget, height: TouchTarget, alignItems: 'center', justifyContent: 'center', marginRight: -Spacing.two },
   empty: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.five },
   emptyTitle: Type.subtitle,
   center: { textAlign: 'center' },
