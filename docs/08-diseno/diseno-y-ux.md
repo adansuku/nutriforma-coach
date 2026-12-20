@@ -98,6 +98,15 @@ foto + chip, anillo de progreso, barra de progreso, chip, opción de escala con
 barras, barra de pasos, cabecera con botón atrás, tab bar de 4 (Hoy · Check-in
 · Progreso · Perfil) con etiqueta e indicador en píldora `greenSoft`.
 
+## Auditoría de la app (diciembre 2026)
+
+[`auditoria-app-2026-12.md`](auditoria-app-2026-12.md) (NUTRI-110) mide la app
+contra este sistema pantalla por pantalla, con capturas, gravedad y el ticket
+que resuelve cada hallazgo: NUTRI-111 (navegación), NUTRI-112 (coherencia
+visual y estados) y NUTRI-113 (movimiento, accesibilidad y feedback). Su sección
+«Lo que falta en el sistema de diseño» es la propuesta de componentes y tokens
+nuevos para NUTRI-112.
+
 ## Pendiente
 
 - Implementar el sistema visual claro en la app y el backoffice (tickets NUTRI-010, 011, 014…018 y 020).
