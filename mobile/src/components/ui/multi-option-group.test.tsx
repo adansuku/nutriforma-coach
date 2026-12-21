@@ -2,6 +2,14 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { MultiOptionGroup } from './multi-option-group';
 
+// Icons render as a plain view carrying their testID: the font loads
+// asynchronously and would update after a test ends.
+jest.mock('@expo/vector-icons', () => {
+  const { createElement } = jest.requireActual('react');
+  const { View } = jest.requireActual('react-native');
+  return { Ionicons: ({ testID }: { testID?: string }) => createElement(View, { testID }) };
+});
+
 const options = [
   { value: 'huevo', label: 'Huevo' },
   { value: 'frutos_secos', label: 'Frutos secos' },

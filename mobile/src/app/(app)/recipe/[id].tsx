@@ -20,6 +20,7 @@ import { displayTags, mealAlternatives, RECIPE_PHOTO_HEIGHT } from '@/features/n
 import { RecipeSkeleton } from '@/features/nutrition/skeletons';
 import { instructionSteps, tagLabel } from '@/features/plan/labels';
 import { StepsList } from '@/features/plan/steps-list';
+import { announceChange } from '@/features/plan/change-notice';
 import { MEAL_REASONS } from '@/features/plan/substitution-reasons';
 import { Alternative, SubstitutionSheet } from '@/features/plan/substitution-sheet';
 import { useColors } from '@/hooks/use-colors';
@@ -98,6 +99,8 @@ function RecipeContent({ id, mealId, mealType, servings: servingsParam, allowCha
         reason: (reason as substitutionsApi.SubstitutionReason) || undefined,
       });
       setSheetOpen(false);
+      // The meals it returns to say the change is done (B37).
+      announceChange('meal');
       goBack();
     } catch (e) {
       // A locked meal answers 422 with the reason, already translated.
@@ -198,6 +201,7 @@ function RecipeContent({ id, mealId, mealType, servings: servingsParam, allowCha
       <SubstitutionSheet
         visible={sheetOpen}
         title={t('change.mealTitle')}
+        kind="recipe"
         alternatives={alternatives}
         reasons={MEAL_REASONS}
         busy={busy}

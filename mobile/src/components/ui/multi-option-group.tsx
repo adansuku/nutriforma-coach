@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Radius, Spacing, Type } from '@/constants/theme';
+import { StyleSheet, Text, View } from 'react-native';
+import { Spacing, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import type { Option } from '@/constants/profile-options';
+import { OptionChip } from './option-chip';
 
 type Props = {
   label: string;
@@ -28,27 +29,16 @@ export function MultiOptionGroup({ label, options, values, onChange, hideLabel, 
     <View style={styles.wrap}>
       {!hideLabel && <Text style={[styles.label, { color: c.ink }]}>{label}</Text>}
       <View style={styles.chips} accessibilityLabel={label}>
-        {options.map((opt) => {
-          const checked = values.includes(opt.value);
-          return (
-            <Pressable
-              key={opt.value}
-              onPress={() => toggle(opt.value)}
-              accessibilityRole="checkbox"
-              accessibilityLabel={opt.label}
-              accessibilityState={{ checked }}
-              aria-checked={checked}
-              style={[
-                styles.chip,
-                { backgroundColor: checked ? c.greenSoftStrong : onSurface ? c.background : c.surface },
-              ]}
-            >
-              <Text style={[styles.chipText, { color: checked ? c.greenText : c.ink }]}>
-                {opt.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {options.map((opt) => (
+          <OptionChip
+            key={opt.value}
+            label={opt.label}
+            role="checkbox"
+            selected={values.includes(opt.value)}
+            onPress={() => toggle(opt.value)}
+            onSurface={onSurface}
+          />
+        ))}
       </View>
     </View>
   );
@@ -58,12 +48,4 @@ const styles = StyleSheet.create({
   wrap: { gap: Spacing.two },
   label: Type.secondaryStrong,
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: {
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    borderRadius: Radius.pill,
-  },
-  chipText: Type.secondaryStrong,
 });

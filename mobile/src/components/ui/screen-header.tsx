@@ -3,10 +3,11 @@ import { type Href } from 'expo-router';
 import { useContext } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import { Spacing, TouchTarget, Type } from '@/constants/theme';
+import { Pressed, Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 import { useGoBack } from '@/hooks/use-go-back';
+import { useFocusRing } from './focus-ring';
 
 type Props = {
   title: string;
@@ -27,6 +28,7 @@ export function ScreenHeader({ title, onBack, fallback, right, showBack = true }
   const insets = useContext(SafeAreaInsetsContext);
   const defaultBack = useGoBack(fallback);
   const goBack = onBack ?? defaultBack;
+  const focus = useFocusRing();
 
   return (
     <View style={[styles.wrap, { backgroundColor: c.background, paddingTop: (insets?.top ?? 0) + Spacing.two }]}>
@@ -36,12 +38,16 @@ export function ScreenHeader({ title, onBack, fallback, right, showBack = true }
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
           hitSlop={8}
-          style={({ pressed }) => [styles.back, pressed && styles.dimmed]}
+          onFocus={focus.onFocus}
+          onBlur={focus.onBlur}
+          style={({ pressed }) => [styles.back, pressed && styles.pressed, focus.ring]}
         >
           <Ionicons name="chevron-back" size={24} color={c.ink} />
         </Pressable>
       ) : null}
-      <Text style={[styles.title, { color: c.ink }]} numberOfLines={1} accessibilityRole="header">
+      {/* Two lines before an ellipsis: long titles («Preferencias de avisos») and
+          large system text stay readable (T7). */}
+      <Text style={[styles.title, { color: c.ink }]} numberOfLines={2} accessibilityRole="header">
         {title}
       </Text>
       <View style={styles.right}>{right}</View>
@@ -64,8 +70,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: -Spacing.two,
+    borderRadius: Radius.pill,
   },
   title: { ...Type.title, flex: 1 },
   right: { minWidth: TouchTarget, minHeight: TouchTarget, alignItems: 'flex-end', justifyContent: 'center' },
-  dimmed: { opacity: 0.7 },
+  pressed: Pressed,
 });

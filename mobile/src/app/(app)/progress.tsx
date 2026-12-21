@@ -1,15 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { errorMessage, type ErrorKind } from '@/api/client';
 import * as goalsApi from '@/api/goals';
 import * as measurementsApi from '@/api/measurements';
@@ -20,11 +11,13 @@ import { ErrorState } from '@/components/ui/error-state';
 import { Field } from '@/components/ui/field';
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { MetricRow, MetricTile } from '@/components/ui/metric-tile';
+import { NumberStepper } from '@/components/ui/number-stepper';
 import { PhotoCard } from '@/components/ui/photo-card';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { Sheet } from '@/components/ui/sheet';
 import { SkeletonCard, SkeletonMetric } from '@/components/ui/skeleton';
 import { Tag } from '@/components/ui/tag';
-import { AppMaxWidth, Radius, Spacing, Type } from '@/constants/theme';
+import { Radius, Spacing, Type } from '@/constants/theme';
 import { formatWeight } from '@/features/checkin/format';
 import { longDate, parseIsoDate } from '@/features/hoy/hoy';
 import { ComplianceBlocks } from '@/features/progress/compliance';
@@ -36,6 +29,9 @@ import { useResource } from '@/hooks/use-resource';
 import { t, type Key } from '@/i18n';
 
 const RANGES = [4, 8, 12] as const;
+
+const WEIGHT_MAX = 400;
+const WEIGHT_STEP = 0.1;
 
 const SERIES: { key: Exclude<keyof measurementsApi.ProgressSeries, 'compliance'>; label: Key }[] = [
   { key: 'weight', label: 'progress.weight' },
@@ -120,21 +116,28 @@ export default function Progress() {
   const sport = useResource(loadSportName, []);
 
   const [formOpen, setFormOpen] = useState(false);
-  const [weight, setWeight] = useState('');
+  const [weight, setWeight] = useState<number | null>(null);
   const [bodyFatPct, setBodyFatPct] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const parsedWeight = Number(weight.replace(',', '.'));
+  const weightValid = weight !== null && weight > 0 && weight <= WEIGHT_MAX;
+
+  // C15: compliance is always the last 8 weeks (backend), whatever the range.
+  // Keep the last one read, so changing the range never blanks it while the
+  // charts reload.
+  const [compliance, setCompliance] = useState<measurementsApi.ProgressSeries['compliance'] | undefined>(undefined);
+  const freshCompliance = series.status === 'ready' ? series.data?.compliance : undefined;
+  if (freshCompliance && freshCompliance !== compliance) setCompliance(freshCompliance);
 
   const submit = async () => {
-    if (!Number.isFinite(parsedWeight) || parsedWeight <= 0 || parsedWeight > 400 || submitting) return;
+    if (!weightValid || submitting) return;
     setSubmitting(true);
     setError(null);
     try {
       const input: measurementsApi.MeasurementInput = {
         date: isoDate(new Date()),
-        weight: parsedWeight,
+        weight,
       };
       if (bodyFatPct) input.body_fat_pct = Number(bodyFatPct.replace(',', '.'));
 
@@ -159,7 +162,7 @@ export default function Progress() {
   };
 
   const closeForm = () => {
-    setWeight('');
+    setWeight(null);
     setBodyFatPct('');
     setError(null);
     setFormOpen(false);
@@ -197,12 +200,10 @@ export default function Progress() {
     );
   }
 
-  const compliance = series.data?.compliance;
-
   // Sessions done is the figure every sport has today (C18); its own metrics
   // (load, elevation, matches) need backend aggregates: NUTRI-119.
   const sessionsTile =
-    series.status === 'ready' && compliance?.has_data ? (
+    compliance?.has_data ? (
       <MetricTile
         onSurface
         label={sport.data ? t('progress.sessionsLabel', { sport: sport.data }) : t('progress.sessionsLabelGeneric')}
@@ -323,7 +324,6 @@ export default function Progress() {
 
     return (
       <>
-        <ComplianceBlocks compliance={compliance} />
         {SERIES.map((item) => {
           const points = series.data?.[item.key] ?? [];
           const label = t(item.label);
@@ -355,45 +355,52 @@ export default function Progress() {
         {summary}
         {goalBlock}
 
-        {/* The range only changes the charts below it. */}
-        <View style={styles.ranges}>
-          {RANGES.map((weeks) => (
-            <Chip
-              key={weeks}
-              label={t('progress.range', { weeks })}
-              selected={range === weeks}
-              onPress={() => setRange(weeks)}
-            />
-          ))}
+        {/* C15: compliance is always the last 8 weeks, so it sits apart,
+            above the range, which only scopes the charts. */}
+        {compliance && (
+          <View style={styles.section}>
+            <Text accessibilityRole="header" style={[styles.sectionTitle, { color: c.ink }]}>
+              {t('progress.complianceSection')}
+            </Text>
+            <ComplianceBlocks compliance={compliance} />
+          </View>
+        )}
+
+        <View style={styles.section}>
+          <Text accessibilityRole="header" style={[styles.sectionTitle, { color: c.ink }]}>
+            {t('progress.chartsSection')}
+          </Text>
+          <View style={styles.ranges}>
+            {RANGES.map((weeks) => (
+              <Chip
+                key={weeks}
+                label={t('progress.range', { weeks })}
+                selected={range === weeks}
+                onPress={() => setRange(weeks)}
+              />
+            ))}
+          </View>
+          {seriesBlock}
         </View>
-        {seriesBlock}
       </ScrollView>
 
-      <Modal visible={formOpen} transparent animationType="slide" onRequestClose={closeForm}>
-        <KeyboardAvoidingView
-          style={styles.modal}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        >
-          <Pressable
-            style={[styles.backdrop, { backgroundColor: c.overlay }]}
-            onPress={closeForm}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.cancel')}
-          />
+      {/* C13: the shared sheet (veil token, no motion under Reduce Motion). */}
+      <Sheet visible={formOpen} onClose={closeForm} title={t('progress.measureTitle')} testID="measure-sheet">
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView
-            style={[styles.sheet, { backgroundColor: c.background }]}
-            accessibilityViewIsModal
             contentContainerStyle={styles.sheetContent}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="interactive"
             automaticallyAdjustKeyboardInsets
           >
-            <Text style={[styles.sheetTitle, { color: c.ink }]}>{t('progress.measureTitle')}</Text>
-            <Field
+            <NumberStepper
               label={t('progress.weightLabel')}
-              keyboardType="decimal-pad"
+              unit={t('progress.kg')}
               value={weight}
-              onChangeText={setWeight}
+              onChange={setWeight}
+              step={WEIGHT_STEP}
+              min={WEIGHT_STEP}
+              max={WEIGHT_MAX}
             />
             <Field
               label={t('progress.bodyFatLabel')}
@@ -406,18 +413,13 @@ export default function Progress() {
               label={t('progress.saveMeasure')}
               onPress={submit}
               loading={submitting}
-              disabled={!Number.isFinite(parsedWeight) || parsedWeight <= 0 || parsedWeight > 400}
+              disabled={!weightValid}
               fullWidth
             />
-            <Button
-              label={t('common.cancel')}
-              variant="tertiary"
-              onPress={closeForm}
-              fullWidth
-            />
+            <Button label={t('common.cancel')} variant="tertiary" onPress={closeForm} fullWidth />
           </ScrollView>
         </KeyboardAvoidingView>
-      </Modal>
+      </Sheet>
     </View>
   );
 }
@@ -430,27 +432,12 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     paddingBottom: Spacing.five,
   },
-  ranges: { flexDirection: 'row', gap: Spacing.one, flexWrap: 'wrap' },
+  section: { gap: Spacing.three },
+  sectionTitle: Type.subtitle,
+  // 48 px chips (T4) with 8 px between them.
+  ranges: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
   muted: Type.secondary,
   bodyStrong: Type.bodyStrong,
   goalBody: { borderBottomLeftRadius: Radius.lg, borderBottomRightRadius: Radius.lg, padding: Spacing.three, gap: Spacing.half },
-  backdrop: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  modal: { flex: 1, justifyContent: 'flex-end' },
-  sheet: {
-    // Modals render outside the root width cap on web.
-    width: '100%',
-    maxWidth: AppMaxWidth,
-    alignSelf: 'center',
-    maxHeight: '85%',
-    borderTopLeftRadius: Radius.lg,
-    borderTopRightRadius: Radius.lg,
-  },
-  sheetContent: { padding: Spacing.screen, paddingBottom: Spacing.five, gap: Spacing.two },
-  sheetTitle: Type.subtitle,
+  sheetContent: { gap: Spacing.two },
 });

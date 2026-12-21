@@ -1,23 +1,38 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { errorMessage } from '@/api/client';
 import * as noticesApi from '@/api/notices';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
+import { InlineNotice } from '@/components/ui/inline-notice';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { SkeletonList } from '@/components/ui/skeleton';
 import { TextButton } from '@/components/ui/text-button';
-import { Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
+import { Pressed, Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
 import { noticeIcon, noticeRoute, noticeText, relativeDate } from '@/features/notices/notices';
 import { useColors } from '@/hooks/use-colors';
 import { useResource } from '@/hooks/use-resource';
 import { t } from '@/i18n';
+
+// How long the «all read» confirmation stays (C29).
+const DONE_MS = 3000;
 
 export default function Notices() {
   const c = useColors();
   const router = useRouter();
   const resource = useResource(() => noticesApi.listNotices().then((list) => list.notices), [], { onFocus: true });
   const notices = resource.data ?? [];
+  // Outcome of «Marcar todo como leído»: a brief confirmation or the error (C29).
+  const [readAllResult, setReadAllResult] = useState<{ error?: string } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearTimer = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  useEffect(() => clearTimer, []);
 
   const unread = notices.filter((n) => n.read_at === null).length;
   const now = new Date().toISOString();
@@ -33,9 +48,23 @@ export default function Notices() {
     if (route) router.push(route);
   };
 
+  // Optimistic too, but never silent: it confirms, or puts the notices back
+  // as unread and says it failed.
   const readAll = () => {
-    resource.setData((list) => (list ?? []).map((n) => (n.read_at === null ? { ...n, read_at: now } : n)));
-    noticesApi.markAllRead().catch(() => undefined);
+    const marked = new Set(notices.filter((n) => n.read_at === null).map((n) => n.id));
+    clearTimer();
+    setReadAllResult(null);
+    resource.setData((list) => (list ?? []).map((n) => (marked.has(n.id) ? { ...n, read_at: now } : n)));
+    noticesApi
+      .markAllRead()
+      .then(() => {
+        setReadAllResult({});
+        timer.current = setTimeout(() => setReadAllResult(null), DONE_MS);
+      })
+      .catch((e) => {
+        resource.setData((list) => (list ?? []).map((n) => (marked.has(n.id) ? { ...n, read_at: null } : n)));
+        setReadAllResult({ error: errorMessage(e) });
+      });
   };
 
   // Header outside the scroll (also while loading or on error); the
@@ -46,7 +75,7 @@ export default function Notices() {
       accessibilityRole="button"
       accessibilityLabel={t('notices.settings')}
       hitSlop={4}
-      style={({ pressed }) => [styles.iconButton, pressed && styles.dimmed]}
+      style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
     >
       <Ionicons name="settings-outline" size={24} color={c.ink} />
     </Pressable>
@@ -61,6 +90,11 @@ export default function Notices() {
 
     return (
       <>
+        {readAllResult?.error ? (
+          <InlineNotice tone="danger" title={t('notices.markAllError')} message={readAllResult.error} />
+        ) : readAllResult ? (
+          <InlineNotice tone="success" message={t('notices.markAllDone')} />
+        ) : null}
         {unread > 0 && (
           <View style={styles.actions}>
             <Text style={[styles.date, styles.flex, { color: c.inkMuted }]}>
@@ -126,7 +160,7 @@ function NoticeRow({ notice, onOpen }: { notice: noticesApi.Notice; onOpen: () =
       onPress={onOpen}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.row, { backgroundColor: c.surface }, pressed && styles.dimmed]}
+      style={({ pressed }) => [styles.row, { backgroundColor: c.surface }, pressed && styles.pressed]}
     >
       {content}
     </Pressable>
@@ -155,5 +189,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1, gap: Spacing.half },
   flexText: { flexShrink: 1 },
   dot: { width: Spacing.two + Spacing.half, height: Spacing.two + Spacing.half, borderRadius: Radius.pill },
-  dimmed: { opacity: 0.7 },
+  pressed: Pressed,
 });

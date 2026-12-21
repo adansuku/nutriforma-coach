@@ -5,6 +5,7 @@ import ExerciseDetail from '@/app/(app)/exercise/[id]';
 import { ApiError } from '@/api/client';
 import * as exercisesApi from '@/api/exercises';
 import * as substitutionsApi from '@/api/substitutions';
+import { takeChange } from '@/features/plan/change-notice';
 
 let mockParams: Record<string, string> = {};
 const mockBack = jest.fn();
@@ -168,6 +169,8 @@ describe('Exercise detail', () => {
     );
     expect(mockListExercises).toHaveBeenCalledWith({ alternative_to: 'e1' });
     await waitFor(() => expect(mockBack).toHaveBeenCalled());
+    // The session it returns to says so (B37).
+    expect(takeChange('exercise')).toBe(true);
   });
 
   it('hides Cambiar when substitutions are not allowed', async () => {

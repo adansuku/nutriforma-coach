@@ -38,6 +38,11 @@ export const Colors = {
     // warm, never red: it informs, it does not punish. 3.9:1 on background,
     // 3.6:1 on surface (non-text UI minimum 3:1).
     missed: '#9a7b5b',
+    // Edge of a control that has no fill yet: the ring of a pending check and
+    // the off track of a switch (NUTRI-113, B25, A50). Non-text UI needs 3:1:
+    // 4.0:1 on background, 3.6:1 on surface. `track` (1.2:1) is only for the
+    // empty part of bars and rings, never for the outline of a control.
+    control: '#76837c',
     overlay: 'rgba(12, 26, 18, 0.45)',
   },
   dark: {
@@ -59,6 +64,7 @@ export const Colors = {
     dangerText: '#fca5a5',
     dangerSoft: '#3a1717',
     missed: '#c9a988',
+    control: '#8a978f',
     overlay: 'rgba(0, 0, 0, 0.55)',
   },
 } as const;
@@ -147,3 +153,26 @@ export const AuthMaxWidth = 460;
 export const TouchTarget = 48;
 /** Documented primary button height (56–60 px). */
 export const ButtonHeight = 56;
+
+/**
+ * Motion durations in ms (sistema-visual.md §Movimiento): 150–250, always
+ * ease-out. `fast` for press feedback and small swaps, `base` for content
+ * that appears (reveal, sheet), `slow` for celebrations. Nothing reads these
+ * directly: `useMotion` (hooks/use-motion.ts) returns 0 under Reduce Motion.
+ */
+export const Motion = { fast: 150, base: 220, slow: 250 } as const;
+export type MotionToken = keyof typeof Motion;
+
+/**
+ * Press and disabled feedback (NUTRI-113, T2, A9). One pressed opacity for
+ * every control; a disabled control is clearly lighter, so it never looks like
+ * one being pressed, and also carries `accessibilityState.disabled`.
+ */
+export const Pressed = { opacity: 0.7 } as const;
+export const Disabled = { opacity: 0.4 } as const;
+
+/**
+ * Keyboard focus ring on web (T7): a 2 px `ink` outline drawn outside the
+ * control, only when focus comes from the keyboard (`:focus-visible`).
+ */
+export const FocusRing = { width: 2, offset: 2 } as const;

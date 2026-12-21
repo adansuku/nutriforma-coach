@@ -4,6 +4,8 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { errorMessage } from '@/api/client';
 import { useAuth } from '@/auth/context';
 import { AuthShell } from '@/features/auth/auth-shell';
+import { MIN_PASSWORD_LENGTH } from '@/features/auth/password';
+import { PasswordField } from '@/features/auth/password-field';
 import { Checkbox } from '@/components/ui/checkbox';
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { LegalLinks } from '@/features/legal/legal-links';
@@ -95,7 +97,21 @@ export default function Login() {
       <Field label={t('login.email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder={t('login.emailPlaceholder')} ref={emailRef} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} />
       {/* The forgot link sits closer to the password than the form gap. */}
       <View style={styles.passwordGroup}>
-        <Field label={t('login.password')} value={password} onChangeText={setPassword} secureTextEntry ref={passwordRef} returnKeyType="go" onSubmitEditing={submit} />
+        <PasswordField
+          label={t('login.password')}
+          value={password}
+          onChangeText={setPassword}
+          ref={passwordRef}
+          autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+          returnKeyType="go"
+          onSubmitEditing={submit}
+        />
+        {/* A17: say the rule before it fails, not only when resetting it. */}
+        {mode === 'register' && (
+          <Text style={[styles.hint, { color: c.inkMuted }]}>
+            {t('login.passwordHint', { min: MIN_PASSWORD_LENGTH })}
+          </Text>
+        )}
         {mode === 'login' && (
           <View style={styles.forgot}>
             <TextButton label={t('password.forgotLink')} onPress={openForgotPassword} />
@@ -128,6 +144,7 @@ const styles = StyleSheet.create({
   passwordGroup: { gap: Spacing.one },
   forgot: { alignItems: 'flex-end' },
   notice: { ...Type.secondary, textAlign: 'center' },
+  hint: Type.secondary,
   consent: { gap: Spacing.one },
   invitation: { borderRadius: Radius.md, padding: Spacing.three, gap: Spacing.one },
   invitationCode: Type.secondaryStrong,

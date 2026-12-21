@@ -4,6 +4,7 @@ import RecipeDetail from '@/app/(app)/recipe/[id]';
 import { ApiError } from '@/api/client';
 import * as recipesApi from '@/api/recipes';
 import * as substitutionsApi from '@/api/substitutions';
+import { takeChange } from '@/features/plan/change-notice';
 import { Chip } from '@/components/ui/chip';
 import { Tag } from '@/components/ui/tag';
 
@@ -166,6 +167,8 @@ describe('Recipe detail', () => {
 
     await waitFor(() => expect(mockSubstitute).toHaveBeenCalledWith('m1', { recipe_id: 'r3', reason: undefined }));
     await waitFor(() => expect(mockBack).toHaveBeenCalled());
+    // The meals it returns to say so (B37).
+    expect(takeChange('meal')).toBe(true);
   });
 
   it('shows the reason when the change is rejected', async () => {
@@ -178,6 +181,7 @@ describe('Recipe detail', () => {
 
     expect(await screen.findByText('Comida fijada por tu entrenador')).toBeOnTheScreen();
     expect(mockBack).not.toHaveBeenCalled();
+    expect(takeChange('meal')).toBe(false);
   });
 
   it('hides Cambiar when the meal does not allow substitutions or is unknown', async () => {

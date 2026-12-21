@@ -14,7 +14,7 @@ jest.mock('@/auth/context', () => ({ useAuth: () => ({ signIn: mockSignIn, signU
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 
 const signIn = () => {
-  fireEvent.changeText(screen.getByLabelText('Email'), 'ana@x.com');
+  fireEvent.changeText(screen.getByLabelText('Correo electrónico'), 'ana@x.com');
   fireEvent.changeText(screen.getByLabelText('Contraseña'), 'secret123');
   fireEvent.press(screen.getByRole('button', { name: 'Entrar' }));
 };

@@ -1,7 +1,7 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import * as checkinsApi from '@/api/checkins';
 import { errorMessage } from '@/api/client';
 import * as plansApi from '@/api/plans';
@@ -9,9 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { ErrorState } from '@/components/ui/error-state';
-import { Field } from '@/components/ui/field';
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { MetricRow, MetricTile } from '@/components/ui/metric-tile';
+import { NumberStepper } from '@/components/ui/number-stepper';
+import { Reveal } from '@/components/ui/reveal';
 import { ScaleOption } from '@/components/ui/scale-option';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Skeleton, SkeletonBlock, SkeletonCard } from '@/components/ui/skeleton';
@@ -32,7 +33,9 @@ import { ReviewCard } from '@/features/checkin/review-card';
 import { formatNumber } from '@/features/hoy/hoy';
 import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { useMotion } from '@/hooks/use-motion';
 import { useResource } from '@/hooks/use-resource';
+import { useStepHeadingFocus } from '@/lib/focus-heading';
 
 type Scale = 'energy' | 'hunger' | 'sleep' | 'adherence';
 
@@ -70,6 +73,10 @@ function scaleKey(key: StepKey): Scale | null {
 }
 const TOTAL_STEPS = STEPS.length;
 
+const WEIGHT_MIN = 30;
+const WEIGHT_MAX = 300;
+const WEIGHT_STEP = 0.1;
+
 type CheckinData = {
   prepare: checkinsApi.CheckinPrepare;
   checkins: checkinsApi.Checkin[];
@@ -101,6 +108,7 @@ function prefilledForm(prepare: checkinsApi.CheckinPrepare | null): FormState {
 
 export default function Checkin() {
   const c = useColors();
+  const motion = useMotion();
 
   // C1: a failed load is an error with Reintentar, never an endless spinner.
   const resource = useResource(loadCheckin, []);
@@ -111,6 +119,8 @@ export default function Checkin() {
   const form = edited ?? prefilledForm(prepare);
   const setForm = (update: (f: FormState) => FormState) => setEdited((f) => update(f ?? prefilledForm(prepare)));
   const [step, setStep] = useState(0);
+  // The screen reader lands on the new question after «Siguiente»/«Atrás».
+  const questionRef = useStepHeadingFocus(step);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<checkinsApi.CheckinResult | null>(null);
@@ -138,7 +148,7 @@ export default function Checkin() {
   const setScale = (scale: Scale) => (value: string) => setForm((f) => ({ ...f, [scale]: value }));
 
   const weight = form.weight ? Number(form.weight) : null;
-  const weightValid = weight !== null && Number.isFinite(weight) && weight >= 30 && weight <= 300;
+  const weightValid = weight !== null && Number.isFinite(weight) && weight >= WEIGHT_MIN && weight <= WEIGHT_MAX;
   const planned = prepare?.workouts_planned ?? 0;
   const markedWorkouts = typeof prepare?.workouts_done === 'number' ? prepare.workouts_done : null;
   // Always offer the pre-filled value, even above the usual range.
@@ -156,12 +166,6 @@ export default function Checkin() {
 
     return key ? Boolean(form[key]) : false;
   })();
-
-  const adjustWeight = (delta: number) => {
-    const base = weight ?? 70;
-    const next = Math.min(300, Math.max(30, Math.round((base + delta) * 10) / 10));
-    setForm((f) => ({ ...f, weight: String(next) }));
-  };
 
   const submit = async (override?: Partial<FormState>) => {
     if (!prepare || submitting) return;
@@ -240,43 +244,44 @@ export default function Checkin() {
       {/* Root tab (C7): no back arrow; «Atrás» between steps stays in the flow. */}
       <ScreenHeader title={t('checkin.title')} showBack={false} />
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        {step < DIGEST_STEP && <StepBar steps={TOTAL_STEPS} current={step + 1} />}
+
+        {/* One question per screen: each new step rises in (fade + 8 px), keyed
+            by the step so it replays on «Siguiente» and «Atrás» (C5, T3). */}
+        <Animated.View key={step} entering={motion.entering.slideUp} style={styles.stepBody}>
         {step < DIGEST_STEP ? (
           <>
-            <StepBar steps={TOTAL_STEPS} current={step + 1} />
             <Text style={[styles.stepCount, { color: c.inkMuted }]}>
               {t('checkin.question', { current: step + 1, total: TOTAL_STEPS })}
             </Text>
-            <Text style={[styles.question, { color: c.ink }]}>
+            <Text ref={questionRef} accessibilityRole="header" style={[styles.question, { color: c.ink }]}>
               {current ? t(current.title) : ''}
             </Text>
           </>
         ) : (
           <>
             <Text style={[styles.eyebrow, { color: c.inkMuted }]}>{t('checkin.optionalStep')}</Text>
-            <Text style={[styles.question, { color: c.ink }]}>{t('checkin.digestTitle')}</Text>
+            <Text ref={questionRef} accessibilityRole="header" style={[styles.question, { color: c.ink }]}>
+              {t('checkin.digestTitle')}
+            </Text>
             <Text style={[styles.muted, { color: c.inkMuted }]}>{t('checkin.digestBody')}</Text>
           </>
         )}
 
+        {/* C2: the field is always there and editable («81,5» works keystroke
+            by keystroke); −/+ only nudge by 0,1 kg. */}
         {current?.key === 'weight' && (
           <View style={styles.block}>
-            {!weightValid ? (
-              <Field
-                label={t('checkin.weightLabel')}
-                keyboardType="numeric"
-                value={form.weight}
-                onChangeText={(value) => setForm((f) => ({ ...f, weight: value.replace(',', '.') }))}
-              />
-            ) : (
-              <WeightStepper
-                weight={weight}
-                onLess={() => adjustWeight(-0.1)}
-                onMore={() => adjustWeight(0.1)}
-              />
-            )}
-            {form.weight !== '' && !weightValid && (
-              <Text style={[styles.muted, { color: c.dangerText }]}>{t('checkin.weightRange')}</Text>
-            )}
+            <NumberStepper
+              label={t('checkin.weightLabel')}
+              unit={t('checkin.kg')}
+              value={weight !== null && Number.isFinite(weight) ? weight : null}
+              onChange={(value) => setForm((f) => ({ ...f, weight: value === null ? '' : String(value) }))}
+              step={WEIGHT_STEP}
+              min={WEIGHT_MIN}
+              max={WEIGHT_MAX}
+              error={form.weight !== '' && !weightValid ? t('checkin.weightRange') : null}
+            />
             {prepare?.weight != null && (
               <Text style={[styles.muted, { color: c.inkMuted }]}>
                 {t('checkin.weightHint', { weight: formatWeight(prepare.weight) })}
@@ -357,6 +362,7 @@ export default function Checkin() {
             )}
           </View>
         )}
+        </Animated.View>
 
         {error && <InlineNotice tone="danger" title={t('checkin.error')} message={error} />}
 
@@ -447,6 +453,8 @@ function Result({
         {review ? (
           <ReviewCard review={review} />
         ) : adjustment ? (
+          // C5: the result rises in like the coach's review does.
+          <Reveal variant="slideUp">
           <Card>
             {adjustment.notes ? (
               <Text style={[styles.notes, { color: c.ink }]}>{adjustment.notes}</Text>
@@ -473,11 +481,16 @@ function Result({
               )}
             </MetricRow>
           </Card>
+          </Reveal>
         ) : (
-          <Card>
-            <Text style={[styles.question, { color: c.greenText }]}>{t('checkin.noAdjustTitle')}</Text>
-            <Text style={[styles.muted, { color: c.inkMuted }]}>{t('checkin.noAdjustBody')}</Text>
-          </Card>
+          <Reveal variant="slideUp">
+            <Card>
+              <Text accessibilityRole="header" style={[styles.resultTitle, { color: c.greenText }]}>
+                {t('checkin.noAdjustTitle')}
+              </Text>
+              <Text style={[styles.muted, { color: c.inkMuted }]}>{t('checkin.noAdjustBody')}</Text>
+            </Card>
+          </Reveal>
         )}
 
         {showDisclaimer && (
@@ -491,43 +504,6 @@ function Result({
   );
 }
 
-/**
- * The weight as the hero figure (C4): Barlow Condensed `metric`, with −/+
- * round buttons of 0,1 kg on the surface, no border (C9).
- */
-function WeightStepper({ weight, onLess, onMore }: { weight: number | null; onLess: () => void; onMore: () => void }) {
-  const c = useColors();
-
-  return (
-    <View style={styles.weightRow}>
-      <Pressable
-        onPress={onLess}
-        accessibilityRole="button"
-        accessibilityLabel={t('checkin.weightLess')}
-        style={({ pressed }) => [styles.weightButton, { backgroundColor: c.surface }, pressed && styles.pressed]}
-      >
-        <Ionicons name="remove" size={STEP_ICON} color={c.ink} />
-      </Pressable>
-      <View style={styles.weightValue}>
-        <Text style={[styles.weightNumber, { color: c.ink }]} numberOfLines={1}>
-          {weight !== null ? formatWeight(weight) : t('common.unknown')}
-        </Text>
-        <Text style={[styles.weightUnit, { color: c.inkMuted }]}>{t('checkin.kg')}</Text>
-      </View>
-      <Pressable
-        onPress={onMore}
-        accessibilityRole="button"
-        accessibilityLabel={t('checkin.weightMore')}
-        style={({ pressed }) => [styles.weightButton, { backgroundColor: c.surface }, pressed && styles.pressed]}
-      >
-        <Ionicons name="add" size={STEP_ICON} color={c.ink} />
-      </Pressable>
-    </View>
-  );
-}
-
-const STEP_ICON = 28;
-
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   container: {
@@ -538,24 +514,16 @@ const styles = StyleSheet.create({
   },
   stepCount: Type.secondary,
   eyebrow: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 1 },
-  question: Type.subtitle,
+  stepBody: { gap: Spacing.three },
+  // The one big question of each step (unified with onboarding and goal).
+  question: Type.title,
+  resultTitle: Type.subtitle,
   muted: Type.secondary,
   notes: Type.body,
   label: Type.bodyStrong,
   block: { gap: Spacing.two, marginTop: Spacing.one },
   actions: { gap: Spacing.two, marginTop: Spacing.two },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one },
-  weightRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.four },
-  weightButton: {
-    width: Spacing.six,
-    height: Spacing.six,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: { opacity: 0.7 },
-  weightValue: { alignItems: 'center', flexShrink: 1 },
-  weightNumber: Type.metric,
-  weightUnit: Type.subtitle,
+  // C3: 48 px chips with 8 px between them, in both directions.
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   disclaimer: { ...Type.secondary, fontStyle: 'italic' },
 });

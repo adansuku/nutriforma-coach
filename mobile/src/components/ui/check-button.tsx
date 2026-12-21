@@ -1,8 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
-import { TouchTarget } from '@/constants/theme';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Pressed, TouchTarget } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
+import { useMotion } from '@/hooks/use-motion';
+import { hapticLight } from '@/lib/haptics';
+import { useFocusRing } from './focus-ring';
 
 type Props = {
   checked: boolean;
@@ -13,20 +16,24 @@ type Props = {
 };
 
 // Big round "done" check (NUTRI-024): 48 px hit target, green fill with a tick
-// when checked, track ring when pending. Pressing pops the circle (200 ms,
-// ease-out) unless Reduce Motion is on, in which case it just swaps state.
+// when checked, a `control` ring when pending (3:1 on white and surface, B25).
+// Pressing pops the circle (`Motion.base`, ease-out) unless Reduce Motion is
+// on, in which case it just swaps state. Marking done (not undoing) also gives
+// a light haptic tap where the device has one.
 export function CheckButton({ checked, onPress, label, busy = false }: Props) {
   const c = useColors();
-  const reduceMotion = useReducedMotion();
+  const motion = useMotion();
+  const focus = useFocusRing();
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 
   const press = () => {
     if (busy) return;
-    if (!reduceMotion) {
+    if (!motion.reduceMotion) {
       scale.set(0.82);
-      scale.set(withTiming(1, { duration: 200 }));
+      scale.set(withTiming(1, motion.timing('base')));
     }
+    if (!checked) hapticLight();
     onPress();
   };
 
@@ -37,14 +44,17 @@ export function CheckButton({ checked, onPress, label, busy = false }: Props) {
       accessibilityLabel={label}
       accessibilityState={{ checked, busy }}
       hitSlop={4}
-      style={({ pressed }) => [styles.target, pressed && styles.pressed]}
+      onFocus={focus.onFocus}
+      onBlur={focus.onBlur}
+      style={({ pressed }) => [styles.target, pressed && styles.pressed, focus.ring]}
     >
       <Animated.View
+        testID="check-circle"
         style={[
           styles.circle,
           checked
             ? { backgroundColor: c.green, borderColor: c.green }
-            : { backgroundColor: c.background, borderColor: c.track },
+            : { backgroundColor: c.background, borderColor: c.control },
           animatedStyle,
         ]}
       >
@@ -60,6 +70,7 @@ const styles = StyleSheet.create({
     height: TouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: TouchTarget / 2,
   },
   circle: {
     width: 36,
@@ -69,5 +80,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { opacity: 0.8 },
+  pressed: Pressed,
 });

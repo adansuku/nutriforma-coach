@@ -1,4 +1,5 @@
 import type { MealTimes, MealType } from '@/api/profile';
+import { maskTime } from '@/lib/masks';
 
 /** Order of the fields in the form: the order of a normal day. */
 export const MEAL_TIME_SLOTS: MealType[] = ['breakfast', 'lunch', 'snack', 'dinner'];
@@ -18,6 +19,40 @@ export function normalizeMealTime(value: string): string | null {
   if (hours > 23 || minutes > 59) return null;
 
   return `${String(hours).padStart(2, '0')}:${match[2]}`;
+}
+
+/**
+ * A time as typed (A49): digits get their «:» on the way (`0830` → `08:30`);
+ * an hour typed with its own separator keeps it (`8:3` → `08:3`, `18.00` →
+ * `18:00`), so a hardware keyboard or a paste still works.
+ */
+export function maskMealTime(text: string): string {
+  const separated = /^\s*(\d{1,2})[:.h](\d{0,2})\s*$/.exec(text);
+  if (separated) return `${separated[1].padStart(2, '0')}:${separated[2]}`;
+
+  return maskTime(text);
+}
+
+/** True when the draft differs from the schedule it started from (A38). */
+export function isDirtyDraft(draft: MealTimesDraft, baseline: MealTimesDraft): boolean {
+  return MEAL_TIME_SLOTS.some((slot) => draft[slot] !== baseline[slot]);
+}
+
+/**
+ * Draft after a reload (A38): the slots the athlete changed since `baseline`
+ * keep what was typed; every other slot takes the fresh `schedule`.
+ */
+export function mergeDraft(
+  draft: MealTimesDraft,
+  baseline: MealTimesDraft,
+  schedule: MealTimesDraft,
+): MealTimesDraft {
+  const merged = { ...schedule };
+  MEAL_TIME_SLOTS.forEach((slot) => {
+    if (draft[slot] !== baseline[slot]) merged[slot] = draft[slot];
+  });
+
+  return merged;
 }
 
 /** Form draft from the profile; missing slots start empty. */

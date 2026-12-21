@@ -4,6 +4,7 @@ import Messages from '@/app/(app)/messages';
 import { ApiError } from '@/api/client';
 import * as messagesApi from '@/api/messages';
 import * as plansApi from '@/api/plans';
+import { touchHeight, withPlatform } from '@/components/ui/pressable-test-helpers';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => {
@@ -119,6 +120,25 @@ describe('Messages screen', () => {
     expect(screen.getByLabelText('Escribe un mensaje').props.value).toBe('Hola');
   });
 
+  it('sends with Enter on web and keeps Shift+Enter for a newline (C34)', async () => {
+    api.listMessages.mockResolvedValue(list([]));
+    api.sendMessage.mockResolvedValue(message({ id: 'm2', mine: true, from: 'client', body: 'Hola' }));
+    await withPlatform('web', async () => {
+      render(<Messages />);
+      const input = await screen.findByLabelText('Escribe un mensaje');
+      fireEvent.changeText(input, 'Hola');
+
+      fireEvent(input, 'keyPress', { nativeEvent: { key: 'Enter', shiftKey: true }, preventDefault: jest.fn() });
+      expect(api.sendMessage).not.toHaveBeenCalled();
+
+      const preventDefault = jest.fn();
+      fireEvent(input, 'keyPress', { nativeEvent: { key: 'Enter' }, preventDefault });
+      expect(preventDefault).toHaveBeenCalled();
+      expect(await screen.findByText('Hola')).toBeOnTheScreen();
+      expect(api.sendMessage).toHaveBeenCalledWith('Hola');
+    });
+  });
+
   it('blocks sending over 2000 characters and empty drafts', async () => {
     api.listMessages.mockResolvedValue(list([]));
     render(<Messages />);
@@ -143,7 +163,10 @@ describe('Messages screen', () => {
     );
     plans.latestTrainingPlan.mockResolvedValue({ id: 't1', sessions: [{ id: 's1' }] } as never);
     render(<Messages />);
-    fireEvent.press(await screen.findByRole('button', { name: /Abrir: Sobre tu entreno/ }));
+    const link = await screen.findByRole('button', { name: /Abrir: Sobre tu entreno/ });
+    // A full touch target inside the bubble (C30).
+    expect(touchHeight(link)).toBeGreaterThanOrEqual(48);
+    fireEvent.press(link);
     await waitFor(() =>
       expect(mockPush).toHaveBeenCalledWith({
         pathname: '/(app)/training/[id]',

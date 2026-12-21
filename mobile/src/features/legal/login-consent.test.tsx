@@ -15,7 +15,7 @@ describe('Login register mode consent (NUTRI-034)', () => {
 
   it('blocks sign-up until the privacy consent is ticked', async () => {
     render(<Login />);
-    fireEvent.changeText(screen.getByLabelText('Email'), 'a@b.c');
+    fireEvent.changeText(screen.getByLabelText('Correo electrónico'), 'a@b.c');
     fireEvent.changeText(screen.getByLabelText('Contraseña'), 'password123');
 
     expect(screen.getByRole('button', { name: 'Crear cuenta' })).toBeDisabled();
@@ -27,7 +27,7 @@ describe('Login register mode consent (NUTRI-034)', () => {
 
   it('signs up once consent is given', async () => {
     render(<Login />);
-    fireEvent.changeText(screen.getByLabelText('Email'), 'a@b.c');
+    fireEvent.changeText(screen.getByLabelText('Correo electrónico'), 'a@b.c');
     fireEvent.changeText(screen.getByLabelText('Contraseña'), 'password123');
     fireEvent.press(screen.getByRole('checkbox', { name: /Acepto el tratamiento de mis datos/ }));
     fireEvent.press(screen.getByRole('button', { name: 'Crear cuenta' }));

@@ -44,7 +44,7 @@ Ten en cuenta:
 - **Guardar** y **Descartar** solo aparecen en la sección que has cambiado. Cada
   sección se guarda por separado.
 - **Descartar** deja la sección como estaba.
-- Si sales con la flecha de arriba sin guardar, los cambios se pierden.
+- Si cambias algo y no lo guardas, verás «Tienes cambios sin guardar». Si sales con la flecha de arriba sin guardar, los cambios se pierden.
 - Si un número no vale, debajo del campo verás los valores que se aceptan y no
   podrás guardar hasta corregirlo.
 - Puedes borrar tu **% de grasa** y guardar para dejarlo en blanco.
@@ -121,7 +121,7 @@ comes a otras horas, cámbialas:
 1. En **Perfil**, en **Mi plan**, pulsa **Horario de comidas**.
 2. Verás las cuatro comidas con su hora: **Desayuno** (08:00), **Comida** (14:00),
    **Merienda** (17:30) y **Cena** (21:00), si no las has cambiado.
-3. Escribe la hora nueva en formato de 24 horas, por ejemplo `20:30`.
+3. Escribe la hora nueva en formato de 24 horas, por ejemplo `20:30` (los dos puntos se ponen solos). Si sales sin guardar, verás «Tienes cambios sin guardar».
 4. Pulsa **Guardar horario**. Verás «Horario guardado. Tus comidas ya siguen este
    orden».
 
@@ -169,7 +169,7 @@ y la fase en la que estás: base, construcción, pico o descarga.
 
 Las pruebas que se ofrecen dependen de tu deporte. Si practicas **Gimnasio**, solo
 verás **Otra prueba o competición**, que ya sale elegida. La fecha se escribe como
-día/mes/año y la app te enseña un ejemplo del formato.
+día/mes/año y la app te enseña un ejemplo del formato; las barras se ponen solas mientras escribes.
 
 ### Crear el objetivo
 
@@ -244,7 +244,7 @@ caso, traspasa o cierra primero el centro.
 
 ## Cerrar sesión
 
-En **Perfil**, en la sección **Cuenta**, pulsa **Cerrar sesión**.
+En **Perfil**, en la sección **Cuenta**, pulsa **Cerrar sesión**. La app te pregunta «¿Cerrar sesión?» y te recuerda que para volver a entrar necesitarás tu email y tu contraseña; pulsa **Sí, cerrar sesión** para confirmar.
 
 ## En el ordenador
 

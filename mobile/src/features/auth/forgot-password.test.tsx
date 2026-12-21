@@ -14,7 +14,7 @@ jest.mock('expo-router', () => ({
 jest.mock('@/api/auth', () => ({ requestPasswordReset: jest.fn() }));
 
 const mockRequest = requestPasswordReset as jest.Mock;
-const email = () => screen.getByLabelText('Email');
+const email = () => screen.getByLabelText('Correo electrónico');
 const send = () => fireEvent.press(screen.getByRole('button', { name: 'Enviar enlace' }));
 
 describe('forgot-password screen (NUTRI-033)', () => {
@@ -34,7 +34,7 @@ describe('forgot-password screen (NUTRI-033)', () => {
     expect(await screen.findByText(/^Si hay una cuenta con ese email/)).toBeOnTheScreen();
     expect(screen.getByText(/carpeta de spam/)).toBeOnTheScreen();
     expect(mockRequest).toHaveBeenCalledWith('ana@x.com');
-    expect(screen.queryByLabelText('Email')).toBeNull();
+    expect(screen.queryByLabelText('Correo electrónico')).toBeNull();
   });
 
   it('submits with Enter, trimmed, and ignores a second submit in flight', async () => {

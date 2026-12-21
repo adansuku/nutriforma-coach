@@ -66,12 +66,26 @@ export default function EditProfileScreen() {
   const [saving, setSaving] = useState<SectionId | null>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [sportsOpen, setSportsOpen] = useState(false);
+  // Came back to the mounted screen: a section still holding unsaved
+  // changes says so (A38).
+  const [returned, setReturned] = useState(false);
+  const visits = useRef(0);
   const savingRef = useRef(false);
   const loadId = useRef(0);
+  // Mirrors `saved` for `load`, which must not change on every save.
+  const savedRef = useRef<Draft>(EMPTY_DRAFT);
 
+  const markSaved = (values: Draft) => {
+    savedRef.current = values;
+    setSaved(values);
+  };
+
+  // First visit: skeleton, then the form or the error. Later visits refresh
+  // in the background: the form stays (and keeps its scroll), and a failed
+  // refresh leaves it as it was.
   const load = useCallback(async () => {
     const id = ++loadId.current;
-    setStatus('loading');
+    setStatus((current) => (current === 'ready' ? current : 'loading'));
     try {
       const profile = await getProfile();
       if (id !== loadId.current) return;
@@ -81,22 +95,30 @@ export default function EditProfileScreen() {
         return;
       }
       const values = draftFromProfile(profile);
-      setSaved(values);
-      setDraft(values);
+      const previous = savedRef.current;
+      // Only what the athlete has not touched takes the stored value: an
+      // unsaved edit is never dropped by a reload (A38).
+      setDraft((current) => {
+        const untouched = ALL_KEYS.filter((key) => sameValue(key, current, previous));
+        return { ...current, ...Object.fromEntries(untouched.map((key) => [key, values[key]])) };
+      });
+      markSaved(values);
       setStatus('ready');
     } catch (e) {
       if (id !== loadId.current) return;
       setKind(errorKind(e));
-      setStatus('error');
+      setStatus((current) => (current === 'ready' ? current : 'error'));
     }
   }, []);
 
-  // The screen stays mounted in the Tabs: every visit starts from the stored
-  // profile, so unsaved drafts are dropped on leaving.
+  // The screen stays mounted in the Tabs: every visit refreshes the stored
+  // profile but keeps the sections with unsaved changes (A38, no navigation
+  // guard: proposal «Confirmations»).
   useFocusEffect(
     useCallback(() => {
       setFeedback(null);
       setSportsOpen(false);
+      if (visits.current++ > 0) setReturned(true);
       load();
     }, [load]),
   );
@@ -141,7 +163,7 @@ export default function EditProfileScreen() {
         );
         return { ...current, ...Object.fromEntries(untouched.map((key) => [key, fresh[key]])) };
       });
-      setSaved(fresh);
+      markSaved(fresh);
       if (section === 'training') setSportsOpen(false);
       setFeedback({ section });
       await refreshProfile();
@@ -188,6 +210,7 @@ export default function EditProfileScreen() {
 
         {changed.length > 0 ? (
           <Reveal style={styles.actions}>
+            {returned ? <InlineNotice tone="info" message={t('profile.editUnsaved')} /> : null}
             {notice ? (
               <Text accessibilityLiveRegion="polite" style={[styles.help, { color: c.inkMuted }]}>{t(notice)}</Text>
             ) : null}

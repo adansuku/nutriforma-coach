@@ -14,7 +14,35 @@ jest.mock('react-native-reanimated', () => {
     fn.duration = () => chainable();
     fn.delay = () => chainable();
     fn.springify = () => chainable();
+    fn.easing = () => chainable();
     return fn;
+  };
+
+  // Declarative keyframe animations (hooks/use-motion.ts presets). Keeps the
+  // definition so tests can read what an animation does.
+  class Keyframe {
+    constructor(definitions) {
+      this.definitions = definitions;
+    }
+    duration(ms) {
+      this.durationMs = ms;
+      return this;
+    }
+    delay() {
+      return this;
+    }
+  }
+
+  const identity = (t) => t;
+  const Easing = {
+    linear: identity,
+    ease: identity,
+    quad: identity,
+    cubic: identity,
+    out: () => identity,
+    in: () => identity,
+    inOut: () => identity,
+    bezier: () => identity,
   };
 
   return {
@@ -40,6 +68,8 @@ jest.mock('react-native-reanimated', () => {
     withSpring: (toValue) => toValue,
     withRepeat: (animation) => animation,
     cancelAnimation: () => {},
+    Keyframe,
+    Easing,
     FadeIn: chainable(),
     FadeOut: chainable(),
     SlideInDown: chainable(),

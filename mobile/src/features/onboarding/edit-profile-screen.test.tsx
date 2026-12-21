@@ -284,16 +284,38 @@ describe('Edit profile screen (NUTRI-106)', () => {
     expect(screen.getByRole('radio', { name: 'Tu deporte actual' })).toBeSelected();
   });
 
-  it('reloads on focus, dropping unsaved changes', async () => {
+  it('reloads on focus but keeps unsaved changes and says so under their section (A38)', async () => {
     await open();
     type('Edad', '50');
-    mockGetProfile.mockResolvedValue({ ...profile, weight: 70 });
+    expect(screen.queryByText('Tienes cambios sin guardar')).toBeNull();
+    mockGetProfile.mockResolvedValue({ ...profile, weight: 70, level: 'beginner' });
 
     await focusAgain();
 
-    expect(await screen.findByLabelText('Edad')).toHaveDisplayValue('34');
+    // The edit survives; what was not touched takes the stored value.
+    expect(screen.getByLabelText('Edad')).toHaveDisplayValue('50');
     expect(screen.getByLabelText('Peso (kg)')).toHaveDisplayValue('70');
+    expect(screen.getByRole('radio', { name: 'Principiante' })).toBeSelected();
+    // Only the dirty section says it has unsaved changes.
+    expect(screen.getAllByText('Tienes cambios sin guardar')).toHaveLength(1);
+    expect(button('Guardar Datos personales')).toBeOnTheScreen();
+    expect(queryButton('Guardar Entrenamiento')).toBeNull();
     expect(mockUpdateProfile).not.toHaveBeenCalled();
+
+    await press('Descartar cambios de Datos personales');
+    expect(screen.getByLabelText('Edad')).toHaveDisplayValue('34');
+    expect(screen.queryByText('Tienes cambios sin guardar')).toBeNull();
+  });
+
+  it('keeps the form on screen when the refresh of a new visit fails', async () => {
+    await open();
+    type('Edad', '50');
+    mockGetProfile.mockRejectedValueOnce(new Error('offline'));
+
+    await focusAgain();
+
+    expect(screen.getByLabelText('Edad')).toHaveDisplayValue('50');
+    expect(screen.queryByText('No hemos podido cargar esto')).toBeNull();
   });
 
   it('has a header whose back arrow leaves without saving (NUTRI-105)', async () => {

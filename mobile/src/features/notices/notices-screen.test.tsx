@@ -2,6 +2,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import Notices from '@/app/(app)/notices';
 import * as noticesApi from '@/api/notices';
 import { ApiError } from '@/api/client';
+import { Pressed } from '@/constants/theme';
+import { pressableStyle } from '@/components/ui/pressable-test-helpers';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => {
@@ -141,7 +143,7 @@ describe('Notices screen', () => {
     expect(screen.getByRole('button', { name: 'Preferencias de avisos' })).toBeOnTheScreen();
   });
 
-  it('marks all as read', async () => {
+  it('marks all as read and confirms it (C29)', async () => {
     api.listNotices.mockResolvedValue(list([notice({}), notice({ id: 'n2' })]));
     render(<Notices />);
 
@@ -150,6 +152,29 @@ describe('Notices screen', () => {
     expect(api.markAllRead).toHaveBeenCalled();
     await waitFor(() => expect(screen.queryAllByTestId('unread-dot')).toHaveLength(0));
     expect(screen.queryByText('Marcar todo como leído')).toBeNull();
+    expect(await screen.findByText('Todos los avisos están leídos')).toBeOnTheScreen();
+  });
+
+  it('says so and puts the notices back as unread when marking all fails (C29)', async () => {
+    api.listNotices.mockResolvedValue(list([notice({}), notice({ id: 'n2', read_at: '2026-12-18T10:00:00Z' })]));
+    api.markAllRead.mockRejectedValueOnce(new Error('boom'));
+    render(<Notices />);
+
+    fireEvent.press(await screen.findByRole('button', { name: 'Marcar todo como leído' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/No pudimos marcar los avisos como leídos/);
+    expect(screen.getAllByTestId('unread-dot')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Marcar todo como leído' })).toBeOnTheScreen();
+    expect(screen.queryByText('Todos los avisos están leídos')).toBeNull();
+  });
+
+  it('dims a pressed row with the shared Pressed token (T2)', async () => {
+    api.listNotices.mockResolvedValue(list([notice({})]));
+    render(<Notices />);
+
+    const row = await screen.findByRole('button', { name: /Tu plan está listo/ });
+    expect(pressableStyle(row, true).opacity).toBe(Pressed.opacity);
+    expect(pressableStyle(row, false).opacity).toBeUndefined();
   });
 
   it('opens the preferences from the icon button in the header (C26)', async () => {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { Modal, StyleSheet } from 'react-native';
+import * as Reanimated from 'react-native-reanimated';
 import Progress from '@/app/(app)/progress';
 import * as goalsApi from '@/api/goals';
 import { ApiError } from '@/api/client';
@@ -270,7 +271,7 @@ describe('Progress screen', () => {
     await screen.findByText('Aún no tienes medidas');
 
     fireEvent.press(screen.getByText('Registrar medida'));
-    fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '78,4');
+    fireEvent.changeText(screen.getByLabelText('Peso, kg'), '78,4');
     fireEvent.press(screen.getByText('Guardar medida'));
 
     expect(mockCreateMeasurement).toHaveBeenCalledWith({
@@ -297,7 +298,7 @@ describe('Progress screen', () => {
     mockListMeasurements.mockRejectedValue(new ApiError(0, 'offline', 'offline'));
 
     fireEvent.press(screen.getByText('Registrar medida'));
-    fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '78,4');
+    fireEvent.changeText(screen.getByLabelText('Peso, kg'), '78,4');
     fireEvent.press(screen.getByText('Guardar medida'));
 
     // Saved: the sheet closes and the new weight is on screen, not a save error.
@@ -322,9 +323,60 @@ describe('Progress screen', () => {
 
     fireEvent.press(screen.getByText('Registrar medida'));
 
-    let node = screen.getByLabelText('Peso (kg)').parent;
+    let node = screen.getByLabelText('Peso, kg').parent;
     while (node && StyleSheet.flatten(node.props.style)?.maxWidth === undefined) node = node.parent;
     expect(StyleSheet.flatten(node?.props.style)).toMatchObject({ maxWidth: AppMaxWidth, alignSelf: 'center' });
+  });
+
+  describe('measurement sheet and sections (NUTRI-113)', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it('opens the shared sheet: header, «Cerrar» veil and the weight stepper (C13)', async () => {
+      render(<Progress />);
+      await screen.findByText('Aún no tienes medidas');
+
+      fireEvent.press(screen.getByText('Registrar medida'));
+
+      expect(screen.getByRole('header', { name: 'Registrar medida' })).toBeOnTheScreen();
+      expect(screen.UNSAFE_getByType(Modal).props.animationType).toBe('none');
+      expect(screen.getByTestId('measure-sheet').props.entering).toBeDefined();
+      fireEvent.changeText(screen.getByLabelText('Peso, kg'), '78');
+      fireEvent.press(screen.getByRole('button', { name: 'Sumar 0,1 kg' }));
+      expect(screen.getByLabelText('Peso, kg').props.value).toBe('78,1');
+      fireEvent.press(screen.getByRole('button', { name: 'Cerrar' }));
+      expect(screen.queryByText('Guardar medida')).toBeNull();
+    });
+
+    it('opens the sheet without motion under Reduce Motion (C13)', async () => {
+      jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);
+      render(<Progress />);
+      await screen.findByText('Aún no tienes medidas');
+
+      fireEvent.press(screen.getByText('Registrar medida'));
+
+      expect(screen.getByTestId('measure-sheet').props.entering).toBeUndefined();
+      expect(screen.getByTestId('sheet-overlay').props.entering).toBeUndefined();
+    });
+
+    it('keeps the 8-week compliance above and apart from the range, which only scopes the charts (C15)', async () => {
+      mockGetProgress.mockResolvedValue({
+        ...emptySeries,
+        compliance: { streak: 0, week: [], weeks: [], workouts_done: 21, has_data: true },
+      });
+      render(<Progress />);
+
+      const complianceHeader = await screen.findByRole('header', { name: 'Últimas 8 semanas' });
+      const chartsHeader = screen.getByRole('header', { name: 'Evolución' });
+      const titles = screen.getAllByRole('header').map((node) => node.props.children);
+      expect(titles.indexOf('Últimas 8 semanas')).toBeLessThan(titles.indexOf('Evolución'));
+      expect(complianceHeader).toBeOnTheScreen();
+      expect(chartsHeader).toBeOnTheScreen();
+
+      // The compliance does not blink nor change while the charts reload.
+      mockGetProgress.mockReturnValue(new Promise(() => {}));
+      fireEvent.press(screen.getByText('4 semanas'));
+      expect(screen.getByText('21 en las últimas 8 semanas')).toBeOnTheScreen();
+    });
   });
 
   describe('compliance (NUTRI-025)', () => {

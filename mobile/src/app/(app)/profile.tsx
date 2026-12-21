@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { getProfile } from '@/api/profile';
 import { listSports } from '@/api/sports';
 import { useAuth } from '@/auth/context';
+import { ConfirmBlock } from '@/components/ui/confirm-block';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { SettingRow, SettingsSection } from '@/components/ui/settings-section';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
@@ -27,6 +29,7 @@ type Row = {
   onPress: () => void;
   danger?: boolean;
   detail?: string; // secondary text under the label
+  expanded?: boolean; // opens a confirmation in place
 };
 
 // Name of the athlete's sport from the catalogue; null without a profile or
@@ -45,8 +48,20 @@ export default function Profile() {
   // Only the sport comes from the API (A37); the rows never wait for it.
   const sport = useResource(loadSportName, [], { onFocus: true });
 
+  // «Cerrar sesión» asks first, in place (A35). Signing out always ends the
+  // session on the device (`signOut` clears it even when the server call
+  // fails), so a rejected logout still goes to login instead of throwing.
+  const [confirmingSignOut, setConfirmingSignOut] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
   const doSignOut = async () => {
-    await signOut();
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await signOut();
+    } catch {
+      // Already signed out locally; the server forgets the token on its own.
+    }
     router.replace('/login');
   };
 
@@ -97,7 +112,15 @@ export default function Profile() {
     },
     {
       title: 'profile.groupAccount',
-      rows: [{ icon: 'log-out-outline', label: 'profile.signOut', onPress: doSignOut, danger: true }],
+      rows: [
+        {
+          icon: 'log-out-outline',
+          label: 'profile.signOut',
+          onPress: () => setConfirmingSignOut(true),
+          danger: true,
+          expanded: confirmingSignOut,
+        },
+      ],
     },
   ];
 
@@ -150,10 +173,23 @@ export default function Profile() {
                 variant={row.danger ? 'danger' : 'default'}
                 // Signing out goes nowhere: no chevron.
                 trailing={row.danger ? <View /> : undefined}
+                accessibilityState={row.expanded === undefined ? undefined : { expanded: row.expanded }}
+                disabled={row.danger && signingOut}
               />
             ))}
           </SettingsSection>
         ))}
+
+        {confirmingSignOut ? (
+          <ConfirmBlock
+            title={t('profile.signOutTitle')}
+            message={t('profile.signOutBody')}
+            confirmLabel={t('profile.signOutConfirm')}
+            onConfirm={doSignOut}
+            onCancel={() => setConfirmingSignOut(false)}
+            busy={signingOut}
+          />
+        ) : null}
       </ScrollView>
     </View>
   );

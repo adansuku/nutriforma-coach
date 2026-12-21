@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useContext, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as checkinsApi from '@/api/checkins';
@@ -18,7 +19,7 @@ import { PhotoCard } from '@/components/ui/photo-card';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { TextButton } from '@/components/ui/text-button';
 import { ProgressRing } from '@/components/ui/progress-ring';
-import { ButtonHeight, Radius, Spacing, Type } from '@/constants/theme';
+import { ButtonHeight, Pressed, Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
 import { Reveal } from '@/components/ui/reveal';
 import {
   formatNumber,
@@ -41,6 +42,16 @@ import {
   weekOverview,
   workoutMeta,
 } from '@/features/hoy/hoy';
+import {
+  diffDay,
+  mealItemId,
+  NO_FEEDBACK,
+  sessionItemId,
+  snapshotDay,
+  type DayFeedback,
+  type DaySnapshot,
+} from '@/features/hoy/day-feedback';
+import { useTweenedValue } from '@/features/hoy/use-tweened-value';
 import { isCoachManaged } from '@/features/coach/invitation';
 import { MessagesButton } from '@/features/messages/messages-button';
 import { NoticeBell } from '@/features/notices/notice-bell';
@@ -50,7 +61,9 @@ import { isDone, isSkipped } from '@/features/plan/completion';
 import { WeekPdfButton } from '@/features/plan/week-pdf-button';
 import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { useMotion } from '@/hooks/use-motion';
 import { useResource } from '@/hooks/use-resource';
+import { hapticSuccess } from '@/lib/haptics';
 
 // A part of Hoy that can fail on its own without hiding the rest (B3).
 type Part = 'training' | 'nutrition' | 'streak' | 'notices' | 'messages';
@@ -74,28 +87,34 @@ type Today = {
   compliance: measurementsApi.Compliance | undefined;
   /** Parts that did not load and have nothing older to show. */
   failed: Part[];
+  /** What turned done since the last view of the day (B15, T3). */
+  feedback: DayFeedback;
 };
 
 // One step of «Tu día»: label (and the recipe below it) on the left, state on
-// the right (done = green check, pending = track dot), per canvas §3.4.
-// The row opens its session or the meals of its day (B5).
+// the right (done = green check, pending = `control` dot, 3:1 on surface, B11),
+// per canvas §3.4. The row opens its session or the meals of its day (B5).
+// An item marked done in its detail since the last view pops its check (B15).
 type DayStepProps = {
   label: string;
   detail?: string;
   done: boolean;
+  /** Turned done since Hoy was last shown: the check pops in. */
+  justDone?: boolean;
   skipped?: boolean;
   hint: string;
   onPress: () => void;
 };
 
-function DayStep({ label, detail, done, skipped, hint, onPress }: DayStepProps) {
+function DayStep({ label, detail, done, justDone = false, skipped, hint, onPress }: DayStepProps) {
   const c = useColors();
+  const motion = useMotion();
   const spoken = detail ? t('hoy.stepLabel', { label, detail }) : label;
 
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.step, pressed && styles.dimmed]}
+      style={({ pressed }) => [styles.step, pressed && styles.pressed]}
       accessibilityRole="button"
       accessibilityLabel={t(done ? 'hoy.stepDone' : skipped ? 'hoy.stepSkipped' : 'hoy.stepPending', {
         label: spoken,
@@ -111,16 +130,66 @@ function DayStep({ label, detail, done, skipped, hint, onPress }: DayStepProps) 
         ) : null}
       </View>
       {done ? (
-        <Ionicons name="checkmark-circle" size={24} color={c.green} testID="step-done" />
+        <Animated.View
+          testID={justDone ? 'step-just-done' : undefined}
+          entering={justDone ? motion.entering.pop : undefined}
+        >
+          <Ionicons name="checkmark-circle" size={24} color={c.green} testID="step-done" />
+        </Animated.View>
       ) : skipped ? (
         <Ionicons name="close-circle-outline" size={24} color={c.inkMuted} />
       ) : (
         <View style={styles.dotSlot}>
-          <View style={[styles.dot, { backgroundColor: c.track }]} />
+          <View style={[styles.dot, { backgroundColor: c.control }]} testID="step-pending" />
         </View>
       )}
       <Ionicons name="chevron-forward" size={16} color={c.inkMuted} />
     </Pressable>
+  );
+}
+
+type CaloriesCardProps = {
+  kcal: number;
+  target: number;
+  /** The backend sent the consumed kcal; otherwise they are the planned ones. */
+  consumed: boolean;
+  onPress: () => void;
+};
+
+// Calories of the day: the ring fills smoothly when a meal turns done (none
+// under Reduce Motion), and the card, read as one button, says the ring's
+// numbers (B6) and where it leads.
+function CaloriesCard({ kcal, target, consumed, onPress }: CaloriesCardProps) {
+  const c = useColors();
+  const fill = useTweenedValue(target > 0 ? kcal / target : 0);
+  const value = formatNumber(kcal);
+  const spoken = t(consumed ? 'nutrition.kcalOf' : 'hoy.caloriesPlannedOf', { value, target: formatNumber(target) });
+
+  return (
+    <Card
+      title={t('hoy.caloriesTitle')}
+      onPress={onPress}
+      accessibilityLabel={t('hoy.caloriesCardLabel', { title: t('hoy.caloriesTitle'), value: spoken })}
+      accessibilityHint={t('hoy.viewMeals')}
+    >
+      <View style={styles.calories}>
+        <ProgressRing
+          value={fill}
+          size={120}
+          label={value}
+          sublabel={t('hoy.caloriesTarget', { target: formatNumber(target) })}
+          accessibilityLabel={spoken}
+        />
+        <Text style={[styles.meta, { color: c.inkMuted }]}>
+          {consumed ? t('hoy.caloriesConsumed') : t('hoy.caloriesPlanned')} · {t('common.kcal')}
+        </Text>
+      </View>
+      {/* Visible affordance (B5): the card opens the meals. */}
+      <View style={styles.cardLink}>
+        <Text style={[styles.link, { color: c.greenText }]}>{t('hoy.viewMeals')}</Text>
+        <Ionicons name="chevron-forward" size={18} color={c.greenText} />
+      </View>
+    </Card>
   );
 }
 
@@ -150,6 +219,8 @@ export default function Hoy() {
   // Last answer, so a failed refresh (back from a detail) keeps what was on
   // screen instead of blanking a part of it.
   const previous = useRef<Today | null>(null);
+  // The day as Hoy last showed it, to tell what was marked done meanwhile.
+  const seenDay = useRef<DaySnapshot | null>(null);
 
   // Every read at once and settled: one failing never hides the others. The
   // plans are the core: if one fails with no plan to show at all, the whole
@@ -204,7 +275,22 @@ export default function Hoy() {
       const lastCheckin =
         checkinsResult.status === 'fulfilled' ? (checkinsResult.value[0] ?? null) : prev?.lastCheckin;
 
-      const next = { training, nutrition, lastCheckin, unreadNotices, unreadMessages, compliance, failed };
+      // Compared with the last view of the same day: nothing on the first load.
+      const trainingDay = planToday(training);
+      const nutritionDay = planToday(nutrition);
+      const day = snapshotDay({
+        trainingId: training?.id,
+        trainingDay,
+        sessions: sessionsForDay(training, trainingDay),
+        nutritionId: nutrition?.id,
+        nutritionDay,
+        meals: mealsForDay(nutrition, nutritionDay),
+        streak: compliance?.streak,
+      });
+      const feedback = diffDay(seenDay.current, day);
+      seenDay.current = day;
+
+      const next = { training, nutrition, lastCheckin, unreadNotices, unreadMessages, compliance, failed, feedback };
       previous.current = next;
       return next;
     },
@@ -216,7 +302,7 @@ export default function Hoy() {
   const update = (patch: Partial<Today>) =>
     today$.setData((current) => {
       if (!current) return current;
-      const next = { ...current, ...patch };
+      const next = { ...current, ...patch, feedback: NO_FEEDBACK };
       previous.current = next;
       return next;
     });
@@ -276,6 +362,11 @@ export default function Hoy() {
       <NoticeBell unreadCount={today$.data?.unreadNotices ?? 0} onPress={() => router.push('/(app)/notices')} />
     </View>
   );
+  const feedback = today$.data?.feedback ?? NO_FEEDBACK;
+  // The whole day just turned done: a success tap along with the notice.
+  useEffect(() => {
+    if (feedback.dayCompleted) hapticSuccess();
+  }, [feedback]);
   const containerStyle = [styles.container, { paddingTop: (insets?.top ?? 0) + Spacing.two }];
   // A failed refresh with no plan on screen is an error too, never the empty state.
   const failedWithoutPlan = today$.error != null && !today$.data?.training && !today$.data?.nutrition;
@@ -371,7 +462,12 @@ export default function Hoy() {
         </View>
       ) : null}
 
-      {hasPlan && <StreakBlock compliance={compliance} />}
+      {/* Text feedback, also under Reduce Motion (B15). */}
+      {feedback.dayCompleted ? (
+        <InlineNotice tone="success" title={t('hoy.dayCompletedTitle')} message={t('hoy.dayCompletedBody')} />
+      ) : null}
+
+      {hasPlan && <StreakBlock compliance={compliance} celebrate={feedback.dayCompleted || feedback.streakGrew} />}
 
       {hasPlan && hasUnfilledMeals && (
         <Reveal>
@@ -511,37 +607,7 @@ export default function Hoy() {
           ) : null}
 
           {nutrition && nutritionDay !== null && (
-            // Own Pressable instead of Card's: the button says where it leads.
-            <Pressable
-              onPress={() => openMeals()}
-              accessibilityRole="button"
-              accessibilityLabel={t('hoy.caloriesAction', { title: t('hoy.caloriesTitle') })}
-              style={({ pressed }) => pressed && styles.dimmed}
-            >
-              <Card title={t('hoy.caloriesTitle')}>
-                <View style={styles.calories}>
-                  <ProgressRing
-                    value={targetKcal > 0 ? kcal / targetKcal : 0}
-                    size={120}
-                    label={formatNumber(kcal)}
-                    sublabel={t('hoy.caloriesTarget', { target: formatNumber(targetKcal) })}
-                    accessibilityLabel={
-                      intake
-                        ? t('nutrition.kcalOf', { value: formatNumber(kcal), target: formatNumber(targetKcal) })
-                        : undefined
-                    }
-                  />
-                  <Text style={[styles.meta, { color: c.inkMuted }]}>
-                    {intake ? t('hoy.caloriesConsumed') : t('hoy.caloriesPlanned')} · {t('common.kcal')}
-                  </Text>
-                </View>
-                {/* Visible affordance (B5): the card opens the meals. */}
-                <View style={styles.cardLink}>
-                  <Text style={[styles.link, { color: c.greenText }]}>{t('hoy.viewMeals')}</Text>
-                  <Ionicons name="chevron-forward" size={18} color={c.greenText} />
-                </View>
-              </Card>
-            </Pressable>
+            <CaloriesCard kcal={kcal} target={targetKcal} consumed={intake !== null} onPress={() => openMeals()} />
           )}
 
           {(sessions.length > 0 || isRestDay || meals.length > 0) && (
@@ -554,6 +620,7 @@ export default function Hoy() {
                     label={t('hoy.workoutTitle')}
                     detail={sessionTitle(session)}
                     done={isDone(session)}
+                    justDone={feedback.newlyDone.includes(sessionItemId(session))}
                     skipped={isSkipped(session)}
                     hint={t('hoy.stepOpenSession')}
                     onPress={() => openSession(session)}
@@ -571,6 +638,7 @@ export default function Hoy() {
                     label={mealHeading(meal)}
                     detail={meal.recipe.name}
                     done={isDone(meal)}
+                    justDone={feedback.newlyDone.includes(mealItemId(meal))}
                     hint={t('hoy.stepOpenMeals')}
                     onPress={() => openMeals(meal.day)}
                   />
@@ -646,13 +714,13 @@ const styles = StyleSheet.create({
   section: { gap: Spacing.two },
   sectionTitle: Type.subtitle,
   dayList: { borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.two },
-  step: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 28 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: TouchTarget },
   dotSlot: { width: 24, alignItems: 'center' },
   dot: { width: 8, height: 8, borderRadius: Radius.pill },
   stepLabel: { ...Type.bodyMedium, flex: 1 },
   cardLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: Spacing.half },
   link: Type.secondaryStrong,
-  dimmed: { opacity: 0.85 },
+  pressed: Pressed,
   doneBadge: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -33,7 +33,7 @@ describe('login with a client invitation code (NUTRI-044)', () => {
 
     expect(screen.getByText('Código de invitación: K7PX9QAM')).toBeOnTheScreen();
     expect(screen.getByText('Al crear tu cuenta te unirás a tu entrenador.')).toBeOnTheScreen();
-    fill({ Nombre: 'Luis', Email: ' luis@x.com ', Contraseña: 'secret123' });
+    fill({ Nombre: 'Luis', 'Correo electrónico': ' luis@x.com ', Contraseña: 'secret123' });
     fireEvent.press(screen.getByRole('checkbox', { name: /Acepto el tratamiento de mis datos/ }));
     fireEvent.press(screen.getByLabelText('Crear cuenta'));
 
@@ -47,7 +47,7 @@ describe('login with a client invitation code (NUTRI-044)', () => {
     mockParams = { code: 'K7PX9QAM' };
 
     render(<Login />);
-    fill({ Email: 'luis@x.com', Contraseña: 'secret123' });
+    fill({ 'Correo electrónico': 'luis@x.com', Contraseña: 'secret123' });
     fireEvent.press(screen.getByLabelText('Entrar'));
 
     await waitFor(() =>
@@ -60,7 +60,7 @@ describe('login with a client invitation code (NUTRI-044)', () => {
 
     render(<Login />);
     expect(screen.queryByText(/Código de invitación/)).toBeNull();
-    fill({ Nombre: 'Luis', Email: 'luis@x.com', Contraseña: 'secret123' });
+    fill({ Nombre: 'Luis', 'Correo electrónico': 'luis@x.com', Contraseña: 'secret123' });
     fireEvent.press(screen.getByRole('checkbox', { name: /Acepto el tratamiento de mis datos/ }));
     fireEvent.press(screen.getByLabelText('Crear cuenta'));
 
@@ -71,7 +71,7 @@ describe('login with a client invitation code (NUTRI-044)', () => {
     mockParams = {};
 
     render(<Login />);
-    fill({ Email: 'ana@x.com', Contraseña: 'secret123' });
+    fill({ 'Correo electrónico': 'ana@x.com', Contraseña: 'secret123' });
     fireEvent.press(screen.getByLabelText('Entrar'));
 
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/'));

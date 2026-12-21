@@ -5,15 +5,15 @@ import { ApiError, errorMessage } from '@/api/client';
 import { resetPassword } from '@/api/auth';
 import { useAuth } from '@/auth/context';
 import { Button } from '@/components/ui/button';
-import { Field } from '@/components/ui/field';
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { TextButton } from '@/components/ui/text-button';
 import { AuthShell } from '@/features/auth/auth-shell';
 import { firstParam } from '@/features/auth/params';
+import { MIN_PASSWORD_LENGTH } from '@/features/auth/password';
+import { PasswordField } from '@/features/auth/password-field';
 import { t } from '@/i18n';
 
 // Same minimum as the backend (Devise `password_length`).
-const MIN_PASSWORD_LENGTH = 6;
 
 type FormError = { at: 'password' | 'confirmation' | 'form'; message: string; offerNewLink?: boolean };
 
@@ -91,26 +91,22 @@ function ResetPasswordForm({ token }: { token: string }) {
 
   return (
     <AuthShell subtitle={t('password.resetTitle')}>
-      <Field
+      <PasswordField
         label={t('password.new')}
         value={password}
         onChangeText={(value) => { setPassword(value); setError(null); }}
         error={messageAt('password')}
-        secureTextEntry
-        autoCapitalize="none"
         autoComplete="new-password"
         placeholder={t('password.newPlaceholder', { min: MIN_PASSWORD_LENGTH })}
         returnKeyType="next"
         submitBehavior="submit"
         onSubmitEditing={() => confirmationRef.current?.focus()}
       />
-      <Field
+      <PasswordField
         label={t('password.repeat')}
         value={confirmation}
         onChangeText={(value) => { setConfirmation(value); setError(null); }}
         error={messageAt('confirmation')}
-        secureTextEntry
-        autoCapitalize="none"
         autoComplete="new-password"
         ref={confirmationRef}
         returnKeyType="go"

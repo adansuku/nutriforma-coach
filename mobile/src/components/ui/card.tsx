@@ -1,17 +1,26 @@
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import { Radius, Spacing, Type } from '@/constants/theme';
+import { Pressed, Radius, Spacing, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
+import { useFocusRing } from './focus-ring';
 
 type Props = {
   children: React.ReactNode;
   title?: string;
   onPress?: () => void;
+  /**
+   * Spoken name of a pressable card. A pressable is read as one element, so
+   * its content (a ring's «934 de 2 233 kcal») is only heard if it is here
+   * (B6). Defaults to `title`.
+   */
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
   style?: ViewStyle;
 };
 
 // Surface block used for every grouped piece of content: no border, no shadow.
-export function Card({ children, title, onPress, style }: Props) {
+export function Card({ children, title, onPress, accessibilityLabel, accessibilityHint, style }: Props) {
   const c = useColors();
+  const focus = useFocusRing();
   const content = (
     <>
       {title ? <Text style={[styles.title, { color: c.ink }]}>{title}</Text> : null}
@@ -25,8 +34,11 @@ export function Card({ children, title, onPress, style }: Props) {
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={title}
-        style={({ pressed }) => [...cardStyle, pressed && styles.dimmed]}
+        accessibilityLabel={accessibilityLabel ?? title}
+        accessibilityHint={accessibilityHint}
+        onFocus={focus.onFocus}
+        onBlur={focus.onBlur}
+        style={({ pressed }) => [...cardStyle, pressed && styles.pressed, focus.ring]}
       >
         {content}
       </Pressable>
@@ -39,5 +51,5 @@ export function Card({ children, title, onPress, style }: Props) {
 const styles = StyleSheet.create({
   card: { borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.two },
   title: Type.subtitle,
-  dimmed: { opacity: 0.85 },
+  pressed: Pressed,
 });

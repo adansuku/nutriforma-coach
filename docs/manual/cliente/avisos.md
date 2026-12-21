@@ -24,7 +24,8 @@ Si no hay novedades, verás **Todo al día**.
    corresponde (la tabla de abajo dice a cuál).
 2. Para dejarlos todos como leídos de una vez, pulsa **Marcar todo como leído**. Está
    en una sola fila, junto al número de avisos sin leer («3 sin leer · Marcar todo
-   como leído»).
+   como leído»). Al terminar, la app confirma «Todos los avisos están leídos»; si no
+   puede, te avisa con «No pudimos marcar los avisos como leídos».
 
 ## Qué significa cada aviso
 
@@ -52,7 +53,7 @@ leído.
 1. En **Avisos**, pulsa el engranaje de la cabecera. También puedes ir desde
    **Perfil**, en **Preferencias de avisos**.
 2. Cada tipo de aviso es una fila con dos interruptores, bajo los títulos **App** y
-   **Correo**. Actívalos o apágalos; el cambio se guarda al momento.
+   **Correo**. Actívalos o apágalos; el cambio se guarda al momento y la app dice **Cambio guardado**. Puedes pulsar la fila entera, no solo el interruptor.
 3. Para volver, pulsa la flecha de arriba a la izquierda: vuelves a **Perfil** o a
    **Avisos**, según de dónde vinieras.
 

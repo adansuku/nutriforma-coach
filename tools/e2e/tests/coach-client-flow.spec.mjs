@@ -214,7 +214,7 @@ test.describe('coach and client flow', () => {
     await app.goto(`${CLIENT_BASE}/checkin`);
     await expect(app.getByText('Pregunta 1 de 6')).toBeVisible();
     const next = app.getByText('Siguiente', { exact: true });
-    await app.getByLabel('Peso (kg)').fill('64.5');
+    await app.getByLabel('Peso, kg', { exact: true }).fill('64.5');
     await next.click();
     await app.getByText('Del todo', { exact: true }).click();
     await next.click();

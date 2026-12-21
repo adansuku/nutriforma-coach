@@ -29,10 +29,12 @@ import {
   plannedKcal,
   planToday,
 } from '@/features/hoy/hoy';
+import { useTweenedValue } from '@/features/hoy/use-tweened-value';
 import { DaySelector } from '@/features/nutrition/day-selector';
 import { MacroRows } from '@/features/nutrition/macro-rows';
 import { displayTags, mealAlternatives, RECIPE_PHOTO_HEIGHT } from '@/features/nutrition/recipe-tags';
 import { NutritionSkeleton } from '@/features/nutrition/skeletons';
+import { takeChange } from '@/features/plan/change-notice';
 import { CoachTag } from '@/features/plan/coach-tag';
 import { isDone, withDayIntake, withMealState } from '@/features/plan/completion';
 import { tagLabel } from '@/features/plan/labels';
@@ -44,6 +46,9 @@ import { useResource } from '@/hooks/use-resource';
 import { t } from '@/i18n';
 
 type Meal = plansApi.PlannedMeal;
+
+// Keeps a number and its unit on one line when the text wraps (B40).
+const NBSP = '\u00a0';
 type MacroField = 'protein' | 'carbs' | 'fat';
 
 const MACROS: { field: MacroField; label: 'nutrition.protein' | 'nutrition.carbs' | 'nutrition.fat' }[] = [
@@ -82,6 +87,14 @@ export default function NutritionDetail() {
   // day 1 outside the plan week), as the backend reports it. Reset on every
   // focus, so the detail always reopens on today.
   const [pickedDay, setPickedDay] = useState<number | null>(null);
+  // A substitution just went through, here or in the recipe detail (B37).
+  const [changed, setChanged] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      setChanged(takeChange('meal'));
+    }, []),
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -101,6 +114,8 @@ export default function NutritionDetail() {
   const targetKcal = intake ? intake.target.kcal : (plan?.target_kcal ?? 0);
   const macro = (field: MacroField) => (intake ? intake.consumed[field] : plannedMacro(field));
   const macroTarget = (field: MacroField) => (intake ? intake.target[field] : (plan?.[field] ?? 0));
+  // The ring fills smoothly as meals are marked (none under Reduce Motion).
+  const fill = useTweenedValue(targetKcal > 0 ? kcal / targetKcal : 0);
 
   // Optimistic: the check flips at once; the API answer brings the state and
   // the day's intake. On failure only this meal rolls back.
@@ -132,6 +147,7 @@ export default function NutritionDetail() {
   // A failed catalog load is not «no alternatives»: the sheet closes and the
   // meal says so, with Reintentar.
   const openChange = async (meal: Meal) => {
+    setChanged(false);
     setActive(meal);
     setSheetOpen(true);
     setAlternatives(null);
@@ -158,6 +174,7 @@ export default function NutritionDetail() {
       await resource.reload();
       setSheetOpen(false);
       setActive(null);
+      setChanged(true);
     } catch (e) {
       // A locked meal answers 422 with the reason, already translated; no
       // connection or a server failure says what to do.
@@ -205,7 +222,7 @@ export default function NutritionDetail() {
 
         <View style={styles.summary}>
           <ProgressRing
-            value={targetKcal > 0 ? kcal / targetKcal : 0}
+            value={fill}
             size={120}
             label={formatNumber(kcal)}
             sublabel={t('hoy.caloriesTarget', { target: formatNumber(targetKcal) })}
@@ -232,6 +249,8 @@ export default function NutritionDetail() {
             };
           })}
         />
+
+        {changed ? <InlineNotice tone="success" message={t('substitution.mealChanged')} /> : null}
 
         {/* Remounts per day so the new day's meals fade in (none under Reduce Motion). */}
         <Reveal key={day} style={styles.meals}>
@@ -265,6 +284,7 @@ export default function NutritionDetail() {
         key={active?.id ?? 'closed'}
         visible={sheetOpen}
         title={t('change.mealTitle')}
+        kind="recipe"
         alternatives={alternatives}
         reasons={MEAL_REASONS}
         busy={busy}
@@ -312,7 +332,7 @@ function MealCard({ meal, busy, toggleFailed, alternativesError, onToggle, onOpe
         <View style={styles.mealBody}>
           <Text style={[styles.muted, { color: c.inkMuted }]}>
             {done ? `${t('nutrition.mealDone')} · ` : ''}
-            {formatNumber(mealKcal(meal))} {t('common.kcal')} ·{' '}
+            {`${formatNumber(mealKcal(meal))}${NBSP}${t('common.kcal')}`} ·{' '}
             {servings === 1
               ? t('nutrition.proteinAmount', { grams: formatNumber(meal.recipe.protein) })
               : t('nutrition.servings', { count: String(servings).replace('.', ',') })}
@@ -327,9 +347,12 @@ function MealCard({ meal, busy, toggleFailed, alternativesError, onToggle, onOpe
               <Text style={[styles.link, { color: c.greenText }]}>{t('nutrition.viewRecipe')}</Text>
             </Pressable>
             {locked ? null : (
-              <Pressable onPress={onChange} accessibilityRole="button" style={styles.linkTarget}>
-                <Text style={[styles.link, { color: c.greenText }]}>{t('common.change')}</Text>
-              </Pressable>
+              // Named after its meal: every row has a «Cambiar» (B40).
+              <TextButton
+                label={t('common.change')}
+                accessibilityLabel={t('nutrition.changeMeal', { name: meal.recipe.name })}
+                onPress={onChange}
+              />
             )}
           </View>
         </View>

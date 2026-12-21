@@ -13,7 +13,7 @@ Al abrir la app por primera vez verás la bienvenida.
 
 ## 2. Crear la cuenta o entrar
 
-1. Escribe tu **Email** y tu **Contraseña**.
+1. Escribe tu **Correo electrónico** y tu **Contraseña**. Pulsa **Mostrar contraseña** si quieres ver lo que escribes. Al crear la cuenta, la contraseña necesita al menos 6 caracteres.
 2. Pulsa **Entrar**.
 3. Si aún no tienes cuenta, toca **¿No tienes cuenta? Regístrate**: aparece el campo
    **Nombre** y el botón cambia a **Crear cuenta**.

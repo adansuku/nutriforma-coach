@@ -19,7 +19,8 @@ En **Hoy** encontrarás, de arriba abajo:
   Solo aparece si tienes plan con días planificados. Mira [Qué cuenta como día cumplido](progreso.md#qué-cuenta-como-día-cumplido).
 - **Entreno de hoy**: el nombre de la sesión (si no tiene, el tipo, por ejemplo
   «Fuerza» o «Carrera de calidad»), con su duración. Cuando ya lo has hecho,
-  aparece **Entreno completado** y el botón cambia a **Ver entreno**. También puedes
+  aparece **Entreno completado** y el botón cambia a **Ver entreno**. Cuando cumples
+  todo lo de hoy, la app te lo celebra con **¡Día completado!**, y tu racha se anima un instante (si tienes activado «reducir movimiento» en el móvil, no se anima nada). También puedes
   pulsar la foto del entreno para abrir la sesión. Si hoy no toca entrenar, verás la
   tarjeta **Hoy toca descanso** con el **Próximo entreno** («Próximo entreno: jueves ·
   Fuerza») y el botón **Ver próximo entreno**.
@@ -194,7 +195,8 @@ ejercicios pautados.». Al acabar, pulsa **Marcar entreno como hecho**.
 
 - Para quitar un ejercicio, pulsa otra vez su círculo.
 - Para quitar el entreno entero, pulsa **Desmarcar entreno** en el aviso
-  **Entreno completado**, arriba de la sesión.
+  **Entreno completado**, arriba de la sesión. La app te pregunta «¿Desmarcar el
+  entreno?» y avisa de que se borrará la valoración del esfuerzo que guardaste.
 - Si el entreno se completó solo al marcar el último ejercicio, desmarcar uno lo
   vuelve a dejar pendiente. Si lo marcaste tú con **Marcar entreno como hecho**,
   sigue completado.
@@ -222,7 +224,7 @@ verás «Sin instrucciones todavía».
 ### Cambiar un ejercicio que te molesta
 
 1. Pulsa **Cambiar** junto al ejercicio.
-2. Elige una de las alternativas que te propone la app.
+2. Elige una de las alternativas que te propone la app. Mientras no elijas una, un texto te recuerda «Elige una alternativa para confirmar el cambio» y el botón sigue desactivado.
 3. Si quieres, escribe el **Motivo (opcional)**.
 4. Pulsa **Confirmar cambio**, o **Cancelar** para dejarlo como estaba.
 

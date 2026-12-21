@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { TouchTarget, Type } from '@/constants/theme';
+import { Disabled, Pressed, TouchTarget, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
+import { useFocusRing } from './focus-ring';
 
 type Props = {
   label: string;
@@ -17,10 +18,12 @@ type Props = {
 };
 
 // Low-emphasis action rendered as text (secondary choices, destructive
-// entry points). Keeps the documented minimum touch target.
+// entry points). Its own box is at least 48×48 (T4), so a short word is still
+// easy to hit; `danger` uses the AA danger text (readable on surface too).
 export function TextButton({ label, onPress, tone = 'green', disabled, accessibilityLabel, align = 'center' }: Props) {
   const c = useColors();
-  const color = { green: c.greenText, danger: c.danger, muted: c.inkMuted }[tone];
+  const focus = useFocusRing();
+  const color = { green: c.greenText, danger: c.dangerText, muted: c.inkMuted }[tone];
 
   return (
     <Pressable
@@ -29,8 +32,14 @@ export function TextButton({ label, onPress, tone = 'green', disabled, accessibi
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: Boolean(disabled) }}
-      hitSlop={4}
-      style={({ pressed }) => [styles.base, align === 'start' && styles.start, (pressed || disabled) && styles.dimmed]}
+      onFocus={focus.onFocus}
+      onBlur={focus.onBlur}
+      style={({ pressed }) => [
+        styles.base,
+        align === 'start' && styles.start,
+        disabled ? styles.disabled : pressed && styles.pressed,
+        focus.ring,
+      ]}
     >
       <Text style={[styles.label, { color }]}>{label}</Text>
     </Pressable>
@@ -38,8 +47,15 @@ export function TextButton({ label, onPress, tone = 'green', disabled, accessibi
 }
 
 const styles = StyleSheet.create({
-  base: { minHeight: TouchTarget, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  base: {
+    minHeight: TouchTarget,
+    minWidth: TouchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
   start: { alignSelf: 'flex-start', alignItems: 'flex-start', paddingHorizontal: 0 },
   label: Type.secondaryStrong,
-  dimmed: { opacity: 0.6 },
+  pressed: Pressed,
+  disabled: Disabled,
 });

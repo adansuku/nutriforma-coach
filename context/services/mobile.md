@@ -276,7 +276,33 @@ polling (`use-thread.ts`, every `poll_interval_seconds`), composer, anchored chi
 `MessagesButton` with unread badge in the Hoy header, shown only with a coach.
 Notice kind `message_new` opens the screen.
 
-## Last update: 2026-12-18 — NUTRI-039 (week PDF)
+## Motion, accessibility and feedback (NUTRI-113)
+
+- `hooks/use-motion.ts` (`useMotion()`: `reduceMotion`, `duration`, `timing`,
+  `entering.{fade,slideUp,pop,sheet}`, `exiting.fade`; presets undefined under
+  Reduce Motion) over the `Motion` tokens; `Pressed`/`Disabled`/`FocusRing` tokens
+  and colour `control` (pending rings, switch off track) in `constants/theme.ts`.
+  Decision `app-motion-helper-and-haptics`.
+- `lib/haptics.ts` (`hapticLight` on marking done in `CheckButton`, `hapticSuccess`
+  on a completed day; no-op on web). `lib/masks.ts` (`maskDate`, `maskTime`, decimal
+  helpers); `lib/focus-heading.ts` moves screen-reader focus to the new step question.
+- New primitives: `Sheet` (measurement and substitution sheets), `NumberStepper`
+  (check-in and measurement weight, always editable), `SwitchControl` and
+  `SettingRow checked`, `OptionChip`, `focus-ring.ts` (web keyboard focus),
+  `features/auth/password-field.tsx`. `Button` uses `minHeight`; pressable chips and
+  text buttons are 48 px.
+- Hoy feedback: `features/hoy/day-feedback.ts` (`snapshotDay`, `diffDay`) compares
+  the day across focus refetches; newly done items pop, the ring tweens
+  (`use-tweened-value.ts`), a completed day shows «¡Día completado!» and pops the
+  streak. `features/plan/change-notice.ts` carries the «cambio hecho» notice back
+  from exercise/recipe detail.
+- Confirmations with `ConfirmBlock`: unmark a rated session, sign out, delete an
+  injury. Edit-profile and meal-times keep dirty drafts on refocus (notice
+  «Tienes cambios sin guardar»). Messages composer: Enter sends on web
+  (`composer-keys.ts`). Progress: compliance (always 8 weeks) in its own section
+  above the ranged charts.
+
+## Last update: 2026-12-21 — NUTRI-113 (motion, accessibility, feedback)
 
 ## Coach plan and feedback (NUTRI-054)
 
