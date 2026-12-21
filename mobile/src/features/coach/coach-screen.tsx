@@ -1,16 +1,18 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { getCoach, unlinkCoach, type CoachLink, type CoachStatus } from '@/api/coach';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { getCoach, unlinkCoach, type CoachLink } from '@/api/coach';
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/auth/context';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Reveal } from '@/components/ui/reveal';
+import { ErrorState } from '@/components/ui/error-state';
+import { InlineNotice } from '@/components/ui/inline-notice';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { Radius, Spacing, Type } from '@/constants/theme';
+import { SkeletonCard } from '@/components/ui/skeleton';
+import { Spacing, Type } from '@/constants/theme';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { useResource } from '@/hooks/use-resource';
 import { CoachCard } from './coach-card';
 import { CodeForm } from './code-form';
 import { InvitationCard } from './invitation-card';
@@ -24,31 +26,16 @@ export function CoachScreen() {
   const { user, refreshUser } = useAuth();
   const router = useRouter();
 
-  const [status, setStatus] = useState<CoachStatus | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
+  // Refetch on focus: an invitation accepted from /join lands here.
+  const status = useResource(getCoach, [], { onFocus: true });
   const [unlinking, setUnlinking] = useState(false);
   const [unlinkError, setUnlinkError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    try {
-      setStatus(await getCoach());
-      setLoadError(false);
-    } catch {
-      setLoadError(true);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  // Refetch on focus: an invitation accepted from /join lands here.
-  useFocusEffect(useCallback(() => { load(); }, [load]));
-
   // The user JSON carries `coach` too (profile row, plan gating): keep both in
   // step after any change. A failed user refresh must not hide the new state.
   const refreshAll = async () => {
-    await Promise.all([load(), refreshUser().catch(() => {})]);
+    await Promise.all([status.reload(), refreshUser().catch(() => {})]);
   };
 
   const { accept, acceptingCode, errorFor } = useAcceptInvitation(async (coach: CoachLink) => {
@@ -60,6 +47,7 @@ export function CoachScreen() {
     if (unlinking) return;
     setUnlinking(true);
     setUnlinkError(null);
+    setNotice(null);
     try {
       await unlinkCoach();
       setNotice(t('coach.unlinked'));
@@ -76,108 +64,74 @@ export function CoachScreen() {
     }
   };
 
-  // Loading keeps the header, so «back» is always there (A7).
-  if (loading) {
+  const coach = status.data?.coach ?? null;
+  const pending = status.data?.pending_invitations ?? [];
+
+  const content = () => {
+    if (status.status === 'loading') return <SkeletonCard lines={3} />;
+    if (status.status === 'error') return <ErrorState kind={status.kind} onRetry={status.reload} />;
+
     return (
-      <View style={[styles.screen, { backgroundColor: c.background }]}>
-        <ScreenHeader title={t('coach.title')} />
-        <View style={styles.center}>
-          <ActivityIndicator color={c.green} />
-        </View>
-      </View>
+      <>
+        {notice ? <InlineNotice tone="success" message={notice} /> : null}
+
+        {coach ? (
+          <CoachCard
+            coach={coach}
+            onWrite={() => router.push('/(app)/messages')}
+            onUnlink={unlink}
+            onCancelUnlink={() => setUnlinkError(null)}
+            unlinking={unlinking}
+            error={unlinkError}
+          />
+        ) : (
+          <>
+            <Card title={t('coach.emptyTitle')}>
+              <Text style={[styles.body, { color: c.inkMuted }]}>{t('coach.emptyBody')}</Text>
+              <CodeForm userEmail={user?.email} accept={accept} acceptingCode={acceptingCode} errorFor={errorFor} />
+            </Card>
+
+            {pending.length > 0 ? (
+              <View style={styles.section}>
+                <Text style={[styles.sectionTitle, { color: c.ink }]} accessibilityRole="header">
+                  {t('coach.pendingTitle')}
+                </Text>
+                {pending.map((invitation) => (
+                  <InvitationCard
+                    key={invitation.code}
+                    coachName={coachDisplayName(invitation.coach_name)}
+                    organizationName={invitation.organization_name}
+                    expiresAt={invitation.expires_at}
+                    onAccept={() => accept(invitation.code)}
+                    accepting={acceptingCode === invitation.code}
+                    disabled={acceptingCode !== null}
+                    error={errorFor(invitation.code)}
+                  />
+                ))}
+              </View>
+            ) : null}
+          </>
+        )}
+      </>
     );
-  }
+  };
 
-  const coach = status?.coach ?? null;
-  const pending = status?.pending_invitations ?? [];
-
+  // The header stays in every state, so «back» is always there (A7). The root
+  // column already caps the width at AppMaxWidth (A60).
   return (
     <View style={[styles.screen, { backgroundColor: c.background }]}>
       <ScreenHeader title={t('coach.title')} />
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        {loadError && !status ? (
-          <Card title={t('coach.loadErrorTitle')}>
-            <Text style={[styles.body, { color: c.inkMuted }]}>{t('coach.loadErrorBody')}</Text>
-            <Button
-              label={t('coach.retry')}
-              onPress={() => {
-                setLoading(true);
-                load();
-              }}
-            />
-          </Card>
-        ) : (
-          <>
-            {notice ? (
-              <Reveal style={[styles.notice, { backgroundColor: c.greenSoft }]}>
-                <Text style={[styles.noticeText, { color: c.greenText }]} accessibilityLiveRegion="polite">
-                  {notice}
-                </Text>
-              </Reveal>
-            ) : null}
-
-            {coach ? (
-              <CoachCard
-                coach={coach}
-                onWrite={() => router.push('/(app)/messages')}
-                onUnlink={unlink}
-                unlinking={unlinking}
-                error={unlinkError}
-              />
-            ) : (
-              <>
-                <Card title={t('coach.emptyTitle')}>
-                  <Text style={[styles.body, { color: c.inkMuted }]}>{t('coach.emptyBody')}</Text>
-                  <CodeForm
-                    userEmail={user?.email}
-                    accept={accept}
-                    acceptingCode={acceptingCode}
-                    errorFor={errorFor}
-                  />
-                </Card>
-
-                {pending.length > 0 ? (
-                  <View style={styles.section}>
-                    <Text style={[styles.sectionTitle, { color: c.ink }]} accessibilityRole="header">
-                      {t('coach.pendingTitle')}
-                    </Text>
-                    {pending.map((invitation) => (
-                      <InvitationCard
-                        key={invitation.code}
-                        coachName={coachDisplayName(invitation.coach_name)}
-                        organizationName={invitation.organization_name}
-                        expiresAt={invitation.expires_at}
-                        onAccept={() => accept(invitation.code)}
-                        accepting={acceptingCode === invitation.code}
-                        disabled={acceptingCode !== null}
-                        error={errorFor(invitation.code)}
-                      />
-                    ))}
-                  </View>
-                ) : null}
-              </>
-            )}
-          </>
-        )}
+        {content()}
       </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   screen: { flex: 1 },
-  container: {
-    padding: 20,
-    gap: Spacing.three,
-    paddingBottom: 40,
-    maxWidth: 640,
-    width: '100%',
-    alignSelf: 'center',
-  },
+  container: { paddingHorizontal: Spacing.screen, paddingTop: Spacing.two, paddingBottom: Spacing.five, gap: Spacing.three },
   body: Type.body,
   section: { gap: Spacing.two },
   sectionTitle: Type.subtitle,
-  notice: { borderRadius: Radius.md, padding: 14 },
-  noticeText: Type.secondaryStrong,
 });

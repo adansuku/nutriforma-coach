@@ -19,4 +19,10 @@ describe('NoticeBell', () => {
     rerender(<NoticeBell unreadCount={150} onPress={jest.fn()} />);
     expect(screen.getByText('99+')).toBeOnTheScreen();
   });
+
+  it('shows its text next to the icon and the count in the badge (B9)', () => {
+    render(<NoticeBell unreadCount={4} onPress={jest.fn()} />);
+    expect(screen.getByText('Avisos')).toBeOnTheScreen();
+    expect(screen.getByTestId('notice-badge')).toBeOnTheScreen();
+  });
 });

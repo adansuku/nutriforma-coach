@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import ForgotPassword from '@/app/forgot-password';
 import { requestPasswordReset } from '@/api/auth';
 import { ApiError } from '@/api/client';
+import { t } from '@/i18n';
 
 const mockDismissTo = jest.fn();
 let mockParams: Record<string, string | string[]> = {};
@@ -77,13 +78,29 @@ describe('forgot-password screen (NUTRI-033)', () => {
     expect(screen.queryByText('Demasiados intentos. Prueba más tarde.')).toBeNull();
   });
 
-  it('shows the connection error', async () => {
+  it('says what to do when there is no connection (NUTRI-112)', async () => {
     mockParams = { email: 'ana@x.com' };
-    mockRequest.mockRejectedValue(new TypeError('Network request failed'));
+    mockRequest.mockRejectedValue(new ApiError(0, t('common.offlineError'), 'offline'));
     render(<ForgotPassword />);
     send();
 
-    expect(await screen.findByText('No se pudo conectar')).toBeOnTheScreen();
+    expect(await screen.findByText('No hay conexión. Comprueba tu conexión a internet e inténtalo de nuevo.')).toBeOnTheScreen();
+    expect(screen.getByRole('alert')).toBeOnTheScreen();
+  });
+
+  it('shows the timeout hint and a generic one for an unexpected failure', async () => {
+    mockParams = { email: 'ana@x.com' };
+    mockRequest
+      .mockRejectedValueOnce(new ApiError(0, t('common.timeoutError'), 'timeout'))
+      .mockRejectedValueOnce(new TypeError('boom'));
+    render(<ForgotPassword />);
+    send();
+    expect(await screen.findByText('Está tardando demasiado. Inténtalo dentro de un rato.')).toBeOnTheScreen();
+
+    send();
+    expect(
+      await screen.findByText('Algo no ha ido bien por nuestra parte. Inténtalo dentro de un rato.'),
+    ).toBeOnTheScreen();
   });
 
   it('offers another try after sending, keeping the email', async () => {

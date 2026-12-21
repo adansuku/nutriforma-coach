@@ -47,7 +47,7 @@ describe('Notices screen', () => {
     api.listNotices.mockRejectedValueOnce(new Error('boom'));
     render(<Notices />);
 
-    expect(await screen.findByText(/No pudimos cargar/)).toBeOnTheScreen();
+    expect(await screen.findByText('No hemos podido cargar esto')).toBeOnTheScreen();
     api.listNotices.mockResolvedValue(list([]));
     fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByText('Todo al día')).toBeOnTheScreen();
@@ -63,6 +63,27 @@ describe('Notices screen', () => {
     expect(screen.getByText('Hemos preparado tu plan de la semana 4.')).toBeOnTheScreen();
     expect(screen.getByText('Novedad')).toBeOnTheScreen();
     expect(screen.getAllByTestId('unread-dot')).toHaveLength(1);
+  });
+
+  it('gives a chevron only to rows that lead somewhere, and no selected fill (C27)', async () => {
+    api.listNotices.mockResolvedValue(
+      list([notice({}), notice({ id: 'n2', kind: 'mystery', read_at: '2026-12-18T10:00:00Z' })]),
+    );
+    render(<Notices />);
+
+    await screen.findByText('Tu plan está listo');
+    expect(screen.getAllByTestId('notice-chevron')).toHaveLength(1);
+    // A read notice without a destination is plain text, not a button.
+    expect(screen.queryByRole('button', { name: /^Novedad/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Sin leer\. Tu plan está listo/ })).toBeOnTheScreen();
+  });
+
+  it('shows list skeletons under the header while loading', () => {
+    api.listNotices.mockReturnValue(new Promise(() => {}));
+    render(<Notices />);
+
+    expect(screen.getByLabelText('Cargando…')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Avisos' })).toBeOnTheScreen();
   });
 
   it('marks a row read optimistically and navigates', async () => {
@@ -90,7 +111,7 @@ describe('Notices screen', () => {
     api.listNotices.mockRejectedValue(new Error('boom'));
     render(<Notices />);
 
-    expect(await screen.findByText(/No pudimos cargar/)).toBeOnTheScreen();
+    expect(await screen.findByText('No hemos podido cargar esto')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Avisos' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Atrás' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Preferencias de avisos' })).toBeOnTheScreen();

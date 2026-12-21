@@ -2,13 +2,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { API_BASE } from '@/api/client';
+import { API_BASE, errorMessage } from '@/api/client';
 import { useAuth } from '@/auth/context';
 import { Button } from '@/components/ui/button';
+import { InlineNotice } from '@/components/ui/inline-notice';
 import { Reveal } from '@/components/ui/reveal';
-import { Brand, Radius, Spacing, Type } from '@/constants/theme';
+import { AppMaxWidth, Brand, Radius, Spacing, Type } from '@/constants/theme';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { useTopInset } from '@/hooks/use-top-inset';
 
 // The backoffice is served by the same Rails app as the API.
 const ADMIN_URL = `${API_BASE}/admin`;
@@ -20,14 +22,16 @@ export function CoachWebScreen() {
   const c = useColors();
   const router = useRouter();
   const { user, loading, signOut } = useAuth();
+  const topInset = useTopInset();
   // While signing out the user goes null before we navigate to welcome; this
   // keeps the guest guard below from racing it to /login.
   const [leaving, setLeaving] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
 
   if (loading || leaving) {
     return (
       <View style={[styles.center, { backgroundColor: c.background }]}>
-        <ActivityIndicator color={Brand.green} />
+        <ActivityIndicator color={Brand.green} accessibilityLabel={t('common.loading')} />
       </View>
     );
   }
@@ -43,16 +47,22 @@ export function CoachWebScreen() {
 
   const doSignOut = async () => {
     setLeaving(true);
+    setSignOutError(null);
     try {
       await signOut();
       router.replace('/welcome');
-    } catch {
+    } catch (e) {
       setLeaving(false);
+      setSignOutError(errorMessage(e));
     }
   };
 
   return (
-    <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.container}>
+    <ScrollView
+      style={{ backgroundColor: c.background }}
+      // Below the status bar / notch, not a fixed 64 (T8).
+      contentContainerStyle={[styles.container, { paddingTop: topInset + Spacing.five }]}
+    >
       <Reveal style={styles.content}>
         <View style={[styles.icon, { backgroundColor: c.greenSoft }]}>
           <Ionicons name="desktop-outline" size={28} color={c.greenText} />
@@ -66,7 +76,7 @@ export function CoachWebScreen() {
           <Text style={[styles.body, { color: c.inkMuted }]}>{t('coachweb.body')}</Text>
         </View>
 
-        <View style={[styles.url, { backgroundColor: c.surface, borderColor: c.border }]}>
+        <View style={[styles.url, { backgroundColor: c.surface }]}>
           <Text style={[styles.urlLabel, { color: c.inkMuted }]}>{t('coachweb.urlLabel')}</Text>
           <Text selectable style={[styles.urlText, { color: c.ink }]}>
             {ADMIN_URL}
@@ -80,6 +90,7 @@ export function CoachWebScreen() {
             onPress={openPanel}
             fullWidth
           />
+          {signOutError ? <InlineNotice tone="danger" message={signOutError} /> : null}
           <Button label={t('coachweb.signOut')} variant="tertiary" onPress={doSignOut} fullWidth />
         </View>
       </Reveal>
@@ -92,12 +103,11 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     justifyContent: 'center',
-    padding: Spacing.three,
-    paddingTop: Spacing.six,
+    paddingHorizontal: Spacing.screen,
     paddingBottom: Spacing.five,
   },
   // Readable column on tablets and desktop web.
-  content: { width: '100%', maxWidth: 480, alignSelf: 'center', gap: Spacing.four },
+  content: { width: '100%', maxWidth: AppMaxWidth, alignSelf: 'center', gap: Spacing.four },
   icon: {
     width: 56,
     height: 56,
@@ -106,11 +116,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   copy: { gap: Spacing.two },
-  eyebrow: Type.label,
+  // Eyebrow: uppercase, 15 px, letterSpacing 1 (sistema-visual.md, A27).
+  eyebrow: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 1 },
   title: Type.title,
   body: Type.body,
-  url: { borderWidth: 1, borderRadius: Radius.md, padding: Spacing.three, gap: Spacing.one },
-  urlLabel: Type.label,
+  // Surface carries no border or shadow (A28).
+  url: { borderRadius: Radius.md, padding: Spacing.three, gap: Spacing.one },
+  urlLabel: Type.secondary,
   urlText: Type.bodyMedium,
   actions: { gap: Spacing.two },
 });

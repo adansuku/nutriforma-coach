@@ -116,7 +116,10 @@ describe('Training detail', () => {
     expect(screen.getByText('Moderada')).toBeOnTheScreen();
     expect(screen.getByText('Gimnasio')).toBeOnTheScreen();
     expect(screen.getByText('Sentadilla')).toBeOnTheScreen();
-    expect(screen.getByText('4 × 8 · descanso 90 s')).toBeOnTheScreen();
+    // Volume big, the rest in plain language in its own line (B23).
+    expect(screen.getByText('4 × 8')).toBeOnTheScreen();
+    expect(screen.getByText('Descanso 90 s')).toBeOnTheScreen();
+    expect(screen.getByText('0 de 2 ejercicios hechos')).toBeOnTheScreen();
     expect(screen.getByText('¿Te molesta algo? Toca Cambiar.')).toBeOnTheScreen();
   });
 
@@ -127,7 +130,13 @@ describe('Training detail', () => {
 
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/(app)/exercise/[id]',
-      params: { id: 'e1', sessionExerciseId: 'se1', sets: '4', reps: '8', allowChange: 'true' },
+      params: {
+        id: 'e1',
+        sessionExerciseId: 'se1',
+        // The whole prescription travels, not only sets × reps (B33).
+        dose: JSON.stringify({ sets: 4, reps: '8', rest_seconds: 90, prescription: [] }),
+        allowChange: 'true',
+      },
     });
   });
 
@@ -376,13 +385,12 @@ describe('Training detail', () => {
     });
 
     it('unmarks an exercise and reopens the session when the backend says so', async () => {
+      // Exercises done, session still open (it closes from the API answer).
       mockGetTrainingPlan.mockResolvedValue({
         ...plan,
         sessions: [
           {
             ...session,
-            completed: true,
-            completed_at: AT,
             exercises: session.exercises.map((item) => ({ ...item, completed: true, completed_at: AT })),
           },
         ],
@@ -390,7 +398,7 @@ describe('Training detail', () => {
       mockUncompleteExercise.mockResolvedValue(exerciseAnswer('se2', false, false));
       render(<TrainingDetail />);
 
-      expect(await screen.findByText('Entreno completado')).toBeOnTheScreen();
+      expect(await screen.findByText('Marcar entreno como hecho')).toBeOnTheScreen();
       fireEvent.press(screen.getByRole('checkbox', { name: 'Remo' }));
 
       await waitFor(() => expect(mockUncompleteExercise).toHaveBeenCalledWith('se2'));
@@ -515,8 +523,10 @@ describe('Training detail', () => {
       expect(screen.getByText('Notas de tu entrenador')).toBeOnTheScreen();
       expect(screen.getByText('Calienta bien.')).toBeOnTheScreen();
       expect(screen.getByText(/Baja despacio\./)).toBeOnTheScreen();
-      expect(screen.getByText('RPE: 6')).toBeOnTheScreen();
-      expect(screen.getByText('Series: 3')).toBeOnTheScreen();
+      // Plain language, never the coach panel labels (B23).
+      expect(screen.getByText('Descanso 90 s · Esfuerzo 6/10')).toBeOnTheScreen();
+      expect(screen.queryByText(/RPE/)).toBeNull();
+      expect(screen.getByText('3 series')).toBeOnTheScreen();
       expect(screen.getByText('Descanso 60 s')).toBeOnTheScreen();
     });
 
@@ -547,8 +557,8 @@ describe('Training detail', () => {
       );
       render(<TrainingDetail />);
 
-      fireEvent.press(await screen.findByRole('radio', { name: 'Esfuerzo 7 de 10' }));
-      expect(screen.getByRole('radio', { name: 'Esfuerzo 7 de 10' })).toBeChecked();
+      fireEvent.press(await screen.findByRole('radio', { name: '7 de 10, Duro' }));
+      expect(screen.getByRole('radio', { name: '7 de 10, Duro' })).toBeChecked();
       fireEvent.changeText(screen.getByLabelText('Comentario (opcional)'), ' Duro ');
       fireEvent.press(screen.getByText('Guardar valoración'));
 
@@ -578,12 +588,12 @@ describe('Training detail', () => {
       mockCompleteSession.mockResolvedValue({ session_id: 's1', completed: true, completed_at: AT });
       render(<TrainingDetail />);
 
-      expect(await screen.findByRole('radio', { name: 'Esfuerzo 8 de 10' })).toBeChecked();
+      expect(await screen.findByRole('radio', { name: '8 de 10, Duro' })).toBeChecked();
       fireEvent.press(screen.getByText('Desmarcar entreno'));
       fireEvent.press(await screen.findByText('Marcar entreno como hecho'));
 
       expect(await screen.findByDisplayValue('Bien')).toBeOnTheScreen();
-      expect(screen.getByRole('radio', { name: 'Esfuerzo 8 de 10' })).not.toBeChecked();
+      expect(screen.getByRole('radio', { name: '8 de 10, Duro' })).not.toBeChecked();
     });
 
     it('skips a pending session with a comment and undoes it', async () => {
@@ -630,5 +640,176 @@ describe('Training detail', () => {
 
       expect(screen.getByDisplayValue('Guardado antes')).toBeOnTheScreen();
     });
+  });
+});
+
+describe('Training detail states (NUTRI-112)', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockParams = { id: 't1', sessionId: 's1' };
+    mockGetTrainingPlan.mockResolvedValue(plan);
+    mockListExercises.mockResolvedValue([
+      { id: 'e1', name: 'Sentadilla', equipment: 'gym', image_url: null },
+      { id: 'e3', name: 'Prensa', equipment: 'gym', image_url: null },
+    ]);
+  });
+
+  const withSession = (changes: object) =>
+    mockGetTrainingPlan.mockResolvedValue({ ...plan, sessions: [{ ...session, ...changes }] });
+
+  it('shows a skeleton while the plan loads, never a blank screen', () => {
+    mockGetTrainingPlan.mockReturnValue(new Promise(() => {}));
+    render(<TrainingDetail />);
+
+    expect(screen.getByLabelText('Cargando…')).toBeOnTheScreen();
+    expect(screen.queryByText('No encontramos este entreno.')).toBeNull();
+  });
+
+  it('shows an error with Reintentar on a server failure, not «no existe» (B16)', async () => {
+    mockGetTrainingPlan.mockRejectedValueOnce(new ApiError(500, 'boom'));
+    render(<TrainingDetail />);
+
+    expect(await screen.findByText('No hemos podido cargar esto')).toBeOnTheScreen();
+    expect(screen.queryByText('No encontramos este entreno.')).toBeNull();
+
+    fireEvent.press(screen.getByText('Reintentar'));
+
+    expect(await screen.findByText('Sentadilla')).toBeOnTheScreen();
+    expect(mockGetTrainingPlan).toHaveBeenCalledTimes(2);
+  });
+
+  it('tells apart having no connection', async () => {
+    mockGetTrainingPlan.mockRejectedValue(new ApiError(0, 'offline', 'offline'));
+    render(<TrainingDetail />);
+
+    expect(await screen.findByText('Sin conexión')).toBeOnTheScreen();
+    expect(screen.getByText('Reintentar')).toBeOnTheScreen();
+  });
+
+  it('says the session does not exist on a 404, without Reintentar', async () => {
+    mockGetTrainingPlan.mockRejectedValue(new ApiError(404, 'not found'));
+    render(<TrainingDetail />);
+
+    expect(await screen.findByText('No encontramos este entreno.')).toBeOnTheScreen();
+    expect(screen.queryByText('Reintentar')).toBeNull();
+  });
+
+  it('shows «Sesión completada» and no «Ahora» for a done session (B19, B20)', async () => {
+    // Completing the session does not mark its exercises in the backend.
+    withSession({ completed: true, completed_at: AT });
+    render(<TrainingDetail />);
+
+    expect(await screen.findByText('Sesión completada')).toBeOnTheScreen();
+    expect(screen.queryByText(/de 2 ejercicios hechos/)).toBeNull();
+    expect(screen.queryByText('Ahora')).toBeNull();
+    expect(screen.queryByText('Cambiar')).toBeNull();
+    const check = screen.getByRole('checkbox', { name: 'Sentadilla' });
+    expect(check).toBeChecked();
+    expect(check).toBeDisabled();
+  });
+
+  it('has no «Ahora», «Cambiar» or active checks in a skipped session (B19)', async () => {
+    withSession({ skipped: true, feedback: { rpe: null, comment: 'Gripe' } });
+    render(<TrainingDetail />);
+
+    expect(await screen.findByText('Marcada como no hecha')).toBeOnTheScreen();
+    expect(screen.queryByText('Ahora')).toBeNull();
+    expect(screen.queryByText('Cambiar')).toBeNull();
+    expect(screen.queryByText('¿Te molesta algo? Toca Cambiar.')).toBeNull();
+    expect(screen.getByRole('checkbox', { name: 'Remo' })).toBeDisabled();
+  });
+
+  it('shows an error with Reintentar when the alternatives fail (B31)', async () => {
+    mockListExercises.mockRejectedValueOnce(new ApiError(500, 'boom'));
+    render(<TrainingDetail />);
+
+    fireEvent.press((await screen.findAllByText('Cambiar'))[0]);
+
+    expect(await screen.findByText('No pudimos cargar las alternativas')).toBeOnTheScreen();
+    expect(screen.queryByText('No hay alternativas disponibles')).toBeNull();
+
+    fireEvent.press(screen.getByText('Reintentar'));
+
+    expect(await screen.findByText('Prensa')).toBeOnTheScreen();
+  });
+
+  it('puts the weight next to sets × reps in plain language (B49)', async () => {
+    withSession({
+      exercises: [
+        {
+          ...session.exercises[0],
+          reps: '5-6',
+          rest_seconds: 120,
+          prescription: [
+            { key: 'weight_kg', label: 'Peso (kg)', value: '60' },
+            { key: 'rir', label: 'RIR', value: '2' },
+          ],
+        },
+      ],
+    });
+    render(<TrainingDetail />);
+
+    expect(await screen.findByText('4 × 5-6 · 60 kg')).toBeOnTheScreen();
+    expect(screen.getByText('Descanso 120 s · Deja 2 en reserva')).toBeOnTheScreen();
+    expect(screen.getByText('0 de 1 ejercicio hecho')).toBeOnTheScreen();
+  });
+
+  it('gives a trail run its duration and elevation tiles and no gym words (B50, B52)', async () => {
+    withSession({
+      type: 'trail',
+      duration_minutes: null,
+      exercises: [
+        {
+          session_exercise_id: 'se9',
+          exercise: { id: 'e9', name: 'Tirada de montaña', muscle_group: null, equipment: null, type: 'cardio', image_url: null },
+          sets: null,
+          reps: null,
+          rpe: null,
+          rest_seconds: null,
+          prescription: [
+            { key: 'duration_minutes', label: 'Duración (min)', value: '105' },
+            { key: 'elevation_gain_m', label: 'Desnivel (m)', value: '400' },
+          ],
+        },
+      ],
+    });
+    render(<TrainingDetail />);
+
+    expect(await screen.findByText('Partes del entreno')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Duración: 105 min')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Desnivel: 400 m')).toBeOnTheScreen();
+    expect(screen.getByText('400 m de desnivel')).toBeOnTheScreen();
+    expect(screen.queryByText('Ejercicios')).toBeNull();
+    expect(screen.queryByText(/ejercicio hecho/)).toBeNull();
+    expect(screen.queryByText('¿Te molesta algo? Toca Cambiar.')).toBeNull();
+    expect(screen.getByText('¿No puedes hacer alguna parte? Toca Cambiar.')).toBeOnTheScreen();
+  });
+
+  it('reads a padel drill as rounds of time with the rest in the same line (B51)', async () => {
+    withSession({
+      type: 'padel',
+      duration_minutes: null,
+      exercises: [
+        {
+          session_exercise_id: 'se7',
+          exercise: { id: 'e7', name: 'Bandeja', muscle_group: null, equipment: null, type: 'skill', image_url: null },
+          sets: 2,
+          reps: null,
+          rpe: null,
+          rest_seconds: 60,
+          prescription: [
+            { key: 'sets', label: 'Series', value: '2' },
+            { key: 'duration_minutes', label: 'Duración (min)', value: '5' },
+            { key: 'rpe', label: 'RPE', value: '4' },
+          ],
+        },
+      ],
+    });
+    render(<TrainingDetail />);
+
+    expect(await screen.findByText('2 × 5 min')).toBeOnTheScreen();
+    expect(screen.getByText('Descanso 60 s · Esfuerzo 4/10')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Duración: 10 min')).toBeOnTheScreen();
+    expect(screen.queryByText(/Series:/)).toBeNull();
   });
 });

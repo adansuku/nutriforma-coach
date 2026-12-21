@@ -1,12 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState, type ComponentProps } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { ErrorKind } from '@/api/client';
 import type { Sport } from '@/api/sports';
-import { Button } from '@/components/ui/button';
+import { ErrorState } from '@/components/ui/error-state';
 import { Field } from '@/components/ui/field';
+import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { Radius, Spacing, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { t } from '@/i18n';
+
+/** Sport tile height; the loading skeleton uses the same. */
+const TILE_HEIGHT = 96;
 
 /** The search box only helps once the grid no longer fits at a glance. */
 const SEARCH_THRESHOLD = 8;
@@ -27,6 +32,8 @@ type Props = {
   sports: Sport[];
   status: 'loading' | 'error' | 'ready';
   onRetry: () => void;
+  /** Why the list failed (`useSports().kind`): offline reads differently. */
+  kind?: ErrorKind | null;
   value: string | null;
   onChange: (key: string) => void;
   /** Sport already stored in the profile; kept selectable if no longer listed. */
@@ -60,23 +67,25 @@ function SportTile({ name, icon, selected, onPress, onSurface }: TileProps) {
 }
 
 // Single-choice grid of the configured sports (NUTRI-108), in the API's order.
-export function SportPicker({ sports, status, onRetry, value, onChange, storedValue, onSurface }: Props) {
+export function SportPicker({ sports, status, onRetry, kind, value, onChange, storedValue, onSurface }: Props) {
   const c = useColors();
   const [query, setQuery] = useState('');
 
+  // The grid's shape while it loads, announced as «Cargando…».
   if (status === 'loading') {
-    return <ActivityIndicator color={c.green} accessibilityLabel={t('onboarding.sportLoading')} />;
+    return (
+      <Skeleton style={styles.grid}>
+        {[0, 1, 2, 3].map((index) => (
+          <SkeletonBlock key={index} width="48.5%" height={TILE_HEIGHT} radius={Radius.md} onBackground={!onSurface} />
+        ))}
+      </Skeleton>
+    );
   }
 
   if (status === 'error') {
-    return (
-      <View style={styles.wrap}>
-        <Text accessibilityRole="alert" style={[styles.message, { color: c.danger }]}>
-          {t('onboarding.sportError')}
-        </Text>
-        <Button label={t('onboarding.sportRetry')} variant="tertiary" onPress={onRetry} />
-      </View>
-    );
+    // Offline and timeout keep their own title (what to check).
+    const own = kind === 'offline' || kind === 'timeout';
+    return <ErrorState kind={kind} title={own ? undefined : t('onboarding.sportError')} onRetry={onRetry} />;
   }
 
   const searching = sports.length > SEARCH_THRESHOLD;
@@ -129,7 +138,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: Spacing.two },
   tile: {
     width: '48.5%',
-    minHeight: 96,
+    minHeight: TILE_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.one,

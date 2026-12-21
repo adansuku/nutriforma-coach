@@ -120,6 +120,18 @@ describe('OnboardingWizard', () => {
     expect(screen.getByText('Lo usamos para calcular las calorías que necesitas.')).toBeOnTheScreen();
   });
 
+  it('titles each step with its question as a header (A26)', () => {
+    render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} />);
+
+    expect(screen.getByRole('header')).toBeOnTheScreen();
+  });
+
+  it('announces a submit error right above the button (A23)', () => {
+    render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} error="No pudimos guardar tu perfil." />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('No pudimos guardar tu perfil.');
+  });
+
   it('keeps the header action on every step', () => {
     render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} headerAction={<Text>Salir</Text>} />);
 
@@ -478,7 +490,7 @@ describe('OnboardingWizard', () => {
 
       expect(await screen.findByText('No pudimos cargar los deportes.')).toBeOnTheScreen();
       fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
-      expect(screen.getByLabelText('Cargando deportes')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Cargando…')).toBeOnTheScreen();
 
       expect(await screen.findByRole('radio', { name: 'Boxeo' })).toBeOnTheScreen();
       expect(mockListSports).toHaveBeenCalledTimes(2);

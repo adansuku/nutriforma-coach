@@ -70,9 +70,66 @@ describe('Injuries screen', () => {
     await waitFor(() => expect(screen.getByText('Eliminar')).toBeTruthy());
 
     fireEvent.press(screen.getByText('Eliminar'));
+    // Destructive: nothing is deleted until the ConfirmBlock is confirmed (A55).
+    expect(screen.getByText('¿Eliminar la lesión de Rodilla?')).toBeTruthy();
+    expect(mockDeleteInjury).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByText('Sí, eliminar'));
 
     await waitFor(() => expect(mockDeleteInjury).toHaveBeenCalledWith('i1'));
     await waitFor(() => expect(screen.getByText('Aún no tienes lesiones registradas')).toBeTruthy());
+    expect(screen.queryByText('¿Eliminar la lesión de Rodilla?')).toBeNull();
+  });
+
+  it('cancelling the confirmation keeps the injury', async () => {
+    mockListInjuries.mockResolvedValue([{ id: 'i1', profile_id: 'p1', area: 'rodilla', note: null }]);
+
+    render(<Injuries />);
+    fireEvent.press(await screen.findByRole('button', { name: 'Eliminar la lesión de Rodilla' }));
+    fireEvent.press(screen.getByText('Cancelar'));
+
+    expect(screen.queryByText('¿Eliminar la lesión de Rodilla?')).toBeNull();
+    expect(mockDeleteInjury).not.toHaveBeenCalled();
+  });
+
+  it('shows the delete error inside the confirmation and keeps the row', async () => {
+    mockListInjuries.mockResolvedValue([{ id: 'i1', profile_id: 'p1', area: 'rodilla', note: null }]);
+    mockDeleteInjury.mockRejectedValue(new Error('network'));
+
+    render(<Injuries />);
+    fireEvent.press(await screen.findByText('Eliminar'));
+    fireEvent.press(screen.getByText('Sí, eliminar'));
+
+    expect(await screen.findByText('No pudimos eliminar la lesión. Inténtalo de nuevo.')).toBeTruthy();
+    expect(screen.getByText('¿Eliminar la lesión de Rodilla?')).toBeTruthy();
+  });
+
+  it('a failed reload after saving is not reported as a failed save (NUTRI-118)', async () => {
+    mockListInjuries.mockResolvedValueOnce([]);
+    mockCreateInjury.mockResolvedValue({ id: 'i1', profile_id: 'p1', area: 'rodilla', note: 'molestia' });
+    mockListInjuries.mockRejectedValueOnce(new Error('network'));
+
+    render(<Injuries />);
+    await waitFor(() => expect(addInjuryButton()).toBeTruthy());
+
+    fireEvent.press(zoneChip('Rodilla'));
+    fireEvent.changeText(screen.getByLabelText('Nota (opcional)'), 'molestia');
+    fireEvent.press(addInjuryButton());
+
+    // The saved injury is on screen from the create answer, with the success notice.
+    expect(await screen.findByText('molestia')).toBeTruthy();
+    await waitFor(() => expect(mockListInjuries).toHaveBeenCalledTimes(2));
+    expect(screen.getByText('Se aplicará en tu próxima generación de plan.')).toBeTruthy();
+    expect(screen.queryByText('No pudimos guardar la lesión. Revisa los datos e inténtalo de nuevo.')).toBeNull();
+    expect(mockCreateInjury).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a skeleton while the list loads', () => {
+    mockListInjuries.mockReturnValue(new Promise(() => {}));
+
+    render(<Injuries />);
+
+    expect(screen.getByLabelText('Cargando…')).toBeTruthy();
+    expect(screen.getByText('Lesiones')).toBeTruthy();
   });
 
   it('shows a generic error message when saving fails', async () => {
@@ -96,7 +153,9 @@ describe('Injuries screen', () => {
 
     render(<Injuries />);
 
-    await waitFor(() => expect(screen.getByText('No pudimos cargar tus lesiones')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('No hemos podido cargar esto')).toBeTruthy());
+    // Never the add form on a load error.
+    expect(screen.queryByText('Añadir lesión')).toBeNull();
 
     fireEvent.press(screen.getByText('Reintentar'));
 
@@ -114,6 +173,7 @@ describe('Injuries screen', () => {
 
     fireEvent.press(zoneChip('Rodilla'));
     fireEvent.press(screen.getByText('Eliminar'));
+    fireEvent.press(screen.getByText('Sí, eliminar'));
 
     // Deletion in flight: pressing "Añadir lesión" must not call createInjury.
     await waitFor(() => expect(mockDeleteInjury).toHaveBeenCalled());

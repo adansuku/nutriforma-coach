@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import PrivacyScreen from '@/app/(app)/privacy';
 import * as accountApi from '@/api/account';
 import { ApiError } from '@/api/client';
+import { Colors } from '@/constants/theme';
 import * as shareExport from '@/features/privacy/share-export';
 
 const mockReplace = jest.fn();
@@ -41,7 +43,13 @@ describe('Privacy and data screen', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Eliminar mi cuenta' }));
 
     expect(screen.getByText(/no se puede deshacer/)).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Sí, eliminar para siempre' })).toBeDisabled();
+    // The shared ConfirmBlock with its danger button (A55).
+    const confirm = screen.getByRole('button', { name: 'Sí, eliminar para siempre' });
+    expect(StyleSheet.flatten(confirm.props.style).backgroundColor).toBe(Colors.light.danger);
+
+    fireEvent.press(confirm);
+
+    expect(screen.getByText('Escribe tu contraseña para confirmar.')).toBeOnTheScreen();
     expect(accountApi.deleteAccount).not.toHaveBeenCalled();
   });
 

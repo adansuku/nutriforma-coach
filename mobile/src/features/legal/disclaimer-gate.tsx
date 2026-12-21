@@ -40,10 +40,10 @@ export function DisclaimerGate({ onAccept, loading, action }: Props) {
 }
 
 const styles = StyleSheet.create({
-  top: { paddingHorizontal: Spacing.three, alignItems: 'flex-end', minHeight: TouchTarget },
-  body: { padding: Spacing.three, gap: Spacing.three },
+  top: { paddingHorizontal: Spacing.screen, alignItems: 'flex-end', minHeight: TouchTarget },
+  body: { paddingHorizontal: Spacing.screen, paddingVertical: Spacing.three, gap: Spacing.three },
   title: Type.title,
   card: { borderRadius: Radius.lg, padding: Spacing.three },
   text: Type.body,
-  footer: { padding: Spacing.three },
+  footer: { paddingHorizontal: Spacing.screen, paddingVertical: Spacing.three },
 });

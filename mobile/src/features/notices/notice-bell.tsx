@@ -1,54 +1,23 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Radius, TouchTarget, Type } from '@/constants/theme';
-import { useColors } from '@/hooks/use-colors';
+import { IconButton } from '@/components/ui/icon-button';
 import { t } from '@/i18n';
 
 type Props = { unreadCount: number; onPress: () => void };
 
-// Bell for the Hoy header: badge with the unread count (99+ capped), spoken
-// label with the exact count. Static, so nothing to tone down for reduced motion.
+// Notices entry for the Hoy header (B9): bell with its visible label and a
+// badge with the unread count (99+ capped); the spoken label says the exact
+// count. Static, so nothing to tone down for reduced motion.
 export function NoticeBell({ unreadCount, onPress }: Props) {
-  const c = useColors();
-  const label =
-    unreadCount > 0 ? t('notices.bellLabelUnread', { count: unreadCount }) : t('notices.bellLabel');
-
   return (
-    <Pressable
+    <IconButton
+      icon="notifications-outline"
+      label={t('hoy.noticesShort')}
+      showLabel
+      count={unreadCount}
       onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.button, { backgroundColor: c.surface }, pressed && styles.dimmed]}
-    >
-      <Ionicons name="notifications-outline" size={26} color={c.ink} />
-      {unreadCount > 0 ? (
-        <View style={[styles.badge, { backgroundColor: c.green }]} testID="notice-badge">
-          <Text style={[styles.badgeText, { color: c.onGreen }]}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
-        </View>
-      ) : null}
-    </Pressable>
+      accessibilityLabel={
+        unreadCount > 0 ? t('notices.bellLabelUnread', { count: unreadCount }) : t('notices.bellLabel')
+      }
+      badgeTestID="notice-badge"
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    width: TouchTarget,
-    height: TouchTarget,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dimmed: { opacity: 0.7 },
-  badge: {
-    position: 'absolute',
-    top: 2,
-    right: 0,
-    minWidth: 20,
-    height: 20,
-    paddingHorizontal: 5,
-    borderRadius: Radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgeText: { ...Type.label, fontSize: 12, lineHeight: 16 },
-});

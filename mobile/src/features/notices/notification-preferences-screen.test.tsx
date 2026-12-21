@@ -34,7 +34,9 @@ describe('NotificationPreferences screen', () => {
 
     expect(await screen.findByText('Tu plan está listo')).toBeOnTheScreen();
     expect(screen.getByText('brand_new_kind')).toBeOnTheScreen();
-    expect(screen.getAllByText('En la app')).toHaveLength(2);
+    // One row per notice with both channels; the column titles sit once on top (A53).
+    expect(screen.getByLabelText('Tu plan está listo, En la app')).toBeOnTheScreen();
+    expect(screen.getByLabelText('brand_new_kind, Por correo')).toBeOnTheScreen();
     expect(screen.queryByText(/push/i)).toBeNull();
     // A coach's own kinds belong to the /admin panel, not to the athlete app.
     expect(screen.queryByText('checkin_received')).toBeNull();
@@ -64,11 +66,19 @@ describe('NotificationPreferences screen', () => {
     await waitFor(() => expect(screen.getByLabelText('Tu plan está listo, Por correo').props.value).toBe(false));
   });
 
+  it('shows a skeleton under the header while loading', () => {
+    api.getNotificationPreferences.mockReturnValue(new Promise(() => {}));
+    render(<NotificationPreferences />);
+
+    expect(screen.getByLabelText('Cargando…')).toBeOnTheScreen();
+    expect(screen.getByText('Preferencias de avisos')).toBeOnTheScreen();
+  });
+
   it('shows a retry when loading fails', async () => {
     api.getNotificationPreferences.mockRejectedValueOnce(new Error('boom'));
     render(<NotificationPreferences />);
 
-    expect(await screen.findByText(/No pudimos cargar/)).toBeOnTheScreen();
+    expect(await screen.findByText('No hemos podido cargar esto')).toBeOnTheScreen();
     fireEvent.press(screen.getByText('Reintentar'));
     expect(await screen.findByText('Tu plan está listo')).toBeOnTheScreen();
   });

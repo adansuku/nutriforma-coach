@@ -26,5 +26,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.one,
     paddingHorizontal: Spacing.two,
   },
-  label: Type.label,
+  // 15 px: `Type.label` (14) is for the tab bar only (T6).
+  label: Type.secondaryStrong,
 });

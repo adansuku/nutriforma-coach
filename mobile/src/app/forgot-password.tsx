@@ -1,11 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { ApiError } from '@/api/client';
+import { errorMessage } from '@/api/client';
 import { requestPasswordReset } from '@/api/auth';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
+import { InlineNotice } from '@/components/ui/inline-notice';
 import { TextButton } from '@/components/ui/text-button';
-import { AuthError, AuthNotice, AuthShell } from '@/features/auth/auth-shell';
+import { AuthShell } from '@/features/auth/auth-shell';
 import { firstParam } from '@/features/auth/params';
 import { t } from '@/i18n';
 
@@ -41,7 +42,8 @@ export default function ForgotPassword() {
       await requestPasswordReset(address);
       setSent(true);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : t('login.connectionError'));
+      // A 429 or the offline/timeout hint, as the client words it.
+      setError(errorMessage(e));
     } finally {
       inFlight.current = false;
       setLoading(false);
@@ -54,7 +56,7 @@ export default function ForgotPassword() {
     <AuthShell subtitle={t('password.forgotTitle')}>
       {sent ? (
         <>
-          <AuthNotice title={t('password.sentTitle')} body={t('password.sentBody')} />
+          <InlineNotice tone="success" title={t('password.sentTitle')} message={t('password.sentBody')} />
           <Button label={t('password.backToSignIn')} onPress={backToSignIn} fullWidth />
           <TextButton label={t('password.tryAgain')} onPress={() => setSent(false)} />
         </>
@@ -73,7 +75,7 @@ export default function ForgotPassword() {
             returnKeyType="go"
             onSubmitEditing={submit}
           />
-          {error && <AuthError>{error}</AuthError>}
+          {error && <InlineNotice tone="danger" message={error} />}
           <Button
             label={t('password.sendLink')}
             accessibilityHint={t('password.sendLinkHint')}

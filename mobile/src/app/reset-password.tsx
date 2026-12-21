@@ -1,13 +1,14 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import type { TextInput } from 'react-native';
-import { ApiError } from '@/api/client';
+import { ApiError, errorMessage } from '@/api/client';
 import { resetPassword } from '@/api/auth';
 import { useAuth } from '@/auth/context';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
+import { InlineNotice } from '@/components/ui/inline-notice';
 import { TextButton } from '@/components/ui/text-button';
-import { AuthError, AuthNotice, AuthShell } from '@/features/auth/auth-shell';
+import { AuthShell } from '@/features/auth/auth-shell';
 import { firstParam } from '@/features/auth/params';
 import { t } from '@/i18n';
 
@@ -26,7 +27,7 @@ export default function ResetPassword() {
   if (!token) {
     return (
       <AuthShell subtitle={t('password.resetTitle')}>
-        <AuthNotice tone="neutral" title={t('password.noTokenTitle')} body={t('password.noTokenBody')} />
+        <InlineNotice tone="info" title={t('password.noTokenTitle')} message={t('password.noTokenBody')} />
         <Button label={t('password.newLink')} onPress={() => router.replace('/forgot-password')} fullWidth />
         <TextButton label={t('password.backToSignIn')} onPress={() => router.dismissTo('/login')} />
       </AuthShell>
@@ -68,11 +69,8 @@ function ResetPasswordForm({ token }: { token: string }) {
       await endSession();
       setDone(true);
     } catch (e) {
-      setError(
-        e instanceof ApiError
-          ? { at: 'form', message: e.message, offerNewLink: e.status === 422 }
-          : { at: 'form', message: t('login.connectionError') },
-      );
+      // 422 = expired or used link: offer a new one. Offline/timeout keep the client's hint.
+      setError({ at: 'form', message: errorMessage(e), offerNewLink: e instanceof ApiError && e.status === 422 });
     } finally {
       inFlight.current = false;
       setLoading(false);
@@ -85,7 +83,7 @@ function ResetPasswordForm({ token }: { token: string }) {
   if (done) {
     return (
       <AuthShell subtitle={t('password.resetTitle')}>
-        <AuthNotice title={t('password.doneTitle')} body={t('password.doneBody')} />
+        <InlineNotice tone="success" title={t('password.doneTitle')} message={t('password.doneBody')} />
         <Button label={t('login.signIn')} onPress={() => router.dismissTo('/login')} fullWidth />
       </AuthShell>
     );
@@ -118,7 +116,7 @@ function ResetPasswordForm({ token }: { token: string }) {
         returnKeyType="go"
         onSubmitEditing={submit}
       />
-      {formError && <AuthError>{formError}</AuthError>}
+      {formError && <InlineNotice tone="danger" message={formError} />}
       <Button label={t('password.save')} onPress={submit} loading={loading} fullWidth />
       {error?.offerNewLink && (
         <TextButton label={t('password.newLink')} onPress={() => router.replace('/forgot-password')} />

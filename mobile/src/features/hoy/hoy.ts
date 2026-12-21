@@ -44,11 +44,29 @@ const MEAL_KEYS: Record<string, Key> = {
   snack: 'meal.snack',
 };
 
-const SESSION_KEYS: Record<string, Key> = {
-  strength: 'session.strength',
+/**
+ * Every session type the backend knows (`Sport::SESSION_TYPES`, B53). A type
+ * missing here reads as «Entreno» (`session.other`).
+ */
+export const SESSION_KEYS: Record<string, Key> = {
   run: 'session.run',
   run_quality: 'session.run_quality',
+  long_run: 'session.long_run',
+  hill_repeats: 'session.hill_repeats',
+  strength: 'session.strength',
   mobility: 'session.mobility',
+  technique: 'session.technique',
+  bag_work: 'session.bag_work',
+  sparring: 'session.sparring',
+  conditioning: 'session.conditioning',
+  match: 'session.match',
+  simulation: 'session.simulation',
+  wod: 'session.wod',
+  ride: 'session.ride',
+  intervals: 'session.intervals',
+  long_ride: 'session.long_ride',
+  swim: 'session.swim',
+  recovery: 'session.recovery',
 };
 
 // Fallback order when a meal has no `time` (payloads before NUTRI-023). It
@@ -243,6 +261,7 @@ export function mealLabel(type: string): string {
   return t(MEAL_KEYS[type] ?? 'meal.other');
 }
 
+/** Session type in words («Tirada larga»); «Entreno» for a type the app does not know. */
 export function sessionLabel(type: string): string {
   return t(SESSION_KEYS[type] ?? 'session.other');
 }
@@ -252,16 +271,41 @@ export function sessionTitle(session: Pick<TrainingSession, 'name' | 'type'>): s
   return session.name?.trim() || sessionLabel(session.type);
 }
 
+function exerciseCount(count: number): string {
+  return count === 1 ? t('hoy.workoutExercisesOne') : t('hoy.workoutExercises', { count });
+}
+
+/**
+ * One line under a session card (B52). The duration leads: a 105-min run with
+ * its single «exercise» says «105 min», never «1 ejercicio». The count is only
+ * added when the session is a list of exercises (two or more), or when there
+ * is no duration to show; a coach session may have none, never «0 min».
+ */
 export function workoutMeta(minutes: number | null, exercises: number): string {
-  // A coach session may have no duration: never paint «0 min».
-  if (minutes === null) {
-    return exercises === 1 ? t('hoy.workoutExercisesOne') : t('hoy.workoutExercises', { count: exercises });
-  }
-  // Run sessions have no exercises; only the duration applies.
-  if (exercises === 0) return t('hoy.workoutDuration', { minutes });
-  if (exercises === 1) return t('hoy.workoutMetaOne', { minutes });
+  if (minutes === null) return exerciseCount(exercises);
+  if (exercises < 2) return t('hoy.workoutDuration', { minutes });
 
   return t('hoy.workoutMeta', { minutes, count: exercises });
+}
+
+/**
+ * Photo of each session card (B12). Sessions carry no image of their own, so
+ * each one takes the first exercise photo that no earlier session of the list
+ * already uses; null (the card's placeholder) when none is left, so two
+ * different sessions never show the same picture.
+ */
+export function sessionImages(sessions: Pick<TrainingSession, 'exercises'>[]): (string | null)[] {
+  const used = new Set<string>();
+
+  return sessions.map((session) => {
+    const url = session.exercises
+      .map((item) => item.exercise.image_url)
+      .find((candidate): candidate is string => Boolean(candidate) && !used.has(candidate as string));
+    if (!url) return null;
+    used.add(url);
+
+    return url;
+  });
 }
 
 /**
@@ -325,4 +369,11 @@ export function nextSession(plan: TrainingPlan | null, afterDay: number | null):
   if (afterDay === null) return null;
 
   return weekSessions(plan).find((session) => session.day > afterDay) ?? null;
+}
+
+/** ["tu entreno", "tu racha", "tus avisos"] -> "tu entreno, tu racha y tus avisos". */
+export function joinList(items: string[]): string {
+  if (items.length <= 1) return items[0] ?? '';
+
+  return t('hoy.partialErrorList', { items: items.slice(0, -1).join(', '), last: items[items.length - 1] });
 }

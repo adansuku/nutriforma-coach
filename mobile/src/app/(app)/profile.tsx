@@ -1,13 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { getProfile } from '@/api/profile';
+import { listSports } from '@/api/sports';
 import { useAuth } from '@/auth/context';
-import { Chip } from '@/components/ui/chip';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { SettingRow, SettingsSection } from '@/components/ui/settings-section';
+import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
+import { Tag } from '@/components/ui/tag';
+import { TextButton } from '@/components/ui/text-button';
 import { coachDisplayName } from '@/features/coach/invitation';
-import { Spacing, Type } from '@/constants/theme';
+import { Radius, Spacing, Type } from '@/constants/theme';
 import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { useResource } from '@/hooks/use-resource';
 
 const PLAN_KEYS: Record<string, Key> = {
   free: 'profile.plan.free',
@@ -20,13 +26,24 @@ type Row = {
   label: Key;
   onPress: () => void;
   danger?: boolean;
-  detail?: string; // secondary text shown before the chevron
+  detail?: string; // secondary text under the label
 };
+
+// Name of the athlete's sport from the catalogue; null without a profile or
+// sport. A sport the catalogue no longer lists shows its stored key.
+async function loadSportName(): Promise<string | null> {
+  const [profile, sports] = await Promise.all([getProfile(), listSports()]);
+  const key = profile?.sport ?? null;
+  if (!key) return null;
+  return sports.find((sport) => sport.key === key)?.name ?? key;
+}
 
 export default function Profile() {
   const c = useColors();
   const { user, signOut } = useAuth();
   const router = useRouter();
+  // Only the sport comes from the API (A37); the rows never wait for it.
+  const sport = useResource(loadSportName, [], { onFocus: true });
 
   const doSignOut = async () => {
     await signOut();
@@ -41,8 +58,7 @@ export default function Profile() {
   };
 
   // Four groups (A6, A32): the plan settings, the coach and its thread, the
-  // notices and privacy, and the account. No counters here: Perfil does not
-  // call the API (the badges live in the Hoy header).
+  // notices and privacy, and the account.
   const groups: { title: Key; rows: Row[] }[] = [
     {
       title: 'profile.groupPlan',
@@ -85,6 +101,29 @@ export default function Profile() {
     },
   ];
 
+  const plan = user?.subscription
+    ? PLAN_KEYS[user.subscription] ? t(PLAN_KEYS[user.subscription]) : user.subscription
+    : null;
+
+  const sportTag = () => {
+    if (sport.status === 'loading') {
+      return (
+        <Skeleton>
+          <SkeletonBlock width={96} height={Type.secondaryStrong.lineHeight + Spacing.one} radius={Radius.pill} />
+        </Skeleton>
+      );
+    }
+    if (sport.status === 'error') {
+      return (
+        <View style={styles.sportError}>
+          <Text style={[styles.muted, { color: c.inkMuted }]}>{t('profile.sportLoadError')}</Text>
+          <TextButton label={t('common.retry')} onPress={sport.reload} />
+        </View>
+      );
+    }
+    return sport.data ? <Tag label={sport.data} tone="green" /> : null;
+  };
+
   return (
     <View style={[styles.screen, { backgroundColor: c.background }]}>
       {/* Root tab: the common header without «back», outside the scroll. */}
@@ -93,47 +132,27 @@ export default function Profile() {
         <View style={[styles.card, { backgroundColor: c.surface }]}>
           <Text style={[styles.name, { color: c.ink }]}>{user?.name || t('profile.user')}</Text>
           <Text style={[styles.muted, { color: c.inkMuted }]}>{user?.email}</Text>
-          {user?.subscription ? (
-            <Chip
-              label={PLAN_KEYS[user.subscription] ? t(PLAN_KEYS[user.subscription]) : user.subscription}
-            />
-          ) : null}
+          <View style={styles.tags}>
+            {sportTag()}
+            {plan ? <Tag label={t('profile.planTag', { plan })} /> : null}
+          </View>
         </View>
 
         {groups.map((group) => (
-          <View key={group.title} style={styles.group}>
-            <Text style={[styles.groupTitle, { color: c.inkMuted }]} accessibilityRole="header">
-              {t(group.title)}
-            </Text>
-            <View style={[styles.rows, { backgroundColor: c.surface }]}>
-              {group.rows.map((row, index) => (
-                <Pressable
-                  key={row.label}
-                  onPress={row.onPress}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    row.detail ? t('profile.rowWithDetail', { label: t(row.label), detail: row.detail }) : t(row.label)
-                  }
-                  style={({ pressed }) => [
-                    styles.row,
-                    index > 0 && { borderTopWidth: 1, borderTopColor: c.border },
-                    pressed && styles.dimmed,
-                  ]}
-                >
-                  <Ionicons name={row.icon} size={22} color={row.danger ? c.danger : c.greenText} />
-                  <Text style={[styles.rowLabel, { color: row.danger ? c.danger : c.ink }]}>
-                    {t(row.label)}
-                  </Text>
-                  {row.detail ? (
-                    <Text style={[styles.rowDetail, { color: c.inkMuted }]} numberOfLines={1}>
-                      {row.detail}
-                    </Text>
-                  ) : null}
-                  {!row.danger && <Ionicons name="chevron-forward" size={18} color={c.inkMuted} />}
-                </Pressable>
-              ))}
-            </View>
-          </View>
+          <SettingsSection key={group.title} title={t(group.title)}>
+            {group.rows.map((row) => (
+              <SettingRow
+                key={row.label}
+                icon={row.icon}
+                label={t(row.label)}
+                detail={row.detail}
+                onPress={row.onPress}
+                variant={row.danger ? 'danger' : 'default'}
+                // Signing out goes nowhere: no chevron.
+                trailing={row.danger ? <View /> : undefined}
+              />
+            ))}
+          </SettingsSection>
         ))}
       </ScrollView>
     </View>
@@ -142,21 +161,10 @@ export default function Profile() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  container: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
-  card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.half },
+  container: { paddingHorizontal: Spacing.screen, paddingTop: Spacing.two, gap: Spacing.four, paddingBottom: Spacing.five },
+  card: { borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.one },
   name: Type.subtitle,
   muted: Type.secondary,
-  group: { gap: Spacing.one },
-  groupTitle: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 1 },
-  rows: { borderRadius: 16, overflow: 'hidden' },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    minHeight: 56,
-    paddingHorizontal: Spacing.three,
-  },
-  rowLabel: { ...Type.body, flex: 1 },
-  rowDetail: { ...Type.secondary, flexShrink: 1, maxWidth: '45%' },
-  dimmed: { opacity: 0.85 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two, marginTop: Spacing.two },
+  sportError: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.one },
 });

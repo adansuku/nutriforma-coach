@@ -246,7 +246,7 @@ describe('Edit profile screen (NUTRI-106)', () => {
     fireEvent.press(chip('Huevo'));
     await press('Guardar Dieta y alergias');
 
-    expect(screen.getByRole('alert')).toHaveTextContent(message);
+    expect(screen.getByRole('alert')).toHaveTextContent(message, { exact: false });
     expect(chip('Huevo')).toBeChecked();
     expect(button('Guardar Dieta y alergias')).not.toBeDisabled();
     expect(screen.queryByText('Guardado')).toBeNull();
@@ -319,7 +319,7 @@ describe('Edit profile screen (NUTRI-106)', () => {
     mockGetProfile.mockRejectedValueOnce(new Error('network'));
     render(<EditProfile />);
 
-    expect(await screen.findByText(/No pudimos cargar tu perfil/)).toBeOnTheScreen();
+    expect(await screen.findByText('No hemos podido cargar esto')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Editar perfil' })).toBeOnTheScreen();
     await press('Reintentar');
 
@@ -444,7 +444,7 @@ describe('Edit profile screen (NUTRI-106)', () => {
     mockGetProfile.mockResolvedValue(null);
     render(<EditProfile />);
 
-    expect(await screen.findByText(/No pudimos cargar tu perfil/)).toBeOnTheScreen();
+    expect(await screen.findByText('No hemos podido cargar esto')).toBeOnTheScreen();
     expect(button('Reintentar')).toBeOnTheScreen();
   });
 });

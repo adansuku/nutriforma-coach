@@ -70,10 +70,26 @@ describe('Messages screen', () => {
   it('shows an error with retry', async () => {
     api.listMessages.mockRejectedValueOnce(new Error('boom'));
     render(<Messages />);
-    expect(await screen.findByText(/No pudimos cargar/)).toBeOnTheScreen();
+    expect(await screen.findByText('No hemos podido cargar esto')).toBeOnTheScreen();
+    // A thread that never loaded cannot be answered (C31).
+    expect(screen.queryByLabelText('Escribe un mensaje')).toBeNull();
     api.listMessages.mockResolvedValue(list([]));
     fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByText('Aún no hay mensajes')).toBeOnTheScreen();
+  });
+
+  it('shows bubble skeletons and no composer while the thread loads (C32)', () => {
+    api.listMessages.mockReturnValue(new Promise(() => {}));
+    render(<Messages />);
+    expect(screen.getByLabelText('Cargando…')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Escribe un mensaje')).toBeNull();
+  });
+
+  it('says to check the connection when offline', async () => {
+    api.listMessages.mockRejectedValue(new ApiError(0, 'offline', 'offline'));
+    render(<Messages />);
+    expect(await screen.findByText('Sin conexión')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeOnTheScreen();
   });
 
   it('renders messages and marks the thread read when there are unread ones', async () => {

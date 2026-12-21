@@ -1,53 +1,38 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ApiError } from '@/api/client';
-import { previewClientInvitation, type InvitationPreview } from '@/api/coach';
+import { StyleSheet, Text } from 'react-native';
+import { previewClientInvitation } from '@/api/coach';
 import { useAuth } from '@/auth/context';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/ui/error-state';
 import { Reveal } from '@/components/ui/reveal';
+import { SkeletonCard } from '@/components/ui/skeleton';
 import { TextButton } from '@/components/ui/text-button';
-import { Radius, Spacing, Type } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
+import { AuthShell } from '@/features/auth/auth-shell';
+import { useResource } from '@/hooks/use-resource';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
 import { InvitationCard } from './invitation-card';
 import { coachDisplayName, isValidInvitationCode } from './invitation';
 import { useAcceptInvitation } from './use-accept-invitation';
 
-type LoadError = 'notFound' | 'network';
-
 // Landing of an invitation link. Logged in: preview + accept, then «Tu
 // entrenador». Logged out: preview + create an account carrying the code (the
-// backend accepts it inside registration).
+// backend accepts it inside registration). Same brand shell as the access
+// screens (A30).
 export function JoinScreen({ code }: { code: string }) {
   const c = useColors();
   const router = useRouter();
   const { user, hasProfile, loading: authLoading, refreshUser } = useAuth();
 
-  const [preview, setPreview] = useState<InvitationPreview | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<LoadError | null>(null);
-
-  const load = useCallback(async () => {
-    if (!isValidInvitationCode(code)) {
-      setLoadError('notFound');
-      setLoading(false);
-      return;
-    }
-    try {
-      setPreview(await previewClientInvitation(code));
-      setLoadError(null);
-    } catch (e) {
-      setLoadError(e instanceof ApiError && e.status === 404 ? 'notFound' : 'network');
-    } finally {
-      setLoading(false);
-    }
-  }, [code]);
-
-  // Every setState in load runs after an await or for a malformed code once.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { load(); }, [load]);
+  // A malformed code or a 404 is «not found» (data null), never a load error.
+  const invitation = useResource(
+    () => (isValidInvitationCode(code) ? previewClientInvitation(code) : Promise.resolve(null)),
+    [code],
+    { notFoundAsEmpty: true },
+  );
+  const preview = invitation.data;
 
   const { accept, acceptingCode, errorFor } = useAcceptInvitation(async () => {
     await refreshUser().catch(() => {});
@@ -58,31 +43,31 @@ export function JoinScreen({ code }: { code: string }) {
   const goHome = () => router.replace('/');
 
   const renderBody = () => {
-    if (loading || authLoading) {
-      return <ActivityIndicator color={c.green} />;
-    }
+    // Announced as «Cargando…» (A31).
+    if (invitation.status === 'loading' || authLoading) return <SkeletonCard lines={3} />;
 
-    if (loadError === 'notFound') {
+    if (invitation.status === 'error') {
+      // Offline and timeout keep their own title (what to check); otherwise
+      // say what could not be done. The body always says what to do.
+      const kind = invitation.kind;
       return (
-        <Card title={t('join.notFoundTitle')}>
-          <Text style={[styles.body, { color: c.inkMuted }]}>{t('join.notFoundBody')}</Text>
-          <Button label={t('join.goHome')} onPress={goHome} fullWidth />
-        </Card>
+        <ErrorState
+          kind={kind}
+          title={kind === 'offline' || kind === 'timeout' ? undefined : t('join.loadErrorTitle')}
+          onRetry={invitation.reload}
+        />
       );
     }
 
-    if (loadError === 'network' || !preview) {
+    if (!preview) {
       return (
-        <Card title={t('coach.previewError')}>
-          <Button
-            label={t('coach.retry')}
-            onPress={() => {
-              setLoading(true);
-              load();
-            }}
-            fullWidth
-          />
-        </Card>
+        <EmptyState
+          icon="link-outline"
+          title={t('join.notFoundTitle')}
+          message={t('join.notFoundBody')}
+          actionLabel={t('join.goHome')}
+          onAction={goHome}
+        />
       );
     }
 
@@ -161,34 +146,13 @@ export function JoinScreen({ code }: { code: string }) {
   };
 
   return (
-    <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.container}>
-      <View style={styles.brand}>
-        <View style={[styles.mark, { backgroundColor: c.green }]}>
-          <Text style={[styles.markText, { color: c.onGreen }]}>N</Text>
-        </View>
-        <Text style={[styles.title, { color: c.ink }]} accessibilityRole="header">
-          {t(user && preview?.viewer_relation ? 'join.teamTitle' : 'join.title')}
-        </Text>
-      </View>
+    <AuthShell subtitle={t(user && preview?.viewer_relation ? 'join.teamTitle' : 'join.title')}>
       {renderBody()}
-    </ScrollView>
+    </AuthShell>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: 28,
-    gap: Spacing.five,
-    maxWidth: 460,
-    width: '100%',
-    alignSelf: 'center',
-  },
-  brand: { alignItems: 'center', gap: 10 },
-  mark: { width: 56, height: 56, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
-  markText: Type.subtitle,
-  title: { ...Type.title, textAlign: 'center' },
   stack: { gap: Spacing.three },
   body: Type.body,
   centered: { textAlign: 'center' },

@@ -160,4 +160,32 @@ describe('Meal times screen (NUTRI-023)', () => {
     expect(await screen.findByLabelText('Desayuno')).toHaveDisplayValue('08:00');
     expect(mockGetProfile).toHaveBeenCalledTimes(2);
   });
+
+  it('shows a skeleton under the header while loading and no save button', () => {
+    mockGetProfile.mockReturnValue(new Promise(() => {}));
+    render(<MealTimesScreen />);
+
+    expect(screen.getByLabelText('Cargando…')).toBeOnTheScreen();
+    expect(screen.getByText('Horario de comidas')).toBeOnTheScreen();
+    expect(screen.queryByText('Guardar horario')).toBeNull();
+  });
+
+  it('tells the offline user to check the connection, without the form', async () => {
+    mockGetProfile.mockRejectedValue(new ApiError(0, 'offline', 'offline'));
+    render(<MealTimesScreen />);
+
+    expect(await screen.findByText('Sin conexión')).toBeOnTheScreen();
+    expect(screen.queryByText('Guardar horario')).toBeNull();
+  });
+
+  it('puts the invalid message on the field itself (A48)', async () => {
+    render(<MealTimesScreen />);
+
+    fireEvent.changeText(await screen.findByLabelText('Cena'), '25:00');
+    fireEvent.press(screen.getByText('Guardar horario'));
+
+    await waitFor(() =>
+      expect(screen.getByLabelText('Cena')).toHaveProp('accessibilityHint', 'Escribe la hora como 08:00, entre 00:00 y 23:59.'),
+    );
+  });
 });

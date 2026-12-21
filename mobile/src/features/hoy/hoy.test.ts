@@ -4,6 +4,7 @@ import {
   formatNumber,
   formatTime,
   intakeForDay,
+  joinList,
   longDate,
   mealHeading,
   mealLabel,
@@ -16,7 +17,10 @@ import {
   planToday,
   sessionDate,
   sessionForDay,
+  sessionImages,
+  SESSION_KEYS,
   sessionLabel,
+  sessionTitle,
   trainingTitle,
   weekdayInitial,
   weekSessions,
@@ -279,8 +283,49 @@ describe('labels and date', () => {
 
   it('builds the workout meta line', () => {
     expect(workoutMeta(42, 6)).toBe('42 min · 6 ejercicios');
-    expect(workoutMeta(42, 1)).toBe('42 min · 1 ejercicio');
+    expect(workoutMeta(42, 2)).toBe('42 min · 2 ejercicios');
     expect(workoutMeta(42, 0)).toBe('42 min');
+  });
+
+  it('leads with the duration: a 105-min run is not «1 ejercicio» (B52)', () => {
+    expect(workoutMeta(105, 1)).toBe('105 min');
+  });
+
+  it('translates every backend session type (B53)', () => {
+    // Sport::SESSION_TYPES in backend/app/models/sport.rb.
+    const backendTypes = [
+      'run', 'run_quality', 'long_run', 'hill_repeats', 'strength', 'mobility', 'technique', 'bag_work',
+      'sparring', 'conditioning', 'match', 'simulation', 'wod', 'ride', 'intervals', 'long_ride', 'swim', 'recovery',
+    ];
+
+    expect(Object.keys(SESSION_KEYS).sort()).toEqual([...backendTypes].sort());
+    for (const type of backendTypes) expect(sessionLabel(type)).not.toBe('Entreno');
+    expect(sessionLabel('match')).toBe('Partido');
+    expect(sessionLabel('long_run')).toBe('Tirada larga');
+    expect(sessionTitle({ name: null, type: 'technique' })).toBe('Técnica');
+    expect(sessionTitle({ name: '  ', type: 'something_new' })).toBe('Entreno');
+  });
+});
+
+describe('sessionImages (B12)', () => {
+  const withPhotos = (...urls: (string | null)[]) => ({
+    exercises: urls.map((url) => ({ exercise: { image_url: url } })) as TrainingPlan['sessions'][number]['exercises'],
+  });
+
+  it('gives each session a photo no earlier session uses', () => {
+    expect(sessionImages([withPhotos('a.jpg', 'b.jpg'), withPhotos('a.jpg', 'c.jpg')])).toEqual(['a.jpg', 'c.jpg']);
+  });
+
+  it('falls back to the placeholder when only a repeated photo is left', () => {
+    expect(sessionImages([withPhotos('a.jpg'), withPhotos(null, 'a.jpg'), withPhotos()])).toEqual(['a.jpg', null, null]);
+  });
+});
+
+describe('joinList', () => {
+  it('joins the parts in plain Spanish', () => {
+    expect(joinList(['tu entreno'])).toBe('tu entreno');
+    expect(joinList(['tu entreno', 'tu racha'])).toBe('tu entreno y tu racha');
+    expect(joinList(['tu entreno', 'tu racha', 'tus avisos'])).toBe('tu entreno, tu racha y tus avisos');
   });
 });
 

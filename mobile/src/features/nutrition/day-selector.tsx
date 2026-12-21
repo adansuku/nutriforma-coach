@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     paddingVertical: Spacing.two,
   },
-  initial: Type.label,
+  initial: Type.secondaryStrong,
   number: Type.secondaryStrong,
   dot: { width: 5, height: 5, borderRadius: Radius.pill },
   pressed: { opacity: 0.7 },

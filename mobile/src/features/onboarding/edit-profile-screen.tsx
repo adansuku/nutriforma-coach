@@ -1,18 +1,22 @@
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { ApiError } from '@/api/client';
+import { ApiError, errorKind, type ErrorKind } from '@/api/client';
 import { getProfile, updateProfile } from '@/api/profile';
 import { useAuth } from '@/auth/context';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { ErrorState } from '@/components/ui/error-state';
 import { Field } from '@/components/ui/field';
+import { InlineNotice } from '@/components/ui/inline-notice';
 import { MultiOptionGroup } from '@/components/ui/multi-option-group';
 import { OptionGroup } from '@/components/ui/option-group';
 import { Reveal } from '@/components/ui/reveal';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { SkeletonCard } from '@/components/ui/skeleton';
 import { TextButton } from '@/components/ui/text-button';
 import { ALLERGIES, DIET_PREFS, EQUIPMENT, GOAL, LEVEL, SEX, translateOptions } from '@/constants/profile-options';
-import { Radius, Spacing, Type } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
 import { isCoachManaged } from '@/features/coach/invitation';
 import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
@@ -54,6 +58,8 @@ export default function EditProfileScreen() {
   const sports = useSports();
 
   const [status, setStatus] = useState<'loading' | 'error' | 'ready'>('loading');
+  // Why the profile did not load (ErrorState picks the offline / timeout copy).
+  const [kind, setKind] = useState<ErrorKind | null>(null);
   // Values as last loaded or saved: the baseline for "what changed".
   const [saved, setSaved] = useState<Draft>(EMPTY_DRAFT);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
@@ -70,6 +76,7 @@ export default function EditProfileScreen() {
       const profile = await getProfile();
       if (id !== loadId.current) return;
       if (!profile) {
+        setKind(null);
         setStatus('error');
         return;
       }
@@ -77,8 +84,10 @@ export default function EditProfileScreen() {
       setSaved(values);
       setDraft(values);
       setStatus('ready');
-    } catch {
-      if (id === loadId.current) setStatus('error');
+    } catch (e) {
+      if (id !== loadId.current) return;
+      setKind(errorKind(e));
+      setStatus('error');
     }
   }, []);
 
@@ -171,15 +180,11 @@ export default function EditProfileScreen() {
       : regenerates ? 'profile.editPlanNotice' : null;
 
     return (
-      <View style={[styles.card, { backgroundColor: c.surface }]}>
+      <Card style={styles.card}>
         <Text accessibilityRole="header" style={[styles.heading, { color: c.ink }]}>{title}</Text>
         {children}
 
-        {own?.error ? (
-          <Text role="alert" accessibilityLiveRegion="polite" style={[styles.error, { color: c.danger }]}>
-            {own.error}
-          </Text>
-        ) : null}
+        {own?.error ? <InlineNotice tone="danger" message={own.error} /> : null}
 
         {changed.length > 0 ? (
           <Reveal style={styles.actions}>
@@ -203,34 +208,24 @@ export default function EditProfileScreen() {
             />
           </Reveal>
         ) : own && !own.error ? (
-          <Reveal style={[styles.saved, { backgroundColor: c.greenSoft }]}>
-            <Text accessibilityLiveRegion="polite" style={[styles.error, { color: c.greenText }]}>
-              {t('profile.editSaved')}
-            </Text>
-          </Reveal>
+          <InlineNotice tone="success" message={t('profile.editSaved')} />
         ) : null}
-      </View>
+      </Card>
     );
   };
 
   const selectedSport = sports.sports.find((sport) => sport.key === draft.sport);
 
   const content = () => {
+    // The same states as every screen (A39): skeleton, then ErrorState + Reintentar.
     if (status === 'loading') {
       return (
-        <View style={styles.center}>
-          <ActivityIndicator color={c.green} />
-        </View>
-      );
-    }
-    if (status === 'error') {
-      return (
         <View style={styles.body}>
-          <Text role="alert" style={[styles.help, { color: c.inkMuted }]}>{t('profile.editLoadError')}</Text>
-          <Button label={t('profile.editRetry')} onPress={load} />
+          <SkeletonCard lines={4} />
         </View>
       );
     }
+    if (status === 'error') return <ErrorState kind={kind} onRetry={load} />;
 
     return (
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
@@ -274,6 +269,7 @@ export default function EditProfileScreen() {
               <TextButton
                 label={t(sportsOpen ? 'profile.sportHide' : 'profile.sportChange')}
                 onPress={() => setSportsOpen((open) => !open)}
+                align="start"
               />
               {sportsOpen ? (
                 <Reveal>
@@ -281,6 +277,7 @@ export default function EditProfileScreen() {
                     sports={sports.sports}
                     status={sports.status}
                     onRetry={sports.retry}
+                    kind={sports.kind}
                     value={draft.sport}
                     onChange={(v) => change('sport', v)}
                     storedValue={saved.sport}
@@ -345,15 +342,12 @@ export default function EditProfileScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  body: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
-  card: { borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.three },
+  body: { paddingHorizontal: Spacing.screen, paddingTop: Spacing.two, gap: Spacing.three, paddingBottom: Spacing.five },
+  card: { gap: Spacing.three },
   heading: Type.subtitle,
   group: { gap: Spacing.one },
   label: Type.secondaryStrong,
   sportName: Type.body,
   help: Type.secondary,
-  error: Type.secondaryStrong,
   actions: { gap: Spacing.two },
-  saved: { borderRadius: Radius.md, padding: Spacing.three },
 });
