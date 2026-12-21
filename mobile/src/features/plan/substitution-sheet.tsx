@@ -1,11 +1,17 @@
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { ErrorKind } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
+import { ErrorState } from '@/components/ui/error-state';
 import { PhotoCard } from '@/components/ui/photo-card';
+import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { AppMaxWidth, Radius, Spacing, Type } from '@/constants/theme';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+
+const CARD_WIDTH = 160;
+const CARD_PHOTO = 132;
 
 export type Alternative = {
   id: string;
@@ -17,7 +23,11 @@ export type Alternative = {
 type Props = {
   visible: boolean;
   title: string;
+  /** Null while loading. */
   alternatives: Alternative[] | null;
+  /** The alternatives failed to load (B31): an error with Reintentar, never «No hay alternativas». */
+  loadError?: ErrorKind | null;
+  onRetry?: () => void;
   reasons: { value: string; label: string }[];
   busy: boolean;
   error: string | null;
@@ -31,6 +41,8 @@ export function SubstitutionSheet({
   visible,
   title,
   alternatives,
+  loadError,
+  onRetry,
   reasons,
   busy,
   error,
@@ -52,14 +64,23 @@ export function SubstitutionSheet({
   return (
     <Modal visible transparent animationType="slide" onRequestClose={close}>
       <View style={styles.modal}>
-        <Pressable style={styles.backdrop} onPress={close} accessibilityLabel={t('common.cancel')} />
+        <Pressable
+          style={[styles.backdrop, { backgroundColor: c.overlay }]}
+          onPress={close}
+          accessibilityLabel={t('common.cancel')}
+        />
         <View style={[styles.sheet, { backgroundColor: c.background }]}>
           <Text style={[styles.title, { color: c.ink }]}>{title}</Text>
 
-          {alternatives === null ? (
-            <View style={styles.loading}>
-              <ActivityIndicator color={c.green} />
-            </View>
+          {loadError ? (
+            <ErrorState kind={loadError} title={t('substitution.alternativesError')} onRetry={onRetry} />
+          ) : alternatives === null ? (
+            <Skeleton style={styles.cards}>
+              <View style={styles.skeletonRow}>
+                <SkeletonBlock width={CARD_WIDTH} height={CARD_PHOTO} radius={Radius.lg} onBackground />
+                <SkeletonBlock width={CARD_WIDTH} height={CARD_PHOTO} radius={Radius.lg} onBackground />
+              </View>
+            </Skeleton>
           ) : alternatives.length === 0 ? (
             <Text style={[styles.muted, { color: c.inkMuted }]}>{t('common.noAlternatives')}</Text>
           ) : (
@@ -74,7 +95,7 @@ export function SubstitutionSheet({
                     <PhotoCard
                       imageUrl={alternative.imageUrl ?? null}
                       title={alternative.title}
-                      height={132}
+                      height={CARD_PHOTO}
                       onPress={() => setSelectedId(alternative.id)}
                     />
                     {alternative.subtitle ? (
@@ -100,12 +121,16 @@ export function SubstitutionSheet({
             </View>
           </View>
 
-          {error && <Text style={[styles.error, { color: c.danger }]}>{error}</Text>}
+          {error ? (
+            <Text style={[styles.error, { color: c.dangerText }]} accessibilityRole="alert">
+              {error}
+            </Text>
+          ) : null}
 
           <Button
             label={t('common.confirmChange')}
             onPress={() => selectedId && onConfirm(selectedId, reason)}
-            disabled={!selectedId || busy}
+            disabled={!selectedId || busy || Boolean(loadError)}
             loading={busy}
             fullWidth
           />
@@ -123,7 +148,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(12, 26, 18, 0.35)',
   },
   modal: { flex: 1, justifyContent: 'flex-end' },
   sheet: {
@@ -133,7 +157,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     borderTopLeftRadius: Radius.lg,
     borderTopRightRadius: Radius.lg,
-    padding: Spacing.three,
+    paddingHorizontal: Spacing.screen,
+    paddingTop: Spacing.three,
     paddingBottom: Spacing.five,
     gap: Spacing.two,
   },
@@ -141,10 +166,10 @@ const styles = StyleSheet.create({
   label: Type.secondaryStrong,
   muted: Type.secondary,
   error: Type.secondaryStrong,
-  loading: { paddingVertical: Spacing.four },
+  skeletonRow: { flexDirection: 'row', gap: Spacing.two },
   cards: { gap: Spacing.two, paddingVertical: Spacing.two },
   card: {
-    width: 160,
+    width: CARD_WIDTH,
     borderRadius: Radius.lg,
     borderWidth: 2,
     borderColor: 'transparent',

@@ -156,13 +156,32 @@ describe('join/[code] route', () => {
     expect(mockPreview).not.toHaveBeenCalled();
   });
 
-  it('offers a retry on a network error', async () => {
-    mockPreview.mockRejectedValueOnce(new Error('network')).mockResolvedValue(preview);
+  it('offers a retry and says what to do on a server error (A31)', async () => {
+    mockPreview.mockRejectedValueOnce(new ApiError(500, 'boom')).mockResolvedValue(preview);
 
     render(<Join />);
 
-    expect(await screen.findByText('No pudimos comprobar el código. Inténtalo de nuevo.')).toBeOnTheScreen();
-    fireEvent.press(screen.getByText('Reintentar'));
+    expect(await screen.findByText('No pudimos comprobar la invitación')).toBeOnTheScreen();
+    expect(screen.getByText('Algo no ha ido bien por nuestra parte. Inténtalo dentro de un rato.')).toBeOnTheScreen();
+    fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByText('Invitación de Ana')).toBeOnTheScreen();
+  });
+
+  it('tells an offline user to check the connection', async () => {
+    mockPreview.mockRejectedValueOnce(new ApiError(0, 'offline', 'offline'));
+
+    render(<Join />);
+
+    expect(await screen.findByText('Sin conexión')).toBeOnTheScreen();
+    expect(screen.getByText('Comprueba tu conexión a internet y pulsa Reintentar.')).toBeOnTheScreen();
+    expect(screen.queryByText('Invitación no encontrada')).toBeNull();
+  });
+
+  it('labels the loading state', () => {
+    mockPreview.mockReturnValue(new Promise(() => {}));
+
+    render(<Join />);
+
+    expect(screen.getByLabelText('Cargando…')).toBeOnTheScreen();
   });
 });

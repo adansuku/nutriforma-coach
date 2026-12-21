@@ -1,15 +1,22 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as checkinsApi from '@/api/checkins';
+import { errorMessage } from '@/api/client';
 import * as plansApi from '@/api/plans';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
+import { ErrorState } from '@/components/ui/error-state';
 import { Field } from '@/components/ui/field';
+import { InlineNotice } from '@/components/ui/inline-notice';
+import { MetricRow, MetricTile } from '@/components/ui/metric-tile';
 import { ScaleOption } from '@/components/ui/scale-option';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { Skeleton, SkeletonBlock, SkeletonCard } from '@/components/ui/skeleton';
 import { StepBar } from '@/components/ui/step-bar';
-import { Brand, Radius, Spacing, Type } from '@/constants/theme';
+import { Radius, Spacing, Type } from '@/constants/theme';
 import type { Option } from '@/constants/profile-options';
 import { needsClinicalDisclaimer } from '@/features/checkin/clinical';
 import { formatKcalPercent, formatVolumePercent, formatWeight } from '@/features/checkin/format';
@@ -25,6 +32,7 @@ import { ReviewCard } from '@/features/checkin/review-card';
 import { formatNumber } from '@/features/hoy/hoy';
 import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { useResource } from '@/hooks/use-resource';
 
 type Scale = 'energy' | 'hunger' | 'sleep' | 'adherence';
 
@@ -62,62 +70,70 @@ function scaleKey(key: StepKey): Scale | null {
 }
 const TOTAL_STEPS = STEPS.length;
 
+type CheckinData = {
+  prepare: checkinsApi.CheckinPrepare;
+  checkins: checkinsApi.Checkin[];
+  adjustments: checkinsApi.Adjustment[];
+  nutrition: plansApi.NutritionPlan | null;
+};
+
+async function loadCheckin(): Promise<CheckinData> {
+  const [prepare, checkins, adjustments, nutrition] = await Promise.all([
+    checkinsApi.prepareCheckin(),
+    checkinsApi.listCheckins(),
+    checkinsApi.listAdjustments(),
+    // Only turns the kcal delta into before → after: never blocks the form.
+    plansApi.latestNutritionPlan().catch(() => null),
+  ]);
+
+  return { prepare, checkins, adjustments, nutrition };
+}
+
+// The answers start from what the app already knows: the last weight and the
+// workouts marked as done (NUTRI-024).
+function prefilledForm(prepare: checkinsApi.CheckinPrepare | null): FormState {
+  return {
+    ...EMPTY_FORM,
+    weight: prepare?.weight != null ? String(prepare.weight) : '',
+    workouts_done: typeof prepare?.workouts_done === 'number' ? String(prepare.workouts_done) : '',
+  };
+}
+
 export default function Checkin() {
   const c = useColors();
 
-  const [loading, setLoading] = useState(true);
-  const [prepare, setPrepare] = useState<checkinsApi.CheckinPrepare | null>(null);
-  const [existingCheckin, setExistingCheckin] = useState<checkinsApi.Checkin | null>(null);
-  const [existingAdjustment, setExistingAdjustment] = useState<checkinsApi.Adjustment | null>(null);
-  const [nutritionPlan, setNutritionPlan] = useState<plansApi.NutritionPlan | null>(null);
+  // C1: a failed load is an error with Reintentar, never an endless spinner.
+  const resource = useResource(loadCheckin, []);
+  const prepare = resource.data?.prepare ?? null;
 
-  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  // null until the first answer: the form shows the pre-filled values.
+  const [edited, setEdited] = useState<FormState | null>(null);
+  const form = edited ?? prefilledForm(prepare);
+  const setForm = (update: (f: FormState) => FormState) => setEdited((f) => update(f ?? prefilledForm(prepare)));
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<checkinsApi.CheckinResult | null>(null);
-  const [latestCheckin, setLatestCheckin] = useState<checkinsApi.Checkin | null>(null);
-
-  const load = useCallback(async () => {
-    const [prep, checkins, adjustments, nutrition] = await Promise.all([
-      checkinsApi.prepareCheckin(),
-      checkinsApi.listCheckins(),
-      checkinsApi.listAdjustments(),
-      plansApi.latestNutritionPlan().catch(() => null),
-    ]);
-    setPrepare(prep);
-    setNutritionPlan(nutrition);
-    setLatestCheckin(checkins[0] ?? null);
-
-    const already = checkins.find((ck) => ck.week === prep.week) ?? null;
-    setExistingCheckin(already);
-    if (already) {
-      setExistingAdjustment(adjustments.find((a) => a.checkin_id === already.id) ?? null);
-    }
-    if (prep.weight != null) {
-      setForm((f) => ({ ...f, weight: String(prep.weight) }));
-    }
-    // Workouts marked as done in the app pre-fill the answer (NUTRI-024).
-    if (typeof prep.workouts_done === 'number') {
-      setForm((f) => ({ ...f, workouts_done: String(prep.workouts_done) }));
-    }
-    setLoading(false);
-  }, []);
-
-  // Fetch on mount. All setState calls in `load` run after an await (never
-  // synchronously in the effect body), so this is a safe data-fetch effect.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { load(); }, [load]);
+  // undefined until a focus refresh answers; then it wins over the first load.
+  const [refreshedLatest, setRefreshedLatest] = useState<checkinsApi.Checkin | null | undefined>(undefined);
 
   // The tab stays mounted: pick up the coach's decision when coming back.
   useFocusEffect(
     useCallback(() => {
       checkinsApi
         .listCheckins()
-        .then((list) => setLatestCheckin(list?.[0] ?? null))
+        .then((list) => setRefreshedLatest(list?.[0] ?? null))
         .catch(() => {});
     }, []),
   );
+
+  const checkins = resource.data?.checkins ?? [];
+  const latestCheckin = refreshedLatest !== undefined ? refreshedLatest : (checkins[0] ?? null);
+  const existingCheckin = prepare ? (checkins.find((ck) => ck.week === prepare.week) ?? null) : null;
+  const existingAdjustment = existingCheckin
+    ? (resource.data?.adjustments.find((a) => a.checkin_id === existingCheckin.id) ?? null)
+    : null;
+  const nutritionPlan = resource.data?.nutrition ?? null;
 
   const setScale = (scale: Scale) => (value: string) => setForm((f) => ({ ...f, [scale]: value }));
 
@@ -165,20 +181,37 @@ export default function Checkin() {
 
       const created = await checkinsApi.createCheckin(input);
       setResult(created);
-    } catch {
-      setError(t('checkin.error'));
+    } catch (e) {
+      // C10: say what actually failed (connection, server or the API's own
+      // validation message), not a blanket «Revisa los datos».
+      setError(errorMessage(e));
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (loading) {
+  // C11: the header is there from the first frame, also while loading.
+  if (resource.status === 'loading') {
     return (
       <View style={[styles.screen, { backgroundColor: c.background }]}>
         <ScreenHeader title={t('checkin.title')} showBack={false} />
-        <View style={styles.center}>
-          <ActivityIndicator color={Brand.green} />
+        <View style={styles.container}>
+          <Skeleton>
+            <SkeletonBlock height={Spacing.two} radius={Radius.pill} onBackground />
+            <SkeletonBlock width="40%" height={Type.secondary.lineHeight} onBackground />
+            <SkeletonBlock width="70%" height={Type.subtitle.lineHeight} onBackground />
+          </Skeleton>
+          <SkeletonCard lines={1} />
         </View>
+      </View>
+    );
+  }
+
+  if (resource.status === 'error' || !prepare) {
+    return (
+      <View style={[styles.screen, { backgroundColor: c.background }]}>
+        <ScreenHeader title={t('checkin.title')} showBack={false} />
+        <ErrorState kind={resource.kind} onRetry={resource.reload} />
       </View>
     );
   }
@@ -235,31 +268,14 @@ export default function Checkin() {
                 onChangeText={(value) => setForm((f) => ({ ...f, weight: value.replace(',', '.') }))}
               />
             ) : (
-              <View style={styles.weightRow}>
-                <Pressable
-                  onPress={() => adjustWeight(-0.1)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('checkin.weightLess')}
-                  style={[styles.weightButton, { backgroundColor: c.surface, borderColor: c.border }]}
-                >
-                  <Text style={[styles.weightSign, { color: c.ink }]}>−</Text>
-                </Pressable>
-                <View style={styles.weightValue}>
-                  <Text style={[styles.weightNumber, { color: c.ink }]}>{formatWeight(weight)}</Text>
-                  <Text style={[styles.muted, { color: c.inkMuted }]}>{t('checkin.kg')}</Text>
-                </View>
-                <Pressable
-                  onPress={() => adjustWeight(0.1)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('checkin.weightMore')}
-                  style={[styles.weightButton, { backgroundColor: c.surface, borderColor: c.border }]}
-                >
-                  <Text style={[styles.weightSign, { color: c.ink }]}>+</Text>
-                </Pressable>
-              </View>
+              <WeightStepper
+                weight={weight}
+                onLess={() => adjustWeight(-0.1)}
+                onMore={() => adjustWeight(0.1)}
+              />
             )}
             {form.weight !== '' && !weightValid && (
-              <Text style={[styles.muted, { color: c.danger }]}>{t('checkin.weightRange')}</Text>
+              <Text style={[styles.muted, { color: c.dangerText }]}>{t('checkin.weightRange')}</Text>
             )}
             {prepare?.weight != null && (
               <Text style={[styles.muted, { color: c.inkMuted }]}>
@@ -342,7 +358,7 @@ export default function Checkin() {
           </View>
         )}
 
-        {error && <Text style={[styles.error, { color: c.danger }]}>{error}</Text>}
+        {error && <InlineNotice tone="danger" title={t('checkin.error')} message={error} />}
 
         <View style={styles.actions}>
           {step === DIGEST_STEP ? (
@@ -431,37 +447,37 @@ function Result({
         {review ? (
           <ReviewCard review={review} />
         ) : adjustment ? (
-          <View style={[styles.card, { backgroundColor: c.surface }]}>
+          <Card>
             {adjustment.notes ? (
               <Text style={[styles.notes, { color: c.ink }]}>{adjustment.notes}</Text>
             ) : null}
 
-            <View style={styles.macros}>
+            <MetricRow>
               {adjustment.delta_kcal != null && adjustment.delta_kcal !== 0 && (
-                <View style={[styles.macro, { backgroundColor: c.background }]}>
-                  <Text style={[styles.macroLabel, { color: c.inkMuted }]}>{t('checkin.kcal')}</Text>
-                  <Text style={[styles.macroValue, { color: c.ink }]}>
-                    {beforeKcal !== null && afterKcal !== null
+                <MetricTile
+                  onSurface
+                  label={t('checkin.kcal')}
+                  value={
+                    beforeKcal !== null && afterKcal !== null
                       ? `${formatNumber(beforeKcal)} → ${formatNumber(afterKcal)} ${t('common.kcal')}`
-                      : formatKcalPercent(adjustment.delta_kcal)}
-                  </Text>
-                </View>
+                      : formatKcalPercent(adjustment.delta_kcal)
+                  }
+                />
               )}
               {adjustment.delta_volume != null && adjustment.delta_volume !== 0 && (
-                <View style={[styles.macro, { backgroundColor: c.background }]}>
-                  <Text style={[styles.macroLabel, { color: c.inkMuted }]}>{t('checkin.volume')}</Text>
-                  <Text style={[styles.macroValue, { color: c.ink }]}>
-                    {formatVolumePercent(adjustment.delta_volume)}
-                  </Text>
-                </View>
+                <MetricTile
+                  onSurface
+                  label={t('checkin.volume')}
+                  value={formatVolumePercent(adjustment.delta_volume)}
+                />
               )}
-            </View>
-          </View>
+            </MetricRow>
+          </Card>
         ) : (
-          <View style={[styles.card, { backgroundColor: c.surface }]}>
+          <Card>
             <Text style={[styles.question, { color: c.greenText }]}>{t('checkin.noAdjustTitle')}</Text>
             <Text style={[styles.muted, { color: c.inkMuted }]}>{t('checkin.noAdjustBody')}</Text>
-          </View>
+          </Card>
         )}
 
         {showDisclaimer && (
@@ -475,10 +491,51 @@ function Result({
   );
 }
 
+/**
+ * The weight as the hero figure (C4): Barlow Condensed `metric`, with −/+
+ * round buttons of 0,1 kg on the surface, no border (C9).
+ */
+function WeightStepper({ weight, onLess, onMore }: { weight: number | null; onLess: () => void; onMore: () => void }) {
+  const c = useColors();
+
+  return (
+    <View style={styles.weightRow}>
+      <Pressable
+        onPress={onLess}
+        accessibilityRole="button"
+        accessibilityLabel={t('checkin.weightLess')}
+        style={({ pressed }) => [styles.weightButton, { backgroundColor: c.surface }, pressed && styles.pressed]}
+      >
+        <Ionicons name="remove" size={STEP_ICON} color={c.ink} />
+      </Pressable>
+      <View style={styles.weightValue}>
+        <Text style={[styles.weightNumber, { color: c.ink }]} numberOfLines={1}>
+          {weight !== null ? formatWeight(weight) : t('common.unknown')}
+        </Text>
+        <Text style={[styles.weightUnit, { color: c.inkMuted }]}>{t('checkin.kg')}</Text>
+      </View>
+      <Pressable
+        onPress={onMore}
+        accessibilityRole="button"
+        accessibilityLabel={t('checkin.weightMore')}
+        style={({ pressed }) => [styles.weightButton, { backgroundColor: c.surface }, pressed && styles.pressed]}
+      >
+        <Ionicons name="add" size={STEP_ICON} color={c.ink} />
+      </Pressable>
+    </View>
+  );
+}
+
+const STEP_ICON = 28;
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  container: { padding: Spacing.three, paddingTop: Spacing.two, gap: Spacing.three, paddingBottom: Spacing.five },
+  container: {
+    paddingHorizontal: Spacing.screen,
+    paddingTop: Spacing.two,
+    gap: Spacing.three,
+    paddingBottom: Spacing.five,
+  },
   stepCount: Type.secondary,
   eyebrow: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 1 },
   question: Type.subtitle,
@@ -486,25 +543,19 @@ const styles = StyleSheet.create({
   notes: Type.body,
   label: Type.bodyStrong,
   block: { gap: Spacing.two, marginTop: Spacing.one },
+  actions: { gap: Spacing.two, marginTop: Spacing.two },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one },
   weightRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.four },
   weightButton: {
-    width: 64,
-    height: 64,
+    width: Spacing.six,
+    height: Spacing.six,
     borderRadius: Radius.pill,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  weightSign: { fontSize: 32, fontWeight: '600' },
-  weightValue: { alignItems: 'center', minWidth: 120 },
-  weightNumber: { fontSize: 48, fontWeight: '700' },
-  actions: { gap: Spacing.two, marginTop: Spacing.three },
-  card: { borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.two },
-  macros: { flexDirection: 'row', gap: Spacing.two, flexWrap: 'wrap' },
-  macro: { flexGrow: 1, minWidth: 140, borderRadius: Radius.sm, padding: Spacing.two, gap: Spacing.half },
-  macroLabel: { ...Type.secondaryStrong, textTransform: 'uppercase', letterSpacing: 0.5 },
-  macroValue: Type.bodyStrong,
+  pressed: { opacity: 0.7 },
+  weightValue: { alignItems: 'center', flexShrink: 1 },
+  weightNumber: Type.metric,
+  weightUnit: Type.subtitle,
   disclaimer: { ...Type.secondary, fontStyle: 'italic' },
-  error: Type.secondaryStrong,
 });

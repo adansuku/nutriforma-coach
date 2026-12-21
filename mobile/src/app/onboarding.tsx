@@ -1,13 +1,12 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
 import type { ProfileInput } from '@/api/profile';
 import { createProfile } from '@/api/profile';
 import { ApiError } from '@/api/client';
 import { generateNutritionPlan, generateTrainingPlan } from '@/api/plans';
 import { useAuth } from '@/auth/context';
 import { TextButton } from '@/components/ui/text-button';
-import { Brand, Type } from '@/constants/theme';
 import { isCoachManaged } from '@/features/coach/invitation';
 import { DisclaimerGate } from '@/features/legal/disclaimer-gate';
 import { loadAcceptance, saveAcceptance } from '@/features/legal/legal';
@@ -53,8 +52,10 @@ export default function Onboarding() {
     try {
       await createProfile(data);
     } catch (e) {
-      // A 422 carries the backend's translated reason (e.g. an unknown diet value).
-      setError(e instanceof ApiError && e.status === 422 ? e.message : t('onboarding.saveError'));
+      // A 422 carries the backend's translated reason (e.g. an unknown diet
+      // value); no connection or a timeout says what to check.
+      const own = e instanceof ApiError && (e.status === 422 || e.kind === 'offline' || e.kind === 'timeout');
+      setError(own ? (e as ApiError).message : t('onboarding.saveError'));
       setLoading(false);
       return;
     }
@@ -95,22 +96,14 @@ export default function Onboarding() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      {error && (
-        <View style={styles.errorBar}>
-          <Text style={styles.errorText}>{error}</Text>
-        </View>
-      )}
+      {/* The save error sits next to the button that caused it (A23). */}
       <OnboardingWizard
         submitLabel={coachManaged ? t('onboarding.submitCoached') : t('onboarding.submit')}
         loading={loading}
+        error={error}
         onSubmit={onSubmit}
         headerAction={<TextButton label={t('profile.signOut')} tone="muted" disabled={loading} onPress={leave} />}
       />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  errorBar: { paddingTop: 50, paddingHorizontal: 24, paddingBottom: 8 },
-  errorText: { ...Type.secondaryStrong, color: Brand.danger },
-});

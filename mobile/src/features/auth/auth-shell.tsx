@@ -1,33 +1,37 @@
 import { Ionicons } from '@expo/vector-icons';
 import { type Href } from 'expo-router';
-import { useContext } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import { Reveal } from '@/components/ui/reveal';
-import { Brand, Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
+import { BrandMark } from '@/components/ui/brand-mark';
+import { AuthMaxWidth, Spacing, TouchTarget, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { useGoBack } from '@/hooks/use-go-back';
+import { useTopInset } from '@/hooks/use-top-inset';
 import { t } from '@/i18n';
 
 type ShellProps = {
-  /** What this screen is for, under the brand name. */
+  /** What this screen is for, under the brand name; it is the screen header. */
   subtitle: string;
   /** Shows a «back» arrow; where it leads when there is no history. */
   backFallback?: Href;
   children: React.ReactNode;
 };
 
-// Brand header and centred form column shared by the signed-out screens
-// (login, forgot-password, reset-password).
+// Brand header and centred form column shared by the access screens (login,
+// forgot/reset password, invitation, not found). The one place that sets
+// their measure (`AuthMaxWidth`), side margin and brand mark (audit A12, A16).
 export function AuthShell({ subtitle, backFallback, children }: ShellProps) {
   const c = useColors();
+  const topInset = useTopInset();
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {backFallback ? <AuthBack fallback={backFallback} /> : null}
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[styles.container, !backFallback && { paddingTop: topInset + Spacing.five }]}
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.brand}>
-          <View style={styles.mark}><Text style={styles.markText}>N</Text></View>
+          <BrandMark />
           <Text style={[styles.title, { color: c.ink }]}>Nutriforma</Text>
           <Text accessibilityRole="header" style={[styles.subtitle, { color: c.inkMuted }]}>{subtitle}</Text>
         </View>
@@ -43,16 +47,16 @@ export function AuthShell({ subtitle, backFallback, children }: ShellProps) {
 // block already names the screen).
 function AuthBack({ fallback }: { fallback: Href }) {
   const c = useColors();
-  const insets = useContext(SafeAreaInsetsContext);
+  const topInset = useTopInset();
   const goBack = useGoBack(fallback);
 
   return (
-    <View style={[styles.backBar, { paddingTop: (insets?.top ?? 0) + Spacing.two }]}>
+    <View style={[styles.backBar, { paddingTop: topInset + Spacing.two }]}>
       <Pressable
         onPress={goBack}
         accessibilityRole="button"
         accessibilityLabel={t('common.back')}
-        hitSlop={8}
+        hitSlop={Spacing.two}
         style={({ pressed }) => [styles.back, pressed && styles.dimmed]}
       >
         <Ionicons name="chevron-back" size={24} color={c.ink} />
@@ -61,54 +65,22 @@ function AuthBack({ fallback }: { fallback: Href }) {
   );
 }
 
-// Error of the whole form (rejected request, no connection).
-export function AuthError({ children }: { children: string }) {
-  const c = useColors();
-  return (
-    <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.error, { color: c.danger }]}>
-      {children}
-    </Text>
-  );
-}
-
-type NoticeProps = {
-  title: string;
-  body: string;
-  tone?: 'success' | 'neutral';
-};
-
-// Outcome that takes the place of a form; announced when it appears.
-export function AuthNotice({ title, body, tone = 'success' }: NoticeProps) {
-  const c = useColors();
-  const palette = {
-    success: { background: c.greenSoft, text: c.greenText },
-    neutral: { background: c.surface, text: c.ink },
-  }[tone];
-
-  return (
-    <Reveal style={[styles.notice, { backgroundColor: palette.background }]}>
-      <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.noticeText}>
-        <Text style={[styles.noticeTitle, { color: palette.text }]}>{title}</Text>
-        <Text style={[styles.noticeBody, { color: palette.text }]}>{body}</Text>
-      </View>
-    </Reveal>
-  );
-}
-
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, justifyContent: 'center', padding: 28, gap: 32, maxWidth: 460, width: '100%', alignSelf: 'center' },
-  brand: { alignItems: 'center', gap: 10 },
-  mark: { width: 56, height: 56, borderRadius: Radius.lg, backgroundColor: Brand.green, alignItems: 'center', justifyContent: 'center' },
-  markText: { ...Type.subtitle, color: Brand.onGreen },
+  container: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.screen,
+    paddingVertical: Spacing.five,
+    gap: Spacing.five,
+    maxWidth: AuthMaxWidth,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  brand: { alignItems: 'center', gap: Spacing.two },
   title: Type.title,
-  subtitle: Type.secondary,
-  form: { gap: 16 },
-  error: Type.secondaryStrong,
-  notice: { borderRadius: Radius.md, padding: 16 },
-  noticeText: { gap: 4 },
-  noticeTitle: Type.bodyStrong,
-  noticeBody: Type.secondary,
-  backBar: { paddingHorizontal: Spacing.three, paddingBottom: Spacing.two },
+  subtitle: { ...Type.secondary, textAlign: 'center' },
+  form: { gap: Spacing.three },
+  backBar: { paddingHorizontal: Spacing.screen, paddingBottom: Spacing.two },
   back: { width: TouchTarget, height: TouchTarget, alignItems: 'center', justifyContent: 'center', marginLeft: -Spacing.two },
   dimmed: { opacity: 0.7 },
 });

@@ -1,4 +1,4 @@
-import { request, requestBinary, ApiError, deviceTimeZone } from './client';
+import { request, requestBinary, ApiError, deviceTimeZone, errorKind, errorMessage, isNotFound, REQUEST_TIMEOUT_MS } from './client';
 import { getToken, saveToken } from './storage';
 
 jest.mock('./storage', () => ({
@@ -113,10 +113,145 @@ describe('request', () => {
     await expect(request('/profiles')).rejects.toBeInstanceOf(ApiError);
   });
 
-  it('falls back to a default message when the error body has no error field', async () => {
-    fetchMock.mockResolvedValue(mockResponse({ status: 500, ok: false, json: {} }));
+  it('types a 4xx as http and falls back to a plain message without an error field', async () => {
+    fetchMock.mockResolvedValue(mockResponse({ status: 422, ok: false, json: {} }));
 
-    await expect(request('/profiles')).rejects.toMatchObject({ status: 500, message: 'Error de red' });
+    await expect(request('/profiles')).rejects.toMatchObject({
+      status: 422,
+      kind: 'http',
+      message: 'No pudimos completar la acción. Inténtalo de nuevo.',
+    });
+  });
+
+  it('types a 5xx as server and says what to do, never "network" (NUTRI-112)', async () => {
+    const res = { ...mockResponse({ status: 502, ok: false }), json: jest.fn().mockRejectedValue(new SyntaxError('<html>')) };
+    fetchMock.mockResolvedValue(res);
+
+    const failure = request('/profiles');
+    await expect(failure).rejects.toBeInstanceOf(ApiError);
+    await expect(failure).rejects.toMatchObject({
+      status: 502,
+      kind: 'server',
+      message: 'Algo no ha ido bien por nuestra parte. Inténtalo dentro de un rato.',
+    });
+  });
+
+  it('does not show the body of a 5xx even when it is JSON', async () => {
+    fetchMock.mockResolvedValue(mockResponse({ status: 500, ok: false, json: { error: 'NoMethodError' } }));
+
+    await expect(request('/profiles')).rejects.toMatchObject({ kind: 'server', message: expect.not.stringContaining('NoMethodError') });
+  });
+
+  it('types a 404 as http, recognised by isNotFound', async () => {
+    fetchMock.mockResolvedValue(mockResponse({ status: 404, ok: false, json: { error: 'No encontrado' } }));
+
+    const error = await request('/plans/1').catch((e: unknown) => e);
+    expect(error).toMatchObject({ status: 404, kind: 'http', message: 'No encontrado' });
+    expect(isNotFound(error)).toBe(true);
+    expect(errorKind(error)).toBe('http');
+  });
+
+  it('types a fetch TypeError as offline with status 0', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Network request failed'));
+
+    const error = await request('/profiles').catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 0, kind: 'offline' });
+    expect(errorMessage(error)).toMatch(/Comprueba tu conexión/);
+    expect(isNotFound(error)).toBe(false);
+  });
+
+  describe('timeout', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    // A fetch that only settles when its signal aborts, like a real hung request.
+    function hangingFetch() {
+      fetchMock.mockImplementation(
+        (_url: string, init: { signal: AbortSignal }) =>
+          new Promise((_resolve, reject) => {
+            init.signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })));
+          }),
+      );
+    }
+
+    it('aborts after REQUEST_TIMEOUT_MS and types the error as timeout', async () => {
+      hangingFetch();
+      const failure = request('/profiles').catch((e: unknown) => e);
+
+      await jest.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS - 1);
+      expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(false);
+      await jest.advanceTimersByTimeAsync(1);
+
+      const error = await failure;
+      expect(REQUEST_TIMEOUT_MS).toBe(20_000);
+      expect(error).toMatchObject({ status: 0, kind: 'timeout', message: expect.stringMatching(/dentro de un rato/) });
+    });
+
+    it('takes a custom timeout per request', async () => {
+      hangingFetch();
+      const failure = request('/profiles', { timeoutMs: 50 }).catch((e: unknown) => e);
+      await jest.advanceTimersByTimeAsync(50);
+
+      expect(errorKind(await failure)).toBe('timeout');
+    });
+
+    it('clears the timer once the request answers', async () => {
+      fetchMock.mockResolvedValue(mockResponse({ json: { ok: true } }));
+      await request('/profiles');
+
+      expect(jest.getTimerCount()).toBe(0);
+    });
+
+    // Headers arrive but the body stalls: aborting rejects the body read, like
+    // a real fetch. It must fail as `timeout`, never resolve as empty data
+    // (Hoy would then read "no plan" and offer «Generar mi plan»).
+    function stalledBody() {
+      fetchMock.mockImplementation((_url: string, init: { signal: AbortSignal }) => {
+        const body = new Promise((_resolve, reject) => {
+          init.signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })));
+        });
+        return Promise.resolve({
+          ...mockResponse(),
+          json: jest.fn(() => body),
+          arrayBuffer: jest.fn(() => body),
+        });
+      });
+    }
+
+    it('fails as timeout when the JSON body stalls, instead of resolving to {}', async () => {
+      stalledBody();
+      const outcome = request('/plans/training/latest').then(
+        (value) => ({ value }),
+        (error: unknown) => ({ error }),
+      );
+      await jest.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+
+      expect(await outcome).toEqual({ error: expect.objectContaining({ status: 0, kind: 'timeout' }) });
+    });
+
+    it('fails as timeout when a binary body stalls', async () => {
+      stalledBody();
+      const failure = requestBinary('/plans/training/p1/pdf').catch((e: unknown) => e);
+      await jest.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+
+      expect(await failure).toMatchObject({ status: 0, kind: 'timeout' });
+    });
+
+    it('clears the timer when the request fails', async () => {
+      fetchMock.mockRejectedValueOnce(new TypeError('Network request failed'));
+      await request('/profiles').catch(() => undefined);
+      fetchMock.mockResolvedValueOnce(mockResponse({ status: 503, json: {} }));
+      await request('/profiles').catch(() => undefined);
+
+      expect(jest.getTimerCount()).toBe(0);
+    });
+  });
+
+  it('counts anything that is not an ApiError as a server error', () => {
+    expect(errorKind(new Error('boom'))).toBe('server');
+    expect(errorKind(undefined)).toBe('server');
+    expect(errorMessage(new Error('boom'))).toMatch(/dentro de un rato/);
   });
 
   it('sends the device time zone on every request (NUTRI-023)', async () => {

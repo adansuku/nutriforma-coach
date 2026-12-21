@@ -37,13 +37,16 @@ jest.mock('@/features/onboarding/wizard', () => {
       submitLabel,
       onSubmit,
       headerAction,
+      error,
     }: {
       submitLabel: string;
       onSubmit: (d: unknown) => void;
       headerAction?: React.ReactNode;
+      error?: string | null;
     }) => (
       <View>
         {headerAction}
+        {error ? <Text testID="wizard-error">{error}</Text> : null}
         <Pressable onPress={() => onSubmit({ age: 30 })}>
           <Text>{submitLabel}</Text>
         </Pressable>
@@ -230,6 +233,27 @@ describe('Onboarding screen', () => {
       await screen.findByText('No pudimos guardar tu perfil. Revisa los datos e inténtalo de nuevo.'),
     ).toBeOnTheScreen();
     expect(mockGenerateTraining).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('hands the save error to the wizard, next to its button (A23)', async () => {
+    mockCreateProfile.mockRejectedValue(new ApiError(500, 'boom'));
+
+    render(<Onboarding />);
+    fireEvent.press(await screen.findByText('Crear mi plan'));
+
+    expect(await screen.findByTestId('wizard-error')).toHaveTextContent(
+      'No pudimos guardar tu perfil. Revisa los datos e inténtalo de nuevo.',
+    );
+  });
+
+  it('says to check the connection when the profile cannot be sent offline', async () => {
+    mockCreateProfile.mockRejectedValue(new ApiError(0, 'Sin conexión. Comprueba tu conexión.', 'offline'));
+
+    render(<Onboarding />);
+    fireEvent.press(await screen.findByText('Crear mi plan'));
+
+    expect(await screen.findByTestId('wizard-error')).toHaveTextContent('Sin conexión. Comprueba tu conexión.');
     expect(mockReplace).not.toHaveBeenCalled();
   });
 

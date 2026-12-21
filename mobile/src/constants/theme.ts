@@ -30,6 +30,14 @@ export const Colors = {
     draftChip: '#fdecd6',
     draftText: '#8a4a06',
     danger: '#d14343',
+    // Danger as text or icon on `surface` (AA 6:1) and the soft fill behind a
+    // danger notice; `danger` alone is 4.2:1 on surface, below AA for text.
+    dangerText: '#b42323',
+    dangerSoft: '#fdecec',
+    // A day or session that was not fulfilled (streak, compliance). Muted and
+    // warm, never red: it informs, it does not punish. 3.9:1 on background,
+    // 3.6:1 on surface (non-text UI minimum 3:1).
+    missed: '#9a7b5b',
     overlay: 'rgba(12, 26, 18, 0.45)',
   },
   dark: {
@@ -48,6 +56,9 @@ export const Colors = {
     draftChip: '#3a2a12',
     draftText: '#f0b063',
     danger: '#f87171',
+    dangerText: '#fca5a5',
+    dangerSoft: '#3a1717',
+    missed: '#c9a988',
     overlay: 'rgba(0, 0, 0, 0.55)',
   },
 } as const;
@@ -62,6 +73,7 @@ export const Brand = {
   surface: Colors.light.surface,
   onGreen: Colors.light.onGreen,
   danger: Colors.light.danger,
+  missed: Colors.light.missed,
 } as const;
 
 // Barlow ships one family file per weight; Android ignores `fontWeight` for
@@ -90,8 +102,15 @@ export const Type = {
   /** 15 px — secondary copy, the documented minimum. */
   secondary: { fontFamily: FontFamily.body, fontSize: 15, lineHeight: 22 },
   secondaryStrong: { fontFamily: FontFamily.bodySemiBold, fontSize: 15, lineHeight: 22 },
-  /** 14 px — tab bar labels and compact chips. */
+  /** 14 px — tab bar labels only (other text is 15 px minimum, audit T6). */
   label: { fontFamily: FontFamily.bodySemiBold, fontSize: 14, lineHeight: 18 },
+  /**
+   * 17 px with a roomier line — numbered instructions (exercise technique,
+   * recipe method) read at arm's length. Replaces the loose 20 px of the steps.
+   */
+  step: { fontFamily: FontFamily.bodyMedium, fontSize: 17, lineHeight: 26 },
+  /** 14 px bold — ONLY the number inside a counter badge (`IconButton`). */
+  badge: { fontFamily: FontFamily.bodyBold, fontSize: 14, lineHeight: 18 },
 } as const;
 
 export const Radius = {
@@ -101,7 +120,9 @@ export const Radius = {
   pill: 999,
 } as const;
 
-// 4 pt grid.
+// 4 pt grid. `half` (2) is off-grid and only for hairline nudges (bar gaps,
+// icon optical alignment); `screen` is the documented side margin of every
+// screen (sistema-visual.md §Radios y espaciado).
 export const Spacing = {
   half: 2,
   one: 4,
@@ -110,10 +131,18 @@ export const Spacing = {
   four: 24,
   five: 32,
   six: 64,
+  screen: 20,
 } as const;
 
 /** Widest the app gets on large screens (desktop web, tablets); centred. */
 export const AppMaxWidth = 560;
+/**
+ * Narrower measure for the single-column access screens (welcome, login,
+ * forgot/reset password, not found): a form reads better at ~460 px. Every
+ * other screen, the messages thread and the coach screen included, uses
+ * `AppMaxWidth` (audit T11).
+ */
+export const AuthMaxWidth = 460;
 /** Documented minimum touch target (44–48 px). */
 export const TouchTarget = 48;
 /** Documented primary button height (56–60 px). */

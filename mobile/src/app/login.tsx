@@ -1,15 +1,16 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { ApiError } from '@/api/client';
+import { errorMessage } from '@/api/client';
 import { useAuth } from '@/auth/context';
-import { AuthError, AuthShell } from '@/features/auth/auth-shell';
-import { Check } from '@/features/legal/disclaimer-gate';
+import { AuthShell } from '@/features/auth/auth-shell';
+import { Checkbox } from '@/components/ui/checkbox';
+import { InlineNotice } from '@/components/ui/inline-notice';
 import { LegalLinks } from '@/features/legal/legal-links';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { TextButton } from '@/components/ui/text-button';
-import { Brand, Radius, Type } from '@/constants/theme';
+import { Radius, Spacing, Type } from '@/constants/theme';
 import { isValidInvitationCode, normalizeInvitationCode } from '@/features/coach/invitation';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
@@ -60,7 +61,8 @@ export default function Login() {
       // Let the entry gate decide: onboarding (no profile) or the app.
       router.replace('/');
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : t('login.connectionError'));
+      // Offline and timeout come with what to do (ApiError.message).
+      setError(errorMessage(e));
     } finally {
       inFlight.current = false;
       setLoading(false);
@@ -91,31 +93,31 @@ export default function Login() {
         <Field label={t('login.name')} value={name} onChangeText={setName} autoCapitalize="words" placeholder={t('login.namePlaceholder')} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => emailRef.current?.focus()} />
       )}
       <Field label={t('login.email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder={t('login.emailPlaceholder')} ref={emailRef} returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} />
-      <Field label={t('login.password')} value={password} onChangeText={setPassword} secureTextEntry ref={passwordRef} returnKeyType="go" onSubmitEditing={submit} />
-
-      {mode === 'login' && (
-        <View style={styles.forgot}>
-          <TextButton label={t('password.forgotLink')} onPress={openForgotPassword} />
-        </View>
-      )}
+      {/* The forgot link sits closer to the password than the form gap. */}
+      <View style={styles.passwordGroup}>
+        <Field label={t('login.password')} value={password} onChangeText={setPassword} secureTextEntry ref={passwordRef} returnKeyType="go" onSubmitEditing={submit} />
+        {mode === 'login' && (
+          <View style={styles.forgot}>
+            <TextButton label={t('password.forgotLink')} onPress={openForgotPassword} />
+          </View>
+        )}
+      </View>
 
       {mode === 'register' && (
         <View style={styles.consent}>
-          <Check label={t('login.consent')} checked={consent} onPress={() => { setConsent(!consent); setError(null); }} />
+          <Checkbox label={t('login.consent')} checked={consent} onPress={() => { setConsent(!consent); setError(null); }} />
           <LegalLinks />
         </View>
       )}
 
-      {error && <AuthError>{error}</AuthError>}
+      {error && <InlineNotice tone="danger" message={error} />}
 
       <Button label={mode === 'login' ? t('login.signIn') : t('login.signUp')} onPress={submit} loading={loading} disabled={mode === 'register' && !consent} fullWidth />
 
-      <Text
-        style={[styles.switch, { color: Brand.greenText }]}
+      <TextButton
+        label={mode === 'login' ? t('login.switchToRegister') : t('login.switchToLogin')}
         onPress={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(null); }}
-      >
-        {mode === 'login' ? t('login.switchToRegister') : t('login.switchToLogin')}
-      </Text>
+      />
 
       <Text style={[styles.notice, { color: c.inkMuted }]}>{t('login.medicalNotice')}</Text>
     </AuthShell>
@@ -123,12 +125,11 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  // Closer to the password field than the form gap.
-  forgot: { alignItems: 'flex-end', marginTop: -8 },
-  switch: { ...Type.secondaryStrong, textAlign: 'center', marginTop: 4 },
-  notice: { ...Type.secondary, textAlign: 'center', marginTop: 12 },
-  consent: { gap: 4 },
-  invitation: { borderRadius: Radius.md, padding: 14, gap: 2 },
+  passwordGroup: { gap: Spacing.one },
+  forgot: { alignItems: 'flex-end' },
+  notice: { ...Type.secondary, textAlign: 'center' },
+  consent: { gap: Spacing.one },
+  invitation: { borderRadius: Radius.md, padding: Spacing.three, gap: Spacing.one },
   invitationCode: Type.secondaryStrong,
   invitationText: Type.secondary,
 });

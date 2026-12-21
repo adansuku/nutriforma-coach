@@ -1,6 +1,8 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import Profile from '@/app/(app)/profile';
+import * as profileApi from '@/api/profile';
+import * as sportsApi from '@/api/sports';
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
@@ -9,7 +11,16 @@ let mockUser: Record<string, unknown> = {};
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, replace: mockReplace, back: jest.fn(), canGoBack: () => false }),
+  useFocusEffect: (callback: () => void) => {
+    jest.requireActual('react').useEffect(callback, [callback]);
+  },
 }));
+jest.mock('@/api/profile');
+jest.mock('@/api/sports');
+
+const mockGetProfile = profileApi.getProfile as jest.Mock;
+const mockListSports = sportsApi.listSports as jest.Mock;
+const padel = { key: 'padel', name: 'Pádel', icon: 'tennisball-outline', engine_supported: false, session_types: [], metrics: [] };
 jest.mock('@/auth/context', () => ({
   useAuth: () => ({ user: mockUser, signOut: mockSignOut }),
 }));
@@ -27,6 +38,9 @@ describe('Profile screen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUser = { name: 'Ana', email: 'ana@example.com', subscription: 'free' };
+    // The sport tag loads on its own; the rows never wait for it.
+    mockGetProfile.mockReturnValue(new Promise(() => {}));
+    mockListSports.mockResolvedValue([padel]);
   });
 
   it('uses the common header without «back» and shows the plan', () => {
@@ -35,7 +49,28 @@ describe('Profile screen', () => {
     expect(screen.getByRole('header', { name: 'Perfil' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Atrás' })).toBeNull();
     expect(screen.getByText('Ana')).toBeOnTheScreen();
-    expect(screen.getByText('Gratis')).toBeOnTheScreen();
+    // A visible tag, not a surface chip on the surface card (A33).
+    expect(screen.getByText('Plan Gratis')).toBeOnTheScreen();
+  });
+
+  it('shows the athlete\'s sport as a tag on the card (A37)', async () => {
+    mockGetProfile.mockResolvedValue({ id: 'p1', sport: 'padel' });
+    render(<Profile />);
+
+    expect(await screen.findByText('Pádel')).toBeOnTheScreen();
+  });
+
+  it('keeps the rows usable while the sport loads and offers a retry if it fails', async () => {
+    mockGetProfile.mockRejectedValueOnce(new Error('network'));
+    render(<Profile />);
+
+    expect(screen.getByRole('button', { name: 'Datos y deporte' })).toBeOnTheScreen();
+    expect(await screen.findByText('No pudimos cargar tu deporte.')).toBeOnTheScreen();
+
+    mockGetProfile.mockResolvedValue({ id: 'p1', sport: 'padel' });
+    fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByText('Pádel')).toBeOnTheScreen();
   });
 
   it('groups the rows in four titled sections (A6, A32)', () => {
@@ -50,7 +85,7 @@ describe('Profile screen', () => {
       'Lesiones',
       'Horario de comidas',
       'Mi entrenador',
-      'Tu entrenador: Marta',
+      'Tu entrenador, Marta',
       'Mensajes',
       'Avisos y privacidad',
       'Avisos',
@@ -66,7 +101,7 @@ describe('Profile screen', () => {
     render(<Profile />);
 
     expect(screen.getByText('Sin entrenador')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Tu entrenador: Sin entrenador')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Tu entrenador, Sin entrenador')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Mensajes' })).toBeNull();
   });
 
@@ -75,7 +110,7 @@ describe('Profile screen', () => {
     render(<Profile />);
 
     expect(screen.getByText('Marta')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Tu entrenador: Marta')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Tu entrenador, Marta')).toBeOnTheScreen();
   });
 
   it.each([
@@ -83,7 +118,7 @@ describe('Profile screen', () => {
     ['Objetivo con fecha', '/(app)/goal'],
     ['Lesiones', '/(app)/injuries'],
     ['Horario de comidas', '/(app)/meal-times'],
-    ['Tu entrenador: Marta', '/(app)/coach'],
+    ['Tu entrenador, Marta', '/(app)/coach'],
     ['Mensajes', '/(app)/messages'],
     ['Avisos', '/(app)/notices'],
     ['Preferencias de avisos', '/(app)/notification-preferences'],

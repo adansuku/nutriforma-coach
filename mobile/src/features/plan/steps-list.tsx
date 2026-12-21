@@ -4,7 +4,7 @@ import { useColors } from '@/hooks/use-colors';
 
 type Props = { steps: string[] };
 
-// Numbered method in large text, readable at arm's length while cooking or
+// Numbered method in `Type.step` (B35), readable at arm's length while cooking or
 // training. Each step is one accessible element ("1. Hervir el agua").
 export function StepsList({ steps }: Props) {
   const c = useColors();
@@ -25,5 +25,5 @@ const styles = StyleSheet.create({
   list: { gap: Spacing.three },
   step: { flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' },
   number: { ...Type.subtitle, minWidth: 32 },
-  text: { ...Type.body, fontSize: 20, lineHeight: 28, flex: 1 },
+  text: { ...Type.step, flex: 1 },
 });

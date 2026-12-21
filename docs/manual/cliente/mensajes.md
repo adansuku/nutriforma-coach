@@ -5,7 +5,7 @@ conversación solo vuestra, con todo el historial.
 
 ## Cómo abrir la conversación
 
-1. En **Hoy**, pulsa el icono de la burbuja, junto a la campana de avisos. Si
+1. En **Hoy**, pulsa **Mensajes** (la burbuja), junto a **Avisos**. Si
    tienes mensajes sin leer, lleva un círculo verde con el número.
 2. Se abre **Mensajes**, con lo último abajo.
 
@@ -36,6 +36,10 @@ ese entreno o esa comida. Si ya no está en tu plan, la app te lo dice.
 
 - Cuando tu entrenador te escribe recibes el aviso **Mensaje de tu entrenador**
   (ver [Avisos](avisos.md)). Al abrir la conversación se marca como leído.
-- Si no puedes enviar un mensaje, la app lo avisa y tu texto se conserva:
-  inténtalo de nuevo.
+- Si no puedes enviar un mensaje, la app dice «No pudimos enviar tu mensaje» junto
+  a la caja, con qué hacer, y tu texto se conserva: inténtalo de nuevo.
+- Si la conversación no carga, verás el aviso con **Reintentar**
+  (ver [Si algo no carga](hoy.md#si-algo-no-carga)).
+
+![Mensajes cargando](../img/cliente-estado-carga-mensajes-mobile.png)
 - Si ya no entrenas con esa persona, puedes leer la conversación pero no escribir.

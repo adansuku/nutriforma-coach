@@ -33,13 +33,19 @@ jest.mock('@/api/profile', () => ({ getProfile: jest.fn(() => pending()) }));
 
 // expo-router's testing library re-mocks reanimated with its bundled mock,
 // which cannot load here and leaves an empty module. Hand it a minimal one:
-// the screens rendered here only read useReducedMotion and Animated.View.
+// the screens rendered here read useReducedMotion and Animated.View, and the
+// loading Skeleton (NUTRI-112) a static shared value.
 jest.mock('react-native-reanimated/mock', () => {
   const { View, Text, ScrollView, Image } = jest.requireActual('react-native');
   return {
     __esModule: true,
     default: { View, Text, ScrollView, Image, createAnimatedComponent: (C: unknown) => C, call: () => {} },
     useReducedMotion: () => false,
+    useSharedValue: (value: unknown) => ({ get: () => value, set: () => {} }),
+    useAnimatedStyle: (style: () => object) => style(),
+    withRepeat: (animation: unknown) => animation,
+    withTiming: (value: unknown) => value,
+    cancelAnimation: () => {},
   };
 });
 

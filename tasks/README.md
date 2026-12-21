@@ -141,10 +141,11 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 | NUTRI-116 | Las recetas sin ingredientes no declaran alérgenos | backend | 🔴 alta | 📋 pendiente |
 | NUTRI-117 | Cambiar peso u objetivo no recalcula las calorías | backend | 🟠 media | 📋 pendiente |
 | NUTRI-110 | App: auditoría de diseño y usabilidad con capturas | mobile + docs | 🔴 alta | ✅ hecho (PR #101) · [done/](done/NUTRI-110-app-auditoria-diseno-usabilidad.md) |
-| NUTRI-118 | App: un fallo de la API se muestra como «no hay datos» o deja la pantalla cargando | mobile | 🔴 alta | 📋 pendiente |
+| NUTRI-118 | App: un fallo de la API se muestra como «no hay datos» o deja la pantalla cargando | mobile | 🔴 alta | ✅ hecho en NUTRI-112 (PR #103) · [done/](done/NUTRI-118-app-errores-de-red-como-estado-vacio.md) |
 | NUTRI-111 | App: navegación y estructura de pantallas | mobile | 🔴 alta | ✅ hecho (PR #102) · [done/](done/NUTRI-111-app-navegacion-estructura.md) |
-| NUTRI-112 | App: coherencia visual y estados de todas las pantallas | mobile | 🔴 alta | 📋 pendiente |
+| NUTRI-112 | App: coherencia visual y estados de todas las pantallas | mobile | 🔴 alta | ✅ hecho (PR #103) · [done/](done/NUTRI-112-app-coherencia-visual-estados.md) |
 | NUTRI-113 | App: microanimaciones, accesibilidad y feedback | mobile | 🟠 media | 📋 pendiente |
+| NUTRI-119 | App: Progreso con métricas propias de cada deporte | backend + mobile | 🟡 baja | 📋 pendiente |
 
 > **Renumeración 2026-10-25:** los pendientes se renumeraron para que el ID
 > siga el orden de ejecución (nuevo UX primero). Los hechos conservan su ID.
@@ -167,7 +168,7 @@ Leyenda: 📋 pendiente · ✅ hecho · ⏸ aparcado (necesita algo que solo tie
 > cimientos del entrenador (~~049~~, ~~043~~, ~~044~~, ~~045~~) → planificador (~~046~~, ~~047~~, ~~048~~) →
 > panel web en `/admin` (~~069 login~~, ~~071 textos del admin~~, ~~073 panel del entrenador~~, ~~074 borrar el panel de la app~~, ~~051 editor de entreno~~, ~~052 editor de dieta~~, ~~075 modo soporte del staff~~, ~~053 calendario~~) → cliente (~~054~~, ~~061~~) → comunicación (~~029~~, ~~059~~, ~~060~~) → IA
 > (~~055~~, ~~056~~, ~~057~~, ~~058~~ (PR #71), ~~025~~) → ~~resto del bloque 2 (025–028)~~ → ~~demo (065, 030)~~ → ~~e2e (066)~~ →
-> ~~despliegue preparado (064)~~ → ~~legal y cuenta (035, 034, 033)~~ → ~~103~~ (PR #89) → ~~041~~ (PR #90) → ~~042~~ (PR #91) → ~~040~~ (PR #95) → ~~039~~ (PR #92). Siguiente según `factory/queue.txt`: ~~070~~ (PR #96) → ~~072~~ (PR #97) → ~~114~~ (PR #98) → ~~115~~ (PR #99) → ~~110~~ (PR #101) → ~~111~~ (PR #102) → 118 **← siguiente** → 112 → 113.
+> ~~despliegue preparado (064)~~ → ~~legal y cuenta (035, 034, 033)~~ → ~~103~~ (PR #89) → ~~041~~ (PR #90) → ~~042~~ (PR #91) → ~~040~~ (PR #95) → ~~039~~ (PR #92). Siguiente según `factory/queue.txt`: ~~070~~ (PR #96) → ~~072~~ (PR #97) → ~~114~~ (PR #98) → ~~115~~ (PR #99) → ~~110~~ (PR #101) → ~~111~~ (PR #102) → ~~118~~ y ~~112~~ (PR #103) → 113 **← siguiente** → 119.
 > ~~**NUTRI-068**~~ (CI del backend en verde, PR #29) iba delante de todo: desbloquea
 > la puerta de merge de los PR del backend. Mantenimiento al día: ~~NUTRI-070~~
 > (Ruby 3.4, PR #96) y ~~NUTRI-072~~ (i18n y maquetación de la app, PR #97).

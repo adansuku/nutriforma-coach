@@ -1,5 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import { Colors } from '@/constants/theme';
 import { ComplianceBlocks, StreakBlock, WeekDots, dayLabel } from './compliance';
 
 const week = [
@@ -39,6 +41,38 @@ describe('compliance components', () => {
     rerender(<StreakBlock compliance={{ ...base, streak: 0 }} />);
     expect(screen.queryByText(/seguid/)).toBeNull();
     expect(screen.getAllByTestId(/compliance-dot-/)).toHaveLength(7);
+    // B13: a zero streak is an invitation, not a bare title.
+    expect(screen.getByText('Hoy puedes sumar tu primer día')).toBeOnTheScreen();
+  });
+
+  it('paints a missed day in the muted «missed» tone, never the error red (B13)', () => {
+    render(<WeekDots days={week} />);
+    const missed = StyleSheet.flatten(screen.getByTestId('compliance-dot-missed').props.style);
+    expect(missed.borderColor).toBe(Colors.light.missed);
+    expect(missed.borderColor).not.toBe(Colors.light.danger);
+    // Initials are text, the status glyph is an icon (no ✓/✕ characters).
+    expect(screen.queryByText('✓')).toBeNull();
+    expect(screen.queryByText('✕')).toBeNull();
+  });
+
+  it('labels each bar with its week and says «Sin plan» instead of a dash (C14)', () => {
+    render(
+      <ComplianceBlocks
+        compliance={{
+          streak: 0, week: [], workouts_done: 0, has_data: true,
+          weeks: [
+            { week_start: '2026-12-07', planned_days: 5, fulfilled_days: 4, percent: 80, workouts_planned: 0, workouts_done: 0 },
+            { week_start: '2026-12-14', planned_days: 0, fulfilled_days: 0, percent: null, workouts_planned: 0, workouts_done: 0 },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByText('7 de diciembre')).toBeOnTheScreen();
+    expect(screen.getByText('80 %')).toBeOnTheScreen();
+    expect(screen.getByText('14 de diciembre')).toBeOnTheScreen();
+    expect(screen.getByText('Sin plan')).toBeOnTheScreen();
+    expect(screen.queryByText('–')).toBeNull();
+    expect(screen.getByText(/«Sin plan»: esa semana no tenías nada planificado/)).toBeOnTheScreen();
   });
 
   it('only draws a fill for weeks with a percent', () => {

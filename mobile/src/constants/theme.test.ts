@@ -1,4 +1,4 @@
-import { ButtonHeight, Colors, Spacing, TouchTarget, Type } from '@/constants/theme';
+import { AppMaxWidth, AuthMaxWidth, ButtonHeight, Colors, Spacing, TouchTarget, Type } from '@/constants/theme';
 
 // Values are transcribed from docs/08-diseno/diseno-y-ux.md §Sistema visual
 // claro. If the doc changes, this test changes with it.
@@ -35,6 +35,25 @@ describe('design tokens', () => {
     expect(contrastRatio(Colors.light.inkMuted, Colors.light.surface)).toBeGreaterThanOrEqual(4.5);
     // Primary button text on the action green.
     expect(contrastRatio(Colors.light.onGreen, Colors.light.green)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps danger and missed readable (NUTRI-112)', () => {
+    const light = Colors.light;
+    // White text on the danger button and danger text on cards: AA.
+    expect(contrastRatio(light.background, light.danger)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(light.dangerText, light.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(light.dangerText, light.dangerSoft)).toBeGreaterThanOrEqual(4.5);
+    // "Not fulfilled" is a non-text mark: 3:1, and it is not the danger red.
+    expect(contrastRatio(light.missed, light.background)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(light.missed, light.surface)).toBeGreaterThanOrEqual(3);
+    expect(light.missed).not.toBe(light.danger);
+  });
+
+  it('adds the screen margin, step and badge roles without going under 14 px', () => {
+    expect(Spacing.screen).toBe(20);
+    expect(Type.step.fontSize).toBe(17);
+    expect(Type.badge.fontSize).toBe(14);
+    expect(AuthMaxWidth).toBeLessThan(AppMaxWidth);
   });
 
   it('spaces on a 4 pt grid', () => {

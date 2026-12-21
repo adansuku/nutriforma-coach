@@ -1,8 +1,11 @@
 import React from 'react';
-import { Linking } from 'react-native';
+import { Linking, ScrollView, StyleSheet } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import CoachWeb from '@/app/coach-web';
-import { API_BASE } from '@/api/client';
+import { API_BASE, ApiError } from '@/api/client';
+import { Spacing } from '@/constants/theme';
+import { t } from '@/i18n';
 
 const mockReplace = jest.fn();
 const mockSignOut = jest.fn();
@@ -77,20 +80,36 @@ describe('coach-web route', () => {
     expect(screen.queryByText('redirect:/login')).toBeNull();
   });
 
-  it('stays on the notice when signing out fails', async () => {
-    mockSignOut.mockRejectedValue(new Error('network'));
+  it('stays on the notice and says why when signing out fails', async () => {
+    mockSignOut.mockRejectedValue(new ApiError(0, t('common.offlineError'), 'offline'));
     render(<CoachWeb />);
 
     fireEvent.press(screen.getByRole('button', { name: 'Cerrar sesión' }));
 
     expect(await screen.findByRole('button', { name: 'Cerrar sesión' })).toBeOnTheScreen();
+    expect(screen.getByRole('alert')).toHaveTextContent(/No hay conexión/);
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('shows a spinner while the session is loading', () => {
+  it('keeps the content below the safe area, not a fixed top padding (T8)', () => {
+    render(
+      <SafeAreaInsetsContext.Provider value={{ top: 47, bottom: 0, left: 0, right: 0 }}>
+        <CoachWeb />
+      </SafeAreaInsetsContext.Provider>,
+    );
+
+    const scroll = screen.UNSAFE_getByType(ScrollView);
+    expect(StyleSheet.flatten(scroll.props.contentContainerStyle)).toMatchObject({
+      paddingTop: 47 + Spacing.five,
+      paddingHorizontal: Spacing.screen,
+    });
+  });
+
+  it('labels the session spinner while it loads', () => {
     mockAuth = { user: null, loading: true, signOut: mockSignOut };
     render(<CoachWeb />);
 
+    expect(screen.getByLabelText('Cargando…')).toBeOnTheScreen();
     expect(screen.queryByText(/redirect:/)).toBeNull();
     expect(screen.queryByText('Tu panel de entrenador está en la web')).toBeNull();
   });

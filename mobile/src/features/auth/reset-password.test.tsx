@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import ResetPassword from '@/app/reset-password';
 import { resetPassword } from '@/api/auth';
 import { ApiError } from '@/api/client';
+import { t } from '@/i18n';
 
 const mockReplace = jest.fn();
 const mockDismissTo = jest.fn();
@@ -146,12 +147,12 @@ describe('reset-password screen (NUTRI-033)', () => {
   });
 
   it('shows the connection error and can be retried', async () => {
-    mockReset.mockRejectedValueOnce(new TypeError('Network request failed'));
+    mockReset.mockRejectedValueOnce(new ApiError(0, t('common.offlineError'), 'offline'));
     render(<ResetPassword />);
     fill('secret123');
     save();
 
-    expect(await screen.findByText('No se pudo conectar')).toBeOnTheScreen();
+    expect(await screen.findByText('No hay conexión. Comprueba tu conexión a internet e inténtalo de nuevo.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Pedir un enlace nuevo' })).toBeNull();
 
     save();

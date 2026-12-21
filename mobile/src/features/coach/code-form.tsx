@@ -89,14 +89,14 @@ export function CodeForm({ userEmail, accept, acceptingCode, errorFor }: Props) 
         returnKeyType="go"
         onSubmitEditing={check}
         placeholder={t('coach.codePlaceholder')}
-        accessibilityHint={t('coach.codeHint')}
+        // The card is a surface: the field takes the background so it reads
+        // as an empty box, not as text already typed (A58).
+        onSurface
+        // The field announces its own error; the format hint only without one.
+        error={error}
+        {...(error ? {} : { accessibilityHint: t('coach.codeHint') })}
       />
       <Text style={[styles.hint, { color: c.inkMuted }]}>{t('coach.codeHint')}</Text>
-      {error ? (
-        <Text style={[styles.error, { color: c.danger }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
-          {error}
-        </Text>
-      ) : null}
       <Button label={t('coach.checkCode')} onPress={check} loading={checking} disabled={value.trim() === ''} fullWidth />
     </View>
   );
@@ -105,5 +105,4 @@ export function CodeForm({ userEmail, accept, acceptingCode, errorFor }: Props) 
 const styles = StyleSheet.create({
   form: { gap: Spacing.two },
   hint: Type.secondary,
-  error: Type.secondaryStrong,
 });

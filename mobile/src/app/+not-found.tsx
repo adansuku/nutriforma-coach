@@ -1,28 +1,31 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { PageTitle } from '@/components/page-title';
 import { Button } from '@/components/ui/button';
-import { Spacing, Type } from '@/constants/theme';
+import { Type } from '@/constants/theme';
+import { AuthShell } from '@/features/auth/auth-shell';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { useGoBack } from '@/hooks/use-go-back';
 
-// Unknown address (a mistyped web URL or deep link), in the app's language.
+// Unknown address (a mistyped web URL or an old deep link), in the app's
+// language: says what happened and offers both ways out (A29). «Volver» goes
+// to the previous screen, or home when the address was opened directly.
 export default function NotFound() {
   const c = useColors();
   const router = useRouter();
+  const goBack = useGoBack('/');
 
   return (
-    <View style={[styles.screen, { backgroundColor: c.background }]}>
+    <AuthShell subtitle={t('notfound.title')}>
       <PageTitle segments={['+not-found']} />
-      <Text style={[styles.title, { color: c.ink }]} accessibilityRole="header">
-        {t('notfound.title')}
-      </Text>
-      <Button label={t('join.goHome')} onPress={() => router.replace('/')} fullWidth />
-    </View>
+      <Text style={[styles.body, { color: c.inkMuted }]}>{t('notfound.body')}</Text>
+      <Button label={t('notfound.home')} onPress={() => router.replace('/')} fullWidth />
+      <Button label={t('notfound.back')} variant="tertiary" onPress={goBack} fullWidth />
+    </AuthShell>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, justifyContent: 'center', gap: Spacing.four, padding: 28, width: '100%', maxWidth: 460, alignSelf: 'center' },
-  title: { ...Type.title, textAlign: 'center' },
+  body: { ...Type.body, textAlign: 'center' },
 });

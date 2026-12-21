@@ -1,4 +1,5 @@
-import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { useState } from 'react';
+import { Platform, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { Radius, Spacing, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 
@@ -11,9 +12,13 @@ type Props = TextInputProps & {
   onSurface?: boolean;
 };
 
-// Labelled text input on the surface token.
-export function Field({ label, ref, error, onSurface, ...inputProps }: Props) {
+// Labelled text input on the surface token. Focus draws its own `greenText`
+// border (5:1, visible to everyone) instead of the browser's blue outline, and
+// an error keeps the `danger` border while focused (audit A25).
+export function Field({ label, ref, error, onSurface, onFocus, onBlur, ...inputProps }: Props) {
   const c = useColors();
+  const [focused, setFocused] = useState(false);
+  const borderColor = error ? c.danger : focused ? c.greenText : 'transparent';
   return (
     <View style={styles.wrap}>
       <Text style={[styles.label, { color: c.ink }]}>{label}</Text>
@@ -22,11 +27,19 @@ export function Field({ label, ref, error, onSurface, ...inputProps }: Props) {
         accessibilityLabel={label}
         accessibilityHint={error ?? undefined}
         placeholderTextColor={c.inkMuted}
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
         style={[
           styles.input,
-          { backgroundColor: onSurface ? c.background : c.surface, color: c.ink },
+          { backgroundColor: onSurface ? c.background : c.surface, color: c.ink, borderColor },
           inputProps.multiline && styles.multiline,
-          Boolean(error) && { borderColor: c.danger },
+          Platform.OS === 'web' && styles.noOutline,
         ]}
         {...inputProps}
       />
@@ -42,7 +55,8 @@ export function Field({ label, ref, error, onSurface, ...inputProps }: Props) {
 const styles = StyleSheet.create({
   wrap: { gap: Spacing.one },
   label: Type.secondaryStrong,
-  input: { minHeight: 56, borderRadius: Radius.md, paddingHorizontal: Spacing.three, borderWidth: 1, borderColor: 'transparent', ...Type.body },
+  input: { minHeight: 56, borderRadius: Radius.md, paddingHorizontal: Spacing.three, borderWidth: 2, ...Type.body },
+  noOutline: { outlineWidth: 0 },
   multiline: { minHeight: 96, paddingVertical: Spacing.three, textAlignVertical: 'top' },
   error: Type.secondaryStrong,
 });

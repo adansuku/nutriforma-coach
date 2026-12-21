@@ -11,8 +11,9 @@ miércoles, el miércoles es su primer día y el martes siguiente, el último.
 
 En **Hoy** encontrarás, de arriba abajo:
 
-- El saludo con la fecha y, a la derecha, la campana de **Avisos** con el número de
-  avisos sin leer (ver [Avisos](avisos.md)).
+- El saludo con la fecha y, a la derecha, los botones **Avisos** (con el número de
+  avisos sin leer, ver [Avisos](avisos.md)) y, si tienes entrenador,
+  **Mensajes** (ver [Mensajes](mensajes.md)). Cada botón lleva su nombre escrito.
 - **Tu racha**: los días seguidos que llevas cumpliendo tu plan (por ejemplo,
   «5 días seguidos»; si la racha es 0, no se muestra la cifra) y, debajo, los siete días de la semana, de lunes a domingo.
   Solo aparece si tienes plan con días planificados. Mira [Qué cuenta como día cumplido](progreso.md#qué-cuenta-como-día-cumplido).
@@ -45,6 +46,12 @@ Las horas de las comidas salen de tu horario. Para cambiarlas, mira
 Cada día de **Tu racha** lleva un símbolo además del color: ✓ cumplido, ✕ no
 cumplido, círculo con borde verde hoy si aún está pendiente, círculo vacío si está por
 venir y un guion si ese día no tenías plan. Hoy pendiente no corta la racha.
+
+### Cuando falta parte de tu día
+
+Si algo no se ha podido cargar (tu entreno, tus comidas, tu racha, tus avisos o tus
+mensajes), **Hoy** enseña el resto y un aviso **Falta parte de tu día** que dice qué
+falta. Pulsa **Reintentar** o vuelve en un rato. Mira también [Si algo no carga](#si-algo-no-carga).
 
 ### Cuando tu semana ha terminado
 
@@ -80,7 +87,7 @@ entreno**, y las comidas enseñan sus calorías.
 ![Hoy con dos sesiones puestas por el entrenador](../img/cliente-hoy-plan-mobile.png)
 
 Al abrir una sesión verás **Notas de tu entrenador** y, en cada ejercicio, su
-pauta (por ejemplo, «Intensidad: 75 % 1RM · RPE: 8») y sus indicaciones. Si ha
+pauta en palabras claras (por ejemplo, «Intensidad 75 % 1RM · Esfuerzo 8/10») y sus indicaciones. Si ha
 fijado los ejercicios, no aparece **Cambiar** y se te avisa.
 
 ![Sesión del entrenador con notas, pauta y ejercicios fijados](../img/cliente-entreno-plan-mobile.png)
@@ -107,12 +114,15 @@ planificado en la semana, el motivo.
 
 1. En **Hoy**, pulsa **Empezar entreno**.
 2. Si es de fuerza, verás la sesión: duración, intensidad, material y la lista de
-   **Ejercicios**, cada uno con sus series, repeticiones y descanso (por ejemplo, «4 × 8-10 · descanso 90 s»).
+   **Ejercicios**, cada uno con su pauta en palabras de todos los días («4 × 8-10»,
+   «Descanso 90 s», «Deja 2 en reserva» o «Esfuerzo 7/10»), sin siglas ni
+   códigos. Encima de la lista, «2 de 5 ejercicios hechos» te dice cuánto llevas.
 3. El ejercicio que te toca lleva la etiqueta **Ahora**. Cuando lo termines, pulsa el
    botón de abajo, **Siguiente: …**, que lleva el nombre del ejercicio que viene:
    marca como hecho el actual y te lleva al siguiente.
 4. En el último ejercicio el botón dice **Terminar: …**. Al pulsarlo, el entreno queda
-   como **Entreno completado**.
+   como **Entreno completado** y, encima de la lista, el contador cambia a **Sesión
+   completada**.
 
 Arriba, el título dice **Entreno de hoy** solo si la sesión es de hoy; si abres la de
 otro día, dice por ejemplo **Entreno del lunes 19**. Debajo del título, unas pastillas
@@ -131,8 +141,9 @@ hechos»).
 1. Cuando el entreno queda completado, arriba de la sesión verás el aviso de
    completado, **¿Cómo ha ido?** y **Desmarcar**. El botón fijo de abajo solo sale
    mientras el entreno está pendiente.
-2. Toca un número del 1 al 10 en **Esfuerzo percibido (RPE)**: 1 es muy suave y
-   10 el máximo que puedes.
+2. En **¿Cuánto te ha costado?**, toca un número del 1 al 10. Cada número lleva
+   su palabra (de «Muy suave» a «Máximo») y la app dice cuál has elegido. Si te
+   equivocas, toca otra vez el mismo número para quitarlo.
 3. Si quieres, escribe un **Comentario**.
 4. Pulsa **Guardar valoración**.
 
@@ -190,14 +201,15 @@ ejercicios pautados.». Al acabar, pulsa **Marcar entreno como hecho**.
 
 Los entrenos que marcas cuentan en tu check-in de la semana.
 
-Si no hay conexión, el check vuelve a como estaba y la app te avisa: «No pudimos
-guardar el cambio. Revisa tu conexión e inténtalo de nuevo».
+Si no hay conexión, el check vuelve a como estaba y la app te avisa con un mensaje
+que te dice qué hacer, por ejemplo «No hay conexión. Comprueba tu conexión a
+internet e inténtalo de nuevo.».
 
 ### Ver cómo se hace un ejercicio
 
 1. En la sesión, pulsa **Ver cómo** junto al ejercicio.
-2. Verás el **Músculo** que trabaja, el **Material**, lo que te toca **Hoy**
-   (series y repeticiones) y, en **Cómo se hace**, los pasos numerados.
+2. Verás el **Músculo** que trabaja, el **Material**, lo que te toca (**Tu pauta**:
+   series y repeticiones) y, en **Cómo se hace**, los pasos numerados.
 3. Si el ejercicio tiene vídeo, pulsa **Ver vídeo** para abrirlo.
 4. Pulsa la flecha de arriba para volver a la sesión (la pestaña **Hoy** sigue
    marcada).
@@ -233,7 +245,13 @@ Si no hay ejercicios parecidos, la app te avisa con «No hay alternativas dispon
 5. Cuando te la comas, pulsa el círculo grande bajo la foto. La comida pasa a
    **Hecha** y el círculo de arriba suma sus calorías y macros.
 
-Para quitarla, pulsa otra vez el círculo.
+Para quitarla, pulsa otra vez el círculo. Las barras de macros dicen lo que llevas
+y tu meta («80 / 140 g»).
+
+Si el plan de comidas que abres ya no existe, verás **Este plan de comidas ya no
+existe** y el botón **Volver a Hoy**. Si cargan mal, el aviso con **Reintentar**:
+
+![Comidas sin conexión](../img/cliente-estado-sin-conexion-comidas-mobile.png)
 
 ![Comidas de la semana con el selector en hoy y el desayuno hecho](../img/cliente-comidas-mobile.png)
 
@@ -258,7 +276,9 @@ Cada vez que entras en **Comidas de la semana** desde **Hoy**, se abre en el dí
    los tiene, verás «Sin instrucciones todavía».
 5. Pulsa la flecha de arriba para volver al mismo día.
 
-Desde aquí también puedes pulsar **Cambiar** para elegir otra receta.
+Desde aquí también puedes pulsar **Cambiar** para elegir otra receta. Si una receta
+ya no está en el catálogo, la app dice «Esta receta ya no está disponible» y te lleva
+de vuelta a tus comidas.
 
 ![Receta con sus ingredientes y la preparación](../img/cliente-receta-mobile.png)
 
@@ -272,6 +292,41 @@ En las comidas de tu entrenador verás sus notas y las raciones. Si ha fijado la
 receta, no aparece **Cambiar**.
 
 ![Comida del entrenador con nota y receta fijada](../img/cliente-comida-plan-mobile.png)
+
+## Si algo no carga
+
+Cada pantalla con datos (Hoy, el entreno, las comidas, el check-in, el progreso, los
+avisos, los mensajes, tu entrenador, tus lesiones y tu objetivo) se comporta igual
+cuando tarda o falla:
+
+- **Mientras carga** verás unas formas grises con el aspecto de lo que viene (un
+  esqueleto), no una pantalla en blanco. Con *Reducir movimiento* activado no se mueven.
+
+  ![Hoy cargando, con el esqueleto de la pantalla](../img/cliente-estado-carga-hoy-mobile.png)
+
+- **Sin conexión**: aparece **Sin conexión** y el botón **Reintentar**. Comprueba tu
+  internet y púlsalo.
+
+  ![Hoy sin conexión, con el botón Reintentar](../img/cliente-estado-sin-conexion-hoy-mobile.png)
+
+- **Si tarda demasiado** (más de 20 segundos) o **algo falla por nuestra parte**, el
+  mensaje te lo dice y puedes **Reintentar** o volver en un rato.
+
+  ![El entreno cuando algo falla por nuestra parte](../img/cliente-estado-error-entreno-mobile.png)
+
+  Lo mismo pasa en el resto de pantallas:
+
+  ![El entreno sin conexión](../img/cliente-estado-sin-conexion-entreno-mobile.png)
+
+  ![Las comidas cargando](../img/cliente-estado-carga-comidas-mobile.png)
+
+  ![El check-in cargando](../img/cliente-estado-carga-checkin-mobile.png)
+
+- Si la pantalla está **vacía** porque aún no hay nada, te explica qué hacer y, si
+  procede, te da un botón.
+
+La app nunca te ofrece **Generar** o **Crear** un plan cuando lo que ha pasado es un
+fallo de conexión: tu plan sigue ahí, solo hay que volver a cargarlo.
 
 ## En el ordenador
 

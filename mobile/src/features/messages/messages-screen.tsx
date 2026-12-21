@@ -13,10 +13,15 @@ import {
   View,
 } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
+import { errorMessage } from '@/api/client';
 import { MESSAGE_MAX_LENGTH, type Message } from '@/api/messages';
-import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/ui/error-state';
+import { InlineNotice } from '@/components/ui/inline-notice';
+import { MessageBubble } from '@/components/ui/message-bubble';
 import { Reveal } from '@/components/ui/reveal';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { t } from '@/i18n';
@@ -29,7 +34,7 @@ export function MessagesScreen() {
   const c = useColors();
   const router = useRouter();
   const reduceMotion = useReducedMotion();
-  const { messages, initialCount, status, readOnly, send, reload } = useThread();
+  const { messages, initialCount, status, kind, readOnly, send, reload } = useThread();
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,8 +52,8 @@ export function MessagesScreen() {
     try {
       await send(trimmed);
       setDraft('');
-    } catch {
-      setError(t('messages.sendError'));
+    } catch (e) {
+      setError(errorMessage(e));
     } finally {
       setSending(false);
     }
@@ -67,82 +72,49 @@ export function MessagesScreen() {
   };
 
   const body = () => {
-    if (status === 'loading') return <ActivityIndicator color={c.green} style={styles.loader} />;
+    if (status === 'loading') return <ThreadSkeleton />;
     if (status === 'no-coach') {
-      return (
-        <Reveal style={styles.empty}>
-          <Ionicons name="people-outline" size={40} color={c.inkMuted} />
-          <Text style={[styles.emptyTitle, { color: c.ink }]}>{t('messages.noCoachTitle')}</Text>
-          <Text style={[styles.text, styles.center, { color: c.inkMuted }]}>{t('messages.noCoachBody')}</Text>
-        </Reveal>
-      );
+      return <EmptyState icon="people-outline" title={t('messages.noCoachTitle')} message={t('messages.noCoachBody')} />;
     }
-    if (status === 'error' && messages.length === 0) {
-      return (
-        <View style={styles.empty}>
-          <Text style={[styles.text, styles.center, { color: c.inkMuted }]} accessibilityRole="alert">
-            {t('messages.loadError')}
-          </Text>
-          <Button label={t('messages.retry')} variant="tertiary" onPress={reload} fullWidth />
-        </View>
-      );
-    }
+    if (status === 'error') return <ErrorState kind={kind} onRetry={reload} />;
     if (messages.length === 0) {
-      return (
-        <Reveal style={styles.empty}>
-          <Ionicons name="chatbubbles-outline" size={40} color={c.inkMuted} />
-          <Text style={[styles.emptyTitle, { color: c.ink }]}>{t('messages.emptyTitle')}</Text>
-          <Text style={[styles.text, styles.center, { color: c.inkMuted }]}>{t('messages.emptyBody')}</Text>
-        </Reveal>
-      );
+      return <EmptyState icon="chatbubbles-outline" title={t('messages.emptyTitle')} message={t('messages.emptyBody')} />;
     }
     return messages.map((message, index) => {
       const previous = messages[index - 1];
       const heading = dayHeading(message.created_at);
       const showHeading = !previous || dayHeading(previous.created_at) !== heading;
-      const mine = message.mine;
-      const time = timeOf(message.created_at);
       // Bubbles of the first load do not animate in.
       const fresh = initialCount !== null && index >= initialCount;
-      const name = message.sender.name?.trim() || t('messages.fromCoach');
       const bubble = (
-        <View style={[styles.row, mine ? styles.rowMine : styles.rowTheirs]}>
-          <View
-            style={[styles.bubble, { backgroundColor: mine ? c.greenSoftStrong : c.surface }]}
-            accessible
-            accessibilityLabel={
-              mine
-                ? t('messages.bubbleLabelMine', { body: message.body, time })
-                : t('messages.bubbleLabelCoach', { name, body: message.body, time })
-            }
-          >
-            {message.anchor ? (
-              <Pressable
-                onPress={() => openAnchor(message)}
-                accessibilityRole="button"
-                accessibilityLabel={t('messages.anchorOpen', { label: anchorLabel(message.anchor) })}
-                style={({ pressed }) => [styles.anchor, { backgroundColor: c.background }, pressed && styles.dimmed]}
-              >
-                <Ionicons
-                  name={message.anchor.type === 'session' ? 'barbell-outline' : 'restaurant-outline'}
-                  size={18}
-                  color={c.greenText}
-                />
-                <Text style={[styles.anchorText, { color: c.greenText }]} numberOfLines={2}>
-                  {anchorLabel(message.anchor)}
-                </Text>
-                <Ionicons name="chevron-forward" size={16} color={c.greenText} />
-              </Pressable>
-            ) : null}
-            <Text style={[styles.text, { color: c.ink }]} selectable>
-              {message.body}
-            </Text>
-            <Text style={[styles.time, { color: c.inkMuted }]}>{time}</Text>
-          </View>
-        </View>
+        <MessageBubble
+          body={message.body}
+          time={timeOf(message.created_at)}
+          mine={message.mine}
+          author={message.sender.name?.trim() || undefined}
+        >
+          {message.anchor ? (
+            <Pressable
+              onPress={() => openAnchor(message)}
+              accessibilityRole="button"
+              accessibilityLabel={t('messages.anchorOpen', { label: anchorLabel(message.anchor) })}
+              style={({ pressed }) => [styles.anchor, { backgroundColor: c.background }, pressed && styles.dimmed]}
+            >
+              <Ionicons
+                name={message.anchor.type === 'session' ? 'barbell-outline' : 'restaurant-outline'}
+                size={18}
+                color={c.greenText}
+              />
+              <Text style={[styles.anchorText, { color: c.greenText }]} numberOfLines={2}>
+                {anchorLabel(message.anchor)}
+              </Text>
+              <Ionicons name="chevron-forward" size={16} color={c.greenText} />
+            </Pressable>
+          ) : null}
+        </MessageBubble>
       );
       return (
-        <View key={message.id}>
+        <View key={message.id} style={styles.message}>
           {showHeading ? (
             <Text style={[styles.dayHeading, { color: c.inkMuted }]} accessibilityRole="header">
               {heading}
@@ -154,7 +126,9 @@ export function MessagesScreen() {
     });
   };
 
-  const showComposer = status !== 'no-coach' && status !== 'loading';
+  // Only a loaded thread can be answered: never while loading, without a
+  // coach or after a failed load (C31).
+  const showComposer = status === 'ready';
 
   return (
     <KeyboardAvoidingView
@@ -168,11 +142,7 @@ export function MessagesScreen() {
         keyboardShouldPersistTaps="handled"
         onContentSizeChange={() => scroller.current?.scrollToEnd({ animated: !reduceMotion })}
       >
-        {anchorNote ? (
-          <Text style={[styles.text, { color: c.inkMuted }]} accessibilityLiveRegion="polite">
-            {anchorNote}
-          </Text>
-        ) : null}
+        {anchorNote ? <InlineNotice message={anchorNote} /> : null}
         {body()}
       </ScrollView>
 
@@ -183,9 +153,10 @@ export function MessagesScreen() {
           </View>
         ) : (
           <View style={[styles.composer, { borderColor: c.border }]}>
-            {error || tooLong ? (
-              <Text style={[styles.error, { color: c.danger }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
-                {tooLong ? t('messages.tooLong', { max: MESSAGE_MAX_LENGTH }) : error}
+            {error ? <InlineNotice tone="danger" title={t('messages.sendError')} message={error} /> : null}
+            {tooLong ? (
+              <Text style={[styles.error, { color: c.dangerText }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
+                {t('messages.tooLong', { max: MESSAGE_MAX_LENGTH })}
               </Text>
             ) : null}
             <View style={styles.inputRow}>
@@ -196,7 +167,7 @@ export function MessagesScreen() {
                 accessibilityLabel={t('messages.composerLabel')}
                 placeholder={t('messages.composerPlaceholder')}
                 placeholderTextColor={c.inkMuted}
-                style={[styles.input, { backgroundColor: c.surface, color: c.ink }, tooLong && { borderColor: c.danger }]}
+                style={[styles.input, { backgroundColor: c.surface, color: c.ink }, tooLong && { borderColor: c.dangerText }]}
               />
               <Pressable
                 onPress={submit}
@@ -218,7 +189,7 @@ export function MessagesScreen() {
               </Pressable>
             </View>
             {draft.length > MESSAGE_MAX_LENGTH * 0.9 ? (
-              <Text style={[styles.counter, { color: tooLong ? c.danger : c.inkMuted }]}>
+              <Text style={[styles.counter, { color: tooLong ? c.dangerText : c.inkMuted }]}>
                 {t('messages.counter', { count: draft.length, max: MESSAGE_MAX_LENGTH })}
               </Text>
             ) : null}
@@ -229,46 +200,56 @@ export function MessagesScreen() {
   );
 }
 
+// Bubbles in loading (C32): theirs on the left, mine on the right, so the
+// shape of a thread is there before the text.
+function ThreadSkeleton() {
+  return (
+    <Skeleton style={styles.skeleton}>
+      {(['theirs', 'mine', 'theirs', 'mine'] as const).map((side, index) => (
+        <SkeletonBlock
+          key={index}
+          width={index % 3 === 0 ? '70%' : '55%'}
+          height={index === 2 ? 72 : 48}
+          radius={Radius.lg}
+          onBackground
+          style={side === 'mine' ? styles.skeletonMine : null}
+        />
+      ))}
+    </Skeleton>
+  );
+}
+
+// The root column already caps the width at AppMaxWidth (C33).
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   container: {
-    padding: Spacing.three,
-    gap: Spacing.two,
+    paddingHorizontal: Spacing.screen,
+    paddingTop: Spacing.two,
     paddingBottom: Spacing.four,
-    maxWidth: 640,
-    width: '100%',
-    alignSelf: 'center',
+    gap: Spacing.two,
     flexGrow: 1,
   },
-  loader: { marginTop: Spacing.five },
-  empty: { alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.five },
-  emptyTitle: Type.subtitle,
-  center: { textAlign: 'center' },
-  text: Type.body,
-  dayHeading: { ...Type.secondaryStrong, textAlign: 'center', marginVertical: Spacing.two },
-  row: { flexDirection: 'row', marginBottom: Spacing.two },
-  rowMine: { justifyContent: 'flex-end' },
-  rowTheirs: { justifyContent: 'flex-start' },
-  bubble: { maxWidth: '85%', borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.two },
+  skeleton: { gap: Spacing.three },
+  skeletonMine: { alignSelf: 'flex-end' },
+  message: { gap: Spacing.two },
+  dayHeading: { ...Type.secondaryStrong, textAlign: 'center', marginTop: Spacing.two },
   anchor: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    minHeight: TouchTarget - 8,
+    minHeight: TouchTarget - Spacing.two,
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.one,
   },
   anchorText: { ...Type.secondaryStrong, flex: 1 },
-  time: { ...Type.secondary, alignSelf: 'flex-end' },
   composer: {
     borderTopWidth: 1,
-    padding: Spacing.three,
+    paddingHorizontal: Spacing.screen,
+    paddingVertical: Spacing.three,
     gap: Spacing.two,
-    maxWidth: 640,
-    width: '100%',
-    alignSelf: 'center',
   },
+  text: Type.body,
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.two },
   input: {
     flex: 1,

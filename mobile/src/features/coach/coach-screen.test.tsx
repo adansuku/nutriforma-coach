@@ -1,8 +1,10 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import Coach from '@/app/(app)/coach';
 import * as coachApi from '@/api/coach';
 import { ApiError } from '@/api/client';
+import { Colors } from '@/constants/theme';
 
 const mockRefreshUser = jest.fn();
 const mockPush = jest.fn();
@@ -110,6 +112,35 @@ describe('«Tu entrenador» screen', () => {
     expect(mockUnlinkCoach).toHaveBeenCalledTimes(1);
     expect(mockRefreshUser).toHaveBeenCalled();
     expect(screen.getByText('Aún no tienes entrenador')).toBeOnTheScreen();
+  });
+
+  it('confirms unlinking with the shared danger button (A55)', async () => {
+    mockGetCoach.mockResolvedValue({ coach: link, pending_invitations: [] });
+
+    render(<Coach />);
+    fireEvent.press(await screen.findByText('Desvincularme'));
+
+    const confirm = screen.getByRole('button', { name: 'Sí, desvincularme' });
+    expect(StyleSheet.flatten(confirm.props.style).backgroundColor).toBe(Colors.light.danger);
+    // The entry point hides while the confirmation is open.
+    expect(screen.queryByText('Desvincularme')).toBeNull();
+  });
+
+  it('shows a skeleton while loading and no code form', () => {
+    mockGetCoach.mockReturnValue(new Promise(() => {}));
+
+    render(<Coach />);
+
+    expect(screen.getByLabelText('Cargando…')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Código de invitación')).toBeNull();
+  });
+
+  it('paints the code field against the surface card so it reads as empty (A58)', async () => {
+    mockGetCoach.mockResolvedValue(unlinked);
+
+    render(<Coach />);
+
+    expect(await screen.findByLabelText('Código de invitación')).toHaveStyle({ backgroundColor: Colors.light.background });
   });
 
   it('cancelling the confirmation keeps the link', async () => {
@@ -250,10 +281,25 @@ describe('«Tu entrenador» screen', () => {
 
     render(<Coach />);
 
-    expect(await screen.findByText('No pudimos cargar tu entrenador')).toBeOnTheScreen();
+    expect(await screen.findByText('No hemos podido cargar esto')).toBeOnTheScreen();
+    // Never the code form on a load error.
+    expect(screen.queryByLabelText('Código de invitación')).toBeNull();
     fireEvent.press(screen.getByText('Reintentar'));
 
     expect(await screen.findByText('Aún no tienes entrenador')).toBeOnTheScreen();
+  });
+
+  it('says to check the connection when offline, without the code form', async () => {
+    mockGetCoach.mockRejectedValueOnce(new ApiError(0, 'offline', 'offline')).mockResolvedValue(unlinked);
+
+    render(<Coach />);
+
+    expect(await screen.findByText('Sin conexión')).toBeOnTheScreen();
+    expect(screen.getByText('Comprueba tu conexión a internet y pulsa Reintentar.')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Código de invitación')).toBeNull();
+    fireEvent.press(screen.getByText('Reintentar'));
+    expect(await screen.findByText('Aún no tienes entrenador')).toBeOnTheScreen();
+    expect(mockGetCoach).toHaveBeenCalledTimes(2);
   });
 });
 

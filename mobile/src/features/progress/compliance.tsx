@@ -1,8 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 import type { Compliance, ComplianceDay, ComplianceStatus, ComplianceWeek } from '@/api/measurements';
 import { Card } from '@/components/ui/card';
 import { Radius, Spacing, Type } from '@/constants/theme';
-import { WEEKDAY_KEYS, longDate, parseIsoDate, weekdayInitial } from '@/features/hoy/hoy';
+import { WEEKDAY_KEYS, parseIsoDate, weekdayInitial } from '@/features/hoy/hoy';
+import { dayMonth } from '@/features/progress/labels';
 import { useColors } from '@/hooks/use-colors';
 import { t, type Key } from '@/i18n';
 
@@ -23,23 +25,21 @@ export function dayLabel(day: ComplianceDay): string {
   return t(STATUS_KEYS[day.status], { weekday: weekdayName(day.date) });
 }
 
-function shortDate(iso: string): string {
-  const date = parseIsoDate(iso);
+// Mon-Sun dots. Each dot carries an icon besides its colour: check = done,
+// cross = missed, hollow = pending / upcoming, dash = no plan. A missed day is
+// the muted `missed` tone, never the red of errors: it informs, not punishes.
+const ICONS: Record<ComplianceStatus, keyof typeof Ionicons.glyphMap | null> = {
+  fulfilled: 'checkmark',
+  missed: 'close',
+  pending: null,
+  none: 'remove',
+  future: null,
+};
 
-  return longDate(date).replace(/^\S+\s/, '');
-}
+const ICON_SIZE = 18;
 
-// Mon-Sun dots. Each dot carries a glyph besides its colour: check = done,
-// cross = missed, hollow = pending / upcoming, dash = no plan.
 export function WeekDots({ days }: { days: ComplianceDay[] }) {
   const c = useColors();
-  const glyph: Record<ComplianceStatus, string> = {
-    fulfilled: '✓',
-    missed: '✕',
-    pending: '',
-    none: '–',
-    future: '',
-  };
 
   return (
     <View
@@ -58,17 +58,19 @@ export function WeekDots({ days }: { days: ComplianceDay[] }) {
               style={[
                 styles.dot,
                 filled && { backgroundColor: c.green, borderColor: c.green },
-                missed && { borderColor: c.danger },
+                missed && { borderColor: c.missed, borderWidth: 2 },
                 day.status === 'pending' && { borderColor: c.green, borderWidth: 2 },
                 (day.status === 'none' || day.status === 'future') && { borderColor: c.border },
               ]}
             >
-              <Text
-                style={[styles.glyph, { color: filled ? c.onGreen : missed ? c.danger : c.inkMuted }]}
-                importantForAccessibility="no"
-              >
-                {glyph[day.status]}
-              </Text>
+              {ICONS[day.status] ? (
+                <Ionicons
+                  name={ICONS[day.status]!}
+                  size={ICON_SIZE}
+                  color={filled ? c.onGreen : missed ? c.missed : c.inkMuted}
+                  importantForAccessibility="no"
+                />
+              ) : null}
             </View>
             <Text style={[styles.initial, { color: c.inkMuted }]} importantForAccessibility="no">
               {weekdayInitial(day.date)}
@@ -80,7 +82,8 @@ export function WeekDots({ days }: { days: ComplianceDay[] }) {
   );
 }
 
-// Hoy block: only with real data; a zero streak still shows the week dots.
+// Hoy block: only with real data. A zero streak gets an encouraging line
+// instead of a bare title, and still shows the week dots.
 export function StreakBlock({ compliance }: { compliance: Compliance | undefined }) {
   const c = useColors();
   if (!compliance?.has_data) return null;
@@ -89,10 +92,15 @@ export function StreakBlock({ compliance }: { compliance: Compliance | undefined
 
   return (
     <Card title={t('compliance.streakTitle')}>
-      {streak > 0 && (
+      {streak > 0 ? (
         <Text style={[styles.streak, { color: c.greenText }]}>
           {streak === 1 ? t('compliance.streakDay') : t('compliance.streakDays', { count: streak })}
         </Text>
+      ) : (
+        <View style={styles.zero}>
+          <Text style={[styles.zeroTitle, { color: c.ink }]}>{t('compliance.streakZeroTitle')}</Text>
+          <Text style={[styles.muted, { color: c.inkMuted }]}>{t('compliance.streakZeroBody')}</Text>
+        </View>
       )}
       {week.length > 0 && <WeekDots days={week} />}
     </Card>
@@ -100,15 +108,16 @@ export function StreakBlock({ compliance }: { compliance: Compliance | undefined
 }
 
 function barLabel(week: ComplianceWeek): string {
-  const date = shortDate(week.week_start);
+  const date = dayMonth(week.week_start);
 
   return week.percent === null
     ? t('compliance.weekNoDays', { date })
     : t('compliance.weekPercent', { date, percent: week.percent });
 }
 
-// Progress blocks: weekly % bars (last 8 weeks) and workouts done. Nothing
-// when the request failed: the empty copy is only for a confirmed no-data.
+// Progress blocks: one row per week (date, % or «Sin plan», bar) for the last
+// 8 weeks, and the workouts done. Nothing when the request failed: the empty
+// copy is only for a confirmed no-data.
 export function ComplianceBlocks({ compliance }: { compliance: Compliance | undefined }) {
   const c = useColors();
   if (!compliance) return null;
@@ -126,22 +135,23 @@ export function ComplianceBlocks({ compliance }: { compliance: Compliance | unde
   return (
     <>
       <Card title={t('compliance.weeklyTitle')}>
+        <Text style={[styles.muted, { color: c.inkMuted }]}>{t('compliance.weeklyHint')}</Text>
         <View style={styles.bars}>
           {weeks.map((week) => (
-            <View
-              key={week.week_start}
-              accessible
-              accessibilityLabel={barLabel(week)}
-              style={styles.barCell}
-            >
-              <Text style={[styles.barValue, { color: c.inkMuted }]}>
-                {week.percent === null ? '–' : `${week.percent}%`}
-              </Text>
+            <View key={week.week_start} accessible accessibilityLabel={barLabel(week)} style={styles.barRow}>
+              <View style={styles.barHead}>
+                <Text style={[styles.muted, { color: c.inkMuted }]}>{dayMonth(week.week_start)}</Text>
+                <Text style={[styles.barValue, { color: week.percent === null ? c.inkMuted : c.ink }]}>
+                  {week.percent === null
+                    ? t('compliance.weekNoPlan')
+                    : t('compliance.weekPercentShort', { percent: week.percent })}
+                </Text>
+              </View>
               <View style={[styles.track, { backgroundColor: c.track }]}>
                 {week.percent !== null && (
                   <View
                     testID="compliance-bar-fill"
-                    style={[styles.fill, { backgroundColor: c.green, height: `${Math.max(0, Math.min(100, week.percent))}%` }]}
+                    style={[styles.fill, { backgroundColor: c.green, width: `${Math.max(0, Math.min(100, week.percent))}%` }]}
                   />
                 )}
               </View>
@@ -158,7 +168,7 @@ export function ComplianceBlocks({ compliance }: { compliance: Compliance | unde
           .filter((week) => week.workouts_planned > 0)
           .map((week) => (
             <View key={week.week_start} style={styles.workoutRow}>
-              <Text style={[styles.muted, { color: c.inkMuted }]}>{shortDate(week.week_start)}</Text>
+              <Text style={[styles.muted, { color: c.inkMuted }]}>{dayMonth(week.week_start)}</Text>
               <Text style={[styles.muted, { color: c.ink }]}>
                 {t('compliance.workoutsWeek', { done: week.workouts_done, planned: week.workouts_planned })}
               </Text>
@@ -173,6 +183,8 @@ const DOT = 32;
 
 const styles = StyleSheet.create({
   streak: Type.title,
+  zero: { gap: Spacing.one },
+  zeroTitle: Type.bodyStrong,
   muted: Type.secondary,
   dots: { flexDirection: 'row', justifyContent: 'space-between' },
   dotCell: { alignItems: 'center', gap: Spacing.one },
@@ -184,12 +196,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  glyph: { ...Type.label },
-  initial: Type.label,
-  bars: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.two },
-  barCell: { flex: 1, alignItems: 'center', gap: Spacing.one },
-  barValue: Type.label,
-  track: { width: '100%', height: 96, borderRadius: Radius.sm, justifyContent: 'flex-end', overflow: 'hidden' },
-  fill: { width: '100%' },
+  initial: Type.secondaryStrong,
+  bars: { gap: Spacing.three },
+  barRow: { gap: Spacing.one },
+  barHead: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.two },
+  barValue: Type.secondaryStrong,
+  track: { width: '100%', height: Spacing.two, borderRadius: Radius.pill, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: Radius.pill },
   workoutRow: { flexDirection: 'row', justifyContent: 'space-between' },
 });

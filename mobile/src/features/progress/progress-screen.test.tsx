@@ -3,20 +3,33 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { StyleSheet } from 'react-native';
 import Progress from '@/app/(app)/progress';
 import * as goalsApi from '@/api/goals';
+import { ApiError } from '@/api/client';
 import * as measurementsApi from '@/api/measurements';
 import { AppMaxWidth } from '@/constants/theme';
+import { loadSportName } from '@/features/progress/sport';
 
-let mockRefocus: () => void = () => {};
+// Every block of the screen reloads on focus: keep all their callbacks so a
+// simulated focus refreshes them all, like expo-router does.
+const mockFocusCallbacks = new Set<() => void>();
+const mockRefocus = () => mockFocusCallbacks.forEach((callback) => callback());
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
   useFocusEffect: (callback: () => void) => {
-    mockRefocus = callback;
-    jest.requireActual('react').useEffect(callback, [callback]);
+    jest.requireActual('react').useEffect(() => {
+      mockFocusCallbacks.add(callback);
+      callback();
+      return () => {
+        mockFocusCallbacks.delete(callback);
+      };
+    }, [callback]);
   },
 }));
 jest.mock('@/api/measurements');
 jest.mock('@/api/goals');
+jest.mock('@/features/progress/sport');
+
+const mockLoadSportName = loadSportName as jest.Mock;
 
 const mockListMeasurements = measurementsApi.listMeasurements as jest.Mock;
 const mockGetProgress = measurementsApi.getProgress as jest.Mock;
@@ -66,6 +79,120 @@ describe('Progress screen', () => {
     mockGetProgress.mockResolvedValue(emptySeries);
     mockListGoals.mockResolvedValue([]);
     mockCreateMeasurement.mockResolvedValue({ id: 'm1' });
+    mockLoadSportName.mockResolvedValue(null);
+  });
+
+  describe('states (NUTRI-112)', () => {
+    const offline = () => new ApiError(0, 'offline', 'offline');
+    const serverDown = () => new ApiError(500, 'boom');
+
+    it('shows a skeleton under the header while loading, no spinner nor empty copy (C21)', () => {
+      const pending = new Promise(() => {});
+      mockListMeasurements.mockReturnValue(pending);
+      mockGetProgress.mockReturnValue(pending);
+      mockListGoals.mockReturnValue(pending);
+
+      render(<Progress />);
+
+      expect(screen.getByRole('header', { name: 'Progreso' })).toBeOnTheScreen();
+      expect(screen.getAllByLabelText('Cargando…').length).toBeGreaterThan(0);
+      expect(screen.queryByText('Aún no tienes medidas')).toBeNull();
+      expect(screen.queryByText('Crear objetivo')).toBeNull();
+    });
+
+    it('shows one error with Reintentar when nothing loads, never «Crear objetivo» (C12)', async () => {
+      mockListMeasurements.mockRejectedValue(serverDown());
+      mockGetProgress.mockRejectedValue(serverDown());
+      mockListGoals.mockRejectedValue(serverDown());
+
+      render(<Progress />);
+
+      expect(await screen.findByText('No hemos podido cargar esto')).toBeOnTheScreen();
+      expect(screen.getByRole('header', { name: 'Progreso' })).toBeOnTheScreen();
+      expect(screen.queryByText('Crear objetivo')).toBeNull();
+      expect(screen.queryByText('Aún no tienes medidas')).toBeNull();
+      expect(screen.queryByText('Aún no tienes un objetivo con fecha')).toBeNull();
+      expect(screen.queryByText('Registrar medida')).toBeNull();
+
+      mockListMeasurements.mockResolvedValue([]);
+      mockGetProgress.mockResolvedValue(emptySeries);
+      mockListGoals.mockResolvedValue([]);
+      fireEvent.press(screen.getByText('Reintentar'));
+
+      expect(await screen.findByText('Aún no tienes medidas')).toBeOnTheScreen();
+      expect(screen.getByText('Crear objetivo')).toBeOnTheScreen();
+      expect(mockListGoals).toHaveBeenCalledTimes(2);
+    });
+
+    it('says to check the connection when offline', async () => {
+      mockListMeasurements.mockRejectedValue(offline());
+      mockGetProgress.mockRejectedValue(offline());
+      mockListGoals.mockRejectedValue(offline());
+
+      render(<Progress />);
+
+      expect(await screen.findByText('Sin conexión')).toBeOnTheScreen();
+      expect(screen.getByText('Comprueba tu conexión a internet y pulsa Reintentar.')).toBeOnTheScreen();
+    });
+
+    it('keeps the rest usable when only the goals fail, without «Crear objetivo» (C12)', async () => {
+      mockListGoals.mockRejectedValue(serverDown());
+
+      render(<Progress />);
+
+      expect(await screen.findByText('No hemos podido cargar tu objetivo')).toBeOnTheScreen();
+      expect(screen.queryByText('Crear objetivo')).toBeNull();
+      expect(screen.queryByText('Aún no tienes un objetivo con fecha')).toBeNull();
+      // The measurements did load: their empty copy and action stay.
+      expect(screen.getByText('Aún no tienes medidas')).toBeOnTheScreen();
+      expect(screen.getByText('Registrar medida')).toBeOnTheScreen();
+
+      mockListGoals.mockResolvedValue([]);
+      fireEvent.press(screen.getByText('Reintentar'));
+
+      expect(await screen.findByText('Crear objetivo')).toBeOnTheScreen();
+    });
+
+    it('does not claim there are no measurements when they fail to load (C12)', async () => {
+      mockListMeasurements.mockRejectedValue(serverDown());
+
+      render(<Progress />);
+
+      expect(await screen.findByText('No hemos podido cargar tus medidas')).toBeOnTheScreen();
+      expect(screen.queryByText('Aún no tienes medidas')).toBeNull();
+    });
+
+    it('has a single primary action: «Crear objetivo» is secondary (C21)', async () => {
+      render(<Progress />);
+
+      await screen.findByText('Crear objetivo');
+      const primary = screen.getByRole('button', { name: 'Registrar medida' });
+      const create = screen.getByRole('button', { name: 'Crear objetivo' });
+      const background = (node: typeof primary) => StyleSheet.flatten(node.props.style)?.backgroundColor;
+      expect(background(create)).not.toEqual(background(primary));
+    });
+  });
+
+  describe('sport figure (C18)', () => {
+    const compliance = { streak: 0, week: [], weeks: [], workouts_done: 6, has_data: true };
+
+    it('names the athlete sport next to the sessions done', async () => {
+      mockLoadSportName.mockResolvedValue('Pádel');
+      mockGetProgress.mockResolvedValue({ ...emptySeries, compliance });
+
+      render(<Progress />);
+
+      expect(await screen.findByText('Pádel · últimas 8 semanas')).toBeOnTheScreen();
+      expect(screen.getByText('6 sesiones')).toBeOnTheScreen();
+    });
+
+    it('falls back to a generic label without a sport', async () => {
+      mockGetProgress.mockResolvedValue({ ...emptySeries, compliance });
+
+      render(<Progress />);
+
+      expect(await screen.findByText('Entrenos · últimas 8 semanas')).toBeOnTheScreen();
+    });
   });
 
   it('is a root tab: the common header without «back», also while loading (C19)', async () => {
@@ -92,14 +219,17 @@ describe('Progress screen', () => {
     expect(screen.getByText('Aún no tienes un objetivo con fecha')).toBeOnTheScreen();
   });
 
-  it('shows the current weight, the weekly delta and the goal countdown', async () => {
-    mockListMeasurements.mockResolvedValue([{ id: 'm1', date: '2026-10-25', weight: 78.4, body_fat_pct: null, measurements: null, photo_url: null }]);
+  it('shows the current weight, the delta since the last measurement and the goal countdown', async () => {
+    mockListMeasurements.mockResolvedValue([
+      { id: 'm0', date: '2026-10-01', weight: 79.6, body_fat_pct: null, measurements: null, photo_url: null },
+      { id: 'm1', date: '2026-10-25', weight: 78.4, body_fat_pct: null, measurements: null, photo_url: null },
+    ]);
     mockGetProgress.mockResolvedValue(weightSeries);
     mockListGoals.mockResolvedValue([goal]);
 
     render(<Progress />);
 
-    expect(await screen.findByText(/78,4/)).toBeOnTheScreen();
+    expect(await screen.findByText('78,4\u00a0kg')).toBeOnTheScreen();
     expect(screen.getByText('-1,2 kg desde la última medida')).toBeOnTheScreen();
     expect(screen.getByText('Última medida: domingo 25 de octubre')).toBeOnTheScreen();
     expect(screen.getByText('Media maratón')).toBeOnTheScreen();
@@ -150,6 +280,32 @@ describe('Progress screen', () => {
     await waitFor(() => expect(mockListMeasurements).toHaveBeenCalledTimes(2));
   });
 
+  it('shows the saved measurement even if the reload after saving fails', async () => {
+    const today = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const date = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+    mockCreateMeasurement.mockResolvedValue({
+      id: 'm1',
+      date,
+      weight: 78.4,
+      body_fat_pct: null,
+      measurements: null,
+      photo_url: null,
+    });
+    render(<Progress />);
+    await screen.findByText('Aún no tienes medidas');
+    mockListMeasurements.mockRejectedValue(new ApiError(0, 'offline', 'offline'));
+
+    fireEvent.press(screen.getByText('Registrar medida'));
+    fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '78,4');
+    fireEvent.press(screen.getByText('Guardar medida'));
+
+    // Saved: the sheet closes and the new weight is on screen, not a save error.
+    expect(await screen.findByText('78,4\u00a0kg')).toBeOnTheScreen();
+    expect(screen.queryByText('Guardar medida')).toBeNull();
+    expect(mockCreateMeasurement).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps the kg unit glued to the current weight (NUTRI-072)', async () => {
     mockListMeasurements.mockResolvedValue([{ id: 'm1', date: '2026-10-25', weight: 78.4, body_fat_pct: null, measurements: null, photo_url: null }]);
     mockGetProgress.mockResolvedValue(weightSeries);
@@ -190,10 +346,12 @@ describe('Progress screen', () => {
       render(<Progress />);
 
       expect(await screen.findByText('Cumplimiento semanal')).toBeOnTheScreen();
-      expect(screen.getByText('80%')).toBeOnTheScreen();
-      expect(screen.getByText('–')).toBeOnTheScreen();
+      // C14: each bar says its week and «Sin plan» replaces the bare dash.
+      expect(screen.getByText('80 %')).toBeOnTheScreen();
+      expect(screen.getByText('Sin plan')).toBeOnTheScreen();
+      expect(screen.getAllByText('26 de octubre').length).toBeGreaterThan(0);
       expect(screen.getByLabelText(/Semana del 26 de octubre: 80 %/)).toBeOnTheScreen();
-      expect(screen.getByLabelText(/Semana del 2 de noviembre: sin días que contar/)).toBeOnTheScreen();
+      expect(screen.getByLabelText(/Semana del 2 de noviembre: sin plan/)).toBeOnTheScreen();
       expect(screen.getByText('21 en las últimas 8 semanas')).toBeOnTheScreen();
       expect(screen.getByText('3 de 3 entrenos')).toBeOnTheScreen();
     });

@@ -7,12 +7,13 @@ import * as plansApi from '@/api/plans';
 import * as recipesApi from '@/api/recipes';
 import * as substitutionsApi from '@/api/substitutions';
 import { ProgressRing } from '@/components/ui/progress-ring';
+import { Tag } from '@/components/ui/tag';
 
-// The route stays mounted in the `(app)` Tabs: focus runs the effect on
-// mount, and `mockFocusAgain` replays the latest focus callback the way
+// The route stays mounted in the `(app)` Tabs: focus runs the effects on
+// mount, and `mockFocusAgain` replays every live focus callback the way
 // expo-router does when the user comes back to the already-mounted screen.
-let mockFocusCallback: (() => void) | null = null;
-const mockFocusAgain = () => act(async () => { mockFocusCallback?.(); });
+const mockFocusCallbacks = new Set<() => void>();
+const mockFocusAgain = () => act(async () => { mockFocusCallbacks.forEach((callback) => callback()); });
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
 const mockSetParams = jest.fn();
@@ -21,8 +22,13 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
   useRouter: () => ({ back: jest.fn(), replace: mockReplace, push: mockPush, setParams: mockSetParams, canGoBack: () => false }),
   useFocusEffect: (callback: () => void) => {
-    mockFocusCallback = callback;
-    jest.requireActual('react').useEffect(callback, [callback]);
+    jest.requireActual('react').useEffect(() => {
+      mockFocusCallbacks.add(callback);
+      callback();
+      return () => {
+        mockFocusCallbacks.delete(callback);
+      };
+    }, [callback]);
   },
 }));
 jest.mock('@/api/plans');
@@ -122,7 +128,7 @@ describe('Nutrition detail', () => {
 
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/(app)/recipe/[id]',
-      params: { id: 'r1', mealId: 'm1', servings: '1', allowChange: 'true' },
+      params: { id: 'r1', mealId: 'm1', mealType: 'lunch', servings: '1', allowChange: 'true' },
     });
     // Keeps the day in view for the way back.
     expect(mockSetParams).toHaveBeenCalledWith({ day: '3' });
@@ -155,7 +161,7 @@ describe('Nutrition detail', () => {
 
     expect(await screen.findByText('Comidas de la semana')).toBeOnTheScreen();
     expect(ringText()).toBe('1 750 / 2 340');
-    expect(screen.getByText(/Proteína · 95 \/ 150/)).toBeOnTheScreen();
+    expect(screen.getByLabelText('Proteína: 95 de 150 gramos')).toBeOnTheScreen();
     expect(screen.getByText('Ensalada de pollo')).toBeOnTheScreen();
     expect(screen.getByText('Fermentado')).toBeOnTheScreen();
   });
@@ -276,7 +282,7 @@ describe('Nutrition detail', () => {
       expect(await screen.findByLabelText(kcalOf('0'))).toBeOnTheScreen();
       expect(ringText()).toBe('0 / 2 340');
       expect(screen.getByText('Consumidas · kcal')).toBeOnTheScreen();
-      expect(screen.getByText(/Proteína · 0 \/ 150/)).toBeOnTheScreen();
+      expect(screen.getByLabelText('Proteína: 0 de 150 gramos')).toBeOnTheScreen();
     });
 
     it('paints the intake of the day picked in the selector', async () => {
@@ -286,7 +292,7 @@ describe('Nutrition detail', () => {
       fireEvent.press(await screen.findByRole('button', { name: 'lunes 19 de octubre' }));
 
       expect(screen.getByLabelText(kcalOf('400'))).toBeOnTheScreen();
-      expect(screen.getByText(/Proteína · 20 \/ 150/)).toBeOnTheScreen();
+      expect(screen.getByLabelText('Proteína: 20 de 150 gramos')).toBeOnTheScreen();
     });
 
     it('toggles a meal and updates the header with the API intake', async () => {
@@ -306,7 +312,7 @@ describe('Nutrition detail', () => {
       await waitFor(() => expect(mockCompleteMeal).toHaveBeenCalledWith('m1'));
       await waitFor(() => expect(ringText()).toBe('850 / 2 340'));
       expect(screen.getByLabelText(kcalOf('850'))).toBeOnTheScreen();
-      expect(screen.getByText(/Proteína · 45 \/ 150/)).toBeOnTheScreen();
+      expect(screen.getByLabelText('Proteína: 45 de 150 gramos')).toBeOnTheScreen();
     });
 
     it('unmarks a meal that was saved as done', async () => {
@@ -383,5 +389,128 @@ describe('Nutrition detail', () => {
     fireEvent.press(screen.getByText('Confirmar cambio'));
 
     expect(await screen.findByText('Esta comida está fijada')).toBeOnTheScreen();
+  });
+
+  describe('loading, error and missing states (NUTRI-112)', () => {
+    it('keeps the header and shows a skeleton while the plan loads', async () => {
+      mockGetNutritionPlan.mockReturnValue(new Promise(() => {}));
+      render(<NutritionDetail />);
+
+      expect(screen.getByText('Comidas de la semana')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Cargando…')).toBeOnTheScreen();
+      expect(screen.queryByText('Este plan de comidas ya no existe')).toBeNull();
+      await act(async () => {});
+    });
+
+    it('shows an error with Reintentar on a server failure, not «not found» (B38)', async () => {
+      mockGetNutritionPlan.mockRejectedValueOnce(new ApiError(500, 'boom'));
+      render(<NutritionDetail />);
+
+      expect(await screen.findByText('No hemos podido cargar esto')).toBeOnTheScreen();
+      expect(screen.queryByText('Este plan de comidas ya no existe')).toBeNull();
+      expect(screen.queryByText('Cambiar')).toBeNull();
+
+      fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+
+      expect(await screen.findByText('Ensalada de pollo')).toBeOnTheScreen();
+      expect(mockGetNutritionPlan).toHaveBeenCalledTimes(2);
+    });
+
+    it('says to check the connection when offline', async () => {
+      mockGetNutritionPlan.mockRejectedValue(new ApiError(0, 'x', 'offline'));
+      render(<NutritionDetail />);
+
+      expect(await screen.findByText('Sin conexión')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Reintentar' })).toBeOnTheScreen();
+    });
+
+    it('says the plan no longer exists on a 404 and leads back to Hoy', async () => {
+      mockGetNutritionPlan.mockRejectedValue(new ApiError(404, 'x'));
+      render(<NutritionDetail />);
+
+      expect(await screen.findByText('Este plan de comidas ya no existe')).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
+
+      fireEvent.press(screen.getByRole('button', { name: 'Volver a Hoy' }));
+      expect(mockReplace).toHaveBeenCalledWith('/(app)/plan');
+    });
+
+    it('keeps the plan on screen when a refresh on focus fails', async () => {
+      render(<NutritionDetail />);
+      await screen.findByText('Ensalada de pollo');
+
+      mockGetNutritionPlan.mockRejectedValue(new ApiError(0, 'x', 'offline'));
+      await mockFocusAgain();
+
+      expect(screen.getByText('Ensalada de pollo')).toBeOnTheScreen();
+      expect(screen.queryByText('Sin conexión')).toBeNull();
+    });
+  });
+
+  it('puts the done check on the right of the meal, as in the training screen (B39)', async () => {
+    render(<NutritionDetail />);
+    await screen.findByText('Ensalada de pollo');
+
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree.indexOf('Ver receta: Ensalada de pollo')).toBeGreaterThan(-1);
+    expect(tree.indexOf('"Comida · 14:00: Ensalada de pollo"')).toBeGreaterThan(
+      tree.indexOf('Ver receta: Ensalada de pollo'),
+    );
+  });
+
+  it('shows diet tags as static Tags and leaves out meal-slot tags (B41)', async () => {
+    mockGetNutritionPlan.mockResolvedValue({
+      ...plan,
+      meals: [{ ...plan.meals[0], recipe: { ...plan.meals[0].recipe, tags: ['fermented', 'snack', 'lunch'] } }],
+    });
+    render(<NutritionDetail />);
+
+    await screen.findByText('Ensalada de pollo');
+    expect(screen.UNSAFE_getAllByType(Tag).map((tag) => tag.props.label)).toEqual(['Fermentado']);
+    expect(screen.queryByText('Merienda')).toBeNull();
+  });
+
+  it('offers only alternatives that fit the meal slot (B43)', async () => {
+    mockListRecipes.mockResolvedValue([
+      { id: 'r1', name: 'Ensalada de pollo', kcal: 850, tags: ['lunch'], image_url: null },
+      { id: 'r3', name: 'Tortilla de espinacas', kcal: 500, tags: ['lunch', 'dinner'], image_url: null },
+      { id: 'r4', name: 'Tostada con tomate', kcal: 300, tags: ['breakfast'], image_url: null },
+      { id: 'r6', name: 'Bol de quinoa', kcal: 600, tags: ['vegan'], image_url: null },
+    ]);
+    render(<NutritionDetail />);
+
+    fireEvent.press((await screen.findAllByText('Cambiar'))[0]);
+
+    expect(await screen.findByText('Tortilla de espinacas')).toBeOnTheScreen();
+    expect(screen.getByText('Bol de quinoa')).toBeOnTheScreen();
+    expect(screen.queryByText('Tostada con tomate')).toBeNull();
+  });
+
+  it('says the alternatives did not load and retries, instead of «no alternatives»', async () => {
+    mockListRecipes.mockRejectedValueOnce(new ApiError(0, 'Sin red', 'offline'));
+    render(<NutritionDetail />);
+
+    fireEvent.press((await screen.findAllByText('Cambiar'))[0]);
+
+    expect(await screen.findByLabelText('No pudimos cargar las alternativas. Sin red')).toBeOnTheScreen();
+    expect(screen.queryByText('No hay alternativas disponibles.')).toBeNull();
+    expect(screen.queryByText('Cambiar comida')).toBeNull();
+
+    fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByText('Tortilla de espinacas')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('No pudimos cargar las alternativas. Sin red')).toBeNull();
+  });
+
+  it('says what to do when a change fails on the server', async () => {
+    // The client turns any 5xx into this message; the body is never shown.
+    mockSubstitute.mockRejectedValue(new ApiError(500, 'Algo no ha ido bien por nuestra parte. Inténtalo dentro de un rato.'));
+    render(<NutritionDetail />);
+
+    fireEvent.press((await screen.findAllByText('Cambiar'))[0]);
+    fireEvent.press(await screen.findByText('Tortilla de espinacas'));
+    fireEvent.press(screen.getByText('Confirmar cambio'));
+
+    expect(await screen.findByText('Algo no ha ido bien por nuestra parte. Inténtalo dentro de un rato.')).toBeOnTheScreen();
   });
 });

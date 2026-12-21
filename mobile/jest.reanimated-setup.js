@@ -38,6 +38,8 @@ jest.mock('react-native-reanimated', () => {
     useAnimatedStyle: (fn) => fn(),
     withTiming: (toValue) => toValue,
     withSpring: (toValue) => toValue,
+    withRepeat: (animation) => animation,
+    cancelAnimation: () => {},
     FadeIn: chainable(),
     FadeOut: chainable(),
     SlideInDown: chainable(),

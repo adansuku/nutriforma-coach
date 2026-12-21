@@ -1,21 +1,27 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as goalsApi from '@/api/goals';
+import { errorKind, type ErrorKind } from '@/api/client';
 import { getProfile } from '@/api/profile';
 import { Button } from '@/components/ui/button';
+import { ConfirmBlock } from '@/components/ui/confirm-block';
+import { ErrorState } from '@/components/ui/error-state';
 import { Field } from '@/components/ui/field';
+import { InlineNotice } from '@/components/ui/inline-notice';
 import { OptionGroup } from '@/components/ui/option-group';
 import { Reveal } from '@/components/ui/reveal';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { SkeletonCard } from '@/components/ui/skeleton';
 import { StepBar } from '@/components/ui/step-bar';
+import { TextButton } from '@/components/ui/text-button';
 import { LEVEL } from '@/constants/profile-options';
-import { Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
+import { Radius, Spacing, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { useGoBack } from '@/hooks/use-go-back';
 import { t, type Key } from '@/i18n';
 import { goalEventLabel } from '@/features/progress/labels';
-import { checkDate, formatDisplayDate, parseDisplayDate, todayIso } from './dates';
+import { checkDate, exampleDate, formatDisplayDate, parseDisplayDate, todayIso } from './dates';
 
 const RACES = ['5k', '10k', 'half_marathon', 'marathon'];
 const COMPETITION = 'competition';
@@ -23,10 +29,18 @@ const RUNNING_SPORTS = ['trail', 'road'];
 /** The sport only sorts the options: a slow profile never holds the screen longer. */
 const SPORT_WAIT_MS = 1500;
 
-// Athletes of other sports find their option first; unknown sport keeps it last.
-function eventOptions(sport: string | null) {
-  const competitionFirst = sport !== null && !RUNNING_SPORTS.includes(sport);
-  const values = competitionFirst ? [COMPETITION, ...RACES] : [...RACES, COMPETITION];
+// The road races are for running sports only (A45, B48): other sports see
+// «Otra prueba o competición». An unknown sport (no profile, slow or failed)
+// keeps every option, so a runner is never left without hers; a race stored
+// before stays selectable.
+function isRunning(sport: string | null) {
+  return sport === null || RUNNING_SPORTS.includes(sport);
+}
+
+function eventOptions(sport: string | null, stored: string | null) {
+  const values = isRunning(sport)
+    ? [...RACES, COMPETITION]
+    : [...(stored && RACES.includes(stored) ? [stored] : []), COMPETITION];
 
   return values.map((value) => ({ value, label: goalEventLabel(value) }));
 }
@@ -77,7 +91,8 @@ export function GoalScreen() {
   const goBack = useGoBack('/(app)/profile');
 
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
+  // Why the goal did not load (ErrorState picks the offline / timeout copy).
+  const [loadError, setLoadError] = useState<ErrorKind | null>(null);
   const [existing, setExisting] = useState<goalsApi.Goal | null>(null);
   const [sport, setSport] = useState<string | null>(null);
 
@@ -98,7 +113,7 @@ export function GoalScreen() {
   const load = useCallback(async () => {
     const id = ++visit.current;
     setLoading(true);
-    setLoadError(false);
+    setLoadError(null);
     setSaved(null);
     setError(null);
     setConfirmingDelete(false);
@@ -114,14 +129,15 @@ export function GoalScreen() {
           .sort((a, b) => a.target_date.localeCompare(b.target_date))[0] ?? null;
       setSport(currentSport);
       setExisting(current);
-      setEventType(current?.event_type ?? null);
+      // Outside running the only option is already chosen.
+      setEventType(current?.event_type ?? (isRunning(currentSport) ? null : COMPETITION));
       setDateText(current ? formatDisplayDate(current.target_date) : '');
       setLevel(current?.starting_level ?? null);
       setStep(firstStep(current));
       setLoading(false);
-    } catch {
+    } catch (e) {
       if (id !== visit.current) return;
-      setLoadError(true);
+      setLoadError(errorKind(e));
       setLoading(false);
     }
   }, []);
@@ -177,9 +193,8 @@ export function GoalScreen() {
       if (id === visit.current) goBack();
       else await load();
     } catch {
-      if (id !== visit.current) return;
-      setError(t('goal.deleteError'));
-      setConfirmingDelete(false);
+      // The confirmation stays open with the reason; cancel or try again.
+      if (id === visit.current) setError(t('goal.deleteError'));
     } finally {
       setDeleting(false);
     }
@@ -190,26 +205,15 @@ export function GoalScreen() {
     setStep(STEPS.indexOf('date'));
   };
 
-  // Loading and error keep the header, so «back» is always there (A7).
-  if (loading) {
+  // Loading and error keep the header, so «back» is always there (A7), and
+  // use the shared skeleton and ErrorState (A47).
+  if (loading || loadError !== null) {
     return (
       <View style={[styles.screen, { backgroundColor: c.background }]}>
         <ScreenHeader title={t('pagetitle.goal')} onBack={goBack} />
-        <View style={styles.center}>
-          <ActivityIndicator color={c.green} />
-        </View>
-      </View>
-    );
-  }
-
-  if (loadError) {
-    return (
-      <View style={[styles.screen, { backgroundColor: c.background }]}>
-        <ScreenHeader title={t('pagetitle.goal')} onBack={goBack} />
-        <View style={[styles.center, styles.centerPadded]}>
-          <Text style={[styles.question, { color: c.ink }]}>{t('goal.loadError')}</Text>
-          <Button label={t('goal.retry')} onPress={load} />
-        </View>
+        <ScrollView contentContainerStyle={styles.body}>
+          {loading ? <SkeletonCard lines={3} /> : <ErrorState kind={loadError} onRetry={load} />}
+        </ScrollView>
       </View>
     );
   }
@@ -227,19 +231,15 @@ export function GoalScreen() {
             </Text>
             <Text style={[styles.help, { color: c.inkMuted }]}>{t('goal.savedBody')}</Text>
             {warning ? (
-              <View
-                accessibilityLiveRegion="polite"
-                style={[styles.warning, { backgroundColor: c.surface, borderColor: c.border }]}
-              >
-                <Text style={[styles.warningTitle, { color: c.ink }]}>{t('goal.warningTitle')}</Text>
-                <Text style={[styles.help, { color: c.ink }]}>{warning}</Text>
+              <View style={styles.stack}>
+                <InlineNotice title={t('goal.warningTitle')} message={warning} />
                 <Button label={t('goal.changeDate')} variant="secondary" onPress={changeDate} fullWidth />
               </View>
             ) : null}
           </Reveal>
         </ScrollView>
         <View style={styles.footer}>
-          <View style={{ flex: 1 }}>
+          <View style={styles.flex}>
             <Button label={t('goal.done')} onPress={goBack} />
           </View>
         </View>
@@ -267,7 +267,7 @@ export function GoalScreen() {
         {key === 'event' && (
           <OptionGroup
             label={t(TITLES.event)}
-            options={eventOptions(sport)}
+            options={eventOptions(sport, existing?.event_type ?? null)}
             value={eventType}
             onChange={setEventType}
             hideLabel
@@ -281,11 +281,11 @@ export function GoalScreen() {
               value={dateText}
               onChangeText={setDateText}
               keyboardType="numbers-and-punctuation"
-              placeholder="15/06/2027"
+              placeholder={exampleDate()}
               autoCapitalize="none"
               error={dateError}
             />
-            <Text style={[styles.help, { color: c.inkMuted }]}>{t('goal.dateHelp')}</Text>
+            <Text style={[styles.help, { color: c.inkMuted }]}>{t('goal.dateHelp', { example: exampleDate() })}</Text>
           </View>
         )}
 
@@ -300,28 +300,32 @@ export function GoalScreen() {
               <SummaryRow label={t('goal.summaryDate')} value={dateText} />
               <SummaryRow label={t('goal.summaryLevel')} value={levelLabel(level)} />
             </View>
-            {error ? (
-              <Text accessibilityLiveRegion="polite" style={[styles.help, { color: c.danger }]}>
-                {error}
-              </Text>
-            ) : null}
+            {/* Save errors are announced (A47); delete errors live in the confirmation. */}
+            {error && !confirmingDelete ? <InlineNotice tone="danger" message={error} /> : null}
             {existing && !confirmingDelete && (
-              <Button label={t('goal.delete')} variant="tertiary" onPress={() => setConfirmingDelete(true)} fullWidth />
+              <TextButton
+                label={t('goal.delete')}
+                tone="danger"
+                align="start"
+                onPress={() => {
+                  setError(null);
+                  setConfirmingDelete(true);
+                }}
+              />
             )}
             {existing && confirmingDelete && (
-              <Reveal style={[styles.warning, { backgroundColor: c.surface, borderColor: c.danger }]}>
-                <Text accessibilityLiveRegion="polite" style={[styles.warningTitle, { color: c.ink }]}>
-                  {t('goal.deleteTitle')}
-                </Text>
-                <Text style={[styles.help, { color: c.inkMuted }]}>{t('goal.deleteBody')}</Text>
-                <Button label={t('goal.deleteConfirm')} onPress={remove} loading={deleting} fullWidth />
-                <Button
-                  label={t('common.cancel')}
-                  variant="tertiary"
-                  onPress={() => setConfirmingDelete(false)}
-                  fullWidth
-                />
-              </Reveal>
+              <ConfirmBlock
+                title={t('goal.deleteTitle')}
+                message={t('goal.deleteBody')}
+                confirmLabel={t('goal.deleteConfirm')}
+                onConfirm={remove}
+                onCancel={() => {
+                  setError(null);
+                  setConfirmingDelete(false);
+                }}
+                busy={deleting}
+                error={error}
+              />
             )}
           </View>
         )}
@@ -329,7 +333,7 @@ export function GoalScreen() {
 
       <View style={styles.footer}>
         {step > 0 && <Button label={t('goal.back')} variant="tertiary" onPress={() => setStep(step - 1)} />}
-        <View style={{ flex: 1 }}>
+        <View style={styles.flex}>
           <Button
             label={isLast ? t('goal.save') : t('goal.next')}
             onPress={() => (isLast ? save() : setStep(step + 1))}
@@ -355,17 +359,14 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  centerPadded: { padding: Spacing.three, gap: Spacing.two },
-  progressWrap: { paddingHorizontal: Spacing.three, gap: Spacing.one },
-  body: { padding: Spacing.three, gap: Spacing.two },
-  stack: { gap: Spacing.two },
+  flex: { flex: 1 },
+  progressWrap: { paddingHorizontal: Spacing.screen, gap: Spacing.one },
+  body: { paddingHorizontal: Spacing.screen, paddingVertical: Spacing.three, gap: Spacing.three },
+  stack: { gap: Spacing.three },
   question: Type.subtitle,
   help: Type.secondary,
   value: Type.bodyStrong,
-  warning: { borderWidth: 1, borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.two },
-  warningTitle: Type.bodyStrong,
-  summary: { borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.two },
-  summaryRow: { gap: Spacing.half, minHeight: TouchTarget - 16 },
-  footer: { flexDirection: 'row', gap: Spacing.two, padding: Spacing.three, alignItems: 'center' },
+  summary: { borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.three },
+  summaryRow: { gap: Spacing.half },
+  footer: { flexDirection: 'row', gap: Spacing.two, paddingHorizontal: Spacing.screen, paddingVertical: Spacing.three, alignItems: 'center' },
 });

@@ -9,6 +9,21 @@ describe('LineChart', () => {
     expect(getByText('Sin datos todavía')).toBeTruthy();
   });
 
+  it('shows the first and last value with their unit and dates (C17)', () => {
+    const data = [
+      { date: '2026-01-01', value: 80 },
+      { date: '2026-01-08', value: 79 },
+      { date: '2026-01-15', value: 78.5 },
+    ];
+    const { getByText } = render(
+      <LineChart data={data} color="#18c26a" formatValue={(value) => `${String(value).replace('.', ',')} kg`} />,
+    );
+    expect(getByText('80 kg')).toBeTruthy();
+    expect(getByText('78,5 kg')).toBeTruthy();
+    expect(getByText('1 de enero')).toBeTruthy();
+    expect(getByText('15 de enero')).toBeTruthy();
+  });
+
   it('renders a single point without crashing (no line to draw)', () => {
     const { UNSAFE_root } = render(
       <LineChart data={[{ date: '2026-01-01', value: 80 }]} color="#18c26a" />,

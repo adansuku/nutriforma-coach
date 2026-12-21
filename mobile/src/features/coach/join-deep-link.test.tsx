@@ -21,6 +21,12 @@ jest.mock('react-native-reanimated/mock', () => {
     __esModule: true,
     default: { View, Text, ScrollView, Image, createAnimatedComponent: (C: unknown) => C, call: () => {} },
     useReducedMotion: () => true,
+    // The loading skeleton (NUTRI-112) builds its pulse even when static.
+    useSharedValue: (value: number) => ({ get: () => value, set: () => {} }),
+    useAnimatedStyle: () => ({}),
+    withRepeat: (animation: unknown) => animation,
+    withTiming: (value: unknown) => value,
+    cancelAnimation: () => {},
   };
 });
 

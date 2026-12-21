@@ -3,6 +3,7 @@ import { Text } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Checkin from '@/app/(app)/checkin';
 import * as checkinsApi from '@/api/checkins';
+import { ApiError } from '@/api/client';
 import * as plansApi from '@/api/plans';
 
 jest.mock('@/api/checkins');
@@ -54,6 +55,75 @@ describe('Checkin screen', () => {
     mockListCheckins.mockResolvedValue([]);
     mockListAdjustments.mockResolvedValue([]);
     mockLatestNutrition.mockResolvedValue(null);
+  });
+
+  describe('states (NUTRI-112)', () => {
+    it('shows the header and a skeleton while loading, not a bare spinner (C1, C11)', () => {
+      mockPrepare.mockReturnValue(new Promise(() => {}));
+
+      render(<Checkin />);
+
+      expect(screen.getByRole('header', { name: 'Check-in' })).toBeTruthy();
+      expect(screen.getAllByLabelText('Cargando…').length).toBeGreaterThan(0);
+      expect(screen.queryByText('¿Cuánto pesas?')).toBeNull();
+    });
+
+    it('shows an error with Reintentar when the load fails and recovers on retry (C1)', async () => {
+      mockPrepare.mockRejectedValueOnce(new ApiError(500, 'boom'));
+
+      render(<Checkin />);
+
+      expect(await screen.findByText('No hemos podido cargar esto')).toBeTruthy();
+      expect(screen.getByRole('header', { name: 'Check-in' })).toBeTruthy();
+      expect(screen.queryByText('¿Cuánto pesas?')).toBeNull();
+
+      fireEvent.press(screen.getByText('Reintentar'));
+
+      expect(await screen.findByText('¿Cuánto pesas?')).toBeTruthy();
+      expect(mockPrepare).toHaveBeenCalledTimes(2);
+    });
+
+    it('says to check the connection when offline (C1)', async () => {
+      mockListCheckins.mockRejectedValue(new ApiError(0, 'offline', 'offline'));
+
+      render(<Checkin />);
+
+      expect(await screen.findByText('Sin conexión')).toBeTruthy();
+      expect(screen.getByText('Reintentar')).toBeTruthy();
+    });
+
+    it('still opens the form when only the nutrition plan fails', async () => {
+      mockLatestNutrition.mockRejectedValue(new ApiError(500, 'boom'));
+
+      render(<Checkin />);
+
+      expect(await screen.findByText('¿Cuánto pesas?')).toBeTruthy();
+    });
+
+    it('says what failed when sending, keeping the answers (C10)', async () => {
+      mockCreateCheckin.mockRejectedValue(new ApiError(0, 'Comprueba tu conexión a internet.', 'offline'));
+
+      render(<Checkin />);
+      await reachDigestStep();
+      fireEvent.press(screen.getByText('Saltar este paso'));
+
+      expect(await screen.findByText('No hemos podido enviar tu check-in')).toBeTruthy();
+      expect(screen.getByText('Comprueba tu conexión a internet.')).toBeTruthy();
+      expect(screen.queryByText(/Revisa los datos/)).toBeNull();
+      // Still on the last step, ready to send again.
+      expect(screen.getByText('¿Cómo ha ido tu digestión?')).toBeTruthy();
+    });
+
+    it('moves the weight with the −/+ buttons in steps of 0,1 kg (C4)', async () => {
+      render(<Checkin />);
+
+      expect(await screen.findByText('78')).toBeTruthy();
+      fireEvent.press(screen.getByRole('button', { name: 'Subir el peso' }));
+      expect(screen.getByText('78,1')).toBeTruthy();
+      fireEvent.press(screen.getByRole('button', { name: 'Bajar el peso' }));
+      fireEvent.press(screen.getByRole('button', { name: 'Bajar el peso' }));
+      expect(screen.getByText('77,9')).toBeTruthy();
+    });
   });
 
   it('walks one question per screen and submits without the optional step', async () => {
@@ -370,7 +440,7 @@ describe('Checkin screen', () => {
 
   it.each([
     ['applied', 'Revisado por tu entrenador'],
-    ['modified', 'Tu entrenador ha ajustado el cambio'],
+    ['modified', 'Tu entrenador ha ajustado tu plan'],
   ])('shows the %s change in plain words with the comment and note', async (status, title) => {
     mockListCheckins.mockResolvedValue([
       {

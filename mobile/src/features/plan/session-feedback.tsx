@@ -1,16 +1,16 @@
 import { useState } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 import type { SessionFeedback } from '@/api/plans';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { EffortScale } from '@/components/ui/effort-scale';
 import { Field } from '@/components/ui/field';
 import { Reveal } from '@/components/ui/reveal';
 import { TextButton } from '@/components/ui/text-button';
-import { Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
+import { Spacing, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { t } from '@/i18n';
 
-const RPE_VALUES = Array.from({ length: 10 }, (_, index) => index + 1);
 const COMMENT_MAX = 1000;
 
 type FocusProps = { onFocus: () => void; onBlur: () => void };
@@ -42,41 +42,26 @@ function ErrorText({ message }: { message: string | null }) {
   if (!message) return null;
 
   return (
-    <Text style={[styles.strong, { color: c.danger }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
+    <Text style={[styles.strong, { color: c.dangerText }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
       {message}
     </Text>
   );
 }
 
-// One tap picks the effort, a second tap on it clears it (RPE is optional).
-function RpeSelector({ value, onChange }: { value: number | null; onChange: (value: number | null) => void }) {
+// Session effort with the shared scale (B22): words and level bars, never a
+// bare number. Optional: a second tap on the chosen level clears it.
+function EffortField({ value, onChange }: { value: number | null; onChange: (value: number | null) => void }) {
   const c = useColors();
 
   return (
     <View style={styles.group}>
       <Text style={[styles.strong, { color: c.ink }]}>{t('feedback.effort')}</Text>
-      <View style={styles.scale} accessibilityRole="radiogroup" accessibilityLabel={t('feedback.effort')}>
-        {RPE_VALUES.map((level) => {
-          const selected = value === level;
-          return (
-            <Pressable
-              key={level}
-              onPress={() => onChange(selected ? null : level)}
-              accessibilityRole="radio"
-              accessibilityLabel={t('training.effortSingle', { value: level })}
-              accessibilityState={{ checked: selected }}
-              style={({ pressed }) => [
-                styles.level,
-                { backgroundColor: selected ? c.green : c.background },
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={[styles.levelLabel, { color: selected ? c.onGreen : c.ink }]}>{level}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <Text style={[styles.hint, { color: c.inkMuted }]}>{t('feedback.effortHint')}</Text>
+      <EffortScale
+        value={value}
+        label={t('feedback.effort')}
+        onChange={(level) => onChange(level === value ? null : level)}
+      />
+      {value !== null ? <Text style={[styles.hint, { color: c.inkMuted }]}>{t('feedback.effortHint')}</Text> : null}
     </View>
   );
 }
@@ -88,7 +73,7 @@ type FeedbackProps = FocusProps & {
   onSave: (input: SessionFeedback) => Promise<string | null>;
 };
 
-// RPE and comment of a session already done.
+// Effort (RPE) and comment of a session already done.
 export function FeedbackForm({ saved, busy, onSave, onFocus, onBlur }: FeedbackProps) {
   const [rpe, setRpe] = useState(saved?.rpe ?? null);
   const [comment, setComment] = useState(saved?.comment ?? '');
@@ -107,7 +92,7 @@ export function FeedbackForm({ saved, busy, onSave, onFocus, onBlur }: FeedbackP
   return (
     <Reveal>
       <Card title={t('feedback.title')}>
-        <RpeSelector
+        <EffortField
           value={rpe}
           onChange={(value) => {
             setRpe(value);
@@ -164,14 +149,4 @@ const styles = StyleSheet.create({
   group: { gap: Spacing.two },
   strong: Type.secondaryStrong,
   hint: Type.secondary,
-  scale: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  level: {
-    width: TouchTarget,
-    height: TouchTarget,
-    borderRadius: Radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  levelLabel: Type.bodyStrong,
-  pressed: { opacity: 0.8 },
 });

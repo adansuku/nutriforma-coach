@@ -5,7 +5,7 @@ check-in: no tienes que acordarte de mirar cada pantalla.
 
 ## Cómo ver tus avisos
 
-1. En **Hoy**, mira la campana de arriba a la derecha. También puedes entrar desde
+1. En **Hoy**, mira el botón **Avisos** (la campana) de arriba a la derecha. También puedes entrar desde
    **Perfil** → **Avisos**. Si tienes avisos sin leer,
    lleva un círculo verde con el número (a partir de 99 verás «99+»).
 2. Pulsa la campana. Se abre **Avisos**, con los más recientes arriba.
@@ -51,8 +51,8 @@ leído.
 
 1. En **Avisos**, pulsa el engranaje de la cabecera. También puedes ir desde
    **Perfil**, en **Preferencias de avisos**.
-2. Cada tipo de aviso tiene dos interruptores: **En la app** y **Por correo**.
-   Actívalos o apágalos; el cambio se guarda al momento.
+2. Cada tipo de aviso es una fila con dos interruptores, bajo los títulos **App** y
+   **Correo**. Actívalos o apágalos; el cambio se guarda al momento.
 3. Para volver, pulsa la flecha de arriba a la izquierda: vuelves a **Perfil** o a
    **Avisos**, según de dónde vinieras.
 
@@ -60,12 +60,15 @@ leído.
 
 Al empezar, todos los avisos salen en la app. Por correo solo recibes los que
 vienen de tu entrenador (plan asignado, comentarios y mensajes). Si un cambio no
-se guarda, la pantalla lo avisa y el interruptor vuelve a su sitio: inténtalo de
+se guarda, la pantalla dice «No pudimos guardar el cambio» y el interruptor vuelve a su sitio: inténtalo de
 nuevo.
 
 ## Si no carga
 
-Si ves «No pudimos cargar tus avisos», pulsa **Reintentar**.
+Mientras se cargan verás un esqueleto. Si no hay conexión o falla, aparece el
+aviso con **Reintentar**. Mira [Si algo no carga](hoy.md#si-algo-no-carga).
+
+![Avisos cargando](../img/cliente-estado-carga-avisos-mobile.png)
 
 ## En el ordenador
 

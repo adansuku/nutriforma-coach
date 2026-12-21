@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import Goal from '@/app/(app)/goal';
 import * as goalsApi from '@/api/goals';
 import * as profileApi from '@/api/profile';
+import { ApiError } from '@/api/client';
 
 const mockBack = jest.fn();
 // Refocus: the screen is a Tabs route, so it stays mounted between visits.
@@ -147,6 +148,25 @@ describe('Goal screen (NUTRI-028)', () => {
     expect(mockBack).toHaveBeenCalled();
   });
 
+  it('keeps the confirmation open with the reason when deleting fails (A44, A47)', async () => {
+    mockList.mockResolvedValue([goalFixture()]);
+    mockDelete.mockRejectedValue(new Error('offline'));
+
+    render(<Goal />);
+
+    await screen.findByText('Revisa tu objetivo');
+    fireEvent.press(screen.getByText('Eliminar objetivo'));
+    fireEvent.press(screen.getByText('Sí, eliminar'));
+
+    expect(await screen.findByText('No pudimos eliminar el objetivo. Inténtalo de nuevo.')).toBeOnTheScreen();
+    expect(screen.getByText('¿Eliminar este objetivo?')).toBeOnTheScreen();
+    expect(mockBack).not.toHaveBeenCalled();
+
+    fireEvent.press(screen.getByText('Cancelar'));
+    expect(screen.queryByText('¿Eliminar este objetivo?')).toBeNull();
+    expect(screen.queryByText('No pudimos eliminar el objetivo. Inténtalo de nuevo.')).toBeNull();
+  });
+
   it('shows the viability warning verbatim and lets the athlete change the date', async () => {
     const message = 'Con 4 semanas no llegas a una media maratón: necesitas al menos 12.';
     mockList.mockResolvedValue([goalFixture()]);
@@ -231,12 +251,23 @@ describe('Goal screen (NUTRI-028)', () => {
     expect(await screen.findByText('¿Desde qué nivel partes?')).toBeOnTheScreen();
   });
 
+  it('shows a skeleton under the header while loading', () => {
+    mockList.mockReturnValue(new Promise(() => {}));
+
+    render(<Goal />);
+
+    expect(screen.getByLabelText('Cargando…')).toBeOnTheScreen();
+    expect(screen.queryByText('Siguiente')).toBeNull();
+  });
+
   it('offers a retry when the goal cannot be loaded', async () => {
     mockList.mockRejectedValueOnce(new Error('offline')).mockResolvedValue([goalFixture()]);
 
     render(<Goal />);
 
-    fireEvent.press(await screen.findByText('Reintentar'));
+    expect(await screen.findByText('No hemos podido cargar esto')).toBeOnTheScreen();
+    expect(screen.queryByText('Guardar objetivo')).toBeNull();
+    fireEvent.press(screen.getByText('Reintentar'));
     expect(await screen.findByText('Revisa tu objetivo')).toBeOnTheScreen();
   });
 
@@ -246,16 +277,32 @@ describe('Goal screen (NUTRI-028)', () => {
 
     const optionLabels = () => screen.getAllByRole('radio').map((option) => option.props.accessibilityLabel);
 
-    it.each(['gym', 'strength', 'padel', 'hyrox'])('offers the competition first for %s', async (sport) => {
+    it.each(['gym', 'strength', 'padel', 'hyrox'])('offers only the competition, already chosen, for %s (A45, B48)', async (sport) => {
       mockGetProfile.mockResolvedValue({ sport });
 
       render(<Goal />);
 
       await screen.findByText('¿Qué prueba quieres preparar?');
-      expect(optionLabels()).toEqual([COMPETITION, ...RACES]);
+      expect(optionLabels()).toEqual([COMPETITION]);
+      expect(screen.getByLabelText(COMPETITION)).toBeChecked();
+      expect(screen.getByText('Siguiente')).toBeEnabled();
     });
 
-    it.each(['trail', 'road'])('offers the competition last for %s', async (sport) => {
+    it('keeps a race stored before for a non-running sport', async () => {
+      mockGetProfile.mockResolvedValue({ sport: 'gym' });
+      mockList.mockResolvedValue([goalFixture({ event_type: '10k' })]);
+
+      render(<Goal />);
+
+      await screen.findByText('Revisa tu objetivo');
+      back();
+      back();
+      back();
+      expect(optionLabels()).toEqual(['10 km', COMPETITION]);
+      expect(screen.getByLabelText('10 km')).toBeChecked();
+    });
+
+    it.each(['trail', 'road'])('offers the races and the competition last for %s', async (sport) => {
       mockGetProfile.mockResolvedValue({ sport });
 
       render(<Goal />);
@@ -335,5 +382,19 @@ describe('Goal screen (NUTRI-028)', () => {
       for (const option of screen.getAllByRole('radio')) expect(option).not.toBeChecked();
       expect(screen.getByText('Siguiente')).toBeEnabled();
     });
+  });
+
+  it('says to check the connection when offline, without the form', async () => {
+    mockList.mockRejectedValueOnce(new ApiError(0, 'offline', 'offline')).mockResolvedValue([goalFixture()]);
+
+    render(<Goal />);
+
+    expect(await screen.findByText('Sin conexión')).toBeOnTheScreen();
+    expect(screen.getByText('Comprueba tu conexión a internet y pulsa Reintentar.')).toBeOnTheScreen();
+    expect(screen.queryByText('Siguiente')).toBeNull();
+    expect(screen.queryByText('Guardar objetivo')).toBeNull();
+    fireEvent.press(screen.getByText('Reintentar'));
+    expect(await screen.findByText('Revisa tu objetivo')).toBeOnTheScreen();
+    expect(mockList).toHaveBeenCalledTimes(2);
   });
 });

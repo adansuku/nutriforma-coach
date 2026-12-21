@@ -98,6 +98,14 @@ foto + chip, anillo de progreso, barra de progreso, chip, opción de escala con
 barras, barra de pasos, cabecera con botón atrás, tab bar de 4 (Hoy · Check-in
 · Progreso · Perfil) con etiqueta e indicador en píldora `greenSoft`.
 
+Desde NUTRI-112 el sistema incluye también los componentes de estado (`ErrorState`,
+`EmptyState`, `Skeleton*`, `InlineNotice`), de ajustes (`SettingsSection`,
+`SettingRow`), de confirmación (`ConfirmBlock`) y otros (`Tag`, `Checkbox`,
+`MetricTile`, `IconButton`, `EffortScale`, `MessageBubble`, `BrandMark`), y los
+tokens `Spacing.screen`, `Type.step`, `Type.badge`, `AuthMaxWidth`, `missed`,
+`dangerText` y `dangerSoft`. Valores y patrón de estados (cargando, vacío, error,
+sin conexión) en [`sistema-visual.md`](sistema-visual.md) §Componentes de estado.
+
 ## Auditoría de la app (diciembre 2026)
 
 [`auditoria-app-2026-12.md`](auditoria-app-2026-12.md) (NUTRI-110) mide la app

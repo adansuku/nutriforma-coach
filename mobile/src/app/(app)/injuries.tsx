@@ -1,172 +1,175 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as injuriesApi from '@/api/injuries';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { ConfirmBlock } from '@/components/ui/confirm-block';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/ui/error-state';
 import { Field } from '@/components/ui/field';
+import { InlineNotice } from '@/components/ui/inline-notice';
 import { OptionGroup } from '@/components/ui/option-group';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { Brand, Radius, Type } from '@/constants/theme';
+import { SettingsSection } from '@/components/ui/settings-section';
+import { SkeletonList } from '@/components/ui/skeleton';
+import { TextButton } from '@/components/ui/text-button';
+import { Spacing, Type } from '@/constants/theme';
 import { INJURY_AREAS } from '@/constants/profile-options';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { useResource } from '@/hooks/use-resource';
 
 function areaLabel(area: string) {
   return INJURY_AREAS.find((o) => o.value === area)?.label ?? area;
 }
 
+// Injuries of the profile (NUTRI-022). Saving and deleting update the list
+// with the server's answer first and then reload it in the background: a
+// failed reload keeps the list on screen and is never reported as a failed
+// save (NUTRI-118), so a retry cannot create the same injury twice.
 export default function Injuries() {
   const c = useColors();
-
-  const [injuries, setInjuries] = useState<injuriesApi.Injury[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
+  const injuries = useResource(() => injuriesApi.listInjuries(), []);
 
   const [area, setArea] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoadError(false);
-    try {
-      const list = await injuriesApi.listInjuries();
-      setInjuries(list);
-    } catch {
-      setLoadError(true);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { load(); }, [load]);
-
-  const busy = saving || deletingId !== null;
+  const busy = saving || deleting;
 
   const submit = async () => {
     if (!area || busy) return;
     setSaving(true);
-    setError(null);
+    setSaveError(null);
+    setSaved(false);
+    let created: injuriesApi.Injury;
     try {
-      await injuriesApi.createInjury({ area, note: note || undefined });
-      const list = await injuriesApi.listInjuries();
-      setInjuries(list);
-      setArea(null);
-      setNote('');
-      setNotice(true);
+      created = await injuriesApi.createInjury({ area, note: note.trim() || undefined });
     } catch {
-      setError(t('injuries.saveError'));
-    } finally {
+      setSaveError(t('injuries.saveError'));
       setSaving(false);
+      return;
     }
+    injuries.setData((list) => [...(list ?? []).filter((i) => i.id !== created.id), created]);
+    setArea(null);
+    setNote('');
+    setSaved(true);
+    setSaving(false);
+    injuries.reload();
   };
 
   const remove = async (id: string) => {
     if (busy) return;
-    setDeletingId(id);
-    setError(null);
+    setDeleting(true);
+    setDeleteError(null);
+    setSaved(false);
     try {
       await injuriesApi.deleteInjury(id);
-      const list = await injuriesApi.listInjuries();
-      setInjuries(list);
-      setNotice(true);
     } catch {
-      setError(t('injuries.deleteError'));
-    } finally {
-      setDeletingId(null);
+      setDeleteError(t('injuries.deleteError'));
+      setDeleting(false);
+      return;
     }
+    injuries.setData((list) => (list ?? []).filter((i) => i.id !== id));
+    setConfirmingId(null);
+    setSaved(true);
+    setDeleting(false);
+    injuries.reload();
   };
 
-  // Loading and error keep the header, so «back» is always there (A7).
-  if (loading) {
+  const cancelDelete = () => {
+    setConfirmingId(null);
+    setDeleteError(null);
+  };
+
+  const content = () => {
+    // One skeleton, announced once: the rows of the list.
+    if (injuries.status === 'loading') return <SkeletonList rows={3} />;
+    if (injuries.status === 'error') return <ErrorState kind={injuries.kind} onRetry={injuries.reload} />;
+
+    const list = injuries.data ?? [];
+    const confirming = list.find((injury) => injury.id === confirmingId) ?? null;
+
     return (
-      <View style={[styles.screen, { backgroundColor: c.background }]}>
-        <ScreenHeader title={t('injuries.title')} />
-        <View style={styles.center}>
-          <ActivityIndicator color={Brand.green} />
-        </View>
-      </View>
+      <>
+        {saved ? <InlineNotice tone="success" message={t('injuries.notice')} /> : null}
+
+        {list.length === 0 ? (
+          <EmptyState icon="medkit-outline" title={t('injuries.emptyTitle')} message={t('injuries.emptyBody')} />
+        ) : (
+          <SettingsSection title={t('injuries.listTitle')}>
+            {list.map((injury) => (
+              <View key={injury.id} style={styles.row}>
+                <View style={styles.rowText}>
+                  <Text style={[styles.rowLabel, { color: c.ink }]}>{areaLabel(injury.area)}</Text>
+                  {injury.note ? <Text style={[styles.muted, { color: c.inkMuted }]}>{injury.note}</Text> : null}
+                </View>
+                <TextButton
+                  label={t('injuries.delete')}
+                  accessibilityLabel={t('injuries.deleteLabel', { area: areaLabel(injury.area) })}
+                  tone="danger"
+                  onPress={() => {
+                    setDeleteError(null);
+                    setConfirmingId(injury.id);
+                  }}
+                  disabled={busy}
+                />
+              </View>
+            ))}
+          </SettingsSection>
+        )}
+
+        {confirming ? (
+          <ConfirmBlock
+            title={t('injuries.deleteTitle', { area: areaLabel(confirming.area) })}
+            message={t('injuries.deleteBody')}
+            confirmLabel={t('injuries.deleteConfirm')}
+            onConfirm={() => remove(confirming.id)}
+            onCancel={cancelDelete}
+            busy={deleting}
+            error={deleteError}
+          />
+        ) : null}
+
+        <Card title={t('injuries.add')}>
+          <OptionGroup label={t('injuries.areaLabel')} options={INJURY_AREAS} value={area} onChange={setArea} onSurface />
+          <Field label={t('injuries.noteLabel')} value={note} onChangeText={setNote} onSurface />
+          {saveError ? <InlineNotice tone="danger" message={saveError} /> : null}
+          <Button label={t('injuries.add')} onPress={submit} loading={saving} disabled={!area || busy} fullWidth />
+        </Card>
+      </>
     );
-  }
+  };
 
-  if (loadError) {
-    return (
-      <View style={[styles.screen, { backgroundColor: c.background }]}>
-        <ScreenHeader title={t('injuries.title')} />
-        <View style={[styles.center, styles.centerPadded]}>
-          <Text style={[styles.cardTitle, { color: c.ink }]}>{t('injuries.loadErrorTitle')}</Text>
-          <Text style={[styles.muted, { color: c.inkMuted }]}>{t('injuries.loadErrorBody')}</Text>
-          <Button label={t('injuries.retry')} onPress={() => { setLoading(true); load(); }} />
-        </View>
-      </View>
-    );
-  }
-
-  const hasInjuries = injuries.length > 0;
-
+  // The header stays in every state, so «back» is always there (A7).
   return (
     <View style={[styles.screen, { backgroundColor: c.background }]}>
       <ScreenHeader title={t('injuries.title')} />
-      <ScrollView contentContainerStyle={styles.container}>
-        {notice && (
-          <View style={[styles.noticeBar, { backgroundColor: Brand.greenSoft }]}>
-            <Text style={styles.noticeText}>{t('injuries.notice')}</Text>
-          </View>
-        )}
-
-        {!hasInjuries && (
-          <View style={[styles.card, { backgroundColor: c.surface }]}>
-            <Text style={[styles.cardTitle, { color: c.ink }]}>{t('injuries.emptyTitle')}</Text>
-            <Text style={[styles.muted, { color: c.inkMuted }]}>
-              {t('injuries.emptyBody')}
-            </Text>
-          </View>
-        )}
-
-        {hasInjuries &&
-          injuries.map((injury) => (
-            <View key={injury.id} style={[styles.card, styles.row, { backgroundColor: c.surface }]}>
-              <View style={styles.rowInfo}>
-                <Text style={[styles.cardTitle, { color: c.ink }]}>{areaLabel(injury.area)}</Text>
-                {injury.note && <Text style={[styles.muted, { color: c.inkMuted }]}>{injury.note}</Text>}
-              </View>
-              <Pressable onPress={() => remove(injury.id)} disabled={busy}>
-                {deletingId === injury.id ? (
-                  <ActivityIndicator color={Brand.greenText} />
-                ) : (
-                  <Text style={[styles.removeText, busy && styles.removeTextDisabled]}>{t('injuries.delete')}</Text>
-                )}
-              </Pressable>
-            </View>
-          ))}
-
-        <View style={[styles.card, { backgroundColor: c.surface }]}>
-          <Text style={[styles.cardTitle, { color: c.ink }]}>{t('injuries.add')}</Text>
-          <OptionGroup label={t('injuries.areaLabel')} options={INJURY_AREAS} value={area} onChange={setArea} onSurface />
-          <Field label={t('injuries.noteLabel')} value={note} onChangeText={setNote} onSurface />
-          {error && <Text style={styles.error}>{error}</Text>}
-          <Button label={t('injuries.add')} onPress={submit} loading={saving} disabled={!area || busy} />
-        </View>
+      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        {content()}
       </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  centerPadded: { padding: 24, gap: 12 },
   screen: { flex: 1 },
-  container: { padding: 20, gap: 16, paddingBottom: 40 },
-  card: { borderRadius: Radius.lg, padding: 18, gap: 12 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  rowInfo: { gap: 4, flexShrink: 1 },
-  cardTitle: Type.subtitle,
+  container: { paddingHorizontal: Spacing.screen, paddingTop: Spacing.two, paddingBottom: Spacing.five, gap: Spacing.three },
+  row: {
+    minHeight: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.three,
+    paddingLeft: Spacing.three,
+    paddingRight: Spacing.two,
+    paddingVertical: Spacing.two,
+  },
+  rowText: { flex: 1, gap: Spacing.half },
+  rowLabel: Type.bodyMedium,
   muted: Type.secondary,
-  error: { ...Type.secondary, color: Brand.danger },
-  removeText: { ...Type.secondaryStrong, color: Brand.danger },
-  removeTextDisabled: { opacity: 0.4 },
-  noticeBar: { borderRadius: Radius.md, padding: 14 },
-  noticeText: { ...Type.secondaryStrong, color: Brand.greenText },
 });

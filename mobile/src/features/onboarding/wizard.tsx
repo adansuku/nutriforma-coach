@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ProfileInput } from '@/api/profile';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
+import { InlineNotice } from '@/components/ui/inline-notice';
 import { MultiOptionGroup } from '@/components/ui/multi-option-group';
 import { OptionGroup } from '@/components/ui/option-group';
 import { Reveal } from '@/components/ui/reveal';
@@ -44,6 +45,8 @@ type Props = {
   onSubmit: (data: ProfileInput) => void;
   /** Extra action on the progress row, visible on every step. */
   headerAction?: React.ReactNode;
+  /** Why the last submit failed: shown and announced right above the button (A23). */
+  error?: string | null;
 };
 
 type Step =
@@ -86,7 +89,7 @@ const STEPS: Step[] = [
   { key: 'allergies', title: 'onboarding.allergiesTitle', label: 'onboarding.allergiesLabel', multi: ALLERGIES, optional: true },
 ];
 
-export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, headerAction }: Props) {
+export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, headerAction, error }: Props) {
   const c = useColors();
   const topInset = useTopInset();
   const [step, setStep] = useState(0);
@@ -136,7 +139,10 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, head
       </View>
 
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        <Text style={[styles.question, { color: c.ink }]}>{t(current.title)}</Text>
+        {/* One decision per screen: the question is the big text (A26). */}
+        <Text accessibilityRole="header" style={[styles.question, { color: c.ink }]}>
+          {t(current.title)}
+        </Text>
 
         {current.key === 'sex' && (
           <Text style={[styles.help, { color: c.inkMuted }]}>{t('onboarding.sexHelp')}</Text>
@@ -155,6 +161,7 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, head
             sports={sports.sports}
             status={sports.status}
             onRetry={sports.retry}
+            kind={sports.kind}
             value={d.sport}
             onChange={set('sport')}
             storedValue={initial?.sport}
@@ -219,6 +226,12 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, head
         </Reveal>
       )}
 
+      {error ? (
+        <View style={styles.error}>
+          <InlineNotice tone="danger" message={error} />
+        </View>
+      ) : null}
+
       <View style={styles.footer}>
         {step > 0 && (
           <Button label={t('onboarding.back')} variant="tertiary" onPress={() => setStep(step - 1)} />
@@ -237,12 +250,19 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, head
 }
 
 const styles = StyleSheet.create({
-  progressWrap: { paddingHorizontal: Spacing.three, gap: Spacing.one },
+  progressWrap: { paddingHorizontal: Spacing.screen, gap: Spacing.one },
   progressRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: TouchTarget },
   stepLabel: Type.secondary,
-  body: { padding: Spacing.three, gap: Spacing.two },
-  question: Type.subtitle,
+  body: { paddingHorizontal: Spacing.screen, paddingVertical: Spacing.three, gap: Spacing.two },
+  question: Type.title,
   help: Type.secondary,
-  hint: { paddingHorizontal: Spacing.three, paddingTop: Spacing.two },
-  footer: { flexDirection: 'row', gap: Spacing.two, padding: Spacing.three, alignItems: 'center' },
+  hint: { paddingHorizontal: Spacing.screen, paddingTop: Spacing.two },
+  error: { paddingHorizontal: Spacing.screen, paddingTop: Spacing.two },
+  footer: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.screen,
+    paddingVertical: Spacing.three,
+    alignItems: 'center',
+  },
 });

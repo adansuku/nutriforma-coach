@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -12,8 +11,8 @@ import {
   View,
 } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { ApiError } from '@/api/client';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ApiError, errorKind, type ErrorKind } from '@/api/client';
 import * as completionsApi from '@/api/completions';
 import * as exercisesApi from '@/api/exercises';
 import * as feedbackApi from '@/api/feedback';
@@ -23,10 +22,15 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CheckButton } from '@/components/ui/check-button';
 import { Chip } from '@/components/ui/chip';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/ui/error-state';
+import { InlineNotice } from '@/components/ui/inline-notice';
+import { MetricRow, MetricTile } from '@/components/ui/metric-tile';
 import { PhotoCard } from '@/components/ui/photo-card';
 import { ScreenHeader } from '@/components/ui/screen-header';
+import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { TextButton } from '@/components/ui/text-button';
-import { Radius, Spacing, Type } from '@/constants/theme';
+import { Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
 import { CoachTag } from '@/features/plan/coach-tag';
 import {
   isDone,
@@ -38,12 +42,14 @@ import {
 import { useInFlight } from '@/features/plan/use-in-flight';
 import { EXERCISE_REASONS } from '@/features/plan/substitution-reasons';
 import { equipmentLabel, intensityLabel } from '@/features/plan/labels';
+import { countsExercises, describeDose, encodeDose, sessionTotals } from '@/features/plan/prescription';
 import { FeedbackForm, SkipForm } from '@/features/plan/session-feedback';
 import { SessionGuide } from '@/features/plan/session-guide';
 import { Alternative, SubstitutionSheet } from '@/features/plan/substitution-sheet';
 import { isSessionToday, sessionDate, sessionTitle, trainingTitle, weekdayAndDay, weekSessions } from '@/features/hoy/hoy';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { useResource } from '@/hooks/use-resource';
 
 type RowProps = {
   item: plansApi.PlannedExercise;
@@ -51,35 +57,49 @@ type RowProps = {
   isCurrent: boolean;
   busy: boolean;
   canChange: boolean;
+  /** The session is done or skipped (B19): the check only shows the state. */
+  closed: boolean;
+  checked: boolean;
   notesTitle: string;
   onChange: () => void;
   onToggle: () => void;
   onLayoutY: (y: number) => void;
 };
 
-// One numbered exercise: name, sets, «Cambiar» and the big done check. The
-// exercise in progress is tinted and tagged «Ahora».
+// Read-only twin of CheckButton for a closed session: same circle, announced
+// as a disabled checkbox. (CheckButton has no `disabled` state.)
+function DoneMark({ checked, label }: { checked: boolean; label: string }) {
+  const c = useColors();
+
+  return (
+    <View
+      accessible
+      accessibilityRole="checkbox"
+      accessibilityLabel={label}
+      accessibilityState={{ checked, disabled: true }}
+      style={styles.mark}
+    >
+      <View
+        style={[
+          styles.circle,
+          checked ? { backgroundColor: c.green, borderColor: c.green } : { backgroundColor: c.background, borderColor: c.track },
+        ]}
+      >
+        {checked ? <Ionicons name="checkmark" size={22} color={c.onGreen} /> : null}
+      </View>
+    </View>
+  );
+}
+
+// One numbered exercise: name, its prescription in plain language (the volume
+// and load big, the rest in a line), «Cambiar» and the done check on the
+// right. The exercise in progress is tinted and tagged «Ahora».
 function ExerciseRow(props: RowProps) {
-  const { item, index, isCurrent, busy, canChange, notesTitle, onChange, onToggle, onLayoutY } = props;
+  const { item, index, isCurrent, busy, canChange, closed, checked, notesTitle, onChange, onToggle, onLayoutY } = props;
   const c = useColors();
   const router = useRouter();
-  const done = isDone(item);
   const notes = item.notes?.trim();
-  const prescription = (item.prescription ?? [])
-    .map(({ label, value }) => t('training.prescriptionItem', { label, value }))
-    .join(' · ');
-  // `prescription` never repeats sets, reps and rest, so they are written here.
-  const volume =
-    item.sets !== null && item.reps !== null
-      ? item.rest_seconds !== null
-        ? t('training.setsRest', { sets: item.sets, reps: item.reps, seconds: item.rest_seconds })
-        : t('training.sets', { sets: item.sets, reps: item.reps })
-      : [
-          item.reps !== null ? t('training.reps', { reps: item.reps }) : null,
-          item.rest_seconds !== null ? t('training.rest', { seconds: item.rest_seconds }) : null,
-        ]
-          .filter(Boolean)
-          .join(' · ');
+  const { main, details } = describeDose(item);
 
   return (
     <View
@@ -89,9 +109,11 @@ function ExerciseRow(props: RowProps) {
       <Text style={[styles.number, { color: c.greenText }]}>{index + 1}</Text>
       <View style={styles.rowBody}>
         {isCurrent ? <Chip label={t('training.now')} selected /> : null}
-        <Text style={[styles.rowTitle, { color: done ? c.inkMuted : c.ink }]}>{item.exercise.name}</Text>
-        {volume ? <Text style={[styles.muted, { color: c.inkMuted }]}>{volume}</Text> : null}
-        {prescription ? <Text style={[styles.muted, { color: c.inkMuted }]}>{prescription}</Text> : null}
+        <Text style={[styles.rowTitle, { color: checked ? c.inkMuted : c.ink }]}>{item.exercise.name}</Text>
+        {main ? <Text style={[styles.dose, { color: c.ink }]}>{main}</Text> : null}
+        {details.length > 0 ? (
+          <Text style={[styles.muted, { color: c.inkMuted }]}>{details.map((detail) => detail.text).join(' · ')}</Text>
+        ) : null}
         {notes ? (
           <Text style={[styles.muted, { color: c.ink }]}>
             <Text style={styles.link}>{notesTitle}: </Text>
@@ -105,8 +127,7 @@ function ExerciseRow(props: RowProps) {
               params: {
                 id: item.exercise.id,
                 sessionExerciseId: item.session_exercise_id,
-                sets: item.sets !== null ? String(item.sets) : '',
-                reps: item.reps ?? '',
+                dose: encodeDose(item),
                 allowChange: String(canChange),
               },
             })
@@ -123,7 +144,29 @@ function ExerciseRow(props: RowProps) {
           <Text style={[styles.link, { color: c.greenText }]}>{t('common.change')}</Text>
         </Pressable>
       ) : null}
-      <CheckButton checked={done} label={item.exercise.name} busy={busy} onPress={onToggle} />
+      {closed ? (
+        <DoneMark checked={checked} label={item.exercise.name} />
+      ) : (
+        <CheckButton checked={checked} label={item.exercise.name} busy={busy} onPress={onToggle} />
+      )}
+    </View>
+  );
+}
+
+// Loading keeps the header: photo, tiles and exercise rows as grey shapes.
+function TrainingSkeleton() {
+  return (
+    <View style={styles.container}>
+      <Skeleton style={styles.skeleton}>
+        <SkeletonBlock height={180} radius={Radius.lg} onBackground />
+        <View style={styles.skeletonTiles}>
+          <SkeletonBlock height={72} radius={Radius.md} onBackground style={styles.skeletonTile} />
+          <SkeletonBlock height={72} radius={Radius.md} onBackground style={styles.skeletonTile} />
+        </View>
+        {[0, 1, 2].map((row) => (
+          <SkeletonBlock key={row} height={88} radius={Radius.md} onBackground />
+        ))}
+      </Skeleton>
     </View>
   );
 }
@@ -207,10 +250,20 @@ export default function TrainingDetail() {
   const router = useRouter();
   const { id, sessionId } = useLocalSearchParams<{ id: string; sessionId: string }>();
 
-  const [plan, setPlan] = useState<plansApi.TrainingPlan | null | undefined>(undefined);
+  // The route stays mounted in the Tabs: refetch on every focus so a change
+  // made from the exercise detail shows up when coming back. A 404 is «this
+  // session does not exist»; any other failure is an error with Reintentar (B16).
+  const resource = useResource(() => plansApi.getTrainingPlan(String(id)), [id], {
+    onFocus: true,
+    notFoundAsEmpty: true,
+  });
+  const plan = resource.data;
+  const setPlan = resource.setData;
   const [sheetOpen, setSheetOpen] = useState(false);
   const [active, setActive] = useState<plansApi.PlannedExercise | null>(null);
   const [alternatives, setAlternatives] = useState<Alternative[] | null>(null);
+  const [alternativesError, setAlternativesError] = useState<ErrorKind | null>(null);
+  const alternativesRequest = useRef(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [completionError, setCompletionError] = useState<string | null>(null);
@@ -235,21 +288,9 @@ export default function TrainingDetail() {
   // keep its comment field above the keyboard.
   const feedbackBottom = useRef(0);
 
-  const load = useCallback(async () => {
-    const data = await plansApi.getTrainingPlan(String(id)).catch(() => null);
-    setPlan(data);
-  }, [id]);
-
-  // The route stays mounted in the Tabs: refetch on every focus so a change
-  // made from the exercise detail shows up when coming back.
-  useFocusEffect(
-    useCallback(() => {
-      load();
-    }, [load]),
-  );
-
   const session = plan?.sessions.find((item) => item.id === String(sessionId)) ?? null;
   const exercises = session?.exercises ?? [];
+  const totals = sessionTotals(exercises);
   const rpes = exercises.map((item) => item.rpe).filter((value): value is number => value !== null);
   const averageRpe = rpes.length ? rpes.reduce((total, value) => total + value, 0) / rpes.length : null;
   const equipment = exercises[0]?.exercise.equipment ?? null;
@@ -261,13 +302,22 @@ export default function TrainingDetail() {
   const guide = session?.guide ?? null;
   const notes = session?.notes?.trim() || null;
   const sessionSkipped = isSkipped(session);
+  // Done or skipped (B19): no «Ahora», no «Cambiar», the checks only show the state.
+  const closed = sessionDone || sessionSkipped;
   const canChange = session?.allow_substitutions !== false;
+  const changeable = canChange && !closed;
+  // Gym-like sessions count exercises; a run or a match counts parts (B52).
+  const exerciseWords = countsExercises(exercises);
+  const doneCount = exercises.length - pending.length;
   const notesTitle = session?.origin === 'coach' ? t('plan.coachNotes') : t('training.notes');
   const skipping = skip.open && skip.sessionId === session?.id && !sessionDone;
   // Only tiles with data: an unknown value is left out, never painted as «—».
+  // Without a session duration, it comes from the exercises when all have one (B50, B51).
+  const minutes = session?.duration_minutes ?? totals.minutes;
   const metrics = [
-    session?.duration_minutes != null
-      ? { label: t('training.duration'), value: t('training.minutes', { minutes: session.duration_minutes }) }
+    minutes != null ? { label: t('training.duration'), value: t('training.minutes', { minutes }) } : null,
+    totals.elevation !== null
+      ? { label: t('training.elevation'), value: t('training.meters', { meters: totals.elevation }) }
       : null,
     guide
       ? { label: t('training.intensity'), value: `${guide.intensity.label} · ${guide.intensity.zone}` }
@@ -424,24 +474,34 @@ export default function TrainingDetail() {
     toggleExercise(current, true);
   };
 
-  const openChange = async (exercise: plansApi.PlannedExercise) => {
+  // Failing alternatives are an error with Reintentar, never «No hay alternativas» (B31).
+  const loadAlternatives = async (exercise: plansApi.PlannedExercise) => {
+    const request = ++alternativesRequest.current;
+    setAlternatives(null);
+    setAlternativesError(null);
+    try {
+      const list = await exercisesApi.listExercises({ alternative_to: exercise.exercise.id });
+      if (request !== alternativesRequest.current) return;
+      setAlternatives(
+        list
+          .filter((item) => item.id !== exercise.exercise.id)
+          .map((item) => ({
+            id: item.id,
+            title: item.name,
+            subtitle: equipmentLabel(item.equipment),
+            imageUrl: item.image_url,
+          })),
+      );
+    } catch (e) {
+      if (request === alternativesRequest.current) setAlternativesError(errorKind(e));
+    }
+  };
+
+  const openChange = (exercise: plansApi.PlannedExercise) => {
     setActive(exercise);
     setSheetOpen(true);
-    setAlternatives(null);
     setError(null);
-    const list = await exercisesApi
-      .listExercises({ alternative_to: exercise.exercise.id })
-      .catch(() => []);
-    setAlternatives(
-      list
-        .filter((item) => item.id !== exercise.exercise.id)
-        .map((item) => ({
-          id: item.id,
-          title: item.name,
-          subtitle: equipmentLabel(item.equipment),
-          imageUrl: item.image_url,
-        })),
-    );
+    loadAlternatives(exercise);
   };
 
   const confirm = async (exerciseId: string, reason: string | null) => {
@@ -453,7 +513,7 @@ export default function TrainingDetail() {
         exercise_id: exerciseId,
         reason: (reason as substitutionsApi.SubstitutionReason) || undefined,
       });
-      await load();
+      await resource.reload();
       setSheetOpen(false);
       setActive(null);
     } catch (e) {
@@ -470,14 +530,12 @@ export default function TrainingDetail() {
         title={plan && session ? trainingTitle(plan, session, new Date()) : t('training.title')}
         fallback="/(app)/plan"
       />
-      {plan === undefined ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={c.green} />
-        </View>
+      {resource.status === 'loading' ? (
+        <TrainingSkeleton />
+      ) : resource.status === 'error' ? (
+        <ErrorState kind={resource.kind} onRetry={resource.reload} />
       ) : !session ? (
-        <View style={styles.container}>
-          <Text style={[styles.body, { color: c.inkMuted }]}>{t('training.notFound')}</Text>
-        </View>
+        <EmptyState icon="barbell-outline" title={t('training.notFound')} message={t('training.notFoundBody')} />
       ) : (
         <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
           <ScrollView
@@ -559,15 +617,7 @@ export default function TrainingDetail() {
                     />
                   </View>
                 ) : null}
-                {completionError ? (
-                  <Text
-                    style={[styles.error, { color: c.danger }]}
-                    accessibilityRole="alert"
-                    accessibilityLiveRegion="polite"
-                  >
-                    {completionError}
-                  </Text>
-                ) : null}
+                {completionError ? <InlineNotice tone="danger" message={completionError} /> : null}
                 <Button
                   label={sessionDone ? t('training.unmarkSession') : t('feedback.undo')}
                   variant="tertiary"
@@ -579,14 +629,11 @@ export default function TrainingDetail() {
             ) : null}
 
             {metrics.length > 0 ? (
-              <View style={styles.metrics}>
+              <MetricRow>
                 {metrics.map((metric) => (
-                  <View key={metric.label} style={[styles.metric, { backgroundColor: c.surface }]} accessible>
-                    <Text style={[styles.metricLabel, { color: c.inkMuted }]}>{metric.label}</Text>
-                    <Text style={[styles.metricValue, { color: c.ink }]}>{metric.value}</Text>
-                  </View>
+                  <MetricTile key={metric.label} label={metric.label} value={metric.value} />
                 ))}
-              </View>
+              </MetricRow>
             ) : null}
 
             {guide ? <SessionGuide guide={guide} /> : null}
@@ -604,18 +651,34 @@ export default function TrainingDetail() {
                   listOffset.current = event.nativeEvent.layout.y;
                 }}
               >
-                <Text style={[styles.sectionTitle, { color: c.ink }]}>{t('training.exercises')}</Text>
-                <Text style={[styles.muted, { color: c.inkMuted }]}>
-                  {t('training.progress', { done: exercises.length - pending.length, total: exercises.length })}
+                <Text style={[styles.sectionTitle, { color: c.ink }]} accessibilityRole="header">
+                  {exerciseWords ? t('training.exercises') : t('training.parts')}
                 </Text>
+                {/* Completing the session does not mark its exercises (B20):
+                    a done session says so instead of «0 de N». */}
+                {sessionDone ? (
+                  <Text style={[styles.link, { color: c.greenText }]}>{t('training.sessionCompleted')}</Text>
+                ) : sessionSkipped ? null : exerciseWords ? (
+                  <Text style={[styles.muted, { color: c.inkMuted }]}>
+                    {exercises.length === 1
+                      ? t('training.progressOne', { done: doneCount })
+                      : t('training.progress', { done: doneCount, total: exercises.length })}
+                  </Text>
+                ) : exercises.length > 1 ? (
+                  <Text style={[styles.muted, { color: c.inkMuted }]}>
+                    {t('training.partsProgress', { done: doneCount, total: exercises.length })}
+                  </Text>
+                ) : null}
                 {exercises.map((item, index) => (
                   <ExerciseRow
                     key={item.session_exercise_id}
                     item={item}
                     index={index}
-                    isCurrent={!sessionDone && current?.session_exercise_id === item.session_exercise_id}
+                    isCurrent={!closed && current?.session_exercise_id === item.session_exercise_id}
                     busy={inFlight.has(`exercise:${item.session_exercise_id}`)}
-                    canChange={canChange}
+                    canChange={changeable}
+                    closed={closed}
+                    checked={sessionDone || isDone(item)}
                     notesTitle={notesTitle}
                     onChange={() => openChange(item)}
                     onToggle={() => toggleExercise(item, !isDone(item))}
@@ -624,9 +687,12 @@ export default function TrainingDetail() {
                     }}
                   />
                 ))}
-                <Text style={[styles.tip, { color: c.inkMuted }]}>
-                  {canChange ? t('training.tip') : t('training.locked')}
-                </Text>
+                {/* Only while «Cambiar» can apply (B52). */}
+                {closed ? null : (
+                  <Text style={[styles.tip, { color: c.inkMuted }]}>
+                    {canChange ? t(exerciseWords ? 'training.tip' : 'training.tipParts') : t('training.locked')}
+                  </Text>
+                )}
               </View>
             ) : !guide && !notes ? (
               <Text style={[styles.body, { color: c.inkMuted }]}>{t('training.noExercises')}</Text>
@@ -653,15 +719,7 @@ export default function TrainingDetail() {
               in the flow) and while a form needs the room. */}
           {sessionDone || sessionSkipped || skipping || (commentFocused && Platform.OS !== 'web') ? null : (
             <View style={[styles.footer, { backgroundColor: c.background, borderTopColor: c.border }]}>
-              {completionError ? (
-                <Text
-                  style={[styles.error, { color: c.danger }]}
-                  accessibilityRole="alert"
-                  accessibilityLiveRegion="polite"
-                >
-                  {completionError}
-                </Text>
-              ) : null}
+              {completionError ? <InlineNotice tone="danger" message={completionError} /> : null}
               {current ? (
                 <Button
                   label={
@@ -702,6 +760,8 @@ export default function TrainingDetail() {
         visible={sheetOpen}
         title={t('change.exerciseTitle')}
         alternatives={alternatives}
+        loadError={alternativesError}
+        onRetry={() => active && loadAlternatives(active)}
         reasons={EXERCISE_REASONS}
         busy={busy}
         error={error}
@@ -714,14 +774,17 @@ export default function TrainingDetail() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  container: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
+  container: {
+    paddingHorizontal: Spacing.screen,
+    paddingTop: Spacing.three,
+    paddingBottom: Spacing.five,
+    gap: Spacing.three,
+  },
+  skeleton: { gap: Spacing.three },
+  skeletonTiles: { flexDirection: 'row', gap: Spacing.two },
+  skeletonTile: { flex: 1 },
   muted: Type.secondary,
   body: Type.body,
-  metrics: { flexDirection: 'row', gap: Spacing.two },
-  metric: { flex: 1, borderRadius: Radius.md, padding: Spacing.two, gap: Spacing.half },
-  metricLabel: Type.label,
-  metricValue: Type.bodyStrong,
   list: { gap: Spacing.two },
   sectionTitle: Type.subtitle,
   row: {
@@ -733,14 +796,29 @@ const styles = StyleSheet.create({
     paddingLeft: Spacing.two,
   },
   number: { ...Type.subtitle, width: 28 },
-  rowBody: { flex: 1, gap: Spacing.half, alignItems: 'flex-start' },
+  rowBody: { flex: 1, gap: Spacing.one, alignItems: 'flex-start' },
   rowTitle: Type.bodyStrong,
+  // The volume and load read first and big (B23): «4 × 5-6 · 60 kg».
+  dose: Type.subtitle,
   link: Type.secondaryStrong,
-  linkTarget: { minHeight: 48, justifyContent: 'center' },
+  linkTarget: { minHeight: TouchTarget, justifyContent: 'center' },
   tip: Type.secondary,
-  footer: { padding: Spacing.three, gap: Spacing.two, borderTopWidth: StyleSheet.hairlineWidth },
+  footer: {
+    paddingHorizontal: Spacing.screen,
+    paddingVertical: Spacing.three,
+    gap: Spacing.two,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
   done: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, borderRadius: Radius.md, padding: Spacing.three },
   status: { gap: Spacing.three },
   selector: { gap: Spacing.one },
-  error: Type.secondaryStrong,
+  mark: { width: TouchTarget, height: TouchTarget, alignItems: 'center', justifyContent: 'center' },
+  circle: {
+    width: 36,
+    height: 36,
+    borderRadius: Radius.pill,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

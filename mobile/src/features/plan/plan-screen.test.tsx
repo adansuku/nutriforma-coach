@@ -745,4 +745,142 @@ describe('Hoy screen', () => {
       expect(button()).toBeNull();
     });
   });
+
+  describe('loading, error and partial states (NUTRI-112)', () => {
+    const serverError = () => new ApiError(500, 'boom');
+
+    it('keeps the header and shows a skeleton while loading, never a lone spinner (B2)', async () => {
+      mockLatestTrainingPlan.mockReturnValue(new Promise(() => {}));
+
+      render(<Hoy />);
+
+      expect(screen.getByText('Hola, Ada')).toBeOnTheScreen();
+      expect(screen.getByTestId('hoy-skeleton')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Cargando…')).toBeOnTheScreen();
+      expect(screen.queryByText('Generar mi plan')).toBeNull();
+    });
+
+    it('shows an error with Reintentar instead of «Aún no tienes plan» when the plans fail (B1)', async () => {
+      mockLatestTrainingPlan.mockRejectedValue(serverError());
+      mockLatestNutritionPlan.mockRejectedValue(serverError());
+
+      render(<Hoy />);
+
+      expect(await screen.findByText('No hemos podido cargar esto')).toBeOnTheScreen();
+      expect(screen.queryByText('Aún no tienes plan')).toBeNull();
+      expect(screen.queryByText('Generar mi plan')).toBeNull();
+      expect(mockGenerateTrainingPlan).not.toHaveBeenCalled();
+
+      mockLatestTrainingPlan.mockResolvedValue(trainingPlan);
+      mockLatestNutritionPlan.mockResolvedValue(nutritionPlan);
+      fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+
+      expect(await screen.findByText('Empezar entreno')).toBeOnTheScreen();
+      expect(mockLatestTrainingPlan).toHaveBeenCalledTimes(2);
+    });
+
+    it('says to check the connection when offline (B1)', async () => {
+      mockLatestTrainingPlan.mockRejectedValue(new ApiError(0, 'offline', 'offline'));
+      mockLatestNutritionPlan.mockRejectedValue(new ApiError(0, 'offline', 'offline'));
+
+      render(<Hoy />);
+
+      expect(await screen.findByText('Sin conexión')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Reintentar' })).toBeOnTheScreen();
+      expect(screen.queryByText('Generar mi plan')).toBeNull();
+    });
+
+    it('is an error, not the empty state, when one plan fails and the other does not exist (B1)', async () => {
+      mockLatestTrainingPlan.mockRejectedValue(serverError());
+      mockLatestNutritionPlan.mockResolvedValue(null);
+
+      render(<Hoy />);
+
+      expect(await screen.findByText('No hemos podido cargar esto')).toBeOnTheScreen();
+      expect(screen.queryByText('Generar mi plan')).toBeNull();
+    });
+
+    it('treats a 404 as «no plan yet», not as a failure', async () => {
+      mockLatestTrainingPlan.mockRejectedValue(new ApiError(404, 'not found'));
+      mockLatestNutritionPlan.mockResolvedValue(null);
+
+      render(<Hoy />);
+
+      expect(await screen.findByText('Aún no tienes plan')).toBeOnTheScreen();
+      expect(screen.getByText('Generar mi plan')).toBeOnTheScreen();
+    });
+
+    it('keeps the meals and says the workout did not load when only training fails (B3)', async () => {
+      mockLatestTrainingPlan.mockRejectedValue(serverError());
+
+      render(<Hoy />);
+
+      expect(await screen.findByText('Falta parte de tu día')).toBeOnTheScreen();
+      expect(screen.getByText('No se ha cargado tu entreno. Pulsa Reintentar o vuelve en un rato.')).toBeOnTheScreen();
+      expect(screen.getAllByText('Ensalada de pollo').length).toBeGreaterThan(0);
+      expect(screen.queryByText('Generar mi plan')).toBeNull();
+
+      mockLatestTrainingPlan.mockResolvedValue(trainingPlan);
+      fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+
+      expect(await screen.findByText('Empezar entreno')).toBeOnTheScreen();
+      expect(screen.queryByText('Falta parte de tu día')).toBeNull();
+    });
+
+    it('says when the streak and the notices count did not load instead of hiding them (B3)', async () => {
+      mockGetProgress.mockRejectedValue(serverError());
+      mockListNotices.mockRejectedValue(serverError());
+
+      render(<Hoy />);
+
+      expect(
+        await screen.findByText('No se ha cargado tus avisos y tu racha. Pulsa Reintentar o vuelve en un rato.'),
+      ).toBeOnTheScreen();
+      expect(screen.getByText('Empezar entreno')).toBeOnTheScreen();
+    });
+
+    it('does not nag for the check-in when the check-ins did not load', async () => {
+      mockListCheckins.mockRejectedValue(serverError());
+
+      render(<Hoy />);
+
+      await screen.findByText('Empezar entreno');
+      expect(screen.queryByText('Hacer check-in')).toBeNull();
+    });
+
+    it('shows the duration of a run with a single exercise, not «1 ejercicio» (B52)', async () => {
+      const run = {
+        ...trainingPlan.sessions[1],
+        type: 'long_run',
+        duration_minutes: 105,
+        exercises: [
+          {
+            session_exercise_id: 'se1',
+            exercise: { id: 'e1', name: 'Tirada', muscle_group: null, equipment: null, type: null, image_url: null },
+            sets: null,
+            reps: null,
+            rpe: null,
+            rest_seconds: null,
+          },
+        ],
+      };
+      mockLatestTrainingPlan.mockResolvedValue({ ...trainingPlan, sessions: [trainingPlan.sessions[0], run] });
+
+      render(<Hoy />);
+
+      expect(await screen.findByText('105 min')).toBeOnTheScreen();
+      expect(screen.getAllByText('Tirada larga').length).toBeGreaterThan(0);
+      expect(screen.queryByText(/1 ejercicio/)).toBeNull();
+    });
+
+    it('labels the messages and notices buttons with visible text (B9)', async () => {
+      mockUser = { name: 'Ada', coach: { id: 'cc1', coach_name: 'Marta', organization_name: 'M', since: null } };
+
+      render(<Hoy />);
+
+      await screen.findByText('Empezar entreno');
+      expect(screen.getByText('Mensajes')).toBeOnTheScreen();
+      expect(screen.getByText('Avisos')).toBeOnTheScreen();
+    });
+  });
 });

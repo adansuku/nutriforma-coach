@@ -2,10 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { Redirect, useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth/context';
+import { BrandMark } from '@/components/ui/brand-mark';
 import { Button } from '@/components/ui/button';
-import { Radius, Spacing, Type } from '@/constants/theme';
+import { AuthMaxWidth, Radius, Spacing, Type } from '@/constants/theme';
 import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { useTopInset } from '@/hooks/use-top-inset';
 
 type Benefit = { icon: keyof typeof Ionicons.glyphMap; title: Key; body: Key };
 
@@ -21,19 +23,19 @@ export default function Welcome() {
   const c = useColors();
   const router = useRouter();
   const { user } = useAuth();
+  const topInset = useTopInset();
 
   if (user) return <Redirect href="/(app)/plan" />;
 
   return (
     <ScrollView
       style={{ backgroundColor: c.background }}
-      contentContainerStyle={styles.container}
+      // Below the status bar / notch, not a fixed 64 (T8).
+      contentContainerStyle={[styles.container, { paddingTop: topInset + Spacing.five }]}
     >
       <View style={styles.hero}>
-        <View style={[styles.mark, { backgroundColor: c.green }]}>
-          <Text style={[styles.markText, { color: c.onGreen }]}>N</Text>
-        </View>
-        <Text style={[styles.title, { color: c.ink }]}>{t('welcome.title')}</Text>
+        <BrandMark />
+        <Text accessibilityRole="header" style={[styles.title, { color: c.ink }]}>{t('welcome.title')}</Text>
         <Text style={[styles.subtitle, { color: c.inkMuted }]}>{t('welcome.subtitle')}</Text>
       </View>
 
@@ -69,16 +71,18 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: Spacing.three, paddingTop: Spacing.six, paddingBottom: Spacing.five, gap: Spacing.four },
-  hero: { gap: Spacing.two },
-  mark: {
-    width: 56,
-    height: 56,
-    borderRadius: Radius.md,
-    alignItems: 'center',
+  // Same measure and side margin as Acceso, the next screen (A13).
+  container: {
+    flexGrow: 1,
     justifyContent: 'center',
+    paddingHorizontal: Spacing.screen,
+    paddingBottom: Spacing.five,
+    gap: Spacing.four,
+    width: '100%',
+    maxWidth: AuthMaxWidth,
+    alignSelf: 'center',
   },
-  markText: { ...Type.title, fontSize: 26 },
+  hero: { gap: Spacing.two },
   title: Type.display,
   subtitle: Type.body,
   benefits: { gap: Spacing.three },

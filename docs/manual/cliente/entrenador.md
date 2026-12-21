@@ -89,11 +89,20 @@ Cómo seguir sus sesiones, valorarlas o avisar de que no has hecho una está en
 
 También puedes ir directamente desde **Perfil** → **Mensajes**.
 
+## Si no carga
+
+Si no se puede comprobar tu entrenador o tu invitación, verás el aviso con
+**Reintentar** (ver [Si algo no carga](hoy.md#si-algo-no-carga)). La app no te ofrece
+unirte ni desvincularte hasta saber cómo está tu vínculo.
+
+![Tu entrenador cuando algo falla](../img/cliente-estado-error-entrenador-mobile.png)
+
 ## Cómo desvincularte
 
 1. En **Perfil**, pulsa **Tu entrenador**.
 2. Pulsa **Desvincularme**.
-3. Confirma con **Sí, desvincularme**. Con **Cancelar** no cambia nada.
+3. La app te pide confirmar. Pulsa **Sí, desvincularme**, o **Cancelar** si no
+   quieres que cambie nada.
 
 ![Confirmar antes de desvincularte](../img/cliente-entrenador-desvincular-mobile.png)
 
