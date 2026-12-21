@@ -104,7 +104,7 @@ describe('Goal screen (NUTRI-028)', () => {
     fireEvent.changeText(screen.getByLabelText('Fecha de la prueba'), display(inDays(-3)));
 
     expect(screen.getByText('La fecha tiene que ser posterior a hoy.')).toBeOnTheScreen();
-    fireEvent.changeText(screen.getByLabelText('Fecha de la prueba'), '99/99/2030');
+    fireEvent.changeText(screen.getByLabelText('Fecha de la prueba'), '31/02/2030');
     expect(screen.getByText('Esa fecha no es válida. Usa día/mes/año.')).toBeOnTheScreen();
     fireEvent.press(screen.getByText('Siguiente'));
     expect(screen.getByText('¿Qué día es la prueba?')).toBeOnTheScreen();

@@ -19,6 +19,18 @@ describe('maskDate', () => {
     ['1506202799', '15/06/2027'],
     ['15-06-2027', '15/06/2027'],
     ['15/06/2027', '15/06/2027'],
+    // A day or month that can only be one digit gets its zero (number pad).
+    ['5', '05'],
+    ['562027', '05/06/2027'],
+    ['3', '3'],
+    ['31', '31'],
+    ['1', '1'],
+    ['151', '15/1'],
+    ['1512', '15/12'],
+    // A typed separator closes a short part (hardware keyboard, paste).
+    ['1/', '01'],
+    ['1/6/2027', '01/06/2027'],
+    ['3/1/2027', '03/01/2027'],
   ])('masks %p as %p', (typed, shown) => {
     expect(maskDate(typed)).toBe(shown);
   });
@@ -31,12 +43,16 @@ describe('maskDate', () => {
 describe('maskTime', () => {
   it.each([
     ['', ''],
-    ['8', '8'],
+    ['8', '08'],
+    ['830', '08:30'],
+    ['2', '2'],
+    ['1:', '01'],
     ['08', '08'],
     ['083', '08:3'],
     ['0830', '08:30'],
     ['08305', '08:30'],
-    ['8.30', '83:0'],
+    ['8.30', '08:30'],
+    ['1.5', '01:5'],
     ['21:15', '21:15'],
   ])('masks %p as %p', (typed, shown) => {
     expect(maskTime(typed)).toBe(shown);
