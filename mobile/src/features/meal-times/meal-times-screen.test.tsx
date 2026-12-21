@@ -130,6 +130,41 @@ describe('Meal times screen (NUTRI-023)', () => {
     expect(screen.queryByText('Horario guardado. Tus comidas ya siguen este orden.')).toBeNull();
   });
 
+  it('puts the «:» in while typing digits on a number pad (A49)', async () => {
+    render(<MealTimesScreen />);
+
+    const field = await screen.findByLabelText('Cena');
+    expect(field.props.keyboardType).toBe('number-pad');
+    fireEvent.changeText(field, '2');
+    fireEvent.changeText(field, '213');
+    expect(screen.getByLabelText('Cena')).toHaveDisplayValue('21:3');
+    fireEvent.changeText(field, '2130');
+    expect(screen.getByLabelText('Cena')).toHaveDisplayValue('21:30');
+  });
+
+  it('keeps unsaved times when the screen regains focus and says so (A38)', async () => {
+    render(<MealTimesScreen />);
+
+    fireEvent.changeText(await screen.findByLabelText('Cena'), '2130');
+    expect(screen.getByText('Tienes cambios sin guardar.')).toBeOnTheScreen();
+
+    mockGetProfile.mockResolvedValue({ id: 'p1', meal_times: { ...mealTimes, lunch: '13:30' } });
+    await mockFocusAgain();
+
+    await waitFor(() => expect(mockGetProfile).toHaveBeenCalledTimes(2));
+    // The typed time stays; a slot not touched shows the fresh value.
+    expect(screen.getByLabelText('Comida')).toHaveDisplayValue('13:30');
+    expect(screen.getByLabelText('Cena')).toHaveDisplayValue('21:30');
+    expect(screen.getByText('Tienes cambios sin guardar.')).toBeOnTheScreen();
+
+    mockUpdateMealTimes.mockResolvedValue({ id: 'p1', meal_times: { ...mealTimes, lunch: '13:30', dinner: '21:30' } });
+    fireEvent.press(screen.getByText('Guardar horario'));
+    // Only the typed slot is sent: compared against the fresh schedule.
+    await waitFor(() => expect(mockUpdateMealTimes).toHaveBeenCalledWith({ dinner: '21:30' }));
+    expect(await screen.findByText('Horario guardado. Tus comidas ya siguen este orden.')).toBeOnTheScreen();
+    expect(screen.queryByText('Tienes cambios sin guardar.')).toBeNull();
+  });
+
   it('shows the API message on a 422', async () => {
     mockUpdateMealTimes.mockRejectedValue(new ApiError(422, 'La hora de la cena no es válida'));
     render(<MealTimesScreen />);

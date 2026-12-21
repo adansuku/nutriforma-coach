@@ -1,5 +1,7 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import * as Reanimated from 'react-native-reanimated';
 import Hoy from '@/app/(app)/plan';
 import * as checkinsApi from '@/api/checkins';
 import * as measurementsApi from '@/api/measurements';
@@ -8,15 +10,28 @@ import * as noticesApi from '@/api/notices';
 import * as plansApi from '@/api/plans';
 import { ApiError } from '@/api/client';
 import { ProgressRing } from '@/components/ui/progress-ring';
+import { Colors } from '@/constants/theme';
+import { hapticSuccess } from '@/lib/haptics';
 
 const mockPush = jest.fn();
 let mockParams: Record<string, string> = {};
+// Focus callbacks of the mounted screen, so a test can come back to Hoy.
+const mockFocusCallbacks = new Set<() => void>();
+const refocus = () => act(async () => mockFocusCallbacks.forEach((callback) => callback()));
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
   useLocalSearchParams: () => mockParams,
-  useFocusEffect: (callback: () => void) => jest.requireActual('react').useEffect(callback, [callback]),
+  useFocusEffect: (callback: () => void) =>
+    jest.requireActual('react').useEffect(() => {
+      mockFocusCallbacks.add(callback);
+      callback();
+      return () => {
+        mockFocusCallbacks.delete(callback);
+      };
+    }, [callback]),
 }));
+jest.mock('@/lib/haptics', () => ({ hapticLight: jest.fn(), hapticSuccess: jest.fn() }));
 let mockUser: Record<string, unknown> = { name: 'Ada' };
 jest.mock('@/auth/context', () => ({ useAuth: () => ({ user: mockUser }) }));
 jest.mock('@/api/plans');
@@ -448,6 +463,92 @@ describe('Hoy screen', () => {
     expect(screen.getByLabelText('Cena · 21:00, Salmón con verduras, pendiente')).toBeOnTheScreen();
   });
 
+  describe('feedback of what was marked done in the details (NUTRI-113, B15)', () => {
+    const intake = (kcal: number) => [
+      {
+        day: 3,
+        consumed: { kcal, protein: 0, carbs: 0, fat: 0 },
+        target: { kcal: 2_340, protein: 150, carbs: 240, fat: 70 },
+      },
+    ];
+    const withDone = (mealIds: string[], sessionDone = false) => {
+      mockLatestTrainingPlan.mockResolvedValue({
+        ...trainingPlan,
+        sessions: trainingPlan.sessions.map((item) => (item.id === 's2' ? { ...item, completed: sessionDone } : item)),
+      });
+      mockLatestNutritionPlan.mockResolvedValue({
+        ...nutritionPlan,
+        meals: nutritionPlan.meals.map((meal) => ({ ...meal, completed: mealIds.includes(meal.id) })),
+        intake_by_day: intake(mealIds.length * 500),
+      });
+    };
+    const streak = (count: number) =>
+      mockGetProgress.mockResolvedValue({
+        weight: [], adherence: [], performance: [], energy: [],
+        compliance: { streak: count, week: [], weeks: [], workouts_done: 0, has_data: true },
+      });
+
+    afterEach(() => jest.restoreAllMocks());
+
+    it('gives no feedback on the first load and pops what turned done since', async () => {
+      withDone([]);
+      render(<Hoy />);
+      expect(await screen.findByLabelText('Comida · 14:00, Ensalada de pollo, pendiente')).toBeOnTheScreen();
+      // B11: the pending dot is the `control` tone (3:1), not the faint track.
+      const dot = StyleSheet.flatten(screen.getAllByTestId('step-pending')[0].props.style);
+      expect(dot.backgroundColor).toBe(Colors.light.control);
+      expect(screen.queryByTestId('step-just-done')).toBeNull();
+
+      withDone(['m1']);
+      await refocus();
+
+      expect(screen.getByLabelText('Comida · 14:00, Ensalada de pollo, hecho')).toBeOnTheScreen();
+      const popped = screen.getAllByTestId('step-just-done');
+      expect(popped).toHaveLength(1);
+      expect(popped[0].props.entering).toBeDefined();
+      expect(screen.queryByText('¡Día completado!')).toBeNull();
+      expect(hapticSuccess).not.toHaveBeenCalled();
+
+      // Nothing new on the next visit: no pop again.
+      await refocus();
+      expect(screen.queryByTestId('step-just-done')).toBeNull();
+    });
+
+    it('celebrates the day when its last item turns done', async () => {
+      withDone(['m1', 'm3'], true);
+      streak(2);
+      render(<Hoy />);
+      expect(await screen.findByText('2 días seguidos')).toBeOnTheScreen();
+      expect(screen.getByTestId('streak-count').props.entering).toBeUndefined();
+
+      withDone(['m1', 'm2', 'm3'], true);
+      streak(3);
+      await refocus();
+
+      expect(screen.getByText('¡Día completado!')).toBeOnTheScreen();
+      expect(screen.getByText('3 días seguidos')).toBeOnTheScreen();
+      expect(screen.getByTestId('streak-count').props.entering).toBeDefined();
+      expect(hapticSuccess).toHaveBeenCalledTimes(1);
+    });
+
+    it('still says so under Reduce Motion, without any animation', async () => {
+      jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);
+      withDone(['m1', 'm3'], true);
+      streak(2);
+      render(<Hoy />);
+      await screen.findByText('2 días seguidos');
+
+      withDone(['m1', 'm2', 'm3'], true);
+      streak(3);
+      await refocus();
+
+      expect(screen.getByText('¡Día completado!')).toBeOnTheScreen();
+      expect(screen.getByTestId('step-just-done').props.entering).toBeUndefined();
+      expect(screen.getByTestId('streak-count').props.entering).toBeUndefined();
+      expect(screen.UNSAFE_getByType(ProgressRing).props.value).toBeCloseTo(1_500 / 2_340);
+    });
+  });
+
   it('keeps the planned kcal when the payload has no intake yet', async () => {
     render(<Hoy />);
 
@@ -496,7 +597,10 @@ describe('Hoy screen', () => {
       render(<Hoy />);
 
       expect(await screen.findByText('Ver comidas')).toBeOnTheScreen();
-      fireEvent.press(screen.getByRole('button', { name: 'Calorías. Ver comidas' }));
+      // B6: the card is one button, so it says the ring's numbers too.
+      const card = screen.getByRole('button', { name: 'Calorías: 1 900 de 2 340 kcal planificadas' });
+      expect(card.props.accessibilityHint).toBe('Ver comidas');
+      fireEvent.press(card);
 
       expect(mockPush).toHaveBeenCalledWith({ pathname: '/(app)/nutrition/[id]', params: { id: 'n1' } });
     });

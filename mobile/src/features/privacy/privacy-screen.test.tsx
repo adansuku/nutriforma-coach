@@ -82,6 +82,20 @@ describe('Privacy and data screen', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
+  it('keeps the warning and «Cancelar» readable on the surface card (A56)', () => {
+    render(<PrivacyScreen />);
+    fireEvent.press(screen.getByRole('button', { name: 'Eliminar mi cuenta' }));
+
+    // AA text, never the 4.2:1 `danger` fill colour; the entry row uses dangerText.
+    const warning = StyleSheet.flatten(screen.getByText(/no se puede deshacer/).props.style);
+    expect(warning.color).not.toBe(Colors.light.danger);
+    expect([Colors.light.inkMuted, Colors.light.dangerText, Colors.light.ink]).toContain(warning.color);
+    expect(screen.getByText('Eliminar mi cuenta')).toHaveStyle({ color: Colors.light.dangerText });
+    // Tertiary on the surface card keeps its pill: the background fill.
+    const cancel = screen.getByRole('button', { name: 'Cancelar' });
+    expect(StyleSheet.flatten(cancel.props.style).backgroundColor).toBe(Colors.light.background);
+  });
+
   it('cancels the confirmation', () => {
     render(<PrivacyScreen />);
     fireEvent.press(screen.getByRole('button', { name: 'Eliminar mi cuenta' }));

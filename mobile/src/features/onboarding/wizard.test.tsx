@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { AccessibilityInfo, Text } from 'react-native';
+import * as Reanimated from 'react-native-reanimated';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import * as sportsApi from '@/api/sports';
 import { sportIcon } from '@/features/onboarding/sport-picker';
@@ -132,6 +133,34 @@ describe('OnboardingWizard', () => {
     render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} />);
 
     expect(screen.getByRole('header')).toBeOnTheScreen();
+  });
+
+  describe('step change (A24, NUTRI-113)', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it('slides the new step in and moves the screen reader to its question', () => {
+      const send = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
+      send.mockClear();
+      render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} />);
+
+      expect(screen.getByTestId('onboarding-step').props.entering).toBeDefined();
+      expect(send).not.toHaveBeenCalled();
+      answer('Hombre');
+
+      const question = screen.getByRole('header', { name: '¿Cuántos años tienes?' });
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(send.mock.calls[0][1]).toBe('focus');
+      expect(question).toBeOnTheScreen();
+    });
+
+    it('changes step without motion under Reduce Motion', () => {
+      jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);
+      render(<OnboardingWizard submitLabel="Crear mi plan" onSubmit={jest.fn()} />);
+
+      answer('Hombre');
+      expect(screen.getByRole('header', { name: '¿Cuántos años tienes?' })).toBeOnTheScreen();
+      expect(screen.getByTestId('onboarding-step').props.entering).toBeUndefined();
+    });
   });
 
   it('announces a submit error right above the button (A23)', () => {

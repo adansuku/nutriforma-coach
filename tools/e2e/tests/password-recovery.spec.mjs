@@ -14,10 +14,10 @@ test('an athlete recovers the password with the emailed link', async ({ page, br
 
   // Ask for the link, with the email typed in login already filled in.
   await page.goto(`${CLIENT_BASE}/login`);
-  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Correo electrónico').fill(email);
   await page.getByRole('button', { name: '¿Olvidaste tu contraseña?' }).click();
   await expect(page).toHaveURL(/\/forgot-password/);
-  await expect(page.getByLabel('Email').filter({ visible: true })).toHaveValue(email);
+  await expect(page.getByLabel('Correo electrónico').filter({ visible: true })).toHaveValue(email);
   const [request] = await Promise.all([
     page.waitForResponse((res) => res.url().endsWith('/v1/auth/password') && res.request().method() === 'POST'),
     page.getByRole('button', { name: 'Enviar enlace' }).click(),
@@ -44,7 +44,7 @@ test('an athlete recovers the password with the emailed link', async ({ page, br
   // Sign in with the new one, from the button of the confirmation.
   await mail.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(mail).toHaveURL(/\/login$/);
-  await mail.getByLabel('Email').fill(email);
+  await mail.getByLabel('Correo electrónico').fill(email);
   await mail.getByLabel('Contraseña', { exact: true }).fill(NEW_PASSWORD);
   await mail.getByRole('button', { name: 'Entrar', exact: true }).click();
   // A brand-new account lands on the profile wizard.

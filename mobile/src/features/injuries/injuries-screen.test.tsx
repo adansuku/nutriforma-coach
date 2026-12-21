@@ -4,6 +4,7 @@ import Injuries from '@/app/(app)/injuries';
 import * as injuriesApi from '@/api/injuries';
 import { ApiError } from '@/api/client';
 import { Colors } from '@/constants/theme';
+import { touchHeight } from '@/components/ui/pressable-test-helpers';
 
 jest.mock('@/api/injuries');
 
@@ -60,6 +61,8 @@ describe('Injuries screen', () => {
     await waitFor(() => expect(mockCreateInjury).toHaveBeenCalledWith({ area: 'rodilla', note: undefined }));
     await waitFor(() => expect(screen.getByText('Se aplicará en tu próxima generación de plan.')).toBeTruthy());
     expect(mockListInjuries).toHaveBeenCalledTimes(2);
+    // An InlineNotice: announced through a live region (A42).
+    expect(screen.getByLabelText('Se aplicará en tu próxima generación de plan.').props.accessibilityLiveRegion).toBe('polite');
   });
 
   it('deleting an injury removes it from the list after refetch', async () => {
@@ -85,7 +88,11 @@ describe('Injuries screen', () => {
     mockListInjuries.mockResolvedValue([{ id: 'i1', profile_id: 'p1', area: 'rodilla', note: null }]);
 
     render(<Injuries />);
-    fireEvent.press(await screen.findByRole('button', { name: 'Eliminar la lesión de Rodilla' }));
+    const remove = await screen.findByRole('button', { name: 'Eliminar la lesión de Rodilla' });
+    // A named, ≥ 44 px danger text button with AA contrast (A41).
+    expect(touchHeight(remove)).toBeGreaterThanOrEqual(44);
+    expect(screen.getByText('Eliminar')).toHaveStyle({ color: Colors.light.dangerText });
+    fireEvent.press(remove);
     fireEvent.press(screen.getByText('Cancelar'));
 
     expect(screen.queryByText('¿Eliminar la lesión de Rodilla?')).toBeNull();
@@ -146,6 +153,8 @@ describe('Injuries screen', () => {
     await waitFor(() =>
       expect(screen.getByText('No pudimos guardar la lesión. Revisa los datos e inténtalo de nuevo.')).toBeTruthy(),
     );
+    // Announced as an alert (A42).
+    expect(screen.getByRole('alert')).toHaveTextContent(/No pudimos guardar la lesión/);
   });
 
   it('shows a retry option when the initial list fails to load', async () => {

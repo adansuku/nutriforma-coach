@@ -1,4 +1,12 @@
-import { changedMealTimes, draftFrom, normalizeMealTime, validateMealTimes } from './meal-times';
+import {
+  changedMealTimes,
+  draftFrom,
+  isDirtyDraft,
+  maskMealTime,
+  mergeDraft,
+  normalizeMealTime,
+  validateMealTimes,
+} from './meal-times';
 
 describe('normalizeMealTime', () => {
   it('accepts HH:MM and pads a one-digit hour', () => {
@@ -57,5 +65,38 @@ describe('changedMealTimes', () => {
   it('sends every slot that was empty in a profile without meal_times', () => {
     const values = { ...loaded };
     expect(changedMealTimes(draftFrom(undefined), values)).toEqual(values);
+  });
+});
+
+describe('maskMealTime (A49)', () => {
+  it.each([
+    ['0830', '08:30'],
+    ['213', '21:3'],
+    ['2', '2'],
+    ['8:3', '08:3'],
+    [' 18.00 ', '18:00'],
+    ['21:30', '21:30'],
+    ['12345', '12:34'],
+  ])('%p → %p', (typed, shown) => {
+    expect(maskMealTime(typed)).toBe(shown);
+  });
+});
+
+describe('isDirtyDraft (A38)', () => {
+  const base = draftFrom({ breakfast: '08:00', lunch: '14:00', snack: '17:30', dinner: '21:00' });
+
+  it('is clean when every slot matches and dirty when one differs', () => {
+    expect(isDirtyDraft({ ...base }, base)).toBe(false);
+    expect(isDirtyDraft({ ...base, dinner: '21:3' }, base)).toBe(true);
+  });
+});
+
+describe('mergeDraft (A38)', () => {
+  const base = draftFrom({ breakfast: '08:00', lunch: '14:00', snack: '17:30', dinner: '21:00' });
+
+  it('keeps the typed slots and refreshes the untouched ones', () => {
+    const fresh = { ...base, lunch: '13:30' };
+    expect(mergeDraft({ ...base, dinner: '21:30' }, base, fresh)).toEqual({ ...fresh, dinner: '21:30' });
+    expect(mergeDraft({ ...base }, base, fresh)).toEqual(fresh);
   });
 });

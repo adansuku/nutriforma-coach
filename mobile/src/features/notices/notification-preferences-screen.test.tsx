@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import NotificationPreferences from '@/app/(app)/notification-preferences';
 import * as prefsApi from '@/api/notification-preferences';
 import { ApiError } from '@/api/client';
+import { touchHeight } from '@/components/ui/pressable-test-helpers';
 
 jest.mock('expo-router', () => {
   const { useEffect } = jest.requireActual('react');
@@ -44,27 +45,57 @@ describe('NotificationPreferences screen', () => {
     expect(screen.queryByText('daily_digest')).toBeNull();
   });
 
-  it('flips a switch optimistically and sends the change', async () => {
+  const toggle = (name: string) => screen.getByRole('switch', { name });
+
+  it('gives every channel its own 48 px switch with its state (C22, A50)', async () => {
     render(<NotificationPreferences />);
-    const sw = await screen.findByLabelText('Tu plan está listo, Por correo');
-    expect(sw.props.value).toBe(false);
+    await screen.findByText('Tu plan está listo');
 
-    fireEvent(sw, 'valueChange', true);
-
-    expect(screen.getByLabelText('Tu plan está listo, Por correo').props.value).toBe(true);
-    expect(api.updateNotificationPreferences).toHaveBeenCalledWith([
-      { kind: 'plan_generated', channel: 'email', enabled: true },
-    ]);
+    expect(toggle('Tu plan está listo, En la app')).toBeChecked();
+    expect(toggle('Tu plan está listo, Por correo')).not.toBeChecked();
+    // Two athlete kinds × two channels, nothing else announced as a switch.
+    expect(screen.getAllByRole('switch')).toHaveLength(4);
+    expect(touchHeight(toggle('Tu plan está listo, Por correo'))).toBeGreaterThanOrEqual(48);
   });
 
-  it('rolls back and shows an error when saving fails', async () => {
+  it('flips a switch optimistically, sends the change and confirms it briefly (C29)', async () => {
+    jest.useFakeTimers();
+    try {
+      render(<NotificationPreferences />);
+      await act(async () => {
+        await jest.runOnlyPendingTimersAsync();
+      });
+      fireEvent.press(toggle('Tu plan está listo, Por correo'));
+
+      expect(toggle('Tu plan está listo, Por correo')).toBeChecked();
+      expect(api.updateNotificationPreferences).toHaveBeenCalledWith([
+        { kind: 'plan_generated', channel: 'email', enabled: true },
+      ]);
+      expect(await screen.findByText('Cambio guardado')).toBeOnTheScreen();
+
+      await act(async () => {
+        jest.advanceTimersByTime(2500);
+      });
+      expect(screen.queryByText('Cambio guardado')).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('rolls back and shows the error under the changed row (A52)', async () => {
     api.updateNotificationPreferences.mockRejectedValueOnce(new Error('boom'));
     render(<NotificationPreferences />);
+    await screen.findByText('Tu plan está listo');
 
-    fireEvent(await screen.findByLabelText('Tu plan está listo, Por correo'), 'valueChange', true);
+    fireEvent.press(toggle('brand_new_kind, Por correo'));
 
-    expect(await screen.findByText(/No pudimos guardar/)).toBeOnTheScreen();
-    await waitFor(() => expect(screen.getByLabelText('Tu plan está listo, Por correo').props.value).toBe(false));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/No pudimos guardar/);
+    // The notice sits in the block of the row it belongs to, not on top.
+    const rowBlock = screen.getByTestId('pref-brand_new_kind');
+    expect(within(rowBlock).getByRole('alert')).toBeOnTheScreen();
+    await waitFor(() => expect(toggle('brand_new_kind, Por correo')).toBeChecked());
+    expect(screen.queryByText('Cambio guardado')).toBeNull();
   });
 
   it('shows a skeleton under the header while loading', () => {
@@ -89,9 +120,9 @@ describe('NotificationPreferences screen', () => {
     render(<NotificationPreferences />);
 
     expect(await screen.findByText('Sin conexión')).toBeOnTheScreen();
-    expect(screen.queryByLabelText('Tu plan está listo, Por correo')).toBeNull();
+    expect(screen.queryByRole('switch')).toBeNull();
     fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
-    expect(await screen.findByLabelText('Tu plan está listo, Por correo')).toBeOnTheScreen();
+    expect(await screen.findByRole('switch', { name: 'Tu plan está listo, Por correo' })).toBeOnTheScreen();
     expect(api.getNotificationPreferences).toHaveBeenCalledTimes(2);
   });
 });

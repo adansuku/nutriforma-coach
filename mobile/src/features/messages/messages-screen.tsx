@@ -22,9 +22,10 @@ import { MessageBubble } from '@/components/ui/message-bubble';
 import { Reveal } from '@/components/ui/reveal';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
-import { Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
+import { Pressed, Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { t } from '@/i18n';
+import { composerKeyProps } from './composer-keys';
 import { anchorHref, anchorLabel, dayHeading, timeOf } from './messages';
 import { useThread } from './use-thread';
 
@@ -98,7 +99,7 @@ export function MessagesScreen() {
               onPress={() => openAnchor(message)}
               accessibilityRole="button"
               accessibilityLabel={t('messages.anchorOpen', { label: anchorLabel(message.anchor) })}
-              style={({ pressed }) => [styles.anchor, { backgroundColor: c.background }, pressed && styles.dimmed]}
+              style={({ pressed }) => [styles.anchor, { backgroundColor: c.background }, pressed && styles.pressed]}
             >
               <Ionicons
                 name={message.anchor.type === 'session' ? 'barbell-outline' : 'restaurant-outline'}
@@ -164,6 +165,8 @@ export function MessagesScreen() {
                 value={draft}
                 onChangeText={setDraft}
                 multiline
+                // Web: Enter sends, Shift+Enter breaks the line (C34).
+                {...composerKeyProps(submit)}
                 accessibilityLabel={t('messages.composerLabel')}
                 placeholder={t('messages.composerPlaceholder')}
                 placeholderTextColor={c.inkMuted}
@@ -178,7 +181,7 @@ export function MessagesScreen() {
                 style={({ pressed }) => [
                   styles.send,
                   { backgroundColor: canSend ? c.green : c.track },
-                  pressed && styles.dimmed,
+                  pressed && styles.pressed,
                 ]}
               >
                 {sending ? (
@@ -237,7 +240,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    minHeight: TouchTarget - Spacing.two,
+    // A full 48 px target inside the bubble (C30).
+    minHeight: TouchTarget,
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.one,
@@ -271,5 +275,5 @@ const styles = StyleSheet.create({
   },
   error: Type.secondaryStrong,
   counter: { ...Type.secondary, textAlign: 'right' },
-  dimmed: { opacity: 0.7 },
+  pressed: Pressed,
 });

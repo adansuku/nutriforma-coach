@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   KeyboardAvoidingView,
@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ApiError, errorKind, type ErrorKind } from '@/api/client';
 import * as completionsApi from '@/api/completions';
 import * as exercisesApi from '@/api/exercises';
@@ -22,15 +22,18 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { CheckButton } from '@/components/ui/check-button';
 import { Chip } from '@/components/ui/chip';
+import { ConfirmBlock } from '@/components/ui/confirm-block';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { InlineNotice } from '@/components/ui/inline-notice';
 import { MetricRow, MetricTile } from '@/components/ui/metric-tile';
 import { PhotoCard } from '@/components/ui/photo-card';
+import { Reveal } from '@/components/ui/reveal';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { TextButton } from '@/components/ui/text-button';
 import { Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
+import { takeChange } from '@/features/plan/change-notice';
 import { CoachTag } from '@/features/plan/coach-tag';
 import {
   isDone,
@@ -82,7 +85,9 @@ function DoneMark({ checked, label }: { checked: boolean; label: string }) {
       <View
         style={[
           styles.circle,
-          checked ? { backgroundColor: c.green, borderColor: c.green } : { backgroundColor: c.background, borderColor: c.track },
+          checked
+            ? { backgroundColor: c.green, borderColor: c.green }
+            : { backgroundColor: c.background, borderColor: c.control },
         ]}
       >
         {checked ? <Ionicons name="checkmark" size={22} color={c.onGreen} /> : null}
@@ -140,9 +145,12 @@ function ExerciseRow(props: RowProps) {
         </Pressable>
       </View>
       {canChange ? (
-        <Pressable onPress={onChange} accessibilityRole="button" style={styles.linkTarget}>
-          <Text style={[styles.link, { color: c.greenText }]}>{t('common.change')}</Text>
-        </Pressable>
+        // Named after its exercise: seven «Cambiar» must not sound the same (B24).
+        <TextButton
+          label={t('common.change')}
+          accessibilityLabel={t('training.changeExercise', { name: item.exercise.name })}
+          onPress={onChange}
+        />
       ) : null}
       {closed ? (
         <DoneMark checked={checked} label={item.exercise.name} />
@@ -267,6 +275,15 @@ export default function TrainingDetail() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [completionError, setCompletionError] = useState<string | null>(null);
+  // Session whose «Desmarcar entreno» waits for confirmation (B29).
+  const [confirmUnmark, setConfirmUnmark] = useState<string | null>(null);
+  // A substitution just went through, here or in the exercise detail (B37).
+  const [changed, setChanged] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      setChanged(takeChange('exercise'));
+    }, []),
+  );
   const { busy: inFlight, start, finish } = useInFlight();
   const reduceMotion = useReducedMotion();
   const scrollRef = useRef<ScrollView>(null);
@@ -498,6 +515,7 @@ export default function TrainingDetail() {
   };
 
   const openChange = (exercise: plansApi.PlannedExercise) => {
+    setChanged(false);
     setActive(exercise);
     setSheetOpen(true);
     setError(null);
@@ -516,6 +534,7 @@ export default function TrainingDetail() {
       await resource.reload();
       setSheetOpen(false);
       setActive(null);
+      setChanged(true);
     } catch (e) {
       // A locked session answers 422 with the reason, already translated.
       setError(e instanceof ApiError && e.status === 422 ? e.message : t('common.changeError'));
@@ -583,13 +602,16 @@ export default function TrainingDetail() {
                 }}
               >
                 {sessionDone ? (
-                  <View style={[styles.done, { backgroundColor: c.greenSoft }]} accessible accessibilityRole="summary">
-                    <Ionicons name="checkmark-circle" size={28} color={c.green} />
-                    <View style={styles.rowBody}>
-                      <Text style={[styles.rowTitle, { color: c.greenText }]}>{t('training.sessionDone')}</Text>
-                      <Text style={[styles.muted, { color: c.inkMuted }]}>{t('training.sessionDoneBody')}</Text>
+                  // Fades in when the session is completed (B30); just there under Reduce Motion.
+                  <Reveal>
+                    <View style={[styles.done, { backgroundColor: c.greenSoft }]} accessible accessibilityRole="summary">
+                      <Ionicons name="checkmark-circle" size={28} color={c.green} />
+                      <View style={styles.rowBody}>
+                        <Text style={[styles.rowTitle, { color: c.greenText }]}>{t('training.sessionDone')}</Text>
+                        <Text style={[styles.muted, { color: c.inkMuted }]}>{t('training.sessionDoneBody')}</Text>
+                      </View>
                     </View>
-                  </View>
+                  </Reveal>
                 ) : (
                   <View style={[styles.done, { backgroundColor: c.surface }]} accessible accessibilityRole="summary">
                     <Ionicons name="close-circle-outline" size={28} color={c.inkMuted} />
@@ -618,13 +640,32 @@ export default function TrainingDetail() {
                   </View>
                 ) : null}
                 {completionError ? <InlineNotice tone="danger" message={completionError} /> : null}
-                <Button
-                  label={sessionDone ? t('training.unmarkSession') : t('feedback.undo')}
-                  variant="tertiary"
-                  loading={inFlight.has(sessionKey)}
-                  onPress={sessionDone ? () => toggleSession(false) : undoSkip}
-                  fullWidth
-                />
+                {/* Unmarking clears the saved effort rating: ask first (B29). */}
+                {sessionDone && confirmUnmark === session.id ? (
+                  <ConfirmBlock
+                    title={t('training.unmarkConfirmTitle')}
+                    message={t('training.unmarkConfirmBody')}
+                    confirmLabel={t('training.unmarkConfirm')}
+                    busy={inFlight.has(sessionKey)}
+                    onConfirm={() => {
+                      setConfirmUnmark(null);
+                      toggleSession(false);
+                    }}
+                    onCancel={() => setConfirmUnmark(null)}
+                  />
+                ) : (
+                  <Button
+                    label={sessionDone ? t('training.unmarkSession') : t('feedback.undo')}
+                    variant="tertiary"
+                    loading={inFlight.has(sessionKey)}
+                    onPress={
+                      sessionDone
+                        ? () => (session.feedback?.rpe != null ? setConfirmUnmark(session.id) : toggleSession(false))
+                        : undoSkip
+                    }
+                    fullWidth
+                  />
+                )}
               </View>
             ) : null}
 
@@ -669,6 +710,7 @@ export default function TrainingDetail() {
                     {t('training.partsProgress', { done: doneCount, total: exercises.length })}
                   </Text>
                 ) : null}
+                {changed ? <InlineNotice tone="success" message={t('substitution.exerciseChanged')} /> : null}
                 {exercises.map((item, index) => (
                   <ExerciseRow
                     key={item.session_exercise_id}
@@ -759,6 +801,7 @@ export default function TrainingDetail() {
         key={active?.session_exercise_id ?? 'closed'}
         visible={sheetOpen}
         title={t('change.exerciseTitle')}
+        kind="exercise"
         alternatives={alternatives}
         loadError={alternativesError}
         onRetry={() => active && loadAlternatives(active)}

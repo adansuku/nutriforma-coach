@@ -4,6 +4,7 @@ import Goal from '@/app/(app)/goal';
 import * as goalsApi from '@/api/goals';
 import * as profileApi from '@/api/profile';
 import { ApiError } from '@/api/client';
+import * as Reanimated from 'react-native-reanimated';
 
 const mockBack = jest.fn();
 // Refocus: the screen is a Tabs route, so it stays mounted between visits.
@@ -107,6 +108,40 @@ describe('Goal screen (NUTRI-028)', () => {
     expect(screen.getByText('Esa fecha no es válida. Usa día/mes/año.')).toBeOnTheScreen();
     fireEvent.press(screen.getByText('Siguiente'));
     expect(screen.getByText('¿Qué día es la prueba?')).toBeOnTheScreen();
+  });
+
+  describe('date field and steps (NUTRI-113)', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it('puts the «/» in while typing digits on a number pad (A46)', async () => {
+      render(<Goal />);
+      fireEvent.press(await screen.findByLabelText('5 km'));
+      next();
+
+      const field = screen.getByLabelText('Fecha de la prueba');
+      expect(field.props.keyboardType).toBe('number-pad');
+      fireEvent.changeText(field, '1506');
+      expect(screen.getByLabelText('Fecha de la prueba').props.value).toBe('15/06');
+      fireEvent.changeText(field, '15062099');
+      expect(screen.getByLabelText('Fecha de la prueba').props.value).toBe('15/06/2099');
+      // The example is computed (always ahead), never a fixed year.
+      expect(screen.getByLabelText('Fecha de la prueba').props.placeholder).toMatch(/^15\/06\/\d{4}$/);
+    });
+
+    it('titles each step as a header and slides it in', async () => {
+      render(<Goal />);
+      expect(await screen.findByRole('header', { name: '¿Qué prueba quieres preparar?' })).toBeOnTheScreen();
+      expect(screen.getByTestId('goal-step').props.entering).toBeDefined();
+    });
+
+    it('changes step without motion under Reduce Motion', async () => {
+      jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);
+      render(<Goal />);
+      fireEvent.press(await screen.findByLabelText('5 km'));
+      next();
+      expect(screen.getByRole('header', { name: '¿Qué día es la prueba?' })).toBeOnTheScreen();
+      expect(screen.getByTestId('goal-step').props.entering).toBeUndefined();
+    });
   });
 
   it('opens in edit mode and saves with PATCH', async () => {

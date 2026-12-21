@@ -20,7 +20,7 @@ describe('login link to password recovery (NUTRI-033)', () => {
 
   it('carries the typed email', () => {
     render(<Login />);
-    fireEvent.changeText(screen.getByLabelText('Email'), ' ana@x.com ');
+    fireEvent.changeText(screen.getByLabelText('Correo electrónico'), ' ana@x.com ');
     fireEvent.press(link());
 
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/forgot-password', params: { email: 'ana@x.com' } });

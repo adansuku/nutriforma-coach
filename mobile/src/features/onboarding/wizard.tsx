@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import type { ProfileInput } from '@/api/profile';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -22,7 +23,9 @@ import {
 import { Spacing, TouchTarget, Type } from '@/constants/theme';
 import { t, type Key } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { useMotion } from '@/hooks/use-motion';
 import { useTopInset } from '@/hooks/use-top-inset';
+import { useStepHeadingFocus } from '@/lib/focus-heading';
 import {
   EMPTY_DRAFT,
   FOOD_AVERSIONS_MAX,
@@ -99,6 +102,9 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, head
   const setMany = (k: MultiKey) => (v: string[]) => setD((prev) => ({ ...prev, [k]: v }));
 
   const sports = useSports();
+  const motion = useMotion();
+  // A24: after «Siguiente»/«Atrás» the screen reader lands on the new question.
+  const questionRef = useStepHeadingFocus(step);
 
   const current = STEPS[step];
   const needsGeneralPlanHint =
@@ -138,9 +144,12 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, head
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        {/* Each step rises in (fade + 8 px), keyed by the step so it replays on
+            «Siguiente» and «Atrás» (A24, T3); nothing moves under Reduce Motion. */}
+        <Animated.View key={step} entering={motion.entering.slideUp} style={styles.body} testID="onboarding-step">
         {/* One decision per screen: the question is the big text (A26). */}
-        <Text accessibilityRole="header" style={[styles.question, { color: c.ink }]}>
+        <Text ref={questionRef} accessibilityRole="header" style={[styles.question, { color: c.ink }]}>
           {t(current.title)}
         </Text>
 
@@ -215,6 +224,7 @@ export function OnboardingWizard({ initial, submitLabel, loading, onSubmit, head
             autoCapitalize="sentences"
           />
         )}
+        </Animated.View>
       </ScrollView>
 
       {/* Outside the scroll: visible wherever in the grid the sport was picked. */}
@@ -253,6 +263,7 @@ const styles = StyleSheet.create({
   progressWrap: { paddingHorizontal: Spacing.screen, gap: Spacing.one },
   progressRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: TouchTarget },
   stepLabel: Type.secondary,
+  scroll: { flexGrow: 1 },
   body: { paddingHorizontal: Spacing.screen, paddingVertical: Spacing.three, gap: Spacing.two },
   question: Type.title,
   help: Type.secondary,

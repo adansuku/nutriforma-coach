@@ -15,6 +15,7 @@ import { Skeleton, SkeletonBlock } from '@/components/ui/skeleton';
 import { Radius, Spacing, Type } from '@/constants/theme';
 import { equipmentLabel, instructionSteps, muscleLabel } from '@/features/plan/labels';
 import { decodeDose, describeDose } from '@/features/plan/prescription';
+import { announceChange } from '@/features/plan/change-notice';
 import { EXERCISE_REASONS } from '@/features/plan/substitution-reasons';
 import { Alternative, SubstitutionSheet } from '@/features/plan/substitution-sheet';
 import { StepsList } from '@/features/plan/steps-list';
@@ -131,6 +132,8 @@ function ExerciseContent({ id, sessionExerciseId, dose: rawDose, allowChange }: 
         reason: (reason as substitutionsApi.SubstitutionReason) || undefined,
       });
       setSheetOpen(false);
+      // The session it returns to says the change is done (B37).
+      announceChange('exercise');
       goBack();
     } catch (e) {
       // A locked session answers 422 with the reason, already translated.
@@ -193,6 +196,7 @@ function ExerciseContent({ id, sessionExerciseId, dose: rawDose, allowChange }: 
       <SubstitutionSheet
         visible={sheetOpen}
         title={t('change.exerciseTitle')}
+        kind="exercise"
         alternatives={alternatives}
         loadError={alternativesError}
         onRetry={loadAlternatives}

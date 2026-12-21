@@ -15,6 +15,9 @@ import { mealLabel } from '@/features/hoy/hoy';
 import {
   changedMealTimes,
   draftFrom,
+  isDirtyDraft,
+  maskMealTime,
+  mergeDraft,
   MEAL_TIME_SLOTS,
   validateMealTimes,
   type MealTimesDraft,
@@ -40,14 +43,18 @@ export default function MealTimesScreen() {
   const [saved, setSaved] = useState(false);
 
   // Reload on every focus (the screen stays mounted in the Tabs): coming back
-  // shows the stored schedule, not a stale draft or an old «saved» notice.
+  // shows the stored schedule and drops an old «saved» notice, but never
+  // discards times typed and not saved yet (A38): those stay, flagged.
   const profile = useResource(
     async () => {
+      const baseline = loaded;
       const schedule = draftFrom((await getProfile())?.meal_times);
-      setDraft(schedule);
+      setDraft((current) => mergeDraft(current, baseline, schedule));
       setLoaded(schedule);
-      setInvalid([]);
-      setError(null);
+      if (!isDirtyDraft(draft, baseline)) {
+        setInvalid([]);
+        setError(null);
+      }
       setSaved(false);
       return schedule;
     },
@@ -93,6 +100,8 @@ export default function MealTimesScreen() {
     }
   };
 
+  const dirty = isDirtyDraft(draft, loaded);
+
   const content = () => {
     if (profile.status === 'loading') return <SkeletonCard lines={4} />;
     if (profile.status === 'error') return <ErrorState kind={profile.kind} onRetry={profile.reload} />;
@@ -109,9 +118,10 @@ export default function MealTimesScreen() {
                 key={slot}
                 label={mealLabel(slot)}
                 value={draft[slot]}
-                onChangeText={(value) => change(slot, value)}
+                // A49: digits only, the «:» is put in while typing.
+                onChangeText={(value) => change(slot, maskMealTime(value))}
                 placeholder={t('mealtimes.placeholder')}
-                keyboardType="numbers-and-punctuation"
+                keyboardType="number-pad"
                 inputMode="numeric"
                 maxLength={5}
                 autoCorrect={false}
@@ -127,6 +137,7 @@ export default function MealTimesScreen() {
           <Text style={[styles.muted, { color: c.inkMuted }]}>{t('mealtimes.hint')}</Text>
         </Card>
 
+        {dirty && !saving ? <InlineNotice tone="info" message={t('mealtimes.unsaved')} /> : null}
         {error ? <InlineNotice tone="danger" message={error} /> : null}
         {saved ? <InlineNotice tone="success" message={t('mealtimes.saved')} /> : null}
 

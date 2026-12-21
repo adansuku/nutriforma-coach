@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import * as goalsApi from '@/api/goals';
 import { errorKind, type ErrorKind } from '@/api/client';
 import { getProfile } from '@/api/profile';
@@ -19,8 +20,11 @@ import { LEVEL } from '@/constants/profile-options';
 import { Radius, Spacing, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { useGoBack } from '@/hooks/use-go-back';
+import { useMotion } from '@/hooks/use-motion';
 import { t, type Key } from '@/i18n';
 import { goalEventLabel } from '@/features/progress/labels';
+import { useStepHeadingFocus } from '@/lib/focus-heading';
+import { maskDate } from '@/lib/masks';
 import { checkDate, exampleDate, formatDisplayDate, parseDisplayDate, todayIso } from './dates';
 
 const RACES = ['5k', '10k', 'half_marathon', 'marathon'];
@@ -97,6 +101,9 @@ export function GoalScreen() {
   const [sport, setSport] = useState<string | null>(null);
 
   const [step, setStep] = useState(0);
+  const motion = useMotion();
+  // The screen reader lands on the new question after «Siguiente»/«Atrás».
+  const questionRef = useStepHeadingFocus(step);
   const [eventType, setEventType] = useState<string | null>(null);
   const [dateText, setDateText] = useState('');
   const [level, setLevel] = useState<string | null>(null);
@@ -226,7 +233,7 @@ export function GoalScreen() {
         <ScreenHeader title={t('pagetitle.goal')} onBack={goBack} />
         <ScrollView contentContainerStyle={styles.body}>
           <Reveal style={styles.stack}>
-            <Text accessibilityRole="header" style={[styles.question, { color: c.ink }]}>
+            <Text accessibilityRole="header" style={[styles.savedTitle, { color: c.ink }]}>
               {t('goal.savedTitle')}
             </Text>
             <Text style={[styles.help, { color: c.inkMuted }]}>{t('goal.savedBody')}</Text>
@@ -259,8 +266,10 @@ export function GoalScreen() {
         </Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        <Text accessibilityRole="header" style={[styles.question, { color: c.ink }]}>
+      <ScrollView keyboardShouldPersistTaps="handled">
+        {/* Each step rises in (fade + 8 px), keyed by the step (T3). */}
+        <Animated.View key={step} entering={motion.entering.slideUp} style={styles.body} testID="goal-step">
+        <Text ref={questionRef} accessibilityRole="header" style={[styles.question, { color: c.ink }]}>
           {t(TITLES[key])}
         </Text>
 
@@ -279,8 +288,10 @@ export function GoalScreen() {
             <Field
               label={t('goal.dateLabel')}
               value={dateText}
-              onChangeText={setDateText}
-              keyboardType="numbers-and-punctuation"
+              // A46: digits only, the «/» are put in while typing.
+              onChangeText={(text) => setDateText(maskDate(text))}
+              keyboardType="number-pad"
+              inputMode="numeric"
               placeholder={exampleDate()}
               autoCapitalize="none"
               error={dateError}
@@ -329,6 +340,7 @@ export function GoalScreen() {
             )}
           </View>
         )}
+        </Animated.View>
       </ScrollView>
 
       <View style={styles.footer}>
@@ -363,7 +375,9 @@ const styles = StyleSheet.create({
   progressWrap: { paddingHorizontal: Spacing.screen, gap: Spacing.one },
   body: { paddingHorizontal: Spacing.screen, paddingVertical: Spacing.three, gap: Spacing.three },
   stack: { gap: Spacing.three },
-  question: Type.subtitle,
+  // The one big question of each step (unified with onboarding and check-in).
+  question: Type.title,
+  savedTitle: Type.subtitle,
   help: Type.secondary,
   value: Type.bodyStrong,
   summary: { borderRadius: Radius.lg, padding: Spacing.three, gap: Spacing.three },

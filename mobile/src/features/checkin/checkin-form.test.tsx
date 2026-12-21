@@ -1,5 +1,7 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import * as Reanimated from 'react-native-reanimated';
+import type { ReactTestInstance } from 'react-test-renderer';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Checkin from '@/app/(app)/checkin';
 import * as checkinsApi from '@/api/checkins';
@@ -25,6 +27,13 @@ const mockListCheckins = checkinsApi.listCheckins as jest.Mock;
 const mockListAdjustments = checkinsApi.listAdjustments as jest.Mock;
 const mockCreateCheckin = checkinsApi.createCheckin as jest.Mock;
 const mockLatestNutrition = plansApi.latestNutritionPlan as jest.Mock;
+
+/** `entering` of the nearest animated wrapper of `element` (undefined if it does not animate). */
+function enteringOf(element: ReactTestInstance) {
+  let node: ReactTestInstance | null = element;
+  while (node && !('entering' in node.props)) node = node.parent;
+  return node?.props.entering;
+}
 
 const preparePayload = { week: 3, weight: 78, workouts_done: null, workouts_planned: 4 };
 
@@ -117,12 +126,95 @@ describe('Checkin screen', () => {
     it('moves the weight with the −/+ buttons in steps of 0,1 kg (C4)', async () => {
       render(<Checkin />);
 
-      expect(await screen.findByText('78')).toBeTruthy();
-      fireEvent.press(screen.getByRole('button', { name: 'Subir el peso' }));
-      expect(screen.getByText('78,1')).toBeTruthy();
-      fireEvent.press(screen.getByRole('button', { name: 'Bajar el peso' }));
-      fireEvent.press(screen.getByRole('button', { name: 'Bajar el peso' }));
-      expect(screen.getByText('77,9')).toBeTruthy();
+      const field = await screen.findByLabelText('Peso, kg');
+      expect(field.props.value).toBe('78');
+      fireEvent.press(screen.getByRole('button', { name: 'Sumar 0,1 kg' }));
+      expect(field.props.value).toBe('78,1');
+      fireEvent.press(screen.getByRole('button', { name: 'Restar 0,1 kg' }));
+      fireEvent.press(screen.getByRole('button', { name: 'Restar 0,1 kg' }));
+      expect(field.props.value).toBe('77,9');
+    });
+
+    it('keeps the field while typing «81,5» and sends 81.5 (C2)', async () => {
+      mockCreateCheckin.mockResolvedValue({ checkin: { id: 'ck2', week: 3 }, adjustment: null });
+      render(<Checkin />);
+
+      const field = await screen.findByLabelText('Peso, kg');
+      fireEvent.changeText(field, '8');
+      // Out of range on the way: the same field stays, with the reason.
+      expect(screen.getByText('Escribe un peso entre 30 y 300 kg.')).toBeTruthy();
+      fireEvent.changeText(field, '81');
+      expect(screen.getByLabelText('Peso, kg')).toBe(field);
+      fireEvent.changeText(field, '81,');
+      fireEvent.changeText(field, '81,5');
+      expect(screen.getByLabelText('Peso, kg').props.value).toBe('81,5');
+      expect(screen.queryByText('Escribe un peso entre 30 y 300 kg.')).toBeNull();
+
+      await next();
+      fireEvent.press(await screen.findByText('Casi todo'));
+      await next();
+      fireEvent.press(screen.getByText('3'));
+      await next();
+      fireEvent.press(screen.getByText('Normal'));
+      await next();
+      fireEvent.press(screen.getByText('Poca'));
+      await next();
+      fireEvent.press(screen.getByText('Bien'));
+      await next();
+      fireEvent.press(await screen.findByText('Saltar este paso'));
+
+      await waitFor(() => expect(mockCreateCheckin).toHaveBeenCalledWith(expect.objectContaining({ weight: 81.5 })));
+    });
+  });
+
+  describe('motion and accessibility (NUTRI-113)', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it('reads each question as a header and slides each new step in (C5, T3)', async () => {
+      render(<Checkin />);
+
+      expect(await screen.findByRole('header', { name: '¿Cuánto pesas?' })).toBeTruthy();
+      expect(enteringOf(screen.getByText('¿Cuánto pesas?'))).toBeDefined();
+      await next();
+      expect(await screen.findByRole('header', { name: '¿Has seguido el plan de comidas?' })).toBeTruthy();
+      expect(enteringOf(screen.getByText('¿Has seguido el plan de comidas?'))).toBeDefined();
+    });
+
+    it('moves nothing under Reduce Motion, steps or result', async () => {
+      jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);
+      mockCreateCheckin.mockResolvedValue({ checkin: { id: 'ck2', week: 3 }, adjustment: null });
+      render(<Checkin />);
+
+      await screen.findByText('¿Cuánto pesas?');
+      expect(enteringOf(screen.getByText('¿Cuánto pesas?'))).toBeUndefined();
+      await reachDigestStep();
+      fireEvent.press(screen.getByText('Saltar este paso'));
+      const title = await screen.findByText('Todo en orden, seguimos igual');
+      expect(enteringOf(title)).toBeUndefined();
+    });
+
+    it('lets the «sin cambios» result rise in when motion is allowed (C5)', async () => {
+      mockCreateCheckin.mockResolvedValue({ checkin: { id: 'ck2', week: 3 }, adjustment: null });
+      render(<Checkin />);
+      await reachDigestStep();
+      fireEvent.press(screen.getByText('Saltar este paso'));
+
+      const title = await screen.findByText('Todo en orden, seguimos igual');
+      expect(screen.getByRole('header', { name: 'Todo en orden, seguimos igual' })).toBeTruthy();
+      expect(enteringOf(title)).toBeDefined();
+    });
+
+    it('spaces the workout chips 8 px apart (C3)', async () => {
+      render(<Checkin />);
+      await screen.findByText('¿Cuánto pesas?');
+      await next();
+      fireEvent.press(await screen.findByText('Casi todo'));
+      await next();
+
+      const chip = await screen.findByRole('button', { name: '3' });
+      let row = chip.parent;
+      while (row && StyleSheet.flatten(row.props.style)?.flexWrap !== 'wrap') row = row.parent;
+      expect(StyleSheet.flatten(row!.props.style).gap).toBeGreaterThanOrEqual(8);
     });
   });
 
@@ -267,7 +359,7 @@ describe('Checkin screen', () => {
 
     render(<Checkin />);
 
-    const field = await screen.findByLabelText('Peso (kg)');
+    const field = await screen.findByLabelText('Peso, kg');
     fireEvent.changeText(field, '7');
     // Out of range keeps the field (and the reason) on screen.
     expect(screen.getByText('Escribe un peso entre 30 y 300 kg.')).toBeTruthy();

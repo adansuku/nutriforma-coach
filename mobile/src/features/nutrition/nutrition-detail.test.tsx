@@ -8,6 +8,7 @@ import * as recipesApi from '@/api/recipes';
 import * as substitutionsApi from '@/api/substitutions';
 import { ProgressRing } from '@/components/ui/progress-ring';
 import { Tag } from '@/components/ui/tag';
+import { announceChange } from '@/features/plan/change-notice';
 
 // The route stays mounted in the `(app)` Tabs: focus runs the effects on
 // mount, and `mockFocusAgain` replays every live focus callback the way
@@ -172,9 +173,9 @@ describe('Nutrition detail', () => {
     await screen.findByText('Comidas de la semana');
     for (const initial of ['L', 'M', 'X', 'J', 'V', 'S', 'D']) expect(screen.getByText(initial)).toBeOnTheScreen();
 
-    const today = screen.getByRole('button', { name: 'miércoles 21 de octubre, hoy' });
+    const today = screen.getByRole('tab', { name: 'miércoles 21 de octubre, hoy' });
     expect(today).toBeSelected();
-    expect(screen.getByRole('button', { name: 'viernes 23 de octubre' })).not.toBeSelected();
+    expect(screen.getByRole('tab', { name: 'viernes 23 de octubre' })).not.toBeSelected();
     expect(screen.getByText('Comida · 14:00')).toBeOnTheScreen();
     expect(screen.getByText('Cena · 21:00')).toBeOnTheScreen();
     expect(screen.queryByText('Gachas de avena')).toBeNull();
@@ -185,31 +186,31 @@ describe('Nutrition detail', () => {
     render(<NutritionDetail />);
 
     expect(await screen.findByText('Gachas de avena')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'viernes 23 de octubre' })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'viernes 23 de octubre' })).toBeSelected();
     expect(screen.queryByText('Ensalada de pollo')).toBeNull();
   });
 
   it('shows the meals and kcal of the day picked in the selector', async () => {
     render(<NutritionDetail />);
 
-    fireEvent.press(await screen.findByRole('button', { name: 'viernes 23 de octubre' }));
+    fireEvent.press(await screen.findByRole('tab', { name: 'viernes 23 de octubre' }));
 
-    expect(screen.getByRole('button', { name: 'viernes 23 de octubre' })).toBeSelected();
-    expect(screen.getByRole('button', { name: 'miércoles 21 de octubre, hoy' })).not.toBeSelected();
+    expect(screen.getByRole('tab', { name: 'viernes 23 de octubre' })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'miércoles 21 de octubre, hoy' })).not.toBeSelected();
     expect(screen.getByText('Gachas de avena')).toBeOnTheScreen();
     expect(screen.getByText('Desayuno · 8:00')).toBeOnTheScreen();
     expect(screen.queryByText('Ensalada de pollo')).toBeNull();
     expect(ringText()).toBe('450 / 2 340');
 
-    fireEvent.press(screen.getByRole('button', { name: 'sábado 24 de octubre' }));
+    fireEvent.press(screen.getByRole('tab', { name: 'sábado 24 de octubre' }));
     expect(screen.getByText('No hay comidas planificadas este día.')).toBeOnTheScreen();
   });
 
   it('reopens on today and refetches the plan when the screen regains focus', async () => {
     render(<NutritionDetail />);
 
-    fireEvent.press(await screen.findByRole('button', { name: 'sábado 24 de octubre' }));
-    expect(screen.getByRole('button', { name: 'sábado 24 de octubre' })).toBeSelected();
+    fireEvent.press(await screen.findByRole('tab', { name: 'sábado 24 de octubre' }));
+    expect(screen.getByRole('tab', { name: 'sábado 24 de octubre' })).toBeSelected();
     expect(mockGetNutritionPlan).toHaveBeenCalledTimes(1);
 
     // Back on Hoy the meal schedule changed; then «Calorías de hoy» again.
@@ -222,8 +223,8 @@ describe('Nutrition detail', () => {
     expect(await screen.findByText('Comida · 13:30')).toBeOnTheScreen();
     expect(mockGetNutritionPlan).toHaveBeenCalledTimes(2);
     expect(mockGetNutritionPlan).toHaveBeenLastCalledWith('n1');
-    expect(screen.getByRole('button', { name: 'miércoles 21 de octubre, hoy' })).toBeSelected();
-    expect(screen.getByRole('button', { name: 'sábado 24 de octubre' })).not.toBeSelected();
+    expect(screen.getByRole('tab', { name: 'miércoles 21 de octubre, hoy' })).toBeSelected();
+    expect(screen.getByRole('tab', { name: 'sábado 24 de octubre' })).not.toBeSelected();
     expect(ringText()).toBe('1 750 / 2 340');
   });
 
@@ -231,7 +232,7 @@ describe('Nutrition detail', () => {
     mockGetNutritionPlan.mockResolvedValue({ ...plan, today_day: null, period: 'finished' });
     render(<NutritionDetail />);
 
-    expect(await screen.findByRole('button', { name: 'lunes 19 de octubre' })).toBeSelected();
+    expect(await screen.findByRole('tab', { name: 'lunes 19 de octubre' })).toBeSelected();
     expect(screen.getByText('No hay comidas planificadas este día.')).toBeOnTheScreen();
   });
 
@@ -260,7 +261,29 @@ describe('Nutrition detail', () => {
     fireEvent.press(screen.getByText('Confirmar cambio'));
 
     await waitFor(() => expect(mockSubstitute).toHaveBeenCalledWith('m1', { recipe_id: 'r3', reason: 'disliked' }));
-    expect(mockGetNutritionPlan).toHaveBeenCalledTimes(2);
+    expect(mockGetNutritionPlan).toHaveBeenCalledTimes(2);    // B37: it says the change is done.
+    expect(await screen.findByText('Comida cambiada. Ya la tienes en tu plan.')).toBeOnTheScreen();
+  });
+
+  it('says the change is done when coming back from the recipe, once (B37)', async () => {
+    announceChange('meal');
+    render(<NutritionDetail />);
+
+    expect(await screen.findByText('Comida cambiada. Ya la tienes en tu plan.')).toBeOnTheScreen();
+    await mockFocusAgain();
+    expect(screen.queryByText('Comida cambiada. Ya la tienes en tu plan.')).toBeNull();
+  });
+
+  it('names each «Cambiar» after its meal, keeps numbers with their unit and lists the days as tabs (B40, B44)', async () => {
+    render(<NutritionDetail />);
+
+    expect(await screen.findByRole('button', { name: 'Cambiar Ensalada de pollo' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Elige el día del plan').props.accessibilityRole).toBe('tablist');
+    expect(screen.getAllByRole('tab').length).toBeGreaterThan(1);
+    // A non-breaking space binds each number to its unit.
+    // (identity normalizer: the default one turns it into a plain space).
+    const raw = { normalizer: (text: string) => text };
+    expect(screen.getAllByText(/\d\u00a0kcal · \d+\u00a0gramos de proteína/, raw).length).toBeGreaterThan(0);
   });
 
   describe('marking meals as done (NUTRI-024)', () => {
@@ -289,7 +312,7 @@ describe('Nutrition detail', () => {
       mockGetNutritionPlan.mockResolvedValue(withIntake);
       render(<NutritionDetail />);
 
-      fireEvent.press(await screen.findByRole('button', { name: 'lunes 19 de octubre' }));
+      fireEvent.press(await screen.findByRole('tab', { name: 'lunes 19 de octubre' }));
 
       expect(screen.getByLabelText(kcalOf('400'))).toBeOnTheScreen();
       expect(screen.getByLabelText('Proteína: 20 de 150 gramos')).toBeOnTheScreen();
@@ -375,7 +398,7 @@ describe('Nutrition detail', () => {
     expect(await screen.findByText('De tu entrenador')).toBeOnTheScreen();
     expect(screen.getByText('Notas de tu entrenador')).toBeOnTheScreen();
     expect(screen.getByText('Sin salsa.')).toBeOnTheScreen();
-    expect(screen.getByText(/1 275 kcal · 1,5 raciones/)).toBeOnTheScreen();
+    expect(screen.getByText(/1 275\skcal · 1,5\sraciones/)).toBeOnTheScreen();
     expect(screen.getByText('La receta de esta comida no se puede cambiar.')).toBeOnTheScreen();
     expect(screen.queryByText('Cambiar')).toBeNull();
   });

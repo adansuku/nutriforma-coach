@@ -19,9 +19,11 @@ export function DisclaimerGate({ onAccept, loading, action }: Props) {
   const [eating, setEating] = useState(false);
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.background }}>
-      <View style={[styles.top, { paddingTop: topInset + Spacing.two }]}>{action}</View>
-      <ScrollView contentContainerStyle={styles.body}>
+    <View style={[styles.screen, { backgroundColor: c.background }]}>
+      {/* A21: the title is read first; the top action («Cerrar sesión») stays
+          drawn at the top but comes last in the tree, so a screen reader and
+          the web tab order reach it after the content. */}
+      <ScrollView contentContainerStyle={[styles.body, { paddingTop: topInset + Spacing.two + TouchTarget }]}>
         <Text accessibilityRole="header" style={[styles.title, { color: c.ink }]}>
           {t('legal.disclaimerTitle')}
         </Text>
@@ -35,13 +37,27 @@ export function DisclaimerGate({ onAccept, loading, action }: Props) {
       <View style={styles.footer}>
         <Button label={t('legal.continue')} onPress={onAccept} disabled={!(read && eating)} loading={loading} fullWidth />
       </View>
+      {action ? (
+        <View style={[styles.top, { paddingTop: topInset + Spacing.two, backgroundColor: c.background }]} testID="disclaimer-top-action">
+          {action}
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  top: { paddingHorizontal: Spacing.screen, alignItems: 'flex-end', minHeight: TouchTarget },
-  body: { paddingHorizontal: Spacing.screen, paddingVertical: Spacing.three, gap: Spacing.three },
+  screen: { flex: 1 },
+  top: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: Spacing.screen,
+    alignItems: 'flex-end',
+    minHeight: TouchTarget,
+  },
+  body: { paddingHorizontal: Spacing.screen, paddingBottom: Spacing.three, gap: Spacing.three },
   title: Type.title,
   card: { borderRadius: Radius.lg, padding: Spacing.three },
   text: Type.body,

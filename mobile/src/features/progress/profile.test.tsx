@@ -1,8 +1,9 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import Profile from '@/app/(app)/profile';
 import * as profileApi from '@/api/profile';
 import * as sportsApi from '@/api/sports';
+import { Colors } from '@/constants/theme';
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
@@ -140,14 +141,49 @@ describe('Profile screen', () => {
     expect(screen.queryByText('Aviso legal y privacidad')).toBeNull();
   });
 
-  it('signs out and returns to login', async () => {
-    mockSignOut.mockResolvedValue(undefined);
+  it('paints «Cerrar sesión» with the AA danger text (A35)', () => {
+    render(<Profile />);
+
+    const label = screen.getByText('Cerrar sesión');
+    expect(label).toHaveStyle({ color: Colors.light.dangerText });
+  });
+
+  it('asks before signing out, in place, and cancelling keeps the session (A35)', () => {
     render(<Profile />);
 
     fireEvent.press(screen.getByRole('button', { name: 'Cerrar sesión' }));
 
-    expect(mockSignOut).toHaveBeenCalled();
-    await screen.findByText('Ana');
+    expect(mockSignOut).not.toHaveBeenCalled();
+    expect(screen.getByText('¿Cerrar sesión?')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeExpanded();
+    fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(screen.queryByText('¿Cerrar sesión?')).toBeNull();
+    expect(mockSignOut).not.toHaveBeenCalled();
+  });
+
+  it('signs out after confirming, busy meanwhile, and returns to login', async () => {
+    let finish: () => void = () => {};
+    mockSignOut.mockReturnValue(new Promise<void>((resolve) => { finish = resolve; }));
+    render(<Profile />);
+
+    fireEvent.press(screen.getByRole('button', { name: 'Cerrar sesión' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Sí, cerrar sesión' }));
+
+    expect(mockSignOut).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeDisabled();
+    await act(async () => { finish(); });
+    expect(mockReplace).toHaveBeenCalledWith('/login');
+  });
+
+  it('still goes to login when the server logout fails (the session ends on the device)', async () => {
+    mockSignOut.mockRejectedValue(new Error('offline'));
+    render(<Profile />);
+
+    fireEvent.press(screen.getByRole('button', { name: 'Cerrar sesión' }));
+    await act(async () => { fireEvent.press(screen.getByRole('button', { name: 'Sí, cerrar sesión' })); });
+
     expect(mockReplace).toHaveBeenCalledWith('/login');
   });
 });

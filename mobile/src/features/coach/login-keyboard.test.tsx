@@ -31,14 +31,14 @@ describe('login keyboard (NUTRI-105)', () => {
     render(<Login />);
 
     expect(screen.getByLabelText('Nombre').props.returnKeyType).toBe('next');
-    expect(screen.getByLabelText('Email').props.returnKeyType).toBe('next');
+    expect(screen.getByLabelText('Correo electrónico').props.returnKeyType).toBe('next');
     expect(screen.getByLabelText('Contraseña').props.returnKeyType).toBe('go');
 
     fireEvent.changeText(screen.getByLabelText('Nombre'), 'Luis');
     submitEditing('Nombre');
     expect(focus).toHaveBeenCalledTimes(1);
-    fireEvent.changeText(screen.getByLabelText('Email'), 'luis@x.com');
-    submitEditing('Email');
+    fireEvent.changeText(screen.getByLabelText('Correo electrónico'), 'luis@x.com');
+    submitEditing('Correo electrónico');
     expect(focus).toHaveBeenCalledTimes(2);
     expect(mockSignUp).not.toHaveBeenCalled();
 
@@ -54,7 +54,7 @@ describe('login keyboard (NUTRI-105)', () => {
     let finish: () => void = () => {};
     mockSignIn.mockReturnValue(new Promise<void>((resolve) => { finish = resolve; }));
     render(<Login />);
-    fireEvent.changeText(screen.getByLabelText('Email'), 'ana@x.com');
+    fireEvent.changeText(screen.getByLabelText('Correo electrónico'), 'ana@x.com');
     fireEvent.changeText(screen.getByLabelText('Contraseña'), 'secret123');
 
     submitEditing('Contraseña');

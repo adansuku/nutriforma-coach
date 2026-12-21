@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import TrainingDetail from '@/app/(app)/training/[id]';
 import * as completionsApi from '@/api/completions';
@@ -8,6 +8,9 @@ import * as exercisesApi from '@/api/exercises';
 import * as feedbackApi from '@/api/feedback';
 import * as plansApi from '@/api/plans';
 import * as substitutionsApi from '@/api/substitutions';
+import * as Reanimated from 'react-native-reanimated';
+import { Colors } from '@/constants/theme';
+import { announceChange } from '@/features/plan/change-notice';
 
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
@@ -590,10 +593,30 @@ describe('Training detail', () => {
 
       expect(await screen.findByRole('radio', { name: '8 de 10, Duro' })).toBeChecked();
       fireEvent.press(screen.getByText('Desmarcar entreno'));
+      // B29: the saved rating would be lost, so it asks first.
+      expect(screen.getByText('¿Desmarcar el entreno?')).toBeOnTheScreen();
+      expect(mockUncompleteSession).not.toHaveBeenCalled();
+      fireEvent.press(screen.getByRole('button', { name: 'Desmarcar' }));
       fireEvent.press(await screen.findByText('Marcar entreno como hecho'));
 
       expect(await screen.findByDisplayValue('Bien')).toBeOnTheScreen();
       expect(screen.getByRole('radio', { name: '8 de 10, Duro' })).not.toBeChecked();
+    });
+
+    it('keeps the session done when the unmark confirmation is cancelled (B29)', async () => {
+      mockGetTrainingPlan.mockResolvedValue({
+        ...plan,
+        sessions: [{ ...coach, completed: true, exercises: [], feedback: { rpe: 8, comment: null } }],
+      });
+      render(<TrainingDetail />);
+
+      fireEvent.press(await screen.findByText('Desmarcar entreno'));
+      expect(screen.getByText('Se borrará la valoración del esfuerzo que guardaste.')).toBeOnTheScreen();
+      fireEvent.press(screen.getByRole('button', { name: 'Cancelar' }));
+
+      expect(screen.queryByText('¿Desmarcar el entreno?')).toBeNull();
+      expect(screen.getByText('Desmarcar entreno')).toBeOnTheScreen();
+      expect(mockUncompleteSession).not.toHaveBeenCalled();
     });
 
     it('skips a pending session with a comment and undoes it', async () => {
@@ -827,5 +850,74 @@ describe('Training detail states (NUTRI-112)', () => {
     expect(screen.getByText('Descanso 60 s · Esfuerzo 4/10')).toBeOnTheScreen();
     expect(screen.getByLabelText('Duración: 10 min')).toBeOnTheScreen();
     expect(screen.queryByText(/Series:/)).toBeNull();
+  });
+});
+
+describe('Training detail motion and labels (NUTRI-113)', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockParams = { id: 't1', sessionId: 's1' };
+    mockGetTrainingPlan.mockResolvedValue(plan);
+    mockListExercises.mockResolvedValue([
+      { id: 'e1', name: 'Sentadilla', equipment: 'gym', image_url: null },
+      { id: 'e3', name: 'Prensa', equipment: 'gym', image_url: null },
+    ]);
+    mockSubstitute.mockResolvedValue({ substitution_id: 'x' });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('names each «Cambiar» after its exercise (B24)', async () => {
+    render(<TrainingDetail />);
+
+    expect(await screen.findByRole('button', { name: 'Cambiar Sentadilla' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Cambiar Remo' })).toBeOnTheScreen();
+  });
+
+  it('says the change is done after confirming it here (B37)', async () => {
+    render(<TrainingDetail />);
+
+    fireEvent.press(await screen.findByRole('button', { name: 'Cambiar Sentadilla' }));
+    fireEvent.press(await screen.findByText('Prensa'));
+    fireEvent.press(screen.getByText('Confirmar cambio'));
+
+    expect(await screen.findByText('Ejercicio cambiado. Ya lo tienes en tu entreno.')).toBeOnTheScreen();
+  });
+
+  it('says the change is done when coming back from the exercise detail (B37)', async () => {
+    announceChange('exercise');
+    render(<TrainingDetail />);
+
+    expect(await screen.findByText('Ejercicio cambiado. Ya lo tienes en tu entreno.')).toBeOnTheScreen();
+  });
+
+  it('fades the «Entreno completado» status in, and not under Reduce Motion (B30)', async () => {
+    mockGetTrainingPlan.mockResolvedValue({ ...plan, sessions: [{ ...session, completed: true, completed_at: AT }] });
+    const { unmount } = render(<TrainingDetail />);
+    const reveal = () => {
+      let node = screen.getByText('Entreno completado').parent;
+      while (node && !('entering' in node.props)) node = node.parent;
+      return node;
+    };
+
+    await screen.findByText('Entreno completado');
+    expect(reveal()?.props.entering).toBeDefined();
+    unmount();
+
+    jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true);
+    render(<TrainingDetail />);
+    await screen.findByText('Entreno completado');
+    expect(reveal()?.props.entering).toBeUndefined();
+  });
+
+  it('draws the read-only check of a closed session with the `control` ring', async () => {
+    mockGetTrainingPlan.mockResolvedValue({
+      ...plan,
+      sessions: [{ ...session, skipped: true, feedback: { rpe: null, comment: 'Lluvia' } }],
+    });
+    render(<TrainingDetail />);
+
+    const mark = await screen.findByRole('checkbox', { name: 'Sentadilla' });
+    const circle = screen.UNSAFE_getAllByType(View).find((node) => node.parent === mark);
+    expect(StyleSheet.flatten(circle?.props.style)).toMatchObject({ borderColor: Colors.light.control });
   });
 });
