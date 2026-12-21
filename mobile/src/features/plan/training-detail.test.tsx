@@ -686,6 +686,22 @@ describe('Training detail states (NUTRI-112)', () => {
     expect(screen.getByText('Reintentar')).toBeOnTheScreen();
   });
 
+  it('does not keep the previous plan when another plan opens on the mounted route', async () => {
+    // The route stays mounted in the Tabs: a new week's plan only changes the params.
+    const view = render(<TrainingDetail />);
+    await screen.findByText('Sentadilla');
+
+    mockParams = { id: 't2', sessionId: 's9' };
+    mockGetTrainingPlan.mockRejectedValue(new ApiError(0, 'offline', 'offline'));
+    view.rerender(<TrainingDetail />);
+
+    expect(screen.queryByText('No encontramos este entreno.')).toBeNull();
+    expect(screen.queryByText('Sentadilla')).toBeNull();
+    expect(await screen.findByText('Sin conexión')).toBeOnTheScreen();
+    expect(screen.getByText('Reintentar')).toBeOnTheScreen();
+    expect(mockGetTrainingPlan).toHaveBeenLastCalledWith('t2');
+  });
+
   it('says the session does not exist on a 404, without Reintentar', async () => {
     mockGetTrainingPlan.mockRejectedValue(new ApiError(404, 'not found'));
     render(<TrainingDetail />);

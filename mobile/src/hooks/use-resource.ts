@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type DependencyList, type SetStateAction } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type DependencyList, type SetStateAction } from 'react';
 import { errorKind, isNotFound, type ErrorKind } from '@/api/client';
 
 export type ResourceStatus = 'loading' | 'ready' | 'error';
@@ -15,7 +15,11 @@ export type ResourceOptions = {
 };
 
 export type Resource<T> = {
-  /** `loading` only until the first answer; later reloads keep `ready` and set `refreshing`. */
+  /**
+   * `loading` until the first answer for the current `deps`; later reloads
+   * (focus, Reintentar) keep `ready` and set `refreshing`. A change of `deps`
+   * starts over from `loading` so data of another id is never shown.
+   */
   status: ResourceStatus;
   /** Last loaded value; null before the first load and for a 404 with `notFoundAsEmpty`. */
   data: T | null;
@@ -60,6 +64,11 @@ export function useResource<T>(loader: () => Promise<T>, deps: DependencyList, o
   const latest = useRef(0);
   const mounted = useRef(true);
   const loaderRef = useRef(loader);
+  // A new object whenever `deps` (the caller's list, like useEffect's)
+  // change; tells a reload apart from a load for a new key.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const depsKey = useMemo(() => ({}), deps);
+  const loadedKey = useRef<object | null>(null);
 
   useEffect(() => {
     loaderRef.current = loader;
@@ -75,8 +84,15 @@ export function useResource<T>(loader: () => Promise<T>, deps: DependencyList, o
   const run = useCallback(async () => {
     const id = ++latest.current;
     const current = () => mounted.current && id === latest.current;
+    // Another id/day/range: the data on screen belongs to the old key, so it
+    // must not stay as `ready` (a stays-mounted route would show the previous
+    // plan, or keep it silently if the new load fails).
+    const keyChanged = loadedKey.current !== depsKey;
+    loadedKey.current = depsKey;
     setState((s) =>
-      s.status === 'ready' ? { ...s, refreshing: true } : { ...s, status: 'loading', error: null, kind: null },
+      s.status === 'ready' && !keyChanged
+        ? { ...s, refreshing: true }
+        : { status: 'loading', data: null, error: null, kind: null, refreshing: false },
     );
     try {
       const data = await loaderRef.current();
@@ -93,9 +109,7 @@ export function useResource<T>(loader: () => Promise<T>, deps: DependencyList, o
           : { status: 'error', data: null, error, kind: errorKind(error), refreshing: false },
       );
     }
-    // `deps` is the caller's dependency list, like useEffect's.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [notFoundAsEmpty, ...deps]);
+  }, [notFoundAsEmpty, depsKey]);
 
   const trigger = useCallback(() => {
     run();

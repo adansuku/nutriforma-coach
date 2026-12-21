@@ -79,6 +79,35 @@ describe('useResource', () => {
     expect(result.current.data).toBe('B');
   });
 
+  it('drops the data of the old deps while the new ones load', async () => {
+    const next = deferred<string>();
+    const answers: Record<string, () => Promise<string>> = { a: () => Promise.resolve('A'), b: () => next.promise };
+    const { result, rerender } = renderHook(({ id }: { id: string }) => useResource(answers[id], [id]), {
+      initialProps: { id: 'a' },
+    });
+    await waitFor(() => expect(result.current.data).toBe('A'));
+
+    rerender({ id: 'b' });
+    expect(result.current).toMatchObject({ status: 'loading', data: null });
+    await act(async () => next.resolve('B'));
+    expect(result.current).toMatchObject({ status: 'ready', data: 'B' });
+  });
+
+  it('shows an error, not the old data, when the load for new deps fails', async () => {
+    const answers: Record<string, () => Promise<string>> = {
+      a: () => Promise.resolve('A'),
+      b: () => Promise.reject(new ApiError(0, 'sin red', 'offline')),
+    };
+    const { result, rerender } = renderHook(({ id }: { id: string }) => useResource(answers[id], [id]), {
+      initialProps: { id: 'a' },
+    });
+    await waitFor(() => expect(result.current.data).toBe('A'));
+
+    rerender({ id: 'b' });
+    await waitFor(() => expect(result.current.status).toBe('error'));
+    expect(result.current).toMatchObject({ data: null, kind: 'offline' });
+  });
+
   it('keeps the data on screen when a background refresh fails', async () => {
     const loader = jest.fn().mockResolvedValueOnce('first').mockRejectedValueOnce(new ApiError(503, 'caído'));
     const { result } = renderHook(() => useResource(loader, []));
