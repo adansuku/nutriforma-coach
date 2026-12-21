@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import Goal from '@/app/(app)/goal';
 import * as goalsApi from '@/api/goals';
 import * as profileApi from '@/api/profile';
+import { ApiError } from '@/api/client';
 
 const mockBack = jest.fn();
 // Refocus: the screen is a Tabs route, so it stays mounted between visits.
@@ -381,5 +382,19 @@ describe('Goal screen (NUTRI-028)', () => {
       for (const option of screen.getAllByRole('radio')) expect(option).not.toBeChecked();
       expect(screen.getByText('Siguiente')).toBeEnabled();
     });
+  });
+
+  it('says to check the connection when offline, without the form', async () => {
+    mockList.mockRejectedValueOnce(new ApiError(0, 'offline', 'offline')).mockResolvedValue([goalFixture()]);
+
+    render(<Goal />);
+
+    expect(await screen.findByText('Sin conexión')).toBeOnTheScreen();
+    expect(screen.getByText('Comprueba tu conexión a internet y pulsa Reintentar.')).toBeOnTheScreen();
+    expect(screen.queryByText('Siguiente')).toBeNull();
+    expect(screen.queryByText('Guardar objetivo')).toBeNull();
+    fireEvent.press(screen.getByText('Reintentar'));
+    expect(await screen.findByText('Revisa tu objetivo')).toBeOnTheScreen();
+    expect(mockList).toHaveBeenCalledTimes(2);
   });
 });

@@ -98,6 +98,71 @@ describe('useResource', () => {
     expect(loader).toHaveBeenCalledTimes(2);
   });
 
+  it('goes back to loading on Reintentar after an error, so the skeleton shows again', async () => {
+    const retry = deferred<string>();
+    const loader = jest.fn().mockRejectedValueOnce(new ApiError(503, 'caído')).mockReturnValueOnce(retry.promise);
+    const { result } = renderHook(() => useResource(loader, []));
+    await waitFor(() => expect(result.current.status).toBe('error'));
+
+    let reloading!: Promise<void>;
+    act(() => {
+      reloading = result.current.reload();
+    });
+    expect(result.current).toMatchObject({ status: 'loading', error: null, kind: null, refreshing: false });
+
+    await act(async () => {
+      retry.resolve('ok');
+      await reloading;
+    });
+    expect(result.current).toMatchObject({ status: 'ready', data: 'ok' });
+  });
+
+  it('keeps ready with refreshing while a reload runs over loaded data', async () => {
+    const second = deferred<string>();
+    const loader = jest.fn().mockResolvedValueOnce('first').mockReturnValueOnce(second.promise);
+    const { result } = renderHook(() => useResource(loader, []));
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+
+    let reloading!: Promise<void>;
+    act(() => {
+      reloading = result.current.reload();
+    });
+    expect(result.current).toMatchObject({ status: 'ready', data: 'first', refreshing: true });
+
+    await act(async () => {
+      second.resolve('second');
+      await reloading;
+    });
+    expect(result.current).toMatchObject({ status: 'ready', data: 'second', refreshing: false });
+  });
+
+  it('clears a previous refresh error once a later load succeeds', async () => {
+    const loader = jest
+      .fn()
+      .mockResolvedValueOnce('first')
+      .mockRejectedValueOnce(new ApiError(0, 'sin red', 'offline'))
+      .mockResolvedValueOnce('third');
+    const { result } = renderHook(() => useResource(loader, []));
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+
+    await act(() => result.current.reload());
+    expect(result.current.kind).toBe('offline');
+    await act(() => result.current.reload());
+    expect(result.current).toMatchObject({ status: 'ready', data: 'third', error: null, kind: null });
+  });
+
+  it('does not update after unmount', async () => {
+    const pending = deferred<string>();
+    const { result, unmount } = renderHook(() => useResource(() => pending.promise, []));
+    const snapshot = result.current;
+
+    unmount();
+    await act(async () => pending.resolve('late'));
+
+    expect(result.current).toBe(snapshot);
+    expect(result.current.status).toBe('loading');
+  });
+
   it('lets the screen update the data locally', async () => {
     const { result } = renderHook(() => useResource(() => Promise.resolve([1]), []));
     await waitFor(() => expect(result.current.status).toBe('ready'));

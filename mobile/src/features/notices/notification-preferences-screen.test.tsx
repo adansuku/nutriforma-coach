@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import NotificationPreferences from '@/app/(app)/notification-preferences';
 import * as prefsApi from '@/api/notification-preferences';
+import { ApiError } from '@/api/client';
 
 jest.mock('expo-router', () => {
   const { useEffect } = jest.requireActual('react');
@@ -81,5 +82,16 @@ describe('NotificationPreferences screen', () => {
     expect(await screen.findByText('No hemos podido cargar esto')).toBeOnTheScreen();
     fireEvent.press(screen.getByText('Reintentar'));
     expect(await screen.findByText('Tu plan está listo')).toBeOnTheScreen();
+  });
+
+  it('says to check the connection when offline, without any switch', async () => {
+    api.getNotificationPreferences.mockRejectedValueOnce(new ApiError(0, 'offline', 'offline'));
+    render(<NotificationPreferences />);
+
+    expect(await screen.findByText('Sin conexión')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Tu plan está listo, Por correo')).toBeNull();
+    fireEvent.press(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findByLabelText('Tu plan está listo, Por correo')).toBeOnTheScreen();
+    expect(api.getNotificationPreferences).toHaveBeenCalledTimes(2);
   });
 });

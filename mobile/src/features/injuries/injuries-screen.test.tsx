@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import Injuries from '@/app/(app)/injuries';
 import * as injuriesApi from '@/api/injuries';
+import { ApiError } from '@/api/client';
 import { Colors } from '@/constants/theme';
 
 jest.mock('@/api/injuries');
@@ -192,5 +193,37 @@ describe('Injuries screen', () => {
 
     const chip = await screen.findByRole('radio', { name: 'Rodilla' });
     expect(chip).toHaveStyle({ backgroundColor: Colors.light.background });
+  });
+
+  it('a failed reload after deleting is not reported as a failed delete (NUTRI-118)', async () => {
+    mockListInjuries.mockResolvedValueOnce([{ id: 'i1', profile_id: 'p1', area: 'rodilla', note: null }]);
+    mockDeleteInjury.mockResolvedValue(undefined);
+    mockListInjuries.mockRejectedValueOnce(new Error('network'));
+
+    render(<Injuries />);
+    fireEvent.press(await screen.findByText('Eliminar'));
+    fireEvent.press(screen.getByText('Sí, eliminar'));
+
+    await waitFor(() => expect(mockListInjuries).toHaveBeenCalledTimes(2));
+    // The delete answer already removed the row; the reload failure keeps the list.
+    expect(await screen.findByText('Aún no tienes lesiones registradas')).toBeTruthy();
+    expect(screen.getByText('Se aplicará en tu próxima generación de plan.')).toBeTruthy();
+    expect(screen.queryByText('No pudimos eliminar la lesión. Inténtalo de nuevo.')).toBeNull();
+    expect(screen.queryByText('No hemos podido cargar esto')).toBeNull();
+    expect(screen.queryByText('¿Eliminar la lesión de Rodilla?')).toBeNull();
+    expect(mockDeleteInjury).toHaveBeenCalledTimes(1);
+  });
+
+  it('says to check the connection when offline, without the add form', async () => {
+    mockListInjuries.mockRejectedValueOnce(new ApiError(0, 'offline', 'offline'));
+    mockListInjuries.mockResolvedValueOnce([]);
+
+    render(<Injuries />);
+
+    expect(await screen.findByText('Sin conexión')).toBeTruthy();
+    expect(screen.queryByText('Añadir lesión')).toBeNull();
+    expect(screen.queryByText('Aún no tienes lesiones registradas')).toBeNull();
+    fireEvent.press(screen.getByText('Reintentar'));
+    expect(await screen.findByText('Aún no tienes lesiones registradas')).toBeTruthy();
   });
 });

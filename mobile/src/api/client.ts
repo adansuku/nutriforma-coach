@@ -110,7 +110,11 @@ async function send<R>(path: string, opts: RequestOptions, read: (res: Response)
     }
 
     try {
-      return await read(res);
+      const result = await read(res);
+      // A reader may swallow the abort (request() maps an unreadable body to
+      // {}), so a stalled body would pass as empty data: check the flag too.
+      if (timedOut) throw new ApiError(0, t('common.timeoutError'), 'timeout');
+      return result;
     } catch (error) {
       if (timedOut) throw new ApiError(0, t('common.timeoutError'), 'timeout');
       throw error;

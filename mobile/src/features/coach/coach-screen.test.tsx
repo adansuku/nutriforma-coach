@@ -288,6 +288,19 @@ describe('«Tu entrenador» screen', () => {
 
     expect(await screen.findByText('Aún no tienes entrenador')).toBeOnTheScreen();
   });
+
+  it('says to check the connection when offline, without the code form', async () => {
+    mockGetCoach.mockRejectedValueOnce(new ApiError(0, 'offline', 'offline')).mockResolvedValue(unlinked);
+
+    render(<Coach />);
+
+    expect(await screen.findByText('Sin conexión')).toBeOnTheScreen();
+    expect(screen.getByText('Comprueba tu conexión a internet y pulsa Reintentar.')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Código de invitación')).toBeNull();
+    fireEvent.press(screen.getByText('Reintentar'));
+    expect(await screen.findByText('Aún no tienes entrenador')).toBeOnTheScreen();
+    expect(mockGetCoach).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('«Tu entrenador»: codes the viewer cannot accept (NUTRI-105)', () => {

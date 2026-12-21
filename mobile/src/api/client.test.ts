@@ -202,6 +202,50 @@ describe('request', () => {
 
       expect(jest.getTimerCount()).toBe(0);
     });
+
+    // Headers arrive but the body stalls: aborting rejects the body read, like
+    // a real fetch. It must fail as `timeout`, never resolve as empty data
+    // (Hoy would then read "no plan" and offer «Generar mi plan»).
+    function stalledBody() {
+      fetchMock.mockImplementation((_url: string, init: { signal: AbortSignal }) => {
+        const body = new Promise((_resolve, reject) => {
+          init.signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })));
+        });
+        return Promise.resolve({
+          ...mockResponse(),
+          json: jest.fn(() => body),
+          arrayBuffer: jest.fn(() => body),
+        });
+      });
+    }
+
+    it('fails as timeout when the JSON body stalls, instead of resolving to {}', async () => {
+      stalledBody();
+      const outcome = request('/plans/training/latest').then(
+        (value) => ({ value }),
+        (error: unknown) => ({ error }),
+      );
+      await jest.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+
+      expect(await outcome).toEqual({ error: expect.objectContaining({ status: 0, kind: 'timeout' }) });
+    });
+
+    it('fails as timeout when a binary body stalls', async () => {
+      stalledBody();
+      const failure = requestBinary('/plans/training/p1/pdf').catch((e: unknown) => e);
+      await jest.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+
+      expect(await failure).toMatchObject({ status: 0, kind: 'timeout' });
+    });
+
+    it('clears the timer when the request fails', async () => {
+      fetchMock.mockRejectedValueOnce(new TypeError('Network request failed'));
+      await request('/profiles').catch(() => undefined);
+      fetchMock.mockResolvedValueOnce(mockResponse({ status: 503, json: {} }));
+      await request('/profiles').catch(() => undefined);
+
+      expect(jest.getTimerCount()).toBe(0);
+    });
   });
 
   it('counts anything that is not an ApiError as a server error', () => {

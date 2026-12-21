@@ -447,4 +447,27 @@ describe('Edit profile screen (NUTRI-106)', () => {
     expect(await screen.findByText('No hemos podido cargar esto')).toBeOnTheScreen();
     expect(button('Reintentar')).toBeOnTheScreen();
   });
+
+  it('keeps the header and shows a skeleton while the profile loads, without the form', () => {
+    mockGetProfile.mockReturnValue(new Promise(() => {}));
+    render(<EditProfile />);
+
+    expect(screen.getByRole('header', { name: 'Editar perfil' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('Cargando…')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Edad')).toBeNull();
+    expect(queryButton('Guardar Entrenamiento')).toBeNull();
+  });
+
+  it('says to check the connection when offline and reloads on Reintentar', async () => {
+    mockGetProfile.mockRejectedValueOnce(new ApiError(0, 'offline', 'offline'));
+    render(<EditProfile />);
+
+    expect(await screen.findByText('Sin conexión')).toBeOnTheScreen();
+    expect(screen.getByText('Comprueba tu conexión a internet y pulsa Reintentar.')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Edad')).toBeNull();
+    await press('Reintentar');
+
+    await waitFor(() => expect(screen.getByLabelText('Edad')).toHaveDisplayValue('34'));
+    expect(mockGetProfile).toHaveBeenCalledTimes(2);
+  });
 });
