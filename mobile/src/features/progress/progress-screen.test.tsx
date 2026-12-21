@@ -280,6 +280,32 @@ describe('Progress screen', () => {
     await waitFor(() => expect(mockListMeasurements).toHaveBeenCalledTimes(2));
   });
 
+  it('shows the saved measurement even if the reload after saving fails', async () => {
+    const today = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const date = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+    mockCreateMeasurement.mockResolvedValue({
+      id: 'm1',
+      date,
+      weight: 78.4,
+      body_fat_pct: null,
+      measurements: null,
+      photo_url: null,
+    });
+    render(<Progress />);
+    await screen.findByText('Aún no tienes medidas');
+    mockListMeasurements.mockRejectedValue(new ApiError(0, 'offline', 'offline'));
+
+    fireEvent.press(screen.getByText('Registrar medida'));
+    fireEvent.changeText(screen.getByLabelText('Peso (kg)'), '78,4');
+    fireEvent.press(screen.getByText('Guardar medida'));
+
+    // Saved: the sheet closes and the new weight is on screen, not a save error.
+    expect(await screen.findByText('78,4\u00a0kg')).toBeOnTheScreen();
+    expect(screen.queryByText('Guardar medida')).toBeNull();
+    expect(mockCreateMeasurement).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps the kg unit glued to the current weight (NUTRI-072)', async () => {
     mockListMeasurements.mockResolvedValue([{ id: 'm1', date: '2026-10-25', weight: 78.4, body_fat_pct: null, measurements: null, photo_url: null }]);
     mockGetProgress.mockResolvedValue(weightSeries);

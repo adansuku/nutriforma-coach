@@ -124,7 +124,9 @@ Todos en `mobile/src/components/ui/`. Ninguna pantalla repinta lo que ya hacen.
    de red no significa que no haya datos.
 3. `ready` sin datos: `EmptyState` que explica qué hacer y, si procede, un botón.
 4. `ready`: el contenido. Si una recarga en segundo plano falla, se conservan los
-   datos que ya había.
+   datos que ya había. Si cambian las dependencias (otro plan, otro día, otro
+   rango), se vuelve a `loading`: las rutas que siguen montadas nunca enseñan los
+   datos de la clave anterior.
 
 Las acciones que fallan (guardar, marcar) enseñan su error junto al botón con
 `errorMessage`. Cada petición tiene un límite de 20 s (`REQUEST_TIMEOUT_MS`).

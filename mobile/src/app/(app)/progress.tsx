@@ -138,9 +138,14 @@ export default function Progress() {
       };
       if (bodyFatPct) input.body_fat_pct = Number(bodyFatPct.replace(',', '.'));
 
-      await measurementsApi.createMeasurement(input);
-      await Promise.all([measurements.reload(), series.reload()]);
+      const created = await measurementsApi.createMeasurement(input);
+      // Show the saved row right away (the list is newest first): if the
+      // reload below fails, the athlete still sees it and does not save twice.
+      measurements.setData((list) => [created, ...(list ?? []).filter((m) => m.id !== created.id)]);
       closeForm();
+      // Reloads never throw: a failure keeps the data and is not a failed save.
+      measurements.reload();
+      series.reload();
     } catch (e) {
       setError(errorMessage(e));
     } finally {
