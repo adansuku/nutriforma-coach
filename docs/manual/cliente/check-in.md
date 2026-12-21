@@ -69,7 +69,7 @@ Cuando lo revisa, abre **Check-in**: verás qué ha decidido en una tarjeta just
 de la primera pregunta.
 
 - **Revisado por tu entrenador**: aplica el ajuste de calorías y de volumen.
-- **Tu entrenador ha ajustado el cambio**: lo ha modificado, con sus valores.
+- **Tu entrenador ha ajustado tu plan**: lo ha modificado, con sus valores.
 - **Tu plan sigue igual**: ha decidido no cambiar nada.
 - **Comentario de tu entrenador**: su mensaje, si te dejó uno.
 - **Sustituido por un check-in más reciente**: enviaste otro antes de que lo
@@ -78,6 +78,15 @@ de la primera pregunta.
 ![Check-in revisado: cambio aplicado y comentario de tu entrenador](../img/cliente-checkin-revisado-mobile.png)
 
 Si dejas de tener entrenador, el ajuste vuelve a ser automático.
+
+## Si algo falla
+
+- Mientras se cargan las preguntas verás un esqueleto; si no hay conexión, **Sin conexión**
+  con **Reintentar**. Mira [Si algo no carga](hoy.md#si-algo-no-carga).
+- Si no se puede enviar, el aviso junto al botón dice «No hemos podido enviar tu
+  check-in» y qué hacer. Tus respuestas se conservan: pulsa de nuevo **Enviar check-in**.
+
+![Check-in sin conexión](../img/cliente-estado-sin-conexion-checkin-mobile.png)
 
 ## En el ordenador
 

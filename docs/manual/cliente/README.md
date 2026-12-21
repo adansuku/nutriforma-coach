@@ -22,6 +22,7 @@ Android también sirven el botón y el gesto de «atrás».
 6. [Tu entrenador: unirte, ver quién es y desvincularte](entrenador.md)
 7. [Avisos: las novedades de tu plan y tu check-in](avisos.md)
 8. [Mensajes: escribe a tu entrenador](mensajes.md)
+9. [Si algo no carga: esperas, errores y falta de conexión](hoy.md#si-algo-no-carga)
 
 > Nutriforma es una herramienta de bienestar, no un dispositivo médico. Si tienes
 > una lesión o un problema de salud, consulta a un profesional.

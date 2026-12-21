@@ -46,7 +46,8 @@ desarrollo). La primera ejecución instala Playwright y Chromium.
      las peticiones llevan `X-Time-Zone: Europe/Madrid`, la misma zona del
      navegador de las capturas. Además marca como hecho parte
      del plan con los endpoints de `completion` (idempotentes): los primeros
-     ejercicios de la sesión capturada, otra sesión entera (el check-in sale
+     ejercicios de la sesión capturada (la deja pendiente si alguien la había
+     completado, con `DELETE …/completion`), otra sesión entera (el check-in sale
      con «Has marcado 1») y las dos primeras comidas de hoy (`today_day` del plan).
    - `manual.nuevo@nutriforma.dev` (Pablo Ruiz): sin perfil, para capturar el
      formulario inicial. Antes sale el aviso médico (NUTRI-035):

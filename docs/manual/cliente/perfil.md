@@ -5,7 +5,9 @@ comidas, ves a tu entrenador y avisas de tus lesiones.
 
 ![Perfil y ajustes](../img/cliente-perfil-mobile.png)
 
-Arriba aparecen tu nombre, tu email y tu plan de suscripción (por ejemplo, «Gratis»).
+Arriba aparecen tu nombre, tu email y, como etiquetas, tu plan de suscripción
+(por ejemplo, «Plan Gratis») y tu deporte. Cada fila de las secciones mide lo mismo y
+se pulsa entera; las que abren algo fuera de la app lo dicen.
 
 **Perfil** está ordenado en cuatro secciones:
 
@@ -150,13 +152,24 @@ Al registrar una lesión, tu plan de entreno evita los ejercicios que cargan esa
 ![Lesiones activas](../img/cliente-lesiones-mobile.png)
 
 La lesión aparece en la lista y se aplica la próxima vez que se genere tu plan.
-Cuando ya estés bien, pulsa **Eliminar** junto a ella.
+Cuando ya estés bien, pulsa **Eliminar** junto a ella (el botón dice a qué lesión
+se refiere, por ejemplo «Eliminar la lesión de rodilla»). Antes de borrarla la app
+te pregunta **¿Eliminar la lesión de rodilla?** y te avisa de que tu plan dejará de
+cuidar esa zona a partir de la próxima generación. Confirma con **Sí, eliminar** o
+pulsa **Cancelar**.
+
+Si las lesiones no cargan, verás el aviso con **Reintentar**, no una lista vacía
+(ver [Si algo no carga](hoy.md#si-algo-no-carga)).
 
 ## Objetivo con fecha
 
 Si te preparas para una prueba (5 km, 10 km, media maratón, maratón u **Otra prueba
 o competición**), apúntala con su fecha. En **Progreso** verás las semanas que quedan
 y la fase en la que estás: base, construcción, pico o descarga.
+
+Las pruebas que se ofrecen dependen de tu deporte. Si practicas **Gimnasio**, solo
+verás **Otra prueba o competición**, que ya sale elegida. La fecha se escribe como
+día/mes/año y la app te enseña un ejemplo del formato.
 
 ### Crear el objetivo
 
@@ -193,7 +206,7 @@ app y por correo. Se explica en [Avisos](avisos.md#cómo-elegir-qué-avisos-reci
 ## Aviso legal y privacidad
 
 En **Perfil** → **Aviso legal** puedes volver a leer el aviso
-médico y abrir los **Términos de uso** y la **Política de privacidad**. En el
+médico y, en **Documentos**, abrir los **Términos de uso** y la **Política de privacidad**. En el
 dispositivo donde lo aceptaste verás también la fecha.
 
 ![Aviso legal y privacidad](../img/cliente-aviso-legal-mobile.png)
@@ -208,7 +221,7 @@ aquí controlas tus datos.
 **Descargar mis datos**
 
 1. Pulsa **Descargar mis datos**.
-2. Se prepara un archivo JSON con todo lo que Nutriforma guarda de ti: perfil,
+2. Se prepara un archivo con todo lo que Nutriforma guarda de ti: perfil,
    planes, check-ins, medidas y más. Compártelo o guárdalo desde el menú del
    dispositivo.
 
@@ -218,7 +231,9 @@ Si no se puede preparar, verás «No pudimos preparar la descarga. Inténtalo de
 
 1. Pulsa **Eliminar mi cuenta**.
 2. Escribe tu **Contraseña** para confirmar.
-3. Pulsa **Sí, eliminar para siempre**. Con **Cancelar** no se borra nada.
+3. Pulsa **Sí, eliminar para siempre**. La app te pregunta **¿Eliminar tu cuenta y todos tus datos?**. Con **Cancelar** no
+   se borra nada. Si no escribes la contraseña, te avisa: «Escribe tu contraseña
+   para confirmar».
 
 ![Confirmar la eliminación de la cuenta](../img/cliente-eliminar-cuenta-mobile.png)
 

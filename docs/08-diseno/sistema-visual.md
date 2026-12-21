@@ -1,6 +1,6 @@
 # Sistema visual — valores exactos
 
-**Versión 2.1 — 2026-10-25.** Complementa `diseno-y-ux.md §Sistema visual claro`
+**Versión 2.2 — 2026-12-21 (NUTRI-112).** Complementa `diseno-y-ux.md §Sistema visual claro`
 con los números que ese documento dejaba como rango. Fuente de verdad para
 `mobile/src/constants/theme.ts` y, en lo que aplique, para el backoffice.
 
@@ -21,6 +21,9 @@ con los números que ese documento dejaba como rango. Fuente de verdad para
 | `onGreen` | `#0c1a12` | Texto sobre `green` |
 | `draftBg` / `draftChip` / `draftText` | `#fff6ea` / `#fdecd6` / `#8a4a06` | Contenido IA en borrador |
 | `danger` | `#d14343` | Errores de formulario |
+| `dangerText` | `#b42323` | Texto e icono de peligro sobre `surface` (contraste AA) |
+| `dangerSoft` | `#fdecec` | Fondo del aviso de peligro (`InlineNotice` tono `danger`) |
+| `missed` | `#9a7b5b` | Lo no cumplido (sesión o comida omitida): marrón cálido apagado, nunca rojo (`Brand.missed` para SVG) |
 | `overlay` | `rgba(12,26,18,.45)` | Velo bajo texto sobre foto |
 
 Sin degradados decorativos. Sin sombras salvo la barra flotante. Sin emoji como
@@ -44,11 +47,13 @@ distinta (`Barlow_400Regular`…); nunca se usa `fontWeight` con fuente custom
 | `bodyStrong` | 17 / 24 | Barlow 600 |
 | `secondary` | 15 / 22 | Barlow 400 |
 | `secondaryStrong` | 15 / 22 | Barlow 600 |
+| `step` | 17 / 26 | Barlow 500 (instrucciones numeradas: técnica, preparación) |
+| `badge` | 14 / 18 | Barlow 700 (solo el número de un contador) |
 | `label` | 14 / 18 | Barlow 600 |
 
 Reglas duras:
 - Cuerpo **17 px**; secundario **15 px** mínimo. Los **14 px** están reservados
-  a las etiquetas del tab bar.
+  a las etiquetas del tab bar (y al número de un contador, `Type.badge`).
 - Títulos en frase normal, nunca mayúsculas sostenidas. Los *eyebrows*
   (etiqueta encima de un título) sí van en mayúsculas, 15 px, `letterSpacing 1`.
 - Cifras grandes siempre `metric` o `subtitle`, nunca sueltas en `body`.
@@ -63,7 +68,8 @@ Reglas duras:
 | `Radius.pill` | 999 | Botones, chips, tab bar |
 
 Rejilla de **4 pt**: 4, 8, 16, 24, 32, 64 (`Spacing.one`…`six`).
-Márgenes de pantalla **20**; separación entre bloques **16**; padding de tarjeta
+Márgenes de pantalla **20** (`Spacing.screen`, en todas las pantallas; `Spacing.half` = 2
+solo para ajustes de un píxel); separación entre bloques **16**; padding de tarjeta
 **16**; separación entre secciones **24**.
 
 ## Componentes
@@ -83,7 +89,45 @@ Márgenes de pantalla **20**; separación entre bloques **16**; padding de tarje
 | `ScaleOption` | Alto mín. 52, texto 17/500 + 5 barras de nivel (6–18 px) |
 | `ScreenHeader` | Atrás 48×48 (icono 24) + título 32; área táctil ≥ 48 |
 | `TabBar` | 4 pestañas, icono 22 sobre etiqueta 14 en una sola línea, píldora `greenSoft` en la activa |
-| Ancho máximo | 560 (`AppMaxWidth`), centrado; también las hojas modales |
+| Ancho máximo | 560 (`AppMaxWidth`), centrado, también en Mensajes y Tu entrenador y en las hojas modales; 460 (`AuthMaxWidth`) en bienvenida, acceso, recuperar y nueva contraseña y «no encontrada» |
+
+## Componentes de estado, ajustes y confirmación (NUTRI-112)
+
+Todos en `mobile/src/components/ui/`. Ninguna pantalla repinta lo que ya hacen.
+
+| Componente | Para qué |
+|---|---|
+| `ErrorState` | Fallo al cargar. Texto según el tipo de error (`offline`, `timeout`, `server`) y botón «Reintentar» solo si hay `onRetry`. Anuncia el error al lector de pantalla |
+| `EmptyState` | Nada que mostrar: título, explicación, icono y, si procede, un botón |
+| `Skeleton`, `SkeletonBlock`, `SkeletonCard`, `SkeletonList`, `SkeletonMetric` | Esqueleto de carga con la forma de lo que viene. Anuncia «Cargando…» y no se mueve con *Reduce Motion* |
+| `InlineNotice` | Aviso dentro de la pantalla, tonos `success`, `info` y `danger` |
+| `Tag` | Etiqueta informativa que no se pulsa (`neutral` o `green`). `Chip` es solo para lo pulsable |
+| `Checkbox` | Casilla con texto |
+| `MetricTile` y `MetricRow` | Cifra con su etiqueta; `MetricRow` las reparte y las baja de línea si no caben |
+| `SettingsSection` y `SettingRow` | Sección de ajustes con fila de 56 px como mínimo; admite icono, detalle, interruptor (`trailing`) y variante `danger` |
+| `ConfirmBlock` | Confirmación de una acción destructiva: título, mensaje, botón `danger` y «Cancelar» terciario. Es la única forma de confirmar un borrado |
+| `IconButton` | Botón de icono con etiqueta accesible y contador opcional (`count`) |
+| `EffortScale` | Escala de esfuerzo del 1 al 5 con palabra, para valorar una sesión |
+| `MessageBubble` | Burbuja de mensaje con autor y hora; la propia a la derecha |
+| `BrandMark` | La «N» de marca, una sola en toda la app (`size`, 56 por defecto) |
+| `Button` `danger` | Solo dentro de `ConfirmBlock`. Las entradas a una acción destructiva son `SettingRow variant="danger"` o `TextButton tone="danger"` |
+| `TextButton` `align` | Alineación a la izquierda o centrada, para que no quede centrado entre textos a la izquierda |
+
+### Patrón de estados de una pantalla con datos
+
+`useResource` (`mobile/src/hooks/use-resource.ts`) devuelve `loading`, `ready` o
+`error` (con el tipo de error). Toda pantalla con datos sigue el mismo orden:
+
+1. `loading`: esqueleto con la forma del contenido, nunca pantalla en blanco.
+2. `error`: `ErrorState` con el tipo (`offline`, `timeout`, `server`) y
+   «Reintentar». **Nunca** se ofrece «Generar» ni «Crear» ante un error: un fallo
+   de red no significa que no haya datos.
+3. `ready` sin datos: `EmptyState` que explica qué hacer y, si procede, un botón.
+4. `ready`: el contenido. Si una recarga en segundo plano falla, se conservan los
+   datos que ya había.
+
+Las acciones que fallan (guardar, marcar) enseñan su error junto al botón con
+`errorMessage`. Cada petición tiene un límite de 20 s (`REQUEST_TIMEOUT_MS`).
 
 Objetivo táctil mínimo **48×48**. Iconos siempre con texto o
 `accessibilityLabel`.

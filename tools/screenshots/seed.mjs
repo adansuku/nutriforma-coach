@@ -170,6 +170,12 @@ async function ensureCompletions(token, training, nutrition, session) {
   for (const item of toMark) {
     expectOk(await api('PUT', `/session-exercises/${item.session_exercise_id}/completion`, { token }), 'mark exercise');
   }
+  // Leave the captured session pending with only those exercises done: a previous run or
+  // someone using the app by hand may have completed it (the DELETEs are idempotent).
+  await api('DELETE', `/sessions/${session.id}/completion`, { token });
+  for (const item of exercises.slice(toMark.length)) {
+    await api('DELETE', `/session-exercises/${item.session_exercise_id}/completion`, { token });
+  }
   const other = (training.sessions ?? []).find((s) => s.id !== session.id);
   if (other) expectOk(await api('PUT', `/sessions/${other.id}/completion`, { token }), 'mark session');
 
