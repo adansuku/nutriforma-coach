@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Radius, Spacing, Type } from '@/constants/theme';
+import { StyleSheet, Text, View } from 'react-native';
+import { Spacing, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import type { Option } from '@/constants/profile-options';
+import { OptionChip } from './option-chip';
 
 type Props = {
   label: string;
@@ -21,27 +22,16 @@ export function OptionGroup({ label, options, value, onChange, hideLabel, onSurf
     <View style={styles.wrap}>
       {!hideLabel && <Text style={[styles.label, { color: c.ink }]}>{label}</Text>}
       <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={label}>
-        {options.map((opt) => {
-          const selected = opt.value === value;
-          return (
-            <Pressable
-              key={opt.value}
-              onPress={() => onChange(opt.value)}
-              accessibilityRole="radio"
-              accessibilityLabel={opt.label}
-              accessibilityState={{ selected }}
-              aria-checked={selected}
-              style={[
-                styles.chip,
-                { backgroundColor: selected ? c.greenSoftStrong : onSurface ? c.background : c.surface },
-              ]}
-            >
-              <Text style={[styles.chipText, { color: selected ? c.greenText : c.ink }]}>
-                {opt.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {options.map((opt) => (
+          <OptionChip
+            key={opt.value}
+            label={opt.label}
+            role="radio"
+            selected={opt.value === value}
+            onPress={() => onChange(opt.value)}
+            onSurface={onSurface}
+          />
+        ))}
       </View>
     </View>
   );
@@ -51,12 +41,4 @@ const styles = StyleSheet.create({
   wrap: { gap: Spacing.two },
   label: Type.secondaryStrong,
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  chip: {
-    minHeight: 48,
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    borderRadius: Radius.pill,
-  },
-  chipText: Type.secondaryStrong,
 });

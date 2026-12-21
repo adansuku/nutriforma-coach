@@ -6,6 +6,14 @@ import { sportIcon } from '@/features/onboarding/sport-picker';
 import { OnboardingWizard } from '@/features/onboarding/wizard';
 
 jest.mock('@/api/sports');
+// Icons draw nothing: once the icon font loads (a selected option's tick,
+// NUTRI-113), its glyph would join the text of the alert. The glyph map stays
+// real, `sportIcon` reads it.
+jest.mock('@expo/vector-icons', () => {
+  const actual = jest.requireActual('@expo/vector-icons');
+  const Ionicons = Object.assign(() => null, { glyphMap: actual.Ionicons.glyphMap });
+  return { ...actual, Ionicons };
+});
 
 const mockListSports = sportsApi.listSports as jest.Mock;
 

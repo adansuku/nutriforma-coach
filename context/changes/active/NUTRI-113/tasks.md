@@ -24,8 +24,8 @@ Foundation first (tokens, motion hook, haptics, primitives) by one agent, then t
 - [x] Existing screen suites (`plan`, `progress`, `checkin`, `injuries`, primitives) pass before changes and are kept green.
 
 ## Tasks (15–60 min)
-- [ ] 1. Foundation: Motion/Pressed tokens, `useMotion`, `Reveal` on it, haptics wrapper + `expo-haptics`, tab transition — theme, hooks, lib, `(app)/_layout.tsx`
-- [ ] 2. Primitives: Button (minHeight, disabled ≠ pressed, focus ring), Chip 48 px, TextButton/IconButton targets, ScreenHeader title wraps, switch SettingRow (whole row, tokens, A50/C22), CheckButton ring contrast (B25), Card label (B6), OptionGroup selected icon + pressed (A10), `Sheet`, `NumberStepper` — `components/ui/*`
+- [x] 1. Foundation: Motion/Pressed tokens, `useMotion`, `Reveal` on it, haptics wrapper + `expo-haptics`, tab transition — theme, hooks, lib, `(app)/_layout.tsx`
+- [x] 2. Primitives: Button (minHeight, disabled ≠ pressed, focus ring), Chip 48 px, TextButton/IconButton targets, ScreenHeader title wraps, switch SettingRow (whole row, tokens, A50/C22), CheckButton ring contrast (B25), Card label (B6), OptionGroup selected icon + pressed (A10), `Sheet`, `NumberStepper` — `components/ui/*`
 - [ ] 3. Hoy and plan: B6, B11, B15/T3 Hoy feedback + streak celebration, B24, B27, B29, B30, B32 (Sheet), B37, B40, B44 — plan, training, nutrition, exercise, recipe, substitution sheet, day selector, compliance (StreakBlock)
 - [ ] 4. Tracking and access: C2, C3, C5, C13 (Sheet), C15, C20, A14, A17, A21, A24, A46, A49 — checkin, progress, compliance blocks, login/auth-shell, disclaimer gate, onboarding wizard, goal, meal-times
 - [ ] 5. Settings and messages: C22, A50, A52, C29, C30, C34, A35, A36, A38, A41, A42, A56 — notification-preferences, notices, messages, profile, edit-profile, injuries, privacy (meal-times A38 part goes with task 4)

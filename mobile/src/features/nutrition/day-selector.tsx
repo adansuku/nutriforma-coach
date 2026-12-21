@@ -1,10 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import type { NutritionDay } from '@/api/plans';
 import { Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
 import { longDate, parseIsoDate, weekdayInitial } from '@/features/hoy/hoy';
 import { t } from '@/i18n';
 import { useColors } from '@/hooks/use-colors';
+import { useMotion } from '@/hooks/use-motion';
 
 type Props = {
   days: NutritionDay[];
@@ -40,19 +41,19 @@ type ChipProps = {
   onPress: () => void;
 };
 
-// The pressed pill pops (180 ms) into its selected colours; with Reduce
-// Motion on it only swaps colours.
+// The pressed pill pops (`Motion.fast`) into its selected colours; with
+// Reduce Motion on it only swaps colours.
 function DayChip({ date, selected, isToday, onPress }: ChipProps) {
   const c = useColors();
-  const reduceMotion = useReducedMotion();
+  const motion = useMotion();
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   const fullDate = longDate(parseIsoDate(date));
 
   const press = () => {
-    if (!selected && !reduceMotion) {
+    if (!selected && !motion.reduceMotion) {
       scale.set(0.9);
-      scale.set(withTiming(1, { duration: 180 }));
+      scale.set(withTiming(1, motion.timing('fast')));
     }
     onPress();
   };

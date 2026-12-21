@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
+import { Pressed, Radius, Spacing, TouchTarget, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { t } from '@/i18n';
+import { useFocusRing } from './focus-ring';
 
 type Props = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -32,6 +33,7 @@ export function IconButton({
   badgeTestID = 'icon-button-badge',
 }: Props) {
   const c = useColors();
+  const focus = useFocusRing();
 
   return (
     <Pressable
@@ -40,7 +42,9 @@ export function IconButton({
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       hitSlop={4}
-      style={({ pressed }) => [styles.wrap, pressed && styles.dimmed]}
+      onFocus={focus.onFocus}
+      onBlur={focus.onBlur}
+      style={({ pressed }) => [styles.wrap, pressed && styles.pressed, focus.ring]}
     >
       <View style={[styles.circle, { backgroundColor: c.surface }]}>
         <Ionicons name={icon} size={26} color={c.ink} />
@@ -59,7 +63,7 @@ export function IconButton({
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center', gap: Spacing.one, minWidth: TouchTarget },
+  wrap: { alignItems: 'center', gap: Spacing.one, minWidth: TouchTarget, minHeight: TouchTarget, borderRadius: Radius.md },
   circle: {
     width: TouchTarget,
     height: TouchTarget,
@@ -81,5 +85,5 @@ const styles = StyleSheet.create({
   },
   badgeText: Type.badge,
   label: Type.secondaryStrong,
-  dimmed: { opacity: 0.7 },
+  pressed: Pressed,
 });

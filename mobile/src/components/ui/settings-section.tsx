@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Children, Fragment } from 'react';
 import { Pressable, StyleSheet, Text, View, type AccessibilityRole, type AccessibilityState } from 'react-native';
-import { Radius, Spacing, Type } from '@/constants/theme';
+import { Disabled, Pressed, Radius, Spacing, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
 import { t } from '@/i18n';
+import { useFocusRing } from './focus-ring';
+import { switchKeyProps, ToggleSwitch } from './switch-control';
 
 type SectionProps = {
   /** Group title, announced as a header. */
@@ -43,11 +45,15 @@ type RowProps = {
   /** Whole-row action. Without it the row is static (e.g. a read-only value). */
   onPress?: () => void;
   /**
-   * Replaces the chevron (a Switch, a Tag). For a switch row pass `onPress`
-   * (the whole row toggles), `accessibilityRole="switch"` and
-   * `accessibilityState={{ checked }}`.
+   * Makes it a switch row (A50, A52, C22): the token switch at the end, role
+   * `switch` with this checked state, and the whole row (≥ 56 px) toggles
+   * through `onPress`. Space toggles it too on web.
    */
+  checked?: boolean;
+  /** Replaces the chevron (a Tag, a value). */
   trailing?: React.ReactNode;
+  /** While saving, for instance: dimmed, announced and not pressable. */
+  disabled?: boolean;
   /** Destructive entry (delete account, sign out): AA danger text on surface. */
   variant?: 'default' | 'danger';
   /** Leaves the app (web page, mail): open-in icon, link role and a hint. */
@@ -57,13 +63,15 @@ type RowProps = {
   accessibilityHint?: string;
 };
 
-/** One 56 px setting: icon, label, detail and chevron / external icon / trailing. */
+/** One 56 px setting: icon, label, detail and chevron / external icon / switch / trailing. */
 export function SettingRow({
   label,
   detail,
   icon,
   onPress,
+  checked,
   trailing,
+  disabled,
   variant = 'default',
   external,
   accessibilityRole,
@@ -71,9 +79,12 @@ export function SettingRow({
   accessibilityHint,
 }: RowProps) {
   const c = useColors();
+  // Rows sit in a clipped group: the ring goes inside the row.
+  const focus = useFocusRing({ inset: true });
+  const isSwitch = checked !== undefined;
   const tone = variant === 'danger' ? c.dangerText : c.ink;
   const end =
-    trailing ??
+    (isSwitch ? <ToggleSwitch value={checked} /> : trailing) ??
     (onPress ? (
       <Ionicons name={external ? 'open-outline' : 'chevron-forward'} size={20} color={c.inkMuted} />
     ) : null);
@@ -109,11 +120,19 @@ export function SettingRow({
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole={accessibilityRole ?? (external ? 'link' : 'button')}
+      disabled={disabled}
+      accessibilityRole={accessibilityRole ?? (isSwitch ? 'switch' : external ? 'link' : 'button')}
       accessibilityLabel={detail ? `${label}, ${detail}` : label}
       accessibilityHint={accessibilityHint ?? (external ? t('ui.externalHint') : undefined)}
-      accessibilityState={accessibilityState}
-      style={({ pressed }) => [styles.row, pressed && styles.dimmed]}
+      accessibilityState={{
+        ...(isSwitch ? { checked } : null),
+        ...(disabled ? { disabled: true } : null),
+        ...accessibilityState,
+      }}
+      onFocus={focus.onFocus}
+      onBlur={focus.onBlur}
+      {...(isSwitch ? switchKeyProps(onPress) : null)}
+      style={({ pressed }) => [styles.row, disabled ? styles.disabled : pressed && styles.pressed, focus.ring]}
     >
       {content}
     </Pressable>
@@ -136,5 +155,6 @@ const styles = StyleSheet.create({
   text: { flex: 1, gap: Spacing.half },
   label: Type.bodyMedium,
   detail: Type.secondary,
-  dimmed: { opacity: 0.7 },
+  pressed: Pressed,
+  disabled: Disabled,
 });

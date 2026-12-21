@@ -888,6 +888,10 @@ export const es = {
   'common.stepOf': 'Paso {current} de {total}',
   'common.retry': 'Reintentar',
   'common.loading': 'Cargando…',
+  'common.close': 'Cerrar',
+  // Decimal mark shown in typed numbers (lib/masks.ts reads it); a dot is
+  // also accepted while typing.
+  'common.decimalSeparator': ',',
   // Order and separator of a typed numeric date (features/goal/dates.ts reads
   // DD, MM and YYYY and the first separator between them).
   'common.dateFormat': 'DD/MM/YYYY',
@@ -909,6 +913,8 @@ export const es = {
   'ui.bubbleMine': 'Tú: {body}. {time}',
   'ui.bubbleTheirs': '{name}: {body}. {time}',
   'ui.badgeOverflow': '99+',
+  'ui.stepper.decrease': 'Restar {step} {unit}',
+  'ui.stepper.increase': 'Sumar {step} {unit}',
   'ui.effort.label': 'Esfuerzo',
   'ui.effort.band.veryEasy': 'Muy suave',
   'ui.effort.band.easy': 'Suave',

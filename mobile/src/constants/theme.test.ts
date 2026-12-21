@@ -1,4 +1,16 @@
-import { AppMaxWidth, AuthMaxWidth, ButtonHeight, Colors, Spacing, TouchTarget, Type } from '@/constants/theme';
+import {
+  AppMaxWidth,
+  AuthMaxWidth,
+  ButtonHeight,
+  Colors,
+  Disabled,
+  FocusRing,
+  Motion,
+  Pressed,
+  Spacing,
+  TouchTarget,
+  Type,
+} from '@/constants/theme';
 
 // Values are transcribed from docs/08-diseno/diseno-y-ux.md §Sistema visual
 // claro. If the doc changes, this test changes with it.
@@ -54,6 +66,29 @@ describe('design tokens', () => {
     expect(Type.step.fontSize).toBe(17);
     expect(Type.badge.fontSize).toBe(14);
     expect(AuthMaxWidth).toBeLessThan(AppMaxWidth);
+  });
+
+  it('draws control edges at 3:1 on background and surface (NUTRI-113, B25, A50)', () => {
+    const light = Colors.light;
+    expect(contrastRatio(light.control, light.background)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(light.control, light.surface)).toBeGreaterThanOrEqual(3);
+    // The plain track stays a fill for bars, too faint for an outline.
+    expect(contrastRatio(light.track, light.background)).toBeLessThan(3);
+  });
+
+  it('keeps every motion between 150 and 250 ms (NUTRI-113)', () => {
+    expect(Motion).toEqual({ fast: 150, base: 220, slow: 250 });
+    Object.values(Motion).forEach((ms) => {
+      expect(ms).toBeGreaterThanOrEqual(150);
+      expect(ms).toBeLessThanOrEqual(250);
+    });
+  });
+
+  it('never dims a disabled control like a pressed one (A9)', () => {
+    expect(Pressed.opacity).toBe(0.7);
+    expect(Disabled.opacity).toBe(0.4);
+    expect(Disabled.opacity).toBeLessThan(Pressed.opacity);
+    expect(FocusRing.width).toBeGreaterThanOrEqual(2);
   });
 
   it('spaces on a 4 pt grid', () => {

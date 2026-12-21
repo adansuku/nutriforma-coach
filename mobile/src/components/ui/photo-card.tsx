@@ -2,10 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 import { Chip } from '@/components/ui/chip';
 import { Radius, Spacing, Type } from '@/constants/theme';
 import { useColors } from '@/hooks/use-colors';
+import { useMotion } from '@/hooks/use-motion';
 
 /** Shared proportion of recipe and exercise photos (B14) when no `height` is given. */
 export const PHOTO_ASPECT = 4 / 3;
@@ -41,7 +41,7 @@ type Props = {
 // flow in a column, so large text grows the card instead of overlapping.
 export function PhotoCard({ imageUrl, title, chipLabel, onPress, height, kind, compact }: Props) {
   const c = useColors();
-  const reduceMotion = useReducedMotion();
+  const motion = useMotion();
   // Track which URL failed instead of a boolean: FlatList recycles cards and a
   // new URL deserves a new attempt without an effect.
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
@@ -56,7 +56,7 @@ export function PhotoCard({ imageUrl, title, chipLabel, onPress, height, kind, c
             source={{ uri: imageUrl ?? undefined }}
             style={StyleSheet.absoluteFill}
             contentFit="cover"
-            transition={reduceMotion ? 0 : 150}
+            transition={motion.duration('fast')}
             accessibilityIgnoresInvertColors
             testID="photo"
             onError={() => setFailedUrl(imageUrl)}

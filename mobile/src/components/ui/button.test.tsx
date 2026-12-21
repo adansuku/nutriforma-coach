@@ -1,8 +1,9 @@
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
-import { Colors } from '@/constants/theme';
+import { ButtonHeight, Colors, Disabled, Pressed } from '@/constants/theme';
 import { Button } from './button';
+import { keyboardFocus, pressableStyle, withPlatform } from './pressable-test-helpers';
 
 describe('Button', () => {
   it('renders the label and exposes an accessible button role', () => {
@@ -57,5 +58,47 @@ describe('Button', () => {
       );
       expect(getByRole('button', { name: variant })).toBeTruthy();
     });
+  });
+
+  it('grows with large text instead of clipping: min height, no fixed height (A8, B27)', () => {
+    const { getByRole, getByText } = render(<Button label="Siguiente: Rueda abdominal (intermedio)" onPress={() => {}} />);
+    const style = pressableStyle(getByRole('button'), false);
+    expect(style.minHeight).toBe(ButtonHeight);
+    expect(style.minHeight).toBeGreaterThanOrEqual(44);
+    expect(style.height).toBeUndefined();
+    expect(getByText('Siguiente: Rueda abdominal (intermedio)').props.numberOfLines).toBeUndefined();
+  });
+
+  it('dims a pressed button less than a disabled one (A9)', () => {
+    const { getByRole, rerender } = render(<Button label="Siguiente" onPress={() => {}} />);
+    expect(pressableStyle(getByRole('button'), false).opacity).toBeUndefined();
+    expect(pressableStyle(getByRole('button'), true).opacity).toBe(Pressed.opacity);
+
+    rerender(<Button label="Siguiente" onPress={() => {}} disabled />);
+    const button = getByRole('button', { name: 'Siguiente' });
+    expect(button).toBeDisabled();
+    expect(pressableStyle(button, false).opacity).toBe(Disabled.opacity);
+    expect(pressableStyle(button, true).opacity).toBe(Disabled.opacity);
+    expect(Disabled.opacity).not.toBe(Pressed.opacity);
+  });
+
+  it('draws an ink focus ring on web keyboard focus only (T7)', () => {
+    withPlatform('web', () => {
+      const { getByRole } = render(<Button label="Entrar" onPress={() => {}} />);
+      expect(pressableStyle(getByRole('button'), false).outlineWidth).toBeUndefined();
+
+      keyboardFocus(getByRole('button'));
+      expect(pressableStyle(getByRole('button'), false)).toMatchObject({
+        outlineWidth: 2,
+        outlineStyle: 'solid',
+        outlineColor: Colors.light.ink,
+      });
+    });
+  });
+
+  it('draws no ring on a phone, which has its own focus', () => {
+    const { getByRole } = render(<Button label="Entrar" onPress={() => {}} />);
+    keyboardFocus(getByRole('button'));
+    expect(pressableStyle(getByRole('button'), false).outlineWidth).toBeUndefined();
   });
 });
