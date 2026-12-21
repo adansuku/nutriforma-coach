@@ -24,6 +24,7 @@ con los números que ese documento dejaba como rango. Fuente de verdad para
 | `dangerText` | `#b42323` | Texto e icono de peligro sobre `surface` (contraste AA) |
 | `dangerSoft` | `#fdecec` | Fondo del aviso de peligro (`InlineNotice` tono `danger`) |
 | `missed` | `#9a7b5b` | Lo no cumplido (sesión o comida omitida): marrón cálido apagado, nunca rojo (`Brand.missed` para SVG) |
+| `control` | `#76837c` | Borde de un control sin relleno: anillo de un check pendiente, pista apagada del interruptor (4,0:1 sobre blanco, 3,6:1 sobre `surface`) |
 | `overlay` | `rgba(12,26,18,.45)` | Velo bajo texto sobre foto |
 
 Sin degradados decorativos. Sin sombras salvo la barra flotante. Sin emoji como
@@ -134,14 +135,37 @@ Las acciones que fallan (guardar, marcar) enseñan su error junto al botón con
 Objetivo táctil mínimo **48×48**. Iconos siempre con texto o
 `accessibilityLabel`.
 
+### Componentes de movimiento y accesibilidad (NUTRI-113)
+
+| Componente | Especificación |
+|---|---|
+| `Sheet` | Hoja inferior común (Cambiar, Registrar medida): velo `overlay`, panel con `sheet`, sin animación con *Reduce Motion* |
+| `NumberStepper` | Valor con botones −/+ de 48 px; se puede escribir el valor (peso del check-in) |
+| `SwitchControl` | Interruptor con pista apagada `control` y bola de marca; `SettingRow` con `checked` hace pulsable la fila entera |
+| `OptionChip` | Chip de opción de 48 px de alto, con rol y estado `selected` |
+| `PasswordField` | Campo de contraseña con «Mostrar» / «Ocultar» |
+| Foco en web | Anillo `FocusRing` (2 px, desfase 2) solo con teclado (`:focus-visible`) |
+
+Reglas de accesibilidad: objetivos táctiles de al menos 48 px; las acciones
+repetidas llevan el nombre del elemento en la etiqueta («Cambiar Sentadilla»); las
+preguntas de cada paso son encabezados y el foco salta a la pregunta del paso nuevo.
+
 ## Movimiento
 
-- 150–250 ms, `ease-out`. Nada decorativo.
-- Siempre respetar *Reduce Motion*: si está activo, duración 0 y sin
-  desplazamientos (solo cambio de opacidad o ninguno).
-- Animaciones permitidas: transición entre pantallas, feedback al marcar hecho,
-  entrada de foto (`PhotoCard`), reveal del resultado del check-in, celebración
-  de racha.
+- Tokens `Motion`: `fast` 150 ms, `base` 220 ms, `slow` 250 ms, siempre
+  `ease-out`. Nada decorativo.
+- Todo pasa por `useMotion` (`hooks/use-motion.ts`): con *Reduce Motion* la
+  duración es 0 y no se anima nada (ni desplazamientos ni opacidad). Presets de
+  entrada: `fade`, `slideUp` (desplazamiento de 8 px), `pop` (escala desde 0,85) y
+  `sheet` (la hoja sube desde el borde).
+- Respuesta al pulsar: `Pressed` opacidad 0,7; `Disabled` opacidad 0,4 (un botón
+  desactivado se ve claramente más apagado que uno pulsado).
+- Háptica (`expo-haptics`): ligera al marcar algo como hecho, de éxito al completar
+  el día. Nunca en web.
+- Transición de pestañas: fundido.
+- Animaciones permitidas: transición entre pantallas y pestañas, feedback al
+  marcar hecho, entrada de foto (`PhotoCard`), reveal del resultado del check-in,
+  celebración de día completado y de racha.
 
 ## Voz y texto
 

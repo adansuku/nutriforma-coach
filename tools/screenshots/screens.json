@@ -22,6 +22,7 @@
   { "name": "cliente-avisos", "app": "client", "path": "/notices", "account": "planned", "waitFor": "Tu entrenador ha actualizado tu plan", "description": "Avisos de una cliente con plan de su entrenadora: «Tu entrenador ha actualizado tu plan» y el enlace «Preferencias de avisos»" },
   { "name": "cliente-avisos-preferencias", "app": "client", "path": "/notification-preferences", "account": "planned", "waitFor": "Elige cómo quieres recibir cada aviso", "description": "Preferencias de avisos del deportista: un interruptor por tipo de aviso, en la app y por correo" },
   { "name": "cliente-progreso", "app": "client", "path": "/progress", "waitFor": "Progreso", "description": "Evolución de peso y objetivo" },
+  { "name": "cliente-progreso-registrar-medida", "app": "client", "path": "/progress", "clicks": ["Registrar medida"], "waitFor": "Guardar medida", "description": "Hoja «Registrar medida» abierta desde Progreso (no se guarda)" },
   { "name": "cliente-perfil", "app": "client", "path": "/profile", "waitFor": "Perfil", "description": "Perfil y ajustes" },
   { "name": "cliente-aviso-legal", "app": "client", "path": "/legal", "waitFor": "Política de privacidad", "description": "Aviso legal y privacidad, desde Perfil" },
   { "name": "cliente-privacidad-datos", "app": "client", "path": "/privacy", "waitFor": "Descargar mis datos", "description": "Privacidad y datos: descargar una copia de tus datos y eliminar la cuenta, desde Aviso legal y privacidad" },

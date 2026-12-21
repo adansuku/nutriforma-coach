@@ -6,7 +6,7 @@ La pestaña **Progreso** te enseña cómo evolucionas semana a semana.
 
 1. Pulsa la pestaña **Progreso**.
 2. Elige el periodo arriba: **4 semanas**, **8 semanas** o **12 semanas**.
-3. Verás:
+3. Verás, en dos secciones, **Últimas 8 semanas** (cumplimiento y entrenos) y **Evolución** (peso y gráficas):
    - Tu **peso** actual (con su unidad, «72,4 kg»), cuánto ha cambiado desde la
      última medida y la fecha de esa medida. Junto a él, las **sesiones hechas** en
      las últimas 8 semanas, con el nombre de tu deporte («Gimnasio · últimas 8
@@ -49,9 +49,11 @@ Este criterio es provisional y puede cambiar.
 
 Puedes apuntar tu peso cuando quieras, sin esperar al check-in.
 
-1. Pulsa **Registrar medida**.
+1. Pulsa **Registrar medida**: se abre una hoja desde la parte de abajo.
 2. Escribe tu **Peso (kg)** y, si lo sabes, tu **% Grasa corporal (opcional)**.
 3. Pulsa **Guardar medida**.
+
+![Hoja Registrar medida](../img/cliente-progreso-registrar-medida-mobile.png)
 
 La gráfica se actualiza al momento. Si no se puede guardar, el aviso dice «No hemos
 podido guardar tu medida» y lo escrito se conserva.

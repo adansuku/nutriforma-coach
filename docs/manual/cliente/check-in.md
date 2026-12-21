@@ -16,7 +16,7 @@ pestañas de abajo para ir a otro sitio.
 Son seis preguntas, una por pantalla («Pregunta 1 de 6»). Pulsa **Siguiente** para
 avanzar y **Atrás** (el botón de abajo, junto a **Siguiente**) para corregir.
 
-1. **¿Cuánto pesas?** Ajusta el peso con **−** y **+**. Debajo ves lo que pesabas la
+1. **¿Cuánto pesas?** Escribe el peso o ajústalo con **−** y **+** (de 0,1 en 0,1). Debajo ves lo que pesabas la
    semana pasada.
 2. **¿Has seguido el plan de comidas?** «Nada», «Poco», «A medias», «Casi todo» o
    «Del todo».
