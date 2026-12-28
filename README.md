@@ -10,7 +10,7 @@ Trabajo Final de Máster del **Máster en Desarrollo con IA** (BIG School).
 | App del deportista (web) | <https://nutriforma-coach-app.onrender.com> · usuario `athlete@demo.nutriforma.dev` |
 | Contraseña de la demo | `demopass123` (la misma para todas las cuentas de demo) |
 | Slides | [docs/tfm/nutriforma-coach-tfm.pdf](docs/tfm/nutriforma-coach-tfm.pdf) |
-| Vídeo | Pendiente |
+| Vídeo | <https://youtu.be/1ulS3C65UhU> (7 min 31 s) |
 
 > La demo está en el plan gratuito de Render: tras 15 minutos sin uso se duerme y la primera carga tarda cerca de un minuto. Si la app no deja entrar a la primera, abre antes el panel y espera a que cargue. Más cuentas de demo en [README.dev.md](README.dev.md).
 
