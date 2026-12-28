@@ -13,7 +13,7 @@ bin/dev logs -f web muestra los logs y bin/dev down lo para todo.
 ├──────────────────┼─────────────────────────────────────┤
 │ API              │ http://localhost:5002               │
 ├──────────────────┼─────────────────────────────────────┤
-│ Backoffice (Avo) │ http://localhost:5002/admin         │
+│ Panel web /admin │ http://localhost:5002/admin         │
 ├──────────────────┼─────────────────────────────────────┤
 │ Acceso al admin  │ admin@nutriforma.dev / adminpass123 │
 └──────────────────┴─────────────────────────────────────┘

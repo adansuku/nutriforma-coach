@@ -4,7 +4,7 @@ API del MVP 1 de Nutriforma. Ver documentación de producto y técnica en `../do
 
 ## Stack
 
-Rails 8 (API) · PostgreSQL · Sidekiq + Redis · RSpec · Avo (admin) · Kamal (deploy) · Sentry (monitorización). Detalle en `../docs/04-stack/stack-tecnologico.md`.
+Rails 8 (API) · PostgreSQL · Sidekiq + Redis · RSpec · panel propio en ERB + Hotwire (admin) · Kamal (deploy) · Sentry (monitorización). Detalle en `../docs/04-stack/stack-tecnologico.md`.
 
 ## Arranque en desarrollo
 

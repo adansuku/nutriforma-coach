@@ -43,7 +43,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Estado del repositorio
 
-Este repositorio contiene **solo documentación** (fase de preparación) — todavía no hay código, build, tests ni dependencias. El **stack ya está decidido** (ver abajo). La documentación es la fuente de verdad del producto y define las restricciones que cualquier implementación debe respetar.
+El repositorio contiene el producto completo: backend Rails (`backend/`), app Expo (`mobile/`), documentación (`docs/`) y CI. El **stack está cerrado** (ver abajo). La documentación sigue siendo la fuente de verdad del producto y define las restricciones que cualquier implementación debe respetar.
 
 **Mensajes de cara al usuario — SIEMPRE por locale (i18n):**
 - Ningún texto visible para el usuario (errores de API, validaciones, textos del admin, notificaciones) se escribe hardcodeado en el código. Siempre vía **i18n** (`I18n.t`, locales en `config/locales/*.yml`).
@@ -65,7 +65,7 @@ El diseño es un diferenciador, no un extra. Toda interfaz de la app debe ser **
 
 - **Backend:** Rails 8 (modo API) + PostgreSQL + Active Record.
 - **App móvil:** Expo / React Native (TypeScript); exporta a web si hace falta.
-- **Admin web:** Avo + Tailwind en Rails/ERB (único frontend en ERB).
+- **Admin web:** panel propio en ERB + Tailwind + Hotwire (sin Avo; ver `context/decisions/backoffice-erb-propio.md`). Único frontend en ERB.
 - **Async:** Sidekiq + Redis. **Auth:** JWT emitido por Rails. **Pagos:** Stripe. **PDF:** Grover/Prawn. **IA (MVP 3):** API de Claude vía gema `anthropic`.
 - **Ingeniería:** Docker (+ compose en dev), RSpec + FactoryBot + SimpleCov, CI/CD con GitHub Actions + Kamal (deploy Docker a VPS), monitorización con Sentry + APM + logs estructurados desde el inicio.
 - Detalle y justificación en `docs/04-stack/stack-tecnologico.md`. Hay un skill `rails-expert` disponible para el trabajo de Rails.
@@ -100,8 +100,8 @@ El diseño es un diferenciador, no un extra. Toda interfaz de la app debe ser **
 ```
 nutriforma-coach/
 ├── docs/       documentación (fuente de verdad)
-├── backend/    Rails 8 API + admin (Avo) — a crear
-└── mobile/     Expo / React Native — a crear
+├── backend/    Rails 8: API + panel web /admin (ERB propio)
+└── mobile/     Expo / React Native: app del deportista
 ```
 
 Backend y app móvil son independientes (cada uno su stack, Dockerfile y CI) pero comparten este repo. El contrato de API (`docs/03-api/`) es la frontera entre ambos. Hoja de ruta de implementación en `docs/09-implementacion/plan-arranque.md`.
