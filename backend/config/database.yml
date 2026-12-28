@@ -55,6 +55,18 @@ test:
 # for a full overview on how database connection configuration can be specified.
 #
 production:
+<% if ENV["DATABASE_URL"].present? %>
+  # Single-database deploy (a managed Postgres that hands out one database and
+  # its URL, e.g. Neon; docs/04-stack/despliegue-render.md). There are no
+  # cache/queue/cable databases here: config/cache.yml, config/cable.yml and
+  # config/environments/production.rb switch on the same variable. The pool
+  # also serves the Sidekiq threads embedded in Puma (config/puma.rb).
+  primary:
+    adapter: postgresql
+    encoding: unicode
+    url: <%= ENV["DATABASE_URL"] %>
+    pool: <%= ENV.fetch("RAILS_MAX_THREADS", 3).to_i + ENV.fetch("SIDEKIQ_CONCURRENCY", 2).to_i %>
+<% else %>
   primary: &primary_production
     <<: *default
     database: backend_production
@@ -72,3 +84,4 @@ production:
     <<: *primary_production
     database: backend_production_cable
     migrations_paths: db/cable_migrate
+<% end %>

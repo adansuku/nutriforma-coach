@@ -8,10 +8,18 @@ fi
 
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
-  ./bin/rails db:prepare
-  # Idempotent: fills icons, session types and metrics of the sports catalog,
-  # which the CreateSports migration inserts without them (NUTRI-049).
-  ./bin/rails catalog:sports
+  if [ "${DEMO_SEED_ON_BOOT}" == "1" ]; then
+    # Demo deploys without shell access (Render free plan) seed the demo
+    # accounts here: demo:ensure does nothing while a recent demo exists and
+    # refuses to run in production unless APP_ENV=staging. One process for the
+    # three tasks, because a free instance pays for every Rails boot on wake-up.
+    ./bin/rails db:prepare catalog:sports demo:ensure
+  else
+    ./bin/rails db:prepare
+    # Idempotent: fills icons, session types and metrics of the sports catalog,
+    # which the CreateSports migration inserts without them (NUTRI-049).
+    ./bin/rails catalog:sports
+  fi
 fi
 
 exec "${@}"

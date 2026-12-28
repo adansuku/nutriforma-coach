@@ -51,7 +51,9 @@ Rails.application.configure do
   config.active_storage.service = :local
 
   # Replace the default in-process memory cache store with a durable alternative.
-  config.cache_store = :solid_cache_store
+  # A single-database deploy (DATABASE_URL, see config/database.yml) has no
+  # cache database and runs one process, so it keeps the cache in memory.
+  config.cache_store = ENV["DATABASE_URL"].present? ? :memory_store : :solid_cache_store
 
   # Active Job uses Sidekiq + Redis in every environment (config/application.rb).
   # The generator's Solid Queue lines were removed (NUTRI-057): the gem is not

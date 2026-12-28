@@ -13,6 +13,23 @@ namespace :demo do
     puts "Standalone athlete (no coach): #{Demo::Accounts.athlete_email}"
   end
 
+  desc "Seed the demo unless a recent one exists (boot of a demo deploy with DEMO_SEED_ON_BOOT=1; never runs in production)"
+  task ensure: :environment do
+    Demo::Guard.call!
+
+    # The demo is dated from the day it is seeded (this week's check-ins, the
+    # plan weeks), so one older than DEMO_MAX_AGE_DAYS is rebuilt.
+    max_age = Integer(ENV.fetch("DEMO_MAX_AGE_DAYS", 7)).days
+    organization = Organization.find_by(name: Demo::Accounts.organization_name)
+    recent = organization && organization.created_at > max_age.ago && User.exists?(email: Demo::Accounts.athlete_email)
+
+    if recent
+      puts "demo:ensure - demo seeded on #{organization.created_at.to_date}, nothing to do"
+    else
+      Rake::Task["demo:seed"].invoke
+    end
+  end
+
   desc "Remove only the demo organization, its users (also of earlier demos) and the demo athlete (never runs in production)"
   task clear: :environment do
     Demo::Guard.call!

@@ -9,9 +9,15 @@ test:
   adapter: test
 
 production:
+<% if ENV["DATABASE_URL"].present? %>
+  # Single-database deploy: one process and no cable database
+  # (config/database.yml).
+  adapter: async
+<% else %>
   adapter: solid_cable
   connects_to:
     database:
       writing: cable
   polling_interval: 0.1.seconds
   message_retention: 1.day
+<% end %>

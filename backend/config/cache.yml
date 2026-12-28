@@ -12,5 +12,9 @@ test:
   <<: *default
 
 production:
+<% unless ENV["DATABASE_URL"].present? %>
+  # Not in a single-database deploy: there is no cache database there and the
+  # cache store is in memory (config/environments/production.rb).
   database: cache
+<% end %>
   <<: *default

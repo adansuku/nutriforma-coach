@@ -38,6 +38,25 @@ plugin :tmp_restart
 # Run the Solid Queue supervisor inside of Puma for single-server deployments
 plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]
 
+# Single-service deploys have no separate worker (docs/04-stack/despliegue-render.md):
+# with SIDEKIQ_EMBEDDED=1 Sidekiq runs inside this Puma process, with the same
+# default queue and the sidekiq-cron schedule a `bundle exec sidekiq` server gets.
+# Single mode only: with WEB_CONCURRENCY workers each one would need its own.
+if ENV["SIDEKIQ_EMBEDDED"] == "1"
+  embedded_sidekiq = nil
+
+  after_booted do
+    embedded_sidekiq = Sidekiq.configure_embed do |config|
+      config.concurrency = Integer(ENV.fetch("SIDEKIQ_CONCURRENCY", 2))
+    end
+    embedded_sidekiq.run
+  end
+
+  # Puma fires this from its signal handler, where Sidekiq's shutdown cannot
+  # take the locks it needs: stop from a thread and wait for it.
+  after_stopped { Thread.new { embedded_sidekiq&.stop }.join }
+end
+
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
