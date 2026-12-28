@@ -113,7 +113,7 @@ SKIP_EXPORT=1 tools/screenshots/run.sh         # reutiliza mobile/dist si no has
 
 4. Factoría de software (piloto automático)
 
-`bin/factory` coge los tickets de `factory/queue.txt` en orden y, por cada uno, lanza sesiones de Claude sin supervisión: build (spec → plan → código → tests → PR), una review independiente que corrige lo que bloquea, y la puerta de CI. Si todo pasa, el script mergea a main y sigue con el siguiente.
+`bin/factory` coge los tickets de `factory/queue.txt` en orden y, por cada uno, lanza sesiones de Claude sin supervisión: build (spec → plan → código → tests → PR), una review independiente que corrige lo que bloquea, y la puerta de CI. Si todo pasa, el script mergea a `develop` y sigue con el siguiente.
 
 bin/factory --dry-run          # ver la cola y qué ticket va después
 bin/factory --max 1            # un solo ticket
@@ -127,5 +127,21 @@ touch .factory/STOP            # parar al terminar el ticket en curso
 - Un ticket aparcado (necesita credenciales o un cambio destructivo de BD) se apunta en `.factory/parked`. Para reintentarlo, borra su línea de ese fichero.
 - Puerta de merge: **CI local** (`factory/ci-local.sh`), las mismas comprobaciones que `.github/workflows/` (backend, mobile, manual y e2e con Playwright contra un servidor desechable en `:5003` con su base `nutriforma_e2e`). El merge no depende de GitHub Actions (decisión del propietario, 2026-12-18). Se puede lanzar a mano: `bash factory/ci-local.sh` (`CI_LOCAL_ALL=1` para todo, `CI_LOCAL_ONLY=e2e` para una sola).
 - Modelo de cada sesión: `factory/models.conf` (etapa y ticket → `opus` o `sonnet`). La review y los arreglos van siempre en Opus; la implementación en Sonnet salvo los tickets difíciles.
-- Permisos de las sesiones: `factory/settings.json`. No pueden mergear, ni hacer push a main o force-push, ni ejecutar operaciones destructivas de BD.
+- Permisos de las sesiones: `factory/settings.json`. No pueden mergear, ni hacer push a `develop` ni a `main`, ni force-push, ni ejecutar operaciones destructivas de BD.
 - Registro: `.factory/runs/<ticket>/` (salida de cada sesión y ficheros de resultado) y `.factory/scoreboard.tsv`. Las decisiones que no estaban documentadas van a `AUTOPILOT.md`.
+
+5. Ramas y releases
+
+- `develop`: rama de trabajo. Los PR de cada ticket (también los de la factoría) se mergean aquí
+- `main`: solo releases, un commit por versión («Release v1.0.0», «Release v1.1.0»…). Es lo que despliega la demo
+
+Sacar una versión:
+
+```bash
+gh pr create --base main --head develop --title "Release v1.1.0"   # PR de develop a main
+# Se mergea con «Squash and merge», dejando «Release v1.1.0» como título del commit
+git fetch origin && git tag v1.1.0 origin/main && git push origin v1.1.0
+git checkout develop && git merge origin/main -m "chore: merge release v1.1.0 back into develop" && git push
+```
+
+El último paso (traer `main` de vuelta a `develop`) no cambia ningún fichero, pero es necesario: sin él, el siguiente PR de release volvería a enseñar todos los commits anteriores y daría conflictos.

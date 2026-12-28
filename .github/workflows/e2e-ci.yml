@@ -4,7 +4,7 @@ name: E2E CI
 # against a real Rails server in the test environment. Uses its own test data.
 on:
   push:
-    branches: [main]
+    branches: [develop, main]
     paths: ["backend/**", "mobile/**", "tools/e2e/**", "tools/screenshots/serve.mjs", "tools/screenshots/lib/**", ".github/workflows/e2e-ci.yml"]
   pull_request:
     paths: ["backend/**", "mobile/**", "tools/e2e/**", "tools/screenshots/serve.mjs", "tools/screenshots/lib/**", ".github/workflows/e2e-ci.yml"]

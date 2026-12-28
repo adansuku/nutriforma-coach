@@ -215,7 +215,7 @@ El proyecto se ha construido con agentes de IA dentro de un proceso con puntos d
 - **Desarrollo guiado por especificación con [nova-spec](https://github.com/adansuku/nova-spec)**, un framework propio y publicado en npm. Cada ticket recorre los mismos pasos: especificación, plan, implementación por tareas, review y cierre con PR. Los tickets están en [tasks](tasks/README.md).
 - **Memoria de arquitectura** en `context/`: cada decisión y cada gotcha es un fichero que el agente carga solo cuando el ticket lo necesita.
 - **Factoría de software** (`bin/factory`): toma los tickets de una cola y, por cada uno, lanza una sesión que implementa, una review independiente y la puerta de CI. Solo el script mergea, y nunca sin el CI en verde. Las sesiones delegan en agentes especializados (backend, interfaz, tests, despliegue y documentación) y tienen límite de gasto y de tiempo.
-- **Guardarraíles**: las sesiones no pueden mergear, hacer push a `main` ni ejecutar cambios destructivos en la base de datos. Lo que necesita credenciales externas se aparca en vez de forzarse.
+- **Guardarraíles**: las sesiones no pueden mergear, hacer push a `develop` o a `main` ni ejecutar cambios destructivos en la base de datos. Lo que necesita credenciales externas se aparca en vez de forzarse.
 
 ## Documentación
 

@@ -29,7 +29,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Factoría (`bin/factory`) — excepción acotada a las reglas de commit
 
 - Las sesiones lanzadas por `bin/factory` (variable de entorno `FACTORY_RUN=1`) tienen **autorización permanente del propietario** para hacer commit, push y abrir el PR del ticket que se les asigna, sin pedir confirmación. Es la indicación explícita que exige la regla de «no commitear hasta que lo indique».
-- **El merge a `main` lo hace solo el script**, tras la review independiente y el CI en verde. Ninguna sesión hace `gh pr merge`, push a `main` ni force-push.
+- **El merge a `develop` lo hace solo el script**, tras la review independiente y el CI en verde. Ninguna sesión hace `gh pr merge`, push a `develop` o a `main` ni force-push.
 - Sin humano delante: donde un comando diga «preguntar» o «esperar confirmación», se elige la opción recomendada y la decisión se anota en `AUTOPILOT.md`. Lo que necesite credenciales externas o un cambio destructivo de BD se **aparca**, no se fuerza.
 - Los manuales internos no se tocan salvo en NUTRI-040.
 - La sesión de cada ticket actúa como **orquestador** y delega en agentes especializados (`factory/agents/`: backend, UI, tests, despliegue, documentación).
