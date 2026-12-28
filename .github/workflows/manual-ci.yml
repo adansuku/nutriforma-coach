@@ -23,7 +23,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: mobile/.nvmrc
-      # The helpers and the check use only Node built-ins: no npm install.
+      # The PDF helper test renders a real page, so it needs Playwright and
+      # its Chromium; the rest uses only Node built-ins.
+      - name: Install Playwright
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
       - name: Unit tests
         run: npm test
       - name: Manual check
