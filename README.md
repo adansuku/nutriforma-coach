@@ -6,9 +6,13 @@ Trabajo Final de Máster del **Máster en Desarrollo con IA** (BIG School).
 
 | Entrega | Enlace |
 |---|---|
-| Despliegue | Pendiente (ver [Despliegue](#despliegue)) |
+| Panel del entrenador | <https://nutriforma-coach-api.onrender.com/admin> · usuario `coach@demo.nutriforma.dev` |
+| App del deportista (web) | <https://nutriforma-coach-app.onrender.com> · usuario `athlete@demo.nutriforma.dev` |
+| Contraseña de la demo | `demopass123` (la misma para todas las cuentas de demo) |
 | Slides | [docs/tfm/nutriforma-coach-tfm.pdf](docs/tfm/nutriforma-coach-tfm.pdf) |
 | Vídeo | Pendiente |
+
+> La demo está en el plan gratuito de Render: tras 15 minutos sin uso se duerme y la primera carga tarda cerca de un minuto. Si la app no deja entrar a la primera, abre antes el panel y espera a que cargue. Más cuentas de demo en [README.dev.md](README.dev.md).
 
 ![Calendario semanal del entrenador](docs/manual/img/entrenador-calendario-semana-desktop.png)
 
@@ -202,7 +206,7 @@ bash factory/ci-local.sh                 # las mismas comprobaciones que el CI, 
 Hay dos caminos, y el segundo no cambia el primero:
 
 - **Producción, con Kamal** sobre un VPS con Docker (preparado, todavía sin ejecutar). Publica la API y el panel en un host y la web de Expo en otro, con HTTPS de Let's Encrypt, Postgres y Redis como accesorios. Se lanza a mano desde el workflow `Deploy` de GitHub Actions. Secretos y pasos en [docs/04-stack/despliegue.md](docs/04-stack/despliegue.md).
-- **Demo gratuita, en Render y Neon**, descrita en [`render.yaml`](render.yaml): la API y el panel en un servicio web Docker con Sidekiq dentro de Puma, la app del deportista como sitio estático (export web de Expo), Redis en Render Key Value y Postgres en Neon. El backend entra en ese modo de un solo proceso con variables de entorno. Al ser el plan gratuito, se duerme a los 15 minutos sin uso y tarda cerca de un minuto en despertar. Pasos y límites en [docs/04-stack/despliegue-render.md](docs/04-stack/despliegue-render.md).
+- **Demo gratuita, en Render y Neon** (desplegada, enlaces al inicio de este documento), descrita en [`render.yaml`](render.yaml): la API y el panel en un servicio web Docker con Sidekiq dentro de Puma, la app del deportista como sitio estático (export web de Expo), Redis en Render Key Value y Postgres en Neon. El backend entra en ese modo de un solo proceso con variables de entorno. Al ser el plan gratuito, se duerme a los 15 minutos sin uso y tarda cerca de un minuto en despertar. Pasos y límites en [docs/04-stack/despliegue-render.md](docs/04-stack/despliegue-render.md).
 
 ## Desarrollo con IA
 
