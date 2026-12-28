@@ -1,0 +1,27 @@
+<% scope = "backoffice.panel.checkins" %>
+<% content_for :title, t("#{scope}.page_title") %>
+
+<%= render "backoffice/shared/flash" %>
+<%= render "backoffice/panel/shared/page_header", title: t("#{scope}.title"), subtitle: t("#{scope}.subtitle") %>
+
+<div class="flex flex-col gap-5 max-w-[860px]">
+  <% [[:pending, @pending, 0], [:recent, @recent, 80]].each do |kind, reviews, delay| %>
+    <section id="checkins-<%= kind %>" class="panel-card panel-reveal" aria-labelledby="checkins-<%= kind %>-title"
+             style="--reveal-delay: <%= delay %>ms">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <h2 id="checkins-<%= kind %>-title" class="text-[16px] font-bold"><%= t("#{scope}.#{kind}.title") %></h2>
+        <% if reviews.any? %>
+          <span class="text-[12px] font-bold tabular-nums px-2.5 py-1 rounded-full"
+                style="background: var(--color-surface); color: var(--color-ink-muted)"><%= reviews.size %></span>
+        <% end %>
+      </div>
+      <% if reviews.any? %>
+        <ul class="flex flex-col -mx-2">
+          <%= render partial: "backoffice/panel/checkins/row", collection: reviews, as: :review %>
+        </ul>
+      <% else %>
+        <p class="text-[14px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.#{kind}.empty") %></p>
+      <% end %>
+    </section>
+  <% end %>
+</div>

@@ -1,0 +1,5 @@
+<p class="mt-6 text-[15px]">
+  <%= t("backoffice.auth.invitation.another_email", current: @visit.viewer.email) %>
+</p>
+<%= button_to t("backoffice.auth.invitation.switch_account"), member_invitation_session_path(@invitation.token),
+      method: :delete, class: "btn-primary w-full justify-center", form: { class: "mt-4" } %>

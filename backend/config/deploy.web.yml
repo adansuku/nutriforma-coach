@@ -1,0 +1,42 @@
+# Static web build of the Expo app (athlete app), served by nginx.
+# Same VPS and kamal-proxy as the backend, a different host name. Deploy from
+# backend/ so .kamal/secrets is found:
+#   bin/kamal deploy -c config/deploy.web.yml
+# Details and required variables: docs/04-stack/despliegue.md.
+service: web
+
+image: <%= ENV.fetch("KAMAL_WEB_IMAGE") %>
+
+servers:
+  web:
+    - <%= ENV.fetch("DEPLOY_HOST") %>
+
+proxy:
+  ssl: true
+  host: <%= ENV.fetch("WEB_HOST") %>
+  app_port: 80
+  healthcheck:
+    path: /up
+    interval: 3
+    timeout: 5
+
+registry:
+  server: <%= ENV["KAMAL_REGISTRY_SERVER"].presence || "ghcr.io" %>
+  username: <%= ENV.fetch("KAMAL_REGISTRY_USERNAME") %>
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+builder:
+  arch: amd64
+  # The Dockerfile lives in mobile/; paths are relative to backend/.
+  context: ../mobile
+  dockerfile: ../mobile/Dockerfile.web
+  args:
+    # Public API origin baked into the bundle (EXPO_PUBLIC_API_BASE).
+    EXPO_PUBLIC_API_BASE: https://<%= ENV.fetch("APP_HOST") %>
+    # Optional legal links of the app (NUTRI-035); undefined keeps its defaults.
+<% %w[EXPO_PUBLIC_TERMS_URL EXPO_PUBLIC_PRIVACY_URL].each do |name| %>
+<% if ENV[name].present? %>
+    <%= name %>: <%= ENV[name] %>
+<% end %>
+<% end %>

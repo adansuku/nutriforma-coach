@@ -1,0 +1,7 @@
+node_modules
+dist
+.expo
+.git
+coverage
+# Local overrides must not leak into the production bundle.
+.env*

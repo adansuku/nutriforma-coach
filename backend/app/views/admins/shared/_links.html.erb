@@ -1,0 +1,18 @@
+<%# Links under the Devise screens. Coaches create their account from the
+    sign-in screen (NUTRI-100); staff accounts are created by staff and have no
+    sign-up. No confirmation or unlock links. %>
+<% link_class = "font-semibold rounded-md underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-green)]" %>
+<div class="mt-6 pt-5 flex flex-col items-center gap-2 text-[14px]" style="border-top: 1px solid var(--color-border)">
+  <% if controller_name != "sessions" %>
+    <%= link_to t("devise.shared.links.sign_in"), new_session_path(resource_name),
+          class: link_class, style: "color: var(--color-green-text)" %>
+  <% end %>
+  <% if controller_name == "sessions" %>
+    <%= link_to t("backoffice.auth.sign_in.create_account"), coach_sign_up_path,
+          class: link_class, style: "color: var(--color-green-text)" %>
+  <% end %>
+  <% if devise_mapping.recoverable? && controller_name != "passwords" %>
+    <%= link_to t("devise.shared.links.forgot_your_password"), new_password_path(resource_name),
+          class: link_class, style: "color: var(--color-green-text)" %>
+  <% end %>
+</div>

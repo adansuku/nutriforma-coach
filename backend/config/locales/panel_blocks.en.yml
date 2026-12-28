@@ -1,0 +1,339 @@
+# Coach panel: training (NUTRI-051) and nutrition (NUTRI-052) blocks and their editors.
+# Backoffice::Panel::BlocksController and BlockPickersController.
+en:
+  backoffice:
+    panel:
+      blocks:
+        page_title: "Blocks · Nutriforma"
+        title: "Blocks"
+        subtitle: "Reusable training and diet blocks of %{organization}."
+        tabs_label: "Block type"
+        tab_groups:
+          training: "Training"
+          nutrition: "Diet"
+        tabs:
+          training_session: "Sessions"
+          training_week: "Weeks"
+          training_program: "Programs"
+          meal: "Meals"
+          nutrition_day: "Days"
+          nutrition_week: "Weeks"
+        new:
+          training_session: "New session"
+          training_week: "New week"
+          training_program: "New program"
+          meal: "New meal"
+          nutrition_day: "New day"
+          nutrition_week: "New diet week"
+        templates_link: "See Nutriforma templates"
+        search:
+          label: "Search blocks"
+          placeholder: "Search by name"
+          sport: "Sport"
+          any_sport: "Every sport"
+          submit: "Search"
+          clear: "Clear filters"
+          hint: "Press / to search"
+        list:
+          count:
+            one: "%{count} block"
+            other: "%{count} blocks"
+          no_results: "No block matches “%{query}”."
+          no_results_filters: "No block matches these filters."
+          items:
+            training_session:
+              one: "%{count} exercise"
+              other: "%{count} exercises"
+            training_week:
+              one: "%{count} session"
+              other: "%{count} sessions"
+            training_program:
+              one: "%{count} week"
+              other: "%{count} weeks"
+            meal:
+              one: "%{count} recipe"
+              other: "%{count} recipes"
+            nutrition_day:
+              one: "%{count} recipe"
+              other: "%{count} recipes"
+            nutrition_week:
+              one: "%{count} day"
+              other: "%{count} days"
+          length_weeks:
+            one: "%{count} week long"
+            other: "%{count} weeks long"
+          no_sport: "No sport"
+          draft: "Draft"
+          edit_named: "Edit “%{name}”"
+          duplicate: "Duplicate"
+          duplicate_named: "Duplicate “%{name}”"
+          delete: "Delete"
+          delete_named: "Delete “%{name}”"
+          delete_confirm: "Delete “%{name}”? This cannot be undone."
+        empty:
+          training_session:
+            title: "No sessions yet"
+            body: "Save a session with its exercises once and reuse it in weeks, programs and clients."
+          training_week:
+            title: "No weeks yet"
+            body: "Build a week by placing saved sessions on its days: several at once, without adding exercises one by one."
+          training_program:
+            title: "No programs yet"
+            body: "Chain saved weeks and repeat them as many times as you need to plan a whole block."
+          meal:
+            title: "No meals yet"
+            body: "Save a meal (oats with fruit, chicken with rice…) and reuse it in your diet days."
+          nutrition_day:
+            title: "No diet days yet"
+            body: "Build a typical day by meal slot with recipes from your library, with kcal and macros computed as you go."
+          nutrition_week:
+            title: "No diet weeks yet"
+            body: "Place saved typical days on the days of the week, several at once."
+        flash:
+          created: "“%{name}” saved."
+          updated: "Changes saved."
+          duplicated: "Copy created: you can edit it now."
+          destroyed: "“%{name}” deleted."
+          in_use: "“%{name}” can't be deleted: it is part of another week or program."
+          scaled_copy: "Copy scaled to %{kcal} kcal: “%{name}”."
+          scaled_in_place: "“%{name}” scaled to %{kcal} kcal."
+          scale_failed: "Could not scale: %{message}"
+        editor:
+          page_title: "%{name} · Blocks · Nutriforma"
+          back: "Blocks"
+          # A draft generated with AI (NUTRI-056).
+          ai_note: "Generated with AI: review it before publishing it."
+          kind:
+            training_session: "Session"
+            training_week: "Week"
+            training_program: "Program"
+            meal: "Meal"
+            nutrition_day: "Diet day"
+            nutrition_week: "Diet week"
+          details: "Block details"
+          name: "Name"
+          name_placeholder:
+            training_session: "Strength A"
+            training_week: "Base week"
+            training_program: "4-week block"
+            meal: "Oats breakfast"
+            nutrition_day: "2,400 kcal typical day"
+            nutrition_week: "Bulking week"
+          description: "Description"
+          description_placeholder: "Goal, general guidance…"
+          tags: "Tags"
+          tags_hint: "Comma separated."
+          tags_placeholder: "legs, base"
+          sport: "Sport"
+          any_sport: "No sport"
+          sport_hint: "Each exercise's fields depend on the sport."
+          session_type: "Session type"
+          no_session_type: "No type"
+          status: "Status"
+          statuses:
+            draft: "Draft"
+            published: "Published"
+          draft_only: "Saved as a draft: a coach will publish it."
+          save: "Save"
+          saving: "Saving…"
+          cancel: "Cancel"
+          unsaved: "Unsaved changes"
+          leave_confirm: "You have unsaved changes. Leave without saving?"
+          shortcuts:
+            label: "Keyboard shortcuts"
+            search: "search"
+            move: "move"
+            save: "save"
+          errors_title: "It could not be saved:"
+          row_error: "%{item}: %{message}"
+          stale:
+            title: "This block changed while you were editing it"
+            body: "Another version was saved before yours. Your changes are still on screen: note them down if you need them and reload to see the current version."
+            reload: "Reload"
+          row:
+            move_up: "Move “%{name}” up"
+            move_down: "Move “%{name}” down"
+            duplicate: "Duplicate “%{name}”"
+            remove: "Remove “%{name}”"
+          session:
+            rows_title: "Exercises"
+            count:
+              one: "%{count} exercise"
+              other: "%{count} exercises"
+            empty_title: "Empty session"
+            empty_body: "Search the library and add exercises: each one with its sets, reps or times depending on the sport."
+            add: "Add exercise"
+            intensity: "Intensity"
+            intensity_placeholder: "70% 1RM"
+            reps_placeholder: "8-10"
+            notes: "Notes"
+            notes_placeholder: "Technique, tempo, variations…"
+          week:
+            days_title: "Days of the week"
+            count:
+              one: "%{count} session"
+              other: "%{count} sessions"
+            day_names: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+            day_short: ["M", "T", "W", "T", "F", "S", "S"]
+            rest_day: "Rest"
+            add: "Add sessions"
+            add_to_day: "Add a session (%{day})"
+            days_legend: "Add on"
+            no_day: "Tick at least one day to add the session."
+          program:
+            rows_title: "Program weeks"
+            count:
+              one: "%{count} block"
+              other: "%{count} blocks"
+            week_label: "Week %{number}"
+            weeks_label: "Weeks %{from}–%{to}"
+            empty_title: "Empty program"
+            empty_body: "Add saved weeks (or shorter programs) in order. “Repeat” adds the same one several times in a row."
+            add: "Add weeks"
+            repeat: "Repeat ×"
+            repeat_hint: "Times in a row the chosen block is added."
+        picker:
+          title:
+            exercises: "Exercise library"
+            training_week: "Saved sessions"
+            training_program: "Weeks and programs"
+            recipes: "Recipe library"
+            nutrition_day: "Saved meals"
+            nutrition_week: "Saved days"
+          close: "Close"
+          search_label:
+            exercises: "Search exercises"
+            blocks: "Search saved blocks"
+            recipes: "Search recipes"
+          search_placeholder:
+            exercises: "Squat, easy run, bag…"
+            blocks: "Search by name"
+            recipes: "Oats, chicken, salad…"
+          sport_only: "Only %{sport}"
+          source:
+            recipes: "Recipes"
+            meals: "Saved meals"
+          franja_destination: "Add to"
+          franja_filter: "Meal slot"
+          any_franja: "Any"
+          franja_hint: "Shows the recipes of that slot and those without one."
+          hint: "Enter adds the first one · Esc closes"
+          add: "Add"
+          add_named: "Add “%{name}”"
+          added: "Added: %{name}"
+          loading: "Searching…"
+          no_results: "No results for “%{query}”."
+          empty:
+            exercises: "The library is empty."
+            training_week: "No saved sessions yet."
+            training_program: "No saved weeks yet."
+            recipes: "The recipe library is empty."
+            nutrition_day: "No saved meals yet."
+            nutrition_week: "No saved days yet."
+          create_first:
+            training_week: "Create a session"
+            training_program: "Create a week"
+            recipes: "Create a recipe"
+            nutrition_day: "Create a meal"
+            nutrition_week: "Create a day"
+          limit: "Showing the first %{count}: refine the search."
+          own: "Own"
+          global: "Catalog"
+          draft: "Draft"
+        nutrition:
+          rows_title:
+            meal: "Recipes"
+            nutrition_day: "Meal slots of the day"
+          count:
+            one: "%{count} recipe"
+            other: "%{count} recipes"
+          add_recipe: "Add recipe"
+          add_meal: "Add saved meal"
+          add_recipe_to: "Add a recipe to %{meal}"
+          add_meal_to: "Add a saved meal to %{meal}"
+          added_to: "Added to %{meal}: %{name}"
+          picker_source: "What to add"
+          time: "Time"
+          time_named: "%{meal} time"
+          franja_empty: "No recipes in this slot."
+          empty_title: "Empty meal"
+          empty_body: "Search your recipe library and add recipes with their servings: totals are computed as you go."
+          meal_franja: "Meal slot"
+          no_franja: "Any"
+          meal_franja_hint: "Applies to every recipe of the meal."
+          servings_named: "Servings of “%{name}”"
+          servings_less: "One serving less of “%{name}”"
+          servings_more: "One serving more of “%{name}”"
+          servings_unit: "serv."
+          notes: "Notes"
+          notes_placeholder: "Swaps, preparation…"
+          kcal: "%{value} kcal"
+          kcal_unit: "kcal"
+          kcal_per_day: "%{value} kcal avg/day"
+          no_days: "No days"
+          no_kcal: "No kcal"
+          pending: "Calculating"
+          incomplete: "Incomplete"
+          incomplete_hint: "A recipe has no kcal: the real total is higher."
+          panel_title: "Totals"
+          totals:
+            meal: "Meal total"
+            nutrition_day: "Day total"
+            nutrition_week: "Daily average"
+          week_total:
+            one: "Week: %{kcal} kcal over %{count} day"
+            other: "Week: %{kcal} kcal over %{count} days"
+          macro:
+            protein: "Protein"
+            carbs: "Carbs"
+            fat: "Fat"
+            fiber_g: "Fibre"
+          macro_short:
+            protein: "P %{value} g"
+            carbs: "C %{value} g"
+            fat: "F %{value} g"
+          macro_bar_label: "Kcal split: protein %{protein} %, carbs %{carbs} %, fat %{fat} %"
+          target:
+            title:
+              meal: "Meal target"
+              nutrition_day: "Day target"
+              nutrition_week: "Daily target"
+            hint:
+              meal: "Optional. Saved with the meal; shows the deviation."
+              nutrition_day: "Optional. Saved with the day; shows the deviation."
+              nutrition_week: "Optional. Compared with the week's daily average."
+            kcal: "Kcal"
+            protein: "Protein"
+            carbs: "Carbs"
+            fat: "Fat"
+          deviation:
+            title: "Deviation from the target"
+            values:
+              kcal: "%{actual} of %{target} kcal"
+              protein: "%{actual} of %{target} g"
+              carbs: "%{actual} of %{target} g"
+              fat: "%{actual} of %{target} g"
+            levels:
+              ok: "On target"
+              warn: "Close"
+              "off": "Off"
+          scale:
+            title: "Scale to a target"
+            body: "Adjusts the servings of every recipe to reach a kcal figure."
+            target_kcal: "Target kcal"
+            mode: "How to scale"
+            copy: "In a copy"
+            in_place: "This block"
+            submit: "Scale"
+            scaling: "Scaling…"
+            hint: "The copy is saved as a draft; the original stays as it is."
+            dirty: "Save your changes before scaling."
+          week:
+            count:
+              one: "%{count} day"
+              other: "%{count} days"
+            add: "Add days"
+            add_to_day: "Add a day (%{day})"
+            free_day: "No day assigned"
+            replace_hint: "One day per weekday: an existing one is replaced."
+            replaced: "“%{name}” replaces the day on: %{day}"

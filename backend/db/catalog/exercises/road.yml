@@ -1,0 +1,144 @@
+# Global road exercises (NUTRI-114), loaded by catalog:exercises.
+# Provisional content: pending validation by the expert partner.
+sport: road
+exercises:
+  - name: "Técnica de carrera: skipping bajo"
+    type: technique
+    muscle_group: legs
+    equipment: null
+    level: beginner
+    metrics: [sets, distance_m, rpe]
+    instructions: |-
+      Avanza con pasos muy cortos y rápidos.
+      Pisa debajo de la cadera con el tobillo firme.
+      Acompaña con los brazos y mantén el tronco alto.
+  - name: "Técnica de carrera: skipping alto"
+    type: technique
+    muscle_group: legs
+    equipment: null
+    level: null
+    metrics: [sets, distance_m, rpe]
+    instructions: |-
+      Eleva la rodilla hasta la altura de la cadera, con la punta del pie hacia arriba.
+      Baja el pie con decisión debajo de la cadera.
+      Prioriza el ritmo y la postura frente a la velocidad.
+  - name: "Técnica de carrera: talones al glúteo"
+    type: technique
+    muscle_group: legs
+    equipment: null
+    level: beginner
+    metrics: [sets, distance_m, rpe]
+    instructions: |-
+      Avanza llevando el talón hacia el glúteo.
+      Mantén las rodillas bajo la cadera y el tronco erguido.
+      Haz pasos cortos y ligeros.
+  - name: "Rectas progresivas"
+    type: technique
+    muscle_group: full_body
+    equipment: null
+    level: null
+    metrics: [sets, distance_m, pace, rpe]
+    instructions: |-
+      Empieza al trote y acelera poco a poco durante unos 80-100 m.
+      Llega a un ritmo rápido pero relajado, sin esprintar.
+      Vuelve caminando para recuperar.
+  - name: "Rodaje regenerativo"
+    type: cardio
+    muscle_group: full_body
+    equipment: null
+    level: null
+    metrics: [duration_minutes, heart_rate_zone, rpe]
+    instructions: |-
+      Corre muy suave, más lento que en tus rodajes habituales.
+      Debes poder conversar sin esfuerzo.
+      Elige un terreno llano y acorta si notas mucha fatiga.
+  - name: "Rodaje progresivo"
+    type: cardio
+    muscle_group: full_body
+    equipment: null
+    level: intermediate
+    metrics: [duration_minutes, pace, heart_rate_zone, rpe]
+    instructions: |-
+      Empieza a ritmo cómodo durante el primer tercio.
+      Aumenta el ritmo poco a poco en cada tramo.
+      Termina fuerte pero controlado, sin llegar al máximo.
+  - name: "Carrera a ritmo de umbral"
+    type: cardio
+    muscle_group: full_body
+    equipment: null
+    level: intermediate
+    metrics: [duration_minutes, pace, heart_rate_zone, rpe]
+    instructions: |-
+      Calienta al menos 15 minutos.
+      Corre a un ritmo exigente y estable que solo te deje decir frases cortas.
+      Reparte el esfuerzo para terminar al mismo ritmo.
+  - name: "Fartlek por minutos"
+    type: cardio
+    muscle_group: full_body
+    equipment: null
+    level: null
+    metrics: [duration_minutes, heart_rate_zone, rpe]
+    instructions: |-
+      Calienta 10-15 minutos con trote suave.
+      Alterna minutos vivos con minutos de trote.
+      Guíate por sensaciones y termina entero.
+  - name: "Series de 400 m"
+    type: cardio
+    muscle_group: full_body
+    equipment: null
+    level: intermediate
+    metrics: [sets, distance_m, pace, rpe]
+    instructions: |-
+      Calienta con trote, técnica de carrera y rectas.
+      Corre cada 400 m rápido y con buena postura.
+      Recupera al trote y mantén tiempos parecidos en todas.
+  - name: "Series de 1000 m"
+    type: cardio
+    muscle_group: full_body
+    equipment: null
+    level: intermediate
+    metrics: [sets, distance_m, pace, rpe]
+    instructions: |-
+      Calienta al menos 15 minutos.
+      Corre cada kilómetro al ritmo objetivo, sin salir demasiado rápido.
+      Recupera al trote y para si no puedes sostener el ritmo.
+  - name: "Cuestas explosivas de 10 segundos"
+    type: cardio
+    muscle_group: legs
+    equipment: null
+    level: intermediate
+    metrics: [sets, reps, rpe]
+    instructions: |-
+      Busca una cuesta corta de pendiente moderada.
+      Sube unos 10 segundos con mucha intención y zancada activa.
+      Baja andando y recupera por completo.
+  - name: "Saltos de tobillo en el sitio"
+    type: strength
+    muscle_group: legs
+    equipment: null
+    level: null
+    metrics: [sets, reps, rpe]
+    instructions: |-
+      Salta en el sitio con las rodillas casi estiradas.
+      Rebota rápido con el tobillo firme.
+      Haz series cortas y para si pierdes ligereza.
+  - name: "Gemelo excéntrico en escalón"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: null
+    metrics: [sets, reps, rpe]
+    instructions: |-
+      Sube con los dos pies sobre el borde de un escalón.
+      Pasa el peso a una pierna y baja en unos tres segundos.
+      Vuelve a subir con las dos y alterna.
+  - name: "Movilidad dinámica para correr"
+    type: mobility
+    muscle_group: legs
+    equipment: null
+    level: null
+    metrics: [sets, reps]
+    instructions: |-
+      Balancea cada pierna adelante y atrás y, después, de lado a lado.
+      Añade zancadas con giro de tronco.
+      Termina con círculos de tobillo y unos pasos de trote.

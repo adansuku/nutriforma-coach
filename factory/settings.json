@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Bash(git *)",
+      "Bash(gh *)",
+      "Bash(bin/dev *)",
+      "Bash(npm *)",
+      "Bash(npx *)",
+      "WebFetch(domain:docs.expo.dev)"
+    ],
+    "deny": [
+      "AskUserQuestion",
+      "Bash(gh pr merge*)",
+      "Bash(*pulls/*/merge*)",
+      "Bash(gh repo delete*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push*--force*)",
+      "Bash(git push origin main*)",
+      "Bash(git push origin HEAD:main*)",
+      "Bash(git push origin develop*)",
+      "Bash(git push origin HEAD:develop*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean*)",
+      "Bash(*db:drop*)",
+      "Bash(*db:reset*)",
+      "Bash(*db:schema:load*)",
+      "Bash(*db:rollback*)",
+      "Bash(*db:migrate:reset*)",
+      "Bash(*db:purge*)",
+      "Bash(*docker-compose.prod.yml*)",
+      "Bash(*docker compose down -v*)"
+    ]
+  },
+  "env": {
+    "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0"
+  }
+}

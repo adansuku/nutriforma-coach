@@ -1,0 +1,77 @@
+<% content_for :title, t("backoffice.panel.library.page_title") %>
+<% scope = "backoffice.panel.library" %>
+
+<%= render "backoffice/shared/flash" %>
+<div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+  <%= render "backoffice/panel/shared/page_header", title: t("#{scope}.title"),
+        subtitle: t("#{scope}.subtitle", organization: current_organization.name) %>
+  <div class="flex flex-wrap items-center gap-2 mb-6 md:mt-2">
+    <%= render "backoffice/images/item_list_actions", kind: "exercise", filters: @filters, area: :panel %>
+    <% if ai_can_generate? %>
+      <%= link_to backoffice_panel_ai_generations_path(kind: "exercise"), class: "library-duplicate ai-generate-link" do %>
+        <%= nav_icon(:ai, classes: "w-4 h-4 shrink-0") %>
+        <%= t("backoffice.panel.ai.library_button") %>
+      <% end %>
+    <% end %>
+    <% if library_can_create? %>
+      <%= link_to new_backoffice_panel_library_exercise_path, class: "btn-primary" do %>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="w-4 h-4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <%= t("#{scope}.new_button") %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+<%= render "backoffice/panel/shared/library_tabs", current: :exercises %>
+
+<% unless @library_empty %>
+  <%# GET filters: the form targets the list's Turbo Frame (and pushes the URL);
+      without JavaScript it is a plain GET form with a submit button. %>
+  <%= form_with url: backoffice_panel_library_exercises_path, method: :get, html: { role: "search" },
+        class: "flex flex-col gap-3 mb-5",
+        data: { controller: "filter-form", turbo_frame: "library_list", turbo_action: "advance" } do %>
+    <label for="library-search" class="sr-only"><%= t("#{scope}.filters.search_label") %></label>
+    <div class="flex items-center gap-2.5 rounded-full px-4 h-12 w-full md:max-w-[420px] focus-within:ring-2 focus-within:ring-[var(--color-green)]"
+         style="background: var(--color-surface)">
+      <%= nav_icon(:search, classes: "w-[18px] h-[18px] shrink-0") %>
+      <input type="search" id="library-search" name="q" value="<%= @filters[:q] %>" autocomplete="off" spellcheck="false"
+             placeholder="<%= t("#{scope}.filters.search_placeholder") %>"
+             aria-keyshortcuts="/"
+             data-controller="hotkey"
+             data-action="keydown@window->hotkey#focus input->filter-form#debouncedSubmit"
+             class="flex-1 min-w-0 bg-transparent outline-none text-[15px]">
+      <kbd class="hidden md:inline-grid place-items-center w-6 h-6 rounded-md text-[12px] font-bold shrink-0"
+           style="background: #fff; border: 1px solid var(--color-border); color: var(--color-ink-muted)"
+           title="<%= t("#{scope}.filters.search_hint") %>">/</kbd>
+    </div>
+
+    <fieldset class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 min-w-0">
+      <legend class="sr-only"><%= t("#{scope}.filters.legend") %></legend>
+      <% [
+           [:sport, library_sport_options, :any_sport],
+           [:type, library_type_options, :any_type],
+           [:muscle_group, library_muscle_group_options, :any_muscle_group],
+           [:level, library_level_options, :any_level],
+           [:origin, library_origin_options, :any_origin],
+           [:status, library_status_options, :any_status]
+         ].each do |key, options, blank| %>
+        <label for="library-filter-<%= key %>" class="sr-only"><%= t("#{scope}.filters.#{key}") %></label>
+        <%= select_tag key, options_for_select(options, @filters[key]),
+              include_blank: t("#{scope}.filters.#{blank}"), id: "library-filter-#{key}",
+              class: "library-select min-w-0", data: { action: "change->filter-form#submit" } %>
+      <% end %>
+      <% unless support_mode? %>
+        <label class="chip chip-check select-none inline-flex items-center gap-1.5 justify-center">
+          <input type="checkbox" name="favorites" value="true" class="sr-only"
+                 <%= "checked" if @filters[:favorites] == "true" %> data-action="change->filter-form#submit">
+          <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>
+          <%= t("#{scope}.filters.favorites") %>
+        </label>
+      <% end %>
+      <button type="submit" data-filter-form-target="button" class="chip border-0"><%= t("#{scope}.filters.submit") %></button>
+    </fieldset>
+  <% end %>
+<% end %>
+
+<%= turbo_frame_tag "library_list", target: "_top", class: "library-frame block" do %>
+  <%= render "backoffice/panel/library_exercises/list" %>
+<% end %>

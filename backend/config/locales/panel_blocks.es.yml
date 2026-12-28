@@ -1,0 +1,339 @@
+# Coach panel: training (NUTRI-051) and nutrition (NUTRI-052) blocks and their editors.
+# Backoffice::Panel::BlocksController and BlockPickersController.
+es:
+  backoffice:
+    panel:
+      blocks:
+        page_title: "Bloques · Nutriforma"
+        title: "Bloques"
+        subtitle: "Bloques reutilizables de entreno y dieta de %{organization}."
+        tabs_label: "Tipo de bloque"
+        tab_groups:
+          training: "Entreno"
+          nutrition: "Dieta"
+        tabs:
+          training_session: "Sesiones"
+          training_week: "Semanas"
+          training_program: "Programas"
+          meal: "Comidas"
+          nutrition_day: "Días"
+          nutrition_week: "Semanas"
+        new:
+          training_session: "Nueva sesión"
+          training_week: "Nueva semana"
+          training_program: "Nuevo programa"
+          meal: "Nueva comida"
+          nutrition_day: "Nuevo día"
+          nutrition_week: "Nueva semana de dieta"
+        templates_link: "Ver plantillas de Nutriforma"
+        search:
+          label: "Buscar bloques"
+          placeholder: "Buscar por nombre"
+          sport: "Deporte"
+          any_sport: "Todos los deportes"
+          submit: "Buscar"
+          clear: "Quitar filtros"
+          hint: "Pulsa / para buscar"
+        list:
+          count:
+            one: "%{count} bloque"
+            other: "%{count} bloques"
+          no_results: "Ningún bloque coincide con «%{query}»."
+          no_results_filters: "Ningún bloque coincide con estos filtros."
+          items:
+            training_session:
+              one: "%{count} ejercicio"
+              other: "%{count} ejercicios"
+            training_week:
+              one: "%{count} sesión"
+              other: "%{count} sesiones"
+            training_program:
+              one: "%{count} semana"
+              other: "%{count} semanas"
+            meal:
+              one: "%{count} receta"
+              other: "%{count} recetas"
+            nutrition_day:
+              one: "%{count} receta"
+              other: "%{count} recetas"
+            nutrition_week:
+              one: "%{count} día"
+              other: "%{count} días"
+          length_weeks:
+            one: "%{count} semana de duración"
+            other: "%{count} semanas de duración"
+          no_sport: "Sin deporte"
+          draft: "Borrador"
+          edit_named: "Editar «%{name}»"
+          duplicate: "Duplicar"
+          duplicate_named: "Duplicar «%{name}»"
+          delete: "Eliminar"
+          delete_named: "Eliminar «%{name}»"
+          delete_confirm: "¿Eliminar «%{name}»? No se puede deshacer."
+        empty:
+          training_session:
+            title: "Todavía no hay sesiones"
+            body: "Guarda una sesión con sus ejercicios una vez y reutilízala en semanas, programas y clientes."
+          training_week:
+            title: "Todavía no hay semanas"
+            body: "Monta una semana colocando sesiones guardadas en sus días: varias de golpe, sin añadir ejercicios uno a uno."
+          training_program:
+            title: "Todavía no hay programas"
+            body: "Encadena semanas guardadas y repítelas las veces que quieras para planificar un bloque completo."
+          meal:
+            title: "Todavía no hay comidas"
+            body: "Guarda una comida (avena con fruta, pollo con arroz…) y reutilízala en tus días de dieta."
+          nutrition_day:
+            title: "Todavía no hay días de dieta"
+            body: "Monta un día tipo por franjas con recetas de tu biblioteca, con sus kcal y macros calculados al momento."
+          nutrition_week:
+            title: "Todavía no hay semanas de dieta"
+            body: "Coloca días tipo guardados en los días de la semana: varios de golpe."
+        flash:
+          created: "«%{name}» guardado."
+          updated: "Cambios guardados."
+          duplicated: "Copia creada: ya puedes editarla."
+          destroyed: "«%{name}» eliminado."
+          in_use: "No se puede eliminar «%{name}»: forma parte de otra semana o programa."
+          scaled_copy: "Copia escalada a %{kcal} kcal: «%{name}»."
+          scaled_in_place: "«%{name}» escalado a %{kcal} kcal."
+          scale_failed: "No se ha podido escalar: %{message}"
+        editor:
+          page_title: "%{name} · Bloques · Nutriforma"
+          back: "Bloques"
+          # A draft generated with AI (NUTRI-056).
+          ai_note: "Generado con IA: revísalo antes de publicarlo."
+          kind:
+            training_session: "Sesión"
+            training_week: "Semana"
+            training_program: "Programa"
+            meal: "Comida"
+            nutrition_day: "Día de dieta"
+            nutrition_week: "Semana de dieta"
+          details: "Datos del bloque"
+          name: "Nombre"
+          name_placeholder:
+            training_session: "Fuerza A"
+            training_week: "Semana base"
+            training_program: "Bloque de 4 semanas"
+            meal: "Desayuno de avena"
+            nutrition_day: "Día tipo 2 400 kcal"
+            nutrition_week: "Semana de volumen"
+          description: "Descripción"
+          description_placeholder: "Objetivo, indicaciones generales…"
+          tags: "Etiquetas"
+          tags_hint: "Separadas por comas."
+          tags_placeholder: "pierna, base"
+          sport: "Deporte"
+          any_sport: "Sin deporte"
+          sport_hint: "Los campos de cada ejercicio dependen del deporte."
+          session_type: "Tipo de sesión"
+          no_session_type: "Sin tipo"
+          status: "Estado"
+          statuses:
+            draft: "Borrador"
+            published: "Publicado"
+          draft_only: "Se guarda como borrador: un entrenador lo publicará."
+          save: "Guardar"
+          saving: "Guardando…"
+          cancel: "Cancelar"
+          unsaved: "Cambios sin guardar"
+          leave_confirm: "Tienes cambios sin guardar. ¿Salir sin guardar?"
+          shortcuts:
+            label: "Atajos de teclado"
+            search: "buscar"
+            move: "mover"
+            save: "guardar"
+          errors_title: "No se ha podido guardar:"
+          row_error: "%{item}: %{message}"
+          stale:
+            title: "Este bloque ha cambiado mientras lo editabas"
+            body: "Se guardó otra versión antes que la tuya. Tus cambios siguen en pantalla: anótalos si los necesitas y recarga para ver la versión actual."
+            reload: "Recargar"
+          row:
+            move_up: "Subir «%{name}»"
+            move_down: "Bajar «%{name}»"
+            duplicate: "Duplicar «%{name}»"
+            remove: "Quitar «%{name}»"
+          session:
+            rows_title: "Ejercicios"
+            count:
+              one: "%{count} ejercicio"
+              other: "%{count} ejercicios"
+            empty_title: "Sesión vacía"
+            empty_body: "Busca en la biblioteca y añade ejercicios: cada uno con sus series, repeticiones o tiempos según el deporte."
+            add: "Añadir ejercicio"
+            intensity: "Intensidad"
+            intensity_placeholder: "70 % 1RM"
+            reps_placeholder: "8-10"
+            notes: "Notas"
+            notes_placeholder: "Técnica, tempo, variantes…"
+          week:
+            days_title: "Días de la semana"
+            count:
+              one: "%{count} sesión"
+              other: "%{count} sesiones"
+            day_names: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
+            day_short: ["L", "M", "X", "J", "V", "S", "D"]
+            rest_day: "Descanso"
+            add: "Añadir sesiones"
+            add_to_day: "Añadir una sesión (%{day})"
+            days_legend: "Añadir en"
+            no_day: "Marca al menos un día para añadir la sesión."
+          program:
+            rows_title: "Semanas del programa"
+            count:
+              one: "%{count} bloque"
+              other: "%{count} bloques"
+            week_label: "Semana %{number}"
+            weeks_label: "Semanas %{from}–%{to}"
+            empty_title: "Programa vacío"
+            empty_body: "Añade semanas guardadas (o programas más cortos) en orden. «Repetir» añade la misma varias veces seguidas."
+            add: "Añadir semanas"
+            repeat: "Repetir ×"
+            repeat_hint: "Veces seguidas que se añade el bloque elegido."
+        picker:
+          title:
+            exercises: "Biblioteca de ejercicios"
+            training_week: "Sesiones guardadas"
+            training_program: "Semanas y programas"
+            recipes: "Biblioteca de recetas"
+            nutrition_day: "Comidas guardadas"
+            nutrition_week: "Días guardados"
+          close: "Cerrar"
+          search_label:
+            exercises: "Buscar ejercicios"
+            blocks: "Buscar bloques guardados"
+            recipes: "Buscar recetas"
+          search_placeholder:
+            exercises: "Sentadilla, rodaje, saco…"
+            blocks: "Buscar por nombre"
+            recipes: "Avena, pollo, ensalada…"
+          sport_only: "Solo de %{sport}"
+          source:
+            recipes: "Recetas"
+            meals: "Comidas guardadas"
+          franja_destination: "Añadir en"
+          franja_filter: "Franja"
+          any_franja: "Cualquiera"
+          franja_hint: "Muestra las recetas de esa franja y las que no tienen ninguna."
+          hint: "Enter añade el primero · Esc cierra"
+          add: "Añadir"
+          add_named: "Añadir «%{name}»"
+          added: "Añadido: %{name}"
+          loading: "Buscando…"
+          no_results: "Sin resultados para «%{query}»."
+          empty:
+            exercises: "La biblioteca está vacía."
+            training_week: "Aún no hay sesiones guardadas."
+            training_program: "Aún no hay semanas guardadas."
+            recipes: "La biblioteca de recetas está vacía."
+            nutrition_day: "Aún no hay comidas guardadas."
+            nutrition_week: "Aún no hay días guardados."
+          create_first:
+            training_week: "Crear una sesión"
+            training_program: "Crear una semana"
+            recipes: "Crear una receta"
+            nutrition_day: "Crear una comida"
+            nutrition_week: "Crear un día"
+          limit: "Se muestran los primeros %{count}: afina la búsqueda."
+          own: "Propio"
+          global: "Catálogo"
+          draft: "Borrador"
+        nutrition:
+          rows_title:
+            meal: "Recetas"
+            nutrition_day: "Franjas del día"
+          count:
+            one: "%{count} receta"
+            other: "%{count} recetas"
+          add_recipe: "Añadir receta"
+          add_meal: "Añadir comida guardada"
+          add_recipe_to: "Añadir receta a %{meal}"
+          add_meal_to: "Añadir comida guardada a %{meal}"
+          added_to: "Añadido a %{meal}: %{name}"
+          picker_source: "Qué añadir"
+          time: "Hora"
+          time_named: "Hora de %{meal}"
+          franja_empty: "Sin recetas en esta franja."
+          empty_title: "Comida vacía"
+          empty_body: "Busca en tu biblioteca de recetas y añádelas con sus raciones: los totales se calculan al momento."
+          meal_franja: "Franja"
+          no_franja: "Cualquiera"
+          meal_franja_hint: "Se aplica a todas las recetas de la comida."
+          servings_named: "Raciones de «%{name}»"
+          servings_less: "Una ración menos de «%{name}»"
+          servings_more: "Una ración más de «%{name}»"
+          servings_unit: "rac."
+          notes: "Notas"
+          notes_placeholder: "Sustituciones, preparación…"
+          kcal: "%{value} kcal"
+          kcal_unit: "kcal"
+          kcal_per_day: "%{value} kcal media/día"
+          no_days: "Sin días"
+          no_kcal: "Sin kcal"
+          pending: "Calculando"
+          incomplete: "Incompleto"
+          incomplete_hint: "Alguna receta no tiene kcal: el total real es mayor."
+          panel_title: "Totales"
+          totals:
+            meal: "Total de la comida"
+            nutrition_day: "Total del día"
+            nutrition_week: "Media diaria"
+          week_total:
+            one: "Semana: %{kcal} kcal en %{count} día"
+            other: "Semana: %{kcal} kcal en %{count} días"
+          macro:
+            protein: "Proteína"
+            carbs: "Hidratos"
+            fat: "Grasa"
+            fiber_g: "Fibra"
+          macro_short:
+            protein: "P %{value} g"
+            carbs: "C %{value} g"
+            fat: "G %{value} g"
+          macro_bar_label: "Reparto de las kcal: proteína %{protein} %, hidratos %{carbs} %, grasa %{fat} %"
+          target:
+            title:
+              meal: "Objetivo de la comida"
+              nutrition_day: "Objetivo del día"
+              nutrition_week: "Objetivo diario"
+            hint:
+              meal: "Opcional. Se guarda con la comida y marca la desviación."
+              nutrition_day: "Opcional. Se guarda con el día y marca la desviación."
+              nutrition_week: "Opcional. Se compara con la media diaria de la semana."
+            kcal: "Kcal"
+            protein: "Proteína"
+            carbs: "Hidratos"
+            fat: "Grasa"
+          deviation:
+            title: "Desviación del objetivo"
+            values:
+              kcal: "%{actual} de %{target} kcal"
+              protein: "%{actual} de %{target} g"
+              carbs: "%{actual} de %{target} g"
+              fat: "%{actual} de %{target} g"
+            levels:
+              ok: "En objetivo"
+              warn: "Cerca"
+              "off": "Lejos"
+          scale:
+            title: "Escalar a objetivo"
+            body: "Ajusta las raciones de todas las recetas para llegar a unas kcal."
+            target_kcal: "Kcal objetivo"
+            mode: "Cómo escalar"
+            copy: "En una copia"
+            in_place: "Este bloque"
+            submit: "Escalar"
+            scaling: "Escalando…"
+            hint: "La copia se guarda como borrador; el original no cambia."
+            dirty: "Guarda los cambios antes de escalar."
+          week:
+            count:
+              one: "%{count} día"
+              other: "%{count} días"
+            add: "Añadir días"
+            add_to_day: "Añadir un día (%{day})"
+            free_day: "Sin día asignado"
+            replace_hint: "Un día por día de la semana: si ya hay uno, se sustituye."
+            replaced: "«%{name}» sustituye al día de: %{day}"

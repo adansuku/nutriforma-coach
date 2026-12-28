@@ -1,0 +1,161 @@
+# Name of your application. Used to uniquely configure containers.
+service: backend
+
+# Name of the container image.
+# Deployment values come from the ENV of whoever runs kamal (see
+# docs/04-stack/despliegue.md); nothing real is written in this file. Optional ones
+# use `.presence ||`, not a fetch default: GitHub Actions passes an undefined
+# secret as an empty string, which would win over the default.
+image: <%= ENV.fetch("KAMAL_IMAGE") %>
+
+# Deploy to these servers (one VPS runs everything: web, Sidekiq, Postgres, Redis).
+servers:
+  web:
+    - <%= ENV.fetch("DEPLOY_HOST") %>
+  # Sidekiq worker: runs Active Job (image previews, AI generations, emails)
+  # and the sidekiq-cron schedule (config/initializers/sidekiq_cron.rb).
+  job:
+    hosts:
+      - <%= ENV.fetch("DEPLOY_HOST") %>
+    cmd: bundle exec sidekiq
+
+# Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
+# Remove this section when using multiple web servers and ensure you terminate SSL at your load balancer.
+#
+# Note: If using Cloudflare, set encryption mode in SSL/TLS setting to "Full" to enable CF-to-app encryption.
+proxy:
+  ssl: true
+  host: <%= ENV.fetch("APP_HOST") %>
+  # kamal-proxy only routes to a container once /up answers 200.
+  healthcheck:
+    path: /up
+    interval: 3
+    timeout: 5
+
+# The entrypoint migrates (and seeds a new database) before the server answers
+# /up: the default 30 s is too tight for that on a small VPS.
+deploy_timeout: 120
+
+# Credentials for your image host.
+registry:
+  # Specify the registry server, if you're not using Docker Hub
+  server: <%= ENV["KAMAL_REGISTRY_SERVER"].presence || "ghcr.io" %>
+  username: <%= ENV.fetch("KAMAL_REGISTRY_USERNAME") %>
+
+  # Always use an access token rather than real password when possible.
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+# Inject ENV variables into containers (secrets come from .kamal/secrets).
+env:
+  secret:
+    - RAILS_MASTER_KEY
+    - BACKEND_DATABASE_PASSWORD
+    # Optional (see .kamal/secrets): empty when unset.
+    - SMTP_USERNAME
+    - SMTP_PASSWORD
+    - SENTRY_DSN
+    # Optional AI keys. .kamal/secrets defines them from the local ENV and
+    # they stay empty when unset, so kamal never fails on them; an empty key
+    # makes the app fall back to its fake client/provider (the image style
+    # panel then shows «Proveedor de prueba: falta FAL_KEY»).
+    # Text generation (NUTRI-055/056).
+    - ANTHROPIC_API_KEY
+    # Image styles (NUTRI-057): fal.ai, the default provider, and OpenAI Images.
+    - FAL_KEY
+    - OPENAI_API_KEY
+  clear:
+    # Jobs run in Sidekiq (config/application.rb), not Solid Queue: see the
+    # `job` role above.
+
+    # Public host of the links in emails (NUTRI-059); equal to proxy.host.
+    APP_HOST: <%= ENV.fetch("APP_HOST") %>
+
+    # Origin of the web build (config/deploy.web.yml): allowed by CORS and used
+    # for the client invitation link in the coach panel (NUTRI-073).
+    CORS_ORIGINS: https://<%= ENV.fetch("WEB_HOST") %>
+    APP_WEB_URL: https://<%= ENV.fetch("WEB_HOST") %>
+
+    # Postgres and Redis accessories below, reached by name over the kamal
+    # Docker network (<service>-<accessory>).
+    DATABASE_HOST: backend-db
+    DATABASE_PORT: 5432
+    REDIS_URL: redis://backend-redis:6379/0
+
+    # Emails (NUTRI-059). Without SMTP_ADDRESS they are only written to the log
+    # (quoted: kamal rejects an unquoted empty value).
+    MAILER_FROM: <%= ENV["MAILER_FROM"].presence || "Nutriforma <no-reply@nutriforma.app>" %>
+    SMTP_ADDRESS: "<%= ENV["SMTP_ADDRESS"] %>"
+    SMTP_PORT: <%= ENV["SMTP_PORT"].presence || "587" %>
+
+    # Privacy policy linked from the web sign-up and «Mi cuenta» (NUTRI-103): the
+    # same page the app links to, so one secret sets both.
+    PRIVACY_POLICY_URL: <%= ENV["EXPO_PUBLIC_PRIVACY_URL"].presence || "https://nutriforma.app/privacy" %>
+
+    # Logs: info level, one JSON object per line (lib/logging/json_formatter.rb).
+    RAILS_LOG_LEVEL: <%= ENV["RAILS_LOG_LEVEL"].presence || "info" %>
+    RAILS_LOG_FORMAT: json
+
+    # Set number of cores available to the application on each server (default: 1).
+    # WEB_CONCURRENCY: 2
+
+# Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
+# "bin/kamal logs -r job" will tail logs from the first server in the job section.
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  shell: app exec --interactive --reuse "bash"
+  logs: app logs -f
+  dbc: app exec --interactive --reuse "bin/rails dbconsole"
+
+# Persistent storage of Active Storage files (image style references and AI
+# previews, NUTRI-057; Disk service `local`, config/storage.yml). A named
+# Docker volume on each host, so files survive deploys. PROVISIONAL: replace
+# with an S3-compatible bucket (and drop this volume) before running several
+# web hosts or when backups are needed.
+volumes:
+  - "backend_storage:/rails/storage"
+
+# Bridge fingerprinted assets, like JS and CSS, between versions to avoid
+# hitting 404 on in-flight requests. Combines all files from new and old
+# version inside the asset_path.
+asset_path: /rails/public/assets
+
+# Configure the image builder.
+builder:
+  arch: amd64
+
+  # # Build image via remote server (useful for faster amd64 builds on arm64 computers)
+  # remote: ssh://docker@docker-builder-server
+  #
+  # # Pass arguments and secrets to the Docker build process
+  # args:
+  #   RUBY_VERSION: 3.4.13
+  # secrets:
+  #   - GITHUB_TOKEN
+  #   - RAILS_MASTER_KEY
+
+# Use a different ssh user than root
+# ssh:
+#   user: app
+
+# Postgres and Redis on the same VPS, not exposed outside the kamal network.
+# Boot them once with `kamal accessory boot all` (or `kamal setup`). Data lives in
+# <service>_db/data and <service>_redis/data on the host: back it up.
+accessories:
+  db:
+    image: postgres:16
+    host: <%= ENV.fetch("DEPLOY_HOST") %>
+    env:
+      clear:
+        POSTGRES_USER: backend
+        POSTGRES_DB: backend_production
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data
+  redis:
+    image: redis:7
+    host: <%= ENV.fetch("DEPLOY_HOST") %>
+    cmd: redis-server --appendonly yes
+    directories:
+      - data:/data

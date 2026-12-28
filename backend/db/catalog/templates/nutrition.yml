@@ -1,0 +1,50 @@
+# Global nutrition block templates (NUTRI-114), loaded by catalog:templates.
+# Provisional content: pending validation by the expert partner.
+templates:
+  - key: nutrition-day-maintenance
+    kind: nutrition_day
+    name: "Día tipo · Mantenimiento"
+    description: "Unas 2.140 kcal para personas activas que quieren mantener su peso, con proteína repartida e hidratos en todas las comidas. Es un punto de partida: ajusta raciones y recetas al gasto, los gustos y las alergias de cada cliente."
+    tags: [mantenimiento, equilibrado]
+    recipes:
+      - { recipe: "Porridge de avena con miel y nueces", servings: 1, meal_type: breakfast, time: "08:00" }
+      - { recipe: "Pollo con arroz y brócoli", servings: 1.25, meal_type: lunch, time: "14:00" }
+      - { recipe: "Batido de plátano y avena", servings: 1, meal_type: snack, time: "18:00" }
+      - { recipe: "Naranja con nueces", servings: 1, meal_type: snack, time: "18:00" }
+      - { recipe: "Salmón con quinoa y brócoli", servings: 1, meal_type: dinner, time: "21:00" }
+  - key: nutrition-day-muscle-gain
+    kind: nutrition_day
+    name: "Día tipo · Ganancia muscular"
+    description: "Unas 2.810 kcal, con raciones grandes de hidratos y proteína en cada comida, para clientes que entrenan fuerza y buscan ganar masa muscular. Ajusta las raciones según la evolución semanal del peso y reparte la merienda en dos tomas si cuesta terminarla."
+    tags: [ganancia muscular, alto en hidratos]
+    recipes:
+      - { recipe: "Tortitas de avena y plátano", servings: 1, meal_type: breakfast, time: "08:00" }
+      - { recipe: "Yogur con miel y nueces", servings: 1, meal_type: breakfast, time: "08:00" }
+      - { recipe: "Ternera salteada con arroz y champiñones", servings: 1.5, meal_type: lunch, time: "14:00" }
+      - { recipe: "Batido de plátano y avena", servings: 1, meal_type: snack, time: "17:30" }
+      - { recipe: "Tostada de atún y tomate", servings: 1, meal_type: snack, time: "17:30" }
+      - { recipe: "Pasta integral con atún y tomate", servings: 1.25, meal_type: dinner, time: "21:00" }
+  - key: nutrition-day-fat-loss
+    kind: nutrition_day
+    name: "Día tipo · Pérdida de grasa"
+    description: "Unas 1.725 kcal, con proteína en las comidas principales y mucha verdura para un déficit moderado y llevadero. Hay que ajustarlo a cada cliente: calcula antes sus necesidades y sube las raciones si entrena fuerte o pasa hambre."
+    tags: [pérdida de grasa, alto en proteína]
+    recipes:
+      - { recipe: "Huevos revueltos con champiñones", servings: 1, meal_type: breakfast, time: "08:00" }
+      - { recipe: "Pollo con boniato y judías verdes", servings: 1, meal_type: lunch, time: "14:00" }
+      - { recipe: "Yogur con pera", servings: 1, meal_type: snack, time: "17:30" }
+      - { recipe: "Manzana con almendras", servings: 1, meal_type: snack, time: "17:30" }
+      - { recipe: "Merluza al horno con verduras", servings: 1, meal_type: dinner, time: "21:00" }
+  - key: nutrition-week-training-load
+    kind: nutrition_week
+    name: "Semana tipo · Energía según la carga"
+    description: "Combina los tres días tipo según el entreno: más energía el día más duro, menos en los de descanso y mantenimiento en el resto, con una media de unas 2.100 kcal al día. Mueve cada día según el calendario del cliente y ajusta las raciones a sus necesidades y a la evolución del peso."
+    tags: [semana, periodización]
+    slots:
+      - { day: 0, block: nutrition-day-fat-loss }
+      - { day: 1, block: nutrition-day-maintenance }
+      - { day: 2, block: nutrition-day-maintenance }
+      - { day: 3, block: nutrition-day-maintenance }
+      - { day: 4, block: nutrition-day-fat-loss }
+      - { day: 5, block: nutrition-day-muscle-gain }
+      - { day: 6, block: nutrition-day-maintenance }

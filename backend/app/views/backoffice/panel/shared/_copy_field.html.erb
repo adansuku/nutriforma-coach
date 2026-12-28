@@ -1,0 +1,22 @@
+<%# A value to share (invitation code or link) with a «Copiar» button.
+    Without JavaScript the button stays hidden and the value is selectable
+    with one tap (select-all). Stimulus `clipboard`.
+    Locals: label, value, large; copy_name tells apart the buttons of a
+    list in their accessible name (defaults to the label). %>
+<div class="flex flex-col gap-1.5" data-controller="clipboard"
+     data-clipboard-copied-value="<%= t("backoffice.panel.common.copied") %>">
+  <span class="text-[12px] font-bold uppercase tracking-wide" style="color: var(--color-ink-muted)"><%= label %></span>
+  <div class="flex items-center gap-2 rounded-2xl pl-4 pr-1.5 py-1.5 min-h-[48px]" style="background: var(--color-surface)">
+    <code data-clipboard-target="source"
+          class="flex-1 min-w-0 break-all select-all font-semibold <%= local_assigns[:large] ? 'text-[22px] tracking-[0.18em]' : 'text-[14px]' %>"><%= value %></code>
+    <button type="button" hidden data-clipboard-target="button" data-action="clipboard#copy"
+            aria-label="<%= t("backoffice.panel.common.copy_named", name: local_assigns.fetch(:copy_name, label)) %>"
+            class="copy-button shrink-0 inline-flex items-center gap-1.5 text-[13px] font-bold px-3.5 py-2 rounded-full cursor-pointer border-0"
+            style="background: var(--color-background); color: var(--color-ink)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="copy-icon w-4 h-4" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="copied-icon w-4 h-4" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+      <span data-clipboard-target="label"><%= t("backoffice.panel.common.copy") %></span>
+    </button>
+  </div>
+  <span class="sr-only" role="status" aria-live="polite" data-clipboard-target="status"></span>
+</div>

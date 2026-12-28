@@ -1,0 +1,39 @@
+<% content_for :title, t("backoffice.search.title") %>
+
+<header class="mb-8">
+  <h1 class="text-[40px] font-extrabold tracking-tight"><%= t("backoffice.search.title") %></h1>
+  <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-muted)">
+    <%= @term.present? ? t("backoffice.search.subtitle_for", term: @term) : t("backoffice.search.subtitle_empty") %>
+  </p>
+</header>
+
+<% groups = [
+  [t("backoffice.search.groups.recipes"), @results[:recipes], ->(r) { edit_backoffice_recipe_path(r) }],
+  [t("backoffice.search.groups.exercises"), @results[:exercises], ->(e) { edit_backoffice_exercise_path(e) }],
+  [t("backoffice.search.groups.foods"), @results[:foods], ->(f) { edit_backoffice_food_path(f) }],
+  [t("backoffice.search.groups.users"), @results[:users], ->(u) { backoffice_user_path(u) }]
+] %>
+
+<% if @term.blank? %>
+  <div class="bg-white rounded-[22px] p-12 text-center max-w-2xl" style="border: 1px solid var(--color-border)">
+    <p style="color: var(--color-ink-muted)"><%= t("backoffice.search.type_to_search") %></p>
+  </div>
+<% else %>
+  <div class="grid gap-6" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr))">
+    <% groups.each do |label, items, path| %>
+      <div class="bg-white rounded-[20px] p-5" style="border: 1px solid var(--color-border)">
+        <h2 class="text-[14px] font-bold uppercase tracking-wide mb-3" style="color: var(--color-ink-muted)"><%= label %></h2>
+        <% if items.any? %>
+          <div class="flex flex-col gap-1">
+            <% items.each do |item| %>
+              <%= link_to (item.respond_to?(:name) ? item.name : nil) || item.email, path.call(item),
+                    class: "block px-3 py-2 rounded-xl font-semibold text-[14px] transition hover:bg-[var(--color-surface)]" %>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="text-[13px]" style="color: var(--color-ink-muted)"><%= t("backoffice.search.no_results") %></p>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

@@ -1,0 +1,180 @@
+<%# Point edit of a client's session (NUTRI-053). One form saved in one
+    go (Calendar::EditSession replaces the exercise list), built on the
+    training block editor: block_editor_controller.js adds, moves and
+    removes the exercise rows, filters their fields and the session types
+    by sport, saves on Cmd/Ctrl+S and warns before leaving with changes.
+    Below it, «Guardar como bloque» (the stored session) and delete. %>
+<% scope = "backoffice.panel.calendar.session_edit" %>
+<% editor = "backoffice.panel.blocks.editor" %>
+<% record = @calendar_record %>
+<% label = panel_session_label(record) %>
+<% sport_metrics = Backoffice::Panel::BlocksHelper.sport_metrics(record.sport) %>
+<% allowed_types = record.sport.present? ? Sport.session_types_for(record.sport) : Session::ALL_TYPES %>
+<% completed = Completion.exists?(user_id: coach_client.client_id, kind: "session", entity_id: record.id) %>
+<% picker_url = backoffice_panel_block_picker_exercises_path %>
+<% back = backoffice_panel_client_calendar_path(coach_client, calendar_return_params) %>
+<% content_for :title, t("#{scope}.page_title", name: label) %>
+
+<%= link_to back, class: "panel-back inline-flex items-center gap-1.5 text-[13.5px] font-semibold mb-3",
+      style: "color: var(--color-ink-muted)" do %>
+  <%= block_icon(:back, classes: "w-4 h-4") %>
+  <%= t("#{scope}.back", name: panel_client_name(coach_client)) %>
+<% end %>
+
+<%= render "backoffice/shared/flash" %>
+
+<% if @errors.present? %>
+  <div role="alert" id="calendar-session-errors" class="mb-5 px-4 py-3 rounded-2xl text-[14px] font-semibold"
+       style="background: var(--color-draft-bg); color: var(--color-draft-text)">
+    <p><%= t("#{editor}.errors_title") %></p>
+    <ul class="list-disc pl-5 mt-1 font-medium">
+      <% @errors.each do |message| %><li><%= message %></li><% end %>
+    </ul>
+  </div>
+<% end %>
+
+<header class="mb-6">
+  <p class="text-[12.5px] font-bold uppercase tracking-[0.08em]" style="color: var(--color-green-text)"><%= t("#{scope}.eyebrow") %></p>
+  <h1 class="text-[28px] md:text-[36px] leading-tight font-extrabold tracking-tight break-words"><%= label %></h1>
+  <p class="text-[14px] mt-1 flex flex-wrap items-center gap-x-2 gap-y-1" style="color: var(--color-ink-muted)">
+    <span><%= panel_client_name(coach_client) %></span>
+    <% if calendar_item_date %>
+      <span aria-hidden="true">·</span><span id="calendar-session-date"><%= panel_calendar_full_date(calendar_item_date).upcase_first %></span>
+    <% end %>
+    <span class="calendar-origin calendar-origin-<%= record.origin %>"><%= t("backoffice.panel.calendar.origin.#{record.origin}", default: record.origin.to_s) %></span>
+    <% if completed %><span class="chip chip-sm"><%= t("backoffice.panel.calendar.session.completed") %></span><% end %>
+  </p>
+</header>
+
+<% if @feedback && (@feedback.skipped || @feedback.rpe || @feedback.comment) %>
+  <%= render "backoffice/panel/calendar_sessions/feedback", feedback: @feedback, completed: completed %>
+<% end %>
+
+<%= form_with url: backoffice_panel_client_calendar_session_path(coach_client, record), method: :patch, scope: :block,
+      id: "calendar-session-form", class: "block-editor",
+      data: { controller: "block-editor",
+              action: "input->block-editor#markDirty change->block-editor#markDirty " \
+                      "turbo:submit-start->block-editor#submitting keydown@window->block-editor#shortcut",
+              block_editor_kind_value: "training_session",
+              block_editor_dirty_value: @errors.present?,
+              block_editor_picker_url_value: picker_url,
+              block_editor_sport_metrics_value: @sports.to_h { |sport| [ sport.key, sport.metrics ] }.to_json,
+              block_editor_session_types_value: @sports.to_h { |sport| [ sport.key, sport.session_types ] }
+                                                       .merge("" => Session::ALL_TYPES).to_json,
+              block_editor_sport_names_value: @sports.to_h { |sport| [ sport.key, sport.name ] }.to_json,
+              block_editor_messages_value: {
+                leave: t("#{editor}.leave_confirm"),
+                added: t("backoffice.panel.blocks.picker.added", name: "%{name}"),
+                countOne: t("#{editor}.session.count.one", count: "%{count}"),
+                countOther: t("#{editor}.session.count.other", count: "%{count}"),
+                sportOnly: t("backoffice.panel.blocks.picker.sport_only", sport: "%{sport}")
+              }.to_json } do |f| %>
+  <%= panel_calendar_hidden_fields(calendar_return_params) %>
+
+  <section class="panel-card" aria-labelledby="calendar-session-details-title">
+    <h2 id="calendar-session-details-title" class="sr-only"><%= t("#{scope}.details") %></h2>
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <label class="flex flex-col gap-1.5 md:col-span-2">
+        <span class="block-label"><%= t("#{scope}.name") %></span>
+        <input type="text" name="block[name]" id="calendar-session-name" value="<%= record.name %>" maxlength="<%= Session::MAX_NAME_LENGTH %>" autocomplete="off"
+               placeholder="<%= panel_calendar_session_type(record.type) if record.type %>" class="block-input">
+      </label>
+      <label class="flex flex-col gap-1.5">
+        <span class="block-label"><%= t("#{editor}.sport") %></span>
+        <select name="block[sport]" id="calendar-session-sport" class="block-input" data-block-editor-target="sport"
+                data-action="change->block-editor#sportChanged">
+          <option value=""><%= t("#{editor}.any_sport") %></option>
+          <% if record.sport.present? && @sports.none? { |sport| sport.key == record.sport } %>
+            <option value="<%= record.sport %>" selected><%= Sport.name_for(record.sport) %></option>
+          <% end %>
+          <% @sports.each do |sport| %>
+            <option value="<%= sport.key %>" <%= "selected" if sport.key == record.sport %>><%= sport.name %></option>
+          <% end %>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1.5">
+        <span class="block-label"><%= t("#{editor}.session_type") %></span>
+        <select name="block[type]" id="calendar-session-type" class="block-input" data-block-editor-target="sessionType">
+          <option value=""><%= t("#{editor}.no_session_type") %></option>
+          <% Session::ALL_TYPES.each do |type| %>
+            <% allowed = allowed_types.include?(type) %>
+            <option value="<%= type %>" <%= "selected" if type == record.type %>
+                    <%= "hidden disabled" unless allowed || type == record.type %>><%= panel_calendar_session_type(type) %></option>
+          <% end %>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1.5">
+        <span class="block-label"><%= t("#{scope}.duration") %></span>
+        <input type="number" name="block[duration_minutes]" id="calendar-session-duration" value="<%= record.duration_minutes %>"
+               min="0" max="1440" step="1" inputmode="numeric" class="block-input">
+      </label>
+      <label class="flex flex-col gap-1.5 md:col-span-2 xl:col-span-3">
+        <span class="block-label"><%= t("#{scope}.notes") %></span>
+        <textarea name="block[notes]" id="calendar-session-notes" rows="2" maxlength="2000" class="block-input resize-y"
+                  placeholder="<%= t("#{scope}.notes_placeholder") %>"><%= record.notes %></textarea>
+      </label>
+      <div class="md:col-span-2 xl:col-span-4">
+        <%= render "backoffice/panel/shared/allow_substitutions", name: "block[allow_substitutions]",
+              id: "calendar-session-allow-substitutions", checked: record.allow_substitutions %>
+      </div>
+    </div>
+  </section>
+
+  <%= render "backoffice/panel/blocks/session", sport_metrics: sport_metrics, picker_url: picker_url, sport: record.sport %>
+
+  <div class="block-savebar sticky bottom-0 z-10 -mx-5 md:-mx-8 lg:-mx-10 mt-8 px-5 md:px-8 lg:px-10 py-3 flex flex-wrap items-center gap-3">
+    <p class="flex-1 min-w-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]" style="color: var(--color-ink-muted)">
+      <span data-block-editor-target="dirtyFlag" class="inline-flex items-center gap-1.5 font-bold" style="color: var(--color-draft-text)"
+            <%= "hidden" unless @errors.present? %>>
+        <span class="w-2 h-2 rounded-full" style="background: currentColor" aria-hidden="true"></span>
+        <%= t("#{editor}.unsaved") %>
+      </span>
+      <span class="hidden md:inline-flex items-center gap-2" aria-label="<%= t("#{editor}.shortcuts.label") %>">
+        <span><kbd class="block-kbd">/</kbd> <%= t("#{editor}.shortcuts.search") %></span>
+        <span><kbd class="block-kbd">Alt</kbd>+<kbd class="block-kbd">↑</kbd><kbd class="block-kbd">↓</kbd> <%= t("#{editor}.shortcuts.move") %></span>
+        <span><kbd class="block-kbd">⌘S</kbd> / <kbd class="block-kbd">Ctrl+S</kbd> <%= t("#{editor}.shortcuts.save") %></span>
+      </span>
+    </p>
+    <%= link_to t("#{editor}.cancel"), back,
+          class: "text-[14px] font-semibold px-3 py-2 rounded-full hover:underline", style: "color: var(--color-ink-muted)" %>
+    <%= f.button type: "submit", class: "btn-primary border-0", aria: { keyshortcuts: "Control+S Meta+S" },
+          data: { turbo_submits_with: t("#{editor}.saving") } do %>
+      <%= t("#{editor}.save") %>
+    <% end %>
+  </div>
+<% end %>
+
+<section class="mt-8 grid gap-4 lg:grid-cols-2" aria-label="<%= t("#{scope}.more") %>">
+  <%= form_with url: save_as_block_backoffice_panel_client_calendar_session_path(coach_client, record), id: "calendar-session-save-block",
+        class: "panel-card flex flex-col gap-3" do %>
+    <%= panel_calendar_hidden_fields(calendar_return_params) %>
+    <div>
+      <h2 class="text-[16px] font-bold"><%= t("#{scope}.save_block.title") %></h2>
+      <p class="text-[13.5px] mt-0.5" style="color: var(--color-ink-muted)" id="calendar-session-save-block-hint"><%= t("#{scope}.save_block.hint") %></p>
+    </div>
+    <div class="flex flex-wrap items-end gap-2">
+      <label class="flex-1 min-w-[12rem] flex flex-col gap-1.5">
+        <span class="block-label"><%= t("#{scope}.save_block.name") %></span>
+        <input type="text" name="name" value="<%= label %>" required maxlength="<%= Block::MAX_NAME_LENGTH %>" autocomplete="off"
+               aria-describedby="calendar-session-save-block-hint" class="block-input">
+      </label>
+      <button type="submit" class="chip inline-flex items-center gap-1.5 border-0 h-11"><%= block_icon(:copy) %> <%= t("#{scope}.save_block.submit") %></button>
+    </div>
+  <% end %>
+
+  <div class="panel-card flex flex-col gap-3" id="calendar-session-delete">
+    <div>
+      <h2 class="text-[16px] font-bold"><%= t("#{scope}.delete.title") %></h2>
+      <p class="text-[13.5px] mt-0.5" style="color: var(--color-ink-muted)">
+        <%= completed ? t("#{scope}.delete.completed") : t("#{scope}.delete.hint") %>
+      </p>
+    </div>
+    <% unless completed %>
+      <%= button_to backoffice_panel_client_calendar_session_path(coach_client, record), method: :delete, params: calendar_return_params,
+            class: "btn-danger self-start inline-flex items-center gap-1.5",
+            form: { data: { turbo_confirm: t("#{scope}.delete.confirm", name: label) } } do %>
+        <%= block_icon(:trash) %> <%= t("#{scope}.delete.submit") %>
+      <% end %>
+    <% end %>
+  </div>
+</section>

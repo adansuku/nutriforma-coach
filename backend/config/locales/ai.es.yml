@@ -1,0 +1,82 @@
+# AI generation of library items (NUTRI-055) and blocks (NUTRI-056):
+# statuses, error codes, rejection reasons, plan warnings and the brief's
+# validation. Comments in English.
+es:
+  ai:
+    kinds:
+      exercise: "Ejercicios"
+      recipe: "Recetas"
+      training_session: "Sesión de entrenamiento"
+      training_week: "Semana de entrenamiento"
+      training_program: "Programa de entrenamiento"
+      nutrition_day: "Día de dieta"
+      nutrition_week: "Semana de dieta"
+    statuses:
+      queued: "En cola"
+      running: "Generando"
+      succeeded: "Terminada"
+      partial: "Terminada en parte"
+      failed: "Fallida"
+    error_codes:
+      quota_exceeded: "Se ha alcanzado el límite mensual de IA de la organización."
+      refused: "La IA ha rechazado el encargo. Prueba a reformularlo."
+      invalid_output: "La IA no ha devuelto ningún resultado válido. Prueba de nuevo."
+      client_error: "No se ha podido contactar con el servicio de IA. Prueba más tarde."
+      timed_out: "La generación no ha terminado a tiempo. Prueba de nuevo."
+    rejection_reasons:
+      invalid_item: "El resultado no tiene el formato esperado."
+      invalid_name: "El nombre falta o supera los 120 caracteres."
+      invalid_type: "El tipo de ejercicio no es válido."
+      invalid_level: "El nivel no es válido."
+      sport_mismatch: "El deporte no coincide con el del encargo."
+      invalid_metrics: "Usa métricas que no corresponden al deporte."
+      invalid_servings: "Las raciones deben estar entre 1 y 12."
+      invalid_instructions: "Las instrucciones faltan o superan los 4000 caracteres."
+      invalid_ingredient_count: "Debe tener entre 1 y 15 ingredientes."
+      unknown_food: "Usa un alimento que no está en tu biblioteca o que el encargo excluye."
+      invalid_quantity: "Las cantidades deben estar entre 1 y 1000 g."
+      allergen: "Contiene un alérgeno excluido."
+      red_line: "Incluye contenido clínico que Nutriforma no permite (diagnósticos, low-FODMAP, curar enfermedades…)."
+      invalid_record: "No se ha podido guardar en la biblioteca."
+      # Rows of an AI block plan (NUTRI-056).
+      unknown_item: "Usa un ejercicio o receta que no está en tu biblioteca publicada, o una propuesta nueva descartada."
+      injury: "Carga una zona lesionada del encargo."
+      diet: "No cumple la dieta del encargo."
+      invalid_prescription: "Tiene valores fuera de rango (series, descanso, duración, distancia, raciones, comida u hora)."
+      too_many_new_items: "La IA ha propuesto más de 5 elementos nuevos."
+      too_many_rows: "Supera las 12 filas por sesión o día."
+    # Soft rules of an AI block plan (NUTRI-056): the draft is saved anyway.
+    warnings:
+      volume_jump: "La semana %{week} sube el volumen más de lo recomendado respecto a las semanas anteriores."
+      sets_above_level: "«%{exercise}» en «%{session}»: %{sets} series, por encima del máximo de %{max} para el nivel."
+      days_per_week_mismatch: "«%{week}» tiene %{count} días de entrenamiento y el encargo pide %{expected}."
+      kcal_off_target: "«%{day}» suma %{kcal} kcal frente al objetivo de %{target} kcal."
+  activemodel:
+    models:
+      ai/brief: "Encargo a la IA"
+    attributes:
+      ai/brief:
+        kind: "Tipo"
+        count: "Cantidad"
+        sport: "Deporte"
+        level: "Nivel"
+        equipment: "Material"
+        goal: "Objetivo"
+        diet: "Dieta"
+        excluded_allergens: "Alérgenos excluidos"
+        meal_type: "Comida"
+        notes: "Notas"
+        weeks: "Semanas"
+        days_per_week: "Días por semana"
+        session_minutes: "Minutos por sesión"
+        injury_areas: "Zonas lesionadas"
+        kcal: "Kcal diarias"
+        meals_per_day: "Comidas al día"
+        client_id: "Cliente"
+    errors:
+      models:
+        ai/brief:
+          unknown_values: "incluye valores no admitidos: %{value}"
+          quota_exceeded: "Tu organización ha alcanzado su límite mensual de IA. Se renueva el día 1."
+          organization_only: "solo se puede generar desde el panel de una organización"
+          not_found: "no está entre tus clientes activos"

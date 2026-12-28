@@ -1,0 +1,203 @@
+<%# Create / edit an own library recipe (NUTRI-052). The ingredients are
+    rows built from the food picker (recipe-ingredients); the per-serving
+    macros are computed by the backend from them on save and only shown
+    here. The status control only appears when the role may change it.
+    Locals: recipe, rows (RecipeFood, saved or submitted). %>
+<% scope = "backoffice.panel.library.recipes.form" %>
+<% field = "w-full px-4 py-3 rounded-xl text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)]"
+   field_style = "background: var(--color-surface); color: var(--color-ink)"
+   label = "text-[13.5px] font-bold"
+   hint = "text-[13px] leading-relaxed" %>
+<% field_error = lambda do |attribute|
+     messages = recipe.errors.full_messages_for(attribute)
+     next if messages.empty?
+
+     tag.p(messages.to_sentence, id: "recipe-#{attribute}-error", class: "text-[13px] font-semibold",
+                                 style: "color: var(--color-draft-text)")
+   end %>
+<% error_attrs = lambda do |attribute, describedby = nil|
+     invalid = recipe.errors[attribute].any?
+     ids = [ ("recipe-#{attribute}-error" if invalid), describedby ].compact
+     { invalid: invalid, describedby: ids.join(" ").presence }.compact
+   end %>
+<%# Only a valid https URL is previewed (a 422 may carry an invalid one). %>
+<% preview_url = recipe.image_url if recipe.image_url.to_s.match?(CatalogImage::HTTPS_URL) %>
+<% tags = Array(recipe.tags) %>
+<% tag_groups = recipe_tag_groups %>
+<%# Tags outside the known vocabulary (free text) are kept as chips too. %>
+<% other_tags = tags - tag_groups.values.flatten %>
+<% tag_groups = tag_groups.merge(other: other_tags) if other_tags.any? %>
+
+<%= form_with model: recipe, scope: :recipe,
+      url: recipe.new_record? ? backoffice_panel_library_recipes_path : backoffice_panel_library_recipe_path(recipe),
+      class: "flex flex-col gap-5 max-w-[860px]",
+      data: { controller: "library-image-preview recipe-ingredients",
+              action: "keydown@window->recipe-ingredients#shortcut",
+              recipe_ingredients_picker_url_value: backoffice_panel_recipe_picker_foods_path,
+              recipe_ingredients_messages_value: {
+                added: t("#{scope}.ingredients.added"), removed: t("#{scope}.ingredients.removed"),
+                countOne: t("#{scope}.ingredients.count.one"), countOther: t("#{scope}.ingredients.count.other")
+              }.to_json } do |f| %>
+  <% if recipe.errors.any? %>
+    <div id="recipe-errors" role="alert" class="px-4 py-3 rounded-2xl text-[14px] font-semibold"
+         style="background: var(--color-draft-bg); color: var(--color-draft-text)">
+      <p><%= t("backoffice.panel.library.form.error_title") %></p>
+      <ul class="list-disc pl-5 mt-1 font-medium">
+        <% recipe.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <section class="panel-card panel-reveal flex flex-col gap-5" aria-labelledby="recipe-section-basics">
+    <h2 id="recipe-section-basics" class="text-[17px] font-bold"><%= t("#{scope}.sections.basics") %></h2>
+    <div class="grid grid-cols-1 sm:grid-cols-[1fr_160px] gap-4">
+      <div class="flex flex-col gap-1.5">
+        <%= f.label :name, t("#{scope}.name"), class: label %>
+        <%= f.text_field :name, required: true, autocomplete: "off", autofocus: recipe.new_record?,
+              placeholder: t("#{scope}.name_placeholder"), class: field, style: field_style,
+              aria: error_attrs.call(:name),
+              data: { library_image_preview_target: "name", action: "input->library-image-preview#updateInitials" } %>
+        <%= field_error.call(:name) %>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <%= f.label :base_servings, t("#{scope}.base_servings"), class: label %>
+        <%= f.number_field :base_servings, min: 1, max: 100, step: 1, required: true, inputmode: "numeric",
+              class: "#{field} tabular-nums", style: field_style,
+              aria: error_attrs.call(:base_servings, "recipe-servings-hint") %>
+        <%= field_error.call(:base_servings) %>
+      </div>
+    </div>
+    <p id="recipe-servings-hint" class="<%= hint %> -mt-3" style="color: var(--color-ink-muted)"><%= t("#{scope}.base_servings_hint") %></p>
+    <div class="flex flex-col gap-1.5">
+      <%= f.label :instructions, t("#{scope}.instructions"), class: label %>
+      <%= f.text_area :instructions, rows: 6, placeholder: t("#{scope}.instructions_placeholder"),
+            class: "#{field} resize-y leading-relaxed", style: field_style, aria: error_attrs.call(:instructions) %>
+      <%= field_error.call(:instructions) %>
+    </div>
+  </section>
+
+  <section class="panel-card panel-reveal flex flex-col gap-4" style="--reveal-delay: 40ms" aria-labelledby="recipe-section-ingredients">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 id="recipe-section-ingredients" class="text-[17px] font-bold"><%= t("#{scope}.sections.ingredients") %></h2>
+        <p class="text-[13px] font-semibold" style="color: var(--color-ink-muted)" data-recipe-ingredients-target="count">
+          <%= t("#{scope}.ingredients.count", count: rows.size) %>
+        </p>
+      </div>
+      <button type="button" class="block-add-button inline-flex items-center gap-1.5 !py-2" aria-controls="recipe-food-picker" aria-expanded="false"
+              data-recipe-ingredients-target="pickerToggle" data-action="recipe-ingredients#togglePicker">
+        <%= block_icon(:plus, classes: "w-4 h-4") %> <%= t("#{scope}.ingredients.add") %>
+        <kbd class="block-kbd hidden md:inline-grid ml-0.5" title="<%= t("#{scope}.ingredients.add_hint") %>">/</kbd>
+      </button>
+    </div>
+    <%= field_error.call(:foods) %>
+    <%= render "backoffice/panel/library_recipes/food_picker" %>
+
+    <%# Always sent: an empty sentinel before the rows, so removing every
+        ingredient saves an empty list instead of keeping the old one. %>
+    <input type="hidden" name="recipe[foods][]" value="" autocomplete="off">
+    <ol class="recipe-ingredients flex flex-col gap-1 -mx-1.5" aria-label="<%= t("#{scope}.sections.ingredients") %>"
+        data-recipe-ingredients-target="list">
+      <% rows.each do |row| %>
+        <%= render "backoffice/panel/library_recipes/ingredient_row", row: row %>
+      <% end %>
+    </ol>
+    <p class="text-[14px] rounded-2xl px-4 py-3" style="background: var(--color-surface); color: var(--color-ink-muted)"
+       data-recipe-ingredients-target="empty" <%= "hidden" if rows.any? %>><%= t("#{scope}.ingredients.empty") %></p>
+
+    <div class="recipe-macros rounded-2xl p-4" aria-labelledby="recipe-macros-title" role="group">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h3 id="recipe-macros-title" class="text-[14px] font-bold"><%= t("#{scope}.macros.title") %></h3>
+        <p class="recipe-macros-stale text-[12.5px] font-semibold" data-recipe-ingredients-target="stale" hidden>
+          <%= t("#{scope}.macros.stale") %>
+        </p>
+      </div>
+      <% if recipe.persisted? %>
+        <dl class="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-3">
+          <% { kcal: recipe.kcal, protein: recipe.protein, carbs: recipe.carbs, fat: recipe.fat, fiber: recipe.fiber_g }.each do |macro, value| %>
+            <div class="rounded-xl bg-white px-3 py-2.5">
+              <dt class="text-[11.5px] font-bold uppercase tracking-wide" style="color: var(--color-ink-muted)"><%= t("#{scope}.macros.#{macro}") %></dt>
+              <dd class="text-[17px] font-extrabold tabular-nums mt-0.5" data-macro="<%= macro %>">
+                <%= value.nil? ? t("backoffice.shared.none") : t("#{scope}.macros.#{macro == :kcal ? 'kcal_value' : 'grams_value'}", value: recipe_number(value)) %>
+              </dd>
+            </div>
+          <% end %>
+        </dl>
+        <p class="<%= hint %> mt-2.5" style="color: var(--color-ink-muted)"><%= t("#{scope}.macros.hint_saved") %></p>
+      <% else %>
+        <p class="<%= hint %> mt-1" style="color: var(--color-ink-muted)"><%= t("#{scope}.macros.hint_new") %></p>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="panel-card panel-reveal flex flex-col gap-4" style="--reveal-delay: 80ms" aria-labelledby="recipe-section-tags">
+    <div>
+      <h2 id="recipe-section-tags" class="text-[17px] font-bold"><%= t("#{scope}.sections.tags") %></h2>
+      <p class="<%= hint %> mt-0.5" style="color: var(--color-ink-muted)"><%= t("#{scope}.tags_hint") %></p>
+    </div>
+    <%= hidden_field_tag "recipe[tags][]", "", id: nil %>
+    <% tag_groups.each do |group, values| %>
+      <fieldset class="flex flex-col gap-2" <%= "aria-describedby=recipe-tags-meal-hint" if group == :meal %>>
+        <legend class="<%= label %> mb-2"><%= t("#{scope}.tag_groups.#{group}") %></legend>
+        <% if group == :meal %>
+          <p id="recipe-tags-meal-hint" class="<%= hint %> -mt-1" style="color: var(--color-ink-muted)"><%= t("#{scope}.tag_groups.meal_hint") %></p>
+        <% end %>
+        <div class="flex flex-wrap gap-2">
+          <% values.each do |value| %>
+            <label class="chip chip-check select-none">
+              <input type="checkbox" name="recipe[tags][]" value="<%= value %>" class="sr-only"
+                     id="recipe_tags_<%= value.to_s.parameterize(separator: "_") %>" <%= "checked" if tags.include?(value) %>>
+              <%= recipe_tag_label(value) %>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+    <% end %>
+  </section>
+
+  <section class="panel-card panel-reveal flex flex-col gap-5" style="--reveal-delay: 120ms" aria-labelledby="recipe-section-media">
+    <h2 id="recipe-section-media" class="text-[17px] font-bold"><%= t("#{scope}.sections.media") %></h2>
+    <div class="flex items-start gap-4">
+      <div class="shrink-0" aria-hidden="true">
+        <%# No src at all without a URL (an empty src would request this page). %>
+        <%= tag.img src: preview_url, alt: "", width: 72, height: 72,
+              class: "rounded-2xl object-cover", style: "width: 72px; height: 72px",
+              hidden: preview_url.nil?,
+              data: { library_image_preview_target: "image", action: "error->library-image-preview#broken" } %>
+        <span class="rounded-2xl grid place-items-center font-extrabold select-none"
+              style="width: 72px; height: 72px; font-size: 26px; background: var(--color-green-soft); color: var(--color-green-text)"
+              data-library-image-preview-target="fallback" <%= "hidden" if preview_url %>><%= nav_initials(recipe.name) %></span>
+      </div>
+      <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+        <%= f.label :image_url, t("#{scope}.image_url"), class: label %>
+        <%= f.url_field :image_url, placeholder: "https://…", autocomplete: "off", spellcheck: false,
+              class: field, style: field_style, aria: error_attrs.call(:image_url, "recipe-image-hint"),
+              data: { library_image_preview_target: "input", action: "input->library-image-preview#preview" } %>
+        <p id="recipe-image-hint" class="<%= hint %>" style="color: var(--color-ink-muted)"><%= t("#{scope}.image_url_hint") %></p>
+        <%= field_error.call(:image_url) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel-card panel-reveal flex flex-col gap-1.5" style="--reveal-delay: 160ms">
+    <% if @can_set_status %>
+      <%= f.label :status, t("backoffice.panel.library.form.status"), class: label %>
+      <%= f.select :status, library_status_options, {}, class: "#{field} sm:max-w-[280px]", style: field_style,
+            aria: error_attrs.call(:status, "recipe-status-hint") %>
+      <p id="recipe-status-hint" class="<%= hint %>" style="color: var(--color-ink-muted)"><%= t("#{scope}.status_hint") %></p>
+      <%= field_error.call(:status) %>
+    <% else %>
+      <p class="text-[13.5px] font-bold"><%= t("backoffice.panel.library.form.status") %></p>
+      <p class="<%= hint %>" style="color: var(--color-ink-muted)">
+        <%= recipe.status == "published" ? t("#{scope}.status_locked_published") : t("#{scope}.status_locked_draft") %>
+      </p>
+    <% end %>
+  </section>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <%= f.button recipe.new_record? ? t("#{scope}.create") : t("backoffice.panel.library.form.save"), type: "submit",
+          class: "btn-primary border-0", data: { turbo_submits_with: t("backoffice.panel.library.form.saving") } %>
+    <%= link_to t("backoffice.shared.cancel"), backoffice_panel_library_recipes_path,
+          class: "text-[14px] font-semibold px-3 py-2 rounded-full hover:underline", style: "color: var(--color-ink-muted)" %>
+  </div>
+<% end %>

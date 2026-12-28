@@ -1,0 +1,64 @@
+<% content_for :title, t("backoffice.organizations.title") %>
+
+<%= render "backoffice/shared/flash" %>
+
+<header class="flex flex-wrap items-end justify-between gap-4 mb-8">
+  <div>
+    <h1 class="text-[40px] font-extrabold tracking-tight"><%= t("backoffice.organizations.heading") %></h1>
+    <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-muted)">
+      <%= t("backoffice.organizations.subtitle") %>
+    </p>
+  </div>
+  <%= form_with url: backoffice_organizations_path, method: :get, class: "flex gap-2 items-center w-full sm:w-auto" do %>
+    <label for="organizations-search" class="sr-only"><%= t("backoffice.organizations.search_label") %></label>
+    <input id="organizations-search" type="search" name="q" value="<%= @term %>"
+           placeholder="<%= t("backoffice.organizations.search_placeholder") %>"
+           class="flex-1 min-w-0 sm:flex-none sm:w-64 px-4 py-2.5 rounded-full text-[14px] outline-none focus:ring-2 focus:ring-[var(--color-green)]"
+           style="background: var(--color-surface); color: var(--color-ink)">
+    <button type="submit" class="btn-primary border-0"><%= t("backoffice.organizations.search_submit") %></button>
+  <% end %>
+</header>
+
+<% if @organizations.any? %>
+  <div class="relative bg-white rounded-[20px] overflow-x-auto" style="border: 1px solid var(--color-border)">
+    <table class="w-full text-[14px]">
+      <thead>
+        <tr style="color: var(--color-ink-muted)" class="text-left text-[12px] font-bold uppercase tracking-wide">
+          <th class="px-5 py-4"><%= t("backoffice.organizations.table.name") %></th>
+          <th class="px-3 py-4"><%= t("backoffice.organizations.table.members") %></th>
+          <th class="px-3 py-4"><%= t("backoffice.organizations.table.owner") %></th>
+          <th class="px-3 py-4"><%= t("backoffice.organizations.table.created_at") %></th>
+          <th class="px-5 py-4"><span class="sr-only"><%= t("backoffice.organizations.table.actions") %></span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @organizations.each do |organization| %>
+          <tr class="border-t transition hover:bg-[var(--color-surface)]" style="border-color: var(--color-border)">
+            <td class="px-5 py-3.5 font-semibold">
+              <%= link_to organization.name, backoffice_organization_path(organization), class: "hover:underline" %>
+            </td>
+            <td class="px-3 py-3.5 tabular-nums"><%= organization.members_count %></td>
+            <td class="px-3 py-3.5" style="color: var(--color-ink-muted)"><%= organization.owner_email.presence || t("backoffice.shared.none") %></td>
+            <td class="px-3 py-3.5 tabular-nums" style="color: var(--color-ink-muted)"><%= backoffice_date(organization.created_at) %></td>
+            <%# Support mode shortcut (NUTRI-075): its own cell, never inside the row's link. %>
+            <td class="px-5 py-2.5 text-right">
+              <%= button_to support_backoffice_organization_path(organization), method: :post, class: "support-row-open",
+                    form: { class: "inline-block" },
+                    title: t("backoffice.organizations.support.open_panel_named", organization: organization.name),
+                    "aria-label": t("backoffice.organizations.support.open_panel_named", organization: organization.name) do %>
+                <%= t("backoffice.organizations.support.open_panel") %>
+                <%= nav_icon(:open_panel, classes: "w-[14px] h-[14px] shrink-0") %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="bg-white rounded-[22px] p-12 text-center max-w-2xl" style="border: 1px solid var(--color-border)">
+    <p style="color: var(--color-ink-muted)">
+      <%= @term.present? ? t("backoffice.organizations.empty_search", term: @term) : t("backoffice.organizations.empty") %>
+    </p>
+  </div>
+<% end %>

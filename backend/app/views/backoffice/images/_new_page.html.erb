@@ -1,0 +1,18 @@
+<%# Body of «Nuevo estilo de imagen» (NUTRI-057), coach panel and staff
+    alike: the form, and where the preview panel will be once it is saved.
+    Locals: style, area. %>
+<% scope = "backoffice.image_styles" %>
+<%= render "backoffice/images/back_link", area: area %>
+<header class="mb-8">
+  <h1 class="text-[28px] md:text-[36px] leading-tight font-extrabold tracking-tight"><%= t("#{scope}.new.title.#{area}") %></h1>
+  <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-muted)"><%= t("#{scope}.new.subtitle") %></p>
+</header>
+
+<div class="grid grid-cols-1 xl:grid-cols-[minmax(0,720px)_minmax(0,1fr)] gap-5 items-start">
+  <%= render "backoffice/images/style_form", style: style, url: image_styles_path_for(area), cancel_url: image_styles_path_for(area) %>
+  <aside class="ai-empty xl:sticky xl:top-6 panel-reveal" style="--reveal-delay: 80ms" aria-labelledby="image-preview-pending-title">
+    <span class="ai-card-icon mx-auto" aria-hidden="true"><%= nav_icon(:image, classes: "w-[18px] h-[18px]") %></span>
+    <p id="image-preview-pending-title" class="font-semibold mt-3"><%= t("#{scope}.new.preview_title") %></p>
+    <p class="text-[13.5px] mt-1" style="color: var(--color-ink-muted)"><%= t("#{scope}.new.preview_body") %></p>
+  </aside>
+</div>

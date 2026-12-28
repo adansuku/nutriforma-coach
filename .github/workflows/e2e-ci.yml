@@ -1,0 +1,89 @@
+name: E2E CI
+
+# Playwright end-to-end suite (NUTRI-066): coach panel (/admin) + Expo web app
+# against a real Rails server in the test environment. Uses its own test data.
+on:
+  push:
+    branches: [develop, main]
+    paths: ["backend/**", "mobile/**", "tools/e2e/**", "tools/screenshots/serve.mjs", "tools/screenshots/lib/**", ".github/workflows/e2e-ci.yml"]
+  pull_request:
+    paths: ["backend/**", "mobile/**", "tools/e2e/**", "tools/screenshots/serve.mjs", "tools/screenshots/lib/**", ".github/workflows/e2e-ci.yml"]
+
+jobs:
+  e2e:
+    name: Playwright e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: nutriforma
+          POSTGRES_PASSWORD: nutriforma
+          POSTGRES_DB: nutriforma_test
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nutriforma"
+          --health-interval 5s --health-timeout 5s --health-retries 5
+      redis:
+        image: redis:7
+        ports: ["6381:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 5
+    env:
+      RAILS_ENV: test
+      DATABASE_HOST: 127.0.0.1
+      DATABASE_PORT: 5433
+      DATABASE_USER: nutriforma
+      DATABASE_PASSWORD: nutriforma
+      REDIS_URL: redis://127.0.0.1:6381/0
+      CORS_ORIGINS: http://localhost:8091
+      E2E_API_BASE: http://localhost:5002
+      # Reads the link of the password reset email (tools/e2e/lib/reset-link.mjs).
+      E2E_RAILS_RUNNER: cd backend && bin/rails runner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+          working-directory: backend
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: mobile/.nvmrc
+      - name: Prepare database and catalog
+        working-directory: backend
+        run: |
+          bin/rails db:prepare
+          bin/rails catalog:seed
+      - name: Build admin CSS
+        working-directory: backend
+        run: bin/rails tailwindcss:build
+      - name: Start Rails
+        working-directory: backend
+        run: |
+          nohup bin/rails server -p 5002 -b 127.0.0.1 > ../rails-e2e.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:5002/up && exit 0; sleep 1; done
+          cat ../rails-e2e.log; exit 1
+      - name: Export the Expo web build
+        working-directory: mobile
+        run: |
+          npm ci --no-audit --no-fund
+          EXPO_PUBLIC_API_BASE=http://localhost:5002 npx expo export --platform web
+      - name: Install Playwright
+        working-directory: tools/e2e
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Run e2e
+        working-directory: tools/e2e
+        run: npm test
+      - name: Upload traces and Rails log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failure
+          path: |
+            tools/e2e/test-results
+            rails-e2e.log
+            backend/log/test.log

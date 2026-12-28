@@ -1,0 +1,7 @@
+<%# Title block of a coach panel page: title + optional subtitle. %>
+<header class="mb-8 [overflow-wrap:anywhere]">
+  <h1 class="text-[32px] md:text-[40px] leading-tight font-extrabold tracking-tight"><%= title %></h1>
+  <% if local_assigns[:subtitle].present? %>
+    <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-muted)"><%= subtitle %></p>
+  <% end %>
+</header>

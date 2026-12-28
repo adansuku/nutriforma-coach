@@ -1,0 +1,38 @@
+<%# One image style as a card (NUTRI-057): its last preview (or a
+    placeholder), name, kind, framing, provider · model and «Activo».
+    Locals: style, preview (its last succeeded generation, or nil), href
+    (the edit page; nil renders a read-only card, e.g. the global styles an
+    owner sees). %>
+<% scope = "backoffice.image_styles.card" %>
+<% src = image_preview_src(preview) %>
+<% title_id = "#{dom_id(style)}-title" %>
+<%= content_tag(href ? :a : :article, href: href, id: dom_id(style),
+      class: "image-style-card#{' image-style-card-link' if href}", aria: { labelledby: title_id },
+      data: { image_style_kind: style.item_kind, image_style_active: style.active? }) do %>
+  <div class="image-style-card-media" style="aspect-ratio: 16 / 9">
+    <% if src %>
+      <%= image_tag src, alt: "", class: "w-full h-full object-cover image-fade-in", loading: "lazy", data: { image_style_thumb: true } %>
+    <% else %>
+      <span class="grid place-items-center w-full h-full" style="color: var(--color-ink-muted)">
+        <span class="flex flex-col items-center gap-1.5 text-[12.5px] font-semibold">
+          <%= nav_icon(:image, classes: "w-6 h-6") %>
+          <%= t("#{scope}.no_preview") %>
+        </span>
+      </span>
+    <% end %>
+    <% if style.active? %>
+      <span class="image-style-active absolute top-3 left-3"><%= t("#{scope}.active") %></span>
+    <% end %>
+  </div>
+  <div class="px-4 py-3.5">
+    <h3 id="<%= title_id %>" class="text-[16px] font-bold leading-snug [overflow-wrap:anywhere]"><%= style.name %></h3>
+    <p class="flex flex-wrap gap-1.5 mt-2">
+      <span class="library-tag image-kind-tag"><%= image_kind_label(style.item_kind) %></span>
+      <span class="library-tag image-aspect-tag"><%= image_aspect_label(style.aspect_ratio) %></span>
+      <% if style.global? && !href %>
+        <span class="library-tag image-global-tag"><%= t("#{scope}.global") %></span>
+      <% end %>
+    </p>
+    <p class="text-[12.5px] mt-2 truncate" style="color: var(--color-ink-muted)"><%= image_provider_model(style.provider, style.model) %></p>
+  </div>
+<% end %>

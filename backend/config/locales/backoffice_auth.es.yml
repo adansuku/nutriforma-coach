@@ -1,0 +1,90 @@
+# Public web onboarding (NUTRI-100): coach sign-up and member invitation,
+# plus the page of the password link (NUTRI-103).
+es:
+  activemodel:
+    attributes:
+      account_form:
+        name: "El nombre"
+        email: "El email"
+        password: "La contraseña"
+        # Opens the sentence that the consent error ends
+        consent: "Para continuar"
+      coach_sign_up_form:
+        organization_name: "El nombre de la organización"
+      member_password_form:
+        password: "La contraseña"
+        password_confirmation: "La contraseña repetida"
+    errors:
+      models:
+        account_form:
+          attributes:
+            consent:
+              accepted: "debes aceptar la política de privacidad."
+  backoffice:
+    auth:
+      fields:
+        name: "Tu nombre"
+        email: "Email"
+        password: "Contraseña"
+        password_hint: "Mínimo %{count} caracteres."
+        organization_name: "Nombre de tu organización"
+        consent_html: "Acepto el tratamiento de mis datos según la %{link}."
+        privacy_policy: "política de privacidad"
+      password_errors:
+        too_short: "es demasiado corta (%{count} caracteres mínimo)"
+        too_long: "es demasiado larga (%{count} caracteres máximo)"
+        invalid: "no es válida"
+      sign_in:
+        create_account: "Crear cuenta de entrenador"
+      # New password of an organization member, from the emailed link (NUTRI-103)
+      reset_password:
+        page_title: "Nueva contraseña · Nutriforma"
+        title: "Crea una contraseña nueva"
+        subtitle: "Elige una contraseña que no uses en otros sitios."
+        new_password: "Nueva contraseña"
+        repeat_password: "Repite la nueva contraseña"
+        submit: "Cambiar mi contraseña"
+        updated: "Tu contraseña se ha cambiado. Ya puedes iniciar sesión con ella."
+        unusable:
+          title: "Este enlace ya no sirve"
+          body: "Ha caducado, ya se ha usado o está incompleto. Pide uno nuevo."
+          ask_again: "Pedir otro enlace"
+      sign_up:
+        page_title: "Crear cuenta de entrenador · Nutriforma"
+        title: "Crea tu cuenta"
+        subtitle: "Para entrenadores, centros y clubes."
+        submit: "Crear cuenta"
+        have_account: "Ya tengo cuenta"
+        welcome: "Tu cuenta está lista. Te damos la bienvenida."
+      invitation:
+        page_title: "Invitación · Nutriforma"
+        title: "Únete a %{organization}"
+        invited_by: "%{inviter} te invita a unirte al equipo como %{role}."
+        invited: "Te han invitado a unirte al equipo como %{role}."
+        for_email: "Invitación para %{email}."
+        register_hint: "Crea tu cuenta para aceptar la invitación."
+        register_submit: "Crear cuenta y unirme"
+        sign_in_hint: "Ya tienes cuenta: escribe tu contraseña para aceptar."
+        sign_in_submit: "Entrar y aceptar"
+        wrong_password: "no es correcta."
+        accept: "Aceptar invitación"
+        athlete_warning: "Esta cuenta es de deportista. Si aceptas, pasará a ser de entrenador y dejarás de ver tu plan en la app. Si quieres conservarlo, pide que te inviten con otro email."
+        another_email: "Has iniciado sesión como %{current} y esta invitación es para otro email. Cierra la sesión para continuar."
+        switch_account: "Cerrar sesión y continuar"
+        already_member: "Ya formas parte de esta organización."
+        active_client: "Eres cliente de esta organización. Para unirte al equipo tienes que desvincularte antes desde la app."
+        joined: "Ya formas parte de %{organization}."
+        go_to_panel: "Ir al panel"
+        go_to_sign_in: "Ir a iniciar sesión"
+        unknown:
+          title: "Este enlace no es válido"
+          body: "Comprueba que has copiado el enlace completo o pide uno nuevo a quien te invitó."
+        expired:
+          title: "La invitación ha caducado"
+          body: "Pide a quien te invitó que te envíe un enlace nuevo."
+        revoked:
+          title: "La invitación se ha anulado"
+          body: "Este enlace ya no sirve. Si crees que es un error, habla con quien te invitó."
+        accepted:
+          title: "La invitación ya se ha usado"
+          body: "Si la aceptaste tú, inicia sesión con tu cuenta."

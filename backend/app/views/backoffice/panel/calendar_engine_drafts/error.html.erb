@@ -1,0 +1,11 @@
+<%# The engine could not propose the week (profile_required,
+    unsupported_sport, nothing_to_draft…): the message in the dialog. %>
+<% scope = "backoffice.panel.calendar.preview" %>
+<% content_for :title, t("#{scope}.titles.engine_draft") %>
+<%= turbo_frame_tag Backoffice::Panel::CalendarOperationFlow::DIALOG_FRAME do %>
+  <%= render "backoffice/panel/client_calendars/dialog_header", title: t("#{scope}.titles.engine_draft") %>
+  <footer class="calendar-dialog-footer">
+    <%= link_to t("#{scope}.close"), backoffice_panel_client_calendar_path(coach_client, calendar_path_params),
+          class: "btn-primary", data: { action: "calendar-dialog#close", turbo_frame: "_top" } %>
+  </footer>
+<% end %>

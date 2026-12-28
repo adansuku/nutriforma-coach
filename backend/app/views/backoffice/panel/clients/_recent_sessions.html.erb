@@ -1,0 +1,26 @@
+<%# «Sesiones recientes» of the client's file (NUTRI-054). Locals: sessions
+    (ClientOverviewQuery::RecentSession). %>
+<% scope = "backoffice.panel.clients.show.recent_sessions" %>
+<section class="panel-card panel-reveal" style="--reveal-delay: 105ms" aria-labelledby="ficha-sessions">
+  <h2 id="ficha-sessions" class="text-[16px] font-bold mb-2"><%= t("#{scope}.title") %></h2>
+  <% if sessions.any? %>
+    <ul class="flex flex-col">
+      <% sessions.each do |entry| %>
+        <li class="py-2.5 border-t first:border-t-0" style="border-color: var(--color-border)">
+          <p class="text-[14.5px] font-semibold break-words">
+            <%= [panel_date(entry.date), panel_session_label(entry.record).presence].compact.join(t("backoffice.panel.common.separator")) %>
+          </p>
+          <p class="text-[13.5px]" style="color: var(--color-ink-muted)">
+            <%= [t("backoffice.panel.session_states.#{entry.state}"),
+                 (t("#{scope}.rpe", value: entry.rpe) if entry.rpe)].compact.join(t("backoffice.panel.common.separator")) %>
+          </p>
+          <% if entry.comment %>
+            <p class="text-[13.5px] mt-1 whitespace-pre-line break-words"><%= entry.comment %></p>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-[14px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.empty") %></p>
+  <% end %>
+</section>

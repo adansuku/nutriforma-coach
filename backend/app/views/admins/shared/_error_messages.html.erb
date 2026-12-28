@@ -1,0 +1,12 @@
+<% if resource.errors.any? %>
+  <div id="error_explanation" role="alert" data-turbo-temporary
+       class="px-4 py-3 rounded-2xl text-[14px]"
+       style="background: var(--color-draft-bg); color: var(--color-draft-text)">
+    <p class="font-semibold"><%= t("devise.shared.error_messages.title", count: resource.errors.count) %></p>
+    <ul class="mt-1 list-disc pl-5">
+      <% resource.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

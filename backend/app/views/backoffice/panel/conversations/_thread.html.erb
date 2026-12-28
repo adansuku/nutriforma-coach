@@ -1,0 +1,32 @@
+<%# The messages of the thread, oldest first (also the polling fragment).
+    Uses: link, thread_messages. %>
+<% scope = "backoffice.panel.messages" %>
+<% if thread_messages.empty? %>
+  <p class="text-[14px] m-auto py-6 text-center" style="color: var(--color-ink-muted)"><%= t("#{scope}.thread_empty") %></p>
+<% else %>
+  <% thread_messages.each do |message| %>
+    <% from_client = message.sender_id == link.client_id %>
+    <% anchor = panel_message_anchor(message) %>
+    <div id="<%= dom_id(message) %>" class="message-row <%= from_client ? 'message-row-client' : 'message-row-team' %>">
+      <% if anchor %>
+        <% path = panel_anchor_calendar_path(link, anchor) %>
+        <% if path %>
+          <%= link_to path, class: "message-anchor", aria: { label: t("#{scope}.anchor_link", label: panel_anchor_label(anchor)) } do %>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            <span class="truncate"><%= panel_anchor_label(anchor) %></span>
+          <% end %>
+        <% else %>
+          <span class="message-anchor"><span class="truncate"><%= panel_anchor_label(anchor) %></span></span>
+        <% end %>
+      <% end %>
+      <div class="message-bubble"><%= message.body %></div>
+      <% if message.image_url.present? %>
+        <%= link_to t("#{scope}.image"), message.image_url, target: "_blank", rel: "noopener noreferrer",
+              class: "panel-link text-[12.5px] font-semibold mt-1" %>
+      <% end %>
+      <p class="text-[11.5px] mt-1 px-1" style="color: var(--color-ink-muted)">
+        <%= panel_message_author(message, link) %><%= t("backoffice.panel.common.separator") %><time datetime="<%= message.created_at.iso8601 %>"><%= panel_message_time(message.created_at) %></time>
+      </p>
+    </div>
+  <% end %>
+<% end %>

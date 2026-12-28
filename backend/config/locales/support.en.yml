@@ -1,0 +1,46 @@
+# Staff support mode in a coach organization's panel (NUTRI-075).
+en:
+  backoffice:
+    support:
+      exited: "You left the %{organization} panel."
+      organization_gone: "The organization you had open in support mode no longer exists."
+      account_role: "Nutriforma staff"
+      # The bar on top of every panel screen while in support mode
+      bar:
+        label: "Support mode"
+        viewing_html: "You are viewing the %{organization} panel as staff"
+        viewing_short_html: "Staff · %{organization}"
+        exit: "Exit"
+        exit_label: "Exit the %{organization} panel"
+      invite_client:
+        coach_label: "Coach"
+        coach_hint: "As staff you can't be the coach: the client goes to whoever you pick."
+    organizations:
+      table:
+        actions: "Actions"
+      show:
+        invited_by_staff: "Nutriforma staff"
+      # Opening the panel and the staff activity on the organization's page
+      support:
+        open_panel: "Open panel"
+        open_panel_named: "Open the %{organization} panel"
+        open_panel_hint: "You get its owner's permissions. Everything you do is recorded."
+        activity_title: "Staff activity"
+        activity_subtitle: "Up to %{count} recent actions in support mode"
+        activity_empty: "No staff member has opened this panel yet."
+        actions:
+          enter: "Enters"
+          exit: "Leaves"
+          create: "Creates"
+          update: "Edits"
+          destroy: "Deletes"
+        resources:
+          checkin_review: "Check-in review"
+          block: "Block"
+          exercise: "Exercise"
+          recipe: "Recipe"
+          coach_client: "Client"
+          membership: "Member"
+          invitation: "Invitation"
+          organization: "Organization"
+          plan_export: "Plan PDF"

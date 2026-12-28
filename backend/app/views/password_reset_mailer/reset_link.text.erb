@@ -1,0 +1,9 @@
+<%= t("password_reset.mailer.title") %>
+
+<%= t("password_reset.mailer.body") %>
+
+<%= t("password_reset.mailer.action") %>: <%= @reset_url %>
+
+<%= t("password_reset.mailer.expiry", count: @expiry_hours) %>
+
+<%= t("password_reset.mailer.ignore") %>

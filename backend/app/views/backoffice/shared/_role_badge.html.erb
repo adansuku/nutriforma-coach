@@ -1,0 +1,9 @@
+<%# Organization role (owner/coach/assistant) or account role (athlete/coach). %>
+<% styles = {
+  "owner"     => "background: var(--color-green-soft); color: var(--color-green-text)",
+  "coach"     => "background: var(--color-draft-bg); color: var(--color-draft-text)",
+  "assistant" => "background: var(--color-surface); color: var(--color-ink-muted)",
+  "athlete"   => "background: var(--color-surface); color: var(--color-ink-muted)"
+} %>
+<span class="text-[11.5px] font-bold px-3 py-[5px] rounded-full uppercase whitespace-nowrap"
+      style="<%= styles[role] || styles['assistant'] %>"><%= t("#{scope}.roles.#{role}", default: role) %></span>

@@ -1,0 +1,109 @@
+source "https://rubygems.org"
+
+gem "rails", "~> 8.1.4"
+# PostgreSQL as the database for Active Record
+gem "pg", "~> 1.1"
+# Puma web server
+gem "puma", ">= 5.0"
+
+# Asset pipeline for the web admin (Avo). The API itself serves no assets,
+# but Avo needs Propshaft to deliver its CSS/JS.
+gem "propshaft"
+
+# Password hashing for JWT auth (has_secure_password / devise)
+gem "bcrypt", "~> 3.1.7"
+
+# Windows does not include zoneinfo files, so bundle the tzinfo-data gem
+gem "tzinfo-data", platforms: %i[ windows jruby ]
+
+# Database-backed cache and cable (Rails 8 defaults). Jobs use Sidekiq (see below).
+gem "solid_cache"
+gem "solid_cable"
+
+# Reduces boot times through caching; required in config/boot.rb
+gem "bootsnap", require: false
+
+# Deploy anywhere as a Docker container [https://kamal-deploy.org]
+gem "kamal", require: false
+
+# HTTP asset caching/compression and X-Sendfile acceleration for Puma
+gem "thruster", require: false
+
+# --- Nutriforma stack (see docs/04-stack) ---
+
+# Cross-Origin Resource Sharing for the Expo mobile app
+gem "rack-cors"
+
+# Authentication: JWT for the mobile API, classic session for the admin
+gem "devise"
+gem "devise-jwt"
+# Authorization: policy-based roles & permissions (API + admin)
+gem "pundit"
+# Locale data (Spanish translations for AR validations, etc.)
+gem "rails-i18n"
+
+# Background jobs
+gem "sidekiq"
+# Recurring jobs: daily digest and inactivity check (NUTRI-059)
+gem "sidekiq-cron"
+gem "redis"
+
+# JSON serialization for the API contract
+gem "jsonapi-serializer"
+
+# Custom admin panel (web, ERB + Hotwire + Tailwind)
+gem "tailwindcss-rails"
+gem "importmap-rails"
+gem "turbo-rails"
+gem "stimulus-rails"
+
+# Payments
+gem "stripe"
+
+# AI generation of library items (NUTRI-055), behind Ai::Client
+gem "anthropic"
+
+# PDF of a client's plan (NUTRI-039): pure Ruby, no browser or system package
+gem "prawn"
+gem "prawn-table", require: "prawn/table"
+# Prawn 2.4 needs it and Ruby 3.1+ no longer ships it as a default gem (Prawn
+# 2.5 declares it, but its ttfunk pins bigdecimal 3 and the app runs on 4)
+gem "matrix"
+
+# Markdown of the internal manual in the backoffice (NUTRI-040)
+gem "kramdown"
+gem "kramdown-parser-gfm"
+
+# Error monitoring
+gem "sentry-ruby"
+gem "sentry-rails"
+
+group :development do
+  # Opens outgoing emails in the browser instead of sending them (NUTRI-059)
+  gem "letter_opener"
+end
+
+group :development, :test do
+  gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
+
+  # Security static analysis [https://brakemanscanner.org/]
+  gem "brakeman", require: false
+
+  # Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
+  gem "rubocop-rails-omakase", require: false
+  gem "rubocop-rspec", require: false
+
+  # Testing
+  gem "rspec-rails"
+  gem "factory_bot_rails"
+
+  # Dependency vulnerability audit
+  gem "bundler-audit", require: false
+end
+
+group :test do
+  gem "simplecov", require: false
+  gem "shoulda-matchers"
+  # Reads the generated PDFs back (text, page count)
+  gem "pdf-reader", require: false
+end

@@ -1,0 +1,11 @@
+<%# Favourite toggle of a library recipe (per user). Swapped in place by a
+    Turbo Stream; the filters ride along for the no-JavaScript redirect. %>
+<div id="<%= dom_id(recipe, :favorite) %>" class="shrink-0">
+  <%= button_to favorite_backoffice_panel_library_recipe_path(recipe),
+        method: favorite ? :delete : :put, params: filters.to_h,
+        class: "library-fav", title: t("backoffice.panel.library.list.favorite_title"),
+        data: { toggled: local_assigns[:toggled] }, aria: { pressed: favorite, label: t("backoffice.panel.library.list.favorite", name: recipe.name) } do %>
+    <svg viewBox="0 0 24 24" fill="<%= favorite ? "currentColor" : "none" %>" stroke="currentColor" stroke-width="1.9"
+         stroke-linejoin="round" class="w-5 h-5" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>
+  <% end %>
+</div>

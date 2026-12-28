@@ -1,0 +1,231 @@
+# AI generation screens (NUTRI-055): the shared brief form and generation
+# cards (backoffice.ai), the coach panel's «IA» page (backoffice.panel.ai)
+# and the staff AI review page (backoffice.ai_review). Comments in English.
+es:
+  backoffice:
+    ai:
+      badge: "IA"
+      badge_title: "Generado con IA"
+      usage:
+        label: "Uso de IA"
+        limited: "%{used} de %{limit} tokens este mes"
+        unlimited: "%{used} tokens este mes"
+      form:
+        error_title: "Revisa el encargo:"
+        kind: "Qué quieres generar"
+        count: "Cantidad"
+        count_hint: "Entre %{min} y %{max}"
+        exercise_fields: "Detalles de los ejercicios"
+        recipe_fields: "Detalles de las recetas"
+        sport: "Deporte"
+        required: "(obligatorio)"
+        choose: "Elige uno"
+        any: "Cualquiera"
+        level: "Nivel"
+        equipment: "Material"
+        meal_type: "Comida"
+        diet: "Dieta"
+        excluded_allergens: "Sin estos alérgenos"
+        goal: "Objetivo"
+        goal_placeholder: "Ej.: fuerza de tren inferior, movilidad de hombro…"
+        notes: "Notas para la IA"
+        notes_placeholder: "Lo que deba tener en cuenta: estilo, ingredientes de temporada, tiempo disponible…"
+        submit: "Generar"
+        submitting: "Enviando…"
+        drafts_hint: "Se guardan como borradores: nada llega a tus clientes hasta que lo revises y publiques."
+        # Block kinds and their fields (NUTRI-056).
+        optional: "(opcional)"
+        kind_groups:
+          library: "Ítems de biblioteca"
+          training: "Bloques de entreno"
+          nutrition: "Bloques de dieta"
+        # Short labels of the segmented controls (the group names the family).
+        kinds:
+          exercise: "Ejercicios"
+          recipe: "Recetas"
+          training_session: "Sesión"
+          training_week: "Semana"
+          training_program: "Programa"
+          nutrition_day: "Día"
+          nutrition_week: "Semana"
+        block_hint: "La IA monta el bloque con tu biblioteca publicada y solo crea elementos nuevos (como mucho 5) si falta algo. Llega como borrador al editor de bloques."
+        client: "Cliente"
+        client_none: "Sin cliente"
+        client_hint: "Usa sus lesiones, alergias, dieta y kcal. Su nombre no se envía a la IA."
+        training_fields: "Detalles del entreno"
+        weeks: "Semanas"
+        days_per_week: "Días por semana"
+        session_minutes: "Minutos por sesión"
+        session_minutes_placeholder: "60"
+        injury_areas: "Zonas lesionadas"
+        injury_areas_hint: "No se usarán ejercicios que las carguen."
+        nutrition_fields: "Detalles de la dieta"
+        kcal: "Kcal diarias"
+        kcal_placeholder: "2200"
+        kcal_hint: "Las raciones de cada día se ajustan a esta cifra. Si lo dejas vacío y eliges un cliente, se usa su objetivo actual."
+        meals_per_day: "Comidas al día"
+        meals_per_day_placeholder: "4"
+        diet_fields: "Dieta y alérgenos"
+      card:
+        title:
+          exercise:
+            one: "1 ejercicio"
+            other: "%{count} ejercicios"
+          recipe:
+            one: "1 receta"
+            other: "%{count} recetas"
+          # Block generations (NUTRI-056) always have count 1.
+          training_session:
+            one: "Sesión de entrenamiento"
+            other: "Sesión de entrenamiento"
+          training_week:
+            one: "Semana de entrenamiento"
+            other: "Semana de entrenamiento"
+          training_program:
+            one: "Programa de entrenamiento"
+            other: "Programa de entrenamiento"
+          nutrition_day:
+            one: "Día de dieta"
+            other: "Día de dieta"
+          nutrition_week:
+            one: "Semana de dieta"
+            other: "Semana de dieta"
+        ago: "hace %{time}"
+        by: "por %{name}"
+        by_staff: "el equipo de Nutriforma"
+        brief: "Encargo"
+        running_hint: "Puedes seguir trabajando: te avisaremos cuando termine."
+        drafts:
+          one: "1 borrador"
+          other: "%{count} borradores"
+        review_hint: "Ábrelos para revisarlos, editarlos y publicarlos."
+        no_drafts: "Los borradores de esta generación ya no están en la biblioteca."
+        rejected:
+          one: "1 propuesta descartada por la validación"
+          other: "%{count} propuestas descartadas por la validación"
+        unnamed: "Propuesta %{number}"
+        without: "Sin %{allergen}"
+        # Block generations (NUTRI-056).
+        block_title:
+          training_session: "Sesión de %{sport}"
+          training_week:
+            one: "Semana de %{count} día · %{sport}"
+            other: "Semana de %{count} días · %{sport}"
+          training_program:
+            one: "Programa de %{count} semana · %{sport}"
+            other: "Programa de %{count} semanas · %{sport}"
+          nutrition_day: "Día de dieta · %{kcal} kcal"
+          nutrition_week: "Semana de dieta · %{kcal} kcal al día"
+        days_per_week:
+          one: "%{count} día por semana"
+          other: "%{count} días por semana"
+        session_minutes:
+          one: "%{count} min por sesión"
+          other: "%{count} min por sesión"
+        meals_per_day:
+          one: "%{count} comida al día"
+          other: "%{count} comidas al día"
+        injury: "Lesión: %{area}"
+        for_client: "Para %{name}"
+        for_a_client: "Para un cliente"
+        open_editor: "Abrir en el editor"
+        block_deleted: "El bloque generado ya no existe: se ha eliminado."
+        library_only: "solo con tu biblioteca"
+        new_items:
+          exercise:
+            one: "%{count} ejercicio nuevo"
+            other: "%{count} ejercicios nuevos"
+          recipe:
+            one: "%{count} receta nueva"
+            other: "%{count} recetas nuevas"
+        new_items_title:
+          exercise:
+            one: "1 ejercicio nuevo en tu biblioteca"
+            other: "%{count} ejercicios nuevos en tu biblioteca"
+          recipe:
+            one: "1 receta nueva en tu biblioteca"
+            other: "%{count} recetas nuevas en tu biblioteca"
+        new_items_hint: "Son borradores: revísalos y publícalos en la biblioteca."
+        review:
+          title:
+            one: "Revisar: 1 diferencia con el encargo"
+            other: "Revisar: %{count} diferencias con el encargo"
+          subtitle: "El borrador se ha guardado igualmente. Ajústalo en el editor antes de publicarlo."
+          unknown: "Hay un aviso sin detalle: revisa el bloque en el editor."
+    panel:
+      ai:
+        page_title: "Generar con IA · Nutriforma"
+        title: "Generar con IA"
+        subtitle: "Pide a la IA borradores de ejercicios y recetas o bloques completos (sesiones, programas, días de dieta) hechos con tu biblioteca. Tú los revisas y decides qué se publica."
+        form_title: "Nuevo encargo"
+        library_button: "Generar con IA"
+        history:
+          title: "Últimas generaciones"
+          subtitle: "Las %{count} más recientes de tu organización."
+          empty_title: "Aún no has generado nada"
+          empty_body: "Elige qué necesitas y pulsa «Generar»: los borradores aparecerán aquí en unos segundos."
+        show:
+          page_title: "%{title} · IA · Nutriforma"
+          back: "Volver a IA"
+        flash:
+          started:
+            exercise:
+              one: "Generando 1 ejercicio. Te avisaremos cuando esté listo."
+              other: "Generando %{count} ejercicios. Te avisaremos cuando estén listos."
+            recipe:
+              one: "Generando 1 receta. Te avisaremos cuando esté lista."
+              other: "Generando %{count} recetas. Te avisaremos cuando estén listas."
+            training_session:
+              one: "Generando la sesión. Te avisaremos cuando esté lista."
+              other: "Generando la sesión. Te avisaremos cuando esté lista."
+            training_week:
+              one: "Generando la semana. Te avisaremos cuando esté lista."
+              other: "Generando la semana. Te avisaremos cuando esté lista."
+            training_program:
+              one: "Generando el programa. Te avisaremos cuando esté listo."
+              other: "Generando el programa. Te avisaremos cuando esté listo."
+            nutrition_day:
+              one: "Generando el día de dieta. Te avisaremos cuando esté listo."
+              other: "Generando el día de dieta. Te avisaremos cuando esté listo."
+            nutrition_week:
+              one: "Generando la semana de dieta. Te avisaremos cuando esté lista."
+              other: "Generando la semana de dieta. Te avisaremos cuando esté lista."
+    ai_review:
+      title: "Revisar IA · Nutriforma"
+      heading: "Contenido IA"
+      subtitle: "Genera ejercicios y recetas globales con IA y revisa los borradores antes de que lleguen al catálogo."
+      empty_title: "Nada pendiente de revisar"
+      empty_body: "Los ejercicios y recetas globales que genere la IA aparecerán aquí como borradores para que los publiques o los descartes."
+      generate:
+        title: "Generar contenido global"
+        subtitle: "Para el catálogo de todas las organizaciones. Sin límite mensual."
+      history:
+        title: "Últimas %{count} generaciones globales"
+        empty: "Todavía no se ha generado contenido global."
+      queue:
+        title: "Pendiente de revisar"
+        kinds:
+          recipes: "Receta"
+          exercises: "Ejercicio"
+        publish: "Publicar"
+        publish_named: "Publicar %{name}"
+        edit: "Editar"
+        edit_named: "Editar %{name}"
+        discard: "Descartar"
+        discard_named: "Descartar %{name}"
+        discard_confirm: "¿Descartar «%{name}»? El borrador se eliminará."
+      generation:
+        page_title: "%{title} · Revisar IA · Nutriforma"
+        back: "Volver a Revisar IA"
+      flash:
+        started:
+          exercise:
+            one: "Generando 1 ejercicio global."
+            other: "Generando %{count} ejercicios globales."
+          recipe:
+            one: "Generando 1 receta global."
+            other: "Generando %{count} recetas globales."
+        published: "«%{name}» publicado en el catálogo."
+        publish_failed: "No se ha podido publicar «%{name}»: %{errors}"
+        discarded: "«%{name}» descartado."
+        in_use: "«%{name}» ya se usa en algún plan: no se puede descartar."

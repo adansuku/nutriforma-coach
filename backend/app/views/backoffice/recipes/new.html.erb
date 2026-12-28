@@ -1,0 +1,6 @@
+<% content_for :title, t("backoffice.recipes.new_title") %>
+<header class="mb-7">
+  <%= link_to t("backoffice.recipes.back"), backoffice_recipes_path, class: "text-[13px] font-semibold", style: "color: var(--color-ink-muted)" %>
+  <h1 class="text-[36px] font-extrabold tracking-tight mt-2"><%= t("backoffice.recipes.new") %></h1>
+</header>
+<%= render "form", recipe: @recipe %>

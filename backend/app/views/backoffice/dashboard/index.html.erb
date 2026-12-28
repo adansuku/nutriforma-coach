@@ -1,0 +1,82 @@
+<% content_for :title, t("backoffice.dashboard.title") %>
+
+<%= render "backoffice/shared/flash" %>
+
+<header class="mb-8">
+  <h1 class="text-[40px] font-extrabold tracking-tight"><%= t("backoffice.dashboard.greeting") %></h1>
+  <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-muted)">
+    <%= t("backoffice.dashboard.subtitle") %>
+  </p>
+</header>
+
+<!-- metric cards -->
+<% cards = [
+  { label: t("backoffice.dashboard.cards.recipes"), value: @stats[:recipes],
+    sub: t("backoffice.dashboard.cards.recipes_sub", count: @stats[:recipes_published]),
+    path: backoffice_recipes_path, accent: true },
+  { label: t("backoffice.dashboard.cards.exercises"), value: @stats[:exercises],
+    sub: t("backoffice.dashboard.cards.exercises_sub", count: @stats[:exercises_published]),
+    path: backoffice_exercises_path, accent: true },
+  { label: t("backoffice.dashboard.cards.foods"), value: @stats[:foods],
+    sub: t("backoffice.dashboard.cards.foods_sub"), path: backoffice_foods_path, accent: false },
+  { label: t("backoffice.dashboard.cards.users"), value: @stats[:users],
+    sub: t("backoffice.dashboard.cards.users_sub"), path: backoffice_users_path, accent: false }
+] %>
+<div class="grid gap-5 mb-6" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr))">
+  <% cards.each do |c| %>
+    <%= link_to c[:path], class: "block bg-white rounded-[20px] p-6 transition hover:border-[var(--color-green)]",
+          style: "border: 1px solid var(--color-border)" do %>
+      <div class="text-[13px] font-bold uppercase tracking-wide" style="color: var(--color-ink-muted)"><%= c[:label] %></div>
+      <div class="text-[42px] font-extrabold tracking-tight mt-1 tabular-nums"
+           style="<%= 'color: var(--color-green-text)' if c[:accent] %>"><%= c[:value] %></div>
+      <div class="text-[13px] font-medium mt-1" style="color: var(--color-ink-muted)"><%= c[:sub] %></div>
+    <% end %>
+  <% end %>
+</div>
+
+<!-- pending AI review banner -->
+<% if @stats[:pending_ai].positive? %>
+  <%= link_to backoffice_ai_review_path, class: "flex items-center gap-3 mb-6 px-5 py-4 rounded-[18px] font-semibold",
+        style: "background: var(--color-draft-bg); color: var(--color-draft-text)" do %>
+    <%= t("backoffice.dashboard.pending_ai_review", count: @stats[:pending_ai]) %>
+  <% end %>
+<% end %>
+
+<div class="grid lg:grid-cols-2 gap-5">
+  <!-- recent users -->
+  <div class="bg-white rounded-[22px] p-6" style="border: 1px solid var(--color-border)">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-[16px] font-bold"><%= t("backoffice.dashboard.recent_users.title") %></h2>
+      <%= link_to t("backoffice.dashboard.recent_users.see_all"), backoffice_users_path, class: "text-[13px] font-semibold", style: "color: var(--color-green-text)" %>
+    </div>
+    <% if @recent_users.any? %>
+      <div class="flex flex-col gap-1">
+        <% @recent_users.each do |u| %>
+          <%= link_to backoffice_user_path(u), class: "flex items-center justify-between px-3 py-2.5 rounded-xl transition hover:bg-[var(--color-surface)]" do %>
+            <span class="font-semibold text-[14px]"><%= u.name.presence || u.email %></span>
+            <%= render "backoffice/shared/subscription_badge", subscription: u.subscription %>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-[14px]" style="color: var(--color-ink-muted)"><%= t("backoffice.dashboard.recent_users.empty") %></p>
+    <% end %>
+  </div>
+
+  <!-- recent check-ins -->
+  <div class="bg-white rounded-[22px] p-6" style="border: 1px solid var(--color-border)">
+    <h2 class="text-[16px] font-bold mb-4"><%= t("backoffice.dashboard.recent_checkins.title") %></h2>
+    <% if @recent_checkins.any? %>
+      <div class="flex flex-col gap-1">
+        <% @recent_checkins.each do |c| %>
+          <div class="flex items-center justify-between px-3 py-2.5 rounded-xl">
+            <span class="font-semibold text-[14px]"><%= c.user.name.presence || c.user.email %></span>
+            <span class="text-[13px] tabular-nums" style="color: var(--color-ink-muted)"><%= t("backoffice.dashboard.recent_checkins.week_weight", week: c.week, weight: backoffice_kg(c.weight)) %></span>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-[14px]" style="color: var(--color-ink-muted)"><%= t("backoffice.dashboard.recent_checkins.empty") %></p>
+    <% end %>
+  </div>
+</div>

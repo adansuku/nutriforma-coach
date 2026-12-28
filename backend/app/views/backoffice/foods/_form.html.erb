@@ -1,0 +1,69 @@
+<% field = "w-full px-4 py-3 rounded-xl text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)]"
+   wrap = "flex flex-col gap-1.5"
+   label = "text-[13px] font-semibold"
+   si = "background: var(--color-surface); color: var(--color-ink)"
+   card = "bg-white rounded-[22px] p-7 mb-5"
+   card_sh = "border: 1px solid var(--color-border)" %>
+
+<%= form_with model: [:backoffice, food], class: "max-w-3xl" do |f| %>
+  <% if food.errors.any? %>
+    <div class="mb-5 px-4 py-3 rounded-2xl text-[14px] font-semibold" style="background: var(--color-draft-bg); color: var(--color-draft-text)">
+      <%= food.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div class="<%= card %>" style="<%= card_sh %>">
+    <div class="grid grid-cols-2 gap-4">
+      <div class="<%= wrap %>">
+        <%= f.label :name, t("backoffice.foods.form.name"), class: label %>
+        <%= f.text_field :name, class: field, style: si, placeholder: t("backoffice.foods.form.name_placeholder") %>
+      </div>
+      <div class="<%= wrap %>">
+        <%= f.label :source, t("backoffice.foods.form.source"), class: label %>
+        <%= f.select :source, [[t("backoffice.foods.form.source_usda"),"usda"],
+                                 [t("backoffice.foods.form.source_bedca"),"bedca"],
+                                 [t("backoffice.foods.form.source_off"),"off"],
+                                 [t("backoffice.foods.form.source_own"),"own"]],
+              { include_blank: t("backoffice.shared.none") }, class: field, style: si %>
+      </div>
+    </div>
+  </div>
+
+  <div class="<%= card %>" style="<%= card_sh %>">
+    <h2 class="text-[15px] font-bold mb-4"><%= t("backoffice.foods.form.macros_title") %></h2>
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <% [[:kcal_100g, t("backoffice.foods.form.kcal")], [:protein_100g, t("backoffice.foods.form.protein")],
+          [:carbs_100g, t("backoffice.foods.form.carbs")], [:fat_100g, t("backoffice.foods.form.fat")],
+          [:fiber_100g, t("backoffice.foods.form.fiber")]].each do |attr,lbl| %>
+        <div class="<%= wrap %>">
+          <%= f.label attr, lbl, class: label %>
+          <%= f.number_field attr, step: :any, class: field, style: si %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="<%= card %>" style="<%= card_sh %>">
+    <div class="grid grid-cols-2 gap-4 mb-5">
+      <div class="<%= wrap %>">
+        <%= f.label :allergens, t("backoffice.foods.form.allergens"), class: label %>
+        <%= f.text_field :allergens, name: "food[allergens][]", value: food.allergens&.join(", "),
+              class: field, style: si, placeholder: t("backoffice.foods.form.allergens_placeholder") %>
+      </div>
+      <div class="<%= wrap %>">
+        <%= f.label :household_unit, t("backoffice.foods.form.household_unit"), class: label %>
+        <%= f.text_field :household_unit, class: field, style: si, placeholder: t("backoffice.foods.form.household_unit_placeholder") %>
+      </div>
+    </div>
+    <div class="<%= wrap %>">
+      <%= f.label :status, t("backoffice.foods.form.status"), class: label %>
+      <%= f.select :status, [[t("backoffice.foods.form.status_draft"),"draft"],
+                              [t("backoffice.foods.form.status_published"),"published"]], {}, class: field, style: si %>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <%= f.submit food.new_record? ? t("backoffice.foods.form.create") : t("backoffice.foods.form.save"), class: "btn-primary border-0" %>
+    <%= link_to t("backoffice.shared.cancel"), backoffice_foods_path, class: "px-5 py-3 rounded-full font-semibold text-[15px]", style: "background: var(--color-surface); color: var(--color-ink-muted)" %>
+  </div>
+<% end %>

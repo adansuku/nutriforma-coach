@@ -1,0 +1,27 @@
+# AI generation of library items (NUTRI-055), read by Ai::Config.
+#
+# model: default Claude model of a generation (AI_MODEL env overrides it).
+# block_model: model of block generations (NUTRI-056: sessions, weeks,
+#   programs, nutrition days and weeks; AI_BLOCK_MODEL env). PROVISIONAL.
+# monthly_token_limit: default monthly quota of input + output tokens per
+#   organization (AI_MONTHLY_TOKEN_LIMIT env); `organizations.ai_monthly_token_limit`
+#   overrides it per organization. PROVISIONAL default.
+# max_tokens: output cap of one call (non-streaming).
+# prices: USD per million tokens, used for the estimated cost in ai_usages.
+#   PROVISIONAL: copied from the public price list on 2026-12-18; a model
+#   missing here costs 0 and logs a warning.
+shared:
+  model: <%= ENV["AI_MODEL"].presence || "claude-haiku-5-5" %>
+  block_model: <%= ENV["AI_BLOCK_MODEL"].presence || "claude-sonnet-5-5" %>
+  monthly_token_limit: <%= ENV["AI_MONTHLY_TOKEN_LIMIT"].presence || 2_000_000 %>
+  max_tokens: 16000
+  prices:
+    claude-haiku-5-5:
+      input: 0.10
+      output: 0.50
+    claude-sonnet-5-5:
+      input: 2.0
+      output: 10.0
+    claude-opus-5-5:
+      input: 4.0
+      output: 20.0

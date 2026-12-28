@@ -1,0 +1,99 @@
+<%# «Equipo» of an active client's file (NUTRI-101): the coach responsible
+    and the assigned assistants (ClientFile#load_team). Who may reassign
+    (owner, staff support) gets the coach select; who may manage assistants
+    (owner all, coach own) adds and removes them. Anyone else reads only. %>
+<% scope = "backoffice.panel.clients.team" %>
+<% link_policy = policy(@link) %>
+<% coach = @link.coach %>
+<% coach_name = coach.name.presence || coach.email %>
+<% field_class = "w-full min-w-0 px-4 py-3 rounded-xl text-[15px] outline-none cursor-pointer focus:ring-2 focus:ring-[var(--color-green)]" %>
+
+<section id="client-team" class="panel-card panel-reveal mt-5" style="--reveal-delay: 120ms" aria-labelledby="ficha-team">
+  <h2 id="ficha-team" class="text-[16px] font-bold"><%= t("#{scope}.title") %></h2>
+  <p class="text-[13.5px] mt-1 max-w-[560px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.subtitle") %></p>
+
+  <div class="grid gap-6 md:grid-cols-2 mt-5">
+    <div class="min-w-0">
+      <h3 class="text-[12.5px] font-bold uppercase tracking-wide mb-3" style="color: var(--color-ink-muted)"><%= t("#{scope}.coach_title") %></h3>
+      <div id="team-coach" class="flex items-center gap-3 min-w-0">
+        <%= render "backoffice/panel/shared/avatar", name: coach_name, size: 40 %>
+        <div class="min-w-0">
+          <p class="text-[15px] font-semibold [overflow-wrap:anywhere]"><%= coach_name %></p>
+          <% if coach.name.present? %>
+            <p class="text-[13.5px] [overflow-wrap:anywhere]" style="color: var(--color-ink-muted)"><%= coach.email %></p>
+          <% end %>
+        </div>
+      </div>
+
+      <%# Only with somebody else to pick (as the invite form). %>
+      <% if link_policy.reassign? && @team_coaches.to_a.size > 1 %>
+        <%= form_with url: backoffice_panel_client_coach_path(@link), method: :patch, scope: :client,
+              class: "mt-4 flex flex-col gap-1.5",
+              data: { turbo_confirm: t("#{scope}.coach_confirm", name: panel_client_name(@link)) } do |f| %>
+          <%= f.label :coach_id, t("#{scope}.coach_label"), for: "team-coach-select", class: "text-[13.5px] font-bold" %>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <%= f.select :coach_id, options_for_select(@team_coaches.map { |user| [ user.name.presence || user.email, user.id ] }, coach.id),
+                  {}, id: "team-coach-select", aria: { describedby: "team-coach-hint" },
+                  class: field_class, style: "background: var(--color-surface)" %>
+            <%= f.button t("#{scope}.coach_submit"), type: "submit", class: "btn-primary border-0 justify-center shrink-0",
+                  data: { turbo_submits_with: t("#{scope}.saving") } %>
+          </div>
+          <p id="team-coach-hint" class="text-[13px] leading-relaxed" style="color: var(--color-ink-muted)"><%= t("#{scope}.coach_hint") %></p>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="min-w-0">
+      <h3 class="text-[12.5px] font-bold uppercase tracking-wide mb-3" style="color: var(--color-ink-muted)"><%= t("#{scope}.assistants_title") %></h3>
+      <% if @team_assistants.empty? %>
+        <p id="team-assistants-empty" class="text-[14px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.assistants_none") %></p>
+      <% else %>
+        <ul id="team-assistants" class="flex flex-col gap-1 -mx-2">
+          <% @team_assistants.each do |assistant| %>
+            <% assistant_name = assistant.name.presence || assistant.email %>
+            <li id="<%= dom_id(assistant, :team_assistant) %>"
+                class="flex items-center gap-3 px-2 py-2 rounded-2xl motion-safe:animate-[menu-reveal_220ms_cubic-bezier(0.2,0.8,0.2,1)_both]">
+              <%= render "backoffice/panel/shared/avatar", name: assistant_name, size: 36 %>
+              <div class="min-w-0 flex-1">
+                <p class="text-[14.5px] font-semibold [overflow-wrap:anywhere]"><%= assistant_name %></p>
+                <% if assistant.name.present? %>
+                  <p class="text-[13px] [overflow-wrap:anywhere]" style="color: var(--color-ink-muted)"><%= assistant.email %></p>
+                <% end %>
+              </div>
+              <% if link_policy.manage_assistants? %>
+                <%= button_to t("#{scope}.remove"), backoffice_panel_client_assistant_path(@link, assistant.id), method: :delete,
+                      class: "text-[13.5px] font-bold px-3 py-2 rounded-full cursor-pointer motion-safe:transition-colors hover:bg-[var(--color-draft-bg)] focus-visible:outline-2 focus-visible:outline-[var(--color-green)]",
+                      style: "color: var(--color-draft-text)", form: { class: "shrink-0" },
+                      aria: { label: t("#{scope}.remove_named", name: assistant_name) } %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+
+      <% if link_policy.manage_assistants? %>
+        <% if @available_assistants.present? %>
+          <%= form_with url: backoffice_panel_client_assistants_path(@link), method: :post, class: "mt-4 flex flex-col gap-1.5" do %>
+            <%= label_tag "team-assistant-select", t("#{scope}.assistant_label"), class: "text-[13.5px] font-bold" %>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <%= select_tag :user_id, options_for_select(@available_assistants.map { |user| [ user.name.presence || user.email, user.id ] }),
+                    id: "team-assistant-select", class: field_class, style: "background: var(--color-surface)" %>
+              <%= button_tag t("#{scope}.add"), type: "submit", class: "btn-primary border-0 justify-center shrink-0",
+                    data: { turbo_submits_with: t("#{scope}.saving") } %>
+            </div>
+          <% end %>
+        <% elsif @org_has_assistants %>
+          <p class="mt-4 text-[13.5px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.all_assigned") %></p>
+        <% else %>
+          <p id="team-no-assistants" class="mt-4 text-[13.5px] leading-relaxed" style="color: var(--color-ink-muted)">
+            <%= t("#{scope}.no_org_assistants") %>
+            <% if panel_can_manage_members? %>
+              <%= link_to t("#{scope}.invite_assistants"), backoffice_panel_settings_path,
+                    class: "font-bold underline underline-offset-2 hover:no-underline", style: "color: var(--color-green-text)" %>
+            <% end %>
+          </p>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</section>

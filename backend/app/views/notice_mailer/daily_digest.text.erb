@@ -1,0 +1,8 @@
+<%= t("notifications.digest.title") %>
+
+<% @notices.each do |notice| %>
+- <%= notice[:title] %>: <%= notice[:body] %>
+<% end %>
+
+<%= t("notifications.mailer.open_panel") %>: <%= @panel_url %>
+<%= t("notifications.mailer.preferences") %>: <%= @preferences_url %>

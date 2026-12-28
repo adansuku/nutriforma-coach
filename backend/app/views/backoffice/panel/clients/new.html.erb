@@ -1,0 +1,57 @@
+<% content_for :title, t("backoffice.panel.clients.invite.page_title") %>
+<% scope = "backoffice.panel.clients.invite" %>
+
+<div class="max-w-[640px]">
+  <%= link_to backoffice_panel_clients_path, class: "panel-back inline-flex items-center gap-1.5 text-[13.5px] font-semibold mb-3",
+        style: "color: var(--color-ink-muted)" do %>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    <%= t("backoffice.panel.clients.show.back") %>
+  <% end %>
+  <%= render "backoffice/panel/shared/page_header", title: t("#{scope}.title"), subtitle: t("#{scope}.subtitle") %>
+
+  <section class="panel-card panel-reveal">
+    <%= form_with url: backoffice_panel_clients_path, scope: :client, class: "flex flex-col gap-5" do |f| %>
+      <% if @errors.present? %>
+        <div id="invite-errors" role="alert" class="px-4 py-3 rounded-2xl text-[14px] font-semibold"
+             style="background: var(--color-draft-bg); color: var(--color-draft-text)">
+          <p><%= t("#{scope}.error_title") %></p>
+          <ul class="list-disc pl-5 mt-1 font-medium">
+            <% @errors.each do |message| %><li><%= message %></li><% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="flex flex-col gap-1.5">
+        <%= f.label :email, t("#{scope}.email_label"), class: "text-[13.5px] font-bold" %>
+        <%= f.email_field :email, value: @email, autocomplete: "off", autofocus: true,
+              placeholder: t("#{scope}.email_placeholder"),
+              aria: { describedby: [("invite-errors" if @errors.present?), "invite-email-hint"].compact.join(" "),
+                      invalid: @errors.present? },
+              class: "w-full px-4 py-3 rounded-xl text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)]",
+              style: "background: var(--color-surface)" %>
+        <p id="invite-email-hint" class="text-[13px] leading-relaxed" style="color: var(--color-ink-muted)"><%= t("#{scope}.email_hint") %></p>
+      </div>
+
+      <%# The client's coach: staff in support mode (NUTRI-075) can't be the
+          coach and pick one; an owner may invite for another coach (NUTRI-101). %>
+      <% if @invite_coaches.present? %>
+        <% coach_scope = support_mode? ? "backoffice.support.invite_client" : scope %>
+        <div class="flex flex-col gap-1.5">
+          <%= f.label :coach_id, t("#{coach_scope}.coach_label"), class: "text-[13.5px] font-bold" %>
+          <%= f.select :coach_id, options_for_select(@invite_coaches.map { |coach| [ coach.name.presence || coach.email, coach.id ] }, @coach_id),
+                {}, aria: { describedby: "invite-coach-hint" },
+                class: "w-full px-4 py-3 rounded-xl text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)]",
+                style: "background: var(--color-surface)" %>
+          <p id="invite-coach-hint" class="text-[13px] leading-relaxed" style="color: var(--color-ink-muted)"><%= t("#{coach_scope}.coach_hint") %></p>
+        </div>
+      <% end %>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <%= f.button t("#{scope}.submit"), type: "submit", class: "btn-primary border-0",
+              data: { turbo_submits_with: t("#{scope}.submitting") } %>
+        <%= link_to t("backoffice.shared.cancel"), backoffice_panel_clients_path,
+              class: "text-[14px] font-semibold px-3 py-2 rounded-full hover:underline", style: "color: var(--color-ink-muted)" %>
+      </div>
+    <% end %>
+  </section>
+</div>

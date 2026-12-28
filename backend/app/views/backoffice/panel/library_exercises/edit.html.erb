@@ -1,0 +1,42 @@
+<% scope = "backoffice.panel.library" %>
+<%# The stored name: a 422 re-render carries the submitted (maybe blank) one. %>
+<% stored_name = @exercise.name_in_database %>
+<% ctx = LibraryItemPolicy::Context.new(organization: current_organization, item: @exercise) %>
+<% content_for :title, t("#{scope}.edit.page_title", name: stored_name) %>
+
+<%= render "backoffice/shared/flash" %>
+<%= render "backoffice/panel/library_exercises/back_link" %>
+<div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 mb-8">
+  <div class="flex items-center gap-4 min-w-0">
+    <%# Stored values only: a 422 may carry an invalid image URL. %>
+    <%= render "backoffice/panel/shared/exercise_thumb", size: 56,
+          exercise: Exercise.new(name: stored_name, image_url: @exercise.image_url_in_database) %>
+    <div class="min-w-0">
+      <h1 class="text-[28px] md:text-[36px] leading-tight font-extrabold tracking-tight break-words"><%= stored_name %></h1>
+      <p class="flex flex-wrap gap-1.5 mt-1.5">
+        <span class="library-tag" style="background: var(--color-green-soft); color: var(--color-green-text)"><%= t("#{scope}.list.own") %></span>
+        <% if @exercise.status_in_database == "published" %>
+          <span class="library-tag" style="background: var(--color-surface); color: var(--color-ink-muted)"><%= t("backoffice.shared.status.published") %></span>
+        <% else %>
+          <span class="library-tag" style="background: var(--color-draft-chip); color: var(--color-draft-text)"><%= t("backoffice.shared.status.draft") %></span>
+        <% end %>
+        <% if @exercise.ai_generated? %><%= ai_badge %><% end %>
+      </p>
+    </div>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <% if library_policy(ctx).duplicate? %>
+      <%= button_to duplicate_backoffice_panel_library_exercise_path(@exercise), class: "library-duplicate" do %>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+        <%= t("#{scope}.edit.duplicate") %>
+      <% end %>
+    <% end %>
+    <% if library_policy(ctx).destroy? %>
+      <%= button_to t("#{scope}.edit.delete"), backoffice_panel_library_exercise_path(@exercise), method: :delete,
+            class: "btn-danger", form: { data: { turbo_confirm: t("#{scope}.edit.delete_confirm", name: stored_name) } } %>
+    <% end %>
+  </div>
+</div>
+
+<%= render "backoffice/images/item_panel", item: @exercise if item_images_visible?(@exercise) %>
+<%= render "backoffice/panel/library_exercises/form", exercise: @exercise %>

@@ -1,0 +1,82 @@
+# AI generation of library items (NUTRI-055) and blocks (NUTRI-056):
+# statuses, error codes, rejection reasons, plan warnings and the brief's
+# validation.
+en:
+  ai:
+    kinds:
+      exercise: "Exercises"
+      recipe: "Recipes"
+      training_session: "Training session"
+      training_week: "Training week"
+      training_program: "Training program"
+      nutrition_day: "Diet day"
+      nutrition_week: "Diet week"
+    statuses:
+      queued: "Queued"
+      running: "Generating"
+      succeeded: "Finished"
+      partial: "Partly finished"
+      failed: "Failed"
+    error_codes:
+      quota_exceeded: "The organization's monthly AI limit has been reached."
+      refused: "The AI declined the brief. Try rephrasing it."
+      invalid_output: "The AI returned no valid result. Try again."
+      client_error: "The AI service could not be reached. Try again later."
+      timed_out: "The generation did not finish in time. Try again."
+    rejection_reasons:
+      invalid_item: "The result does not have the expected format."
+      invalid_name: "The name is missing or longer than 120 characters."
+      invalid_type: "The exercise type is not valid."
+      invalid_level: "The level is not valid."
+      sport_mismatch: "The sport does not match the brief."
+      invalid_metrics: "It uses metrics that do not belong to the sport."
+      invalid_servings: "Servings must be between 1 and 12."
+      invalid_instructions: "Instructions are missing or longer than 4000 characters."
+      invalid_ingredient_count: "It must have between 1 and 15 ingredients."
+      unknown_food: "It uses a food that is not in your library or that the brief excludes."
+      invalid_quantity: "Quantities must be between 1 and 1000 g."
+      allergen: "It contains an excluded allergen."
+      red_line: "It includes clinical content Nutriforma does not allow (diagnoses, low-FODMAP, curing diseases…)."
+      invalid_record: "It could not be saved to the library."
+      # Rows of an AI block plan (NUTRI-056).
+      unknown_item: "It uses an exercise or recipe that is not in your published library, or a rejected new proposal."
+      injury: "It loads an injured area of the brief."
+      diet: "It does not meet the brief's diet."
+      invalid_prescription: "It has out-of-range values (sets, rest, duration, distance, servings, meal or time)."
+      too_many_new_items: "The AI proposed more than 5 new items."
+      too_many_rows: "It goes beyond 12 rows per session or day."
+    # Soft rules of an AI block plan (NUTRI-056): the draft is saved anyway.
+    warnings:
+      volume_jump: "Week %{week} raises the volume more than recommended over the previous weeks."
+      sets_above_level: "«%{exercise}» in «%{session}»: %{sets} sets, above the level's maximum of %{max}."
+      days_per_week_mismatch: "«%{week}» has %{count} training days and the brief asks for %{expected}."
+      kcal_off_target: "«%{day}» adds up to %{kcal} kcal against a %{target} kcal target."
+  activemodel:
+    models:
+      ai/brief: "AI brief"
+    attributes:
+      ai/brief:
+        kind: "Type"
+        count: "Amount"
+        sport: "Sport"
+        level: "Level"
+        equipment: "Equipment"
+        goal: "Goal"
+        diet: "Diet"
+        excluded_allergens: "Excluded allergens"
+        meal_type: "Meal"
+        notes: "Notes"
+        weeks: "Weeks"
+        days_per_week: "Days per week"
+        session_minutes: "Minutes per session"
+        injury_areas: "Injured areas"
+        kcal: "Daily kcal"
+        meals_per_day: "Meals per day"
+        client_id: "Client"
+    errors:
+      models:
+        ai/brief:
+          unknown_values: "includes values that are not allowed: %{value}"
+          quota_exceeded: "Your organization has reached its monthly AI limit. It resets on the 1st."
+          organization_only: "can only be generated from an organization's panel"
+          not_found: "is not one of your active clients"

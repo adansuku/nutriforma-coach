@@ -1,0 +1,88 @@
+<%# Picker of a nutrition editor (NUTRI-052). None of its controls has a
+    `name`: it is never saved nor previewed with the block.
+      meal - library recipes, filtered by search and franja;
+      day  - library recipes (filtered by the franja they go to) or saved
+             meals (their rows are copied into the franja);
+      week - saved days, added on the ticked weekdays (an occupied day is
+             replaced).
+    Enter adds the first result, Esc closes it. Results come from
+    BlockPickersController (recipes / blocks). %>
+<% scope = "backoffice.panel.blocks.picker" %>
+<% nscope = "backoffice.panel.blocks.nutrition" %>
+<% week = kind == "nutrition_week" %>
+<% day = kind == "nutrition_day" %>
+<% src = if week
+           backoffice_panel_block_picker_blocks_path(parent_kind: "nutrition_week", exclude_id: @block.id)
+         else
+           backoffice_panel_block_picker_recipes_path
+         end %>
+<aside id="block-picker" class="block-picker panel-card !p-4 md:!p-5 <%= local_assigns[:classes] %>"
+       aria-labelledby="block-picker-title" data-block-editor-target="picker"
+       data-action="keydown.esc->block-editor#closePicker" <%= "hidden" unless open %>>
+  <div class="flex items-center justify-between gap-3 mb-3">
+    <h2 id="block-picker-title" class="text-[16px] font-bold" data-block-editor-target="pickerTitle"><%= t("#{scope}.title.#{week ? 'nutrition_week' : 'recipes'}") %></h2>
+    <button type="button" class="block-icon-button" data-action="block-editor#closePicker"
+            aria-label="<%= t("#{scope}.close") %>" title="<%= t("#{scope}.close") %>"><%= block_icon(:close) %></button>
+  </div>
+
+  <% if day %>
+    <div class="flex flex-wrap gap-1.5 mb-3" role="group" aria-label="<%= t("#{nscope}.picker_source") %>">
+      <% %w[recipes meals].each_with_index do |source, index| %>
+        <button type="button" class="chip border-0 <%= "chip-on" if index.zero? %>" aria-pressed="<%= index.zero? %>"
+                data-source="<%= source %>" data-block-editor-target="source" data-action="block-editor#sourceChanged">
+          <%= t("#{scope}.source.#{source}") %>
+        </button>
+      <% end %>
+    </div>
+  <% end %>
+
+  <label class="sr-only" for="block-picker-search"><%= t("#{scope}.search_label.#{week ? 'blocks' : 'recipes'}") %></label>
+  <div class="flex items-center gap-2.5 rounded-full px-4 h-11 focus-within:ring-2 focus-within:ring-[var(--color-green)]"
+       style="background: var(--color-surface)">
+    <%= nav_icon(:search, classes: "w-[17px] h-[17px] shrink-0") %>
+    <input type="search" id="block-picker-search" autocomplete="off" spellcheck="false" aria-keyshortcuts="/"
+           aria-describedby="block-picker-hint" aria-controls="block_picker_results"
+           placeholder="<%= t("#{scope}.search_placeholder.#{week ? 'blocks' : 'recipes'}") %>"
+           data-block-editor-target="search"
+           data-action="input->block-editor#search keydown.enter->block-editor#addFirst"
+           class="flex-1 min-w-0 bg-transparent outline-none text-[15px]">
+    <kbd class="block-kbd hidden md:inline-grid">/</kbd>
+  </div>
+
+  <% if week %>
+    <fieldset class="mt-3">
+      <legend class="block-label mb-1.5"><%= t("backoffice.panel.blocks.editor.week.days_legend") %></legend>
+      <div class="flex flex-wrap gap-1.5">
+        <% block_day_short.each_with_index do |short, index| %>
+          <label class="chip chip-check block-day-chip select-none" title="<%= block_day_names[index] %>">
+            <input type="checkbox" class="sr-only" value="<%= index %>" data-block-editor-target="dayCheck"
+                   aria-label="<%= block_day_names[index] %>">
+            <span aria-hidden="true"><%= short %></span>
+          </label>
+        <% end %>
+      </div>
+      <p class="text-[12px] mt-1.5" style="color: var(--color-ink-muted)"><%= t("#{nscope}.week.replace_hint") %></p>
+    </fieldset>
+  <% else %>
+    <label class="mt-3 flex items-center gap-2 text-[13.5px] font-semibold">
+      <span><%= t("#{scope}.#{day ? 'franja_destination' : 'franja_filter'}") %></span>
+      <select class="block-input block-input-sm !w-auto" data-block-editor-target="franjaSelect"
+              data-action="change->block-editor#loadResults">
+        <% unless day %><option value=""><%= t("#{scope}.any_franja") %></option><% end %>
+        <% Meal::TYPES.each do |meal_type| %>
+          <option value="<%= meal_type %>"><%= nutrition_meal_label(meal_type) %></option>
+        <% end %>
+      </select>
+    </label>
+    <p class="text-[12px] mt-1" style="color: var(--color-ink-muted)"><%= t("#{scope}.franja_hint") %></p>
+  <% end %>
+
+  <p id="block-picker-hint" class="text-[12px] mt-2" style="color: var(--color-ink-muted)"><%= t("#{scope}.hint") %></p>
+  <p class="sr-only" role="status" aria-live="polite" data-block-editor-target="announcer"></p>
+
+  <%= turbo_frame_tag "block_picker_results", src: src, loading: (open ? :eager : :lazy),
+        class: "clients-frame block mt-3 -mx-1 px-1 max-h-[22rem] xl:max-h-[calc(100vh-34rem)] xl:min-h-[12rem] overflow-y-auto overscroll-contain",
+        data: { block_editor_target: "frame" } do %>
+    <p class="text-[13.5px] py-3" style="color: var(--color-ink-muted)"><%= t("#{scope}.loading") %></p>
+  <% end %>
+</aside>

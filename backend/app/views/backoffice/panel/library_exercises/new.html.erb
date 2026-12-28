@@ -1,0 +1,6 @@
+<% content_for :title, t("backoffice.panel.library.new.page_title") %>
+<% scope = "backoffice.panel.library" %>
+
+<%= render "backoffice/panel/library_exercises/back_link" %>
+<%= render "backoffice/panel/shared/page_header", title: t("#{scope}.new.title"), subtitle: t("#{scope}.new.subtitle") %>
+<%= render "backoffice/panel/library_exercises/form", exercise: @exercise %>

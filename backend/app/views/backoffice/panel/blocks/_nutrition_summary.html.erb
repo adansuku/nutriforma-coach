@@ -1,0 +1,6 @@
+<%# kcal and macros of a saved nutrition block (Blocks::NutritionQuery), in
+    the lists of own blocks and of templates. Locals: summary. %>
+<span class="block text-[13px] mt-0.5 font-semibold tabular-nums break-words" data-nutrition-summary>
+  <%= nutrition_summary_line(summary) %>
+  <% unless summary[:complete] %><span class="block-chip-draft ml-1"><%= t("backoffice.panel.blocks.nutrition.incomplete") %></span><% end %>
+</span>

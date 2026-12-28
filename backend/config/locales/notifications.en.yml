@@ -1,0 +1,86 @@
+# Texts of notifications: emails and the coach panel (NUTRI-059). Comments in English.
+en:
+  notifications:
+    kinds:
+      plan_generated:
+        label: "Plan generated"
+        title: "Your plan is ready"
+        body: "We generated your plan for the week."
+      checkin_processed:
+        label: "Check-in processed"
+        title: "Check-in processed"
+        body: "We adjusted your plan with your check-in."
+      checkin_in_review:
+        label: "Check-in in review"
+        title: "Your coach is reviewing your check-in"
+        body: "Your check-in is being reviewed by your coach."
+      checkin_reviewed:
+        label: "Check-in reviewed"
+        title: "Your check-in was reviewed"
+        body: "Your coach reviewed your check-in."
+      plan_adjusted_injury:
+        label: "Plan adjusted for an injury"
+        title: "Plan adjusted for an injury"
+        body: "We adapted your plan to your injury."
+      checkin_pending:
+        label: "Check-in pending"
+        title: "Time for your weekly check-in"
+        body: "Your week %{week} check-in is pending."
+      plan_assigned:
+        label: "Plan assigned"
+        title: "Your coach assigned you a plan"
+        body: "%{coach} added workouts or meals to your calendar."
+      plan_updated:
+        label: "Plan updated"
+        title: "Your coach changed your plan"
+        body: "%{coach} changed your calendar."
+      coach_comment:
+        label: "Coach comment"
+        title: "A comment from your coach"
+        body: "%{coach} says: %{comment}"
+      message_new:
+        label: "New message"
+        title: "New message"
+        body: "You have a new message."
+      checkin_received:
+        label: "Check-in received"
+        title: "%{client} sent a check-in"
+        body: "Review the week %{week} check-in of %{client}."
+      session_completed:
+        label: "Session completed"
+        title: "%{client} completed a session"
+        body: "%{client} completed “%{session}”."
+      session_skipped:
+        label: "Session skipped"
+        title: "%{client} skipped a session"
+        body: "%{client} skipped “%{session}”."
+      injury_reported:
+        label: "Injury reported"
+        title: "%{client} reported an injury"
+        body: "%{client} reported an injury or discomfort: %{area}."
+      client_inactive:
+        label: "Inactive client"
+        title: "%{client} has been inactive"
+        body: "%{client} has logged no activity for %{days} days."
+      invitation_accepted:
+        label: "Invitation accepted"
+        title: "%{client} accepted your invitation"
+        body: "%{client} is now your client."
+      generation_done:
+        label: "Generation done"
+        title: "Generation finished"
+        body: "Your AI generation has finished. Drafts ready to review: %{count}."
+      plan_export_ready:
+        label: "Plan PDF ready"
+        title: "The PDF of %{client} is ready"
+        body: "You can now download the plan of %{client}. It will be available for 7 days."
+      daily_digest:
+        label: "Daily email summary"
+        title: "Daily email summary"
+        body: "One email each morning with yesterday's unread notices."
+    digest:
+      subject: "You have %{count} unread notice(s)"
+      title: "Your notices from the last 24 hours"
+    mailer:
+      open_panel: "Open the panel"
+      preferences: "Change my notification preferences"

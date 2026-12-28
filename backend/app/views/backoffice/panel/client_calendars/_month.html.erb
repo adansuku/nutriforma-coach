@@ -1,0 +1,59 @@
+<%# The ISO weeks covering the month. Compact cells: up to 2 session names
+    and «+N», meal count and kcal; a day opens its week. %>
+<% scope = "backoffice.panel.calendar.month" %>
+<% sep = t("backoffice.panel.common.separator") %>
+<div class="panel-card !p-0 overflow-hidden panel-reveal">
+  <table class="calendar-month w-full table-fixed border-collapse" id="calendar-month">
+    <caption class="sr-only"><%= panel_calendar_range_label(@range) %></caption>
+    <thead>
+      <tr>
+        <% @range.weeks.first.each do |date| %>
+          <th scope="col" class="py-2 text-[11.5px] font-extrabold uppercase tracking-[0.06em]" style="color: var(--color-ink-muted)">
+            <abbr title="<%= l(date, format: "%A").upcase_first %>" class="no-underline"><%= panel_calendar_weekday(date) %></abbr>
+          </th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% @range.weeks.each do |week| %>
+        <tr>
+          <% week.each do |date| %>
+            <% day = @grid.day(date) %>
+            <% names = day.sessions.map { |item| panel_session_label(item.record) } %>
+            <% label = [panel_calendar_full_date(date),
+                        (t("#{scope}.sessions", count: names.size) if names.any?),
+                        (t("#{scope}.meals", count: day.meals.size) if day.meals.any?),
+                        (nutrition_kcal(day.kcal) if day.kcal)].compact.join(sep) %>
+            <td id="calendar-day-<%= date.iso8601 %>" data-calendar-date="<%= date.iso8601 %>"
+                class="calendar-month-cell <%= 'calendar-month-out' unless @range.in_month?(date) %> <%= 'calendar-day-today' if date == Time.zone.today %>">
+              <%= link_to panel_calendar_path(view: "week", date: date.iso8601), class: "calendar-month-link", aria: { label: label } do %>
+                <span class="calendar-month-daynum"><%= date.day %></span>
+                <% if names.any? %>
+                  <span class="hidden md:flex flex-col gap-0.5 mt-1 min-w-0">
+                    <% names.first(2).each do |session_name| %>
+                      <span class="calendar-month-session truncate"><%= session_name %></span>
+                    <% end %>
+                    <% if names.size > 2 %>
+                      <span class="text-[11px] font-bold" style="color: var(--color-ink-muted)"><%= t("#{scope}.more", count: names.size - 2) %></span>
+                    <% end %>
+                  </span>
+                <% end %>
+                <% if day.meals.any? %>
+                  <span class="hidden md:block mt-1 text-[11px] font-semibold leading-tight tabular-nums" style="color: var(--color-ink-muted)">
+                    <%= [t("#{scope}.meals", count: day.meals.size), (nutrition_kcal(day.kcal) if day.kcal)].compact.join(sep) %>
+                  </span>
+                <% end %>
+                <% if names.any? || day.meals.any? %>
+                  <span class="md:hidden flex gap-1 mt-1" aria-hidden="true">
+                    <% if names.any? %><span class="calendar-dot calendar-dot-session"></span><% end %>
+                    <% if day.meals.any? %><span class="calendar-dot calendar-dot-meal"></span><% end %>
+                  </span>
+                <% end %>
+              <% end %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

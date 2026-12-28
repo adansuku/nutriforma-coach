@@ -1,0 +1,165 @@
+<%# Create / edit an own library exercise (NUTRI-051). Metric chips follow the
+    chosen sport (library-metrics); the model validates them anyway. The
+    status control only appears when the role may change it. %>
+<% scope = "backoffice.panel.library.form" %>
+<% field = "w-full px-4 py-3 rounded-xl text-[15px] outline-none focus:ring-2 focus:ring-[var(--color-green)]"
+   field_style = "background: var(--color-surface); color: var(--color-ink)"
+   label = "text-[13.5px] font-bold"
+   hint = "text-[13px] leading-relaxed" %>
+<% field_error = lambda do |attribute|
+     messages = exercise.errors.full_messages_for(attribute)
+     next if messages.empty?
+
+     tag.p(messages.to_sentence, id: "exercise-#{attribute}-error", class: "text-[13px] font-semibold",
+                                 style: "color: var(--color-draft-text)")
+   end %>
+<% error_attrs = lambda do |attribute, describedby = nil|
+     invalid = exercise.errors[attribute].any?
+     ids = [ ("exercise-#{attribute}-error" if invalid), describedby ].compact
+     { invalid: invalid, describedby: ids.join(" ").presence }.compact
+   end %>
+<% allowed_metrics = Sport.metrics_for(exercise.sport) %>
+<%# Only a valid https URL is previewed (a 422 may carry an invalid one). %>
+<% preview_url = exercise.image_url if exercise.image_url.to_s.match?(CatalogImage::HTTPS_URL) %>
+
+<%= form_with model: exercise, scope: :exercise,
+      url: exercise.new_record? ? backoffice_panel_library_exercises_path : backoffice_panel_library_exercise_path(exercise),
+      class: "flex flex-col gap-5 max-w-[760px]",
+      data: { controller: "library-metrics library-image-preview",
+              library_metrics_map_value: library_sport_metrics_map.to_json,
+              library_metrics_all_value: Sport::METRICS.to_json } do |f| %>
+  <% if exercise.errors.any? %>
+    <div id="exercise-errors" role="alert" class="px-4 py-3 rounded-2xl text-[14px] font-semibold"
+         style="background: var(--color-draft-bg); color: var(--color-draft-text)">
+      <p><%= t("#{scope}.error_title") %></p>
+      <ul class="list-disc pl-5 mt-1 font-medium">
+        <% exercise.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <section class="panel-card panel-reveal flex flex-col gap-5" aria-labelledby="exercise-section-basics">
+    <h2 id="exercise-section-basics" class="text-[17px] font-bold"><%= t("#{scope}.sections.basics") %></h2>
+    <div class="flex flex-col gap-1.5">
+      <%= f.label :name, t("#{scope}.name"), class: label %>
+      <%= f.text_field :name, required: true, autocomplete: "off", autofocus: exercise.new_record?,
+            placeholder: t("#{scope}.name_placeholder"), class: field, style: field_style,
+            aria: error_attrs.call(:name),
+            data: { library_image_preview_target: "name", action: "input->library-image-preview#updateInitials" } %>
+      <%= field_error.call(:name) %>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-1.5">
+        <%= f.label :sport, t("#{scope}.sport"), class: label %>
+        <%= f.select :sport, library_sport_options(exercise.sport), { include_blank: t("#{scope}.none") },
+              class: field, style: field_style, aria: error_attrs.call(:sport),
+              data: { library_metrics_target: "sport", action: "change->library-metrics#update" } %>
+        <%= field_error.call(:sport) %>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <%= f.label :type, t("#{scope}.type"), class: label %>
+        <%= f.select :type, library_type_options, { include_blank: t("#{scope}.none") },
+              class: field, style: field_style, aria: error_attrs.call(:type) %>
+        <%= field_error.call(:type) %>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <%= f.label :muscle_group, t("#{scope}.muscle_group"), class: label %>
+        <%= f.select :muscle_group, library_muscle_group_options(exercise.muscle_group), { include_blank: t("#{scope}.none") },
+              class: field, style: field_style %>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <%= f.label :level, t("#{scope}.level"), class: label %>
+        <%= f.select :level, library_level_options, { include_blank: t("#{scope}.none") },
+              class: field, style: field_style, aria: error_attrs.call(:level) %>
+        <%= field_error.call(:level) %>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <%= f.label :equipment, t("#{scope}.equipment"), class: label %>
+        <%= f.select :equipment, library_equipment_options, { include_blank: t("#{scope}.none") },
+              class: field, style: field_style %>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel-card panel-reveal flex flex-col gap-3" style="--reveal-delay: 40ms" aria-labelledby="exercise-section-metrics">
+    <h2 id="exercise-section-metrics" class="text-[17px] font-bold"><%= t("#{scope}.sections.metrics") %></h2>
+    <fieldset class="flex flex-col gap-2" aria-describedby="<%= ["exercise-metrics-hint", ("exercise-metrics-error" if exercise.errors[:metrics].any?)].compact.join(" ") %>">
+      <legend class="sr-only"><%= t("#{scope}.metrics") %></legend>
+      <p id="exercise-metrics-hint" class="<%= hint %>" style="color: var(--color-ink-muted)"><%= t("#{scope}.metrics_hint") %></p>
+      <%= hidden_field_tag "exercise[metrics][]", "", id: nil %>
+      <div class="flex flex-wrap gap-2">
+        <% Sport::METRICS.each do |metric| %>
+          <label class="chip chip-check select-none library-metric" data-library-metrics-target="chip" data-metric="<%= metric %>"
+                 <%= "hidden" unless allowed_metrics.include?(metric) %>>
+            <input type="checkbox" name="exercise[metrics][]" value="<%= metric %>" class="sr-only"
+                   id="exercise_metrics_<%= metric %>" <%= "checked" if Array(exercise.metrics).include?(metric) %>>
+            <%= t("sports.metrics.#{metric}") %>
+          </label>
+        <% end %>
+      </div>
+      <%= field_error.call(:metrics) %>
+    </fieldset>
+  </section>
+
+  <section class="panel-card panel-reveal flex flex-col gap-5" style="--reveal-delay: 80ms" aria-labelledby="exercise-section-media">
+    <h2 id="exercise-section-media" class="text-[17px] font-bold"><%= t("#{scope}.sections.media") %></h2>
+    <div class="flex items-start gap-4">
+      <div class="shrink-0" aria-hidden="true">
+        <%# No src at all without a URL (an empty src would request this page). %>
+        <%= tag.img src: preview_url, alt: "", width: 72, height: 72,
+              class: "rounded-2xl object-cover", style: "width: 72px; height: 72px",
+              hidden: preview_url.nil?,
+              data: { library_image_preview_target: "image", action: "error->library-image-preview#broken" } %>
+        <span class="rounded-2xl grid place-items-center font-extrabold select-none"
+              style="width: 72px; height: 72px; font-size: 26px; background: var(--color-green-soft); color: var(--color-green-text)"
+              data-library-image-preview-target="fallback" <%= "hidden" if preview_url %>><%= nav_initials(exercise.name) %></span>
+      </div>
+      <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+        <%= f.label :image_url, t("#{scope}.image_url"), class: label %>
+        <%= f.url_field :image_url, placeholder: "https://…", autocomplete: "off", spellcheck: false,
+              class: field, style: field_style, aria: error_attrs.call(:image_url, "exercise-image-hint"),
+              data: { library_image_preview_target: "input", action: "input->library-image-preview#preview" } %>
+        <p id="exercise-image-hint" class="<%= hint %>" style="color: var(--color-ink-muted)"><%= t("#{scope}.image_url_hint") %></p>
+        <%= field_error.call(:image_url) %>
+      </div>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <%= f.label :video_url, t("#{scope}.video_url"), class: label %>
+      <%= f.url_field :video_url, placeholder: "https://…", autocomplete: "off", spellcheck: false,
+            class: field, style: field_style, aria: error_attrs.call(:video_url, "exercise-video-hint") %>
+      <p id="exercise-video-hint" class="<%= hint %>" style="color: var(--color-ink-muted)"><%= t("#{scope}.video_url_hint") %></p>
+      <%= field_error.call(:video_url) %>
+    </div>
+  </section>
+
+  <section class="panel-card panel-reveal flex flex-col gap-1.5" style="--reveal-delay: 110ms">
+    <%= f.label :instructions, t("#{scope}.instructions"), class: label %>
+    <%= f.text_area :instructions, rows: 6, placeholder: t("#{scope}.instructions_placeholder"),
+          class: "#{field} resize-y leading-relaxed", style: field_style, aria: error_attrs.call(:instructions, "exercise-instructions-hint") %>
+    <p id="exercise-instructions-hint" class="<%= hint %>" style="color: var(--color-ink-muted)"><%= t("#{scope}.instructions_hint") %></p>
+    <%= field_error.call(:instructions) %>
+  </section>
+
+  <section class="panel-card panel-reveal flex flex-col gap-1.5" style="--reveal-delay: 120ms">
+    <% if @can_set_status %>
+      <%= f.label :status, t("#{scope}.status"), class: label %>
+      <%= f.select :status, library_status_options, {}, class: "#{field} sm:max-w-[280px]", style: field_style,
+            aria: error_attrs.call(:status, "exercise-status-hint") %>
+      <p id="exercise-status-hint" class="<%= hint %>" style="color: var(--color-ink-muted)"><%= t("#{scope}.status_hint") %></p>
+      <%= field_error.call(:status) %>
+    <% else %>
+      <p class="text-[13.5px] font-bold"><%= t("#{scope}.status") %></p>
+      <p class="<%= hint %>" style="color: var(--color-ink-muted)">
+        <%= exercise.status == "published" ? t("#{scope}.status_locked_published") : t("#{scope}.status_locked_draft") %>
+      </p>
+    <% end %>
+  </section>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <%= f.button exercise.new_record? ? t("#{scope}.create") : t("#{scope}.save"), type: "submit",
+          class: "btn-primary border-0", data: { turbo_submits_with: t("#{scope}.saving") } %>
+    <%= link_to t("backoffice.shared.cancel"), backoffice_panel_library_exercises_path,
+          class: "text-[14px] font-semibold px-3 py-2 rounded-full hover:underline", style: "color: var(--color-ink-muted)" %>
+  </div>
+<% end %>

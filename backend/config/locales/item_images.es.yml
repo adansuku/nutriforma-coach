@@ -1,0 +1,148 @@
+# AI images of recipes and exercises (NUTRI-058): the «Imagen con IA» panel of
+# the item screens, the batch action of the library lists and the «Borradores
+# de imagen» screen, in the coach panel and in staff. Labels of providers,
+# statuses and service errors live in images.es.yml. Comments in English.
+es:
+  backoffice:
+    item_images:
+      flash:
+        started: "Generando una imagen de «%{name}». Aparecerá como borrador para que la revises."
+        approved: "Imagen aprobada: «%{name}» ya la usa."
+        discarded: "Borrador descartado. «%{name}» conserva su imagen."
+        approved_all:
+          one: "Se ha aprobado %{count} imagen."
+          other: "Se han aprobado %{count} imágenes."
+        approve_skipped:
+          one: "%{count} borrador no se ha podido aprobar (sin permiso o ya revisado)."
+          other: "%{count} borradores no se han podido aprobar (sin permiso o ya revisados)."
+        nothing_to_approve: "No había borradores que aprobar."
+        batch_started:
+          one: "Se ha puesto en cola %{count} imagen. Aparecerá aquí como borrador."
+          other: "Se han puesto en cola %{count} imágenes. Aparecerán aquí como borradores."
+        batch_skipped_quota:
+          one: "%{count} se ha dejado fuera por falta de presupuesto mensual de imágenes."
+          other: "%{count} se han dejado fuera por falta de presupuesto mensual de imágenes."
+        batch_skipped_busy:
+          one: "%{count} ya tenía una imagen en marcha."
+          other: "%{count} ya tenían una imagen en marcha."
+        batch_capped:
+          one: "Queda %{count} más sin foto: vuelve a lanzar la acción para el resto."
+          other: "Quedan %{count} más sin foto: vuelve a lanzar la acción para el resto."
+        batch_none_budget: "El presupuesto mensual de imágenes no alcanza para ninguna más."
+      library:
+        batch_button: "Generar imágenes de los que no tienen foto"
+        drafts_button: "Borradores de imagen"
+        drafts_pending:
+          one: "%{count} borrador pendiente"
+          other: "%{count} borradores pendientes"
+      panel:
+        title: "Imagen con IA"
+        subtitle: "Genera una imagen con el estilo de la biblioteca. Queda como borrador: este elemento conserva su imagen hasta que apruebes una."
+        current: "Imagen actual"
+        current_alt: "Imagen actual de %{name}"
+        no_image: "Sin imagen"
+        origin:
+          stock: "Banco de imágenes"
+          own: "Propia"
+          ai: "IA"
+        style: "Estilo"
+        runs_with: "Se ejecuta con"
+        cost: "Coste por imagen"
+        budget: "Presupuesto del mes"
+        budget_left: "Quedan %{amount}"
+        unlimited: "Sin límite"
+        no_style:
+          panel: "Aún no hay un estilo de imagen activo para %{kind}. Un propietario puede crearlo en Ajustes."
+          staff: "Aún no hay un estilo global de imagen activo para %{kind}."
+        no_style_link: "Ver estilos de imagen"
+        note_label: "Nota para la imagen (opcional)"
+        note_placeholder: "Ej.: más luz natural, plano cenital"
+        note_hint: "Se añade al estilo. Máximo %{max} caracteres."
+        submit: "Generar imagen"
+        submit_again: "Generar otra imagen"
+        submitting: "Generando…"
+        busy: "Ya hay una imagen en marcha. Espera a que termine."
+        only_drafts: "Con tu rol solo puedes generar imágenes de elementos en borrador."
+        no_access: "Tu rol no permite generar imágenes con IA."
+        history: "Últimas imágenes (hasta %{count})"
+        empty: "Todavía no hay imágenes generadas para este elemento."
+      card:
+        item_missing: "Elemento eliminado"
+        alt: "Borrador de imagen de %{name}"
+        note: "Nota: %{note}"
+        approve: "Aprobar"
+        approving: "Aprobando…"
+        approve_confirm: "Esto sustituirá la imagen actual de «%{name}». La anterior se conserva guardada. ¿Aprobar?"
+        discard: "Descartar"
+        discarding: "Descartando…"
+        review_denied: "Solo quien puede editar este elemento puede aprobarlo o descartarlo."
+        regenerate: "Regenerar con una variación"
+        variation_label: "Qué cambiar"
+        variation_placeholder: "Ej.: fondo más claro, sin cubiertos"
+        regenerate_submit: "Regenerar"
+        regenerating: "Generando…"
+      progress:
+        running:
+          one: "%{count} imagen en cola o generándose…"
+          other: "%{count} imágenes en cola o generándose…"
+        done: "Todas las imágenes han terminado."
+        refresh: "Actualizar la lista"
+      drafts:
+        page_title: "Borradores de imagen"
+        title: "Borradores de imagen"
+        subtitle: "Imágenes con IA pendientes de revisar. Ningún elemento cambia hasta que apruebas su borrador."
+        back:
+          panel: "Biblioteca"
+          staff: "Catálogo"
+        approve_all:
+          one: "Aprobar el borrador"
+          other: "Aprobar todos (%{count})"
+        approve_all_confirm: "Se aprobarán los borradores que puedes revisar (%{count} en total) y sustituirán las imágenes actuales. Las anteriores se conservan guardadas. ¿Continuar?"
+        approve_batch:
+          one: "Aprobar el borrador"
+          other: "Aprobar el lote (%{count})"
+        approve_batch_confirm: "Se aprobarán los borradores de este lote (%{count}) y sustituirán las imágenes actuales. ¿Continuar?"
+        approving: "Aprobando…"
+        batch:
+          one: "Lote del %{date} · %{count} borrador"
+          other: "Lote del %{date} · %{count} borradores"
+        loose: "Imágenes sueltas"
+        truncated: "Se muestran %{shown} de %{total} borradores. Revisa estos y recarga para ver el resto."
+        empty:
+          title: "No hay borradores por revisar"
+          body: "Cuando generes imágenes con IA desde un elemento o desde la acción por lotes, aparecerán aquí."
+      show:
+        page_title: "Imagen con IA"
+        title: "Imagen con IA"
+        back: "Volver a %{name}"
+        back_drafts: "Volver a los borradores"
+      batch:
+        page_title: "Generar imágenes"
+        title: "Generar imágenes de los que no tienen foto"
+        back:
+          exercise: "Ejercicios"
+          recipe: "Recetas"
+        subtitle:
+          exercise: "Pone en cola una imagen con IA para cada ejercicio sin foto. Cada resultado es un borrador que revisas antes de usarlo."
+          recipe: "Pone en cola una imagen con IA para cada receta sin foto. Cada resultado es un borrador que revisas antes de usarla."
+        summary: "Resumen antes de generar"
+        scope_filtered: "Con los filtros actuales de la lista."
+        scope_all:
+          panel: "Toda tu biblioteca propia (el catálogo de Nutriforma no se toca)."
+          staff: "Todo el catálogo global."
+        candidates: "Sin foto y libres"
+        will_queue: "Se generarán"
+        cost: "Coste estimado"
+        budget: "Presupuesto restante"
+        style: "Estilo: %{name}"
+        capped: "Cada lote admite como máximo %{cap}. Quedarán %{count} para lanzar después."
+        skipped_quota:
+          one: "El presupuesto mensual no alcanza para %{count} de los que tocaban: se deja fuera."
+          other: "El presupuesto mensual no alcanza para %{count} de los que tocaban: se dejan fuera."
+        none: "No hay elementos sin foto y sin imagen en marcha que cumplan los filtros."
+        drafts_note: "Los resultados aparecen en «Borradores de imagen». Nada cambia hasta que apruebes."
+        confirm:
+          one: "Generar %{count} imagen"
+          other: "Generar %{count} imágenes"
+        confirming: "Poniendo en cola…"
+        cancel: "Cancelar"

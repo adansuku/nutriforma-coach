@@ -1,0 +1,1123 @@
+es:
+  errors:
+    checkin_reviews:
+      invalid_action: "Elige aplicar, modificar o descartar."
+      not_pending: "Este check-in ya no está pendiente de revisión."
+      link_inactive: "El cliente ya no está vinculado."
+      invalid_kcal_pct: "El cambio de calorías debe ser un número entero entre %{min} y %{max} %."
+      invalid_volume_pct: "El cambio de volumen debe ser un número entero entre %{min} y %{max} %."
+      comment_too_long: "El comentario no puede superar los %{max} caracteres."
+    not_authorized: "No tienes permiso para esta acción"
+    not_found: "No encontrado"
+    coach_managed_plans: "Tu entrenador se encarga de tus planes. Pídele a él los cambios."
+    # The engine never overwrites a plan a coach wrote (NUTRI-048)
+    coach_plan_protected: "Esa semana la ha planificado tu entrenador: el motor no la sobrescribe."
+    # Coach library (NUTRI-045)
+    library:
+      in_use: "No se puede borrar: se está usando en un plan, una receta o un bloque"
+      global_read_only: "Los elementos del catálogo global son de solo lectura: duplícalo para editarlo"
+    # Reusable blocks (NUTRI-046)
+    blocks:
+      in_use: "No se puede borrar: el bloque forma parte de otro bloque"
+      stale_version: "El bloque ha cambiado desde que lo abriste: recárgalo y vuelve a aplicar tus cambios"
+      too_deep: "El bloque supera el máximo de 4 niveles de bloques anidados"
+      global_read_only: "Las plantillas de Nutriforma son de solo lectura: duplica el bloque para editarlo"
+      # Nutrition blocks (NUTRI-047)
+      not_supported: "El calendario solo está disponible para bloques de entrenamiento"
+    # Client calendar (NUTRI-048)
+    calendar:
+      client_not_active: "El cliente no tiene un vínculo activo contigo: no se puede tocar su calendario"
+      engine_plans_enabled: "El motor gestiona los planes de este cliente. Desactiva los planes automáticos para planificar a mano."
+      invalid_dates: "Las fechas no son válidas: usa el formato AAAA-MM-DD"
+      until_before_start: "La fecha final no puede ser anterior a la de inicio"
+      span_too_long: "El rango no puede superar %{max_days} días"
+      invalid_weekdays: "Los días de la semana deben ir del 1 (lunes) al 7 (domingo)"
+      invalid_mode: "El modo debe ser «replace» o «append»"
+      invalid_meal_type: "El tipo de comida no es válido"
+      meal_type_required: "Indica el tipo de comida (desayuno, comida, merienda o cena) para aplicar esta comida"
+      allergen_conflict: "No se puede aplicar: contiene alérgenos que el cliente ha declarado (%{recipes})"
+      nothing_to_apply: "El bloque no tiene nada que aplicar en esas fechas"
+      too_deep: "El bloque supera el máximo de 4 niveles de bloques anidados"
+      nothing_to_undo: "No hay ninguna operación que deshacer"
+      not_reapplicable: "Solo se puede reaplicar una aplicación de bloque que no se haya deshecho y cuyo bloque siga existiendo"
+      invalid_scope: "El alcance debe ser «all», «training» o «nutrition»"
+      invalid_targets: "Indica entre 1 y %{max} fechas de destino"
+      nothing_to_copy: "No hay sesiones ni comidas que copiar en esas fechas"
+      nothing_to_draft: "El motor no ha propuesto nada para esa semana"
+      invalid_item_type: "El tipo debe ser «session» o «meal»"
+      invalid_position: "La posición debe ser un número entero mayor o igual que 0"
+      completed_item: "El cliente ya lo ha completado: no se puede mover ni borrar"
+      same_date: "Ya está en esa fecha: elige otra fecha u otra posición"
+      invalid_sport: "El deporte no existe en el catálogo"
+      invalid_exercises: "Los ejercicios deben ser una lista de objetos"
+      exercise_not_available: "Algún ejercicio no existe o no está en la biblioteca de tu organización"
+      recipe_not_available: "La receta no existe o no está en la biblioteca de tu organización"
+      invalid_servings: "Las raciones deben ser un número mayor que 0"
+      profile_required: "El cliente todavía no ha rellenado su perfil: el motor no puede proponer un plan"
+      unsupported_sport: "El motor todavía no genera planes de entreno para %{sport}"
+      block_required: "Indica el bloque que quieres aplicar"
+  activerecord:
+    # Attribute names used in user-facing validation messages (full_messages),
+    # so a 422 body never leaks the English column name.
+    attributes:
+      # Athlete's session feedback (NUTRI-054)
+      session_feedback:
+        rpe: "El RPE"
+        comment: "El comentario"
+      # Admin sign-in and password screens (NUTRI-069)
+      admin:
+        email: "Email"
+        password: "Contraseña"
+        password_confirmation: "Confirmación de contraseña"
+        remember_me: "Recordarme"
+        reset_password_token: "El enlace para restablecer la contraseña"
+      meal:
+        recipe_id: "La receta"
+        # Coach calendar (NUTRI-048)
+        time: "La hora"
+        notes: "Las notas"
+        position: "La posición"
+        origin: "El origen"
+      session:
+        name: "El nombre"
+        type: "El tipo de sesión"
+        notes: "Las notas"
+        position: "La posición"
+        origin: "El origen"
+      session_exercise:
+        duration_seconds: "La duración"
+        distance_m: "La distancia"
+        rounds: "Las rondas"
+        intensity: "La intensidad"
+        notes: "Las notas"
+        metrics: "Métricas"
+      profile:
+        diet_prefs: "Dieta"
+        allergies: "Alergias"
+        food_aversions: "Las aversiones"
+        secondary_goal: "El objetivo secundario"
+        sport: "Deporte"
+        meal_times: "El horario de comidas"
+      exercise:
+        name: "El nombre"
+        type: "El tipo"
+        level: "El nivel"
+        sport: "Deporte"
+        metrics: "Métricas"
+        image_url: "La imagen"
+        status: "El estado"
+      user:
+        role: "Tipo de cuenta"
+      organization:
+        name: "El nombre de la organización"
+      membership:
+        role: "El rol"
+        user_id: "El usuario"
+      invitation:
+        email: "El email"
+        role: "El rol"
+      coach_client:
+        email: "El email"
+        coach: "El entrenador"
+        client: "El cliente"
+        invited_by: "Quien invita"
+        status: "El estado"
+        engine_plans: "Los planes automáticos"
+      coach_client_assistant:
+        assistant_id: "El asistente"
+      # Coach library (NUTRI-045)
+      food:
+        name: "El nombre"
+        allergens: "Alérgenos"
+        status: "El estado"
+      recipe:
+        name: "El nombre"
+        base_servings: "Las raciones"
+        image_url: "La imagen"
+        status: "El estado"
+        foods: "Los alimentos"
+      recipe_food:
+        food: "El alimento"
+        quantity_g: "La cantidad"
+      # Reusable blocks (NUTRI-046)
+      block:
+        name: "El nombre"
+        kind: "El tipo de bloque"
+        sport: "Deporte"
+        session_type: "El tipo de sesión"
+        description: "La descripción"
+        tags: "Las etiquetas"
+        status: "El estado"
+        source: "El origen"
+        version: "La versión"
+        exercises: "Los ejercicios"
+        slots: "Los bloques"
+        parent_slots: "bloques que lo contienen"
+        recipes: "Las recetas"
+        target: "El objetivo"
+      # Nutrition blocks (NUTRI-047)
+      block_recipe:
+        block: "El bloque"
+        recipe: "La receta"
+        position: "La posición"
+        servings: "Las raciones"
+        meal_type: "El tipo de comida"
+        time: "La hora"
+        notes: "Las notas"
+      block_exercise:
+        block: "El bloque"
+        exercise: "El ejercicio"
+        position: "La posición"
+        sets: "Las series"
+        reps: "Las repeticiones"
+        duration_seconds: "La duración"
+        distance_m: "La distancia"
+        intensity: "La intensidad"
+        rest_seconds: "El descanso"
+        rounds: "Las rondas"
+        notes: "Las notas"
+        metrics: "Métricas"
+      block_slot:
+        parent_block: "El bloque"
+        child_block: "El bloque incluido"
+        day_offset: "El día"
+        position: "La posición"
+    errors:
+      messages:
+        invalid_status: "El estado debe ser «done» (hecha) o «skipped» (omitida)"
+        substitutions_locked: "Tu entrenador no permite cambiar ejercicios o recetas aquí"
+        invalid_url: "debe ser una URL https válida"
+        unknown_values: "incluye valores no admitidos: %{value}"
+      models:
+        goal:
+          attributes:
+            target_date:
+              not_future: "debe ser una fecha futura"
+        # Meal schedule (NUTRI-023)
+        profile:
+          attributes:
+            meal_times:
+              invalid: "no es válido"
+              unknown_values: "incluye comidas no admitidas: %{value}"
+              invalid_time: "debe usar horas en formato HH:MM, entre 00:00 y 23:59 (revisa: %{value})"
+        meal:
+          attributes:
+            recipe_id:
+              forbidden_by_diet_or_allergy: "no está permitida por tu dieta o alergias declaradas"
+        # Coach platform (NUTRI-043)
+        membership:
+          attributes:
+            base:
+              last_owner: "La organización debe tener al menos un propietario"
+            user_id:
+              taken: "ya es miembro de esta organización"
+        invitation:
+          attributes:
+            base:
+              invalid: "La invitación no es válida"
+              expired: "La invitación ha caducado"
+              revoked: "La invitación ha sido revocada"
+              accepted: "La invitación ya se ha usado"
+              email_mismatch: "La invitación es para otro email"
+              already_member: "Ya eres miembro de esta organización"
+              active_client: "Eres cliente de esta organización: desvincúlate antes de unirte como miembro"
+            email:
+              already_member: "ya pertenece a un miembro de la organización"
+        # Coach <-> client links (NUTRI-044)
+        coach_client:
+          attributes:
+            base:
+              invalid: "El código de invitación no es válido"
+              not_invited: "Esta invitación ya no está disponible"
+              expired: "La invitación ha caducado"
+              email_mismatch: "La invitación es para otro email"
+              member_of_organization: "Eres miembro de esta organización: no puedes ser su cliente"
+              already_coached: "Ya tienes un entrenador. Desvincúlate antes de aceptar otro"
+              already_member: "Ese email pertenece a un miembro de la organización"
+              already_client: "Ese email ya es de un cliente de la organización"
+              invalid_coach: "El entrenador debe ser propietario o entrenador de la organización"
+              coach_unavailable: "La persona que te invitó ya no es entrenador de esta organización"
+              invalid_assistant: "La persona debe ser asistente de la organización"
+              archived: "El cliente está archivado"
+        coach_client_assistant:
+          attributes:
+            assistant_id:
+              taken: "ya está asignado a este cliente"
+        # Coach library (NUTRI-045)
+        recipe_food:
+          attributes:
+            food:
+              outside_library: "debe ser del catálogo global o de la biblioteca de la organización de la receta"
+        recipe:
+          attributes:
+            foods:
+              invalid_list: "deben ser una lista de objetos con food_id, quantity_g y note"
+              outside_library: "deben estar en la biblioteca de la organización (catálogo global publicado o propios)"
+        # Reusable blocks (NUTRI-046)
+        block:
+          attributes:
+            kind:
+              immutable: "no se puede cambiar: crea un bloque nuevo"
+              not_supported: "no admite escalado: solo se escala una comida o un día de nutrición (los días de una semana se comparten con otros bloques)"
+            session_type:
+              training_only: "solo se admite en bloques de entrenamiento"
+            base:
+              target_kcal_out_of_range: "El objetivo de kcal debe ser un número entero entre %{min} y %{max}"
+              plan_day_outside_week: "El día del plan debe ser un número entre 1 y 7"
+            version:
+              invalid: "debe ser un número entero"
+            tags:
+              too_many: "no pueden ser más de %{count}"
+              too_long: "no pueden tener más de %{count} caracteres cada una"
+            exercises:
+              invalid_list: "deben ser una lista de objetos con exercise_id"
+              outside_library: "deben estar en la biblioteca de la organización (catálogo global publicado o propios)"
+              training_only: "solo se admiten en una sesión de entrenamiento"
+            recipes:
+              invalid_list: "deben ser una lista de objetos con recipe_id"
+              outside_library: "deben estar en la biblioteca de la organización (catálogo global publicado o propias)"
+              nutrition_only: "solo se admiten en una comida o un día de nutrición"
+              no_kcal: "no suman kcal: no hay nada que escalar"
+              empty_plan_day: "no se pueden tomar de ese día: el día del plan no tiene comidas"
+            # Nutrition target of a meal/day/week (NUTRI-052)
+            target:
+              not_supported: "solo se admite en comidas, días y semanas de nutrición"
+              invalid: "debe ser un objeto con kcal, protein, carbs y fat"
+              unknown_keys: "incluye claves no admitidas: %{value} (solo kcal, protein, carbs y fat)"
+              kcal_out_of_range: "debe tener unas kcal enteras entre %{min} y %{max}"
+              grams_out_of_range: "debe tener la proteína, los carbohidratos y la grasa en gramos entre %{min} y %{max}"
+            slots:
+              invalid_list: "deben ser una lista de objetos con child_block_id y day_offset"
+              outside_organization: "deben ser bloques de esta organización"
+              cycle: "no pueden incluir este mismo bloque ni uno que ya lo contenga"
+              too_deep: "superan el máximo de 4 niveles de bloques anidados"
+        block_exercise:
+          attributes:
+            block:
+              not_a_session: "debe ser una sesión: las semanas y los programas se componen de bloques, no de ejercicios"
+            metrics:
+              invalid: "deben ser un objeto con el valor de cada métrica"
+              invalid_values: "deben ser números positivos o cero (ritmo y zona admiten un texto corto): revisa %{value}"
+        # Nutrition blocks (NUTRI-047)
+        block_recipe:
+          attributes:
+            block:
+              not_nutrition: "debe ser una comida o un día de nutrición: una semana se compone de días, no de recetas"
+            meal_type:
+              required_in_day: "es obligatorio en un día de nutrición (desayuno, comida, merienda o cena)"
+        block_slot:
+          attributes:
+            parent_block:
+              not_composite: "debe ser una semana o un programa: una sesión, una comida o un día no contienen bloques"
+            child_block:
+              itself: "no puede ser el propio bloque"
+              other_organization: "debe ser de la misma organización"
+              wrong_kind: "no es válido aquí (%{kind}): una semana contiene sesiones, un programa contiene semanas o programas y una semana de nutrición contiene días de nutrición"
+            day_offset:
+              outside_week: "debe estar entre 0 y 6 dentro de una semana"
+              not_week_start: "debe ser múltiplo de 7 dentro de un programa (inicio de semana)"
+              day_taken: "ya tiene un día de nutrición en esta semana"
+  # Coach platform (NUTRI-043)
+  organizations:
+    default_name: "Organización de %{name}"
+    roles:
+      owner: "Propietario"
+      coach: "Entrenador"
+      assistant: "Asistente"
+  users:
+    roles:
+      athlete: "Atleta"
+      coach: "Entrenador"
+    errors:
+      consent_required: "Debes aceptar la política de privacidad para crear la cuenta"
+      wrong_password: "La contraseña no es correcta"
+      last_owner: "Eres el único propietario de una organización: transfiere la propiedad o ciérrala antes de borrar tu cuenta"
+      invalid_disclaimer: "La versión o la fecha de aceptación del aviso no son válidas"
+  invitations:
+    statuses:
+      pending: "Pendiente"
+      accepted: "Aceptada"
+      revoked: "Revocada"
+      expired: "Caducada"
+  rules:
+    adjustments:
+      r1: "Tu peso se ha estancado y estás cumpliendo bien: bajamos un poco las calorías."
+      r2: "Esta semana la adherencia ha bajado. Antes de tocar el plan, vamos a simplificarlo para que te sea más fácil seguirlo."
+      r3: "Estás perdiendo peso demasiado rápido: subimos las calorías para cuidar tu masa muscular."
+      r4: "Ajustamos las calorías para que tu progreso de fuerza vaya al ritmo adecuado."
+      r5: "Notamos que pasas hambre: mantenemos las calorías pero subimos proteína y fibra para que te sacies mejor."
+      r6: "Llevas tiempo en déficit: una semana a mantenimiento te ayudará a recuperar y seguir progresando."
+      r7: "Vienes con poca energía y mal descanso: bajamos el volumen de entreno esta semana para que te recuperes."
+      r8: "Mucho esfuerzo y rendimiento a la baja: toca una semana de descarga."
+      r9: "Vemos que no te da tiempo a completar los entrenos: ajustamos el plan a los días que de verdad entrenas."
+      r10: "Tu digestión no ha ido fina: cambiamos algunas recetas para que te siente mejor."
+      r11: "Has indicado una molestia nueva: en tu próximo plan quitaremos los ejercicios que puedan afectar a esa zona y añadiremos movilidad."
+      r11_persistent: "Llevas varias semanas con esta molestia: en tu próximo plan seguimos evitando los ejercicios de esa zona. Como no termina de resolverse, te recomendamos consultar a un profesional."
+      taper_volume_capped: "Estás en la fase final (taper) antes de tu objetivo: mantenemos el volumen bajo aunque la señal de esta semana apuntara a subirlo."
+  # Sports catalog (NUTRI-049): display names and labels for config/sports.yml.
+  sports:
+    names:
+      gym: "Gimnasio"
+      trail: "Trail"
+      road: "Running"
+      strength: "Fuerza"
+      boxing: "Boxeo"
+      padel: "Pádel"
+      hyrox: "Hyrox"
+      crossfit: "CrossFit"
+      cycling: "Ciclismo"
+      swimming: "Natación"
+      general: "General"
+    session_types:
+      run: "Rodaje"
+      run_quality: "Calidad"
+      long_run: "Tirada larga"
+      hill_repeats: "Cuestas"
+      strength: "Fuerza"
+      mobility: "Movilidad"
+      technique: "Técnica"
+      bag_work: "Saco"
+      sparring: "Sparring"
+      conditioning: "Acondicionamiento"
+      match: "Partido"
+      simulation: "Simulación"
+      wod: "WOD"
+      ride: "Salida en bici"
+      intervals: "Intervalos"
+      long_ride: "Salida larga"
+      swim: "Nado"
+      recovery: "Recuperación"
+    metrics:
+      sets: "Series"
+      reps: "Repeticiones"
+      weight_kg: "Peso (kg)"
+      rir: "RIR"
+      rpe: "RPE"
+      rounds: "Asaltos / rondas"
+      work_seconds: "Trabajo (s)"
+      rest_seconds: "Descanso (s)"
+      duration_minutes: "Duración (min)"
+      distance_m: "Distancia (m)"
+      elevation_gain_m: "Desnivel (m)"
+      pace: "Ritmo"
+      heart_rate_zone: "Zona de pulso"
+      power_watts: "Potencia (W)"
+  # Prescription items of a session exercise (NUTRI-054)
+  prescription:
+    intensity: "Intensidad"
+  # Engine run sessions explained to the athlete (NUTRI-107)
+  run_guide:
+    minutes:
+      one: "1 minuto"
+      other: "%{count} minutos"
+    reps:
+      one: "1 serie"
+      other: "%{count} series"
+    summary:
+      continuous: "Carrera suave: corres despacio y sin parar para ganar resistencia sin cansarte en exceso. Si te falta el aire, baja el ritmo o camina un poco."
+      tempo: "Carrera de calidad: hoy corres más rápido que en una carrera suave, a un ritmo exigente pero constante que puedas mantener. Sirve para aguantar ritmos altos durante más tiempo."
+      intervals: "Carrera de calidad: haces series, es decir, tramos rápidos alternados con tramos suaves para recuperar. Sirve para mejorar tu velocidad."
+    intensity:
+      continuous:
+        label: "Suave"
+        description: "Puedes hablar con frases completas sin ahogarte."
+      tempo:
+        label: "Moderada"
+        description: "Puedes decir frases cortas, pero no mantener una conversación."
+      intervals:
+        label: "Exigente"
+        description: "En los tramos rápidos solo te salen palabras sueltas. Las recuperaciones, muy suaves."
+    blocks:
+      warmup:
+        title: "Calentamiento"
+        description: "Camina y después trota muy suave, subiendo el ritmo poco a poco."
+      main:
+        title: "Parte principal"
+        continuous: "Corre de forma continua y cómoda en zona %{zone}, sin cambios de ritmo."
+        tempo: "Corre %{duration} sin parar a un ritmo exigente pero constante (zona %{zone})."
+        intervals: "Haz %{reps} de %{work} a ritmo rápido (zona %{zone}), con %{recovery} de trote suave para recuperar después de cada una."
+        remainder:
+          one: "Completa el minuto que queda corriendo suave."
+          other: "Completa los %{count} minutos que quedan corriendo suave."
+      cooldown:
+        title: "Vuelta a la calma"
+        description: "Trota cada vez más despacio hasta caminar y deja que bajen las pulsaciones."
+  # Reusable blocks (NUTRI-046)
+  blocks:
+    kinds:
+      training_session: "sesión de entrenamiento"
+      training_week: "semana de entrenamiento"
+      training_program: "programa de entrenamiento"
+      meal: "comida"
+      nutrition_day: "día de nutrición"
+      nutrition_week: "semana de nutrición"
+    # Name of a copy scaled to a kcal target (NUTRI-047)
+    scaled_name: "%{name} · %{kcal} kcal"
+  # Client calendar reports (NUTRI-048)
+  checkin_reviews:
+    modified_note: "Ajuste decidido por tu entrenador."
+
+  calendar:
+    warnings:
+      diet_mismatch: "«%{recipe}» no cumple la dieta del cliente"
+      sport_mismatch: "El bloque es de %{sport} y el cliente practica %{client_sport}"
+      unfilled_meal: "Sin receta apta para %{meal_type} el %{date}"
+    meal_types:
+      breakfast: "el desayuno"
+      lunch: "la comida"
+      snack: "la merienda"
+      dinner: "la cena"
+    blocked:
+      allergen_conflict: "«%{recipe}» contiene alérgenos del cliente: %{allergens}"
+  training_plans:
+    unsupported_sport: "Todavía no generamos planes de entreno automáticos para %{sport}. Tu entrenador puede planificarlo por ti."
+  goals:
+    viability:
+      insufficient_time: "El plazo hasta tu fecha objetivo es más corto de lo recomendado para este tipo de prueba: te preparamos para terminarla, no para tu mejor marca. Si quieres buscar tu mejor rendimiento, valora mover la fecha o elegir una prueba intermedia."
+  backoffice:
+    not_found:
+      page_title: "Página no encontrada · Nutriforma"
+      title: "No encontramos esta página"
+      body: "Puede que el enlace sea antiguo, que se haya movido o que no tengas acceso."
+      back: "Volver al inicio"
+    # Logged-out admin screens: layout of sign in / password reset (NUTRI-069)
+    auth:
+      brand: "Nutriforma"
+      footer: "Panel de Nutriforma para entrenadores, centros y equipo."
+      # Valid app account without any organization membership (NUTRI-073)
+      app_only_account: "Tu cuenta es de deportista: entra desde la app de Nutriforma."
+    layout:
+      title: "Panel · Nutriforma"
+      brand_suffix: " · Nutriforma"
+    rail:
+      home: "Inicio"
+      recipes: "Recetas"
+      foods: "Alimentos"
+      exercises: "Ejercicios"
+      users: "Usuarios"
+      organizations: "Organizaciones"
+      ai_review: "Revisar IA"
+      brand: "Nutriforma"
+      sign_out: "Cerrar sesión"
+      search_placeholder: "Buscar…"
+      # Responsive shell (NUTRI-073)
+      nav_label: "Navegación principal"
+      open_menu: "Abrir menú"
+      close_menu: "Cerrar menú"
+    # Coach panel inside the backoffice (NUTRI-073)
+    panel:
+      access:
+        no_memberships: "Ya no formas parte de ningún equipo. Si eres deportista, entra desde la app de Nutriforma."
+      nav:
+        home: "Inicio"
+        clients: "Clientes"
+        calendar: "Calendario"
+        library: "Biblioteca"
+        blocks: "Bloques"
+        messages: "Mensajes"
+        ai: "IA"
+        settings: "Ajustes"
+        coming_soon_tag: "Próximamente"
+        coming_soon_label: "%{section} (próximamente)"
+        organization: "Organización"
+        switch_organization: "Cambiar de organización"
+        switch_organization_named: "Organización: %{organization}. Cambiar de organización"
+        switch_submit: "Cambiar"
+        signed_in_as: "%{name} · %{role}"
+      # Coach home (NUTRI-073): counts, check-ins, skipped sessions and alerts (CoachDashboardQuery)
+      dashboard:
+        page_title: "Inicio · Nutriforma"
+        title: "Inicio"
+        greeting: "Hola"
+        greeting_named: "Hola, %{name}"
+        subtitle: "Esto es lo que necesita tu atención esta semana en %{organization}."
+        counts:
+          active_clients: "Clientes activos"
+          invited_clients: "Invitaciones pendientes"
+          accessible: "%{label}: %{count}. Ver en Clientes"
+        empty:
+          title: "Aún no tienes clientes"
+          body: "Invita a tu primer cliente para empezar a planificar su entreno y su dieta."
+          body_assigned: "Aún no tienes clientes asignados. Aparecerán aquí cuando te asignen alguno."
+        checkins:
+          title: "Check-ins por revisar"
+          empty: "No hay check-ins nuevos en los últimos 7 días."
+          week: "Semana %{week}"
+          adherence: "Adherencia %{value} de 5"
+          energy: "Energía %{value} de 5"
+        sessions:
+          title: "Sesiones no hechas"
+          empty: "Ninguna sesión sin hacer en los últimos 7 días."
+        alerts:
+          title: "Alertas"
+          empty: "Todo en orden: no hay alertas."
+          no_checkin: "Sin check-in desde hace 2 semanas"
+          injury: "Lesión nueva"
+          injury_area: "Lesión nueva: %{area}"
+          invitation_expired: "Invitación caducada"
+          invitation_expired_for: "Invitación caducada para %{email}"
+      # Clients list, invite form and client file (NUTRI-073)
+      clients:
+        page_title: "Clientes · Nutriforma"
+        title: "Clientes"
+        subtitle: "Los clientes de %{organization}."
+        invite_button: "Invitar cliente"
+        filters:
+          search_label: "Buscar por nombre o email"
+          search_placeholder: "Buscar cliente"
+          status_label: "Filtrar por estado"
+          active: "Activos"
+          invited: "Invitados"
+          archived: "Archivados"
+          submit: "Filtrar"
+        empty:
+          title: "Aún no tienes clientes"
+          body: "Invita a tu primer cliente con su email o compartiendo un código."
+        list:
+          count:
+            one: "1 cliente"
+            other: "%{count} clientes"
+          no_results: "Ningún cliente coincide con «%{query}»."
+          empty_filter: "No hay clientes con este filtro."
+          since: "Cliente desde el %{date}"
+          invited_on: "Invitado el %{date}"
+          archived_on: "Archivado el %{date}"
+          coached_by: "Con %{name}"
+          coach_column: "Entrenador"
+          code: "Código %{code}"
+        invite:
+          page_title: "Invitar cliente · Nutriforma"
+          title: "Invitar cliente"
+          subtitle: "Crea una invitación y compártela con tu cliente."
+          email_label: "Email del cliente (opcional)"
+          email_placeholder: "cliente@email.com"
+          email_hint: "Escribe su email para que solo esa cuenta pueda aceptarla, o déjalo en blanco para crear un código que sirva a quien se lo des."
+          coach_label: "Entrenador"
+          coach_hint: "El cliente quedará con el entrenador que elijas. Por defecto, tú."
+          submit: "Crear invitación"
+          submitting: "Creando…"
+          error_title: "No pudimos crear la invitación:"
+          created:
+            one: "Invitación creada. Todavía no enviamos emails: comparte el código o el enlace con tu cliente."
+            other: "Invitación creada. Todavía no enviamos emails: comparte el código o uno de los enlaces con tu cliente."
+        show:
+          page_title: "%{name} · Nutriforma"
+          back: "Volver a clientes"
+          coach: "Entrenador: %{name}"
+          kg: "%{value} kg"
+          no_profile: "Aún no ha completado su perfil."
+          about:
+            title: "Datos personales"
+            age: "Edad"
+            age_value:
+              one: "1 año"
+              other: "%{count} años"
+            sex: "Sexo"
+            height: "Altura"
+            height_value: "%{value} cm"
+            weight: "Peso declarado"
+          goal:
+            title: "Objetivo"
+            target: "%{event}, el %{date}"
+            secondary_label: "Objetivo secundario"
+            none: "Sin objetivo definido."
+          training:
+            title: "Entrenamiento"
+            sport: "Deporte"
+            level: "Nivel"
+            days: "Días por semana"
+            days_value:
+              one: "1 día"
+              other: "%{count} días"
+            minutes: "Duración de la sesión"
+            minutes_value: "%{minutes} min"
+            equipment: "Material"
+          injuries:
+            title: "Lesiones"
+            none: "Sin lesiones registradas."
+          diet:
+            title: "Dieta y alergias"
+            diet_label: "Dieta"
+            allergy_label: "Alergias"
+            aversions_label: "Alimentos que no le gustan"
+            none: "Ninguna"
+          weight:
+            title: "Evolución del peso"
+            empty: "Aún no hay medidas de peso."
+            last: "Último peso: %{value} kg, el %{date}"
+            change: "%{sign}%{value} kg desde el %{date}"
+            table_caption: "Medidas de peso de las últimas 12 semanas"
+            date: "Fecha"
+            value: "Peso"
+          checkins:
+            title: "Últimos check-ins"
+            empty: "Todavía no ha enviado ningún check-in."
+          plans:
+            title: "Planes"
+            training: "Entreno"
+            nutrition: "Nutrición"
+            none: "Sin plan"
+            range: "del %{from} al %{to}"
+            kcal: "%{kcal} kcal al día"
+          pending_title: "Invitación pendiente"
+          pending_body:
+            one: "Comparte el código o el enlace. Cuando la acepte verás aquí su perfil y su progreso."
+            other: "Comparte el código o uno de los enlaces. Cuando la acepte verás aquí su perfil y su progreso."
+          pending_expired: "Esta invitación ha caducado. Revócala y crea una nueva desde Clientes."
+          revoke: "Revocar invitación"
+          revoke_confirm:
+            one: "¿Revocar esta invitación? El código y el enlace dejarán de funcionar."
+            other: "¿Revocar esta invitación? El código y los enlaces dejarán de funcionar."
+          revoked: "Invitación revocada: el código ya no funciona."
+          archive: "Archivar cliente"
+          archive_hint: "Archivar termina la relación con este cliente. Su historial se conserva."
+          archive_confirm: "¿Archivar a %{name}? Termina la relación con este cliente; su historial se conserva."
+          archived: "Cliente archivado."
+          archived_notice: "Este cliente está archivado."
+          archived_body: "La relación terminó: sus datos vuelven a ser solo suyos y ya no aparecen aquí."
+        # «Equipo» of an active client's file (NUTRI-101): coach and assistants
+        team:
+          title: "Equipo"
+          subtitle: "Quién lleva a este cliente. Los asistentes asignados ven su ficha y su calendario, sin poder editarlos."
+          coach_title: "Entrenador responsable"
+          coach_label: "Cambiar de entrenador"
+          coach_hint: "El nuevo entrenador pasará a llevar a este cliente, con su ficha y su calendario."
+          coach_submit: "Cambiar"
+          coach_confirm: "¿Cambiar el entrenador de %{name}? El cliente pasará al entrenador que has elegido."
+          coach_changed: "Entrenador cambiado: ahora lo lleva %{name}."
+          assistants_title: "Asistentes"
+          assistants_none: "Sin asistentes asignados."
+          assistant_label: "Añadir asistente"
+          add: "Añadir"
+          remove: "Quitar"
+          remove_named: "Quitar a %{name} como asistente"
+          saving: "Guardando…"
+          assistant_added: "%{name} ya es asistente de este cliente."
+          assistant_added_generic: "Asistente añadido."
+          assistant_removed: "%{name} ya no es asistente de este cliente."
+          assistant_removed_generic: "Asistente quitado."
+          all_assigned: "Todos los asistentes del equipo ya están asignados a este cliente."
+          no_org_assistants: "Tu equipo aún no tiene asistentes."
+          invite_assistants: "Invítalos desde Ajustes"
+      # Shared by the coach panel screens (NUTRI-073)
+      common:
+        separator: " · "
+        code_only_invitation: "Invitación solo con código"
+        copy: "Copiar"
+        copy_named: "Copiar: %{name}"
+        copied: "Copiado"
+        status:
+          active: "Activo"
+          invited: "Invitado"
+          archived: "Archivado"
+          expired: "Invitación caducada"
+        invite:
+          code: "Código"
+          app_link: "Enlace para la app"
+          web_link: "Enlace web"
+          for_email: "Solo podrá aceptarla %{email}."
+          anyone: "Sirve para cualquiera que tenga el código."
+          expires: "Caduca el %{date}."
+          expired_on: "Caducó el %{date}."
+        plan_origin:
+          engine: "Automático"
+          coach: "Del entrenador"
+          ai: "Generado con IA"
+        # Closed vocabularies of the athlete's profile, as the app shows them
+        values:
+          sex:
+            male: "Hombre"
+            female: "Mujer"
+          diet:
+            vegetarian: "Vegetariana"
+            vegan: "Vegana"
+            gluten_free: "Sin gluten"
+            lactose_free: "Sin lactosa"
+          allergy:
+            huevo: "Huevo"
+            lactosa: "Lactosa"
+            frutos_secos: "Frutos secos"
+            marisco: "Pescado y marisco"
+            gluten: "Gluten"
+          injury_area:
+            rodilla: "Rodilla"
+            tobillo: "Tobillo"
+            cadera: "Cadera"
+            isquiotibial: "Isquiotibial"
+            hombro: "Hombro"
+            muneca: "Muñeca"
+            codo: "Codo"
+            lumbar: "Lumbar"
+            espalda: "Espalda"
+            cuello: "Cuello"
+          goal_event:
+            "5k": "5 km"
+            "10k": "10 km"
+            half_marathon: "Media maratón"
+            marathon: "Maratón"
+            competition: "Otra prueba o competición"
+      settings:
+        page_title: "Ajustes · Nutriforma"
+        title: "Ajustes"
+        subtitle: "El equipo de %{organization}."
+        organization: "Organización"
+        organization_name: "Nombre de la organización"
+        organization_name_hint: "Lo ven tu equipo y tus clientes."
+        organization_name_submit: "Guardar nombre"
+        organization_name_errors:
+          name:
+            blank: "Escribe el nombre de la organización."
+            too_long: "El nombre es demasiado largo (%{count} caracteres máximo)."
+            invalid: "El nombre tiene caracteres no válidos."
+        your_role: "Tu rol"
+        members: "Miembros"
+        member_you: "%{name} (tú)"
+        unnamed: "Sin nombre"
+        joined: "En el equipo desde el %{date}"
+        read_only: "Solo el propietario puede cambiar los miembros y las invitaciones."
+        role_of: "Rol de %{name}"
+        change_role: "Cambiar rol"
+        remove: "Quitar"
+        remove_of: "Quitar a %{name}"
+        remove_confirm: "¿Quitar a %{name} de la organización? Su cuenta sigue existiendo; solo pierde el acceso a este panel."
+        invitations: "Invitaciones pendientes"
+        invitations_empty: "No hay invitaciones pendientes."
+        invitation_expires: "Caduca el %{date}"
+        revoke: "Revocar"
+        revoke_of: "Revocar la invitación de %{email}"
+        invite_title: "Invitar a un miembro"
+        invite_hint: "Entrará como entrenador o asistente; luego puedes cambiar su rol."
+        invite_email: "Email"
+        invite_email_placeholder: "persona@email.com"
+        invite_role: "Rol"
+        invite_submit: "Crear invitación"
+        link_hint: "Todavía no enviamos emails: comparte este enlace con %{email} para que se una."
+        invitation_link: "Enlace de invitación"
+        invitation_link_of: "enlace de invitación de %{email}"
+        flash:
+          renamed: "La organización ahora se llama %{name}."
+          role_changed: "%{name} ahora es %{role}."
+          removed: "%{name} ya no forma parte del equipo."
+          invited: "Invitación creada para %{email}."
+          revoked: "Invitación de %{email} revocada."
+      forbidden:
+        page_title: "Sin permiso · Nutriforma"
+        title: "No tienes permiso para esto"
+        body: "Tu rol en esta organización no permite esta acción. Si la necesitas, pídesela al propietario."
+        back: "Volver al inicio"
+    shared:
+      status:
+        published: "Publicado"
+        draft: "Borrador"
+      subscription:
+        free: "Gratis"
+        pro: "Pro"
+        elite: "Elite"
+      cancel: "Cancelar"
+      save: "Guardar cambios"
+      preview: "Vista previa"
+      no_image: "Sin imagen"
+      kg: "%{value} kg"
+      none: "—"
+    # Labels of closed vocabularies stored as English keys (NUTRI-071).
+    # Read through Backoffice::ValuesHelper#value_label.
+    values:
+      goal:
+        lose_fat: "Perder grasa"
+        strength: "Fuerza"
+        performance: "Rendimiento"
+        health: "Salud"
+        rehab: "Readaptación"
+      level:
+        beginner: "Principiante"
+        intermediate: "Intermedio"
+        advanced: "Avanzado"
+      equipment:
+        home: "Casa"
+        gym: "Gimnasio"
+      muscle_group:
+        legs: "Pierna"
+        chest: "Pecho"
+        back: "Espalda"
+        shoulders: "Hombro"
+        arms: "Brazos"
+        core: "Core"
+        full_body: "Cuerpo completo"
+      recipe_tag:
+        vegetarian: "Vegetariano"
+        vegan: "Vegano"
+        gluten_free: "Sin gluten"
+        lactose_free: "Sin lactosa"
+        breakfast: "Desayuno"
+        lunch: "Comida"
+        dinner: "Cena"
+        snack: "Merienda"
+        fermented: "Fermentado"
+        prebiotic: "Prebiótico"
+        high_fiber: "Alta fibra"
+        plant_diversity: "Variedad vegetal"
+        polyphenols: "Polifenoles"
+      food_source:
+        usda: "USDA"
+        bedca: "BEDCA"
+        "off": "Open Food Facts"
+        own: "Propia"
+    dashboard:
+      title: "Inicio · Nutriforma"
+      greeting: "Hola"
+      subtitle: "Un vistazo rápido al contenido y a los usuarios de Nutriforma"
+      cards:
+        recipes: "Recetas"
+        recipes_sub: "%{count} publicadas"
+        exercises: "Ejercicios"
+        exercises_sub: "%{count} publicados"
+        foods: "Alimentos"
+        foods_sub: "en el catálogo"
+        users: "Usuarios"
+        users_sub: "registrados"
+      pending_ai_review: "%{count} elementos generados por IA esperan tu revisión →"
+      recent_users:
+        title: "Últimos usuarios"
+        see_all: "Ver todos"
+        empty: "Aún no hay usuarios."
+      recent_checkins:
+        title: "Últimos check-ins"
+        week_weight: "Semana %{week} · %{weight} kg"
+        empty: "Sin check-ins todavía."
+    recipes:
+      title: "Recetas · Nutriforma"
+      heading: "Recetas"
+      subtitle: "El recetario de Nutriforma · solo las publicadas aparecen en la app"
+      new: "Nueva receta"
+      new_title: "Nueva receta · Nutriforma"
+      edit_title: "Editar receta · Nutriforma"
+      back: "← Recetas"
+      delete: "Eliminar"
+      delete_confirm: "¿Eliminar esta receta?"
+      no_image: "Sin imagen"
+      card:
+        protein_short: "g prot"
+        fiber_short: "g fibra"
+      created: "Receta creada."
+      updated: "Receta actualizada."
+      destroyed: "Receta eliminada."
+      in_use: "No se puede eliminar: la receta se usa en un plan de nutrición o en un bloque."
+      filters:
+        all: "Todas"
+        published: "Publicadas"
+        draft: "Borradores"
+        fermented: "Fermentados"
+        high_fiber: "Alta fibra"
+      form:
+        name: "Nombre"
+        name_placeholder: "p. ej. Lentejas estofadas"
+        base_servings: "Raciones (para las cantidades)"
+        image_origin: "Origen de la imagen"
+        image_origin_stock: "Banco (Unsplash)"
+        image_origin_own: "Propia"
+        image_origin_ai: "IA"
+        image_url: "URL de la imagen"
+        image_credit: "Crédito"
+        image_hint: "16:9 · 1600×900 · solo https"
+        instructions: "Preparación"
+        nutrition_title: "Valores nutricionales (por ración)"
+        kcal: "Calorías"
+        protein: "Proteína (g)"
+        carbs: "Hidratos (g)"
+        fat: "Grasa (g)"
+        fiber: "Fibra (g)"
+        tags: "Etiquetas (microbiota y dieta)"
+        tags_hint: "Marca las que apliquen."
+        status: "Estado"
+        status_hint: "Solo las publicadas aparecen en la app."
+        status_draft: "Borrador"
+        status_published: "Publicado"
+        create: "Crear receta"
+        save: "Guardar cambios"
+    foods:
+      title: "Alimentos · Nutriforma"
+      heading: "Alimentos"
+      subtitle: "Base de alimentos con macros por 100 g · los ingredientes de las recetas"
+      new: "Nuevo alimento"
+      new_title: "Nuevo alimento"
+      edit_title: "Editar alimento"
+      back: "← Alimentos"
+      delete: "Eliminar"
+      delete_confirm: "¿Eliminar este alimento?"
+      empty: "Aún no hay alimentos. Crea el primero."
+      created: "Alimento creado."
+      updated: "Alimento actualizado."
+      destroyed: "Alimento eliminado."
+      in_use: "No se puede eliminar: el alimento se usa en una receta."
+      filters:
+        all: "Todos"
+        published: "Publicados"
+        draft: "Borradores"
+      table:
+        food: "Alimento"
+        kcal: "kcal"
+        protein: "Prot"
+        carbs: "Hidr"
+        fat: "Grasa"
+        fiber: "Fibra"
+        status: "Estado"
+      form:
+        name: "Nombre"
+        name_placeholder: "p. ej. Lenteja seca"
+        source: "Fuente"
+        source_usda: "USDA"
+        source_bedca: "BEDCA"
+        source_off: "Open Food Facts"
+        source_own: "Propia"
+        macros_title: "Macros (por 100 g)"
+        kcal: "Calorías"
+        protein: "Proteína"
+        carbs: "Hidratos"
+        fat: "Grasa"
+        fiber: "Fibra"
+        allergens: "Alérgenos"
+        allergens_placeholder: "gluten, lactosa"
+        household_unit: "Unidad casera"
+        household_unit_placeholder: "1 huevo = 60 g"
+        status: "Estado"
+        status_draft: "Borrador"
+        status_published: "Publicado"
+        create: "Crear alimento"
+        save: "Guardar cambios"
+    exercises:
+      title: "Ejercicios · Nutriforma"
+      heading: "Ejercicios"
+      subtitle: "La biblioteca de ejercicios · con demostración en vídeo o imagen"
+      new: "Nuevo ejercicio"
+      new_title: "Nuevo ejercicio"
+      edit_title: "Editar ejercicio"
+      back: "← Ejercicios"
+      delete: "Eliminar"
+      delete_confirm: "¿Eliminar este ejercicio?"
+      created: "Ejercicio creado."
+      updated: "Ejercicio actualizado."
+      destroyed: "Ejercicio eliminado."
+      in_use: "No se puede eliminar: el ejercicio se usa en un plan de entrenamiento o en un bloque."
+      filters:
+        all: "Todos"
+        published: "Publicados"
+        draft: "Borradores"
+      form:
+        name: "Nombre"
+        name_placeholder: "p. ej. Sentadilla goblet"
+        image_url: "URL de la imagen"
+        video_url: "URL del vídeo"
+        instructions: "Instrucciones"
+        instructions_hint: "Un paso por línea."
+        image_origin: "Origen de la imagen"
+        image_origin_stock: "Banco (Unsplash)"
+        image_origin_own: "Propia"
+        image_origin_ai: "IA"
+        image_credit: "Crédito"
+        type: "Tipo"
+        type_strength: "Fuerza"
+        type_cardio: "Cardio"
+        type_mobility: "Movilidad"
+        type_technique: "Técnica"
+        sport: "Deporte"
+        metrics: "Métricas de prescripción"
+        metrics_hint: "Cómo se pauta el ejercicio. Solo las que admite su deporte."
+        level: "Nivel"
+        level_beginner: "Principiante"
+        level_intermediate: "Intermedio"
+        level_advanced: "Avanzado"
+        equipment: "Material"
+        equipment_home: "Casa"
+        equipment_gym: "Gimnasio"
+        muscle_group: "Grupo muscular / patrón"
+        muscle_group_placeholder: "p. ej. pierna, empuje"
+        status: "Estado"
+        status_draft: "Borrador"
+        status_published: "Publicado"
+        create: "Crear ejercicio"
+        save: "Guardar cambios"
+    users:
+      title: "Usuarios · Nutriforma"
+      heading: "Usuarios"
+      subtitle: "Personas que usan la app · gestiona suscripciones y da soporte"
+      back: "← Usuarios"
+      unnamed: "Usuario"
+      table:
+        user: "Usuario"
+        email: "Email"
+        subscription: "Suscripción"
+        joined_at: "Alta"
+      subscription_updated: "Suscripción actualizada."
+      subscription_update_failed: "No se pudo actualizar."
+      show:
+        subscription_title: "Suscripción"
+        plan: "Plan"
+        plan_free: "Gratis"
+        plan_pro: "Pro"
+        plan_elite: "Elite"
+        save: "Guardar"
+        profile_title: "Perfil"
+        profile_empty: "Este usuario aún no ha completado el perfil."
+        goal: "Objetivo"
+        sport: "Deporte"
+        level: "Nivel"
+        days_per_week: "Días/semana"
+        session_minutes: "Min/sesión"
+        equipment: "Material"
+        food_aversions: "Alimentos que no le gustan"
+        secondary_goal: "Objetivo secundario"
+        recent_checkins_title: "Últimos check-ins"
+        checkins_empty: "Sin check-ins todavía."
+        week: "Semana"
+        week_number: "Semana %{week}"
+        weight: "Peso"
+        energy: "Energía"
+        hunger: "Hambre"
+        adherence: "Adherencia"
+        account_role: "Tipo de cuenta"
+        coach:
+          title: "Entrenador"
+          organization: "Organización"
+          coach: "Entrenador"
+          status: "Estado"
+          since: "Desde"
+          empty: "No es cliente activo de ningún entrenador."
+        organizations_title: "Organizaciones"
+        organizations_empty: "No pertenece a ninguna organización."
+    organizations:
+      title: "Organizaciones · Nutriforma"
+      heading: "Organizaciones"
+      subtitle: "Negocios de entrenadores · miembros, roles e invitaciones pendientes"
+      back: "← Organizaciones"
+      search_label: "Buscar organizaciones por nombre"
+      search_placeholder: "Buscar por nombre…"
+      search_submit: "Buscar"
+      empty: "No hay organizaciones."
+      empty_search: "Ninguna organización coincide con «%{term}»."
+      table:
+        name: "Organización"
+        members: "Miembros"
+        owner: "Propietario"
+        created_at: "Alta"
+      show:
+        created_at: "Creada el %{date}"
+        members_title: "Miembros"
+        members_empty: "Sin miembros."
+        invitations_title: "Invitaciones pendientes"
+        invitations_empty: "Sin invitaciones pendientes."
+        name: "Nombre"
+        email: "Email"
+        role: "Rol"
+        expires_at: "Caduca"
+        invited_by: "Invitado por"
+    search:
+      title: "Buscar"
+      subtitle_empty: "Escribe para buscar en todo el panel."
+      subtitle_for: "Resultados para «%{term}»"
+      type_to_search: "Escribe un término para empezar a buscar."
+      no_results: "Sin resultados."
+      groups:
+        recipes: "Recetas"
+        exercises: "Ejercicios"
+        foods: "Alimentos"
+        users: "Usuarios"

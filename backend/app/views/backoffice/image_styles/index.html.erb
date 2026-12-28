@@ -1,0 +1,7 @@
+<%# «Estilos de imagen» (staff, NUTRI-057): see backoffice/images/_index_page. %>
+<% content_for :title, t("backoffice.image_styles.index.page_title") %>
+
+<%= render "backoffice/shared/flash" %>
+<%= render "backoffice/images/index_page", area: :staff, title: t("backoffice.image_styles.index.title.staff"),
+      subtitle: t("backoffice.image_styles.index.subtitle.staff"), styles: @styles, global_styles: @global_styles,
+      last_previews: @last_previews, effective: @effective, monthly_cost: @monthly_cost %>

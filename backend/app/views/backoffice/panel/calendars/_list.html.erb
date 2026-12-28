@@ -1,0 +1,49 @@
+<%# Active clients in reach, inside the Turbo Frame `calendar_clients`:
+    each row opens the client's calendar. %>
+<% scope = "backoffice.panel.calendar.chooser" %>
+<% if !@has_clients %>
+  <section class="panel-card panel-reveal max-w-[640px]">
+    <span class="w-12 h-12 rounded-2xl grid place-items-center mb-3" style="background: var(--color-green-soft); color: var(--color-green-text)">
+      <%= nav_icon(:calendar, classes: "w-6 h-6") %>
+    </span>
+    <h2 class="text-[18px] font-bold"><%= t("#{scope}.empty.title") %></h2>
+    <p class="text-[14.5px] mt-1.5 leading-relaxed" style="color: var(--color-ink-muted)">
+      <%= panel_can_invite_clients? ? t("#{scope}.empty.body") : t("#{scope}.empty.body_assigned") %>
+    </p>
+    <% if panel_can_invite_clients? %>
+      <%= link_to t("backoffice.panel.clients.invite_button"), new_backoffice_panel_client_path, class: "btn-primary mt-4" %>
+    <% end %>
+  </section>
+<% else %>
+  <p role="status" class="text-[13px] font-semibold mb-2.5" style="color: var(--color-ink-muted)">
+    <%= t("#{scope}.count", count: @clients.size) %>
+  </p>
+  <% if @clients.empty? %>
+    <div class="panel-card text-[14.5px]" style="color: var(--color-ink-muted)">
+      <%= t("#{scope}.no_results", query: @search) %>
+    </div>
+  <% else %>
+    <ul class="panel-card !p-2 flex flex-col">
+      <% @clients.each_with_index do |link, index| %>
+        <% name = panel_client_name(link) %>
+        <% email = link.client&.email %>
+        <li class="panel-reveal" style="--reveal-delay: <%= [index, 10].min * 25 %>ms">
+          <%= link_to backoffice_panel_client_calendar_path(link), class: "panel-row flex items-center gap-3 px-3 py-3 rounded-2xl" do %>
+            <%= render "backoffice/panel/shared/avatar", name: name, size: 40 %>
+            <span class="flex-1 min-w-0">
+              <span class="block font-semibold text-[15px] truncate"><%= name %></span>
+              <span class="block text-[13px] break-words md:truncate" style="color: var(--color-ink-muted)">
+                <%= [(email if email != name), panel_client_meta(link)].compact.join(t("backoffice.panel.common.separator")) %>
+              </span>
+            </span>
+            <% if link.engine_plans %>
+              <span class="calendar-chip shrink-0"><%= t("#{scope}.engine_tag") %></span>
+            <% end %>
+            <span class="hidden sm:inline text-[13.5px] font-semibold shrink-0" style="color: var(--color-green-text)"><%= t("#{scope}.open") %></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="panel-row-chevron w-4 h-4 shrink-0" style="color: var(--color-ink-muted)" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

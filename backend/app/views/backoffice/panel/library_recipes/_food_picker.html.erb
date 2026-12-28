@@ -1,0 +1,33 @@
+<%# Food picker of the recipe form: a search box (no `name`: never submitted
+    with the recipe) that reloads the results Turbo Frame. Enter adds the
+    first result, Esc closes it. Results come from RecipeFoodPickersController
+    (lazy: loaded the first time the picker opens). %>
+<% scope = "backoffice.panel.library.recipes.picker" %>
+<div id="recipe-food-picker" class="block-picker rounded-2xl p-4" role="group" aria-labelledby="recipe-food-picker-title"
+     style="background: var(--color-surface)" data-recipe-ingredients-target="picker"
+     data-action="keydown.esc->recipe-ingredients#closePicker" hidden>
+  <div class="flex items-center justify-between gap-3 mb-3">
+    <h3 id="recipe-food-picker-title" class="text-[15px] font-bold"><%= t("#{scope}.title") %></h3>
+    <button type="button" class="block-icon-button" data-action="recipe-ingredients#closePicker"
+            aria-label="<%= t("#{scope}.close") %>" title="<%= t("#{scope}.close") %>"><%= block_icon(:close) %></button>
+  </div>
+
+  <label class="sr-only" for="recipe-food-search"><%= t("#{scope}.search_label") %></label>
+  <div class="flex items-center gap-2.5 rounded-full px-4 h-11 bg-white focus-within:ring-2 focus-within:ring-[var(--color-green)]">
+    <%= nav_icon(:search, classes: "w-[17px] h-[17px] shrink-0") %>
+    <input type="search" id="recipe-food-search" autocomplete="off" spellcheck="false"
+           aria-describedby="recipe-food-picker-hint" aria-controls="recipe_food_picker_results"
+           placeholder="<%= t("#{scope}.search_placeholder") %>"
+           data-recipe-ingredients-target="search"
+           data-action="input->recipe-ingredients#search keydown.enter->recipe-ingredients#addFirst"
+           class="flex-1 min-w-0 bg-transparent outline-none text-[15px]">
+  </div>
+  <p id="recipe-food-picker-hint" class="text-[12px] mt-2" style="color: var(--color-ink-muted)"><%= t("#{scope}.hint") %></p>
+  <p class="sr-only" role="status" aria-live="polite" data-recipe-ingredients-target="announcer"></p>
+
+  <%= turbo_frame_tag "recipe_food_picker_results", src: backoffice_panel_recipe_picker_foods_path, loading: :lazy,
+        class: "clients-frame block mt-3 -mx-1 px-1 max-h-[22rem] overflow-y-auto overscroll-contain",
+        data: { recipe_ingredients_target: "frame" } do %>
+    <p class="text-[13.5px] py-3" style="color: var(--color-ink-muted)"><%= t("#{scope}.loading") %></p>
+  <% end %>
+</div>

@@ -1,0 +1,67 @@
+<%# A client's calendar (NUTRI-053): header, toolbar and the week or month
+    grid. The header actions and the side panel are content_for slots
+    (see _slots), left out while empty. The page wrapper holds the drag and
+    drop (calendar-dnd) and the side panel drawer below 1536 px
+    (calendar-drawer); the <dialog> hosts apply / copy / previews / history. %>
+<% name = panel_client_name(coach_client) %>
+<% scope = "backoffice.panel.calendar" %>
+<% content_for :title, t("#{scope}.page_title", name: name) %>
+<% render "backoffice/panel/client_calendars/slots" %>
+
+<%= link_to backoffice_panel_client_path(coach_client), class: "panel-back inline-flex items-center gap-1.5 text-[13.5px] font-semibold mb-4",
+      style: "color: var(--color-ink-muted)" do %>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+  <%= t("#{scope}.back_to_client", name: name) %>
+<% end %>
+
+<%= render "backoffice/panel/client_calendars/flash" %>
+<div id="calendar-page" <%= tag.attributes(data: { controller: ("calendar-dnd calendar-drawer" if calendar_writable?),
+                                                    calendar_dnd_apply_url_value: (new_apply_backoffice_panel_client_calendar_path(coach_client, calendar_path_params) if calendar_writable?) }) %>>
+<%= render "backoffice/panel/client_calendars/header", name: name %>
+
+<% if coach_client.engine_plans %>
+  <div role="status" class="block-banner panel-reveal rounded-2xl px-4 py-3 mb-5 text-[14px] leading-relaxed" id="calendar-engine-banner">
+    <p class="font-bold"><%= t("#{scope}.engine.title") %></p>
+    <p class="mt-0.5"><%= t("#{scope}.engine.body") %></p>
+  </div>
+<% end %>
+
+<%= render "backoffice/panel/client_calendars/toolbar" %>
+
+<div class="<%= '2xl:grid 2xl:grid-cols-[minmax(0,1fr)_300px] 2xl:gap-6 items-start' if content_for?(:calendar_aside) %>">
+  <div id="calendar-main" class="min-w-0" data-calendar-writable="<%= calendar_writable? %>"
+       data-calendar-view="<%= @range.view %>" data-calendar-from="<%= @range.from.iso8601 %>"
+       data-calendar-to="<%= @range.to.iso8601 %>">
+    <% if @grid.empty? %>
+      <div class="panel-card panel-reveal mb-4 flex items-start gap-3" role="status" id="calendar-empty">
+        <span class="w-10 h-10 rounded-2xl grid place-items-center shrink-0" style="background: var(--color-green-soft); color: var(--color-green-text)">
+          <%= nav_icon(:calendar, classes: "w-5 h-5") %>
+        </span>
+        <div>
+          <p class="font-bold text-[15.5px]"><%= t("#{scope}.empty.title_#{@range.view}") %></p>
+          <p class="text-[14px] mt-0.5" style="color: var(--color-ink-muted)">
+            <%= t("#{scope}.empty.body_#{calendar_filter}", name: name) %>
+          </p>
+        </div>
+      </div>
+    <% end %>
+    <%= render(@range.month? ? "backoffice/panel/client_calendars/month" : "backoffice/panel/client_calendars/week") %>
+  </div>
+  <% if content_for?(:calendar_aside) %>
+    <div class="calendar-aside-backdrop" data-calendar-drawer-target="backdrop" data-action="click->calendar-drawer#close" hidden></div>
+    <aside id="calendar-aside" class="calendar-aside min-w-0" aria-label="<%= t("#{scope}.aside_label") %>"
+           data-calendar-drawer-target="panel"><%= content_for(:calendar_aside) %></aside>
+  <% end %>
+</div>
+<% if calendar_writable? %>
+  <%# Target of a card dropped on another day (calendar_dnd_controller). %>
+  <%= form_with url: move_backoffice_panel_client_calendar_path(coach_client), id: "calendar-move-form", class: "hidden",
+        data: { calendar_dnd_target: "moveForm" } do %>
+    <%= panel_calendar_context_fields %>
+    <input type="hidden" name="type" data-field="type">
+    <input type="hidden" name="id" data-field="id">
+    <input type="hidden" name="to_date" data-field="to_date">
+  <% end %>
+<% end %>
+</div>
+<%= render "backoffice/panel/client_calendars/dialog" %>

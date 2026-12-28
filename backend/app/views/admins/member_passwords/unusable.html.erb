@@ -1,0 +1,6 @@
+<% content_for :title, t("backoffice.auth.reset_password.page_title") %>
+
+<h1 class="text-[24px] leading-tight font-extrabold tracking-tight"><%= t("backoffice.auth.reset_password.unusable.title") %></h1>
+<p class="mt-2 text-[15px]" style="color: var(--color-ink-muted)"><%= t("backoffice.auth.reset_password.unusable.body") %></p>
+<%= link_to t("backoffice.auth.reset_password.unusable.ask_again"), new_admin_password_path,
+      class: "btn-primary w-full justify-center mt-6" %>

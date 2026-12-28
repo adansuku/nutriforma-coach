@@ -1,0 +1,44 @@
+# Coach panel: export of a client's plan to PDF (NUTRI-039),
+# Backoffice::Panel::PlanExportsController. The errors and the PDF's own
+# words are in plan_pdf.en.yml.
+en:
+  backoffice:
+    panel:
+      plan_exports:
+        page_title: "Export %{name}'s PDF · Nutriforma"
+        title: "Export PDF"
+        # Entry points: the calendar and the client's file
+        button: "Export PDF"
+        new:
+          period_label: "Dates"
+          periods:
+            week: "This week"
+            four_weeks: "4 weeks from this Monday"
+            custom: "Other dates"
+          custom_hint: "Choose the first and the last day, %{count} days at most."
+          from: "From"
+          to: "To"
+          include_label: "Content"
+          include:
+            all: "Training and diet"
+            training: "Training only"
+            nutrition: "Diet only"
+          include_hint: "The diet comes with the shopping list of each week."
+          submit: "Create PDF"
+          submitting: "Preparing…"
+        show:
+          status:
+            queued: "Queued"
+            running: "Preparing"
+            succeeded: "Ready"
+            failed: "Failed"
+            expired: "Expired"
+          pending: "We are preparing the PDF."
+          pending_notice: "You can close this window: we will tell you when it is ready."
+          pending_stay: "It usually takes less than a minute: wait here to open it."
+          open: "Open PDF"
+          new_tab: "(opens in a new tab)"
+          download: "Download"
+          available_until: "Available until %{date}."
+          expired: "This PDF is no longer available. You can create another one from the current plan."
+          retry: "Try again"

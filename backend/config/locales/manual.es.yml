@@ -1,0 +1,45 @@
+es:
+  activerecord:
+    models:
+      manual_entry: "Entrada del manual"
+    attributes:
+      manual_entry:
+        title: "Título"
+        category: "Categoría"
+        position: "Orden"
+        body: "Contenido"
+  backoffice:
+    rail:
+      manuals: "Manuales"
+    manual:
+      title: "Manuales"
+      heading: "Manual interno"
+      subtitle: "Qué hace cada parte de la aplicación, para el equipo."
+      new: "Nueva entrada"
+      edit: "Editar"
+      edit_title: "Editar entrada"
+      back: "← Manuales"
+      empty: "Todavía no hay ninguna entrada en el manual."
+      updated_at: "Actualizado el %{date}"
+      delete: "Eliminar"
+      delete_confirm: "¿Eliminar esta entrada del manual?"
+      created: "Entrada creada."
+      updated: "Entrada actualizada."
+      destroyed: "Entrada eliminada."
+      form:
+        title: "Título"
+        category: "Categoría"
+        position: "Orden"
+        body: "Contenido"
+        body_hint: "Se escribe en Markdown: ## título, - lista, **negrita**, [enlace](https://…). El HTML se descarta."
+        create: "Crear entrada"
+        save: "Guardar cambios"
+      categories:
+        training: "Entrenamiento"
+        nutrition: "Nutrición"
+        tracking: "Seguimiento"
+        catalog: "Catálogos"
+        ai: "Inteligencia artificial"
+        accounts: "Cuentas y suscripciones"
+        coaching: "Entrenadores y centros"
+        operations: "Operaciones"

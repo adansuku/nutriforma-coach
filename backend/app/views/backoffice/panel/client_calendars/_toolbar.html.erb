@@ -1,0 +1,40 @@
+<%# Previous / today / next, the range shown, week ↔ month and the kind
+    filter. Every link keeps the other params (calendar_path_params). %>
+<% scope = "backoffice.panel.calendar.toolbar" %>
+<% view = @range.view %>
+<% counts = @grid.counts %>
+<nav aria-label="<%= t("#{scope}.label") %>" class="flex flex-wrap items-center justify-between gap-3 mb-3" id="calendar-toolbar">
+  <div class="flex items-center gap-1.5 min-w-0">
+    <%= link_to panel_calendar_path(date: @range.previous_date.iso8601), class: "calendar-nav-btn",
+          title: t("#{scope}.previous.#{view}"), aria: { label: t("#{scope}.previous.#{view}") }, rel: "prev" do %>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="w-4 h-4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    <% end %>
+    <%= link_to t("#{scope}.today"), panel_calendar_path(date: nil), class: "chip chip-sm" %>
+    <%= link_to panel_calendar_path(date: @range.next_date.iso8601), class: "calendar-nav-btn",
+          title: t("#{scope}.next.#{view}"), aria: { label: t("#{scope}.next.#{view}") }, rel: "next" do %>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="w-4 h-4" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    <% end %>
+    <h2 class="ml-2 text-[17px] md:text-[19px] font-bold tracking-tight truncate" id="calendar-range"><%= panel_calendar_range_label(@range) %></h2>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <div class="calendar-segmented" role="group" aria-label="<%= t("#{scope}.view_label") %>">
+      <% Calendar::ViewRange::VIEWS.each do |option| %>
+        <%= link_to t("#{scope}.views.#{option}"), panel_calendar_path(view: option),
+              class: "calendar-segment #{'calendar-segment-on' if option == view}",
+              aria: { current: (option == view ? "page" : nil) } %>
+      <% end %>
+    </div>
+    <div class="calendar-segmented" role="group" aria-label="<%= t("#{scope}.filter_label") %>">
+      <% ClientCalendarGrid::FILTERS.each do |option| %>
+        <%= link_to t("#{scope}.filters.#{option}"), panel_calendar_path(filter: option),
+              class: "calendar-segment #{'calendar-segment-on' if option == calendar_filter}",
+              aria: { current: (option == calendar_filter ? "page" : nil) } %>
+      <% end %>
+    </div>
+  </div>
+</nav>
+<p class="text-[13px] font-semibold mb-4" style="color: var(--color-ink-muted)" id="calendar-summary">
+  <%= [(t("#{scope}.summary.sessions", count: counts[:sessions]) unless calendar_filter == "nutrition"),
+       (t("#{scope}.summary.meals", count: counts[:meals]) unless calendar_filter == "training"),
+       t("#{scope}.summary.completed", count: counts[:completed])].compact.join(t("backoffice.panel.common.separator")) %>
+</p>

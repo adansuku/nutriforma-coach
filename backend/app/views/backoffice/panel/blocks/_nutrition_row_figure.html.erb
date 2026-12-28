@@ -1,0 +1,10 @@
+<%# A recipe row's kcal (backend totals). Without totals (a new row before
+    the preview answers, or servings that can't be read): «—». A recipe
+    without kcal: «sin kcal». %>
+<% if recipe && recipe.kcal.nil? %>
+  <span data-figure="kcal" style="color: var(--color-draft-text)"><%= t("backoffice.panel.blocks.nutrition.no_kcal") %></span>
+<% elsif totals %>
+  <span data-figure="kcal"><%= nutrition_kcal(totals[:kcal]) %></span>
+<% else %>
+  <span data-figure="kcal" style="color: var(--color-ink-muted)" aria-label="<%= t("backoffice.panel.blocks.nutrition.pending") %>">—</span>
+<% end %>

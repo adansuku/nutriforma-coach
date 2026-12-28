@@ -1,0 +1,6 @@
+<%# To the templates of Nutriforma of this tab's kind (NUTRI-114), and of the
+    sport chosen in the filter. %>
+<%= link_to backoffice_panel_library_templates_path({ kind: @kind, sport: @sport }.compact), class: "library-duplicate" do %>
+  <%= nav_icon(:library, classes: "w-4 h-4 shrink-0") %>
+  <%= t("backoffice.panel.blocks.templates_link") %>
+<% end %>

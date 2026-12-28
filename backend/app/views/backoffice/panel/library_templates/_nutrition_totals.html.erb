@@ -1,0 +1,5 @@
+<%# Totals, diet tags and allergens of a diet preview. Locals: preview. %>
+<aside class="panel-card xl:order-last" aria-label="<%= t("backoffice.panel.blocks.nutrition.panel_title") %>">
+  <%= render "backoffice/panel/blocks/nutrition_totals", nutrition: preview.nutrition, kind: preview.block.kind %>
+  <div class="mt-3"><%= render "backoffice/panel/blocks/diet_tags", summary: preview.nutrition.summary %></div>
+</aside>

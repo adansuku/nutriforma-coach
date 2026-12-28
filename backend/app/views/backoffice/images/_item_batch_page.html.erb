@@ -1,0 +1,72 @@
+<%# Confirmation of the batch action «Generar imágenes de los que no tienen
+    foto» (NUTRI-058), coach panel and staff alike: what will be queued, what
+    it costs and what is left of the month's budget (Images::StartBatch.estimate).
+    Nothing runs until «Generar» is pressed. Locals: estimate, kind, filters, area. %>
+<% scope = "backoffice.item_images.batch" %>
+<% list_path = item_list_path_for(kind, area, **filters) %>
+<%= link_to list_path, class: "panel-back inline-flex items-center gap-1.5 text-[13.5px] font-semibold mb-3", style: "color: var(--color-ink-muted)" do %>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+  <%= t("#{scope}.back.#{kind}") %>
+<% end %>
+<h1 class="text-[28px] md:text-[36px] leading-tight font-extrabold tracking-tight mb-2"><%= t("#{scope}.title") %></h1>
+<p class="text-[14.5px] mb-6 max-w-[640px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.subtitle.#{kind}") %></p>
+
+<section class="panel-card panel-reveal max-w-[720px] flex flex-col gap-4" aria-labelledby="item-batch-title">
+  <h2 id="item-batch-title" class="text-[17px] font-bold"><%= t("#{scope}.summary") %></h2>
+  <% if estimate.error == :no_style %>
+    <p class="ai-muted-note" role="note" data-item-batch-no-style>
+      <%= estimate.error_message %>
+      <%= link_to t("backoffice.item_images.panel.no_style_link"), image_styles_path_for(area), class: "font-semibold underline underline-offset-2" %>
+    </p>
+  <% elsif estimate.error %>
+    <p class="ai-failure" role="alert"><%= estimate.error_message %></p>
+  <% else %>
+    <p class="text-[13.5px]" style="color: var(--color-ink-muted)" data-item-batch-scope>
+      <%= filters.any? ? t("#{scope}.scope_filtered") : t("#{scope}.scope_all.#{area}") %>
+    </p>
+    <dl class="image-preview-facts" data-item-batch-facts>
+      <div>
+        <dt><%= t("#{scope}.candidates") %></dt>
+        <dd class="tabular-nums" data-item-batch-candidates><%= estimate.candidates %></dd>
+      </div>
+      <div>
+        <dt><%= t("#{scope}.will_queue") %></dt>
+        <dd class="tabular-nums" data-item-batch-will-queue><%= estimate.will_queue %></dd>
+      </div>
+      <div>
+        <dt><%= t("#{scope}.cost") %></dt>
+        <dd class="tabular-nums" data-item-batch-cost>
+          <%= image_usd(estimate.estimated_cost_usd) %>
+          <span class="font-normal text-[12.5px]" style="color: var(--color-ink-muted)">(<%= t("backoffice.image_styles.preview.per_image", cost: image_usd(estimate.unit_cost_usd)) %>)</span>
+        </dd>
+      </div>
+      <div>
+        <dt><%= t("#{scope}.budget") %></dt>
+        <dd class="tabular-nums" data-item-batch-budget>
+          <%= estimate.remaining_budget_usd.nil? ? t("backoffice.item_images.panel.unlimited") : image_usd(estimate.remaining_budget_usd) %>
+        </dd>
+      </div>
+    </dl>
+    <p class="text-[13px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.style", name: estimate.style.name) %></p>
+    <% if estimate.capped.positive? %>
+      <p class="ai-muted-note" role="note" data-item-batch-capped><%= t("#{scope}.capped", cap: Images::StartBatch::CAP, count: estimate.capped) %></p>
+    <% end %>
+    <% if estimate.skipped_quota.positive? %>
+      <p class="ai-failure" role="note" data-item-batch-quota><%= t("#{scope}.skipped_quota", count: estimate.skipped_quota) %></p>
+    <% end %>
+    <% if estimate.will_queue.zero? %>
+      <p class="ai-muted-note" role="note" data-item-batch-none>
+        <%= estimate.skipped_quota.positive? ? t("backoffice.item_images.flash.batch_none_budget") : t("#{scope}.none") %>
+      </p>
+    <% end %>
+    <p class="text-[13px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.drafts_note") %></p>
+  <% end %>
+  <div class="flex flex-wrap items-center gap-3">
+    <% if estimate.error.nil? && estimate.will_queue.positive? %>
+      <%= button_to t("#{scope}.confirm", count: estimate.will_queue), item_image_batch_path_for(kind, area, **filters),
+            class: "btn-primary border-0", id: "confirm-item-batch", data: { turbo_submits_with: t("#{scope}.confirming") } %>
+    <% end %>
+    <%= link_to t("#{scope}.cancel"), list_path, class: "text-[14px] font-semibold px-3 py-2 rounded-full hover:underline",
+          style: "color: var(--color-ink-muted)" %>
+  </div>
+</section>

@@ -1,0 +1,1264 @@
+@import "tailwindcss";
+
+/* Barlow / Barlow Condensed — self-hosted (served by Propshaft from
+   app/assets/fonts), same files as the Expo app's @expo-google-fonts. */
+@font-face {
+  font-family: "Barlow";
+  font-weight: 400;
+  font-display: swap;
+  src: url("barlow-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 500;
+  font-display: swap;
+  src: url("barlow-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 600;
+  font-display: swap;
+  src: url("barlow-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 700;
+  font-display: swap;
+  src: url("barlow-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 700;
+  font-display: swap;
+  src: url("barlow-condensed-700.woff2") format("woff2");
+}
+
+/* Nutriforma design tokens — shared with mobile/src/constants/theme.ts.
+   See docs/08-diseno/diseno-y-ux.md §Sistema visual claro for the source of
+   truth; keep the two in sync. */
+@theme {
+  --font-sans: "Barlow", ui-rounded, system-ui, sans-serif;
+  --font-heading: "Barlow Condensed", ui-rounded, system-ui, sans-serif;
+
+  --color-background: #ffffff;
+  --color-surface: #f4f6f5;
+  --color-border: #e8ece9;
+  --color-track: #e1e7e3;
+
+  --color-ink: #121a16;
+  --color-ink-muted: #4a5650;
+
+  --color-green: #18c26a;
+  --color-green-text: #087a3e;
+  --color-green-soft: #eaf8f0;
+  --color-green-soft-strong: #dff5e8;
+  --color-on-green: #0c1a12;
+
+  --color-draft-bg: #fff6ea;
+  --color-draft-chip: #fdecd6;
+  --color-draft-text: #8a4a06;
+  --color-on-draft: #ffffff;
+  --color-on-ink: #ffffff;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-background);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Reusable admin components (kept small; Tailwind utilities do the rest). */
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center gap-2 font-bold text-[15px] px-5 py-3 rounded-full cursor-pointer transition;
+    background: var(--color-green);
+    color: var(--color-on-green);
+  }
+  .btn-primary:hover { filter: brightness(1.04); }
+
+  .chip {
+    @apply text-[13.5px] font-semibold px-4 py-2 rounded-full cursor-pointer transition;
+    background: var(--color-surface);
+    color: var(--color-ink-muted);
+  }
+  .chip:hover { background: var(--color-green-soft); }
+  .chip-on { background: var(--color-ink); color: var(--color-on-ink); }
+  /* Checkbox rendered as a chip: the input is sr-only, the chip shows its state. */
+  .chip-check:has(input:checked) { background: var(--color-ink); color: var(--color-on-ink); }
+  .chip-check:has(input:focus-visible) { outline: 2px solid var(--color-green); outline-offset: 2px; }
+
+  .btn-primary:focus-visible { outline: 2px solid var(--color-green-text); outline-offset: 3px; }
+  .btn-primary:active { transform: translateY(1px); }
+
+  /* Logged-out screens (sign in, password reset): the card rises in gently. */
+  .auth-enter { animation: auth-enter 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .auth-enter-late { animation: auth-enter 420ms 90ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+  /* Backoffice shell (NUTRI-073): nav items ease between idle/hover/active,
+     menus drop in, the menu button swaps its icon. */
+  .nav-link { transition: background-color 180ms ease, color 180ms ease, transform 180ms ease; }
+  .nav-link:active { transform: scale(0.97); }
+  .nav-link:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+  .nav-link[aria-current="page"] svg { animation: nav-pop 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .menu-panel:not([hidden]) { animation: menu-reveal 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .menu-button .menu-icon-close { display: none; }
+  .menu-button[aria-expanded="true"] .menu-icon-open { display: none; }
+  .menu-button[aria-expanded="true"] .menu-icon-close { display: block; }
+  .menu-button:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+}
+
+/* Rendered Markdown of the internal manual (NUTRI-040): preflight strips the
+   default heading, list and table styles. */
+@layer components {
+  .manual-prose { @apply text-[15px] leading-relaxed; overflow-wrap: break-word; }
+  .manual-prose > :first-child { margin-top: 0; }
+  .manual-prose > :last-child { margin-bottom: 0; }
+  .manual-prose h2 { @apply text-[22px] font-extrabold tracking-tight mt-7 mb-3; }
+  .manual-prose h3 { @apply text-[18px] font-bold mt-6 mb-2; }
+  .manual-prose :is(h4, h5, h6) { @apply text-[15px] font-bold mt-5 mb-2; }
+  .manual-prose :is(p, ul, ol, pre, table, blockquote) { @apply my-3; }
+  .manual-prose ul { @apply list-disc pl-6; }
+  .manual-prose ol { @apply list-decimal pl-6; }
+  .manual-prose li { @apply my-1; }
+  .manual-prose li > :is(ul, ol, p) { @apply my-1; }
+  .manual-prose a { @apply font-semibold underline underline-offset-2; color: var(--color-green-text); }
+  .manual-prose code { @apply text-[13.5px] rounded-md px-1.5 py-0.5; background: var(--color-surface); }
+  .manual-prose pre { @apply rounded-xl p-4 overflow-x-auto; background: var(--color-surface); }
+  .manual-prose pre code { @apply p-0; }
+  .manual-prose blockquote { @apply pl-4; border-left: 3px solid var(--color-green); color: var(--color-ink-muted); }
+  .manual-prose hr { @apply my-6; border-color: var(--color-border); }
+  .manual-prose table { @apply block overflow-x-auto text-[14px]; border-collapse: collapse; }
+  .manual-prose :is(th, td) { @apply text-left align-top px-3 py-2; border-bottom: 1px solid var(--color-border); }
+}
+
+@keyframes auth-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes menu-reveal {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes nav-pop {
+  from { transform: scale(0.82); }
+  to { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-enter,
+  .auth-enter-late,
+  .menu-panel:not([hidden]),
+  .nav-link[aria-current="page"] svg { animation: none; }
+  .nav-link { transition: none; }
+  .btn-primary:active,
+  .nav-link:active { transform: none; }
+}
+
+/* Coach panel screens (NUTRI-073): cards, clickable rows, staggered reveal,
+   the clients list while Turbo swaps it, copy feedback and the weight line. */
+@layer components {
+  .panel-card {
+    @apply bg-white rounded-[22px] p-5 md:p-6;
+    border: 1px solid var(--color-border);
+  }
+  .panel-reveal { animation: auth-enter 380ms var(--reveal-delay, 0ms) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+  .panel-row { transition: background-color 160ms ease, transform 160ms ease; }
+  .panel-row:hover { background: var(--color-surface); }
+  .panel-row:active { transform: scale(0.99); }
+  .panel-row:focus-visible { outline: 2px solid var(--color-green); outline-offset: 1px; }
+  .panel-row-chevron { transition: transform 160ms ease; }
+  .panel-row:hover .panel-row-chevron { transform: translateX(3px); }
+
+  .panel-stat {
+    background: var(--color-surface);
+    transition: background-color 180ms ease, transform 180ms ease;
+  }
+  .panel-stat:hover { background: var(--color-green-soft); transform: translateY(-2px); }
+  .panel-stat:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+
+  .panel-back:hover { color: var(--color-ink); }
+  .panel-back:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; border-radius: 6px; }
+
+  .btn-danger {
+    @apply inline-flex items-center gap-2 font-bold text-[14.5px] px-5 py-2.5 rounded-full cursor-pointer transition;
+    background: var(--color-draft-bg);
+    color: var(--color-draft-text);
+    border: 1px solid var(--color-draft-chip);
+  }
+  .btn-danger:hover { background: var(--color-draft-chip); }
+  .btn-danger:focus-visible { outline: 2px solid var(--color-draft-text); outline-offset: 3px; }
+
+  .clients-frame { transition: opacity 160ms ease; }
+  .clients-frame[busy] { opacity: 0.55; }
+
+  .copy-button { transition: background-color 160ms ease, color 160ms ease; }
+  .copy-button:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+  .copy-button .copied-icon { display: none; }
+  .copy-button[data-copied] { background: var(--color-green-soft) !important; color: var(--color-green-text) !important; }
+  .copy-button[data-copied] .copy-icon { display: none; }
+  .copy-button[data-copied] .copied-icon { display: block; animation: nav-pop 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+  .weight-spark { animation: spark-draw 900ms 150ms ease-out both; }
+}
+
+@keyframes spark-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-reveal,
+  .copy-button[data-copied] .copied-icon,
+  .weight-spark { animation: none; }
+  .panel-row,
+  .panel-row-chevron,
+  .panel-stat,
+  .clients-frame,
+  .copy-button { transition: none; }
+  .panel-row:active,
+  .panel-stat:hover,
+  .panel-row:hover .panel-row-chevron { transform: none; }
+}
+
+/* Coach panel exercise library (NUTRI-051): filter selects as pills (dark
+   once a value is picked), origin/draft tags, the favourite star and the
+   duplicate action. */
+@layer components {
+  .library-select {
+    @apply h-10 rounded-full pl-4 pr-9 text-[13.5px] font-semibold cursor-pointer outline-none;
+    appearance: none;
+    background-color: var(--color-surface);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a5650' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 14px;
+    color: var(--color-ink-muted);
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .library-select:hover { background-color: var(--color-green-soft); }
+  .library-select:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+  .library-select:not(:has(option[value=""]:checked)) {
+    background-color: var(--color-ink);
+    color: var(--color-on-ink);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  }
+  .library-select option { background: #fff; color: var(--color-ink); }
+
+  .library-tag { @apply text-[11.5px] font-bold px-2.5 py-[3px] rounded-full leading-tight; }
+
+  .library-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .library-name:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; border-radius: 6px; }
+
+  .library-fav {
+    @apply w-10 h-10 grid place-items-center rounded-full cursor-pointer border-0 bg-transparent;
+    color: var(--color-ink-muted);
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+  }
+  .library-fav:hover { background: var(--color-green-soft); }
+  .library-fav:active { transform: scale(0.9); }
+  .library-fav:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+  .library-fav[aria-pressed="true"] { color: var(--color-green-text); }
+  .library-fav[data-toggled][aria-pressed="true"] svg { animation: nav-pop 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+  .library-duplicate {
+    @apply inline-flex items-center gap-1.5 h-10 px-3 sm:px-4 rounded-full text-[13.5px] font-semibold cursor-pointer border-0;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    transition: background-color 160ms ease;
+  }
+  .library-duplicate:hover { background: var(--color-green-soft); }
+  .library-duplicate:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+
+  .library-icon-button {
+    @apply w-8 h-10 grid place-items-center shrink-0;
+    color: var(--color-ink-muted);
+  }
+
+  .library-frame { transition: opacity 160ms ease; }
+  .library-frame[busy] { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-fav[data-toggled][aria-pressed="true"] svg { animation: none; }
+  .library-select,
+  .library-fav,
+  .library-duplicate,
+  .library-frame { transition: none; }
+  .library-fav:active { transform: none; }
+}
+
+/* Coach panel recipe library (NUTRI-052): diet/allergen filter chips, the
+   per-serving macro filters as pills (dark once filled), diet and allergen
+   tags, ingredient rows and the macros panel of the form. */
+@layer components {
+  .library-filter-legend { @apply text-[12px] font-bold uppercase tracking-wide mb-1.5; color: var(--color-ink-muted); }
+  .chip-sm { @apply text-[13px] px-3 py-1.5; }
+  /* An excluded allergen reads as struck out, in the warm draft palette. */
+  .library-chip-exclude:has(input:checked) {
+    background: var(--color-draft-text);
+    color: var(--color-on-draft);
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+  .library-number {
+    @apply h-10 w-[84px] rounded-full px-4 text-[13.5px] font-semibold tabular-nums outline-none;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .library-number:hover { background: var(--color-green-soft); }
+  .library-number:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+  .library-number:not(:placeholder-shown) { background: var(--color-ink); color: var(--color-on-ink); }
+  .library-number::placeholder { color: var(--color-ink-muted); }
+
+  .library-tag-diet { background: var(--color-green-soft); color: var(--color-green-text); }
+  /* Outlined, so an allergen never reads as the «Borrador» chip. */
+  .library-tag-allergen {
+    background: transparent;
+    color: var(--color-draft-text);
+    box-shadow: inset 0 0 0 1px var(--color-draft-chip);
+  }
+
+  .recipe-ingredient { border: 1px solid transparent; }
+  .recipe-ingredient:hover { background: var(--color-surface); }
+  .recipe-macros { background: var(--color-surface); }
+  .recipe-macros-stale { color: var(--color-draft-text); }
+  .recipe-macros-stale:not([hidden]) { animation: menu-reveal 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-number { transition: none; }
+  .recipe-macros-stale:not([hidden]) { animation: none; }
+}
+
+/* Block editors (NUTRI-051): list actions, the editor's fields and rows,
+   week day columns, the picker and the sticky save bar. New and moved rows
+   flash softly; nothing moves under prefers-reduced-motion. */
+@layer components {
+  .block-kbd {
+    @apply place-items-center min-w-[20px] h-[20px] px-1 rounded-md text-[11px] font-bold leading-none;
+    display: inline-grid;
+    background: var(--color-background);
+    color: var(--color-ink-muted);
+    border: 1px solid var(--color-border);
+  }
+  .block-label { @apply text-[13px] font-bold; }
+  .block-input {
+    @apply w-full px-3.5 py-2.5 rounded-xl text-[15px] outline-none;
+    background: var(--color-surface);
+    border: 1px solid transparent;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  .block-input:focus { border-color: var(--color-green); background: var(--color-background); }
+  .block-input-sm { @apply px-2.5 py-2 text-[14px] tabular-nums; }
+  .block-field { @apply flex flex-col gap-1 w-[96px] text-[11.5px] font-bold; color: var(--color-ink-muted); }
+  .block-field-wide { @apply w-[150px] grow sm:grow-0; }
+  .block-notes summary { list-style: none; }
+  .block-notes summary::-webkit-details-marker { display: none; }
+  .block-notes summary:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+
+  .block-name-link:hover { text-decoration: underline; }
+  .block-name-link:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; border-radius: 6px; }
+  .block-chip-draft {
+    @apply inline-flex items-center px-2 py-0.5 rounded-full text-[11.5px] font-bold;
+    background: var(--color-draft-chip);
+    color: var(--color-draft-text);
+  }
+  .block-icon-button {
+    @apply inline-grid place-items-center w-8 h-8 rounded-full cursor-pointer shrink-0;
+    color: var(--color-ink-muted);
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+  }
+  .block-icon-button:hover { background: var(--color-surface); color: var(--color-ink); }
+  .block-icon-button:active { transform: scale(0.92); }
+  .block-icon-button:focus-visible { outline: 2px solid var(--color-green); outline-offset: 1px; }
+  .block-icon-danger:hover { background: var(--color-draft-bg); color: var(--color-draft-text); }
+  .block-chip-danger:hover { background: var(--color-draft-bg); color: var(--color-draft-text); }
+  .block-banner {
+    background: var(--color-draft-bg);
+    color: var(--color-draft-text);
+    border: 1px solid var(--color-draft-chip);
+  }
+
+  .block-row { transition: box-shadow 200ms ease; }
+  .block-row:focus-within { box-shadow: 0 0 0 2px var(--color-green-soft-strong); }
+  .block-row-new { animation: block-row-in 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .block-row-moved { animation: block-row-flash 600ms ease both; }
+
+  .block-day { background: var(--color-surface); }
+  .block-day:has([data-row]) .block-day-empty { display: none; }
+  .block-slot { background: var(--color-background); border: 1px solid var(--color-border); }
+  .block-week-label { color: var(--color-green-text); }
+
+  .block-picker:not([hidden]) { animation: menu-reveal 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .block-result { transition: background-color 140ms ease; }
+  .block-result:hover { background: var(--color-surface); }
+  .block-add-button {
+    @apply shrink-0 text-[13px] font-bold px-3.5 py-1.5 rounded-full cursor-pointer;
+    background: var(--color-green-soft);
+    color: var(--color-green-text);
+    transition: background-color 140ms ease, transform 140ms ease;
+  }
+  .block-add-button:hover { background: var(--color-green-soft-strong); }
+  .block-add-button:active { transform: scale(0.95); }
+  .block-add-button:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+
+  .block-savebar {
+    background: color-mix(in srgb, var(--color-background) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+/* Nutrition block editors (NUTRI-052): franja sections, macro colours,
+   deviation chips (colour + text label, never colour alone) and the brief
+   highlight of a live figure that changed; nothing moves or flashes under
+   prefers-reduced-motion. */
+@layer components {
+  .nutrition-franja { background: var(--color-surface); }
+  .nutrition-franja:has([data-row]) .nutrition-franja-empty { display: none; }
+  .nutrition-row { background: var(--color-background); }
+  .nutrition-macro-protein { background: #2f7de1; }
+  .nutrition-macro-carbs { background: #e0a21a; }
+  .nutrition-macro-fat { background: #d9534f; }
+  .nutrition-macro-bar > span { transition: width 300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .nutrition-deviation { background: var(--color-surface); }
+  .nutrition-level-dot { width: 8px; height: 8px; border-radius: 9999px; background: currentColor; }
+  .nutrition-deviation-ok .nutrition-level { color: var(--color-green-text); }
+  .nutrition-deviation-ok { background: var(--color-green-soft); }
+  .nutrition-deviation-warn .nutrition-level { color: var(--color-draft-text); }
+  .nutrition-deviation-warn { background: var(--color-draft-bg); }
+  .nutrition-deviation-off .nutrition-level { color: #b42318; }
+  .nutrition-deviation-off { background: #fdecea; }
+  .nutrition-figure-changed { animation: nutrition-figure-flash 700ms ease both; border-radius: 6px; }
+  .block-row-replaced { animation: block-row-replace 1100ms ease both; }
+}
+
+@keyframes nutrition-figure-flash {
+  0% { background-color: var(--color-green-soft-strong); box-shadow: 0 0 0 3px var(--color-green-soft-strong); }
+  100% { background-color: transparent; box-shadow: 0 0 0 3px transparent; }
+}
+
+@keyframes block-row-replace {
+  0% { opacity: 0; transform: scale(0.97); background-color: var(--color-draft-chip); }
+  30% { opacity: 1; transform: none; background-color: var(--color-draft-chip); }
+  100% { background-color: var(--color-background); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nutrition-figure-changed,
+  .block-row-replaced { animation: none; }
+  .nutrition-macro-bar > span { transition: none; }
+}
+
+@keyframes block-row-in {
+  0% { opacity: 0; transform: translateY(-6px); background-color: var(--color-green-soft-strong); }
+  35% { opacity: 1; transform: none; background-color: var(--color-green-soft-strong); }
+  100% { background-color: var(--color-background); }
+}
+
+@keyframes block-row-flash {
+  0% { background-color: var(--color-green-soft); }
+  100% { background-color: var(--color-background); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block-row-new,
+  .block-row-moved,
+  .block-picker:not([hidden]) { animation: none; }
+  .block-input,
+  .block-row,
+  .block-icon-button,
+  .block-result,
+  .block-add-button { transition: none; }
+  .block-icon-button:active,
+  .block-add-button:active { transform: none; }
+}
+
+/* Staff support mode (NUTRI-075): the warm bar on top of every panel screen
+   (it slides in once: Turbo keeps it across visits), the shell's sticky
+   parts sit below it, the staff activity log and the open-panel action. */
+@layer components {
+  body.support-mode { --support-bar-h: 2.75rem; }
+
+  .support-bar {
+    height: var(--support-bar-h, 2.75rem);
+    background: var(--color-draft-chip);
+    color: var(--color-draft-text);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-draft-text) 22%, transparent);
+    animation: support-bar-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .support-bar-exit {
+    @apply inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[13px] font-bold cursor-pointer border-0 whitespace-nowrap;
+    background: var(--color-draft-text);
+    color: var(--color-on-draft);
+    transition: filter 160ms ease, transform 160ms ease;
+  }
+  .support-bar-exit:hover { filter: brightness(1.12); }
+  .support-bar-exit:active { transform: scale(0.96); }
+  .support-bar-exit:focus-visible { outline: 2px solid var(--color-draft-text); outline-offset: 2px; }
+
+  /* The shell's sticky parts start under the bar (0 outside support mode). */
+  .shell-sticky-top { top: var(--support-bar-h, 0px); }
+  .shell-rail { height: calc(100vh - var(--support-bar-h, 0px)); }
+  .shell-menu-panel { max-height: calc(100dvh - 3.5rem - var(--support-bar-h, 0px)); }
+
+  .btn-support {
+    @apply inline-flex items-center gap-2 font-bold text-[14.5px] px-5 py-2.5 rounded-full cursor-pointer border-0 whitespace-nowrap;
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+    transition: transform 160ms ease, box-shadow 160ms ease;
+  }
+  .btn-support:hover { box-shadow: 0 8px 20px -10px rgba(18, 26, 22, 0.55); transform: translateY(-1px); }
+  .btn-support:active { transform: translateY(1px); }
+  .btn-support:focus-visible { outline: 2px solid var(--color-green); outline-offset: 3px; }
+  .btn-support svg { transition: transform 160ms ease; }
+  .btn-support:hover svg { transform: translate(2px, -2px); }
+
+  .support-row-open {
+    @apply inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-[13px] font-semibold cursor-pointer border-0 whitespace-nowrap;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    transition: background-color 160ms ease;
+  }
+  .support-row-open:hover { background: var(--color-green-soft); color: var(--color-green-text); }
+  .support-row-open:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+
+  .support-event { animation: auth-enter 320ms var(--reveal-delay, 0ms) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .support-action { @apply inline-flex items-center text-[11.5px] font-bold px-2.5 py-[3px] rounded-full whitespace-nowrap leading-tight; }
+  .support-action-enter,
+  .support-action-exit { background: var(--color-surface); color: var(--color-ink-muted); }
+  .support-action-create { background: var(--color-green-soft); color: var(--color-green-text); }
+  .support-action-update { background: #e8f1fc; color: #1f5fae; }
+  .support-action-destroy { background: var(--color-draft-bg); color: var(--color-draft-text); box-shadow: inset 0 0 0 1px var(--color-draft-chip); }
+
+  /* A native select styled like the panel's text fields, with a chevron. */
+  .field-select {
+    @apply w-full pl-4 pr-10 py-3 rounded-xl text-[15px] outline-none cursor-pointer;
+    appearance: none;
+    background-color: var(--color-surface);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a5650' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 15px;
+    color: var(--color-ink);
+    border: 1px solid transparent;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  .field-select:hover { background-color: var(--color-green-soft); }
+  .field-select:focus { border-color: var(--color-green); background-color: var(--color-background); }
+}
+
+@keyframes support-bar-in {
+  from { transform: translateY(-100%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .support-bar,
+  .support-event { animation: none; }
+  .support-bar-exit,
+  .btn-support,
+  .btn-support svg,
+  .support-row-open,
+  .field-select { transition: none; }
+  .support-bar-exit:active,
+  .btn-support:hover,
+  .btn-support:active,
+  .btn-support:hover svg { transform: none; }
+}
+
+/* A client's calendar (NUTRI-053): day columns, item cards, the toolbar's
+   segmented controls and the month grid. Cards lift on hover; everything
+   still when the user prefers reduced motion. */
+@layer components {
+  .calendar-chip {
+    @apply inline-flex items-center text-[12px] font-bold px-2.5 py-[3px] rounded-full leading-tight whitespace-nowrap;
+    background: var(--color-surface);
+    color: var(--color-ink-muted);
+  }
+  .calendar-chip-diet { background: var(--color-green-soft); color: var(--color-green-text); }
+  .calendar-chip-allergy { background: var(--color-draft-bg); color: var(--color-draft-text); box-shadow: inset 0 0 0 1px var(--color-draft-chip); }
+  .calendar-chip-readonly { background: var(--color-ink); color: var(--color-on-ink); }
+
+  .calendar-nav-btn {
+    @apply inline-grid place-items-center w-9 h-9 rounded-full shrink-0;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    transition: background-color 160ms ease, transform 160ms ease;
+  }
+  .calendar-nav-btn:hover { background: var(--color-green-soft); color: var(--color-green-text); }
+  .calendar-nav-btn:active { transform: scale(0.92); }
+  .calendar-nav-btn:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+
+  .calendar-segmented {
+    @apply inline-flex items-center gap-0.5 p-1 rounded-full;
+    background: var(--color-surface);
+  }
+  .calendar-segment {
+    @apply text-[13px] font-semibold px-3.5 py-1.5 rounded-full whitespace-nowrap;
+    color: var(--color-ink-muted);
+    transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  }
+  .calendar-segment:hover { color: var(--color-ink); }
+  .calendar-segment:focus-visible { outline: 2px solid var(--color-green); outline-offset: 1px; }
+  .calendar-segment-on {
+    background: var(--color-background);
+    color: var(--color-ink);
+    box-shadow: 0 1px 2px rgba(18, 26, 22, 0.12), 0 0 0 1px var(--color-border);
+  }
+
+  .calendar-day {
+    @apply flex flex-col w-full min-h-[120px] lg:min-h-[260px] rounded-[18px] p-2.5;
+    background: var(--color-surface);
+    border: 1px solid transparent;
+    transition: border-color 200ms ease, background-color 200ms ease;
+  }
+  .calendar-day-today { background: var(--color-green-soft); border-color: color-mix(in srgb, var(--color-green) 45%, transparent); }
+  .calendar-weekday { @apply text-[12px] font-extrabold uppercase tracking-[0.06em]; color: var(--color-ink-muted); }
+  .calendar-daynum { @apply text-[20px] font-extrabold leading-none tabular-nums; }
+  .calendar-day-today .calendar-weekday,
+  .calendar-day-today .calendar-daynum { color: var(--color-green-text); }
+  .calendar-today-tag {
+    @apply text-[10.5px] font-bold uppercase tracking-wide px-2 py-[3px] rounded-full;
+    background: var(--color-green);
+    color: var(--color-on-green);
+  }
+  .calendar-day-hint { @apply text-[12.5px] py-3 text-center; color: var(--color-ink-muted); }
+  .calendar-day-kcal { border-top: 1px dashed var(--color-track); }
+  .calendar-deviation { @apply inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-[11.5px] font-bold tabular-nums; }
+
+  .calendar-item {
+    @apply rounded-xl p-2;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    transition: transform 160ms ease, box-shadow 160ms ease;
+  }
+  .calendar-item:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -10px rgba(18, 26, 22, 0.45); }
+  .calendar-item-session { border-left: 3px solid var(--color-green); }
+  .calendar-item-meal { border-left: 3px solid #e0a21a; }
+  .calendar-item-done { opacity: 0.78; }
+  .calendar-item-icon {
+    @apply grid place-items-center w-[26px] h-[26px] rounded-lg shrink-0;
+    background: var(--color-green-soft);
+    color: var(--color-green-text);
+  }
+  .calendar-origin {
+    @apply inline-block text-[10.5px] font-bold uppercase tracking-wide px-1.5 py-[2px] rounded-md;
+    background: var(--color-surface);
+    color: var(--color-ink-muted);
+  }
+  .calendar-origin-coach { background: var(--color-green-soft); color: var(--color-green-text); }
+  .calendar-done {
+    @apply grid place-items-center w-5 h-5 rounded-full shrink-0;
+    background: var(--color-green);
+    color: var(--color-on-green);
+    animation: calendar-pop 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .calendar-month th,
+  .calendar-month td { border: 1px solid var(--color-border); }
+  .calendar-month thead th { border-top: 0; background: var(--color-surface); }
+  .calendar-month tr > :first-child { border-left: 0; }
+  .calendar-month tr > :last-child { border-right: 0; }
+  .calendar-month tbody tr:last-child td { border-bottom: 0; }
+  .calendar-month-cell { @apply align-top p-0 h-[64px] md:h-[112px]; }
+  .calendar-month-link {
+    @apply flex flex-col h-full p-1.5 md:p-2 min-w-0;
+    transition: background-color 160ms ease;
+  }
+  .calendar-month-link:hover { background: var(--color-surface); }
+  .calendar-month-link:focus-visible { outline: 2px solid var(--color-green); outline-offset: -2px; }
+  .calendar-month-daynum { @apply text-[13px] font-bold tabular-nums; }
+  .calendar-month-out { background: color-mix(in srgb, var(--color-surface) 55%, transparent); }
+  .calendar-month-out .calendar-month-daynum { color: var(--color-ink-muted); font-weight: 600; }
+  .calendar-month-cell.calendar-day-today { background: var(--color-green-soft); }
+  .calendar-month-cell.calendar-day-today .calendar-month-daynum {
+    @apply inline-grid place-items-center w-6 h-6 rounded-full;
+    background: var(--color-green);
+    color: var(--color-on-green);
+  }
+  .calendar-month-session {
+    @apply block text-[11.5px] font-semibold leading-tight px-1.5 py-[2px] rounded-md;
+    background: var(--color-green-soft);
+    color: var(--color-green-text);
+  }
+  .calendar-dot { @apply w-1.5 h-1.5 rounded-full; }
+  .calendar-dot-session { background: var(--color-green); }
+  .calendar-dot-meal { background: #e0a21a; }
+}
+
+@keyframes calendar-pop {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar-done { animation: none; }
+  .calendar-nav-btn,
+  .calendar-segment,
+  .calendar-day,
+  .calendar-item,
+  .calendar-month-link { transition: none; }
+  .calendar-nav-btn:active,
+  .calendar-item:hover { transform: none; }
+}
+
+/* Calendar operations (NUTRI-053 T2): header actions, the week menu, the
+   modal dialog (rises in over a dimmed backdrop), dialog forms and the
+   dry-run preview, the saved blocks side panel (a drawer below 1536 px),
+   the card move controls and the drag and drop highlight. Nothing moves
+   under prefers-reduced-motion. */
+@layer components {
+  .calendar-action {
+    @apply inline-flex items-center gap-1.5 text-[13.5px] font-bold px-3.5 h-9 rounded-full cursor-pointer whitespace-nowrap;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    transition: background-color 160ms ease, transform 160ms ease, opacity 160ms ease;
+  }
+  .calendar-action:hover { background: var(--color-green-soft); color: var(--color-green-text); }
+  .calendar-action:active { transform: scale(0.96); }
+  .calendar-action:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+  .calendar-action:disabled { opacity: 0.45; cursor: not-allowed; background: var(--color-surface); color: var(--color-ink-muted); transform: none; }
+  .calendar-action-primary { background: var(--color-green); color: var(--color-on-green); }
+  .calendar-action-primary:hover { background: var(--color-green); color: var(--color-on-green); filter: brightness(1.05); }
+  .calendar-action-ink { background: var(--color-ink); color: var(--color-on-ink); }
+  .calendar-action-ink:hover { background: var(--color-ink); color: var(--color-on-ink); filter: brightness(1.25); }
+
+  .calendar-menu {
+    @apply absolute right-0 lg:left-0 lg:right-auto top-full mt-2 z-30 w-[280px] p-1.5 rounded-2xl flex flex-col;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 18px 40px -18px rgba(18, 26, 22, 0.35);
+  }
+  .calendar-menu form { display: contents; }
+  .calendar-menu-item {
+    @apply flex flex-col items-start text-left w-full px-3 py-2.5 rounded-xl text-[14px] cursor-pointer;
+    transition: background-color 140ms ease;
+  }
+  .calendar-menu-item:hover { background: var(--color-surface); }
+  .calendar-menu-item:focus-visible { outline: 2px solid var(--color-green); outline-offset: -2px; }
+  .calendar-menu-hint { @apply text-[12px] font-medium mt-0.5; color: var(--color-ink-muted); }
+
+  .calendar-dialog {
+    @apply m-auto p-0 w-[min(560px,calc(100vw-24px))] max-h-[min(88vh,860px)] rounded-[24px] overflow-auto;
+    background: var(--color-background);
+    color: var(--color-ink);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 30px 80px -30px rgba(18, 26, 22, 0.5);
+  }
+  .calendar-dialog[open] { animation: calendar-dialog-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .calendar-dialog::backdrop { background: rgba(18, 26, 22, 0.42); backdrop-filter: blur(2px); }
+  .calendar-dialog[open]::backdrop { animation: calendar-fade-in 200ms ease both; }
+  .calendar-dialog-frame { transition: opacity 160ms ease; }
+  .calendar-dialog-frame[busy] { opacity: 0.55; }
+  .calendar-dialog-header {
+    @apply flex items-start justify-between gap-3 px-5 md:px-6 pt-5 md:pt-6 pb-3;
+  }
+  .calendar-dialog-body { @apply flex flex-col gap-4 px-5 md:px-6 pb-2; }
+  .calendar-dialog-footer {
+    @apply sticky bottom-0 flex flex-wrap items-center justify-end gap-2 px-5 md:px-6 py-4 mt-3;
+    background: color-mix(in srgb, var(--color-background) 92%, transparent);
+    backdrop-filter: blur(6px);
+    border-top: 1px solid var(--color-border);
+  }
+  .calendar-dialog-footer .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; filter: none; transform: none; }
+  .calendar-dialog-error {
+    @apply mx-5 md:mx-6 mb-3 px-4 py-3 rounded-2xl text-[14px] font-semibold;
+    background: var(--color-draft-bg);
+    color: var(--color-draft-text);
+    border: 1px solid var(--color-draft-chip);
+  }
+
+  .calendar-form-field { @apply flex flex-col gap-1 min-w-0 border-0 p-0 m-0; }
+  .calendar-options { @apply grid gap-1.5; }
+  .calendar-options-2 { @apply sm:grid-cols-2; }
+  .calendar-option {
+    @apply flex items-start gap-2.5 px-3 py-2.5 rounded-xl cursor-pointer;
+    background: var(--color-surface);
+    border: 1px solid transparent;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  .calendar-option input[type="radio"] { @apply mt-[3px] shrink-0; accent-color: var(--color-green-text); }
+  .calendar-option:has(input[type="radio"]:checked) { background: var(--color-green-soft); border-color: color-mix(in srgb, var(--color-green) 50%, transparent); }
+  .calendar-option:has(input[type="radio"]:focus-visible) { outline: 2px solid var(--color-green); outline-offset: 2px; }
+  .calendar-option-title { @apply block text-[14px] font-bold; }
+  .calendar-option-hint { @apply block text-[12.5px] leading-snug; color: var(--color-ink-muted); }
+  /* Shown only when they apply: the «Hasta…» date, a meal block's type,
+     the typed copy or export dates. */
+  .calendar-until-field,
+  .calendar-meal-type-field,
+  .calendar-period-field,
+  .calendar-dates-field { display: none; }
+  .calendar-form:has(input[name="range"][value="until"]:checked) .calendar-until-field { display: block; }
+  .calendar-form:has(option[data-kind="meal"]:checked) .calendar-meal-type-field { display: flex; }
+  .calendar-form:has(input[name="period"][value="custom"]:checked) .calendar-period-field,
+  .calendar-form:has(input[name="target_mode"][value="dates"]:checked) .calendar-dates-field { display: grid; }
+
+  .calendar-preview-heading { @apply text-[12px] font-extrabold uppercase tracking-[0.08em] mb-2; color: var(--color-ink-muted); }
+  .calendar-preview-stat { @apply flex flex-col rounded-2xl px-3 py-2.5; background: var(--color-surface); }
+  .calendar-preview-number { @apply text-[26px] font-extrabold leading-none tabular-nums; color: var(--color-green-text); }
+  .calendar-preview-stat-label { @apply text-[12px] font-semibold mt-1; color: var(--color-ink-muted); }
+  .calendar-preview-blocked {
+    @apply rounded-2xl px-4 py-3;
+    background: #fdecea;
+    color: #8f1d14;
+    border: 1px solid #f6c9c4;
+  }
+  .calendar-preview-warnings {
+    @apply rounded-2xl px-4 py-3;
+    background: var(--color-draft-bg);
+    color: var(--color-draft-text);
+    border: 1px solid var(--color-draft-chip);
+  }
+  .calendar-preview-conflicts { @apply flex flex-col gap-2.5; }
+  .calendar-preview-conflicts > li { @apply rounded-2xl px-3.5 py-2.5; background: var(--color-surface); }
+  .calendar-conflict-state { @apply text-[11px] font-bold uppercase tracking-wide px-2 py-[2px] rounded-full shrink-0; }
+  .calendar-conflict-replaced { background: var(--color-draft-chip); color: var(--color-draft-text); }
+  .calendar-conflict-stays { background: var(--color-background); color: var(--color-ink-muted); }
+  .calendar-conflict-kept_completed { background: var(--color-green-soft-strong); color: var(--color-green-text); }
+
+  .calendar-history { @apply flex flex-col gap-2; }
+  .calendar-history-item { @apply rounded-2xl px-3.5 py-3; background: var(--color-surface); }
+  .calendar-history-undone { opacity: 0.6; }
+
+  /* Side panel: static column from 1536 px, a drawer from the right below. */
+  .calendar-aside-card {
+    @apply bg-white rounded-[22px] p-4;
+    border: 1px solid var(--color-border);
+  }
+  @media (min-width: 1536px) {
+    .calendar-aside { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; }
+    .calendar-aside-backdrop { display: none !important; }
+  }
+  @media (max-width: 1535.98px) {
+    .calendar-aside {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(380px, 92vw);
+      overflow: auto; padding: 12px; background: var(--color-background);
+      box-shadow: -24px 0 60px -30px rgba(18, 26, 22, 0.45);
+      transform: translateX(105%); visibility: hidden;
+      transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 260ms;
+    }
+    .calendar-aside[data-open] { transform: none; visibility: visible; transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .calendar-aside .calendar-aside-card { border: 0; padding: 4px; }
+    .calendar-aside-backdrop { position: fixed; inset: 0; z-index: 69; background: rgba(18, 26, 22, 0.35); }
+  }
+  .calendar-block-row {
+    @apply flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl;
+    transition: background-color 140ms ease, opacity 140ms ease;
+  }
+  .calendar-block-row:hover { background: var(--color-surface); }
+  @media (min-width: 1536px) { .calendar-block-row { cursor: grab; } }
+  .calendar-block-icon { @apply grid place-items-center w-8 h-8 rounded-xl shrink-0; }
+  .calendar-block-icon-training { background: var(--color-green-soft); color: var(--color-green-text); }
+  .calendar-block-icon-nutrition { background: #fdf3dc; color: #8a5a06; }
+
+  /* Card move controls. */
+  .calendar-item-actions { @apply flex flex-wrap items-center gap-0.5 mt-1.5 pt-1; border-top: 1px dashed var(--color-track); }
+  .calendar-item-btn {
+    @apply inline-grid place-items-center w-7 h-7 rounded-lg cursor-pointer shrink-0 text-[12px] font-bold;
+    color: var(--color-ink-muted);
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+  .calendar-item-btn:hover { background: var(--color-surface); color: var(--color-ink); }
+  .calendar-item-btn:focus-visible { outline: 2px solid var(--color-green); outline-offset: 1px; }
+  /* «Guardar día como bloque» at the foot of a day (NUTRI-053) */
+  .calendar-day-tool {
+    @apply mt-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-semibold;
+    color: var(--color-ink-muted);
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+  .calendar-day-tool:hover { background: var(--color-surface); color: var(--color-ink); }
+  .calendar-day-tool:focus-visible { outline: 2px solid var(--color-green); outline-offset: 1px; }
+  .calendar-item-btn:disabled { opacity: 0.3; cursor: default; background: transparent; }
+  .calendar-item-move > summary { list-style: none; }
+  .calendar-item-move > summary::-webkit-details-marker { display: none; }
+  .calendar-item-move { @apply min-w-0; }
+  .calendar-item-move[open] { @apply w-full; }
+  .calendar-item-move[open] > summary { background: var(--color-green-soft); color: var(--color-green-text); }
+  .calendar-item-move-form { @apply flex flex-wrap items-center gap-1.5 w-full mt-1; }
+  .calendar-item[draggable="true"] { cursor: grab; }
+  .calendar-item-dragging, .calendar-block-dragging { opacity: 0.45; }
+  .calendar-drop-target {
+    outline: 2px dashed var(--color-green);
+    outline-offset: -2px;
+    background: var(--color-green-soft) !important;
+  }
+  .calendar-day.calendar-drop-target { transform: scale(1.012); }
+}
+
+@keyframes calendar-dialog-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes calendar-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar-dialog[open],
+  .calendar-dialog[open]::backdrop { animation: none; }
+  .calendar-action,
+  .calendar-menu-item,
+  .calendar-dialog-frame,
+  .calendar-option,
+  .calendar-block-row,
+  .calendar-item-btn,
+  .calendar-aside,
+  .calendar-aside[data-open] { transition: none; }
+  .calendar-action:active,
+  .calendar-day.calendar-drop-target { transform: none; }
+}
+
+/* Check-in review (NUTRI-061): inline links, the three decisions as radio
+   cards and the "modify" fields, shown only while that one is picked (CSS
+   only, so it works without JavaScript). */
+@layer components {
+  .panel-link { color: var(--color-green-text); }
+  .panel-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .panel-link:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; border-radius: 6px; }
+
+  .decision-option {
+    @apply flex items-start gap-3 px-4 py-3 rounded-2xl cursor-pointer;
+    border: 1px solid var(--color-border);
+    transition: background-color 160ms ease, border-color 160ms ease;
+  }
+  .decision-option:hover { background: var(--color-surface); }
+  .decision-option:has(input:checked) { border-color: var(--color-green); background: var(--color-green-soft); }
+  .decision-option:has(input:focus-visible) { outline: 2px solid var(--color-green); outline-offset: 2px; }
+
+  .decision-modify { display: none; }
+  .decision-form:has(input[value="modify"]:checked) .decision-modify {
+    display: grid;
+    animation: menu-reveal 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decision-option { transition: none; }
+  .decision-form:has(input[value="modify"]:checked) .decision-modify { animation: none; }
+}
+
+/* Messages (NUTRI-060): thread bubbles (the client's on the left, the team's
+   on the right), a scrolling list and a softly appearing new message. */
+@layer components {
+  .message-thread { @apply flex flex-col gap-3 overflow-y-auto max-h-[56vh] min-h-[160px] px-1 py-1; }
+  .message-row { @apply flex flex-col max-w-[88%] sm:max-w-[72%]; animation: menu-reveal 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .message-row-team { @apply self-end items-end; }
+  .message-row-client { @apply self-start items-start; }
+  .message-bubble { @apply px-4 py-2.5 rounded-[18px] text-[14.5px] leading-snug whitespace-pre-line [overflow-wrap:anywhere]; }
+  .message-row-client .message-bubble { background: var(--color-surface); }
+  .message-row-team .message-bubble { background: var(--color-green-soft); color: var(--color-green-text); }
+  .message-anchor {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-bold mb-1 max-w-full;
+    border: 1px solid var(--color-border);
+    color: var(--color-ink-muted);
+  }
+  .message-anchor:is(a):hover { background: var(--color-surface); }
+  .message-anchor:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-row { animation: none; }
+}
+
+/* AI generation (NUTRI-055): the brief's segmented kind control, the monthly
+   usage meter, generation cards with their status pill (a spinner and an
+   indeterminate bar while running) and the «IA» badge of AI drafts. */
+@layer components {
+  .ai-segmented {
+    @apply inline-flex items-center gap-0.5 p-1 rounded-full;
+    background: var(--color-surface);
+  }
+  .ai-segment {
+    @apply inline-flex items-center gap-1.5 text-[14px] font-semibold px-4 py-2 rounded-full whitespace-nowrap cursor-pointer select-none;
+    color: var(--color-ink-muted);
+    transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+  }
+  .ai-segment:hover { color: var(--color-ink); }
+  .ai-segment:has(input:checked) {
+    background: var(--color-background);
+    color: var(--color-ink);
+    box-shadow: 0 1px 2px rgba(18, 26, 22, 0.12), 0 0 0 1px var(--color-border);
+  }
+  .ai-segment:has(input:focus-visible) { outline: 2px solid var(--color-green); outline-offset: 1px; }
+  .ai-group:not([hidden]) { animation: menu-reveal 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+  .ai-submit:disabled { opacity: 0.45; cursor: not-allowed; filter: none; transform: none; }
+
+  .ai-usage { @apply rounded-2xl px-4 py-3; background: var(--color-surface); }
+  .ai-usage-track { @apply block h-2 rounded-full overflow-hidden; background: var(--color-track); }
+  .ai-usage-bar {
+    @apply block h-full rounded-full;
+    background: var(--color-green);
+    transform-origin: left;
+    animation: ai-bar-grow 700ms 120ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .ai-usage-exceeded { background: var(--color-draft-bg); }
+  .ai-usage-exceeded .ai-usage-bar { background: var(--color-draft-text); }
+
+  .ai-card {
+    @apply rounded-[18px] p-4;
+    border: 1px solid var(--color-border);
+    background: var(--color-background);
+  }
+  .ai-card[data-ai-generation-finished="false"] { border-color: color-mix(in srgb, var(--color-green) 40%, var(--color-border)); }
+  .ai-card-icon {
+    @apply grid place-items-center w-9 h-9 rounded-xl shrink-0;
+    background: var(--color-green-soft);
+    color: var(--color-green-text);
+  }
+  .ai-brief-chip { background: var(--color-surface); color: var(--color-ink-muted); }
+
+  .ai-status {
+    @apply inline-flex items-center gap-1.5 shrink-0 text-[11.5px] font-bold px-2.5 py-[3px] rounded-full leading-tight whitespace-nowrap;
+  }
+  .ai-status-pending { background: var(--color-green-soft); color: var(--color-green-text); }
+  .ai-status-done { background: var(--color-green-soft-strong); color: var(--color-green-text); }
+  .ai-status-partial { background: var(--color-draft-chip); color: var(--color-draft-text); }
+  .ai-status-failed { background: #fdecea; color: #8f1d14; }
+  .ai-spinner {
+    @apply inline-block w-3 h-3 rounded-full;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: ai-spin 800ms linear infinite;
+  }
+
+  .ai-progress { @apply relative h-1.5 rounded-full overflow-hidden; background: var(--color-surface); }
+  .ai-progress > span {
+    @apply absolute inset-y-0 left-0 w-1/3 rounded-full;
+    background: var(--color-green);
+    animation: ai-progress 1.4s ease-in-out infinite;
+  }
+
+  .ai-failure {
+    @apply rounded-2xl px-3.5 py-2.5 text-[13.5px] font-semibold;
+    background: #fdecea;
+    color: #8f1d14;
+  }
+  .ai-draft:focus-visible { outline: 2px solid var(--color-green); outline-offset: 1px; }
+  .ai-rejected-summary {
+    @apply inline-flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer rounded-lg px-1 -mx-1;
+    color: var(--color-draft-text);
+  }
+  .ai-rejected-summary:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+  .ai-rejected[open] > ul { animation: menu-reveal 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+  .ai-badge {
+    @apply inline-flex items-center gap-1;
+    background: linear-gradient(120deg, #e8f1fc, var(--color-green-soft));
+    color: #1f5fae;
+  }
+  .ai-generate-link { @apply h-11 px-4 text-[14.5px]; }
+  .ai-empty { @apply rounded-2xl px-6 py-10 text-center; background: var(--color-surface); }
+
+  .ai-queue-item {
+    @apply rounded-[18px] p-5 bg-white flex flex-col justify-between;
+    border: 1px solid var(--color-border);
+  }
+  .ai-queue-button { @apply h-9 px-3.5 py-0 text-[13.5px]; }
+
+  /* Block generation (NUTRI-056): the kind groups of the brief, the block
+     result of a card with «Abrir en el editor», its «Revisar» list of
+     differences with the brief (draft tones) and the editor's AI note. */
+  .ai-segmented { @apply max-w-full overflow-x-auto; scrollbar-width: none; }
+  .ai-kind-group-label {
+    @apply text-[11.5px] font-extrabold uppercase tracking-[0.08em];
+    color: var(--color-ink-muted);
+  }
+  .ai-block-hint {
+    @apply flex items-start gap-2 rounded-2xl px-3.5 py-2.5;
+    background: var(--color-green-soft);
+    color: var(--color-green-text);
+  }
+  .ai-block-result {
+    @apply rounded-2xl p-3.5;
+    background: var(--color-surface);
+    animation: menu-reveal 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .ai-open-editor { @apply h-10 px-4 text-[14px]; }
+  .ai-open-editor-arrow { transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ai-open-editor:hover .ai-open-editor-arrow,
+  .ai-open-editor:focus-visible .ai-open-editor-arrow { transform: translateX(3px); }
+  .ai-muted-note {
+    @apply rounded-2xl px-3.5 py-2.5 text-[13.5px];
+    background: var(--color-surface);
+    color: var(--color-ink-muted);
+  }
+  .ai-review {
+    @apply rounded-2xl px-3.5 py-3;
+    background: var(--color-draft-bg);
+    color: var(--color-draft-text);
+    border: 1px solid var(--color-draft-chip);
+  }
+  .ai-review-title { @apply flex items-center gap-1.5 text-[13.5px] font-bold; }
+  .ai-review-item {
+    @apply relative pl-4 text-[13px] leading-snug;
+    color: var(--color-ink);
+  }
+  .ai-review-item::before {
+    content: "";
+    @apply absolute left-0 top-[0.45em] w-1.5 h-1.5 rounded-full;
+    background: var(--color-draft-text);
+  }
+  .ai-block-note {
+    @apply inline-flex items-start gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-semibold;
+    background: linear-gradient(120deg, #e8f1fc, var(--color-green-soft));
+    color: #1f5fae;
+  }
+}
+
+@keyframes ai-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ai-progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+@keyframes ai-bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-group:not([hidden]),
+  .ai-usage-bar,
+  .ai-block-result,
+  .ai-rejected[open] > ul { animation: none; }
+  .ai-open-editor-arrow { transition: none; }
+  .ai-open-editor:hover .ai-open-editor-arrow,
+  .ai-open-editor:focus-visible .ai-open-editor-arrow { transform: none; }
+  .ai-segment { transition: none; }
+  /* Still visibly "working", without movement. */
+  .ai-spinner { animation: none; border-right-color: currentColor; opacity: 0.6; }
+  .ai-progress > span { animation: none; width: 100%; opacity: 0.35; }
+}
+
+/* Image styles (NUTRI-057): style cards with their last preview, «Se usa
+   ahora» tiles, the form's aspect swatches, toggle and reference images
+   (dimmed when marked «Quitar»), the provider hints and the preview cards,
+   whose image fades in once ready and shimmers while it runs. Nothing moves
+   under prefers-reduced-motion. */
+@layer components {
+  .image-style-card {
+    @apply block h-full rounded-[20px] overflow-hidden bg-white;
+    border: 1px solid var(--color-border);
+  }
+  .image-style-card-link { transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
+  .image-style-card-link:hover {
+    border-color: var(--color-green);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -18px rgba(18, 26, 22, 0.45);
+  }
+  .image-style-card-link:focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+  .image-style-card-media { @apply relative w-full overflow-hidden; background: var(--color-surface); }
+  .image-style-active {
+    @apply text-[11.5px] font-bold px-2.5 py-[3px] rounded-full leading-tight;
+    background: var(--color-green);
+    color: var(--color-on-green);
+  }
+  .image-kind-tag { background: var(--color-green-soft); color: var(--color-green-text); }
+  .image-aspect-tag { background: var(--color-surface); color: var(--color-ink-muted); }
+  .image-global-tag,
+  .image-source-global,
+  .image-source-global_staff { background: linear-gradient(120deg, #e8f1fc, var(--color-green-soft)); color: #1f5fae; }
+  .image-source-own { background: var(--color-green-soft); color: var(--color-green-text); }
+
+  .image-effective {
+    @apply rounded-2xl px-4 py-3.5;
+    background: var(--color-surface);
+  }
+
+  .image-aspect-swatch {
+    @apply inline-block h-3.5 rounded-[3px] shrink-0;
+    border: 1.5px solid currentColor;
+  }
+  .image-toggle {
+    @apply w-5 h-5 shrink-0 cursor-pointer rounded;
+    accent-color: var(--color-green);
+  }
+
+  .image-provider-hint {
+    @apply text-[12.5px] leading-relaxed rounded-xl px-3 py-2;
+    background: var(--color-surface);
+    color: var(--color-ink-muted);
+  }
+  .image-provider-hint:not([hidden]) { animation: menu-reveal 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .image-provider-fallback {
+    @apply text-[13px] font-semibold rounded-xl px-3.5 py-2.5;
+    background: var(--color-draft-bg);
+    color: var(--color-draft-text);
+  }
+
+  .char-count { color: var(--color-ink-muted); transition: color 160ms ease; }
+  .char-count[data-near-limit] { color: var(--color-draft-text); }
+
+  .image-reference { @apply relative rounded-xl overflow-hidden; background: var(--color-surface); }
+  .image-reference-img { @apply w-full aspect-square object-cover; transition: opacity 180ms ease, filter 180ms ease; }
+  .image-reference:has(input:checked) .image-reference-img { opacity: 0.35; filter: grayscale(1); }
+  .image-reference-remove {
+    @apply absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-bold cursor-pointer;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--color-ink);
+  }
+  .image-reference:has(input:checked) .image-reference-remove { background: var(--color-draft-bg); color: var(--color-draft-text); }
+  .image-reference-remove:has(input:focus-visible) { outline: 2px solid var(--color-green); outline-offset: 1px; }
+  .image-file-button {
+    @apply inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13.5px] font-bold cursor-pointer;
+    background: var(--color-green-soft);
+    color: var(--color-green-text);
+    transition: background-color 160ms ease;
+  }
+  .image-file-button:hover { background: var(--color-green-soft-strong); }
+  .image-file-button:has(input:focus-visible) { outline: 2px solid var(--color-green); outline-offset: 2px; }
+
+  .image-preview-facts { @apply grid grid-cols-2 gap-3; }
+  .image-preview-facts > div { @apply rounded-xl px-3 py-2 min-w-0; background: var(--color-surface); }
+  .image-preview-facts dt { @apply text-[11.5px] font-bold uppercase tracking-wide; color: var(--color-ink-muted); }
+  .image-preview-facts dd { @apply text-[13.5px] font-semibold mt-0.5 [overflow-wrap:anywhere]; }
+
+  .image-preview-card {
+    @apply rounded-[18px] overflow-hidden;
+    border: 1px solid var(--color-border);
+    background: var(--color-background);
+  }
+  .image-preview-card[data-ai-generation-finished="false"] { border-color: color-mix(in srgb, var(--color-green) 40%, var(--color-border)); }
+  .image-preview-media { @apply relative w-full max-h-[420px] overflow-hidden; background: var(--color-surface); }
+  .image-preview-shimmer {
+    @apply absolute inset-0;
+    background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--color-green-soft) 80%, white) 50%, transparent 80%);
+    background-size: 200% 100%;
+    animation: image-shimmer 1.4s ease-in-out infinite;
+  }
+  .image-fade-in { animation: image-fade-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+}
+
+@keyframes image-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+@keyframes image-fade-in {
+  from { opacity: 0; transform: scale(1.02); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-style-card-link,
+  .image-reference-img,
+  .image-file-button,
+  .char-count { transition: none; }
+  .image-style-card-link:hover { transform: none; }
+  .image-provider-hint:not([hidden]),
+  .image-fade-in { animation: none; }
+  /* Still visibly "working", without movement. */
+  .image-preview-shimmer { animation: none; background: var(--color-green-soft); opacity: 0.6; }
+}

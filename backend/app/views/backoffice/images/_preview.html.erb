@@ -1,0 +1,52 @@
+<%# One preview of an image style (NUTRI-057) as a Turbo Frame, coach panel
+    and staff alike. While queued or running the frame polls its card
+    (ai-generation-poll, every 3 s; the data-ai-generation-* hooks are that
+    controller's) and stops once finished: the image fades in, or the
+    failure reason shows. Locals: generation, area (:panel or :staff). %>
+<% scope = "backoffice.image_styles.preview" %>
+<% finished = generation.finished? %>
+<% succeeded = generation.status == "succeeded" && generation.image.attached? %>
+<% sample_name = generation.sample&.name || t("#{scope}.sample_missing") %>
+<% title_id = "#{dom_id(generation)}-title" %>
+<% poll = finished ? {} : { controller: "ai-generation-poll",
+                            ai_generation_poll_url_value: image_preview_path_for(generation, area),
+                            action: "turbo:frame-load->ai-generation-poll#loaded turbo:frame-missing->ai-generation-poll#missing" } %>
+<%= turbo_frame_tag dom_id(generation), target: "_top", class: "block", data: poll do %>
+  <article class="image-preview-card" aria-labelledby="<%= title_id %>"
+           data-ai-generation-finished="<%= finished %>" data-image-preview-state="<%= generation.status %>">
+    <div class="image-preview-media" style="aspect-ratio: <%= image_aspect_css(generation.aspect_ratio) %>">
+      <% if succeeded %>
+        <%= image_tag rails_blob_path(generation.image, only_path: true), alt: t("#{scope}.alt", name: sample_name),
+              class: "w-full h-full object-cover image-fade-in", data: { image_preview_image: true } %>
+      <% elsif !finished %>
+        <span class="image-preview-shimmer" aria-hidden="true"></span>
+      <% else %>
+        <span class="grid place-items-center w-full h-full" style="color: var(--color-ink-muted)" aria-hidden="true">
+          <%= nav_icon(:image, classes: "w-7 h-7 opacity-60") %>
+        </span>
+      <% end %>
+    </div>
+    <div class="p-3.5">
+      <div class="flex items-start gap-2">
+        <h4 id="<%= title_id %>" class="flex-1 min-w-0 text-[14.5px] font-bold leading-snug [overflow-wrap:anywhere]" data-ai-generation-title><%= sample_name %></h4>
+        <span class="ai-status <%= ai_status_tone(generation.status) %>">
+          <% unless finished %><span class="ai-spinner" aria-hidden="true"></span><% end %>
+          <span data-ai-generation-status><%= image_status_label(generation.status) %></span>
+        </span>
+      </div>
+      <p class="text-[12.5px] mt-1 [overflow-wrap:anywhere]" style="color: var(--color-ink-muted)">
+        <%= image_provider_model(generation.provider, generation.model) %>
+        <span aria-hidden="true"><%= t("backoffice.panel.common.separator") %></span><span class="tabular-nums" data-image-preview-cost><%= image_usd(generation.estimated_cost_usd) %></span>
+        <% if generation.seed %>
+          <span aria-hidden="true"><%= t("backoffice.panel.common.separator") %></span><span class="tabular-nums"><%= t("#{scope}.seed", seed: generation.seed) %></span>
+        <% end %>
+      </p>
+      <p class="text-[12.5px] mt-0.5" style="color: var(--color-ink-muted)">
+        <time datetime="<%= generation.created_at.iso8601 %>" title="<%= backoffice_datetime(generation.created_at) %>"><%= t("#{scope}.ago", time: time_ago_in_words(generation.created_at)) %></time>
+      </p>
+      <% if generation.status == "failed" %>
+        <p class="ai-failure mt-2.5" role="note" data-image-preview-error><%= image_error_label(generation) %></p>
+      <% end %>
+    </div>
+  </article>
+<% end %>

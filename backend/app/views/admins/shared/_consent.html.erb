@@ -1,0 +1,13 @@
+<%# Acceptance of the privacy policy in the public forms (NUTRI-103).
+    Locals: f, form and order (the fields on screen, see auth_field_state). %>
+<div class="flex items-start gap-2.5">
+  <%= f.check_box :consent, required: true,
+        class: "mt-0.5 shrink-0 w-[18px] h-[18px] rounded cursor-pointer accent-[var(--color-green-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-green)] aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-[var(--color-draft-text)]",
+        **auth_field_state(form, :consent, order: order) %>
+  <%= f.label :consent, class: "text-[14px] leading-snug cursor-pointer", style: "color: var(--color-ink-muted)" do %>
+    <%= t("backoffice.auth.fields.consent_html",
+          link: link_to(t("backoffice.auth.fields.privacy_policy"), privacy_policy_url, target: "_blank", rel: "noopener",
+                        class: "font-semibold rounded-md underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-green)]",
+                        style: "color: var(--color-green-text)")) %>
+  <% end %>
+</div>

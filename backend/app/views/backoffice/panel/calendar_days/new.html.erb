@@ -1,0 +1,28 @@
+<%# «Guardar día como bloque» (in the calendar dialog): the name of the new
+    nutrition_day block (a draft) made from the day's meals. Saving opens
+    the block's editor (calendar_dialog_controller visits a response
+    without the dialog's frame). %>
+<% scope = "backoffice.panel.calendar.day_block" %>
+<% content_for :title, t("#{scope}.title") %>
+<%= turbo_frame_tag Backoffice::Panel::CalendarOperationFlow::DIALOG_FRAME do %>
+  <%= render "backoffice/panel/client_calendars/dialog_header", title: t("#{scope}.title"),
+        subtitle: [ panel_client_name(coach_client), panel_calendar_full_date(@date) ].join(t("backoffice.panel.common.separator")) %>
+  <%= form_with url: day_block_backoffice_panel_client_calendar_path(coach_client, date: @date.iso8601), id: "calendar-day-block-form",
+        class: "calendar-dialog-body calendar-form" do %>
+    <%= panel_calendar_hidden_fields(calendar_path_params) %>
+    <p class="text-[14px] leading-relaxed" style="color: var(--color-ink-muted)" id="calendar-day-block-hint">
+      <%= @meals_count.positive? ? t("#{scope}.hint", count: @meals_count) : t("#{scope}.empty") %>
+    </p>
+    <div class="calendar-form-field">
+      <label for="calendar-day-block-name" class="block-label"><%= t("#{scope}.name") %></label>
+      <input type="text" id="calendar-day-block-name" name="name" value="<%= @name %>" required autofocus
+             maxlength="<%= Block::MAX_NAME_LENGTH %>" autocomplete="off" aria-describedby="calendar-day-block-hint" class="block-input">
+    </div>
+    <footer class="calendar-dialog-footer">
+      <%= link_to t("backoffice.panel.calendar.preview.cancel"), backoffice_panel_client_calendar_path(coach_client, calendar_path_params),
+            class: "chip", data: { action: "calendar-dialog#close", turbo_frame: "_top" } %>
+      <button type="submit" class="btn-primary" <%= "disabled" unless @meals_count.positive? %>
+              data-turbo-submits-with="<%= t("backoffice.panel.blocks.editor.saving") %>"><%= t("#{scope}.submit") %></button>
+    </footer>
+  <% end %>
+<% end %>

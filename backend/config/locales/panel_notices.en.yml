@@ -1,0 +1,40 @@
+# Coach panel: notices and notification preferences (NUTRI-059).
+en:
+  backoffice:
+    panel:
+      nav:
+        notices: "Notices"
+        notices_unread:
+          one: "Notices (1 unread)"
+          other: "Notices (%{count} unread)"
+      settings:
+        notifications: "Notices"
+        notifications_hint: "Choose which notices you get and through which channel: the panel, email or your phone."
+        notifications_link: "Notice preferences"
+      notices:
+        page_title: "Notices · Nutriforma"
+        title: "Notices"
+        subtitle: "What your clients do, in one place."
+        unread:
+          zero: "All caught up"
+          one: "1 unread notice"
+          other: "%{count} unread notices"
+        unread_dot: "Unread"
+        read_all: "Mark all as read"
+        all_read: "All notices are marked as read."
+        preferences: "Preferences"
+        empty: "No notices yet. They show up when your clients send a check-in or complete their sessions."
+      notification_preferences:
+        page_title: "Notice preferences · Nutriforma"
+        title: "Notice preferences"
+        subtitle: "Choose how you receive each notice."
+        kind: "Notice"
+        channels:
+          in_app: "In the panel"
+          email: "Email"
+          push: "Phone"
+        toggle: "%{kind} by %{channel}"
+        push_note: "Phone notices will be enabled later: for now only your choice is saved."
+        save: "Save"
+        back: "Back to notices"
+        saved: "Preferences saved."

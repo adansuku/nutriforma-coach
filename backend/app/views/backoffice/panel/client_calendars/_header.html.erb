@@ -1,0 +1,32 @@
+<%# Client name, diet and allergy chips of their profile, read-only state
+    and the :calendar_actions slot. Locals: name. %>
+<% scope = "backoffice.panel.calendar" %>
+<header class="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 mb-5">
+  <div class="flex items-center gap-4 min-w-0">
+    <%= render "backoffice/panel/shared/avatar", name: name, size: 52 %>
+    <div class="min-w-0">
+      <p class="text-[12px] font-extrabold uppercase tracking-[0.08em]" style="color: var(--color-green-text)"><%= t("#{scope}.eyebrow") %></p>
+      <h1 class="text-[26px] md:text-[34px] leading-tight font-extrabold tracking-tight break-words"><%= name %></h1>
+      <ul class="flex flex-wrap items-center gap-1.5 mt-2" aria-label="<%= t("#{scope}.profile_chips") %>">
+        <% if @profile %>
+          <% @profile.diet_prefs.each do |value| %>
+            <li class="calendar-chip calendar-chip-diet"><%= panel_value(:diet, value) %></li>
+          <% end %>
+          <% @profile.allergies.each do |value| %>
+            <li class="calendar-chip calendar-chip-allergy">
+              <span class="sr-only"><%= t("#{scope}.allergy_prefix") %></span><%= panel_value(:allergy, value) %>
+            </li>
+          <% end %>
+        <% else %>
+          <li class="calendar-chip"><%= t("#{scope}.no_profile") %></li>
+        <% end %>
+        <% unless calendar_writable? %>
+          <li class="calendar-chip calendar-chip-readonly" id="calendar-read-only"><%= t("#{scope}.read_only") %></li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+  <% if content_for?(:calendar_actions) %>
+    <div id="calendar-actions" class="flex flex-wrap items-center gap-2"><%= content_for(:calendar_actions) %></div>
+  <% end %>
+</header>

@@ -1,0 +1,10 @@
+<%# A recipe the meal can take: a radio of the meal's edit form (it may sit
+    in the search results frame, hence `form=`). Locals: recipe, checked. %>
+<label class="calendar-option !items-center" data-recipe-option="<%= recipe.id %>">
+  <input type="radio" name="recipe_id" value="<%= recipe.id %>" form="calendar-meal-form" <%= "checked" if checked %>>
+  <%= render "backoffice/panel/shared/library_thumb", name: recipe.name, image_url: recipe.image_url, size: 32 %>
+  <span class="min-w-0">
+    <span class="calendar-option-title break-words"><%= recipe.name %></span>
+    <span class="calendar-option-hint tabular-nums"><%= recipe_macros_line(recipe) %></span>
+  </span>
+</label>

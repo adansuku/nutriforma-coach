@@ -1,0 +1,7 @@
+<%# The name of a block inside a composite, linked to its own preview when it
+    is published. Locals: block. %>
+<% if block.published? %>
+  <%= link_to block.name, backoffice_panel_library_template_path(block, @filters), class: "block-name-link underline underline-offset-[3px] decoration-[var(--color-green-soft-strong)]" %>
+<% else %>
+  <%= block.name %>
+<% end %>

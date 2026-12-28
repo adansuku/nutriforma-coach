@@ -1,0 +1,53 @@
+<%# One member of the active organization (locals: membership, error). The
+    owner gets a role select (submits on change, Stimulus auto-submit; the
+    button only shows without JavaScript) and «Quitar» for everybody but
+    themselves; other roles see the role badge. Replaced by a Turbo Stream
+    after a change. %>
+<% user = membership.user
+   name = user.name.presence || t("backoffice.panel.settings.unnamed")
+   me = membership.user_id == panel_actor.id
+   field_id = "membership_role_#{membership.id}" %>
+<li id="<%= dom_id(membership) %>" class="px-4 py-4 md:px-5 border-t first:border-t-0 motion-safe:animate-[menu-reveal_220ms_cubic-bezier(0.2,0.8,0.2,1)_both]"
+    style="border-color: var(--color-border)">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <div class="flex items-center gap-3 min-w-0 flex-1">
+      <span class="w-10 h-10 rounded-full grid place-items-center text-[13.5px] font-extrabold shrink-0"
+            style="background: var(--color-surface); color: var(--color-ink)" aria-hidden="true"><%= nav_initials(user.name.presence || user.email) %></span>
+      <div class="min-w-0">
+        <p class="text-[15px] font-semibold [overflow-wrap:anywhere]"><%= me ? t("backoffice.panel.settings.member_you", name: name) : name %></p>
+        <p class="text-[13.5px] [overflow-wrap:anywhere]" style="color: var(--color-ink-muted)"><%= user.email %></p>
+        <p class="text-[12.5px] mt-0.5" style="color: var(--color-ink-muted)">
+          <%= t("backoffice.panel.settings.joined", date: backoffice_date(membership.created_at)) %>
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 pl-[52px] sm:pl-0 sm:shrink-0">
+      <% if manage_members? %>
+        <%= form_with url: backoffice_panel_membership_path(membership), method: :patch,
+              class: "group flex items-center gap-2", data: { controller: "auto-submit" } do %>
+          <label for="<%= field_id %>" class="sr-only"><%= t("backoffice.panel.settings.role_of", name: name) %></label>
+          <select id="<%= field_id %>" name="membership[role]" data-action="auto-submit#submit"
+                  class="px-3 py-2 rounded-xl text-[14px] font-semibold outline-none cursor-pointer focus:ring-2 focus:ring-[var(--color-green)] motion-safe:transition-opacity group-aria-busy:opacity-50"
+                  style="background: var(--color-surface); color: var(--color-ink)">
+            <%= options_for_select(Membership::ROLES.map { |role| [ t("organizations.roles.#{role}"), role ] }, membership.role) %>
+          </select>
+          <button type="submit" data-auto-submit-target="button" class="chip shrink-0"><%= t("backoffice.panel.settings.change_role") %></button>
+        <% end %>
+        <% unless me %>
+          <%= button_to t("backoffice.panel.settings.remove"), backoffice_panel_membership_path(membership), method: :delete,
+                form: { data: { turbo_confirm: t("backoffice.panel.settings.remove_confirm", name: name) } },
+                class: "text-[13.5px] font-bold px-3 py-2 rounded-full cursor-pointer motion-safe:transition-colors hover:bg-[var(--color-draft-bg)] focus-visible:outline-2 focus-visible:outline-[var(--color-green)]",
+                style: "color: var(--color-draft-text)",
+                aria: { label: t("backoffice.panel.settings.remove_of", name: name) } %>
+        <% end %>
+      <% else %>
+        <%= render "backoffice/shared/role_badge", role: membership.role, scope: "organizations" %>
+      <% end %>
+    </div>
+  </div>
+  <% if error %>
+    <p role="alert" class="mt-3 px-3 py-2 rounded-xl text-[13.5px] font-semibold"
+       style="background: var(--color-draft-bg); color: var(--color-draft-text)"><%= error %></p>
+  <% end %>
+</li>

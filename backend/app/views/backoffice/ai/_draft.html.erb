@@ -1,0 +1,15 @@
+<%# One library draft of an AI generation card: a link to its editor
+    (library or staff catalog), with the «IA» badge and its status.
+    Locals: item (Exercise or Recipe), area (:panel or :staff). %>
+<li>
+  <%= link_to ai_item_edit_path(item, area), class: "ai-draft panel-row flex items-center gap-2.5 px-1.5 py-1.5 rounded-xl" do %>
+    <span class="flex-1 min-w-0 truncate font-semibold text-[14px]"><%= item.name %></span>
+    <%= ai_badge(classes: "shrink-0") %>
+    <% if item.published? %>
+      <span class="library-tag shrink-0" style="background: var(--color-surface); color: var(--color-ink-muted)"><%= t("backoffice.shared.status.published") %></span>
+    <% else %>
+      <span class="library-tag shrink-0" style="background: var(--color-draft-chip); color: var(--color-draft-text)"><%= t("backoffice.shared.status.draft") %></span>
+    <% end %>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4 shrink-0 panel-row-chevron" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+  <% end %>
+</li>

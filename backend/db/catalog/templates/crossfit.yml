@@ -1,0 +1,118 @@
+# Global CrossFit templates (NUTRI-114). Loaded by catalog:templates, upsert by key.
+# Children go before their parents.
+sport: crossfit
+templates:
+  - key: crossfit-intro-wod-session
+    kind: training_session
+    name: "WOD de iniciación"
+    description: "Cuatro rondas de movimientos sencillos para las primeras semanas en el box, tras un calentamiento guiado. Busca un ritmo que permita hablar con frases cortas y un máximo de 18 minutos. Añade una ronda antes de subir cargas o cambiar a variantes más difíciles."
+    session_type: wod
+    tags: [wod, iniciación]
+    exercises:
+      - { exercise: "CrossFit: saltos simples de comba", sets: 3, duration_seconds: 45, rest_seconds: 30, metrics: { rpe: 4 }, notes: "Calentamiento." }
+      - { exercise: "Movilidad de cadera", duration_seconds: 180, intensity: "Suave", notes: "Calentamiento." }
+      - { exercise: "CrossFit: remo en ergómetro", rounds: 4, distance_m: 200, metrics: { rpe: 6 }, notes: "WOD: 4 rondas de los cuatro movimientos, con descanso libre. Límite de 18 minutos." }
+      - { exercise: "CrossFit: balanceo con kettlebell", rounds: 4, reps: "10", metrics: { rpe: 6 }, notes: "WOD. Carga ligera que puedas mover sin parar." }
+      - { exercise: "CrossFit: flexiones con manos elevadas", rounds: 4, reps: "8", metrics: { rpe: 6 }, notes: "WOD. Sube el apoyo si se hunde la cadera." }
+      - { exercise: "CrossFit: sentadilla al aire", rounds: 4, reps: "12", metrics: { rpe: 6 }, notes: "WOD. Usa un cajón como referencia de profundidad si hace falta." }
+
+  - key: crossfit-progression-wod-session
+    kind: training_session
+    name: "WOD de progresión: 12 minutos"
+    description: "Tantas rondas como sea posible en 12 minutos, para quien ya completa con soltura el WOD de iniciación. Anota las rondas y repítelo cada tres o cuatro semanas para comparar. Escala el movimiento antes que el ritmo si la técnica empeora."
+    session_type: wod
+    tags: [wod, amrap]
+    exercises:
+      - { exercise: "CrossFit: saltos simples de comba", sets: 3, duration_seconds: 60, rest_seconds: 30, metrics: { rpe: 4 }, notes: "Calentamiento." }
+      - { exercise: "CrossFit: técnica de cargada con pica", sets: 2, reps: "8", rest_seconds: 45, notes: "Calentamiento específico, con pausa en la recepción." }
+      - { exercise: "CrossFit: lanzamiento de balón a la pared", reps: "10", metrics: { rpe: 7 }, notes: "AMRAP de 12 minutos: este movimiento y los tres siguientes, en orden y sin descanso fijado. Balón ligero." }
+      - { exercise: "CrossFit: subidas al cajón", reps: "12", metrics: { rpe: 7 }, notes: "AMRAP. Alterna las piernas. Con experiencia, cámbialas por saltos." }
+      - { exercise: "CrossFit: remo en anillas", reps: "8", metrics: { rpe: 7 }, notes: "AMRAP. Ajusta la inclinación para no llegar al fallo." }
+      - { exercise: "CrossFit: escaladores", reps: "20", metrics: { rpe: 7 }, notes: "AMRAP. 10 por pierna." }
+
+  - key: crossfit-basic-strength-session
+    kind: training_session
+    name: "Fuerza básica y gimnásticos escalados"
+    description: "Para principiantes que necesitan construir una base de sentadilla, bisagra de cadera, empuje y tracción. Deja 3 repeticiones en reserva las dos primeras semanas y sube la carga solo si el rango de movimiento es completo. Elige la goma o la inclinación que permita acabar todas las series."
+    session_type: strength
+    tags: [fuerza, gimnásticos, iniciación]
+    exercises:
+      - { exercise: "CrossFit: sentadilla goblet con kettlebell", sets: 4, reps: "8", rest_seconds: 90, metrics: { rpe: 7 } }
+      - { exercise: "CrossFit: peso muerto", sets: 3, reps: "8", rest_seconds: 120, metrics: { rpe: 6 }, notes: "Empieza con barra ligera o kettlebell y eleva el punto de partida si se redondea la espalda." }
+      - { exercise: "CrossFit: dominadas con goma", sets: 3, reps: "6-8", rest_seconds: 90, metrics: { rpe: 7 } }
+      - { exercise: "CrossFit: flexiones con manos elevadas", sets: 3, reps: "8-10", rest_seconds: 75, metrics: { rpe: 7 } }
+      - { exercise: "CrossFit: elevación de rodillas colgado", sets: 3, reps: "8", rest_seconds: 60, metrics: { rpe: 6 } }
+      - { exercise: "CrossFit: posición hueca", sets: 3, duration_seconds: 20, rest_seconds: 40, metrics: { rpe: 6 } }
+
+  - key: crossfit-strength-gymnastics-session
+    kind: training_session
+    name: "Fuerza y gimnásticos"
+    description: "Para deportistas intermedios que dominan la sentadilla frontal y hacen al menos tres dominadas estrictas. Sube la carga en pasos pequeños cuando completes todas las series sin pasar de RPE 8. Si el hombro llega cansado, reduce el trabajo de pino a la mitad."
+    session_type: strength
+    tags: [fuerza, gimnásticos, intermedio]
+    exercises:
+      - { exercise: "Movilidad de hombro", duration_seconds: 180, intensity: "Suave" }
+      - { exercise: "CrossFit: sentadilla frontal", sets: 5, reps: "5", rest_seconds: 150, metrics: { rpe: 8 } }
+      - { exercise: "CrossFit: press con impulso", sets: 4, reps: "6", rest_seconds: 120, metrics: { rpe: 7 } }
+      - { exercise: "CrossFit: dominadas estrictas", sets: 4, reps: "4-6", rest_seconds: 120, metrics: { rpe: 8 }, notes: "Escala con goma si no llegas a 4 repeticiones limpias." }
+      - { exercise: "CrossFit: pino contra la pared", sets: 4, duration_seconds: 30, rest_seconds: 60, metrics: { rpe: 7 } }
+      - { exercise: "CrossFit: elevación de rodillas colgado", sets: 3, reps: "10", rest_seconds: 60, metrics: { rpe: 7 }, notes: "Progresión hacia los pies a la barra." }
+      - { exercise: "CrossFit: posición hueca", sets: 3, duration_seconds: 30, rest_seconds: 45, metrics: { rpe: 6 } }
+
+  - key: crossfit-lifting-technique-session
+    kind: training_session
+    name: "Técnica de halterofilia con pica"
+    description: "Primer contacto con la cargada y la arrancada, con pica o barra vacía. Añade peso solo cuando las posiciones de recepción sean estables en todas las series. Graba una serie de cada movimiento para revisar el recorrido de la barra."
+    session_type: technique
+    tags: [técnica, halterofilia, iniciación]
+    exercises:
+      - { exercise: "Movilidad de tobillo", sets: 2, reps: "10 por lado", rest_seconds: 15 }
+      - { exercise: "Movilidad de columna dorsal", sets: 2, reps: "8 por lado", rest_seconds: 15 }
+      - { exercise: "CrossFit: técnica de cargada con pica", sets: 5, reps: "5", rest_seconds: 60, intensity: "Sin carga, máxima calidad", notes: "Pausa de dos segundos en la recepción." }
+      - { exercise: "CrossFit: técnica de arrancada con pica", sets: 5, reps: "5", rest_seconds: 60, intensity: "Sin carga, máxima calidad" }
+      - { exercise: "CrossFit: sentadilla goblet con kettlebell", sets: 3, reps: "8", rest_seconds: 75, metrics: { rpe: 6 }, notes: "Pausa de dos segundos abajo." }
+
+  - key: crossfit-conditioning-session
+    kind: training_session
+    name: "Resistencia aeróbica para CrossFit"
+    description: "Intervalos a ritmo sostenible para mejorar la recuperación entre esfuerzos, aptos para cualquier nivel. Añade un intervalo por semana antes de acelerar. Si falta una máquina, repite la disponible o cámbiala por carrera suave."
+    session_type: conditioning
+    tags: [resistencia, intervalos]
+    exercises:
+      - { exercise: "CrossFit: remo en ergómetro", rounds: 4, duration_seconds: 180, rest_seconds: 60, metrics: { rpe: 6 } }
+      - { exercise: "CrossFit: bicicleta de aire", rounds: 4, duration_seconds: 120, rest_seconds: 60, metrics: { rpe: 6 } }
+      - { exercise: "CrossFit: saltos simples de comba", rounds: 4, duration_seconds: 60, rest_seconds: 45, metrics: { rpe: 6 } }
+      - { exercise: "Estiramientos post-entreno", duration_seconds: 300, intensity: "Suave" }
+
+  - key: crossfit-beginner-week
+    kind: training_week
+    name: "Semana de CrossFit para principiantes"
+    description: "Para personas que empiezan o vuelven tras un parón largo, con cuatro sesiones y tres días de descanso. Mantén las cargas ligeras durante dos semanas y prioriza el rango de movimiento. Con tres días disponibles, elimina la sesión de resistencia."
+    tags: [iniciación]
+    slots:
+      - { day: 0, block: crossfit-basic-strength-session }
+      - { day: 2, block: crossfit-lifting-technique-session }
+      - { day: 4, block: crossfit-intro-wod-session }
+      - { day: 5, block: crossfit-conditioning-session }
+
+  - key: crossfit-consolidation-week
+    kind: training_week
+    name: "Semana de CrossFit de consolidación"
+    description: "Continuación de la semana para principiantes, con un WOD de mayor exigencia. Sube un poco la carga de la fuerza básica si las repeticiones salen limpias. Vuelve a la semana anterior si la fatiga afecta a la técnica."
+    tags: [iniciación, progresión]
+    slots:
+      - { day: 0, block: crossfit-basic-strength-session }
+      - { day: 2, block: crossfit-lifting-technique-session }
+      - { day: 4, block: crossfit-progression-wod-session }
+      - { day: 5, block: crossfit-conditioning-session }
+
+  - key: crossfit-beginner-program
+    kind: training_program
+    name: "CrossFit desde cero (4 semanas)"
+    description: "Dos semanas para aprender los movimientos y dos para consolidarlos con un WOD más exigente. Añade una serie o un intervalo por semana, nunca carga y volumen a la vez. Repite las dos primeras semanas si la técnica aún no es estable."
+    tags: [iniciación, 4 semanas]
+    slots:
+      - { day: 0, block: crossfit-beginner-week }
+      - { day: 7, block: crossfit-beginner-week }
+      - { day: 14, block: crossfit-consolidation-week }
+      - { day: 21, block: crossfit-consolidation-week }

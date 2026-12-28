@@ -1,0 +1,7 @@
+<%# «The client may swap exercises / recipes» (NUTRI-054). The hidden 0 makes
+    an unchecked box persist false. Locals: name, id, checked. %>
+<%= hidden_field_tag name, "0", id: nil %>
+<label class="inline-flex items-center gap-2.5 text-[14px] font-semibold cursor-pointer">
+  <%= check_box_tag name, "1", checked, id: id, class: "w-[18px] h-[18px] shrink-0", style: "accent-color: var(--color-green)" %>
+  <span><%= t("backoffice.panel.allow_substitutions.label") %></span>
+</label>

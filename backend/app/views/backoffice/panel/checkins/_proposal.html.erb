@@ -1,0 +1,18 @@
+<%# The engine's proposal in plain words. %>
+<% scope = "backoffice.panel.checkins.proposal" %>
+<section id="engine-proposal" class="panel-card panel-reveal" aria-labelledby="engine-proposal-title" style="--reveal-delay: 0ms">
+  <h2 id="engine-proposal-title" class="text-[16px] font-bold mb-2"><%= t("#{scope}.title") %></h2>
+  <% if @review.proposal? %>
+    <ul class="flex flex-col gap-1 text-[18px] font-extrabold tracking-tight">
+      <li><%= panel_change_text(:kcal, @review.delta_kcal.to_i) %></li>
+      <li><%= panel_change_text(:volume, panel_volume_percent(@review.delta_volume)) %></li>
+    </ul>
+    <% if @review.notes.present? %>
+      <p class="text-[13px] font-semibold mt-3" style="color: var(--color-ink-muted)"><%= t("#{scope}.note_label") %></p>
+      <p class="text-[14.5px] leading-relaxed break-words"><%= @review.notes %></p>
+    <% end %>
+  <% else %>
+    <p class="text-[18px] font-extrabold tracking-tight"><%= t("#{scope}.none") %></p>
+    <p class="text-[14px] mt-1.5 leading-relaxed" style="color: var(--color-ink-muted)"><%= t("#{scope}.none_body") %></p>
+  <% end %>
+</section>

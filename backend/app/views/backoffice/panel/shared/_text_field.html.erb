@@ -1,0 +1,26 @@
+<%# One labelled input with its hint and error (NUTRI-103). Locals: form,
+    attribute, label; optional type (:text_field, :email_field,
+    :password_field), hint, error (a sentence) and options for the input.
+    focus: true on the first refused field, so the message is brought into
+    view and read out (`autofocus` without JavaScript, reveal-error with it). %>
+<% type = local_assigns.fetch(:type, :text_field)
+   hint = local_assigns[:hint]
+   error = local_assigns[:error]
+   hint_id = form.field_id(attribute, :hint)
+   error_id = form.field_id(attribute, :error)
+   focus = local_assigns[:focus] ? { autofocus: true, data: { controller: "reveal-error" } } : {} %>
+<div class="flex flex-col gap-1.5">
+  <%= form.label attribute, label, class: "text-[13.5px] font-bold" %>
+  <%= form.public_send type, attribute,
+        class: "w-full px-4 py-3 rounded-xl text-[15px] outline-none motion-safe:transition-shadow focus:ring-2 focus:ring-[var(--color-green)] aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-[var(--color-draft-text)]",
+        style: "background: var(--color-surface); color: var(--color-ink)",
+        aria: { invalid: (true if error), describedby: [ (error_id if error), (hint_id if hint) ].compact.join(" ").presence },
+        **focus, **local_assigns.fetch(:options, {}) %>
+  <% if error %>
+    <p id="<%= error_id %>" class="text-[13px] font-semibold motion-safe:animate-[menu-reveal_220ms_cubic-bezier(0.2,0.8,0.2,1)_both]"
+       style="color: var(--color-draft-text)"><%= error %></p>
+  <% end %>
+  <% if hint %>
+    <p id="<%= hint_id %>" class="text-[13px] leading-relaxed" style="color: var(--color-ink-muted)"><%= hint %></p>
+  <% end %>
+</div>

@@ -1,0 +1,842 @@
+# Global strength exercises (NUTRI-114), loaded by catalog:exercises.
+# Provisional content: pending validation by the expert partner.
+sport: strength
+exercises:
+  # Chest
+  - name: "Press banca con mancuernas"
+    type: strength
+    muscle_group: chest
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Túmbate en el banco con los pies firmes y las escápulas juntas.
+      Baja las mancuernas a los lados del pecho con control.
+      Empuja hacia arriba sin chocar las mancuernas.
+  - name: "Press inclinado con barra"
+    type: strength
+    muscle_group: chest
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Ajusta el banco a unos 30° y apoya bien los pies.
+      Baja la barra a la parte alta del pecho.
+      Empuja hasta estirar los brazos sin despegar las escápulas.
+  - name: "Press de pecho en máquina"
+    type: strength
+    muscle_group: chest
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Regula el asiento para que los agarres queden a la altura del pecho.
+      Empuja hacia delante sin despegar la espalda.
+      Vuelve despacio hasta notar un estiramiento cómodo.
+  - name: "Aperturas en polea"
+    type: strength
+    muscle_group: chest
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Colócate entre las poleas con un pie adelantado.
+      Junta las manos delante del pecho con los codos algo flexionados.
+      Abre despacio sin que los hombros se vayan hacia delante.
+  - name: "Fondos en paralelas"
+    type: strength
+    muscle_group: chest
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Sujétate en las paralelas con los brazos estirados.
+      Inclina un poco el tronco y baja hasta un rango cómodo para el hombro.
+      Sube empujando sin balancearte.
+  - name: "Press de suelo con mancuernas"
+    type: strength
+    muscle_group: chest
+    equipment: home
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Túmbate en el suelo con las rodillas flexionadas.
+      Baja hasta que los codos rocen el suelo, a unos 45° del tronco.
+      Haz una breve pausa y empuja hacia arriba.
+  - name: "Flexiones con manos elevadas"
+    type: strength
+    muscle_group: chest
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Apoya las manos en un banco o una mesa estable.
+      Mantén el cuerpo recto de la cabeza a los talones.
+      Baja el pecho al borde y empuja. Cuanto más alto el apoyo, más fácil.
+  - name: "Flexiones con pies elevados"
+    type: strength
+    muscle_group: chest
+    equipment: home
+    level: intermediate
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Apoya los pies en un escalón o una silla estable.
+      Aprieta abdomen y glúteos para no hundir la cadera.
+      Baja el pecho con control y empuja el suelo.
+  # Shoulders
+  - name: "Press de hombros sentado con mancuernas"
+    type: strength
+    muscle_group: shoulders
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Siéntate con la espalda apoyada y las mancuernas a la altura de las orejas.
+      Empuja hacia arriba sin arquear la zona lumbar.
+      Baja con control hasta la posición inicial.
+  - name: "Press de hombros en máquina"
+    type: strength
+    muscle_group: shoulders
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Regula el asiento para que los agarres queden a la altura de los hombros.
+      Empuja hacia arriba con las costillas abajo.
+      Baja despacio sin dejar caer la carga.
+  - name: "Press Arnold"
+    type: strength
+    muscle_group: shoulders
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Empieza con las mancuernas delante de los hombros y las palmas hacia ti.
+      Gira las palmas hacia delante mientras empujas.
+      Deshaz el giro al bajar, sin prisa.
+  - name: "Press landmine a una mano"
+    type: strength
+    muscle_group: shoulders
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Sujeta el extremo de la barra a la altura del hombro, con un pie adelantado.
+      Empuja hacia arriba y hacia delante sin girar el tronco.
+      Vuelve con control y completa las repeticiones antes de cambiar de lado.
+  - name: "Elevaciones laterales en polea"
+    type: strength
+    muscle_group: shoulders
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Ponte de lado a la polea baja y sujeta el agarre con la mano más alejada.
+      Eleva el brazo hasta la altura del hombro.
+      Baja despacio manteniendo la tensión del cable.
+  - name: "Pájaros con mancuernas"
+    type: strength
+    muscle_group: shoulders
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Inclina el tronco con la espalda recta y los brazos colgando.
+      Abre los brazos a los lados con los codos algo flexionados.
+      Baja despacio, sin tirones.
+  - name: "Face pull en polea"
+    type: strength
+    muscle_group: shoulders
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Coloca la cuerda a la altura de la cara.
+      Tira hacia la frente separando las manos y con los codos altos.
+      Vuelve despacio sin adelantar los hombros.
+  - name: "Press de hombros con banda"
+    type: strength
+    muscle_group: shoulders
+    equipment: home
+    level: null
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Pisa la banda con los dos pies y lleva las manos a los hombros.
+      Empuja por encima de la cabeza con el abdomen firme.
+      Baja controlando la tensión de la banda.
+  - name: "Rotación externa de hombro con banda"
+    type: strength
+    muscle_group: shoulders
+    equipment: home
+    level: null
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Pega el codo al costado, flexionado a 90°.
+      Lleva la mano hacia fuera sin separar el codo.
+      Vuelve despacio. Usa una resistencia ligera.
+  - name: "Elevaciones en Y boca abajo"
+    type: strength
+    muscle_group: shoulders
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Túmbate boca abajo con los brazos en diagonal, formando una Y.
+      Eleva los brazos con los pulgares hacia el techo.
+      Aguanta un segundo y baja sin relajar el abdomen.
+  - name: "Flexiones escapulares"
+    type: strength
+    muscle_group: shoulders
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Colócate en plancha alta con los brazos estirados.
+      Junta las escápulas dejando bajar un poco el pecho.
+      Empuja el suelo para separarlas, sin doblar los codos.
+  # Back
+  - name: "Dominadas asistidas"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: beginner
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Elige una ayuda de la máquina o de la banda que te permita controlar el recorrido.
+      Baja los hombros y tira hasta pasar la barbilla de la barra.
+      Desciende despacio hasta estirar los brazos.
+  - name: "Dominadas pronas"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Cuélgate con las palmas hacia delante y las manos algo más abiertas que los hombros.
+      Lleva los codos hacia las costillas hasta pasar la barbilla de la barra.
+      Baja con control, sin balanceo.
+  - name: "Dominadas supinas"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Cuélgate con las palmas hacia ti y las manos a la anchura de los hombros.
+      Sube acercando el pecho a la barra.
+      Baja despacio hasta estirar los brazos.
+  - name: "Remo con mancuerna a una mano"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Apoya una mano y una rodilla en el banco, con la espalda recta.
+      Lleva la mancuerna hacia la cadera sin girar el tronco.
+      Baja hasta estirar el brazo y cambia de lado al terminar.
+  - name: "Remo sentado en polea"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Siéntate con las rodillas algo flexionadas y el tronco erguido.
+      Tira del agarre hacia el abdomen y junta las escápulas.
+      Vuelve despacio sin redondear la espalda.
+  - name: "Remo con apoyo en el pecho"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Apoya el pecho en un banco inclinado con una mancuerna en cada mano.
+      Tira de los codos hacia atrás sin despegar el pecho.
+      Baja con control hasta estirar los brazos.
+  - name: "Remo en barra T"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Inclina el tronco desde la cadera con la espalda neutra.
+      Tira del agarre hacia el abdomen.
+      Baja despacio sin perder la posición del tronco.
+  - name: "Jalón con agarre neutro"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Ajusta los muslos bajo el rodillo y sujeta el agarre con las palmas enfrentadas.
+      Tira hacia la parte alta del pecho con los hombros bajos.
+      Sube despacio hasta estirar los brazos.
+  - name: "Pullover en polea alta"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      De pie frente a la polea alta, inclina un poco el tronco.
+      Lleva la barra hacia los muslos con los brazos casi estirados.
+      Vuelve despacio hasta notar el estiramiento del dorsal.
+  - name: "Extensión de espalda en banco"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: beginner
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Ajusta el banco para que la cadera pueda flexionarse libremente.
+      Baja el tronco con la espalda neutra.
+      Sube apretando glúteos hasta alinear el cuerpo, sin pasarte.
+  - name: "Encogimientos con mancuernas"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      De pie, sujeta una mancuerna en cada mano.
+      Sube los hombros hacia las orejas sin doblar los codos.
+      Aguanta un segundo y baja despacio.
+  - name: "Remo sentado con banda"
+    type: strength
+    muscle_group: back
+    equipment: home
+    level: null
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Siéntate en el suelo con las piernas estiradas y pasa la banda por los pies.
+      Tira hacia el abdomen con el tronco erguido.
+      Vuelve despacio sin redondear la espalda.
+  - name: "Jalón con banda"
+    type: strength
+    muscle_group: back
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Fija la banda en un punto alto y firme y arrodíllate delante.
+      Tira llevando los codos hacia las costillas.
+      Sube despacio controlando la banda.
+  - name: "Superman"
+    type: strength
+    muscle_group: back
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Túmbate boca abajo con los brazos al frente.
+      Eleva a la vez brazos y piernas unos centímetros.
+      Aguanta dos segundos mirando al suelo y baja.
+  # Legs: squat and unilateral
+  - name: "Sentadilla goblet"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Sujeta una mancuerna o kettlebell pegada al pecho.
+      Baja entre las caderas con el tronco erguido y los talones apoyados.
+      Sube empujando el suelo con todo el pie.
+  - name: "Sentadilla frontal con barra"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Apoya la barra en la parte delantera de los hombros, con los codos altos.
+      Baja con el tronco erguido hasta donde mantengas la posición.
+      Sube sin dejar caer los codos.
+  - name: "Sentadilla hack en máquina"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Apoya espalda y cadera en el respaldo, con los pies a la anchura de los hombros.
+      Baja con control siguiendo con las rodillas la línea de los pies.
+      Empuja sin bloquear las rodillas arriba.
+  - name: "Sentadilla búlgara con mancuernas"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Apoya el empeine de atrás en un banco y adelanta el otro pie.
+      Baja en vertical hasta acercar la rodilla trasera al suelo.
+      Empuja con el pie de delante. Completa un lado y cambia.
+  - name: "Zancadas caminando con mancuernas"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Da un paso largo con una mancuerna en cada mano.
+      Baja hasta que la rodilla trasera casi toque el suelo.
+      Empuja con la pierna de delante y enlaza el siguiente paso.
+  - name: "Subida al cajón con mancuernas"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Apoya todo el pie en un cajón a la altura de la rodilla o algo más bajo.
+      Sube empujando con la pierna de arriba, sin impulsarte con la de abajo.
+      Baja despacio y completa las repeticiones antes de cambiar.
+  - name: "Extensión de cuádriceps en máquina"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Alinea la rodilla con el eje de la máquina.
+      Estira las piernas sin despegar la cadera del asiento.
+      Baja despacio, en unos tres segundos.
+  - name: "Sentadilla con peso corporal"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Coloca los pies a la anchura de los hombros.
+      Lleva la cadera atrás y abajo con el pecho alto.
+      Sube empujando con todo el pie.
+  - name: "Sentadilla a un cajón o silla"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Colócate delante de una silla estable con los pies a la anchura de los hombros.
+      Baja despacio hasta rozar el asiento, sin dejarte caer.
+      Levántate empujando con todo el pie.
+  - name: "Sentadilla isométrica en pared"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: null
+    metrics: [sets, rpe, rest_seconds]
+    instructions: |-
+      Apoya la espalda en la pared y adelanta los pies.
+      Baja hasta un ángulo de rodilla cercano a 90°.
+      Aguanta el tiempo indicado respirando con normalidad.
+  - name: "Zancada inversa"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      De pie, da un paso largo hacia atrás.
+      Baja en vertical con el peso en el pie de delante.
+      Empuja el suelo para volver y alterna de pierna.
+  - name: "Split squat estático"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Coloca un pie delante y otro detrás, sin moverlos durante la serie.
+      Baja en vertical hasta acercar la rodilla trasera al suelo.
+      Sube y completa las repeticiones antes de cambiar.
+  - name: "Sentadilla lateral"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: null
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Separa los pies bastante más que los hombros.
+      Lleva la cadera hacia un lado y estira la otra pierna.
+      Vuelve al centro empujando y alterna de lado.
+  # Legs: hinge
+  - name: "Peso muerto convencional"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Coloca la barra sobre el centro del pie y sujétala por fuera de las piernas.
+      Tensa la espalda y empuja el suelo con las piernas.
+      Termina erguido y baja con la barra cerca del cuerpo.
+  - name: "Peso muerto rumano con barra"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      De pie con la barra en las manos, desbloquea ligeramente las rodillas.
+      Lleva la cadera atrás con la barra pegada a los muslos.
+      Baja hasta notar tensión en los isquios y sube apretando glúteos.
+  - name: "Peso muerto rumano con mancuernas"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: beginner
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      De pie, sujeta las mancuernas delante de los muslos.
+      Lleva la cadera atrás con la espalda neutra.
+      Sube apretando glúteos, sin arquear la espalda.
+  - name: "Peso muerto con barra hexagonal"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Colócate en el centro de la barra y sujeta los agarres.
+      Pecho alto, espalda neutra y brazos estirados.
+      Empuja el suelo hasta quedar erguido y baja con control.
+  - name: "Peso muerto a una pierna sin carga"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: null
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Apóyate en una pierna con la rodilla algo flexionada.
+      Inclina el tronco mientras la otra pierna va hacia atrás, con la cadera nivelada.
+      Vuelve arriba apretando el glúteo. Apóyate en la pared si lo necesitas.
+  - name: "Hip thrust con barra"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Apoya la parte alta de la espalda en un banco y la barra, acolchada, sobre la cadera.
+      Empuja con los talones hasta alinear tronco y muslos.
+      Aguanta un segundo arriba y baja con control.
+  - name: "Puente de glúteo"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Túmbate boca arriba con las rodillas flexionadas y los pies apoyados.
+      Eleva la cadera apretando glúteos.
+      Aguanta un segundo sin arquear la zona lumbar y baja.
+  - name: "Puente de glúteo a una pierna"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: intermediate
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Túmbate boca arriba con un pie apoyado y la otra pierna elevada.
+      Sube la cadera manteniéndola nivelada.
+      Baja despacio y completa un lado antes de cambiar.
+  - name: "Curl femoral en máquina"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Alinea la rodilla con el eje de la máquina.
+      Flexiona las rodillas sin despegar la cadera.
+      Vuelve despacio, en unos tres segundos.
+  - name: "Curl femoral deslizante"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: intermediate
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Túmbate boca arriba con los talones sobre una toalla en suelo liso.
+      Sube la cadera y desliza los talones hacia fuera despacio.
+      Recoge los talones sin dejar caer la cadera.
+  - name: "Swing con kettlebell"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Coloca la kettlebell delante y llévala atrás entre las piernas con la espalda neutra.
+      Extiende la cadera con fuerza para que suba hasta el pecho.
+      Deja que baje sola y frena con la cadera, no con los brazos.
+  - name: "Abducción de cadera en máquina"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Siéntate con la espalda apoyada y las rodillas contra los apoyos.
+      Separa las piernas sin balancear el tronco.
+      Vuelve despacio sin que las placas golpeen.
+  - name: "Aducción de cadera en máquina"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Regula la apertura a un rango cómodo.
+      Junta las piernas sin despegar la espalda.
+      Abre despacio controlando la carga.
+  - name: "Pasos laterales con banda"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: null
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Coloca la banda por encima de las rodillas y flexiona un poco las piernas.
+      Da pasos laterales cortos manteniendo la tensión.
+      No dejes que las rodillas se vayan hacia dentro.
+  # Legs: calf and shin
+  - name: "Elevación de gemelos de pie en máquina"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Apoya la punta de los pies en la plataforma.
+      Sube todo lo que puedas y aguanta un segundo.
+      Baja despacio hasta notar el estiramiento.
+  - name: "Elevación de gemelos sentado"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Siéntate con la carga sobre las rodillas y la punta de los pies apoyada.
+      Sube los talones y haz una breve pausa.
+      Baja despacio en todo el recorrido.
+  - name: "Elevación de gemelos a una pierna"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: null
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Apoya la punta de un pie en un escalón y sujétate a la pared.
+      Sube el talón con la rodilla estirada.
+      Baja despacio por debajo del escalón y cambia de pierna al terminar.
+  - name: "Elevación de puntas para tibial"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Apoya la espalda en la pared y adelanta los pies un paso.
+      Eleva las puntas de los pies con los talones apoyados.
+      Baja despacio sin golpear el suelo.
+  # Core
+  - name: "Plancha lateral"
+    type: strength
+    muscle_group: core
+    equipment: home
+    level: null
+    metrics: [sets, rpe, rest_seconds]
+    instructions: |-
+      Apoya el antebrazo con el codo debajo del hombro.
+      Eleva la cadera hasta alinear el cuerpo.
+      Aguanta el tiempo indicado y cambia de lado.
+  - name: "Plancha con toque de hombros"
+    type: strength
+    muscle_group: core
+    equipment: home
+    level: intermediate
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Colócate en plancha alta con los pies algo separados.
+      Toca un hombro con la mano contraria.
+      Alterna sin balancear la cadera.
+  - name: "Dead bug"
+    type: strength
+    muscle_group: core
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Túmbate boca arriba con los brazos arriba y las rodillas a 90°.
+      Estira a la vez un brazo y la pierna contraria.
+      Vuelve y alterna sin despegar la zona lumbar del suelo.
+  - name: "Bird dog"
+    type: strength
+    muscle_group: core
+    equipment: home
+    level: beginner
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Colócate en cuadrupedia con la espalda neutra.
+      Estira a la vez un brazo y la pierna contraria.
+      Aguanta dos segundos sin girar la cadera y alterna.
+  - name: "Hollow hold"
+    type: strength
+    muscle_group: core
+    equipment: home
+    level: intermediate
+    metrics: [sets, rpe, rest_seconds]
+    instructions: |-
+      Túmbate boca arriba y pega la zona lumbar al suelo.
+      Eleva hombros y piernas formando una curva suave.
+      Aguanta el tiempo indicado. Flexiona las rodillas si pierdes la posición.
+  - name: "Press Pallof"
+    type: strength
+    muscle_group: core
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Ponte de lado a la polea, con el agarre a la altura del pecho.
+      Estira los brazos al frente sin dejar que el tronco gire.
+      Aguanta dos segundos, recoge y cambia de lado al terminar.
+  - name: "Leñador en polea"
+    type: strength
+    muscle_group: core
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Ponte de lado a la polea alta con los brazos casi estirados.
+      Lleva el agarre en diagonal hacia la cadera contraria girando el tronco.
+      Vuelve despacio y cambia de lado al terminar.
+  - name: "Elevación de rodillas colgado"
+    type: strength
+    muscle_group: core
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Cuélgate de la barra con los hombros activos.
+      Sube las rodillas hacia el pecho redondeando la pelvis.
+      Baja despacio sin balancearte.
+  - name: "Paseo del granjero"
+    type: strength
+    muscle_group: core
+    equipment: gym
+    level: null
+    metrics: [sets, weight_kg, rpe, rest_seconds]
+    instructions: |-
+      Sujeta una carga en cada mano y ponte erguido.
+      Camina con pasos cortos y los hombros bajos.
+      Mantén el tronco estable hasta completar el recorrido.
+  - name: "Paseo de la maleta"
+    type: strength
+    muscle_group: core
+    equipment: gym
+    level: null
+    metrics: [sets, weight_kg, rpe, rest_seconds]
+    instructions: |-
+      Sujeta una carga en una sola mano.
+      Camina erguido sin inclinarte hacia ningún lado.
+      Cambia de mano al completar el recorrido.
+  # Arms
+  - name: "Curl con barra Z"
+    type: strength
+    muscle_group: arms
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      De pie, sujeta la barra con los codos pegados al cuerpo.
+      Flexiona los codos sin echar el tronco atrás.
+      Baja despacio hasta estirar los brazos.
+  - name: "Curl martillo con mancuernas"
+    type: strength
+    muscle_group: arms
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      De pie, sujeta las mancuernas con las palmas enfrentadas.
+      Flexiona los codos sin girar las muñecas.
+      Baja con control.
+  - name: "Curl inclinado con mancuernas"
+    type: strength
+    muscle_group: arms
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Siéntate en un banco inclinado con los brazos colgando.
+      Flexiona los codos sin adelantarlos.
+      Baja despacio hasta notar el estiramiento del bíceps.
+  - name: "Curl en polea baja"
+    type: strength
+    muscle_group: arms
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      De pie frente a la polea baja, sujeta la barra con las palmas hacia arriba.
+      Flexiona los codos con el tronco quieto.
+      Vuelve despacio manteniendo la tensión.
+  - name: "Extensión de tríceps en polea con cuerda"
+    type: strength
+    muscle_group: arms
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Sujeta la cuerda con los codos pegados al cuerpo.
+      Estira los brazos y separa las manos al final.
+      Vuelve despacio sin mover los codos.
+  - name: "Extensión de tríceps sobre la cabeza en polea"
+    type: strength
+    muscle_group: arms
+    equipment: gym
+    level: null
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      De espaldas a la polea, sujeta la cuerda por detrás de la cabeza.
+      Estira los brazos hacia delante y hacia arriba.
+      Vuelve despacio con los codos apuntando al frente.
+  - name: "Press banca con agarre cerrado"
+    type: strength
+    muscle_group: arms
+    equipment: gym
+    level: intermediate
+    metrics: [sets, reps, weight_kg, rir, rest_seconds]
+    instructions: |-
+      Sujeta la barra con las manos a la anchura de los hombros.
+      Baja a la parte baja del pecho con los codos cerca del cuerpo.
+      Empuja hasta estirar los brazos.
+  - name: "Curl de bíceps con banda"
+    type: strength
+    muscle_group: arms
+    equipment: home
+    level: null
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Pisa la banda con los dos pies y pega los codos al cuerpo.
+      Flexiona los codos con las palmas hacia arriba.
+      Baja despacio controlando la banda.
+  - name: "Extensión de tríceps con banda"
+    type: strength
+    muscle_group: arms
+    equipment: home
+    level: null
+    metrics: [sets, reps, rir, rest_seconds]
+    instructions: |-
+      Fija la banda en un punto alto y firme.
+      Estira los brazos hacia abajo con los codos pegados al cuerpo.
+      Vuelve despacio sin adelantar los codos.

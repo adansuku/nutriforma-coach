@@ -1,0 +1,69 @@
+# Global cycling block templates (NUTRI-114), loaded by catalog:templates.
+# Provisional content: pending validation by the expert partner.
+sport: cycling
+templates:
+  - key: cycling-technique-ride
+    kind: training_session
+    name: "Técnica de pedaleo y cadencia"
+    description: "Rodaje de una hora con ejercicios de cadencia para pedalear más fluido, en carretera tranquila o rodillo. Alarga los tramos técnicos un minuto por semana sin subir la intensidad. El trabajo a una pierna solo se hace en rodillo."
+    session_type: ride
+    tags: [técnica, cadencia, rodillo]
+    exercises:
+      - { exercise: "Ciclismo: calentamiento progresivo", duration_seconds: 900, metrics: { heart_rate_zone: "Z1-Z2", rpe: 3 } }
+      - { exercise: "Ciclismo: pirámide de cadencia", duration_seconds: 600, intensity: "80-110 rpm con desarrollo ligero", metrics: { rpe: 4 } }
+      - { exercise: "Ciclismo: pedaleo a una pierna", sets: 4, duration_seconds: 30, rest_seconds: 60, notes: "Tiempo por pierna, solo en rodillo. En carretera, cámbialo por cadencia alta.", metrics: { rpe: 5 } }
+      - { exercise: "Ciclismo: rodaje en zona 2", duration_seconds: 1200, intensity: "85-95 rpm", metrics: { heart_rate_zone: "Z2", rpe: 4 } }
+      - { exercise: "Ciclismo: rodaje regenerativo", duration_seconds: 420, notes: "Vuelta a la calma.", metrics: { heart_rate_zone: "Z1", rpe: 2 } }
+  - key: cycling-sweet-spot
+    kind: training_session
+    name: "Intervalos de sweet spot"
+    description: "Sesión de 1 h 15 min con 3 bloques de 10 minutos justo por debajo del umbral, para ciclistas que entrenan de forma regular. Pasa a 3 x 12 y después a 3 x 15 minutos antes de subir la intensidad. Sin potenciómetro, guíate por el RPE."
+    session_type: intervals
+    tags: [intervalos, umbral]
+    exercises:
+      - { exercise: "Ciclismo: calentamiento progresivo", duration_seconds: 900, notes: "Incluye 3 aceleraciones de 30 segundos.", metrics: { heart_rate_zone: "Z1-Z3", rpe: 4 } }
+      - { exercise: "Ciclismo: cadencia alta", duration_seconds: 300, intensity: "Más de 100 rpm con desarrollo ligero", metrics: { rpe: 4 } }
+      - { exercise: "Ciclismo: intervalos de sweet spot", sets: 3, duration_seconds: 600, rest_seconds: 300, intensity: "88-94 % del FTP", notes: "Recupera pedaleando suave.", metrics: { rpe: 7 } }
+      - { exercise: "Ciclismo: rodaje regenerativo", duration_seconds: 600, notes: "Vuelta a la calma.", metrics: { heart_rate_zone: "Z1", rpe: 2 } }
+  - key: cycling-vo2max-intervals
+    kind: training_session
+    name: "Intervalos de VO2máx 5 x 3 minutos"
+    description: "Sesión muy exigente para ciclistas con una base de al menos 6-8 semanas. Suma una repetición cada semana hasta 6-7 y no hagas más de una o dos sesiones así por semana. Termina antes si la potencia o las sensaciones caen con claridad."
+    session_type: intervals
+    tags: [intervalos, vo2máx, avanzado]
+    exercises:
+      - { exercise: "Ciclismo: calentamiento progresivo", duration_seconds: 1200, metrics: { heart_rate_zone: "Z1-Z3", rpe: 4 } }
+      - { exercise: "Ciclismo: intervalos de VO2máx", sets: 5, duration_seconds: 180, rest_seconds: 180, intensity: "110-120 % del FTP", notes: "Busca regularidad entre repeticiones.", metrics: { heart_rate_zone: "Z5", rpe: 9 } }
+      - { exercise: "Ciclismo: rodaje en zona 2", duration_seconds: 900, metrics: { heart_rate_zone: "Z2", rpe: 4 } }
+      - { exercise: "Ciclismo: rodaje regenerativo", duration_seconds: 420, notes: "Vuelta a la calma.", metrics: { heart_rate_zone: "Z1", rpe: 2 } }
+  - key: cycling-strength
+    kind: training_session
+    name: "Fuerza para ciclistas"
+    description: "Sesión de gimnasio de unos 45 minutos con pierna, espalda y core. Empieza con 3 repeticiones en reserva y sube la carga cuando llegues al tope del rango. En temporada de competición, baja a 2 series por ejercicio."
+    session_type: strength
+    tags: [fuerza, gimnasio]
+    exercises:
+      - { exercise: "Bicicleta estática", duration_seconds: 420, intensity: "Suave", notes: "Calentamiento.", metrics: { rpe: 3 } }
+      - { exercise: "Prensa de piernas (intermedio)", sets: 3, reps: "8-10", rest_seconds: 120, metrics: { rpe: 7 } }
+      - { exercise: "Peso muerto rumano con mancuernas", sets: 3, reps: "8-10", rest_seconds: 120, metrics: { rpe: 7 } }
+      - { exercise: "Subida al cajón con mancuernas", sets: 3, reps: "8 por pierna", rest_seconds: 90, metrics: { rpe: 7 } }
+      - { exercise: "Remo con apoyo en el pecho", sets: 3, reps: "10-12", rest_seconds: 75, metrics: { rpe: 7 } }
+      - { exercise: "Plancha con toque de hombros", sets: 3, reps: "10 por lado", rest_seconds: 45, metrics: { rpe: 6 } }
+  - key: cycling-long-ride
+    kind: training_session
+    name: "Salida larga de fondo"
+    description: "Salida de 2 h 30 min a ritmo cómodo para construir resistencia. Alarga 15-20 minutos por semana y recorta un tercio cada cuarta. Ajusta duración y desnivel al nivel y al objetivo de cada ciclista."
+    session_type: long_ride
+    tags: [fondo, base]
+    exercises:
+      - { exercise: "Ciclismo: fondo largo", duration_seconds: 9000, intensity: "Cómodo y estable", notes: "Come y bebe cada 20-30 minutos. Lleva recambios, luces y ropa de abrigo.", metrics: { heart_rate_zone: "Z2", rpe: 5 } }
+  - key: cycling-base-week
+    kind: training_week
+    name: "Semana base de ciclismo"
+    description: "Semana de unas 5-6 horas para ciclistas aficionados: intervalos, fuerza, técnica y salida larga, con tres días libres. Aumenta primero la salida larga y después los intervalos, y descarga cada cuarta semana. Si hay menos tiempo, acorta la salida larga antes que quitar la fuerza."
+    tags: [base, 4 días]
+    slots:
+      - { day: 1, block: cycling-sweet-spot }
+      - { day: 2, block: cycling-strength }
+      - { day: 4, block: cycling-technique-ride }
+      - { day: 5, block: cycling-long-ride }

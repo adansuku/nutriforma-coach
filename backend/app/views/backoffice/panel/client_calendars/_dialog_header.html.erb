@@ -1,0 +1,23 @@
+<%# Heading of a view loaded in the calendar dialog, with its close button
+    (a link back to the calendar when the view is a whole page, without
+    JavaScript). Locals: title, subtitle (optional), closable (false leaves
+    the button out: a page with its own way back). %>
+<% subtitle = local_assigns[:subtitle] %>
+<header class="calendar-dialog-header">
+  <div class="min-w-0">
+    <h2 id="calendar-dialog-title" tabindex="-1" class="text-[20px] md:text-[22px] font-extrabold tracking-tight leading-tight outline-none"><%= title %></h2>
+    <% if subtitle.present? %>
+      <p class="text-[13.5px] mt-1" style="color: var(--color-ink-muted)"><%= subtitle %></p>
+    <% end %>
+  </div>
+  <% if local_assigns.fetch(:closable, true) %>
+    <%= link_to backoffice_panel_client_calendar_path(coach_client, calendar_path_params), class: "block-icon-button",
+          title: t("backoffice.panel.calendar.dialog.close"), aria: { label: t("backoffice.panel.calendar.dialog.close") },
+          data: { action: "calendar-dialog#close", turbo_frame: "_top" } do %>
+      <%= block_icon(:close, classes: "w-[18px] h-[18px]") %>
+    <% end %>
+  <% end %>
+</header>
+<% if @error %>
+  <p role="alert" id="calendar-dialog-error" class="calendar-dialog-error"><%= @error %></p>
+<% end %>

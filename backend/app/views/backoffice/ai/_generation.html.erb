@@ -1,0 +1,144 @@
+<%# One AI generation (NUTRI-055, blocks NUTRI-056) as a Turbo Frame,
+    shared by the coach panel and the staff review page. While it is queued
+    or running the frame polls its show page (ai-generation-poll, every 3 s)
+    and stops when the card says it finished. Finished: its drafts (to
+    review and publish in the library), the candidates the validation
+    rejected and, when failed, why. A block generation (panel only) also
+    shows the draft block with «Abrir en el editor», a one-line summary and
+    «Revisar»: the differences with the brief (the plan's warnings).
+    Locals: generation, items (its drafts), area (:panel or :staff),
+    block_counts ({ block id => direct items }, BlocksQuery.items_counts)
+    and client_names ({ coach_client id => name }), both optional. %>
+<% scope = "backoffice.ai.card" %>
+<% finished = generation.finished? %>
+<% rejected = Array(generation.rejected) %>
+<% block_counts = local_assigns.fetch(:block_counts, {}) %>
+<% client_names = local_assigns.fetch(:client_names, {}) %>
+<% warnings = Array(generation.warnings) %>
+<% title_id = "#{dom_id(generation)}-title" %>
+<% poll = finished ? {} : { controller: "ai-generation-poll",
+                            ai_generation_poll_url_value: ai_generation_path(generation, area),
+                            action: "turbo:frame-load->ai-generation-poll#loaded turbo:frame-missing->ai-generation-poll#missing" } %>
+<%= turbo_frame_tag dom_id(generation), target: "_top", class: "block", data: poll do %>
+  <article class="ai-card" aria-labelledby="<%= title_id %>"
+           data-ai-generation-finished="<%= finished %>" data-ai-generation-state="<%= generation.status %>">
+    <div class="flex items-start gap-3">
+      <span class="ai-card-icon" aria-hidden="true"><%= nav_icon(ai_kind_icon(generation.kind), classes: "w-[18px] h-[18px]") %></span>
+      <div class="flex-1 min-w-0">
+        <h3 id="<%= title_id %>" class="text-[15.5px] font-bold leading-tight" data-ai-generation-title><%= ai_generation_title(generation) %></h3>
+        <p class="text-[12.5px] mt-0.5" style="color: var(--color-ink-muted)">
+          <time datetime="<%= generation.created_at.iso8601 %>" title="<%= backoffice_datetime(generation.created_at) %>"><%= t("#{scope}.ago", time: time_ago_in_words(generation.created_at)) %></time>
+          <% if (author = ai_generation_author(generation)) %>
+            <span aria-hidden="true"><%= t("backoffice.panel.common.separator") %></span><%= t("#{scope}.by", name: author) %>
+          <% end %>
+        </p>
+      </div>
+      <span class="ai-status <%= ai_status_tone(generation.status) %>">
+        <% unless finished %><span class="ai-spinner" aria-hidden="true"></span><% end %>
+        <span data-ai-generation-status><%= ai_status_label(generation.status) %></span>
+      </span>
+    </div>
+
+    <% chips = ai_brief_chips(generation, client_names: client_names) %>
+    <% if chips.any? %>
+      <ul class="flex flex-wrap gap-1.5 mt-3" aria-label="<%= t("#{scope}.brief") %>">
+        <% chips.each do |chip| %>
+          <li class="library-tag ai-brief-chip max-w-full truncate"><%= chip %></li>
+        <% end %>
+      </ul>
+    <% end %>
+    <% if (notes = ai_brief_notes(generation)) %>
+      <p class="text-[13px] mt-2 line-clamp-2 [overflow-wrap:anywhere]" style="color: var(--color-ink-muted)"><%= notes %></p>
+    <% end %>
+
+    <% if !finished %>
+      <div class="ai-progress mt-4" aria-hidden="true"><span></span></div>
+      <p class="text-[13px] mt-2" style="color: var(--color-ink-muted)"><%= t("#{scope}.running_hint") %></p>
+    <% elsif generation.status == "failed" %>
+      <p class="ai-failure mt-4" role="note"><%= ai_error_message(generation) %></p>
+    <% end %>
+
+    <% if finished && generation.status != "failed" && generation.block? %>
+      <% if (block = generation.block) %>
+        <% editable = area == :panel && ai_block_editable?(block) %>
+        <div class="ai-block-result mt-4" data-ai-block-result>
+          <div class="flex items-start gap-3">
+            <div class="flex-1 min-w-0">
+              <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span class="font-bold text-[15px] break-words min-w-0"><%= block.name %></span>
+                <%= ai_badge(classes: "shrink-0") %>
+                <% unless block.published? %>
+                  <span class="block-chip-draft shrink-0"><%= t("backoffice.shared.status.draft") %></span>
+                <% end %>
+              </p>
+              <p class="text-[13px] mt-0.5 tabular-nums" style="color: var(--color-ink-muted)" data-ai-block-summary>
+                <%= ai_block_summary(generation, block_counts[block.id], items.size) %>
+              </p>
+            </div>
+          </div>
+          <% if editable %>
+            <%= link_to edit_backoffice_panel_block_path(block), class: "btn-primary ai-open-editor mt-3",
+                  data: { turbo_frame: "_top" } do %>
+              <%= t("#{scope}.open_editor") %>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4 shrink-0 ai-open-editor-arrow" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="ai-muted-note mt-4" role="note"><%= t("#{scope}.block_deleted") %></p>
+      <% end %>
+
+      <% if warnings.any? %>
+        <% review_id = "#{dom_id(generation)}-review" %>
+        <section class="ai-review mt-3" aria-labelledby="<%= review_id %>">
+          <h4 id="<%= review_id %>" class="ai-review-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/></svg>
+            <%= t("#{scope}.review.title", count: warnings.size) %>
+          </h4>
+          <p class="text-[12.5px] mt-0.5"><%= t("#{scope}.review.subtitle") %></p>
+          <ul class="flex flex-col gap-1.5 mt-2">
+            <% warnings.each do |warning| %>
+              <li class="ai-review-item"><%= ai_warning_message(warning) %></li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+
+      <% if items.any? %>
+        <h4 class="text-[12px] font-bold uppercase tracking-wide mt-4 mb-1.5" style="color: var(--color-ink-muted)">
+          <%= t("#{scope}.new_items_title.#{generation.item_model == Recipe ? 'recipe' : 'exercise'}", count: items.size) %>
+        </h4>
+        <ul class="flex flex-col -mx-1.5">
+          <%= render partial: "backoffice/ai/draft", collection: items, as: :item, locals: { area: area } %>
+        </ul>
+        <p class="text-[12.5px] mt-1.5" style="color: var(--color-ink-muted)"><%= t("#{scope}.new_items_hint") %></p>
+      <% end %>
+    <% elsif finished && generation.status != "failed" %>
+      <% if items.any? %>
+        <h4 class="text-[12px] font-bold uppercase tracking-wide mt-4 mb-1.5" style="color: var(--color-ink-muted)">
+          <%= t("#{scope}.drafts", count: items.size) %>
+        </h4>
+        <ul class="flex flex-col -mx-1.5">
+          <%= render partial: "backoffice/ai/draft", collection: items, as: :item, locals: { area: area } %>
+        </ul>
+        <p class="text-[12.5px] mt-1.5" style="color: var(--color-ink-muted)"><%= t("#{scope}.review_hint") %></p>
+      <% else %>
+        <p class="text-[13px] mt-4" style="color: var(--color-ink-muted)"><%= t("#{scope}.no_drafts") %></p>
+      <% end %>
+    <% end %>
+
+    <% if rejected.any? %>
+      <details class="ai-rejected mt-3">
+        <summary class="ai-rejected-summary"><%= t("#{scope}.rejected", count: rejected.size) %></summary>
+        <ul class="flex flex-col gap-1.5 mt-2">
+          <% rejected.each do |rejection| %>
+            <li class="text-[13px] leading-snug">
+              <span class="font-semibold"><%= ai_rejection_name(rejection) %></span><span aria-hidden="true">:</span>
+              <span style="color: var(--color-ink-muted)"><%= ai_rejection_reasons(rejection) %></span>
+            </li>
+          <% end %>
+        </ul>
+      </details>
+    <% end %>
+  </article>
+<% end %>

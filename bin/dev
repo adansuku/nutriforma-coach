@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Nutriforma dev environment — Rails + Postgres + Redis in Docker (hot reload).
+# Usage:
+#   bin/dev            up (foreground, shows logs)
+#   bin/dev up -d      up in background
+#   bin/dev down       stop everything
+#   bin/dev <cmd…>     any docker compose subcommand (logs, ps, exec, …)
+set -e
+cd "$(dirname "$0")/.."
+COMPOSE=(docker compose -f docker-compose.yml -f docker-compose.dev.yml)
+case "${1:-up}" in
+  up|"") shift || true; exec "${COMPOSE[@]}" up "$@" ;;
+  *)     exec "${COMPOSE[@]}" "$@" ;;
+esac

@@ -1,0 +1,116 @@
+# Factory queue — one ticket per line, in execution order.
+#   NUTRI-NNN                      runnable
+#   NUTRI-NNN after=NUTRI-AAA,...  runnable only once those are merged
+#   NUTRI-NNN parked=<reason>      never attempted (needs something only a human has)
+# "Done" is read from tasks/README.md on develop (row with ✅), not from here.
+# Product goal: docs/11-plataforma-entrenador/vision.md (decided 2026-12-16).
+
+# CI must be green before anything can merge
+NUTRI-068
+
+# Athlete foundations the coach platform builds on
+NUTRI-022 after=NUTRI-068
+NUTRI-063
+NUTRI-023
+NUTRI-024
+NUTRI-067
+
+# Coach platform — foundations
+NUTRI-049
+NUTRI-043
+NUTRI-044 after=NUTRI-043
+NUTRI-045 after=NUTRI-043
+
+# Planner
+NUTRI-046 after=NUTRI-045,NUTRI-049
+NUTRI-047 after=NUTRI-045
+NUTRI-048 after=NUTRI-023,NUTRI-044,NUTRI-046,NUTRI-047
+
+# Coach panel — lives in the web backoffice /admin (owner decision 2026-12-17);
+# the app is athlete-only. 050 built it in Expo: 073 replaces it, 074 deletes it.
+NUTRI-050 after=NUTRI-043,NUTRI-044
+NUTRI-069
+NUTRI-071
+NUTRI-073 after=NUTRI-069,NUTRI-050
+NUTRI-074 after=NUTRI-073
+NUTRI-051 after=NUTRI-046,NUTRI-073
+NUTRI-075 after=NUTRI-073
+NUTRI-100 after=NUTRI-073
+NUTRI-108
+NUTRI-102
+NUTRI-052 after=NUTRI-047,NUTRI-073
+NUTRI-053 after=NUTRI-048,NUTRI-051,NUTRI-052
+
+# QA review 2026-12-17 (Chrome)
+NUTRI-101 after=NUTRI-073
+NUTRI-105
+NUTRI-106
+NUTRI-107
+NUTRI-104
+
+# Client side
+NUTRI-054 after=NUTRI-048,NUTRI-024
+NUTRI-061 after=NUTRI-044,NUTRI-073
+
+# Communication
+NUTRI-029
+NUTRI-059 after=NUTRI-029,NUTRI-044,NUTRI-073
+NUTRI-060 after=NUTRI-044,NUTRI-073
+
+# AI and images
+NUTRI-055 after=NUTRI-045,NUTRI-073
+NUTRI-056 after=NUTRI-055,NUTRI-046,NUTRI-047
+NUTRI-057 after=NUTRI-073
+NUTRI-058 after=NUTRI-057
+
+# Rest of the demo block
+NUTRI-025 after=NUTRI-024
+NUTRI-026
+NUTRI-027
+NUTRI-028
+
+# Demo, e2e, deploy readiness
+NUTRI-065 after=NUTRI-053
+NUTRI-030 after=NUTRI-022,NUTRI-023,NUTRI-027
+NUTRI-066 after=NUTRI-053,NUTRI-063
+NUTRI-064
+
+# Launch essentials without external accounts
+NUTRI-035
+NUTRI-034
+NUTRI-033
+NUTRI-103 after=NUTRI-033,NUTRI-100
+NUTRI-041
+NUTRI-042
+NUTRI-040
+
+# Maintenance
+NUTRI-070
+NUTRI-072
+
+# Multisport focus (owner, 2026-12-18): a tool for gym, padel, boxing, trail…
+# coaches, not a runners' app. Content first, then the design pass on top of it.
+NUTRI-114
+NUTRI-115 after=NUTRI-114
+# Printable plan (owner, 2026-12-18): after the multisport demo, so the PDF is
+# checked with gym, padel and trail clients.
+NUTRI-039 after=NUTRI-053,NUTRI-054,NUTRI-115
+
+# App design and usability pass (owner, 2026-12-18): polish the light visual
+# system v2 across every athlete screen, once no queued ticket adds app screens.
+NUTRI-110 after=NUTRI-072,NUTRI-034,NUTRI-033,NUTRI-041,NUTRI-042,NUTRI-115
+NUTRI-118 after=NUTRI-110
+NUTRI-111 after=NUTRI-110
+NUTRI-112 after=NUTRI-111
+NUTRI-113 after=NUTRI-112
+
+# Parked — external credentials or accounts
+NUTRI-031 parked=VPS and Kamal credentials
+NUTRI-032 parked=depends on NUTRI-031 (staging)
+NUTRI-036 parked=Stripe account and keys
+NUTRI-062 parked=Stripe account (coach plans)
+NUTRI-037 parked=Apple/Google store accounts
+NUTRI-038 parked=EAS and push credentials
+
+# Parked — out of focus (owner)
+NUTRI-109 parked=running engine refinement, out of focus (owner 2026-12-18)

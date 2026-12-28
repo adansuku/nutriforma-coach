@@ -1,0 +1,59 @@
+# Coach panel: «Mi cuenta» (NUTRI-103).
+es:
+  backoffice:
+    panel:
+      nav:
+        my_account: "Mi cuenta: %{who}"
+      account:
+        page_title: "Mi cuenta · Nutriforma"
+        title: "Mi cuenta"
+        subtitle: "Tus datos de acceso al panel y a la app."
+        too_many_updates: "Has hecho demasiados intentos. Vuelve a probar dentro de una hora."
+        details:
+          title: "Tus datos"
+          name: "Nombre"
+          email: "Email"
+          current_password: "Contraseña actual"
+          current_password_hint: "Solo hace falta para cambiar el email."
+          submit: "Guardar datos"
+          saved: "Datos guardados."
+        password:
+          title: "Contraseña"
+          intro: "Al cambiarla se cierran tus otras sesiones, en la web y en la app. En este navegador sigues dentro."
+          current: "Contraseña actual"
+          new: "Contraseña nueva"
+          new_hint: "Mínimo %{count} caracteres."
+          confirmation: "Repite la contraseña nueva"
+          submit: "Cambiar contraseña"
+          saved: "Contraseña cambiada. Hemos cerrado tus otras sesiones."
+        privacy:
+          title: "Privacidad y datos"
+          consent: "Aceptación de la política de privacidad"
+          no_consent: "No consta"
+          policy: "Ver la política de privacidad"
+          new_tab: "(se abre en otra pestaña)"
+          export_title: "Tus datos en un archivo"
+          export_hint: "Descarga en formato JSON todo lo que guardamos de ti."
+          export: "Descargar mis datos"
+          export_filename: "nutriforma-mis-datos-%{date}.json"
+          close_title: "Cerrar la cuenta"
+          close_body: "Escribe al contacto que aparece en la política de privacidad. Si eres propietario de una organización, cédela antes: en Ajustes, da el rol de propietario a otra persona del equipo."
+        # Whole sentences by field and error type
+        errors:
+          name:
+            blank: "Escribe tu nombre."
+            invalid: "El nombre tiene caracteres no válidos."
+          email:
+            blank: "Escribe tu email."
+            invalid: "Escribe un email válido."
+            taken: "Ya hay otra cuenta con este email."
+          current_password:
+            blank: "Escribe tu contraseña actual."
+            invalid: "La contraseña actual no es correcta."
+          password:
+            blank: "Escribe la contraseña nueva."
+            invalid: "La contraseña tiene caracteres no válidos."
+            too_short: "La contraseña es demasiado corta (%{count} caracteres mínimo)."
+            too_long: "La contraseña es demasiado larga (%{count} caracteres máximo)."
+          password_confirmation:
+            confirmation: "Las contraseñas no coinciden."

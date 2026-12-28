@@ -1,0 +1,49 @@
+<%# A session card. Stable hooks for drag and drop / edits: dom_id and the
+    data-item-* attributes (type, id, date, completed). Stacked rows so the
+    name keeps the card's whole width in a narrow day column. %>
+<% scope = "backoffice.panel.calendar.session" %>
+<% session = item.record %>
+<% meta = [panel_sport(session.sport),
+           (t("#{scope}.duration", minutes: session.duration_minutes) if session.duration_minutes),
+           (t("#{scope}.exercises", count: item.exercise_count) if item.exercise_count.positive?)].compact %>
+<%= tag.li id: dom_id(session), class: ["calendar-item calendar-item-session", ("calendar-item-done" if item.completed)],
+           data: panel_calendar_item_data("session", item, date),
+           draggable: (calendar_writable? && !item.completed) || nil do %>
+  <div class="flex items-center gap-1.5">
+    <span class="calendar-item-icon" aria-hidden="true"><%= nav_icon(:exercises, classes: "w-[13px] h-[13px]") %></span>
+    <span class="calendar-origin calendar-origin-<%= session.origin %> min-w-0 truncate"><%= t("backoffice.panel.calendar.origin.#{session.origin}", default: session.origin.to_s) %></span>
+    <%= render "backoffice/panel/client_calendars/done", completed: item.completed, label: t("#{scope}.completed") %>
+  </div>
+  <p class="mt-1 font-semibold text-[13.5px] leading-snug [overflow-wrap:anywhere]"><%= panel_session_label(session) %></p>
+  <% if meta.any? %>
+    <p class="text-[12px] leading-snug mt-0.5" style="color: var(--color-ink-muted)"><%= meta.join(t("backoffice.panel.common.separator")) %></p>
+  <% end %>
+  <% if item.skipped? || item.rpe || item.comment? %>
+    <p class="mt-1 flex flex-wrap items-center gap-1.5 text-[11.5px] font-bold" style="color: var(--color-ink-muted)">
+      <% if item.skipped? %>
+        <span class="calendar-skipped px-2 py-0.5 rounded-full" style="background: var(--color-draft-bg); color: var(--color-draft-text)"><%= t("#{scope}.skipped") %></span>
+      <% end %>
+      <% if item.rpe %><span class="calendar-rpe tabular-nums"><%= t("#{scope}.rpe", value: item.rpe) %></span><% end %>
+      <% if item.comment? %>
+        <span class="calendar-comment inline-flex" title="<%= t("#{scope}.commented") %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+          <span class="sr-only"><%= t("#{scope}.commented") %></span>
+        </span>
+      <% end %>
+    </p>
+  <% end %>
+  <% if calendar_writable? && !item.completed %>
+    <%= render "backoffice/panel/client_calendars/item_actions", type: "session", record: session, date: date,
+          label: panel_session_label(session), position: local_assigns[:position], last: local_assigns[:last] %>
+  <% elsif panel_can_comment?(coach_client) %>
+    <div class="calendar-item-actions">
+      <%= render "backoffice/panel/client_calendars/comment_action", type: "session", record: session, label: panel_session_label(session) %>
+    </div>
+  <% end %>
+  <% if calendar_writable? && item.completed && (item.rpe || item.comment?) %>
+    <%# A done card has no actions: still open the page with the full feedback. %>
+    <%= link_to t("#{scope}.view_feedback"), edit_backoffice_panel_client_calendar_session_path(coach_client, session, calendar_path_params),
+          class: "calendar-feedback-link mt-1 inline-block text-[11.5px] font-bold underline", style: "color: var(--color-green-text)",
+          aria: { label: t("#{scope}.view_feedback_named", name: panel_session_label(session)) } %>
+  <% end %>
+<% end %>

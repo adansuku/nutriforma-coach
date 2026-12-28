@@ -1,0 +1,150 @@
+# Image style screens (NUTRI-057): coach panel «Ajustes → Estilos de imagen»
+# (owner) and staff «Estilos de imagen» (global styles). Shared texts under
+# backoffice.image_styles; model, provider, ratio, status and error labels
+# live in images.es.yml. Comments in English.
+es:
+  backoffice:
+    rail:
+      image_styles: "Estilos de imagen"
+    panel:
+      settings:
+        image_styles: "Estilos de imagen"
+        image_styles_hint: "Proveedor, modelo y prompt que dan una identidad común a las imágenes con IA de tu biblioteca."
+        image_styles_link: "Configurar estilos"
+    image_styles:
+      back: "Estilos de imagen"
+      back_to_settings: "Ajustes"
+      provider_model: "%{provider} · %{model}"
+      usd: "%{amount} US$"
+      index:
+        page_title: "Estilos de imagen"
+        title:
+          panel: "Estilos de imagen"
+          staff: "Estilos de imagen globales"
+        subtitle:
+          panel: "Define cómo se verán las imágenes con IA de tus recetas y ejercicios, y pruébalo antes con una vista previa."
+          staff: "Los estilos del catálogo de Nutriforma. Los usan las organizaciones que no tienen un estilo activo propio."
+        new: "Nuevo estilo"
+        list_title:
+          panel: "Tus estilos"
+          staff: "Estilos globales"
+        empty_title: "Aún no hay estilos"
+        empty_body:
+          panel: "Crea un estilo con su proveedor, modelo y prompt base, y genera una vista previa con una receta o un ejercicio de tu biblioteca."
+          staff: "Crea un estilo global y pruébalo con una receta o un ejercicio del catálogo."
+        global_title: "Estilos globales de Nutriforma"
+        global_hint: "Solo lectura. Se usan para un tipo cuando no tienes un estilo activo propio de ese tipo."
+        global_empty: "Nutriforma no tiene estilos globales activos todavía."
+      effective:
+        title: "Se usa ahora"
+        subtitle: "El estilo que tendrán las nuevas imágenes con IA de cada tipo."
+        source:
+          own: "Tu estilo"
+          global: "Estilo global de Nutriforma"
+          global_staff: "Estilo global activo"
+        none: "Ninguno"
+        none_hint: "Sin estilo activo, las imágenes con IA no comparten una identidad visual."
+        create: "Crear un estilo"
+      cost:
+        title: "Vistas previas este mes"
+        hint: "Coste estimado. Las vistas previas fallidas no cuentan."
+      card:
+        no_preview: "Sin vista previa"
+        active: "Activo"
+        global: "Global"
+      new:
+        page_title: "Nuevo estilo de imagen"
+        title:
+          panel: "Nuevo estilo de imagen"
+          staff: "Nuevo estilo global"
+        subtitle: "Elige el proveedor y el modelo, y describe el estilo en el prompt base."
+        preview_title: "Vista previa"
+        preview_body: "Guarda el estilo para probarlo con una receta o un ejercicio antes de usarlo."
+      edit:
+        page_title: "%{name} · Estilos de imagen"
+        delete: "Eliminar"
+        delete_confirm: "¿Eliminar el estilo «%{name}» y sus vistas previas? No se puede deshacer."
+      preview_page:
+        page_title: "Vista previa · %{name}"
+        title: "Vista previa de «%{name}»"
+        back: "Volver a «%{name}»"
+      form:
+        error_title: "Revisa estos campos:"
+        sections:
+          basics: "Estilo"
+          provider: "Proveedor y encuadre"
+          prompts: "Prompts"
+          advanced: "Ajustes avanzados"
+        name: "Nombre"
+        name_placeholder: "Por ejemplo, Fotografía editorial luminosa"
+        item_kind: "Para"
+        active: "Activo"
+        provider: "Proveedor"
+        model: "Modelo"
+        model_option: "%{model} · %{price} por imagen"
+        aspect_ratio: "Encuadre"
+        base_prompt: "Prompt base"
+        negative_prompt: "Prompt negativo"
+        char_count: "%{count} / %{max}"
+        style_url: "URL de estilo (LoRA)"
+        seed: "Semilla"
+        reference_images: "Imágenes de referencia"
+        reference_alt: "Imagen de referencia %{name}"
+        reference_remove: "Quitar"
+        reference_add: "Añadir imágenes de referencia"
+        reference_selected:
+          none: "Ninguna imagen nueva seleccionada"
+          one: "1 imagen seleccionada"
+          other: "%{count} imágenes seleccionadas"
+        placeholders:
+          base_prompt: "Fotografía editorial luminosa, luz natural lateral, plato blanco sobre mesa de madera clara…"
+          negative_prompt: "texto, marcas de agua, manos, cubiertos de plástico…"
+          seed: "Aleatoria"
+        hints:
+          active: "Es el que se usa para las nuevas imágenes de este tipo. Solo puede haber uno activo por tipo: al activarlo se desactiva el anterior."
+          provider:
+            fal: "fal.ai con modelos FLUX. Admite URL de estilo (LoRA) y semilla."
+            openai: "OpenAI Images. Ignora la semilla y la URL de estilo."
+            fake: "Genera una imagen de prueba sin coste, para probar el flujo."
+          aspect_ratio: "Proporción de la imagen. Las imágenes del catálogo son horizontales 16:9."
+          base_prompt: "Describe el estilo común: luz, fondo, encuadre y ambiente. El nombre del elemento se añade solo."
+          negative_prompt: "Lo que no debe aparecer en la imagen."
+          style_url: "Dirección https de los pesos LoRA o de la referencia de estilo del proveedor. Solo la usa fal.ai con flux-lora."
+          seed: "Con la misma semilla y el mismo prompt salen imágenes parecidas. Vacía: una distinta cada vez."
+          reference_images: "Se guardan para el equipo como referencia visual; de momento no se envían al proveedor. PNG, JPEG o WebP, hasta 4 imágenes de 5 MB."
+        submit:
+          create: "Crear estilo"
+          update: "Guardar cambios"
+        submitting: "Guardando…"
+        cancel: "Cancelar"
+      preview:
+        title: "Vista previa"
+        subtitle: "Prueba el estilo guardado con un elemento de muestra. Guarda los cambios del formulario antes de probarlos."
+        runs_with: "Se genera con"
+        estimated_cost: "Coste estimado"
+        per_image: "%{cost} por imagen"
+        fallback_hint: "La vista previa será una imagen de prueba, sin coste."
+        sample:
+          recipe: "Receta de muestra"
+          exercise: "Ejercicio de muestra"
+        submit: "Generar vista previa"
+        submitting: "Lanzando…"
+        no_samples:
+          panel:
+            recipe: "Tu biblioteca no tiene recetas todavía. Añade una para probar el estilo."
+            exercise: "Tu biblioteca no tiene ejercicios todavía. Añade uno para probar el estilo."
+          staff:
+            recipe: "El catálogo global no tiene recetas todavía."
+            exercise: "El catálogo global no tiene ejercicios todavía."
+        history: "Últimas %{count} vistas previas"
+        empty: "Aún no has probado este estilo."
+        sample_missing: "Elemento eliminado"
+        alt: "Vista previa del estilo con %{name}"
+        seed: "Semilla %{seed}"
+        ago: "Hace %{time}"
+      flash:
+        created: "Estilo «%{name}» creado. Genera una vista previa para probarlo."
+        updated: "Estilo «%{name}» guardado."
+        destroyed: "Estilo «%{name}» eliminado."
+        in_use: "No se puede eliminar «%{name}»: hay imágenes de recetas o ejercicios hechas con él. Desactívalo para dejar de usarlo."
+        preview_started: "Vista previa en marcha. Aparecerá aquí en unos segundos."

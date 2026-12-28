@@ -1,0 +1,145 @@
+# Coach panel: check-in inbox and review (NUTRI-061).
+en:
+  backoffice:
+    panel:
+      nav:
+        checkins: "Check-ins"
+        checkins_pending:
+          one: "Check-ins (1 pending)"
+          other: "Check-ins (%{count} pending)"
+      dashboard:
+        checkins:
+          all: "Open the check-in inbox"
+      checkins:
+        page_title: "Check-ins · Nutriforma"
+        title: "Check-ins"
+        subtitle: "Review each check-in before it changes your client's plan."
+        review_link: "Review"
+        view_link: "View review"
+        view_week: "View the check-in of week %{week}"
+        status:
+          proposed: "Pending review"
+          applied: "Applied"
+          modified: "Modified"
+          discarded: "Discarded"
+          superseded: "Superseded"
+        pending:
+          title: "Pending"
+          empty: "All reviewed: no pending check-ins."
+        recent:
+          title: "Recently reviewed"
+          empty: "Check-ins you review will show up here."
+        changes:
+          kcal:
+            up: "Raise calories by %{value}%"
+            down: "Lower calories by %{value}%"
+            same: "Calories unchanged"
+          volume:
+            up: "Raise training volume by %{value}%"
+            down: "Reduce training volume by %{value}%"
+            same: "Training volume unchanged"
+        proposal:
+          title: "Engine proposal"
+          note_label: "Note that goes with the adjustment"
+          none: "No change proposed"
+          none_body: "The engine sees no reason to adjust calories or volume. You can leave a comment or change them."
+          none_short: "No change proposed"
+          no_figures_short: "No calorie or volume change"
+        show:
+          page_title: "%{name}'s check-in · Nutriforma"
+          back: "Back to check-ins"
+          client_file: "Open the client's file"
+          read_only: "Read only: the client's coach makes the decision."
+        values:
+          title: "Check-in answers"
+          out_of: "%{value} of %{max}"
+          no_discomfort: "No discomfort reported."
+          labels:
+            weight: "Weight"
+            adherence: "Adherence"
+            workouts_done: "Workouts done"
+            energy: "Energy"
+            hunger: "Hunger"
+            sleep: "Sleep"
+            rpe: "Effort (RPE)"
+            performance: "Performance"
+            digest_bloating: "Bloating"
+            digest_transit: "Bowel transit"
+            discomfort: "Discomfort"
+          digest_bloating:
+            v0: "None"
+            v1: "Mild"
+            v2: "Moderate"
+            v3: "Intense"
+          digest_transit:
+            v1: "1, very hard"
+            v2: "2, hard"
+            v3: "3, somewhat hard"
+            v4: "4, normal"
+            v5: "5, somewhat soft"
+            v6: "6, soft"
+            v7: "7, liquid"
+        trends:
+          title: "Trend of the last check-ins"
+          week: "Week"
+          columns:
+            weight: "Weight (kg)"
+            adherence: "Adherence"
+            energy: "Energy"
+            hunger: "Hunger"
+            sleep: "Sleep"
+            rpe: "RPE"
+            performance: "Performance"
+        decide:
+          title: "Your decision"
+          legend: "What to do with the proposal"
+          effect_engine: "This client has automatic plans: once you decide, the engine generates their next week with the values you confirm. If you discard, it generates it with no adjustment."
+          effect_coach: "You plan by hand: applying or modifying changes, from %{from} to %{to}, the servings and targets of pending meals and the sets or duration of pending sessions. You can undo it from the calendar. Discarding changes nothing."
+          options:
+            apply:
+              label: "Apply"
+              hint: "With the engine's values."
+            apply_none:
+              label: "Apply with no change"
+              hint: "Marks the check-in as reviewed."
+            modify:
+              label: "Modify"
+              hint: "You set the percentages."
+            discard:
+              label: "Discard"
+              hint: "Nothing is adjusted."
+          kcal_pct: "Calories (%)"
+          volume_pct: "Volume (%)"
+          range: "Between %{min} and %{max}"
+          comment: "Comment to your client (optional)"
+          comment_placeholder: "They will see it in the app with your decision."
+          submit: "Confirm decision"
+          submitting: "Saving…"
+        decided:
+          title: "Decision"
+          by_on: "%{name}, on %{date}"
+          support: "Nutriforma support"
+          superseded: "A later check-in replaced this one before it was reviewed."
+          discarded: "Discarded: no adjustment."
+          no_change: "Reviewed with no change to the plan."
+          comment: "Comment"
+          calendar_changed: "Changed their calendar from %{from} to %{to}."
+          calendar_undone: "The calendar change from %{from} to %{to} was undone."
+          open_calendar: "Open calendar"
+        flash:
+          regeneration: "Decision saved. The engine is generating their next week with the adjustment."
+          regeneration_unchanged: "Decision saved. The engine is generating their next week with no adjustment."
+          calendar_adjusted: "Decision saved. Changed in the next 7 days: %{summary}."
+          nothing_to_change: "Decision saved, but there is no plan to change in the next 7 days."
+          no_change: "Decision saved: their plan does not change."
+          discarded: "Discarded: their plan does not change."
+          counts:
+            meals:
+              one: "1 meal"
+              other: "%{count} meals"
+            sessions:
+              one: "1 session"
+              other: "%{count} sessions"
+            nutrition_plans:
+              one: "1 nutrition plan"
+              other: "%{count} nutrition plans"

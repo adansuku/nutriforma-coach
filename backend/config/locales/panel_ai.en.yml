@@ -1,0 +1,231 @@
+# AI generation screens (NUTRI-055): the shared brief form and generation
+# cards (backoffice.ai), the coach panel's «IA» page (backoffice.panel.ai)
+# and the staff AI review page (backoffice.ai_review). Comments in English.
+en:
+  backoffice:
+    ai:
+      badge: "AI"
+      badge_title: "Generated with AI"
+      usage:
+        label: "AI usage"
+        limited: "%{used} of %{limit} tokens this month"
+        unlimited: "%{used} tokens this month"
+      form:
+        error_title: "Check the brief:"
+        kind: "What to generate"
+        count: "Amount"
+        count_hint: "Between %{min} and %{max}"
+        exercise_fields: "Exercise details"
+        recipe_fields: "Recipe details"
+        sport: "Sport"
+        required: "(required)"
+        choose: "Pick one"
+        any: "Any"
+        level: "Level"
+        equipment: "Equipment"
+        meal_type: "Meal"
+        diet: "Diet"
+        excluded_allergens: "Without these allergens"
+        goal: "Goal"
+        goal_placeholder: "E.g. lower-body strength, shoulder mobility…"
+        notes: "Notes for the AI"
+        notes_placeholder: "Anything to keep in mind: style, seasonal ingredients, time available…"
+        submit: "Generate"
+        submitting: "Sending…"
+        drafts_hint: "They are saved as drafts: nothing reaches your clients until you review and publish it."
+        # Block kinds and their fields (NUTRI-056).
+        optional: "(optional)"
+        kind_groups:
+          library: "Library items"
+          training: "Training blocks"
+          nutrition: "Diet blocks"
+        # Short labels of the segmented controls (the group names the family).
+        kinds:
+          exercise: "Exercises"
+          recipe: "Recipes"
+          training_session: "Session"
+          training_week: "Week"
+          training_program: "Program"
+          nutrition_day: "Day"
+          nutrition_week: "Week"
+        block_hint: "The AI builds the block from your published library and only creates new items (5 at most) when something is missing. It arrives as a draft in the block editor."
+        client: "Client"
+        client_none: "No client"
+        client_hint: "Uses their injuries, allergies, diet and kcal. Their name is never sent to the AI."
+        training_fields: "Training details"
+        weeks: "Weeks"
+        days_per_week: "Days per week"
+        session_minutes: "Minutes per session"
+        session_minutes_placeholder: "60"
+        injury_areas: "Injured areas"
+        injury_areas_hint: "Exercises that load them won't be used."
+        nutrition_fields: "Diet details"
+        kcal: "Daily kcal"
+        kcal_placeholder: "2200"
+        kcal_hint: "Each day's servings are scaled to this figure. Left empty with a client, their current target is used."
+        meals_per_day: "Meals per day"
+        meals_per_day_placeholder: "4"
+        diet_fields: "Diet and allergens"
+      card:
+        title:
+          exercise:
+            one: "1 exercise"
+            other: "%{count} exercises"
+          recipe:
+            one: "1 recipe"
+            other: "%{count} recipes"
+          # Block generations (NUTRI-056) always have count 1.
+          training_session:
+            one: "Training session"
+            other: "Training session"
+          training_week:
+            one: "Training week"
+            other: "Training week"
+          training_program:
+            one: "Training program"
+            other: "Training program"
+          nutrition_day:
+            one: "Diet day"
+            other: "Diet day"
+          nutrition_week:
+            one: "Diet week"
+            other: "Diet week"
+        ago: "%{time} ago"
+        by: "by %{name}"
+        by_staff: "the Nutriforma team"
+        brief: "Brief"
+        running_hint: "You can keep working: we'll let you know when it's done."
+        drafts:
+          one: "1 draft"
+          other: "%{count} drafts"
+        review_hint: "Open them to review, edit and publish them."
+        no_drafts: "This generation's drafts are no longer in the library."
+        rejected:
+          one: "1 proposal rejected by validation"
+          other: "%{count} proposals rejected by validation"
+        unnamed: "Proposal %{number}"
+        without: "No %{allergen}"
+        # Block generations (NUTRI-056).
+        block_title:
+          training_session: "%{sport} session"
+          training_week:
+            one: "%{count}-day week · %{sport}"
+            other: "%{count}-day week · %{sport}"
+          training_program:
+            one: "%{count}-week program · %{sport}"
+            other: "%{count}-week program · %{sport}"
+          nutrition_day: "Diet day · %{kcal} kcal"
+          nutrition_week: "Diet week · %{kcal} kcal a day"
+        days_per_week:
+          one: "%{count} day a week"
+          other: "%{count} days a week"
+        session_minutes:
+          one: "%{count} min per session"
+          other: "%{count} min per session"
+        meals_per_day:
+          one: "%{count} meal a day"
+          other: "%{count} meals a day"
+        injury: "Injury: %{area}"
+        for_client: "For %{name}"
+        for_a_client: "For a client"
+        open_editor: "Open in the editor"
+        block_deleted: "The generated block no longer exists: it was deleted."
+        library_only: "only from your library"
+        new_items:
+          exercise:
+            one: "%{count} new exercise"
+            other: "%{count} new exercises"
+          recipe:
+            one: "%{count} new recipe"
+            other: "%{count} new recipes"
+        new_items_title:
+          exercise:
+            one: "1 new exercise in your library"
+            other: "%{count} new exercises in your library"
+          recipe:
+            one: "1 new recipe in your library"
+            other: "%{count} new recipes in your library"
+        new_items_hint: "They are drafts: review and publish them in the library."
+        review:
+          title:
+            one: "Review: 1 difference from the brief"
+            other: "Review: %{count} differences from the brief"
+          subtitle: "The draft was saved anyway. Adjust it in the editor before publishing it."
+          unknown: "There is a warning without details: check the block in the editor."
+    panel:
+      ai:
+        page_title: "Generate with AI · Nutriforma"
+        title: "Generate with AI"
+        subtitle: "Ask the AI for draft exercises and recipes, or whole blocks (sessions, programs, diet days) built from your library. You review them and decide what gets published."
+        form_title: "New brief"
+        library_button: "Generate with AI"
+        history:
+          title: "Latest generations"
+          subtitle: "Your organization's %{count} most recent."
+          empty_title: "Nothing generated yet"
+          empty_body: "Pick what you need and press «Generate»: the drafts will show up here in a few seconds."
+        show:
+          page_title: "%{title} · AI · Nutriforma"
+          back: "Back to AI"
+        flash:
+          started:
+            exercise:
+              one: "Generating 1 exercise. We'll let you know when it's ready."
+              other: "Generating %{count} exercises. We'll let you know when they're ready."
+            recipe:
+              one: "Generating 1 recipe. We'll let you know when it's ready."
+              other: "Generating %{count} recipes. We'll let you know when they're ready."
+            training_session:
+              one: "Generating the session. We'll let you know when it's ready."
+              other: "Generating the session. We'll let you know when it's ready."
+            training_week:
+              one: "Generating the week. We'll let you know when it's ready."
+              other: "Generating the week. We'll let you know when it's ready."
+            training_program:
+              one: "Generating the program. We'll let you know when it's ready."
+              other: "Generating the program. We'll let you know when it's ready."
+            nutrition_day:
+              one: "Generating the diet day. We'll let you know when it's ready."
+              other: "Generating the diet day. We'll let you know when it's ready."
+            nutrition_week:
+              one: "Generating the diet week. We'll let you know when it's ready."
+              other: "Generating the diet week. We'll let you know when it's ready."
+    ai_review:
+      title: "AI review · Nutriforma"
+      heading: "AI content"
+      subtitle: "Generate global exercises and recipes with AI and review the drafts before they reach the catalog."
+      empty_title: "Nothing to review"
+      empty_body: "Global exercises and recipes generated by AI will show up here as drafts for you to publish or discard."
+      generate:
+        title: "Generate global content"
+        subtitle: "For every organization's catalog. No monthly limit."
+      history:
+        title: "Latest %{count} global generations"
+        empty: "No global content has been generated yet."
+      queue:
+        title: "Waiting for review"
+        kinds:
+          recipes: "Recipe"
+          exercises: "Exercise"
+        publish: "Publish"
+        publish_named: "Publish %{name}"
+        edit: "Edit"
+        edit_named: "Edit %{name}"
+        discard: "Discard"
+        discard_named: "Discard %{name}"
+        discard_confirm: "Discard «%{name}»? The draft will be deleted."
+      generation:
+        page_title: "%{title} · AI review · Nutriforma"
+        back: "Back to AI review"
+      flash:
+        started:
+          exercise:
+            one: "Generating 1 global exercise."
+            other: "Generating %{count} global exercises."
+          recipe:
+            one: "Generating 1 global recipe."
+            other: "Generating %{count} global recipes."
+        published: "«%{name}» published to the catalog."
+        publish_failed: "«%{name}» could not be published: %{errors}"
+        discarded: "«%{name}» discarded."
+        in_use: "«%{name}» is already used in a plan: it can't be discarded."

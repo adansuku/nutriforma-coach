@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title><%= backoffice_page_title(content_for(:title)) %></title>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body style="background: var(--color-surface)">
+    <%# Logged-out admin screens: same tokens as the backoffice, no rail (it needs a signed-in admin). %>
+    <main class="min-h-screen flex flex-col items-center justify-center px-5 py-10 sm:py-16">
+      <div class="w-full max-w-[420px]">
+        <div class="auth-enter flex items-center justify-center gap-2.5 mb-7">
+          <span class="w-11 h-11 rounded-[14px] grid place-items-center text-white font-extrabold text-[22px] shrink-0"
+                style="background: var(--color-green-text)" aria-hidden="true">N</span>
+          <span class="font-extrabold text-[20px] tracking-tight"><%= t("backoffice.auth.brand") %></span>
+        </div>
+
+        <div class="auth-enter-late bg-white rounded-[22px] p-7 sm:p-8 [overflow-wrap:anywhere] shadow-[0_1px_2px_rgba(18,26,22,0.04),0_12px_32px_-12px_rgba(18,26,22,0.12)]"
+             style="border: 1px solid var(--color-border)">
+          <%= render "backoffice/shared/flash" %>
+          <%= yield %>
+        </div>
+
+        <p class="auth-enter-late mt-6 text-center text-[13px]" style="color: var(--color-ink-muted)">
+          <%= t("backoffice.auth.footer") %>
+        </p>
+      </div>
+    </main>
+  </body>
+</html>

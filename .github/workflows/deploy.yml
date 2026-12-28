@@ -1,0 +1,99 @@
+name: Deploy
+
+# Manual deploy with Kamal to the VPS. It never runs on push or PR. If a
+# required secret is missing it fails at the first step listing the missing ones
+# (full list and how to get each: docs/04-stack/despliegue.md).
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "What to deploy"
+        type: choice
+        options: [backend, web, both]
+        default: both
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Kamal deploy
+    runs-on: ubuntu-latest
+    env:
+      SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      APP_HOST: ${{ secrets.APP_HOST }}
+      WEB_HOST: ${{ secrets.WEB_HOST }}
+      KAMAL_IMAGE: ${{ secrets.KAMAL_IMAGE }}
+      KAMAL_WEB_IMAGE: ${{ secrets.KAMAL_WEB_IMAGE }}
+      KAMAL_REGISTRY_SERVER: ${{ secrets.KAMAL_REGISTRY_SERVER }}
+      KAMAL_REGISTRY_USERNAME: ${{ secrets.KAMAL_REGISTRY_USERNAME }}
+      KAMAL_REGISTRY_PASSWORD: ${{ secrets.KAMAL_REGISTRY_PASSWORD }}
+      RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}
+      BACKEND_DATABASE_PASSWORD: ${{ secrets.BACKEND_DATABASE_PASSWORD }}
+      # Optional: empty when not defined (the feature stays off).
+      MAILER_FROM: ${{ secrets.MAILER_FROM }}
+      SMTP_ADDRESS: ${{ secrets.SMTP_ADDRESS }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      FAL_KEY: ${{ secrets.FAL_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      EXPO_PUBLIC_TERMS_URL: ${{ secrets.EXPO_PUBLIC_TERMS_URL }}
+      EXPO_PUBLIC_PRIVACY_URL: ${{ secrets.EXPO_PUBLIC_PRIVACY_URL }}
+    steps:
+      - name: Check required secrets
+        run: |
+          required="SSH_PRIVATE_KEY DEPLOY_HOST APP_HOST WEB_HOST KAMAL_IMAGE KAMAL_WEB_IMAGE KAMAL_REGISTRY_USERNAME KAMAL_REGISTRY_PASSWORD RAILS_MASTER_KEY BACKEND_DATABASE_PASSWORD"
+          missing=""
+          for name in $required; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error title=Missing deploy secrets::Define these repository secrets (Settings > Secrets and variables > Actions) and run again:$missing. See docs/04-stack/despliegue.md."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+          working-directory: backend
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+          eval "$(ssh-agent -s)"
+          ssh-add ~/.ssh/id_ed25519
+          echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+
+      - name: Write master key
+        working-directory: backend
+        run: |
+          umask 077
+          printf '%s' "$RAILS_MASTER_KEY" > config/master.key
+
+      - name: Deploy backend
+        if: inputs.target != 'web'
+        working-directory: backend
+        run: |
+          # `kamal deploy` needs the host set up; the first time use `kamal setup`
+          # by hand (docs/04-stack/despliegue.md). Accessories are booted there.
+          bundle exec kamal deploy
+
+      - name: Deploy web
+        if: inputs.target != 'backend'
+        working-directory: backend
+        run: bundle exec kamal deploy -c config/deploy.web.yml

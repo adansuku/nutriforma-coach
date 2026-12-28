@@ -1,0 +1,288 @@
+# Global CrossFit exercises (NUTRI-114). Loaded by catalog:exercises, upsert by name.
+sport: crossfit
+exercises:
+  # Gymnastics
+  - name: "CrossFit: sentadilla al aire"
+    type: strength
+    muscle_group: legs
+    equipment: home
+    level: beginner
+    metrics: [rounds, reps, rest_seconds, rpe]
+    instructions: |-
+      Separa los pies a la anchura de los hombros y mantén los talones apoyados.
+      Baja la cadera por debajo de las rodillas con el pecho alto.
+      Sube hasta extender por completo cadera y rodillas.
+  - name: "CrossFit: posición hueca"
+    type: strength
+    muscle_group: core
+    equipment: home
+    level: beginner
+    metrics: [rounds, duration_minutes, rest_seconds, rpe]
+    instructions: |-
+      Tumbado boca arriba, pega la zona lumbar al suelo.
+      Eleva las piernas y los hombros con los brazos estirados por encima de la cabeza.
+      Flexiona las rodillas si la espalda se despega.
+  - name: "CrossFit: remo en anillas"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: beginner
+    metrics: [rounds, reps, rest_seconds, rpe]
+    instructions: |-
+      Agarra las anillas y échate hacia atrás con el cuerpo recto.
+      Tira hasta acercar las anillas al pecho, con los codos cerca del cuerpo.
+      Camina hacia atrás para hacerlo más fácil o hacia delante para más dificultad.
+  - name: "CrossFit: dominadas con goma"
+    type: strength
+    muscle_group: back
+    equipment: gym
+    level: beginner
+    metrics: [rounds, reps, rest_seconds, rpe]
+    instructions: |-
+      Coloca la goma en la barra y apoya un pie o una rodilla.
+      Activa las escápulas y sube hasta pasar la barbilla por encima de la barra.
+      Baja con control hasta estirar los brazos.
+  - name: "CrossFit: flexiones con manos elevadas"
+    type: strength
+    muscle_group: chest
+    equipment: home
+    level: beginner
+    metrics: [rounds, reps, rest_seconds, rpe]
+    instructions: |-
+      Apoya las manos en un cajón o banco estable.
+      Baja el pecho hasta el borde con el cuerpo en línea recta.
+      Empuja hasta estirar los brazos. Reduce la altura a medida que progreses.
+  - name: "CrossFit: elevación de rodillas colgado"
+    type: strength
+    muscle_group: core
+    equipment: gym
+    level: beginner
+    metrics: [rounds, reps, rest_seconds, rpe]
+    instructions: |-
+      Cuélgate de la barra con los hombros activos.
+      Sube las rodillas por encima de la cadera sin balancearte.
+      Baja despacio antes de repetir.
+  - name: "CrossFit: pies a la barra"
+    type: strength
+    muscle_group: core
+    equipment: gym
+    level: advanced
+    metrics: [rounds, reps, rest_seconds, rpe]
+    instructions: |-
+      Cuélgate de la barra y alterna las posiciones de arco y hueco.
+      Empuja la barra hacia abajo y sube los pies hasta tocarla a la vez.
+      Vuelve a la posición de arco para enlazar la siguiente repetición.
+  - name: "CrossFit: pino contra la pared"
+    type: technique
+    muscle_group: shoulders
+    equipment: home
+    level: intermediate
+    metrics: [rounds, duration_minutes, rest_seconds, rpe]
+    instructions: |-
+      Apoya las manos a un palmo de la pared, a la anchura de los hombros.
+      Sube los pies y alinea manos, hombros y cadera.
+      Empuja el suelo, aprieta el abdomen y baja con control.
+  - name: "CrossFit: caminata de pies por la pared"
+    type: strength
+    muscle_group: shoulders
+    equipment: home
+    level: intermediate
+    metrics: [rounds, reps, rest_seconds, rpe]
+    instructions: |-
+      Empieza tumbado boca abajo, con los pies junto a la pared.
+      Sube los pies por la pared mientras acercas las manos a ella.
+      Baja con pasos cortos, sin arquear la zona lumbar.
+  - name: "CrossFit: fondos en anillas"
+    type: strength
+    muscle_group: chest
+    equipment: gym
+    level: advanced
+    metrics: [rounds, reps, rest_seconds, rpe]
+    instructions: |-
+      Estabiliza las anillas junto al cuerpo con los brazos estirados.
+      Baja hasta que los hombros queden por debajo de los codos.
+      Sube y gira las palmas hacia delante al final.
+
+  # Weightlifting and kettlebell basics
+  - name: "CrossFit: sentadilla goblet con kettlebell"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: beginner
+    metrics: [rounds, reps, weight_kg, rest_seconds, rpe]
+    instructions: |-
+      Sujeta la kettlebell pegada al pecho con las dos manos.
+      Baja con los codos por dentro de las rodillas y los talones apoyados.
+      Sube con el tronco erguido.
+  - name: "CrossFit: sentadilla frontal"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: intermediate
+    metrics: [rounds, reps, weight_kg, rest_seconds, rpe]
+    instructions: |-
+      Apoya la barra en los hombros, con los codos altos.
+      Baja con el tronco vertical y las rodillas alineadas con los pies.
+      Sube empujando los codos hacia arriba.
+  - name: "CrossFit: sentadilla sobre la cabeza"
+    type: strength
+    muscle_group: full_body
+    equipment: gym
+    level: advanced
+    metrics: [rounds, reps, weight_kg, rest_seconds, rpe]
+    instructions: |-
+      Sujeta la barra por encima de la cabeza con agarre ancho y los codos bloqueados.
+      Baja despacio y mantén la barra sobre el centro del pie.
+      Sube sin perder tensión en los hombros.
+  - name: "CrossFit: peso muerto"
+    type: strength
+    muscle_group: legs
+    equipment: gym
+    level: null
+    metrics: [rounds, reps, weight_kg, rest_seconds, rpe]
+    instructions: |-
+      Coloca la barra sobre el centro del pie y agárrala con la espalda recta.
+      Empuja el suelo y mantén la barra pegada a las piernas.
+      Extiende la cadera arriba y baja con control.
+  - name: "CrossFit: press con impulso"
+    type: strength
+    muscle_group: shoulders
+    equipment: gym
+    level: intermediate
+    metrics: [rounds, reps, weight_kg, rest_seconds, rpe]
+    instructions: |-
+      Apoya la barra en los hombros y flexiona un poco las rodillas.
+      Extiende las piernas con rapidez y empuja la barra por encima de la cabeza.
+      Baja la barra a los hombros amortiguando con las rodillas.
+  - name: "CrossFit: cargada de potencia"
+    type: technique
+    muscle_group: full_body
+    equipment: gym
+    level: intermediate
+    metrics: [rounds, reps, weight_kg, rest_seconds, rpe]
+    instructions: |-
+      Separa la barra del suelo con la espalda firme y los brazos estirados.
+      Extiende la cadera con fuerza cuando la barra pase las rodillas.
+      Pasa los codos por delante con rapidez y recibe la barra en los hombros.
+  - name: "CrossFit: arrancada de potencia colgada"
+    type: technique
+    muscle_group: full_body
+    equipment: gym
+    level: advanced
+    metrics: [rounds, reps, weight_kg, rest_seconds, rpe]
+    instructions: |-
+      Con agarre ancho, baja la barra hasta encima de las rodillas.
+      Extiende la cadera y mantén la barra cerca del cuerpo.
+      Recíbela por encima de la cabeza con los brazos bloqueados y las rodillas flexionadas.
+  - name: "CrossFit: técnica de cargada con pica"
+    type: technique
+    muscle_group: full_body
+    equipment: home
+    level: beginner
+    metrics: [rounds, reps, rest_seconds]
+    instructions: |-
+      Practica con una pica o barra vacía, desde la cadera.
+      Encadena extensión, encogimiento de hombros y paso de los codos.
+      Haz una pausa en la recepción para comprobar los codos y el equilibrio.
+  - name: "CrossFit: técnica de arrancada con pica"
+    type: technique
+    muscle_group: full_body
+    equipment: home
+    level: beginner
+    metrics: [rounds, reps, rest_seconds]
+    instructions: |-
+      Sujeta la pica con agarre ancho, a la altura de la cadera.
+      Extiende el cuerpo y sube los codos con la pica cerca del tronco.
+      Termina con los brazos bloqueados por encima de la cabeza.
+  - name: "CrossFit: balanceo con kettlebell"
+    type: strength
+    muscle_group: full_body
+    equipment: gym
+    level: beginner
+    metrics: [rounds, reps, weight_kg, rest_seconds, rpe]
+    instructions: |-
+      Lleva la kettlebell entre las piernas doblando la cadera, con la espalda recta.
+      Extiende la cadera con fuerza y deja que la pesa suba a la altura de los ojos.
+      Controla la bajada y encadena con ritmo.
+
+  # Metcon
+  - name: "CrossFit: saltos al cajón"
+    type: cardio
+    muscle_group: legs
+    equipment: gym
+    level: intermediate
+    metrics: [rounds, reps, rest_seconds, rpe]
+    instructions: |-
+      Salta con los dos pies y apoya toda la planta en el cajón.
+      Extiende la cadera arriba.
+      Baja con un paso para reducir el impacto.
+  - name: "CrossFit: subidas al cajón"
+    type: cardio
+    muscle_group: legs
+    equipment: gym
+    level: beginner
+    metrics: [rounds, reps, rest_seconds, rpe]
+    instructions: |-
+      Apoya todo el pie en el cajón y sube empujando con la pierna de arriba.
+      Extiende la cadera antes de bajar.
+      Alterna de pierna. Es la versión escalada de los saltos al cajón.
+  - name: "CrossFit: lanzamiento de balón a la pared"
+    type: strength
+    muscle_group: full_body
+    equipment: gym
+    level: null
+    metrics: [rounds, reps, weight_kg, rest_seconds, rpe]
+    instructions: |-
+      Sujeta el balón a la altura del pecho y baja en sentadilla profunda.
+      Sube con fuerza y lanza el balón a la marca.
+      Recógelo con los brazos altos y amortigua al bajar.
+  - name: "CrossFit: saltos dobles de comba"
+    type: cardio
+    muscle_group: legs
+    equipment: home
+    level: advanced
+    metrics: [rounds, reps, duration_minutes, rest_seconds, rpe]
+    instructions: |-
+      Salta algo más alto de lo normal, con el cuerpo recto.
+      Gira las muñecas con rapidez para pasar la cuerda dos veces.
+      Mantén los codos cerca del cuerpo y aterriza suave.
+  - name: "CrossFit: saltos simples de comba"
+    type: cardio
+    muscle_group: legs
+    equipment: home
+    level: beginner
+    metrics: [rounds, reps, duration_minutes, rest_seconds, rpe]
+    instructions: |-
+      Gira la cuerda con las muñecas y los codos cerca del cuerpo.
+      Salta lo justo para que pase la cuerda.
+      Mantén un ritmo constante y la mirada al frente.
+  - name: "CrossFit: remo en ergómetro"
+    type: cardio
+    muscle_group: full_body
+    equipment: gym
+    level: null
+    metrics: [rounds, duration_minutes, rest_seconds, rpe]
+    instructions: |-
+      Empuja con las piernas, abre la cadera y termina con los brazos.
+      Vuelve en orden inverso y sin prisa.
+      Busca tirones largos y potentes antes que una cadencia alta.
+  - name: "CrossFit: bicicleta de aire"
+    type: cardio
+    muscle_group: full_body
+    equipment: gym
+    level: null
+    metrics: [rounds, duration_minutes, rest_seconds, rpe]
+    instructions: |-
+      Ajusta el sillín a la altura de la cadera.
+      Empuja y tira con los brazos mientras pedaleas.
+      Empieza por debajo de tu límite y mantén un ritmo regular.
+  - name: "CrossFit: escaladores"
+    type: cardio
+    muscle_group: core
+    equipment: home
+    level: beginner
+    metrics: [rounds, reps, duration_minutes, rest_seconds, rpe]
+    instructions: |-
+      Colócate en plancha alta, con las manos bajo los hombros.
+      Lleva las rodillas al pecho de forma alterna.
+      Mantén la cadera baja y reduce la velocidad si pierdes la postura.

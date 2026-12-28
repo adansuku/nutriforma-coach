@@ -1,0 +1,38 @@
+# Nutriforma — base services shared by every environment (Postgres + Redis).
+# Overlay an environment file for the app server:
+#   dev : docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+#   prod: docker compose -f docker-compose.yml -f docker-compose.prod.yml up
+# Non-standard host ports to avoid clashing with other local Rails apps:
+#   Postgres -> 5433 · Redis -> 6381
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: nutriforma
+      POSTGRES_PASSWORD: nutriforma
+      POSTGRES_DB: nutriforma_development
+    ports:
+      - "5433:5432"
+    volumes:
+      - nutriforma_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nutriforma"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    ports:
+      - "6381:6379"
+    volumes:
+      - nutriforma_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  nutriforma_pg:
+  nutriforma_redis:

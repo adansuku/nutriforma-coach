@@ -1,0 +1,58 @@
+<% content_for :title, t("backoffice.foods.title") %>
+
+<%= render "backoffice/shared/flash" %>
+
+<header class="flex flex-wrap items-center justify-between gap-4 mb-8">
+  <div>
+    <h1 class="text-[40px] font-extrabold tracking-tight"><%= t("backoffice.foods.heading") %></h1>
+    <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-muted)">
+      <%= t("backoffice.foods.subtitle") %>
+    </p>
+  </div>
+  <%= link_to new_backoffice_food_path, class: "btn-primary shrink-0 whitespace-nowrap" do %>
+    <span class="text-[19px] leading-none">＋</span> <%= t("backoffice.foods.new") %>
+  <% end %>
+</header>
+
+<% filters = [[t("backoffice.foods.filters.all"), nil], [t("backoffice.foods.filters.published"), "published"],
+              [t("backoffice.foods.filters.draft"), "draft"]] %>
+<div class="flex gap-2.5 flex-wrap mb-7">
+  <% filters.each do |label, value| %>
+    <%= link_to label, backoffice_foods_path(filter: value), class: "chip #{'chip-on' if @filter == value}" %>
+  <% end %>
+</div>
+
+<div class="bg-white rounded-[20px] overflow-x-auto" style="border: 1px solid var(--color-border)">
+  <table class="w-full text-[14px]">
+    <thead>
+      <tr style="color: var(--color-ink-muted)" class="text-left text-[12px] font-bold uppercase tracking-wide">
+        <th class="px-5 py-4"><%= t("backoffice.foods.table.food") %></th>
+        <th class="px-3 py-4"><%= t("backoffice.foods.table.kcal") %></th>
+        <th class="px-3 py-4"><%= t("backoffice.foods.table.protein") %></th>
+        <th class="px-3 py-4"><%= t("backoffice.foods.table.carbs") %></th>
+        <th class="px-3 py-4"><%= t("backoffice.foods.table.fat") %></th>
+        <th class="px-3 py-4"><%= t("backoffice.foods.table.fiber") %></th>
+        <th class="px-3 py-4"><%= t("backoffice.foods.table.status") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @foods.each do |food| %>
+        <tr class="border-t transition hover:bg-[var(--color-surface)]" style="border-color: var(--color-border)">
+          <td class="px-5 py-3.5 font-semibold">
+            <%= link_to food.name, edit_backoffice_food_path(food), class: "hover:underline" %>
+            <% if food.source.present? %><span class="ml-2 text-[11px]" style="color: var(--color-ink-muted)"><%= value_label(:food_source, food.source) %></span><% end %>
+          </td>
+          <td class="px-3 py-3.5 tabular-nums"><%= food.kcal_100g&.round || "—" %></td>
+          <td class="px-3 py-3.5 tabular-nums"><%= food.protein_100g&.round || "—" %></td>
+          <td class="px-3 py-3.5 tabular-nums"><%= food.carbs_100g&.round || "—" %></td>
+          <td class="px-3 py-3.5 tabular-nums"><%= food.fat_100g&.round || "—" %></td>
+          <td class="px-3 py-3.5 tabular-nums"><%= food.fiber_100g&.round || "—" %></td>
+          <td class="px-3 py-3.5"><%= render "backoffice/shared/status_badge", status: food.status %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @foods.empty? %>
+    <div class="px-5 py-10 text-center" style="color: var(--color-ink-muted)"><%= t("backoffice.foods.empty") %></div>
+  <% end %>
+</div>

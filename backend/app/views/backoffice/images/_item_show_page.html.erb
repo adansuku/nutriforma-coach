@@ -1,0 +1,15 @@
+<%# One item image generation opened on its own (NUTRI-058; a polling frame
+    gets only the card). Locals: generation, area. %>
+<% item = generation.sample %>
+<% unless turbo_frame_request? %>
+  <%= link_to (item ? item_edit_path_for(item, area, anchor: "item-image-panel") : item_images_path_for(area)),
+        class: "panel-back inline-flex items-center gap-1.5 text-[13.5px] font-semibold mb-3", style: "color: var(--color-ink-muted)" do %>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    <%= item ? t("backoffice.item_images.show.back", name: item.name) : t("backoffice.item_images.show.back_drafts") %>
+  <% end %>
+  <h1 class="text-[28px] md:text-[36px] leading-tight font-extrabold tracking-tight mb-6"><%= t("backoffice.item_images.show.title") %></h1>
+  <div id="ai-generation-announcer" class="sr-only" role="status" aria-live="polite"></div>
+<% end %>
+<div class="max-w-[520px]">
+  <%= render "backoffice/images/item_generation", generation: generation, area: area, context: :item %>
+</div>

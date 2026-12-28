@@ -1,0 +1,96 @@
+<%# The blocks of one kind, inside the Turbo Frame `blocks_list`. %>
+<% scope = "backoffice.panel.blocks" %>
+<% if !@has_blocks %>
+  <section class="panel-card panel-reveal max-w-[640px]">
+    <span class="w-12 h-12 rounded-2xl grid place-items-center mb-4" style="background: var(--color-green-soft); color: var(--color-green-text)">
+      <%= nav_icon(:blocks, classes: "w-6 h-6") %>
+    </span>
+    <h2 class="text-[18px] font-bold"><%= t("#{scope}.empty.#{@kind}.title") %></h2>
+    <p class="text-[14.5px] mt-1.5 leading-relaxed" style="color: var(--color-ink-muted)"><%= t("#{scope}.empty.#{@kind}.body") %></p>
+    <div class="flex flex-wrap items-center gap-2 mt-4">
+      <% if @can_create %>
+        <%= link_to new_backoffice_panel_block_path(kind: @kind), class: "btn-primary" do %>
+          <%= block_icon(:plus) %>
+          <%= t("#{scope}.new.#{@kind}") %>
+        <% end %>
+      <% end %>
+      <%= render "backoffice/panel/blocks/templates_link" %>
+    </div>
+  </section>
+<% else %>
+  <%# In the frame, so the link follows the sport chosen in the filter. %>
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-2.5">
+    <p role="status" class="text-[13px] font-semibold" style="color: var(--color-ink-muted)">
+      <%= t("#{scope}.list.count", count: @blocks.size) %>
+    </p>
+    <%= render "backoffice/panel/blocks/templates_link" %>
+  </div>
+  <% if @blocks.empty? %>
+    <div class="panel-card text-[14.5px]" style="color: var(--color-ink-muted)">
+      <p><%= @search.present? ? t("#{scope}.list.no_results", query: @search) : t("#{scope}.list.no_results_filters") %></p>
+      <%= link_to t("#{scope}.search.clear"), backoffice_panel_blocks_path(kind: @kind),
+            class: "inline-block mt-2 font-semibold underline underline-offset-2", style: "color: var(--color-green-text)" %>
+    </div>
+  <% else %>
+    <ul class="panel-card !p-2 flex flex-col" id="blocks-list">
+      <% @blocks.each_with_index do |block, index| %>
+        <% policy = library_policy(LibraryItemPolicy::Context.new(organization: current_organization, item: block, status: nil)) %>
+        <% can_update = policy.update? %>
+        <% summary = @nutrition[block.id] %>
+        <% meta = summary ? [block_items_label(block, @counts[block.id])] : [block_sport_label(block.sport), block_items_label(block, @counts[block.id])] %>
+        <% if block.kind == "training_program" && (length = block_length_days(block)).to_i.positive? %>
+          <% meta << t("#{scope}.list.length_weeks", count: Backoffice::Panel::BlocksHelper.weeks_of(length)) %>
+        <% end %>
+        <li class="panel-reveal panel-row flex items-center gap-3 px-3 py-2.5 rounded-2xl" id="<%= dom_id(block) %>"
+            style="--reveal-delay: <%= [index, 10].min * 25 %>ms">
+          <span class="hidden sm:grid w-10 h-10 rounded-xl place-items-center shrink-0" style="background: var(--color-surface); color: var(--color-ink-muted)">
+            <%= nav_icon(:blocks, classes: "w-[18px] h-[18px]") %>
+          </span>
+          <span class="flex-1 min-w-0">
+            <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <% if can_update %>
+                <%= link_to block.name, edit_backoffice_panel_block_path(block),
+                      class: "block-name-link font-semibold text-[15px] break-words min-w-0" %>
+              <% else %>
+                <span class="font-semibold text-[15px] break-words min-w-0"><%= block.name %></span>
+              <% end %>
+              <% if block.ai? %><%= ai_badge(classes: "shrink-0") %><% end %>
+              <% unless block.published? %>
+                <span class="block-chip-draft"><%= t("#{scope}.list.draft") %></span>
+              <% end %>
+            </span>
+            <%= render "backoffice/panel/blocks/nutrition_summary", summary: summary if summary %>
+            <span class="block text-[13px] mt-0.5 break-words" style="color: var(--color-ink-muted)">
+              <%= meta.join(t("backoffice.panel.common.separator")) %>
+            </span>
+            <%= render "backoffice/panel/blocks/diet_tags", summary: summary if summary %>
+          </span>
+          <span class="flex items-center gap-1 shrink-0">
+            <% if can_update %>
+              <%= link_to edit_backoffice_panel_block_path(block), class: "block-icon-button",
+                    aria: { label: t("#{scope}.list.edit_named", name: block.name) }, title: t("#{scope}.list.edit_named", name: block.name) do %>
+                <%= block_icon(:edit) %>
+              <% end %>
+            <% end %>
+            <% if policy.duplicate? %>
+              <%= button_to duplicate_backoffice_panel_block_path(block), method: :post, class: "block-icon-button",
+                    form: { class: "contents" },
+                    aria: { label: t("#{scope}.list.duplicate_named", name: block.name) },
+                    title: t("#{scope}.list.duplicate_named", name: block.name) do %>
+                <%= block_icon(:copy) %>
+              <% end %>
+            <% end %>
+            <% if policy.destroy? %>
+              <%= button_to backoffice_panel_block_path(block), method: :delete, class: "block-icon-button block-icon-danger",
+                    form: { class: "contents", data: { turbo_confirm: t("#{scope}.list.delete_confirm", name: block.name) } },
+                    aria: { label: t("#{scope}.list.delete_named", name: block.name) },
+                    title: t("#{scope}.list.delete_named", name: block.name) do %>
+                <%= block_icon(:trash) %>
+              <% end %>
+            <% end %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

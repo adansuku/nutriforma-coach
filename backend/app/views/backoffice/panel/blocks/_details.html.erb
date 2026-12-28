@@ -1,0 +1,101 @@
+<%# Common fields of a block: name, (session) sport and session type,
+    (meal) the franja of the whole meal, status when the role may change
+    it, tags and description. The meal franja has no `name`: the editor
+    copies it into every row's meal_type. %>
+<% scope = "backoffice.panel.blocks.editor" %>
+<% session = kind == "training_session" %>
+<% allowed_types = Sport.session_types_for(@block.sport) %>
+<section class="panel-card" aria-labelledby="block-details-title">
+  <h2 id="block-details-title" class="sr-only"><%= t("#{scope}.details") %></h2>
+  <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <label class="flex flex-col gap-1.5 md:col-span-2">
+      <span class="block-label"><%= t("#{scope}.name") %></span>
+      <input type="text" name="block[name]" value="<%= @block.name %>" required maxlength="<%= Block::MAX_NAME_LENGTH %>"
+             autocomplete="off" placeholder="<%= t("#{scope}.name_placeholder.#{kind}") %>" class="block-input"
+             <%= "autofocus" if @block.new_record? && @errors.blank? %>>
+    </label>
+
+    <% if session %>
+      <label class="flex flex-col gap-1.5">
+        <span class="block-label"><%= t("#{scope}.sport") %></span>
+        <select name="block[sport]" class="block-input" data-block-editor-target="sport" data-action="change->block-editor#sportChanged">
+          <option value=""><%= t("#{scope}.any_sport") %></option>
+          <% sports = @sports.map(&:key) %>
+          <% if @block.sport.present? && !sports.include?(@block.sport) %>
+            <option value="<%= @block.sport %>" selected><%= Sport.name_for(@block.sport) %></option>
+          <% end %>
+          <% @sports.each do |sport| %>
+            <option value="<%= sport.key %>" <%= "selected" if sport.key == @block.sport %>><%= sport.name %></option>
+          <% end %>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1.5">
+        <span class="block-label"><%= t("#{scope}.session_type") %></span>
+        <select name="block[session_type]" class="block-input" data-block-editor-target="sessionType">
+          <option value=""><%= t("#{scope}.no_session_type") %></option>
+          <% Sport::SESSION_TYPES.each do |type| %>
+            <% allowed = allowed_types.include?(type) %>
+            <option value="<%= type %>" <%= "selected" if type == @block.session_type %>
+                    <%= "hidden disabled" unless allowed || type == @block.session_type %>><%= t("sports.session_types.#{type}") %></option>
+          <% end %>
+        </select>
+      </label>
+    <% end %>
+
+    <label class="flex flex-col gap-1.5 md:col-span-2">
+      <span class="block-label"><%= t("#{scope}.tags") %></span>
+      <input type="text" name="block[tags]" value="<%= Array(@block.tags).join(", ") %>" autocomplete="off"
+             placeholder="<%= t("#{scope}.tags_placeholder") %>" aria-describedby="block-tags-hint" class="block-input">
+      <span id="block-tags-hint" class="text-[12.5px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.tags_hint") %></span>
+    </label>
+
+    <% if kind == "meal" %>
+      <% meal_types = @rows.map { |row| row[:meal_type] }.uniq %>
+      <label class="flex flex-col gap-1.5">
+        <span class="block-label"><%= t("backoffice.panel.blocks.nutrition.meal_franja") %></span>
+        <select class="block-input" data-block-editor-target="mealFranja" data-action="change->block-editor#mealFranjaChanged"
+                aria-describedby="block-franja-hint">
+          <option value=""><%= t("backoffice.panel.blocks.nutrition.no_franja") %></option>
+          <% Meal::TYPES.each do |meal_type| %>
+            <option value="<%= meal_type %>" <%= "selected" if meal_types == [ meal_type ] %>><%= nutrition_meal_label(meal_type) %></option>
+          <% end %>
+        </select>
+        <span id="block-franja-hint" class="text-[12.5px]" style="color: var(--color-ink-muted)"><%= t("backoffice.panel.blocks.nutrition.meal_franja_hint") %></span>
+      </label>
+    <% end %>
+
+    <% if @can_set_status %>
+      <label class="flex flex-col gap-1.5">
+        <span class="block-label"><%= t("#{scope}.status") %></span>
+        <select name="block[status]" class="block-input" id="block-status">
+          <% Block::STATUSES.each do |status| %>
+            <option value="<%= status %>" <%= "selected" if status == @block.status %>><%= t("#{scope}.statuses.#{status}") %></option>
+          <% end %>
+        </select>
+      </label>
+    <% else %>
+      <div class="flex flex-col gap-1.5">
+        <span class="block-label"><%= t("#{scope}.status") %></span>
+        <p class="text-[14px] font-semibold py-3"><%= t("#{scope}.statuses.#{@block.status_in_database || @block.status}") %></p>
+        <% if (@block.status_in_database || @block.status) == "draft" %>
+          <p class="text-[12.5px] -mt-2" style="color: var(--color-ink-muted)"><%= t("#{scope}.draft_only") %></p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <label class="flex flex-col gap-1.5 md:col-span-2 xl:col-span-4">
+      <span class="block-label"><%= t("#{scope}.description") %></span>
+      <textarea name="block[description]" rows="2" maxlength="2000" placeholder="<%= t("#{scope}.description_placeholder") %>"
+                class="block-input resize-y"><%= @block.description %></textarea>
+    </label>
+    <% if @block.session? || @block.recipe_leaf? %>
+      <div class="md:col-span-2 xl:col-span-4">
+        <%= render "backoffice/panel/shared/allow_substitutions", name: "block[allow_substitutions]",
+              id: "block-allow-substitutions", checked: @block.allow_substitutions %>
+      </div>
+    <% end %>
+  </div>
+  <% if session %>
+    <p class="text-[12.5px] mt-3" style="color: var(--color-ink-muted)"><%= t("#{scope}.sport_hint") %></p>
+  <% end %>
+</section>

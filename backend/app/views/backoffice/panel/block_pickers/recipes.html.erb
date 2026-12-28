@@ -1,0 +1,53 @@
+<%# Library recipes picker results (Turbo Frame `block_picker_results`) of
+    the meal and day editors (NUTRI-052): photo, macros per serving and
+    allergens. Each result carries the editor row to insert (1 serving, the
+    franja it was filtered by; the editor sets the franja it lands in). %>
+<% scope = "backoffice.panel.blocks.picker" %>
+<%= turbo_frame_tag "block_picker_results" do %>
+  <% if @recipes.empty? %>
+    <div class="text-[13.5px] py-3" style="color: var(--color-ink-muted)">
+      <% if @query.present? %>
+        <p><%= t("#{scope}.no_results", query: @query) %></p>
+      <% else %>
+        <p><%= t("#{scope}.empty.recipes") %></p>
+        <%= link_to t("#{scope}.create_first.recipes"), new_backoffice_panel_library_recipe_path,
+              class: "inline-block mt-1 font-semibold underline", style: "color: var(--color-green-text)", data: { turbo_frame: "_top" } %>
+      <% end %>
+    </div>
+  <% else %>
+    <ul class="flex flex-col -mx-1.5" aria-label="<%= t("#{scope}.title.recipes") %>">
+      <% @recipes.each do |recipe| %>
+        <% allergens = Array(recipe.allergens).sort %>
+        <li class="block-result flex items-center gap-3 px-1.5 py-1.5 rounded-xl" data-picker-result data-name="<%= recipe.name %>">
+          <%= render "backoffice/panel/shared/library_thumb", name: recipe.name, image_url: recipe.image_url, size: 40 %>
+          <span class="flex-1 min-w-0">
+            <span class="block font-semibold text-[14px] leading-snug break-words"><%= recipe.name %></span>
+            <span class="block text-[12px] tabular-nums" style="color: var(--color-ink-muted)">
+              <%= recipe_macros_line(recipe) %><span class="sr-only"> <%= t("backoffice.panel.library.recipes.per_serving") %></span>
+            </span>
+            <% if allergens.any? || !recipe.published? %>
+              <span class="flex flex-wrap gap-1 mt-0.5">
+                <% unless recipe.published? %><span class="block-chip-draft"><%= t("#{scope}.draft") %></span><% end %>
+                <% if allergens.any? %>
+                  <span class="sr-only"><%= t("backoffice.panel.library.recipes.list.allergens") %>:</span>
+                  <% allergens.each do |allergen| %>
+                    <span class="library-tag library-tag-allergen"><%= recipe_allergen_label(allergen) %></span>
+                  <% end %>
+                <% end %>
+              </span>
+            <% end %>
+          </span>
+          <button type="button" class="block-add-button" data-action="block-editor#add"
+                  aria-label="<%= t("#{scope}.add_named", name: recipe.name) %>"><%= t("#{scope}.add") %></button>
+          <template data-picker-template>
+            <%= render "backoffice/panel/blocks/recipe_row",
+                  row: { key: "new", recipe: recipe, servings: 1, meal_type: @meal_type, time: nil, notes: nil }, totals: nil %>
+          </template>
+        </li>
+      <% end %>
+    </ul>
+    <% if @recipes.size >= Backoffice::Panel::BlockPickersController::LIMIT %>
+      <p class="text-[12px] mt-2" style="color: var(--color-ink-muted)"><%= t("#{scope}.limit", count: Backoffice::Panel::BlockPickersController::LIMIT) %></p>
+    <% end %>
+  <% end %>
+<% end %>

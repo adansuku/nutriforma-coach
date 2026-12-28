@@ -1,0 +1,45 @@
+<%# History of a client's calendar (in the dialog): the last operations,
+    latest first; «Reaplicar» on the reapplicable ones for who may write. %>
+<% scope = "backoffice.panel.calendar.history" %>
+<% content_for :title, t("#{scope}.title") %>
+<%= turbo_frame_tag Backoffice::Panel::CalendarOperationFlow::DIALOG_FRAME do %>
+  <%= render "backoffice/panel/client_calendars/dialog_header", title: t("#{scope}.title"),
+        subtitle: t("#{scope}.subtitle", count: Backoffice::Panel::CalendarOperationsController::HISTORY_LIMIT) %>
+  <div class="calendar-dialog-body">
+    <% if @operations.empty? %>
+      <p class="text-[14px]" style="color: var(--color-ink-muted)" id="calendar-history-empty"><%= t("#{scope}.empty") %></p>
+    <% else %>
+      <ol class="calendar-history" id="calendar-history">
+        <% @operations.each do |operation| %>
+          <li id="<%= dom_id(operation) %>" class="calendar-history-item <%= 'calendar-history-undone' if operation.undone? %>">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-bold text-[14px] [overflow-wrap:anywhere]"><%= panel_calendar_operation_title(operation) %></p>
+                <p class="text-[12.5px] mt-0.5" style="color: var(--color-ink-muted)">
+                  <%= [ panel_calendar_operation_dates(operation), panel_calendar_operation_counts(operation).presence ].compact
+                        .join(t("backoffice.panel.common.separator")) %>
+                </p>
+                <p class="text-[12px] mt-0.5" style="color: var(--color-ink-muted)">
+                  <%= t("#{scope}.by", name: panel_calendar_operation_author(operation),
+                                       time: l(operation.created_at, format: t("backoffice.panel.calendar.formats.timestamp"))) %>
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <% if operation.undone? %>
+                  <span class="calendar-chip"><%= t("#{scope}.undone") %></span>
+                <% elsif calendar_writable? && operation.reapplicable? %>
+                  <%= button_to t("#{scope}.reapply"),
+                        reapply_backoffice_panel_client_calendar_operation_path(coach_client, operation),
+                        params: calendar_path_params, class: "block-add-button",
+                        form: { data: { turbo_frame: "_top" } },
+                        aria: { label: t("#{scope}.reapply_named", operation: panel_calendar_operation_title(operation)) } %>
+                <% end %>
+              </div>
+            </div>
+          </li>
+        <% end %>
+      </ol>
+      <p class="text-[12.5px] mt-3" style="color: var(--color-ink-muted)"><%= t("#{scope}.reapply_hint") %></p>
+    <% end %>
+  </div>
+<% end %>

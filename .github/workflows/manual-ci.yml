@@ -1,0 +1,35 @@
+name: Manual CI
+
+# Keeps the user manual and its screenshot tool consistent. Captures are not
+# taken here (they need the dev stack); this checks the helpers and that every
+# image a chapter shows is declared in screens.json and committed.
+on:
+  push:
+    branches: [develop, main]
+    paths: ["docs/manual/**", "tools/screenshots/**", ".github/workflows/manual-ci.yml"]
+  pull_request:
+    paths: ["docs/manual/**", "tools/screenshots/**", ".github/workflows/manual-ci.yml"]
+
+defaults:
+  run:
+    working-directory: tools/screenshots
+
+jobs:
+  check:
+    name: Screenshot tool & manual
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: mobile/.nvmrc
+      # The PDF helper test renders a real page, so it needs Playwright and
+      # its Chromium; the rest uses only Node built-ins.
+      - name: Install Playwright
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Unit tests
+        run: npm test
+      - name: Manual check
+        run: node check-manual.mjs

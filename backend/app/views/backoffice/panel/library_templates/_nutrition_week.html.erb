@@ -1,0 +1,39 @@
+<%# Preview of a diet week: the totals and its seven days, each with its
+    meals and recipes. Locals: preview. %>
+<% scope = "backoffice.panel.library.templates.show" %>
+<% days = preview.nutrition.days.index_by { |day| day[:day_offset] } %>
+<%= render "backoffice/panel/library_templates/nutrition_totals", preview: preview %>
+<section class="mt-6" aria-labelledby="template-content-title">
+  <h2 id="template-content-title" class="text-[20px] font-extrabold mb-3"><%= t("#{scope}.week_title") %></h2>
+  <ol class="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+    <% block_day_names.each_with_index do |day_name, offset| %>
+      <% day = days[offset] %>
+      <li class="panel-reveal block-day rounded-[20px] p-3 min-w-0" style="--reveal-delay: <%= offset * 25 %>ms">
+        <div class="flex items-baseline justify-between gap-2 px-1 mb-2">
+          <h3 class="text-[13px] font-extrabold uppercase tracking-[0.06em]"><%= day_name %></h3>
+          <span class="text-[13px] font-bold tabular-nums"><%= render "backoffice/panel/blocks/nutrition_day_figure", day: day %></span>
+        </div>
+        <% if day %>
+          <article class="block-slot rounded-2xl p-3">
+            <h4 class="font-bold text-[15px] leading-snug break-words"><%= render "backoffice/panel/library_templates/child_name", block: day[:block] %></h4>
+            <dl class="flex flex-col gap-2 mt-2.5">
+              <% preview.meals(day[:block]).each do |meal| %>
+                <div>
+                  <dt class="text-[12.5px] font-bold" style="color: var(--color-ink-muted)">
+                    <%= meal[:meal_type] ? nutrition_meal_label(meal[:meal_type]) : t("#{scope}.no_franja") %>
+                    <% if meal[:time].present? %><span class="tabular-nums font-semibold"><%= meal[:time] %></span><% end %>
+                  </dt>
+                  <% meal[:rows].each do |row| %>
+                    <dd class="text-[13.5px] leading-snug break-words"><%= row.recipe.name %> <span class="tabular-nums whitespace-nowrap" style="color: var(--color-ink-muted)"><%= panel_calendar_servings(row.servings) %></span></dd>
+                  <% end %>
+                </div>
+              <% end %>
+            </dl>
+          </article>
+        <% else %>
+          <p class="text-[13px] px-1" style="color: var(--color-ink-muted)"><%= t("backoffice.panel.blocks.nutrition.week.free_day") %></p>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+</section>

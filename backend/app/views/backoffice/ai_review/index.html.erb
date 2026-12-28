@@ -1,0 +1,87 @@
+<% scope = "backoffice.ai_review" %>
+<% content_for :title, t("#{scope}.title") %>
+
+<header class="mb-8">
+  <h1 class="text-[32px] md:text-[40px] leading-tight font-extrabold tracking-tight"><%= t("#{scope}.heading") %></h1>
+  <p class="text-[15px] font-medium mt-1.5" style="color: var(--color-ink-muted)">
+    <%= t("#{scope}.subtitle") %>
+  </p>
+</header>
+
+<%= render "backoffice/shared/flash" %>
+<%# Status changes of the polling cards are read out here (polite). %>
+<div id="ai-generation-announcer" class="sr-only" role="status" aria-live="polite"></div>
+
+<div class="grid grid-cols-1 xl:grid-cols-[minmax(0,560px)_minmax(0,1fr)] gap-5 items-start mb-10">
+  <section class="panel-card panel-reveal" aria-labelledby="ai-generate-title">
+    <h2 id="ai-generate-title" class="text-[17px] font-bold"><%= t("#{scope}.generate.title") %></h2>
+    <p class="text-[13px] mt-1 mb-4" style="color: var(--color-ink-muted)"><%= t("#{scope}.generate.subtitle") %></p>
+    <%# Global content: library items only (blocks need an organization). %>
+    <%= render "backoffice/ai/brief_form", brief: @brief, quota: @quota, url: backoffice_ai_review_generations_path,
+                                          kinds: AiGeneration::ITEM_KINDS %>
+  </section>
+
+  <section class="panel-card panel-reveal" style="--reveal-delay: 80ms" aria-labelledby="ai-global-history-title">
+    <h2 id="ai-global-history-title" class="text-[17px] font-bold mb-4"><%= t("#{scope}.history.title", count: Backoffice::AiReviewController::GENERATIONS_SIZE) %></h2>
+    <% if @generations.any? %>
+      <ul id="ai-generations" class="flex flex-col gap-3">
+        <% @generations.each do |generation| %>
+          <li><%= render "backoffice/ai/generation", generation: generation, items: @items.fetch(generation.id, []), area: :staff %></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-[14px]" style="color: var(--color-ink-muted)"><%= t("#{scope}.history.empty") %></p>
+    <% end %>
+  </section>
+</div>
+
+<section aria-labelledby="ai-queue-title">
+  <% total = @recipes.size + @exercises.size %>
+  <div class="flex items-center gap-3 mb-4">
+    <h2 id="ai-queue-title" class="text-[22px] font-extrabold tracking-tight"><%= t("#{scope}.queue.title") %></h2>
+    <% if total.positive? %>
+      <span class="text-[12px] font-bold tabular-nums px-2.5 py-1 rounded-full"
+            style="background: var(--color-draft-bg); color: var(--color-draft-text)"><%= total %></span>
+    <% end %>
+  </div>
+
+  <% if total.zero? %>
+    <div class="bg-white rounded-[22px] p-12 text-center max-w-2xl" style="border: 1px solid var(--color-border)">
+      <div class="text-[40px] mb-3" aria-hidden="true">✓</div>
+      <p class="text-[20px] font-bold"><%= t("#{scope}.empty_title") %></p>
+      <p class="mt-2" style="color: var(--color-ink-muted)">
+        <%= t("#{scope}.empty_body") %>
+      </p>
+    </div>
+  <% else %>
+    <ul id="ai-queue" class="grid gap-4" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr))">
+      <% [[@recipes, "recipes"], [@exercises, "exercises"]].each do |items, kind| %>
+        <% items.each do |item| %>
+          <li id="<%= dom_id(item, :queue) %>" class="ai-queue-item">
+            <div class="flex items-start gap-3">
+              <span class="ai-card-icon" aria-hidden="true"><%= nav_icon(kind.to_sym, classes: "w-[18px] h-[18px]") %></span>
+              <div class="flex-1 min-w-0">
+                <%= link_to item.name, ai_item_edit_path(item, :staff), class: "library-name font-semibold text-[15px] block [overflow-wrap:anywhere]" %>
+                <p class="flex flex-wrap gap-1.5 mt-1.5">
+                  <span class="library-tag" style="background: var(--color-surface); color: var(--color-ink-muted)"><%= t("#{scope}.queue.kinds.#{kind}") %></span>
+                  <%= ai_badge %>
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mt-4">
+              <%= button_to t("#{scope}.queue.publish"), backoffice_publish_ai_review_item_path(kind: kind, id: item.id),
+                    method: :patch, class: "btn-primary ai-queue-button",
+                    aria: { label: t("#{scope}.queue.publish_named", name: item.name) } %>
+              <%= link_to t("#{scope}.queue.edit"), ai_item_edit_path(item, :staff), class: "library-duplicate ai-queue-button",
+                    aria: { label: t("#{scope}.queue.edit_named", name: item.name) } %>
+              <%= button_to t("#{scope}.queue.discard"), backoffice_ai_review_item_path(kind: kind, id: item.id),
+                    method: :delete, class: "btn-danger ai-queue-button",
+                    aria: { label: t("#{scope}.queue.discard_named", name: item.name) },
+                    form: { data: { turbo_confirm: t("#{scope}.queue.discard_confirm", name: item.name) } } %>
+            </div>
+          </li>
+        <% end %>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

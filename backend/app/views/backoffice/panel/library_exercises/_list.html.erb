@@ -1,0 +1,31 @@
+<%# The exercise library list, inside the Turbo Frame `library_list` (NUTRI-051). %>
+<% scope = "backoffice.panel.library" %>
+<% if @library_empty %>
+  <section class="panel-card panel-reveal max-w-[640px]">
+    <h2 class="text-[18px] font-bold"><%= t("#{scope}.empty.title") %></h2>
+    <p class="text-[14.5px] mt-1.5 leading-relaxed" style="color: var(--color-ink-muted)">
+      <%= library_can_create? ? t("#{scope}.empty.body") : t("#{scope}.empty.body_read_only") %>
+    </p>
+    <% if library_can_create? %>
+      <%= link_to t("#{scope}.new_button"), new_backoffice_panel_library_exercise_path, class: "btn-primary mt-4" %>
+    <% end %>
+  </section>
+<% else %>
+  <p role="status" class="text-[13px] font-semibold mb-2.5" style="color: var(--color-ink-muted)">
+    <%= t("#{scope}.list.count", count: @exercises.size) %>
+  </p>
+  <% if @exercises.empty? %>
+    <div class="panel-card text-[14.5px]" style="color: var(--color-ink-muted)">
+      <p><%= @filters[:q].present? ? t("#{scope}.list.no_results_query", query: @filters[:q]) : t("#{scope}.list.no_results") %></p>
+      <%= link_to t("#{scope}.filters.clear"), backoffice_panel_library_exercises_path,
+            class: "inline-block mt-2 font-semibold underline underline-offset-2", style: "color: var(--color-green-text)" %>
+    </div>
+  <% else %>
+    <ul class="panel-card !p-2 flex flex-col" aria-label="<%= t("#{scope}.list.label") %>">
+      <% @exercises.each_with_index do |exercise, index| %>
+        <%= render "backoffice/panel/library_exercises/row", exercise: exercise, index: index,
+              favorite: @favorite_ids.include?(exercise.id) %>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

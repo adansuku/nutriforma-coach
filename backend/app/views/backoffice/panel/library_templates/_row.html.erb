@@ -1,0 +1,23 @@
+<%# One template of the list: the whole row opens its preview, keeping the
+    filters for the way back. Locals: template, index, items_count, summary
+    (Blocks::NutritionQuery, nil for training). %>
+<li id="<%= dom_id(template) %>" class="panel-reveal" style="--reveal-delay: <%= [index, 10].min * 25 %>ms">
+  <%= link_to backoffice_panel_library_template_path(template, @filters),
+        class: "panel-row flex items-center gap-3 px-3 py-2.5 rounded-2xl" do %>
+    <span class="hidden sm:grid w-10 h-10 rounded-xl place-items-center shrink-0" style="background: var(--color-surface); color: var(--color-ink-muted)">
+      <%= nav_icon(template.nutrition? ? :recipes : :exercises, classes: "w-[18px] h-[18px]") %>
+    </span>
+    <span class="flex-1 min-w-0">
+      <span class="template-name block font-semibold text-[15px] break-words"><%= template.name %></span>
+      <%= render "backoffice/panel/blocks/nutrition_summary", summary: summary if summary %>
+      <span class="block text-[13px] mt-0.5" style="color: var(--color-ink-muted)">
+        <%= [ block_kind_label(template.kind), block_items_label(template, items_count) ].join(t("backoffice.panel.common.separator")) %>
+      </span>
+      <% if template.description.present? %>
+        <span class="line-clamp-2 text-[13.5px] leading-snug mt-1 max-w-[86ch]"><%= template.description %></span>
+      <% end %>
+      <%= render "backoffice/panel/blocks/diet_tags", summary: summary if summary %>
+    </span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-[18px] h-[18px] shrink-0 panel-row-chevron" style="color: var(--color-ink-muted)" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+  <% end %>
+</li>

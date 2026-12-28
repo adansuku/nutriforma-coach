@@ -1,0 +1,5 @@
+<%# Batch image confirmation (panel, NUTRI-058): see backoffice/images/_item_batch_page. %>
+<% content_for :title, t("backoffice.item_images.batch.page_title") %>
+
+<%= render "backoffice/shared/flash" %>
+<%= render "backoffice/images/item_batch_page", estimate: @estimate, kind: @kind, filters: @filters, area: :panel %>

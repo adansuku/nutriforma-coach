@@ -1,0 +1,19 @@
+<%# Buttons of an editor row: (optionally) move up/down and duplicate, remove.
+    Alt+↑/↓ on any element of the row moves it as well. %>
+<% scope = "backoffice.panel.blocks.editor.row" %>
+<% duplicate = local_assigns.fetch(:duplicate, true) %>
+<% move = local_assigns.fetch(:move, true) %>
+<span class="flex items-center gap-0.5 shrink-0">
+  <% if move %>
+  <button type="button" class="block-icon-button" data-action="block-editor#moveUp" data-row-move="up"
+          aria-label="<%= t("#{scope}.move_up", name: name) %>" title="<%= t("#{scope}.move_up", name: name) %>"><%= block_icon(:up) %></button>
+  <button type="button" class="block-icon-button" data-action="block-editor#moveDown" data-row-move="down"
+          aria-label="<%= t("#{scope}.move_down", name: name) %>" title="<%= t("#{scope}.move_down", name: name) %>"><%= block_icon(:down) %></button>
+  <% end %>
+  <% if duplicate %>
+    <button type="button" class="block-icon-button" data-action="block-editor#duplicateRow"
+            aria-label="<%= t("#{scope}.duplicate", name: name) %>" title="<%= t("#{scope}.duplicate", name: name) %>"><%= block_icon(:copy) %></button>
+  <% end %>
+  <button type="button" class="block-icon-button block-icon-danger" data-action="block-editor#remove"
+          aria-label="<%= t("#{scope}.remove", name: name) %>" title="<%= t("#{scope}.remove", name: name) %>"><%= block_icon(:trash) %></button>
+</span>

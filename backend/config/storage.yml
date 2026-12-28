@@ -1,0 +1,12 @@
+# Active Storage services (NUTRI-057). Image style reference images and AI
+# image previews are stored on disk:
+#   - test: under tmp/storage, wiped with tmp;
+#   - local: under storage/ (development, and production on a Kamal volume
+#     mounted at /rails/storage until an S3 bucket exists — PROVISIONAL).
+test:
+  service: Disk
+  root: <%= Rails.root.join("tmp/storage") %>
+
+local:
+  service: Disk
+  root: <%= Rails.root.join("storage") %>

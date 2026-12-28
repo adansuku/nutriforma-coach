@@ -1,0 +1,15 @@
+<%# Ficha of an invitation not accepted yet: code + links to share, revoke. %>
+<% scope = "backoffice.panel.clients.show" %>
+<section class="panel-card panel-reveal max-w-[720px]" aria-labelledby="pending-title">
+  <h2 id="pending-title" class="text-[18px] font-bold"><%= t("#{scope}.pending_title") %></h2>
+  <p class="text-[14.5px] mt-1.5 mb-5 leading-relaxed" style="color: var(--color-ink-muted)">
+    <%= @link.expired? ? t("#{scope}.pending_expired") : t("#{scope}.pending_body", count: panel_invite_link_count) %>
+  </p>
+  <%= render "backoffice/panel/shared/invite_links", link: @link %>
+  <% if can_manage %>
+    <div class="mt-6 pt-5 border-t" style="border-color: var(--color-border)">
+      <%= button_to t("#{scope}.revoke"), archive_backoffice_panel_client_path(@link), method: :post,
+            class: "btn-danger", form: { data: { turbo_confirm: t("#{scope}.revoke_confirm", count: panel_invite_link_count) } } %>
+    </div>
+  <% end %>
+</section>

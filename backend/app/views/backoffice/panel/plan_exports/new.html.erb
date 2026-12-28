@@ -1,0 +1,51 @@
+<%# «Exportar PDF»: the range (this week, 4 weeks or typed dates, shown with
+    CSS :has, no script) and what to include. %>
+<% scope = "backoffice.panel.plan_exports.new" %>
+<%= render layout: "backoffice/panel/plan_exports/dialog" do %>
+  <%= form_with url: backoffice_panel_client_plan_exports_path(coach_client), id: "plan-export-form", class: "calendar-dialog-body calendar-form" do %>
+    <%= panel_calendar_context_fields %>
+    <fieldset class="calendar-form-field">
+      <legend class="block-label mb-1.5"><%= t("#{scope}.period_label") %></legend>
+      <div class="calendar-options">
+        <% PlanExportForm::PERIODS.each do |period| %>
+          <% dates = @form.preset(period) %>
+          <label class="calendar-option">
+            <input type="radio" name="period" value="<%= period %>" <%= "checked" if @form.period == period %>>
+            <span>
+              <span class="calendar-option-title"><%= t("#{scope}.periods.#{period}") %></span>
+              <span class="calendar-option-hint"><%= dates ? panel_calendar_dates_label(*dates) : t("#{scope}.custom_hint", count: PlanExport::MAX_DAYS) %></span>
+            </span>
+          </label>
+        <% end %>
+      </div>
+      <div class="calendar-period-field grid-cols-2 gap-2 mt-2">
+        <div class="min-w-0">
+          <label for="plan-export-from" class="block-label"><%= t("#{scope}.from") %></label>
+          <input type="date" id="plan-export-from" name="from" value="<%= @form.from %>" class="block-input block-input-sm mt-1">
+        </div>
+        <div class="min-w-0">
+          <label for="plan-export-to" class="block-label"><%= t("#{scope}.to") %></label>
+          <input type="date" id="plan-export-to" name="to" value="<%= @form.to %>" class="block-input block-input-sm mt-1">
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="calendar-form-field">
+      <legend class="block-label mb-1.5"><%= t("#{scope}.include_label") %></legend>
+      <div class="flex flex-wrap gap-1.5">
+        <% PlanPdf::Request::INCLUDES.each do |content| %>
+          <label class="chip chip-sm chip-check">
+            <input type="radio" name="include" value="<%= content %>" class="sr-only" <%= "checked" if @form.include == content %>><%= t("#{scope}.include.#{content}") %>
+          </label>
+        <% end %>
+      </div>
+      <p class="calendar-option-hint mt-1.5"><%= t("#{scope}.include_hint") %></p>
+    </fieldset>
+
+    <footer class="calendar-dialog-footer">
+      <%= link_to t("backoffice.panel.calendar.preview.cancel"), backoffice_panel_client_calendar_path(coach_client, calendar_path_params),
+            class: "chip", data: { action: "calendar-dialog#close", turbo_frame: "_top" } %>
+      <button type="submit" class="btn-primary" data-turbo-submits-with="<%= t("#{scope}.submitting") %>"><%= t("#{scope}.submit") %></button>
+    </footer>
+  <% end %>
+<% end %>

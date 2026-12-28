@@ -1,0 +1,5 @@
+<% published = status == "published" %>
+<span class="text-[11.5px] font-bold px-3 py-[5px] rounded-full"
+      style="<%= published ? 'background: var(--color-green); color: var(--color-on-green)' : 'background: var(--color-draft-text); color: var(--color-on-draft)' %>">
+  <%= published ? t("backoffice.shared.status.published") : t("backoffice.shared.status.draft") %>
+</span>

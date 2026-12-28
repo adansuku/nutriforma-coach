@@ -1,0 +1,29 @@
+<%# The signed-in coach: name and role in the active organization, linked to
+    «Mi cuenta» (NUTRI-103). Staff in support mode (NUTRI-075): the admin,
+    labelled as staff, without a link (they have no account here). %>
+<% coach_name = panel_actor.name.presence || panel_actor.email
+   role = support_mode? ? t("backoffice.support.account_role") : t("organizations.roles.#{current_role}")
+   who = t("backoffice.panel.nav.signed_in_as", name: coach_name, role: role)
+   linked = !support_mode?
+   current = linked && account_page?
+   rail = variant == :rail
+   layout = rail ? "flex items-center justify-center lg:justify-start gap-2.5 px-1 lg:px-3 py-2 min-w-0" : "flex items-center gap-3 px-3 py-2" %>
+<% block = capture do %>
+  <%= tag.span nav_initials(coach_name),
+        class: "w-9 h-9 rounded-full grid place-items-center text-[12.5px] font-extrabold shrink-0",
+        style: "background: var(#{current ? "--color-background" : "--color-green-soft"}); color: var(--color-green-text)",
+        **(rail && !linked ? { role: "img", "aria-label": who } : { "aria-hidden": "true" }) %>
+  <span class="min-w-0 <%= "hidden lg:block" if rail %>">
+    <span class="block font-semibold truncate <%= rail ? "text-[14px]" : "text-[14.5px]" %>"><%= coach_name %></span>
+    <span class="block text-[12.5px]" style="color: var(--color-ink-muted)"><%= role %></span>
+  </span>
+<% end %>
+<% if linked %>
+  <% label = t("backoffice.panel.nav.my_account", who: who) %>
+  <%= link_to block, backoffice_panel_account_path,
+        class: [ "nav-link rounded-2xl", layout, ("hover:bg-[var(--color-surface)]" unless current) ],
+        title: (label if rail), "aria-label": label, "aria-current": ("page" if current),
+        style: ("background: var(--color-green-soft)" if current) %>
+<% else %>
+  <%= tag.div block, class: layout, title: (who if rail) %>
+<% end %>

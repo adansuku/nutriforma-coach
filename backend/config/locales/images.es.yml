@@ -1,0 +1,88 @@
+# AI image styles and their previews (NUTRI-057): model and attribute
+# names, validation errors, providers, statuses and error codes. Comments in
+# English.
+es:
+  activerecord:
+    models:
+      image_style:
+        one: "Estilo de imagen"
+        other: "Estilos de imagen"
+      image_generation:
+        one: "Imagen generada"
+        other: "Imágenes generadas"
+    attributes:
+      image_style:
+        name: "El nombre"
+        item_kind: "El tipo de elemento"
+        provider: "El proveedor"
+        model: "El modelo"
+        base_prompt: "El prompt base"
+        negative_prompt: "El prompt negativo"
+        aspect_ratio: "La relación de aspecto"
+        style_url: "La URL de estilo"
+        seed: "La semilla"
+        active: "Activo"
+        reference_images: "Las imágenes de referencia"
+    errors:
+      models:
+        image_style:
+          attributes:
+            model:
+              inclusion: "no está disponible para este proveedor"
+            style_url:
+              https_url: "debe ser una URL https válida"
+            active:
+              one_active: "ya lo tiene otro estilo de este tipo"
+            base:
+              in_use: "no se puede eliminar: hay imágenes de recetas o ejercicios hechas con él"
+            reference_images:
+              too_many: "admiten como máximo %{count} imágenes"
+              content_type: "deben ser PNG, JPEG o WebP"
+              too_large: "no pueden pesar más de %{count} MB cada una"
+  images:
+    item_kinds:
+      recipe: "Recetas"
+      exercise: "Ejercicios"
+    providers:
+      fal: "fal.ai"
+      openai: "OpenAI"
+      fake: "Proveedor de prueba"
+    # Why the fake provider runs instead of the style's (Images::Provider::Choice#reason).
+    provider_fallback:
+      missing_key: "Proveedor de prueba: falta %{key}"
+      test_env: "Proveedor de prueba: entorno de pruebas"
+    aspect_ratios:
+      "16:9": "Horizontal 16:9"
+      "4:3": "Horizontal 4:3"
+      "1:1": "Cuadrada 1:1"
+      "3:4": "Vertical 3:4"
+      "9:16": "Vertical 9:16"
+    statuses:
+      queued: "En cola"
+      running: "Generando"
+      succeeded: "Terminada"
+      failed: "Fallida"
+    error_codes:
+      provider_error: "El proveedor de imágenes no ha podido generar la imagen. Prueba más tarde."
+      sample_missing: "El elemento de muestra ya no existe."
+      timed_out: "La imagen no ha terminado a tiempo. Prueba de nuevo."
+    review_statuses:
+      pending: "Pendiente de revisar"
+      approved: "Aprobada"
+      discarded: "Descartada"
+    # Credit line stored on an item when an AI image is approved (NUTRI-058).
+    credit: "IA · %{provider} %{model}"
+    # Images::StartPreview refusals.
+    errors:
+      sample_not_found: "Elige un elemento de muestra de tu biblioteca del mismo tipo que el estilo."
+      preview_in_progress: "Ya hay una vista previa de este estilo en marcha. Espera a que termine."
+      # Images::StartItem / StartBatch / Approve / Discard refusals (NUTRI-058).
+      forbidden: "No tienes permiso para esta acción con imágenes de IA."
+      item_not_found: "El elemento ya no existe."
+      invalid_kind: "Elige recetas o ejercicios."
+      no_style: "Aún no hay un estilo de imagen activo para este tipo de elemento."
+      invalid_note: "La nota de variación admite como máximo 200 caracteres."
+      generation_in_progress: "Ya hay una imagen de este elemento en marcha. Espera a que termine."
+      quota_exceeded: "Has alcanzado el presupuesto mensual de imágenes de IA."
+      not_reviewable: "Este borrador de imagen ya no está pendiente de revisión."
+      item_invalid: "No se ha podido guardar la imagen en el elemento."

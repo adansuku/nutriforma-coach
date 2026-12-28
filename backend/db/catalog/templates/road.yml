@@ -1,0 +1,80 @@
+# Global road block templates (NUTRI-114), loaded by catalog:templates.
+# Provisional content: pending validation by the expert partner.
+sport: road
+templates:
+  - key: road-easy-run
+    kind: training_session
+    name: "Rodaje suave de asfalto"
+    description: "Rodaje cómodo de 40 minutos para sumar kilómetros sin fatiga. Alárgalo 5 minutos cada semana o dos, hasta una hora. El ritmo lo marca la conversación, no el reloj."
+    session_type: run
+    tags: [base, aeróbico]
+    exercises:
+      - { exercise: "Carrera continua", duration_seconds: 2400, intensity: "Cómodo, ritmo de conversación", metrics: { heart_rate_zone: "Z2", rpe: 4 } }
+  - key: road-easy-run-strides
+    kind: training_session
+    name: "Rodaje con rectas progresivas"
+    description: "Rodaje corto con técnica y rectas rápidas pero relajadas, para mantener soltura sin cansar. Empieza con 4 rectas y sube hasta 8. Si la semana ha sido dura, quita las rectas y deja solo el rodaje."
+    session_type: run
+    tags: [base, técnica de carrera]
+    exercises:
+      - { exercise: "Carrera continua", duration_seconds: 1500, intensity: "Cómodo", metrics: { heart_rate_zone: "Z2", rpe: 4 } }
+      - { exercise: "Técnica de carrera: skipping bajo", sets: 2, distance_m: 30, rest_seconds: 45, metrics: { rpe: 4 } }
+      - { exercise: "Técnica de carrera: talones al glúteo", sets: 2, distance_m: 30, rest_seconds: 45, metrics: { rpe: 4 } }
+      - { exercise: "Rectas progresivas", sets: 5, distance_m: 80, rest_seconds: 60, intensity: "Rápido y relajado", notes: "Vuelve andando.", metrics: { rpe: 7 } }
+      - { exercise: "Carrera continua", duration_seconds: 300, intensity: "Trote muy suave", notes: "Vuelta a la calma.", metrics: { heart_rate_zone: "Z1", rpe: 2 } }
+  - key: road-threshold-session
+    kind: training_session
+    name: "Calidad 10K: bloques a umbral"
+    description: "Sesión de calidad con 3 bloques de 8 minutos a ritmo de umbral para corredores que ya completan 10 km. Pasa a 3 x 10 y después a 2 x 15 minutos sin cambiar el ritmo. Ajusta la velocidad por sensaciones si hace calor o hay desnivel."
+    session_type: run_quality
+    tags: [10k, umbral, intensidad]
+    exercises:
+      - { exercise: "Movilidad dinámica para correr", duration_seconds: 240, intensity: "Suave", notes: "Antes de empezar." }
+      - { exercise: "Carrera continua", duration_seconds: 900, intensity: "Trote suave", notes: "Calentamiento.", metrics: { heart_rate_zone: "Z1-Z2", rpe: 3 } }
+      - { exercise: "Rectas progresivas", sets: 3, distance_m: 80, rest_seconds: 60, metrics: { rpe: 6 } }
+      - { exercise: "Carrera a ritmo de umbral", sets: 3, duration_seconds: 480, rest_seconds: 120, intensity: "Exigente y estable, solo frases cortas", notes: "Recupera al trote.", metrics: { heart_rate_zone: "Z4", rpe: 7 } }
+      - { exercise: "Carrera continua", duration_seconds: 600, intensity: "Trote muy suave", notes: "Vuelta a la calma.", metrics: { heart_rate_zone: "Z1", rpe: 2 } }
+  - key: road-1000m-repeats
+    kind: training_session
+    name: "Series de 1000 m a ritmo de 10K"
+    description: "Alternativa de calidad para las 4-6 semanas previas a un 10K. Empieza con 4 series y llega a 6-7 manteniendo el ritmo objetivo. Si la última sale más de 5 segundos más lenta que la primera, baja el ritmo en la próxima sesión."
+    session_type: run_quality
+    tags: [10k, series, intensidad]
+    exercises:
+      - { exercise: "Carrera continua", duration_seconds: 900, intensity: "Trote suave", notes: "Calentamiento.", metrics: { heart_rate_zone: "Z1-Z2", rpe: 3 } }
+      - { exercise: "Técnica de carrera: skipping alto", sets: 3, distance_m: 30, rest_seconds: 45, metrics: { rpe: 5 } }
+      - { exercise: "Series de 1000 m", sets: 5, distance_m: 1000, rest_seconds: 120, intensity: "Ritmo objetivo de 10K", notes: "Recupera al trote.", metrics: { heart_rate_zone: "Z4", rpe: 8 } }
+      - { exercise: "Carrera continua", duration_seconds: 600, intensity: "Trote muy suave", notes: "Vuelta a la calma.", metrics: { heart_rate_zone: "Z1", rpe: 2 } }
+  - key: road-runner-strength
+    kind: training_session
+    name: "Fuerza para corredores"
+    description: "Sesión de 40 minutos sin gimnasio para ganar fuerza en piernas, gemelos y core. Sube repeticiones durante tres semanas y después añade carga con una mochila o mancuernas. Hazla después de un rodaje suave o en día aparte, nunca justo antes de la calidad."
+    session_type: strength
+    tags: [fuerza, casa, prevención]
+    exercises:
+      - { exercise: "Movilidad dinámica para correr", sets: 1, reps: "10 por lado", notes: "Calentamiento." }
+      - { exercise: "Saltos de tobillo en el sitio", sets: 3, reps: "20", rest_seconds: 60, notes: "Contactos rápidos. Omítelos si hay molestias en el pie o el gemelo.", metrics: { rpe: 5 } }
+      - { exercise: "Split squat estático", sets: 3, reps: "10 por pierna", rest_seconds: 75, metrics: { rpe: 7 } }
+      - { exercise: "Peso muerto a una pierna sin carga", sets: 3, reps: "10 por pierna", rest_seconds: 60, metrics: { rpe: 6 } }
+      - { exercise: "Puente de glúteo a una pierna", sets: 3, reps: "10 por pierna", rest_seconds: 60, metrics: { rpe: 7 } }
+      - { exercise: "Gemelo excéntrico en escalón", sets: 3, reps: "12 por pierna", rest_seconds: 60, notes: "Baja en 3 segundos.", metrics: { rpe: 7 } }
+      - { exercise: "Plancha (intermedio)", sets: 3, duration_seconds: 40, rest_seconds: 45, metrics: { rpe: 6 } }
+  - key: road-long-run
+    kind: training_session
+    name: "Tirada larga de 10K"
+    description: "Rodaje largo de 70 minutos a ritmo cómodo. Suma 5-10 minutos por semana hasta 90 y recorta un tercio cada cuarta semana. Quien empieza puede andar un minuto cada diez."
+    session_type: long_run
+    tags: [10k, fondo]
+    exercises:
+      - { exercise: "Rodaje largo", duration_seconds: 4200, intensity: "Cómodo de principio a fin", notes: "Lleva agua si hace calor.", metrics: { heart_rate_zone: "Z2", rpe: 5 } }
+  - key: road-10k-base-week
+    kind: training_week
+    name: "Semana base para 10K"
+    description: "Semana para corredores que ya completan 10 km y quieren mejorar: calidad a umbral, dos rodajes, fuerza y tirada larga. Mantén un solo día de calidad las primeras 4 semanas y sube el volumen total como mucho un 10 % semanal. Con 3 días, prioriza calidad, fuerza y tirada larga."
+    tags: [10k, base, 5 días]
+    slots:
+      - { day: 1, block: road-threshold-session }
+      - { day: 2, block: road-easy-run }
+      - { day: 3, block: road-runner-strength }
+      - { day: 5, block: road-easy-run-strides }
+      - { day: 6, block: road-long-run }

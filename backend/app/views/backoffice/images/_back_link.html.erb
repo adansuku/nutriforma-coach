@@ -1,0 +1,6 @@
+<%# «← Estilos de imagen», back to the index of the area. Locals: area. %>
+<%= link_to image_styles_path_for(area), class: "panel-back inline-flex items-center gap-1.5 text-[13.5px] font-semibold mb-3",
+      style: "color: var(--color-ink-muted)" do %>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="w-4 h-4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+  <%= t("backoffice.image_styles.back") %>
+<% end %>

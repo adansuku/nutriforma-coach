@@ -1,0 +1,76 @@
+# Render Blueprint: the free demo deploy (docs/04-stack/despliegue-render.md).
+# Production runs on a VPS with Kamal (docs/04-stack/despliegue.md); this file
+# does not affect it.
+#
+# Two free services in one region: the Rails API and /admin panel (with
+# Sidekiq embedded in Puma) and the Expo web export as a static site. The two
+# stores are not here and their URLs are asked for once, when the Blueprint is
+# created: Postgres is a Neon database (Render's free Postgres expires after 30
+# days) and Redis is the Key Value instance the workspace already has (a
+# workspace gets a single free one).
+
+services:
+  - type: web
+    name: nutriforma-coach-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    region: frankfurt
+    healthCheckPath: /up
+    envVars:
+      # Secret, asked once in the Dashboard: the Neon connection string
+      # (direct, not pooled: migrations take an advisory lock).
+      - key: DATABASE_URL
+        sync: false
+      # Stands in for RAILS_MASTER_KEY: nothing reads the encrypted credentials.
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      # Asked once in the Dashboard: the internal URL of the workspace's Key
+      # Value instance plus a database number of its own when the instance is
+      # shared with another app (redis://<instance>:6379/5).
+      - key: REDIS_URL
+        sync: false
+      # Thruster listens here and proxies to Puma on its own port; 10000 is
+      # the port Render routes to by default.
+      - key: HTTP_PORT
+        value: "10000"
+      # No worker service on the free plan: Sidekiq runs inside Puma.
+      - key: SIDEKIQ_EMBEDDED
+        value: "1"
+      - key: RAILS_MAX_THREADS
+        value: "3"
+      # A production-mode deploy that may hold demo data (Demo::Guard), seeded
+      # at boot because the free plan has no shell or one-off jobs.
+      - key: APP_ENV
+        value: staging
+      - key: DEMO_SEED_ON_BOOT
+        value: "1"
+      # Public hosts. Render adds a suffix to the name when it is taken: if
+      # the URLs differ, fix these three and EXPO_PUBLIC_API_BASE below.
+      - key: APP_HOST
+        value: nutriforma-coach-api.onrender.com
+      - key: APP_WEB_URL
+        value: https://nutriforma-coach-app.onrender.com
+      - key: CORS_ORIGINS
+        value: https://nutriforma-coach-app.onrender.com
+      - key: RAILS_LOG_FORMAT
+        value: json
+
+  - type: web
+    name: nutriforma-coach-app
+    runtime: static
+    rootDir: mobile
+    # --clear: Metro caches the bundle with the EXPO_PUBLIC_* values inlined.
+    buildCommand: npm ci && npx expo export --platform web --clear
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Fixed into the bundle at build time.
+      - key: EXPO_PUBLIC_API_BASE
+        value: https://nutriforma-coach-api.onrender.com
+    routes:
+      # Routes without a file of their own (dynamic ones) load the app shell.
+      - type: rewrite
+        source: /*
+        destination: /index.html
