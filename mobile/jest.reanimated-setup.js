@@ -71,6 +71,7 @@ jest.mock('react-native-reanimated', () => {
     Keyframe,
     Easing,
     FadeIn: chainable(),
+    FadeInDown: chainable(),
     FadeOut: chainable(),
     SlideInDown: chainable(),
     SlideInLeft: chainable(),

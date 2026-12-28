@@ -1,6 +1,8 @@
+import { Platform } from 'react-native';
 import {
   Easing,
   FadeIn,
+  FadeInDown,
   FadeOut,
   Keyframe,
   SlideInDown,
@@ -18,9 +20,9 @@ type EnteringPresets = {
   /** Plain fade-in: a notice, a result, the sheet's veil. */
   fade: FadeIn | undefined;
   /** Fade + 8 px slide up: a new step, a card that appears. */
-  slideUp: ReanimatedKeyframe | undefined;
+  slideUp: ReanimatedKeyframe | FadeInDown | undefined;
   /** Short scale pop: something turned done, a celebration. */
-  pop: ReanimatedKeyframe | undefined;
+  pop: ReanimatedKeyframe | FadeIn | undefined;
   /** Bottom sheet panel rising from the edge. */
   sheet: SlideInDown | undefined;
 };
@@ -41,6 +43,15 @@ export type MotionHelpers = {
   /** Layout animations for `exiting`; all `undefined` under Reduce Motion. */
   exiting: ExitingPresets;
 };
+
+/**
+ * On the web Reanimated pins an element that entered with a custom `Keyframe`
+ * at `position: absolute` about a second after it mounts, which takes it out
+ * of the layout: whatever comes next slides up over it
+ * (context/gotchas/reanimated-web-keyframe-entering-absolute.md). Its built-in
+ * animations are not affected, so there the presets fall back to the nearest one.
+ */
+const customKeyframesBreakLayout = () => Platform.OS === 'web';
 
 const NO_ENTERING: EnteringPresets = { fade: undefined, slideUp: undefined, pop: undefined, sheet: undefined };
 const NO_EXITING: ExitingPresets = { fade: undefined };
@@ -70,12 +81,14 @@ export function useMotion(): MotionHelpers {
             return FadeIn.duration(Motion.base).easing(easeOut());
           },
           get slideUp() {
+            if (customKeyframesBreakLayout()) return FadeInDown.duration(Motion.base).easing(easeOut());
             return new Keyframe({
               0: { opacity: 0, transform: [{ translateY: SLIDE_UP_DISTANCE }] },
               100: { opacity: 1, transform: [{ translateY: 0 }], easing: easeOut() },
             }).duration(Motion.base);
           },
           get pop() {
+            if (customKeyframesBreakLayout()) return FadeIn.duration(Motion.slow).easing(easeOut());
             return new Keyframe({
               0: { opacity: 0, transform: [{ scale: POP_FROM_SCALE }] },
               100: { opacity: 1, transform: [{ scale: 1 }], easing: easeOut() },

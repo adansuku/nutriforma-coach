@@ -1,4 +1,5 @@
 import { renderHook } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 import * as Reanimated from 'react-native-reanimated';
 import { Motion } from '@/constants/theme';
 import { POP_FROM_SCALE, SLIDE_UP_DISTANCE, useMotion } from './use-motion';
@@ -27,6 +28,20 @@ describe('useMotion', () => {
     const pop = result.current.entering.pop as unknown as KeyframeMock;
     expect(pop.durationMs).toBe(Motion.slow);
     expect(pop.definitions[0].transform).toEqual([{ scale: POP_FROM_SCALE }]);
+  });
+
+  // On the web a custom Keyframe entrance leaves the element at
+  // `position: absolute` and the next one overlaps it (the «Siguiente» button
+  // over the check-in question).
+  it('uses built-in entrances instead of custom keyframes on the web', () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    const { result } = renderHook(() => useMotion());
+
+    const { slideUp, pop } = result.current.entering;
+    expect(slideUp).toBeDefined();
+    expect(slideUp).not.toBeInstanceOf(Reanimated.Keyframe);
+    expect(pop).toBeDefined();
+    expect(pop).not.toBeInstanceOf(Reanimated.Keyframe);
   });
 
   it('moves nothing under Reduce Motion', () => {
