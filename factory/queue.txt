@@ -2,7 +2,7 @@
 #   NUTRI-NNN                      runnable
 #   NUTRI-NNN after=NUTRI-AAA,...  runnable only once those are merged
 #   NUTRI-NNN parked=<reason>      never attempted (needs something only a human has)
-# "Done" is read from tasks/README.md on master (row with ✅), not from here.
+# "Done" is read from tasks/README.md on main (row with ✅), not from here.
 # Product goal: docs/11-plataforma-entrenador/vision.md (decided 2026-12-16).
 
 # CI must be green before anything can merge

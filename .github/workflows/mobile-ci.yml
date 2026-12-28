@@ -2,7 +2,7 @@ name: Mobile CI
 
 on:
   push:
-    branches: [master]
+    branches: [main]
     paths: ["mobile/**", ".github/workflows/mobile-ci.yml"]
   pull_request:
     paths: ["mobile/**", ".github/workflows/mobile-ci.yml"]

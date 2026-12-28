@@ -2,7 +2,7 @@
 # Nutriforma software factory — runs backlog tickets end to end, unattended.
 #
 # For each ticket in factory/queue.txt: build session -> independent review
-# session -> local CI gate (factory/ci-local.sh) -> merge to master. Every stage is a fresh headless
+# session -> local CI gate (factory/ci-local.sh) -> merge to main. Every stage is a fresh headless
 # `claude -p` session. Only this script merges; the sessions cannot.
 #
 # Usage:
@@ -28,9 +28,9 @@ fi
 main() {
   cd "${FACTORY_REPO:-$(dirname "$0")/..}"
 
-  BASE=master
+  BASE=main
   STATE=.factory
-  CFG="$STATE/current/factory"       # factory config snapshot from origin/master
+  CFG="$STATE/current/factory"       # factory config snapshot from origin/main
   QUEUE="$CFG/queue.txt"
   SETTINGS="$CFG/settings.json"
   AGENTS="$STATE/agents.json"
@@ -113,7 +113,7 @@ log() { printf '[factory %s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
 die() { log "ERROR: $*"; notify "Factoría: $*"; exit 1; }
 notify() { osascript -e "display notification \"$1\" with title \"Nutriforma factory\"" >/dev/null 2>&1 || true; }
 
-# Snapshot factory/ (queue, prompts, agents, settings) from origin/master, so
+# Snapshot factory/ (queue, prompts, agents, settings) from origin/main, so
 # tickets on branches cut before a factory change still get the current config.
 refresh_config() {
   rm -rf "$STATE/current" && mkdir -p "$STATE/current"

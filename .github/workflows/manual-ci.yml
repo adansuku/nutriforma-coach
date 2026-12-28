@@ -5,7 +5,7 @@ name: Manual CI
 # image a chapter shows is declared in screens.json and committed.
 on:
   push:
-    branches: [master]
+    branches: [main]
     paths: ["docs/manual/**", "tools/screenshots/**", ".github/workflows/manual-ci.yml"]
   pull_request:
     paths: ["docs/manual/**", "tools/screenshots/**", ".github/workflows/manual-ci.yml"]

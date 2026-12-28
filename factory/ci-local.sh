@@ -9,7 +9,7 @@
 #   Writes <output-dir>/summary.txt (one line per check) and one log per check.
 #
 # Like the workflows' path filters, a check runs only if the branch touches its
-# paths (diff against origin/master). CI_LOCAL_ALL=1 runs everything;
+# paths (diff against origin/main). CI_LOCAL_ALL=1 runs everything;
 # CI_LOCAL_ONLY=<regex> runs only the checks whose name matches.
 set -uo pipefail
 
@@ -23,8 +23,8 @@ E2E_PORT=5003
 E2E_NAME=nutriforma-ci-e2e
 FAILED=0
 
-git fetch -q origin master 2>/dev/null || true
-CHANGED=$(git diff --name-only origin/master...HEAD 2>/dev/null)
+git fetch -q origin main 2>/dev/null || true
+CHANGED=$(git diff --name-only origin/main...HEAD 2>/dev/null)
 touches() { [ "${CI_LOCAL_ALL:-}" = 1 ] && return 0; printf '%s\n' "$CHANGED" | grep -qE "$1"; }
 
 # check <name> <command…> — runs one check, logs it, records pass/fail.
