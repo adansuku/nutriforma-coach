@@ -17,11 +17,13 @@ RSpec.describe "Backoffice organizations", type: :request do
     before { sign_in create(:admin, role: "operator"), scope: :admin }
 
     it "writes the invitation expiry as a long Spanish date (NUTRI-104)" do
-      create(:invitation, organization: organization, expires_at: Time.zone.local(2026, 12, 24, 0, 5))
+      # Next year: an expired invitation is not listed, so a fixed date fails once it passes.
+      year = Date.current.year + 1
+      create(:invitation, organization: organization, expires_at: Time.zone.local(year, 12, 24, 0, 5))
 
       get "/admin/organizations/#{organization.id}"
 
-      expect(response.body).to include("24 de diciembre de 2026")
+      expect(response.body).to include("24 de diciembre de #{year}")
       expect(response.body).not_to include("24 de dic 00:05")
     end
 
